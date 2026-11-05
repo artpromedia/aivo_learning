@@ -226,6 +226,17 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "6",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "6.W.2" }],
       prerequisites: ["ccss-writing.4.W.2"],
+      subDomain: "informative",
+      // Parent extension: the attested description ("uses facts,
+      // definitions, and quotations from sources") honestly covers the
+      // umbrella and letter b (develop with relevant facts, definitions,
+      // details, quotations); letters a, c, d, e, f are K12-2 draft
+      // skills in k12w1-writing-k-8.
+      universeRefs: ["u.writing.ccss.w-6-2", "u.writing.ccss.w-6-2b"],
+      evidenceStatements: [
+        "Writes a clear, organized informative piece developing its topic with relevant facts, definitions, concrete details, and quotations",
+        "Draws that development from sources, keeping each piece of information relevant to its section",
+      ],
     },
     {
       id: "ccss-writing.6.W.9",
@@ -235,6 +246,17 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "6",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "6.W.9" }],
       prerequisites: [],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-6-9"],
+      evidenceStatements: [
+        "Draws evidence from literary or informational texts to support written analysis, reflection, or research",
+        "Ties each piece of cited evidence to the specific idea it supports",
+      ],
+      // K12-2 annotation: graph-local entry point — its true
+      // prerequisites (grade-5 evidence skills) are K12-2 draft skills
+      // in k12w1-writing-k-8, which this attested graph cannot
+      // reference (see sme-review-writing.md).
+      entryPoint: true,
     },
 
     // ---- Grade 7 ----
@@ -247,6 +269,17 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "7.W.1" }],
       prerequisites: ["ccss-writing.5.W.1"],
+      subDomain: "opinion-argument",
+      // Parent extension: the attested description ("clear reasons,
+      // evidence, and acknowledgement of other views") honestly covers
+      // the umbrella and letter a (introduce claims, acknowledge
+      // alternate or opposing claims, organize logically); letters b-e
+      // are K12-2 draft skills in k12w1-writing-k-8.
+      universeRefs: ["u.writing.ccss.w-7-1", "u.writing.ccss.w-7-1a"],
+      evidenceStatements: [
+        "Writes an argument that introduces its claims and acknowledges alternate or opposing claims",
+        "Organizes the reasons and evidence logically so the claim, counterclaim, and support are each in view",
+      ],
     },
 
     // ---- Grade 8 ----

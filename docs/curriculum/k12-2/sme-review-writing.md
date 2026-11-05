@@ -370,3 +370,132 @@ skills in `k12w1-writing-k-8`.
 - W.4.9a/b and W.5.9a/b depend on the grade's reading standards, which
   live in the attested ELA graphs; within this graph they chain from
   note-taking/evidence skills (code comments mark the dependency).
+
+## Grades 6-7
+
+Scope: the 77 writing universe entries with grade 6 or 7 (40 + 37); no
+aivoScope rows in these grades. 3 existing skills completed
+(annotation fields only, all three with parent extensions), 18
+parent-standard judgment calls (2 parent extensions, 16 new lettered
+skills — grade 6: W.6.2a-f and W.6.9a-b; grade 7: W.7.1a-e; the
+manifest marks only the 6.W.2/6.W.9/7.W.1 letters as parent rows), 72
+new draft skills in `k12w1-writing-k-8`.
+
+### Parent-standard decisions (manifest `parentStandardSkillIds` rows)
+
+| entry | parent skill | decision | reason |
+|---|---|---|---|
+| `u.writing.ccss.w-6-2a` | `ccss-writing.6.W.2` | new lettered skill | Organizing strategies (definition/classification/comparison/cause-effect) and headings/graphics are not taught by "clear, organised piece". |
+| `u.writing.ccss.w-6-2b` | `ccss-writing.6.W.2` | extend parent universeRefs | Parent's description literally says "uses facts, definitions, and quotations from sources" — 2b's development move. |
+| `u.writing.ccss.w-6-2c` | `ccss-writing.6.W.2` | new lettered skill | Relationship-clarifying transitions are not in the parent's description. |
+| `u.writing.ccss.w-6-2d` | `ccss-writing.6.W.2` | new lettered skill | Precise/domain vocabulary is its own craft move. |
+| `u.writing.ccss.w-6-2e` | `ccss-writing.6.W.2` | new lettered skill | Formal style is not claimed by the parent. |
+| `u.writing.ccss.w-6-2f` | `ccss-writing.6.W.2` | new lettered skill | A conclusion following from the information is not claimed by the parent. |
+| `u.writing.ccss.w-6-9a` | `ccss-writing.6.W.9` | new lettered skill | Parent teaches the generic evidence-drawing act; applying the grade-6 LITERATURE reading standards is its own skill (and parallels grades 4-5, where 9a/9b are separate skills). |
+| `u.writing.ccss.w-6-9b` | `ccss-writing.6.W.9` | new lettered skill | Same reasoning for literary nonfiction. |
+| `u.writing.ccss.w-7-1a` | `ccss-writing.7.W.1` | extend parent universeRefs | Parent's description — "clear reasons, evidence, and acknowledgement of other views" — is 1a's introduce-claims-acknowledge-opposing-organize move. |
+| `u.writing.ccss.w-7-1b` … `w-7-1e` (4 rows) | `ccss-writing.7.W.1` | new lettered skill each | Credible-source reasoning (b), cohesion wiring (c), formal style (d), and a supporting conclusion (e) are each beyond the parent's description. |
+
+### Skills completed in existing (attested) graphs — annotation fields only
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-writing.6.W.2` | `w-6-2`, `w-6-2b` | 6.W.2 | 6 | informative | ccss-writing.4.W.2 | facts/definitions/details/quotations development from sources; relevance per section | parent extension covers 2b |
+| `ccss-writing.6.W.9` | `w-6-9` | 6.W.9 | 6 | research | (none, EP) | evidence from lit/info texts in written analysis; evidence tied to idea | graph_local_entry_point (true prereqs are this wave's grade-5 draft skills, unreferencable from the attested graph) |
+| `ccss-writing.7.W.1` | `w-7-1`, `w-7-1a` | 7.W.1 | 7 | opinion-argument | ccss-writing.5.W.1 | introduces claims + acknowledges opposing; logical reasons/evidence layout | parent extension covers 1a |
+
+### New draft skills — grades 6-7 (expansion graph `k12w1-writing-k-8`)
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-writing.6.L.1a` | `l-6-1a` | L.6.1a | 6 | sentence-construction | 3.L.1f | subj/obj/poss case by role; 'my friend and I/me' fixes | |
+| `ccss-writing.6.L.1b` | `l-6-1b` | L.6.1b | 6 | sentence-construction | 2.L.1c | intensive emphasis + target; intensive (removable) vs reflexive | |
+| `ccss-writing.6.L.1c` | `l-6-1c` | L.6.1c | 6 | sentence-construction | 3.L.1f | number/person shift fixes; consistency in own writing | |
+| `ccss-writing.6.L.1d` | `l-6-1d` | L.6.1d | 6 | sentence-construction | 3.L.1f | vague-antecedent spotting; rename or restructure | |
+| `ccss-writing.6.L.1e` | `l-6-1e` | L.6.1e | 6 | sentence-construction | 5.L.1d | flags nonstandard constructions for conventional audience; applies improvement strategy | code comment: home varieties valid, not identity correction |
+| `ccss-writing.6.L.1` | `l-6-1` | L.6.1 | 6 | sentence-construction | 6.L.1a, 6.L.1c, 6.L.1d | pronouns right in case/person/reference; triple edit pass | umbrella integration skill |
+| `ccss-writing.6.L.2a` | `l-6-2a` | L.6.2a | 6 | sentence-construction | 5.L.2b | nonrestrictive/parenthetical with commas/parens/dashes; essential-vs-extra decision | |
+| `ccss-writing.6.L.2b` | `l-6-2b` | L.6.2b | 6 | sentence-construction | 5.L.2e | conventional spelling in finals; own-typical-error proofreading habit | new vs gr.5: habit, not word lists |
+| `ccss-writing.6.L.2` | `l-6-2` | L.6.2 | 6 | sentence-construction | 6.L.2a, 6.L.2b | publication-level mechanics; minor-slips-only final pass | umbrella integration skill |
+| `ccss-writing.6.L.3a` | `l-6-3a` | L.6.3a | 6 | sentence-construction | 5.L.3a | varies openings/lengths/structures; names the gain | |
+| `ccss-writing.6.L.3b` | `l-6-3b` | L.6.3b | 6 | sentence-construction | 4.L.3c | finds tone-breaking sentence; sustains chosen tone | |
+| `ccss-writing.6.L.3` | `l-6-3` | L.6.3 | 6 | sentence-construction | 6.L.3a, 6.L.3b | variety + tone revision serving purpose; reading-to-writing transfer | umbrella integration skill |
+| `ccss-writing.6.W.1a` | `w-6-1a` | W.6.1a | 6 | opinion-argument | 4.W.1a | CLAIM vs preference; reasons/evidence ordered to build | genre shift: opinion→argument |
+| `ccss-writing.6.W.1b` | `w-6-1b` | W.6.1b | 6 | opinion-argument | 4.W.1b, 5.W.8 | credible-source evidence; explains evidence-claim bearing | |
+| `ccss-writing.6.W.1c` | `w-6-1c` | W.6.1c | 6 | opinion-argument | 5.W.1c | claim-reason relationships via words/phrases/clauses; implicit-link repair | |
+| `ccss-writing.6.W.1d` | `w-6-1d` | W.6.1d | 6 | opinion-argument | 4.L.3c | establishes formal argument style; informal→formal revision | |
+| `ccss-writing.6.W.1e` | `w-6-1e` | W.6.1e | 6 | opinion-argument | 5.W.1d | conclusion follows from argument; rejects new-claim endings | |
+| `ccss-writing.6.W.1` | `w-6-1` | W.6.1 | 6 | opinion-argument | 6.W.1a-e | complete argument, claims + relevant evidence; formal thread sustained | umbrella composition skill |
+| `ccss-writing.6.W.2a` | `w-6-2a` | W.6.2a | 6 | informative | 5.W.2a | strategy-fit organization (classification/cause-effect); headings/graphics | |
+| `ccss-writing.6.W.2c` | `w-6-2c` | W.6.2c | 6 | informative | 5.W.2c | relation-naming transitions; generic→specific connector upgrade | |
+| `ccss-writing.6.W.2d` | `w-6-2d` | W.6.2d | 6 | informative | 5.W.2d | discipline vocabulary; technical term over loose word | |
+| `ccss-writing.6.W.2e` | `w-6-2e` | W.6.2e | 6 | informative | 4.L.3c | formal NEUTRAL teaching voice; casual/opinion drift fixes | distinct from 6.W.1d (argument formality) |
+| `ccss-writing.6.W.2f` | `w-6-2f` | W.6.2f | 6 | informative | 5.W.2e | conclusion follows from information; earned vs restated ending | |
+| `ccss-writing.6.W.3a` | `w-6-3a` | W.6.3a | 6 | narrative | 5.W.3a | HOOK + context + narrator; natural AND logical order | |
+| `ccss-writing.6.W.3b` | `w-6-3b` | W.6.3b | 6 | narrative | 5.W.3b | develops CHARACTERS with dialogue/pacing/description; change shown via scene | |
+| `ccss-writing.6.W.3c` | `w-6-3c` | W.6.3c | 6 | narrative | 5.W.3c | signals time-frame/setting SHIFTS; fixes confusing scene change | |
+| `ccss-writing.6.W.3d` | `w-6-3d` | W.6.3d | 6 | narrative | 5.W.3d | RELEVANT detail selection; vivid-but-irrelevant judged out | |
+| `ccss-writing.6.W.3e` | `w-6-3e` | W.6.3e | 6 | narrative | 5.W.3e | arc-completing conclusion; abrupt-stop revision | |
+| `ccss-writing.6.W.3` | `w-6-3` | W.6.3 | 6 | narrative | 6.W.3a-e | well-structured sequences + technique; character and plot mutually supporting | umbrella composition skill |
+| `ccss-writing.6.W.4` | `w-6-4` | W.6.4 | 6 | revision | 5.W.4 | development + organization + STYLE fit; style adjusts with audience | new at gr.6: style joins the fit |
+| `ccss-writing.6.W.5` | `w-6-5` | W.6.5 | 6 | revision | 5.W.5 | SOME guidance only; strategy chosen per draft | new: learner drives the cycle |
+| `ccss-writing.6.W.6` | `w-6-6` | W.6.6 | 6 | revision | 5.W.6 | 3+ pages/sitting keyboard or accessible input; collaboration via tool | typing volume read as capability, no stopwatch |
+| `ccss-writing.6.W.7` | `w-6-7` | W.6.7 | 6 | research | 5.W.7 | question-driven inquiry; REFOCUSES when findings warrant | |
+| `ccss-writing.6.W.8` | `w-6-8` | W.6.8 | 6 | research | 5.W.8 | credibility assessment; no-plagiarism quoting + basic bibliography | new: credibility + citing |
+| `ccss-writing.6.W.9a` | `w-6-9a` | W.6.9a | 6 | research | 5.W.9a | gr-6 literary lenses (cross-genre theme comparison); cited anchors | reading-standards dependency in attested ELA graphs |
+| `ccss-writing.6.W.9b` | `w-6-9b` | W.6.9b | 6 | research | 5.W.9b | traces + evaluates author's argument; supported vs unsupported claims | |
+| `ccss-writing.6.W.10` | `w-6-10` | W.6.10 | 6 | revision | 6.W.1, 6.W.3, 6.W.4 | extended cycles + single sittings, own pace | subdomain_mapping_soft carried |
+| `ccss-writing.7.L.1a` | `l-7-1a` | L.7.1a | 7 | sentence-construction | 5.L.1a | phrase vs clause classification; function in THAT sentence | |
+| `ccss-writing.7.L.1b` | `l-7-1b` | L.7.1b | 7 | sentence-construction | 3.L.1i | four types incl. compound-complex; type signals idea relationship | |
+| `ccss-writing.7.L.1c` | `l-7-1c` | L.7.1c | 7 | sentence-construction | 7.L.1a | misplaced/dangling spotting + unintended meanings; move or supply subject | |
+| `ccss-writing.7.L.1` | `l-7-1` | L.7.1 | 7 | sentence-construction | 7.L.1b, 7.L.1c | four types mixed, modifiers anchored; combined edit | umbrella integration skill |
+| `ccss-writing.7.L.2a` | `l-7-2a` | L.7.2a | 7 | sentence-construction | 4.L.1d | coordinate vs cumulative comma; swap/and test | |
+| `ccss-writing.7.L.2b` | `l-7-2b` | L.7.2b | 7 | sentence-construction | 6.L.2b | academic/affixed words in finals; personal trouble-list resolved | new vs gr.6: academic word tier |
+| `ccss-writing.7.L.2` | `l-7-2` | L.7.2 | 7 | sentence-construction | 7.L.2a, 7.L.2b | gr-7 mechanics across finished piece; one-pass seeded-error catch | umbrella integration skill |
+| `ccss-writing.7.L.3a` | `l-7-3a` | L.7.3a | 7 | sentence-construction | 6.L.3a | precise + concise trims; redundancy spotting ('end result') | |
+| `ccss-writing.7.L.3` | `l-7-3` | L.7.3 | 7 | sentence-construction | 7.L.3a | whole-draft economy edit; before/after with named gain | umbrella integration skill |
+| `ccss-writing.7.W.1b` | `w-7-1b` | W.7.1b | 7 | opinion-argument | 6.W.1b | LOGICAL reasoning + ACCURATE sources; strength (not presence) of evidence | |
+| `ccss-writing.7.W.1c` | `w-7-1c` | W.7.1c | 7 | opinion-argument | 6.W.1c | COHESION across whole argument; counterclaim wired to claim | |
+| `ccss-writing.7.W.1d` | `w-7-1d` | W.7.1d | 7 | opinion-argument | 6.W.1d | formality MAINTAINED under disagreement; mocking→respectful rewrite | distinct from 6.W.1d (establishing) |
+| `ccss-writing.7.W.1e` | `w-7-1e` | W.7.1e | 7 | opinion-argument | 6.W.1e | conclusion follows from AND SUPPORTS; adds force, not restatement | |
+| `ccss-writing.7.W.2a` | `w-7-2a` | W.7.2a | 7 | informative | 6.W.2a | PREVIEW intro; strategy organization + formatting | |
+| `ccss-writing.7.W.2b` | `w-7-2b` | W.7.2b | 7 | informative | 5.W.2b | per-section development; rejects available-but-irrelevant | gr-6 counterpart (2b) covered by attested parent — in-graph lean on 5.W.2b |
+| `ccss-writing.7.W.2c` | `w-7-2c` | W.7.2c | 7 | informative | 6.W.2c | cohesion + clarification together; connect-without-clarify upgrades | |
+| `ccss-writing.7.W.2d` | `w-7-2d` | W.7.2d | 7 | informative | 6.W.2d | precision held in complex sections; vague-under-complexity restored | |
+| `ccss-writing.7.W.2e` | `w-7-2e` | W.7.2e | 7 | informative | 6.W.2e | formality through headings/captions/asides | |
+| `ccss-writing.7.W.2f` | `w-7-2f` | W.7.2f | 7 | informative | 6.W.2f | conclusion follows AND supports; reinforces central idea | |
+| `ccss-writing.7.W.2` | `w-7-2` | W.7.2 | 7 | informative | 7.W.2a-f | select/organize/ANALYZE content; five crafts as one system | umbrella composition skill |
+| `ccss-writing.7.W.3a` | `w-7-3a` | W.7.3a | 7 | narrative | 6.W.3a | POINT OF VIEW established + held; logical unfolding | |
+| `ccss-writing.7.W.3b` | `w-7-3b` | W.7.3b | 7 | narrative | 6.W.3b | technique matched to scene need; justified choice | |
+| `ccss-writing.7.W.3c` | `w-7-3c` | W.7.3c | 7 | narrative | 6.W.3c | layered timeline (flashback) kept readable | |
+| `ccss-writing.7.W.3d` | `w-7-3d` | W.7.3d | 7 | narrative | 6.W.3d | ACTION captured precisely; flat passage energized | |
+| `ccss-writing.7.W.3e` | `w-7-3e` | W.7.3e | 7 | narrative | 6.W.3e | REFLECTS on events, not just resolves; reflective beat added | |
+| `ccss-writing.7.W.3` | `w-7-3` | W.7.3 | 7 | narrative | 7.W.3a-e | viewpoint + technique + layered timeline cohere | umbrella composition skill |
+| `ccss-writing.7.W.4` | `w-7-4` | W.7.4 | 7 | revision | 6.W.4 | fit across genres/assignments; decisions named per audience | |
+| `ccss-writing.7.W.5` | `w-7-5` | W.7.5 | 7 | revision | 6.W.5 | purpose/audience as the revision TEST; change evaluated against purpose | |
+| `ccss-writing.7.W.6` | `w-7-6` | W.7.6 | 7 | revision | 6.W.6 | publishes with LINKS + CITATIONS; collaboration incl. sources | |
+| `ccss-writing.7.W.7` | `w-7-7` | W.7.7 | 7 | research | 6.W.7 | GENERATES focused follow-up questions from findings | |
+| `ccss-writing.7.W.8` | `w-7-8` | W.7.8 | 7 | research | 6.W.8 | effective SEARCH TERMS; accuracy + credibility; standard citation format | |
+| `ccss-writing.7.W.9a` | `w-7-9a` | W.7.9a | 7 | research | 6.W.9a | gr-7 lenses (fictional portrayal vs historical account); cited | |
+| `ccss-writing.7.W.9b` | `w-7-9b` | W.7.9b | 7 | research | 6.W.9b | soundness of reasoning; relevance + sufficiency of evidence | |
+| `ccss-writing.7.W.9` | `w-7-9` | W.7.9 | 7 | research | 7.W.9a, 7.W.9b | strongest-evidence selection with justification | umbrella; gr-6 counterpart is the attested 6.W.9 |
+| `ccss-writing.7.W.10` | `w-7-10` | W.7.10 | 7 | revision | 7.W.2, 7.W.3, 7.W.4 | parallel long/short workloads, own pace | subdomain_mapping_soft carried |
+
+### Open flags for the SME (grades 6-7)
+
+- `ccss-writing.6.W.9`'s completion makes an ATTESTED skill a
+  graph-local entry point whose true prerequisites are this wave's
+  grade-5 DRAFT skills — the reverse of the usual direction. Recorded
+  for the future graph-merge mechanism.
+- Formal-style letters recur at both grades in both genres (6.W.1d,
+  6.W.2e, 7.W.1d, 7.W.2e). Each is scoped distinctly (establish in
+  argument; neutral teaching voice; maintain under disagreement;
+  carry through headings/captions) to avoid filler — SME should
+  confirm the distinctions are instructionally real.
+- W.6.6's "three or more pages in one sitting" is evidenced as a
+  capability demonstrated across ordinary work, not a timed test, in
+  line with the program's no-timed-pressure rule.
+- L.6.1e and L.5.3b carry code comments fixing the neurodiversity
+  framing: home/community language varieties are rule-governed and
+  valid; the skills target audience-matching, not correction of
+  identity.

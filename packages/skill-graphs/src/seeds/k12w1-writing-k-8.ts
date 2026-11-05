@@ -3330,5 +3330,1222 @@ export const k12w1WritingK8: SkillGraph = {
         "Completes single-sitting pieces for a range of discipline-specific tasks, purposes, and audiences, at the learner's own pace",
       ],
     },
+
+    // ---- Grade 6 ----
+    // Sentence construction — L.6.1 lettered parts, then the umbrella.
+    {
+      id: "ccss-writing.6.L.1a",
+      title: "Match the pronoun's form to its job",
+      description:
+        "I can choose between forms like I, me, and my by checking the job the pronoun does in the sentence.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.6.1a" }],
+      prerequisites: ["ccss-writing.3.L.1f"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-6-1a"],
+      evidenceStatements: [
+        "Selects the subjective, objective, or possessive pronoun form that fits its role in the sentence",
+        "Fixes case errors in tricky spots, such as 'my friend and me went' versus 'my friend and I went'",
+      ],
+    },
+    {
+      id: "ccss-writing.6.L.1b",
+      title: "Add emphasis with -self pronouns",
+      description:
+        "I can use words like myself to stress who did something, as in 'I built it myself'.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.6.1b" }],
+      prerequisites: ["ccss-writing.2.L.1c"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-6-1b"],
+      evidenceStatements: [
+        "Uses an intensive pronoun to add emphasis and identifies which noun or pronoun it intensifies",
+        "Distinguishes an intensive use, which can be removed, from a reflexive use, which cannot",
+      ],
+    },
+    {
+      id: "ccss-writing.6.L.1c",
+      title: "Stop your pronouns from switching teams",
+      description:
+        "I can catch a passage that drifts from they to you, or from one to many, and make it consistent.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.6.1c" }],
+      prerequisites: ["ccss-writing.3.L.1f"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-6-1c"],
+      evidenceStatements: [
+        "Finds inappropriate shifts in pronoun number or person within a passage and corrects them",
+        "Keeps person and number consistent across their own multi-sentence writing",
+      ],
+    },
+    {
+      id: "ccss-writing.6.L.1d",
+      title: "Clear up who 'it' and 'they' mean",
+      description:
+        "I can spot a pronoun whose owner is unclear and rewrite the sentence so the reference is certain.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.6.1d" }],
+      prerequisites: ["ccss-writing.3.L.1f"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-6-1d"],
+      evidenceStatements: [
+        "Identifies vague pronouns with unclear or ambiguous antecedents in a passage",
+        "Repairs each one by renaming the noun or restructuring the sentence",
+      ],
+    },
+    {
+      id: "ccss-writing.6.L.1e",
+      title: "Monitor your own usage and adjust",
+      description:
+        "I can notice where my language departs from conventional English and use a strategy to smooth it.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.6.1e" }],
+      prerequisites: ["ccss-writing.5.L.1d"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-6-1e"],
+      evidenceStatements: [
+        "Flags nonstandard constructions in their own or a sample draft intended for a conventional-English audience",
+        "Applies a strategy, such as reading aloud, consulting a handbook, or peer check, to revise the flagged spots",
+      ],
+      // Neurodiversity note: home and community varieties are valid;
+      // this skill is about matching conventional English where the
+      // audience calls for it, not correcting identity.
+    },
+    {
+      id: "ccss-writing.6.L.1",
+      title: "Keep every pronoun pulling its weight",
+      description:
+        "I can write passages where each pronoun has the right form, a clear owner, and a steady person.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.6.1" }],
+      prerequisites: ["ccss-writing.6.L.1a", "ccss-writing.6.L.1c", "ccss-writing.6.L.1d"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-6-1"],
+      evidenceStatements: [
+        "Produces a passage whose pronouns are correct in case, consistent in person and number, and unambiguous in reference",
+        "Edits a flawed passage for all three pronoun problems in one pass",
+      ],
+    },
+
+    // Sentence construction — L.6.2 lettered parts, then the umbrella.
+    {
+      id: "ccss-writing.6.L.2a",
+      title: "Fence off the extra information",
+      description:
+        "I can set off by-the-way parts of a sentence with commas, parentheses, or dashes.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.6.2a" }],
+      prerequisites: ["ccss-writing.5.L.2b"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-6-2a"],
+      evidenceStatements: [
+        "Punctuates nonrestrictive and parenthetical elements with commas, parentheses, or dashes",
+        "Decides whether an element is essential or extra, and punctuates or leaves it accordingly",
+      ],
+    },
+    {
+      id: "ccss-writing.6.L.2b",
+      title: "Make correct spelling your default",
+      description:
+        "I can turn in work whose spelling is right because I proofread and check as I go.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.6.2b" }],
+      prerequisites: ["ccss-writing.5.L.2e"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-6-2b"],
+      evidenceStatements: [
+        "Produces final drafts with conventional spelling throughout",
+        "Builds a proofreading habit, catching their own typical misspellings before submitting",
+      ],
+    },
+    {
+      id: "ccss-writing.6.L.2",
+      title: "Polish mechanics to publication level",
+      description:
+        "I can finish a piece whose punctuation of extra elements and spelling are ready for readers.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.6.2" }],
+      prerequisites: ["ccss-writing.6.L.2a", "ccss-writing.6.L.2b"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-6-2"],
+      evidenceStatements: [
+        "Applies capitalization, punctuation of parenthetical elements, and spelling conventions across a finished piece",
+        "Leaves no more than minor slips in a final pass over a provided error-seeded draft",
+      ],
+    },
+
+    // Sentence construction — L.6.3 lettered parts, then the umbrella.
+    {
+      id: "ccss-writing.6.L.3a",
+      title: "Break the pattern before the reader naps",
+      description:
+        "I can vary how my sentences start and how long they run to keep meaning sharp and readers engaged.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.6.3a" }],
+      prerequisites: ["ccss-writing.5.L.3a"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-6-3a"],
+      evidenceStatements: [
+        "Revises a passage of same-shaped sentences so openings, lengths, and structures vary",
+        "Explains or shows how a specific variation sharpened meaning or improved style",
+      ],
+    },
+    {
+      id: "ccss-writing.6.L.3b",
+      title: "Hold one voice from start to finish",
+      description:
+        "I can keep my style and tone steady so my piece sounds like one writer throughout.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.6.3b" }],
+      prerequisites: ["ccss-writing.4.L.3c"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-6-3b"],
+      evidenceStatements: [
+        "Finds the sentence whose tone breaks a passage's established style and revises it to match",
+        "Maintains a chosen tone, such as serious or playful, across their own full piece",
+      ],
+    },
+    {
+      id: "ccss-writing.6.L.3",
+      title: "Shape style choices into one effect",
+      description:
+        "I can combine varied sentences and a steady tone so my language serves the piece's purpose.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.6.3" }],
+      prerequisites: ["ccss-writing.6.L.3a", "ccss-writing.6.L.3b"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-6-3"],
+      evidenceStatements: [
+        "Revises a draft for sentence variety and tone consistency together, keeping the purpose in view",
+        "Carries a language observation from reading or listening into a deliberate choice in their own writing",
+      ],
+    },
+
+    // Argument writing — W.6.1 and its lettered parts. Grade 6 is where
+    // opinion writing becomes ARGUMENT: claims, evidence, credibility.
+    {
+      id: "ccss-writing.6.W.1a",
+      title: "Stake your claim and arrange your case",
+      description:
+        "I can introduce a claim and lay out my reasons and evidence in an order a reader can follow.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.1a" }],
+      prerequisites: ["ccss-writing.4.W.1a"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-6-1a"],
+      evidenceStatements: [
+        "Introduces a claim, as distinct from a personal preference, and organizes the supporting reasons and evidence clearly",
+        "Orders reasons and evidence so each builds on what came before",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.1b",
+      title: "Support claims from credible sources",
+      description:
+        "I can back a claim with clear reasons and evidence that comes from sources worth trusting.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.1b" }],
+      prerequisites: ["ccss-writing.4.W.1b", "ccss-writing.5.W.8"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-6-1b"],
+      evidenceStatements: [
+        "Supports each claim with reasons and relevant evidence drawn from credible sources",
+        "Shows understanding of the topic or text by explaining how the evidence bears on the claim",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.1c",
+      title: "Make the claim-reason wiring visible",
+      description:
+        "I can use words, phrases, and clauses that show exactly how my claims and reasons connect.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.1c" }],
+      prerequisites: ["ccss-writing.5.W.1c"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-6-1c"],
+      evidenceStatements: [
+        "Clarifies the relationships among claims and reasons with connecting words, phrases, and clauses",
+        "Repairs a passage where the logical connection between a claim and its reason is left implicit",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.1d",
+      title: "Establish a formal arguing voice",
+      description:
+        "I can write my argument in a formal style, without slang, contractions overload, or chatty asides.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.1d" }],
+      prerequisites: ["ccss-writing.4.L.3c"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-6-1d"],
+      evidenceStatements: [
+        "Establishes and maintains a formal style across an argument piece",
+        "Revises informal wording, such as slang or chatty asides, into formal equivalents",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.1e",
+      title: "Conclude what the argument earned",
+      description:
+        "I can end an argument with a conclusion that follows from the claims and evidence I gave.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.1e" }],
+      prerequisites: ["ccss-writing.5.W.1d"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-6-1e"],
+      evidenceStatements: [
+        "Writes a concluding statement or section that follows from the argument presented",
+        "Rejects or revises a conclusion that introduces claims the argument never made",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.1",
+      title: "Argue with claims, evidence, and discipline",
+      description:
+        "I can write a complete argument whose claims, credible evidence, connections, style, and ending hold together.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.1" }],
+      prerequisites: [
+        "ccss-writing.6.W.1a",
+        "ccss-writing.6.W.1b",
+        "ccss-writing.6.W.1c",
+        "ccss-writing.6.W.1d",
+        "ccss-writing.6.W.1e",
+      ],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-6-1"],
+      evidenceStatements: [
+        "Produces a complete written argument supporting claims with clear reasons and relevant evidence",
+        "Sustains the formal style and logical thread from introduction to conclusion",
+      ],
+    },
+
+    // Informative writing — W.6.2 lettered parts a, c, d, e, f (new
+    // skills; the attested ccss-writing.6.W.2 parent honestly covers the
+    // umbrella and letter b — see the SME sheet).
+    {
+      id: "ccss-writing.6.W.2a",
+      title: "Organize by the strategy the topic needs",
+      description:
+        "I can structure an informative piece by definition, classification, comparison, or cause and effect.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.2a" }],
+      prerequisites: ["ccss-writing.5.W.2a"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-6-2a"],
+      evidenceStatements: [
+        "Chooses an organizing strategy, such as classification or cause-effect, that fits the topic, and structures the piece with it",
+        "Adds headings, graphics, or multimedia where they aid comprehension",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.2c",
+      title: "Signal how concepts relate",
+      description:
+        "I can choose transitions that tell the reader whether ideas contrast, continue, or cause each other.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.2c" }],
+      prerequisites: ["ccss-writing.5.W.2c"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-6-2c"],
+      evidenceStatements: [
+        "Uses appropriate transitions to clarify the relationships among ideas and concepts",
+        "Replaces a generic connector with one that names the actual relation, such as 'as a result' for causation",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.2d",
+      title: "Speak the discipline's language",
+      description:
+        "I can explain a topic in precise wording and the vocabulary its field actually uses.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.2d" }],
+      prerequisites: ["ccss-writing.5.W.2d"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-6-2d"],
+      evidenceStatements: [
+        "Uses precise language and domain-specific vocabulary accurately while informing or explaining",
+        "Chooses the technical term over the loose everyday word where the discipline expects it",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.2e",
+      title: "Keep your teaching voice formal",
+      description:
+        "I can hold an even, formal teaching tone through an informative piece, without drifting casual.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.2e" }],
+      prerequisites: ["ccss-writing.4.L.3c"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-6-2e"],
+      evidenceStatements: [
+        "Establishes and maintains a formal, neutral style across an informative piece",
+        "Spots and revises spots where the explanation drifts into casual or opinionated wording",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.2f",
+      title: "Let the ending follow the explanation",
+      description:
+        "I can close an informative piece with a conclusion that grows out of what I explained.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.2f" }],
+      prerequisites: ["ccss-writing.5.W.2e"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-6-2f"],
+      evidenceStatements: [
+        "Writes a concluding statement or section that follows from the information or explanation presented",
+        "Distinguishes an earned conclusion from one that merely repeats the introduction",
+      ],
+    },
+
+    // Narrative writing — W.6.3 and its lettered parts.
+    {
+      id: "ccss-writing.6.W.3a",
+      title: "Hook the reader, then hand them the map",
+      description:
+        "I can open a story with a hook, establish its context and narrator, and order events logically.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.3a" }],
+      prerequisites: ["ccss-writing.5.W.3a"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-6-3a"],
+      evidenceStatements: [
+        "Engages and orients the reader by establishing a context and introducing a narrator or characters",
+        "Organizes an event sequence that unfolds naturally and logically from the opening",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.3b",
+      title: "Grow characters, not just events",
+      description:
+        "I can use dialogue, pacing, and description to develop the people in my story as well as its plot.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.3b" }],
+      prerequisites: ["ccss-writing.5.W.3b"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-6-3b"],
+      evidenceStatements: [
+        "Develops experiences, events, and characters using dialogue, pacing, and description together",
+        "Shows a character changing or revealing themselves through a developed scene",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.3c",
+      title: "Signal the jumps in time and place",
+      description:
+        "I can use varied transitions to mark sequence and alert readers when the time frame or setting shifts.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.3c" }],
+      prerequisites: ["ccss-writing.5.W.3c"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-6-3c"],
+      evidenceStatements: [
+        "Uses a variety of transition words, phrases, and clauses to convey sequence and signal shifts in time frame or setting",
+        "Inserts the transition that makes a confusing scene change readable",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.3d",
+      title: "Choose details that are relevant, not just vivid",
+      description:
+        "I can pick precise words and sensory details that matter to the story, and cut ones that do not.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.3d" }],
+      prerequisites: ["ccss-writing.5.W.3d"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-6-3d"],
+      evidenceStatements: [
+        "Conveys experiences with precise words, relevant descriptive details, and sensory language",
+        "Judges which of two vivid details is relevant to the scene's purpose and keeps that one",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.3e",
+      title: "Close the arc you opened",
+      description:
+        "I can end a story with a conclusion that completes the experiences the narrative built.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.3e" }],
+      prerequisites: ["ccss-writing.5.W.3e"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-6-3e"],
+      evidenceStatements: [
+        "Writes a conclusion that follows from the narrated experiences or events",
+        "Revises an abrupt stop into an ending that completes the story's arc",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.3",
+      title: "Structure a narrative like a storyteller",
+      description:
+        "I can write a story whose hook, developed characters, signaled shifts, and ending form one structure.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.3" }],
+      prerequisites: [
+        "ccss-writing.6.W.3a",
+        "ccss-writing.6.W.3b",
+        "ccss-writing.6.W.3c",
+        "ccss-writing.6.W.3d",
+        "ccss-writing.6.W.3e",
+      ],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-6-3"],
+      evidenceStatements: [
+        "Produces a complete real or imagined narrative with effective technique, relevant details, and well-structured event sequences",
+        "Keeps character development and plot structure supporting each other throughout",
+      ],
+    },
+
+    // Production, technology, research — W.6 codes.
+    {
+      id: "ccss-writing.6.W.4",
+      title: "Make development, organization, and style agree",
+      description:
+        "I can produce writing where what I say, how I order it, and how it sounds all fit the assignment.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.4" }],
+      prerequisites: ["ccss-writing.5.W.4"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-6-4"],
+      evidenceStatements: [
+        "Produces clear, coherent writing whose development, organization, and style are appropriate to task, purpose, and audience",
+        "Adjusts style as well as structure when the purpose or audience changes",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.5",
+      title: "Drive your own revision cycle",
+      description:
+        "I can improve a piece through planning, revising, editing, or a fresh approach, using guidance when I need it.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.5" }],
+      prerequisites: ["ccss-writing.5.W.5"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-6-5"],
+      evidenceStatements: [
+        "Improves a draft through planning, revising, editing, rewriting, or trying a new approach, with only some guidance",
+        "Chooses which improvement strategy a specific draft needs and shows the result",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.6",
+      title: "Publish three keyboard-fluent pages",
+      description:
+        "I can use technology to produce, publish, and collaborate on writing, typing three or more pages in a sitting.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.6" }],
+      prerequisites: ["ccss-writing.5.W.6"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-6-6"],
+      evidenceStatements: [
+        "Produces and publishes writing with technology, demonstrating command of keyboarding or an equivalent accessible input across three or more pages in a sitting",
+        "Collaborates with others through the shared tool, incorporating or responding to changes",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.7",
+      title: "Let the question steer the search",
+      description:
+        "I can run a research project that answers a question, pulling several sources and refocusing when needed.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.7" }],
+      prerequisites: ["ccss-writing.5.W.7"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-6-7"],
+      evidenceStatements: [
+        "Conducts a short research project that answers a stated question using several sources",
+        "Refocuses the inquiry when findings warrant, and shows how the focus changed",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.8",
+      title: "Vet sources and borrow honestly",
+      description:
+        "I can judge whether a source is credible, then quote or paraphrase it without plagiarizing, with credit.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.8" }],
+      prerequisites: ["ccss-writing.5.W.8"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-6-8"],
+      evidenceStatements: [
+        "Assesses the credibility of print and digital sources before using them",
+        "Quotes or paraphrases others' work without plagiarizing and provides basic bibliographic information for sources",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.9a",
+      title: "Bring grade-six literary lenses to your writing",
+      description:
+        "I can apply what I learned about analyzing stories, dramas, and poems when I write about them.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.9a" }],
+      prerequisites: ["ccss-writing.5.W.9a"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-6-9a"],
+      evidenceStatements: [
+        "Writes about literature applying grade-6 analysis, such as comparing texts in different genres on a similar theme",
+        "Anchors each analytic point in cited details from the literary text",
+      ],
+      // Depends on grade-6 reading-standards skills in the attested ELA
+      // graphs; chains in-graph from the grade-5 analysis skill.
+    },
+    {
+      id: "ccss-writing.6.W.9b",
+      title: "Bring nonfiction lenses to your writing",
+      description:
+        "I can apply what I learned about literary nonfiction, like tracing an argument, when I write about it.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.9b" }],
+      prerequisites: ["ccss-writing.5.W.9b"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-6-9b"],
+      evidenceStatements: [
+        "Writes about literary nonfiction applying grade-6 analysis, such as tracing and evaluating an author's argument and specific claims",
+        "Distinguishes claims the author supports with evidence from claims that lack it, citing the text",
+      ],
+    },
+    {
+      id: "ccss-writing.6.W.10",
+      title: "Sustain a writer's workload",
+      description:
+        "I can move long research-and-revision pieces forward while producing short pieces on schedule.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.10" }],
+      prerequisites: ["ccss-writing.6.W.1", "ccss-writing.6.W.3", "ccss-writing.6.W.4"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-6-10"],
+      evidenceStatements: [
+        "Writes routinely over extended time frames, with cycles of research, reflection, and revision",
+        "Writes routinely in single sittings for a range of discipline-specific tasks, purposes, and audiences, at the learner's own pace",
+      ],
+    },
+
+    // ---- Grade 7 ----
+    // Sentence construction — L.7.1 lettered parts, then the umbrella.
+    {
+      id: "ccss-writing.7.L.1a",
+      title: "Know your phrases from your clauses",
+      description:
+        "I can explain the difference between a phrase and a clause and what each is doing in a sentence.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.7.1a" }],
+      prerequisites: ["ccss-writing.5.L.1a"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-7-1a"],
+      evidenceStatements: [
+        "Identifies the phrases and clauses in a sentence and classifies each as phrase or clause",
+        "Explains or shows the specific function a given phrase or clause performs in that sentence",
+      ],
+    },
+    {
+      id: "ccss-writing.7.L.1b",
+      title: "Pick the sentence shape that fits the logic",
+      description:
+        "I can choose a simple, compound, complex, or compound-complex sentence to match how my ideas relate.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.7.1b" }],
+      prerequisites: ["ccss-writing.3.L.1i"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-7-1b"],
+      evidenceStatements: [
+        "Writes all four sentence types, including compound-complex, about one topic",
+        "Chooses the sentence type that signals a stated relationship between ideas, such as subordinating a lesser idea",
+      ],
+    },
+    {
+      id: "ccss-writing.7.L.1c",
+      title: "Rescue the dangling modifier",
+      description:
+        "I can place descriptive phrases next to what they describe, and fix ones left dangling.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.7.1c" }],
+      prerequisites: ["ccss-writing.7.L.1a"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-7-1c"],
+      evidenceStatements: [
+        "Identifies misplaced and dangling modifiers and the unintended meanings they create",
+        "Repairs each one by moving the modifier or supplying the missing subject",
+      ],
+    },
+    {
+      id: "ccss-writing.7.L.1",
+      title: "Engineer sentences at the clause level",
+      description:
+        "I can build sentences from phrases and clauses deliberately, with every modifier anchored.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.7.1" }],
+      prerequisites: ["ccss-writing.7.L.1b", "ccss-writing.7.L.1c"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-7-1"],
+      evidenceStatements: [
+        "Writes a passage mixing the four sentence types with modifiers correctly placed",
+        "Edits a flawed passage for sentence-structure choice and modifier placement together",
+      ],
+    },
+
+    // Sentence construction — L.7.2 lettered parts, then the umbrella.
+    {
+      id: "ccss-writing.7.L.2a",
+      title: "Comma the adjectives that could swap places",
+      description:
+        "I can put a comma between adjectives that both describe the noun equally, and leave it out otherwise.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.7.2a" }],
+      prerequisites: ["ccss-writing.4.L.1d"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-7-2a"],
+      evidenceStatements: [
+        "Places a comma between coordinate adjectives, as in 'a fascinating, enjoyable movie', and omits it for cumulative ones like 'old green shirt'",
+        "Uses the swap or and test to decide whether two adjectives are coordinate",
+      ],
+    },
+    {
+      id: "ccss-writing.7.L.2b",
+      title: "Spell the hard academic words too",
+      description:
+        "I can spell the longer, affixed words of grade-seven reading and writing correctly.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.7.2b" }],
+      prerequisites: ["ccss-writing.6.L.2b"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-7-2b"],
+      evidenceStatements: [
+        "Spells grade-level academic and content words, including commonly misspelled and affixed forms, correctly in final drafts",
+        "Keeps a personal list of troublesome words and shows them resolved in later work",
+      ],
+    },
+    {
+      id: "ccss-writing.7.L.2",
+      title: "Finish with grade-seven mechanics",
+      description:
+        "I can hand in work whose adjective commas and spelling hold up under a reader's eye.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.7.2" }],
+      prerequisites: ["ccss-writing.7.L.2a", "ccss-writing.7.L.2b"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-7-2"],
+      evidenceStatements: [
+        "Applies capitalization, punctuation, and spelling conventions, including coordinate-adjective commas, across a finished piece",
+        "Catches most seeded mechanics errors in a provided passage in one editing pass",
+      ],
+    },
+
+    // Sentence construction — L.7.3 lettered part, then the umbrella.
+    {
+      id: "ccss-writing.7.L.3a",
+      title: "Cut the words that earn nothing",
+      description:
+        "I can say things precisely and concisely, trimming wordiness and repeats from my sentences.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.7.3a" }],
+      prerequisites: ["ccss-writing.6.L.3a"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-7-3a"],
+      evidenceStatements: [
+        "Trims wordy or redundant sentences so they state the idea precisely and concisely",
+        "Identifies the redundant phrase in a sentence, such as 'end result' or 'each and every', and removes it",
+      ],
+    },
+    {
+      id: "ccss-writing.7.L.3",
+      title: "Edit for economy of language",
+      description:
+        "I can apply precision and concision choices across a whole piece, not just in single sentences.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.7.3" }],
+      prerequisites: ["ccss-writing.7.L.3a"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-7-3"],
+      evidenceStatements: [
+        "Revises a full draft for wordiness and redundancy, reducing length without losing meaning",
+        "Shows a before-and-after pair and names what the trim gained",
+      ],
+    },
+
+    // Argument writing — W.7.1 lettered parts b-e (new skills; the
+    // attested ccss-writing.7.W.1 parent honestly covers the umbrella
+    // and letter a — see the SME sheet's parent-standard decisions).
+    {
+      id: "ccss-writing.7.W.1b",
+      title: "Reason logically from accurate sources",
+      description:
+        "I can support claims with logical reasoning and evidence from sources that are accurate and credible.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.1b" }],
+      prerequisites: ["ccss-writing.6.W.1b"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-7-1b"],
+      evidenceStatements: [
+        "Supports claims with logical reasoning and relevant evidence from accurate, credible sources",
+        "Demonstrates understanding of the topic by explaining why the chosen evidence is strong, not just present",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.1c",
+      title: "Weave claims, reasons, and evidence into one fabric",
+      description:
+        "I can use connecting words and clauses to create cohesion across my whole argument.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.1c" }],
+      prerequisites: ["ccss-writing.6.W.1c"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-7-1c"],
+      evidenceStatements: [
+        "Uses words, phrases, and clauses to create cohesion and clarify the relationships among claims, reasons, and evidence",
+        "Connects a counterclaim back to the main claim so the reader can follow the exchange",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.1d",
+      title: "Stay formal while you disagree",
+      description:
+        "I can keep a respectful, formal tone even where my argument pushes against other views.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.1d" }],
+      prerequisites: ["ccss-writing.6.W.1d"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-7-1d"],
+      evidenceStatements: [
+        "Maintains a formal style throughout an argument, including where it addresses opposing claims",
+        "Rewrites dismissive or mocking treatment of an opposing view into respectful, formal counterargument",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.1e",
+      title: "Conclude so the argument lands harder",
+      description:
+        "I can write an ending that both follows from my argument and strengthens its force.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.1e" }],
+      prerequisites: ["ccss-writing.6.W.1e"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-7-1e"],
+      evidenceStatements: [
+        "Writes a concluding statement or section that follows from and supports the argument presented",
+        "Shows how the conclusion adds support, such as answering the counterclaim or extending the stakes, rather than only restating",
+      ],
+    },
+
+    // Informative writing — W.7.2 and its lettered parts.
+    {
+      id: "ccss-writing.7.W.2a",
+      title: "Preview what the piece will cover",
+      description:
+        "I can open an informative piece by previewing what is coming and organizing it by a clear strategy.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.2a" }],
+      prerequisites: ["ccss-writing.6.W.2a"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-7-2a"],
+      evidenceStatements: [
+        "Introduces a topic clearly, previewing what is to follow",
+        "Organizes ideas using strategies such as definition, classification, comparison/contrast, and cause/effect, with formatting and graphics where useful",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.2b",
+      title: "Develop every section with chosen evidence",
+      description:
+        "I can back each part of an explanation with the relevant facts, examples, and quotations it needs.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.2b" }],
+      prerequisites: ["ccss-writing.5.W.2b"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-7-2b"],
+      evidenceStatements: [
+        "Develops the topic with relevant facts, definitions, concrete details, quotations, and examples, section by section",
+        "Rejects available but irrelevant information, keeping only what develops the section's idea",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.2c",
+      title: "Use transitions as the piece's connective tissue",
+      description:
+        "I can choose transitions that both bind the piece together and spell out how its concepts relate.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.2c" }],
+      prerequisites: ["ccss-writing.6.W.2c"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-7-2c"],
+      evidenceStatements: [
+        "Uses appropriate transitions to create cohesion and clarify the relationships among ideas and concepts",
+        "Audits a draft's transitions and upgrades those that connect without clarifying",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.2d",
+      title: "Keep technical wording exact under pressure",
+      description:
+        "I can explain complex ideas without letting my precise, subject-specific wording slip.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.2d" }],
+      prerequisites: ["ccss-writing.6.W.2d"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-7-2d"],
+      evidenceStatements: [
+        "Uses precise language and domain-specific vocabulary to inform about or explain the topic, even in its most complex sections",
+        "Finds where a draft's technical wording went vague under complexity and restores precision",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.2e",
+      title: "Carry formality through every element",
+      description:
+        "I can hold the formal style of an explanation through its headings, captions, and asides too.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.2e" }],
+      prerequisites: ["ccss-writing.6.W.2e"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-7-2e"],
+      evidenceStatements: [
+        "Establishes and maintains a formal style across all elements of an informative piece, including headings and captions",
+        "Normalizes a draft whose body is formal but whose titles or asides slip casual",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.2f",
+      title: "Make the conclusion do supporting work",
+      description:
+        "I can end an explanation with a conclusion that follows from it and reinforces its main idea.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.2f" }],
+      prerequisites: ["ccss-writing.6.W.2f"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-7-2f"],
+      evidenceStatements: [
+        "Writes a concluding statement or section that follows from and supports the information or explanation presented",
+        "Strengthens an ending so it reinforces the explanation's central idea rather than trailing off",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.2",
+      title: "Analyze a topic, then explain it whole",
+      description:
+        "I can select, organize, and analyze content to explain a topic through one coherent piece.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.2" }],
+      prerequisites: [
+        "ccss-writing.7.W.2a",
+        "ccss-writing.7.W.2b",
+        "ccss-writing.7.W.2c",
+        "ccss-writing.7.W.2d",
+        "ccss-writing.7.W.2e",
+        "ccss-writing.7.W.2f",
+      ],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-7-2"],
+      evidenceStatements: [
+        "Produces a complete informative piece that examines a topic through selected, organized, and analyzed content",
+        "Sustains preview, development, cohesion, precision, and formality as one system across the piece",
+      ],
+    },
+
+    // Narrative writing — W.7.3 and its lettered parts.
+    {
+      id: "ccss-writing.7.W.3a",
+      title: "Establish a point of view on the events",
+      description:
+        "I can open a story that sets its context, fixes who sees the events, and orders them logically.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.3a" }],
+      prerequisites: ["ccss-writing.6.W.3a"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-7-3a"],
+      evidenceStatements: [
+        "Engages and orients the reader by establishing a context and point of view and introducing a narrator or characters",
+        "Keeps the chosen point of view consistent while the event sequence unfolds logically",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.3b",
+      title: "Deploy technique where the story needs it",
+      description:
+        "I can decide which moments need dialogue, which need pacing changes, and which need description.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.3b" }],
+      prerequisites: ["ccss-writing.6.W.3b"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-7-3b"],
+      evidenceStatements: [
+        "Uses dialogue, pacing, and description deliberately, matching the technique to what each scene requires",
+        "Justifies or shows a technique choice, such as slowing pace at the turning point",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.3c",
+      title: "Keep a layered timeline readable",
+      description:
+        "I can use varied transitions so readers follow sequence even through flashbacks or setting changes.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.3c" }],
+      prerequisites: ["ccss-writing.6.W.3c"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-7-3c"],
+      evidenceStatements: [
+        "Uses a variety of transition words, phrases, and clauses to convey sequence and signal shifts from one time frame or setting to another",
+        "Makes a nonlinear passage, such as a flashback, readable through its transitions",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.3d",
+      title: "Write action a reader can feel",
+      description:
+        "I can capture action and experience with precise words, relevant details, and sensory language.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.3d" }],
+      prerequisites: ["ccss-writing.6.W.3d"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-7-3d"],
+      evidenceStatements: [
+        "Captures the action of a scene with precise words and phrases, relevant descriptive details, and sensory language",
+        "Revises a flat action passage so the movement and sensation come through",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.3e",
+      title: "End with reflection, not just resolution",
+      description:
+        "I can close a story with an ending that follows from events and looks back on what they meant.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.3e" }],
+      prerequisites: ["ccss-writing.6.W.3e"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-7-3e"],
+      evidenceStatements: [
+        "Writes a conclusion that follows from and reflects on the narrated experiences or events",
+        "Adds a reflective beat to a plot-only ending so the story says what it meant",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.3",
+      title: "Command a narrative's point of view and shape",
+      description:
+        "I can write a story whose viewpoint, techniques, layered timeline, and reflective close cohere.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.3" }],
+      prerequisites: [
+        "ccss-writing.7.W.3a",
+        "ccss-writing.7.W.3b",
+        "ccss-writing.7.W.3c",
+        "ccss-writing.7.W.3d",
+        "ccss-writing.7.W.3e",
+      ],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-7-3"],
+      evidenceStatements: [
+        "Produces a complete real or imagined narrative with controlled point of view, technique, and well-structured event sequences",
+        "Sustains viewpoint and tone from the hook through the reflective conclusion",
+      ],
+    },
+
+    // Production, technology, research — W.7 codes.
+    {
+      id: "ccss-writing.7.W.4",
+      title: "Deliver reader-ready work on any task",
+      description:
+        "I can produce writing whose development, organization, and style fit whatever task, purpose, and audience I am given.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.4" }],
+      prerequisites: ["ccss-writing.6.W.4"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-7-4"],
+      evidenceStatements: [
+        "Produces clear, coherent writing appropriate to task, purpose, and audience across different genres and assignments",
+        "Names or shows the development, organization, and style decisions made for a specific audience",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.5",
+      title: "Revise with purpose and audience as the test",
+      description:
+        "I can judge each revision by whether it serves my purpose and audience better, not just by length.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.5" }],
+      prerequisites: ["ccss-writing.6.W.5"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-7-5"],
+      evidenceStatements: [
+        "Improves a draft by planning, revising, editing, or rewriting, with some peer and adult support, focusing on how well purpose and audience have been addressed",
+        "Evaluates a proposed change against the piece's purpose and accepts or rejects it accordingly",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.6",
+      title: "Publish with links and cited sources",
+      description:
+        "I can publish writing online that links to its sources and cites them, working with others as I go.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.6" }],
+      prerequisites: ["ccss-writing.6.W.6"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-7-6"],
+      evidenceStatements: [
+        "Uses technology to produce and publish writing that links to and cites sources",
+        "Interacts and collaborates with others through the publishing tool, including on sources and citations",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.7",
+      title: "Let findings breed better questions",
+      description:
+        "I can research a question across sources and come away with sharper follow-up questions to pursue.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.7" }],
+      prerequisites: ["ccss-writing.6.W.7"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-7-7"],
+      evidenceStatements: [
+        "Conducts a short research project answering a question with several sources",
+        "Generates additional related, focused questions for further research and investigation from what was found",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.8",
+      title: "Search smart, assess, and cite",
+      description:
+        "I can use effective search terms, judge each source's credibility and accuracy, and cite what I use.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.8" }],
+      prerequisites: ["ccss-writing.6.W.8"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-7-8"],
+      evidenceStatements: [
+        "Gathers information using effective search terms and assesses the accuracy and credibility of each source",
+        "Quotes or paraphrases without plagiarizing, following a standard citation format",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.9a",
+      title: "Write literary analysis the grade-seven way",
+      description:
+        "I can write about fiction, drama, and poetry using the comparisons and lenses I learned this year.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.9a" }],
+      prerequisites: ["ccss-writing.6.W.9a"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-7-9a"],
+      evidenceStatements: [
+        "Writes about literature applying grade-7 analysis, such as comparing a fictional portrayal with a historical account of the same period",
+        "Supports the analysis with cited evidence from the literary text",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.9b",
+      title: "Audit an author's reasoning in writing",
+      description:
+        "I can write about nonfiction by tracing its argument and judging whether the evidence holds up.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.9b" }],
+      prerequisites: ["ccss-writing.6.W.9b"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-7-9b"],
+      evidenceStatements: [
+        "Writes about literary nonfiction applying grade-7 analysis, assessing whether the reasoning is sound and the evidence relevant and sufficient",
+        "Cites the specific passages whose reasoning or evidence the written assessment judges",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.9",
+      title: "Make texts testify for your thinking",
+      description:
+        "I can draw the right evidence out of fiction or nonfiction to carry my analysis and research.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.9" }],
+      prerequisites: ["ccss-writing.7.W.9a", "ccss-writing.7.W.9b"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-7-9"],
+      evidenceStatements: [
+        "Draws evidence from literary or informational texts to support analysis, reflection, and research",
+        "Selects the strongest available evidence for a claim and explains or shows why it beats the alternatives",
+      ],
+    },
+    {
+      id: "ccss-writing.7.W.10",
+      title: "Balance deadlines across writing projects",
+      description:
+        "I can keep several pieces moving: long ones through research and revision, short ones to their due dates.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.10" }],
+      prerequisites: ["ccss-writing.7.W.2", "ccss-writing.7.W.3", "ccss-writing.7.W.4"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-7-10"],
+      evidenceStatements: [
+        "Writes routinely over extended time frames, allotting time for research, reflection, and revision",
+        "Writes routinely in shorter time frames for a range of discipline-specific tasks, purposes, and audiences, at the learner's own pace",
+      ],
+    },
   ],
 };
