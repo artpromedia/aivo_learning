@@ -3,11 +3,11 @@
   "reviewState": "draft",
   "reviewer": null,
   "reference": "Wave 2 item catalogue and generated crosswalk at PR #384 aacc32e9",
-  "scope": "The 229 legacy IDs unresolved at the Wave 2 baseline. The 39 math and Nova IDs were inspected against bank items or lesson objectives. Three Grade 4 bank aliases were mapped from code, grade and content evidence. The remaining dispositions queue semantic review or explain a hold.",
+  "scope": "The 229 legacy IDs unresolved at the Wave 2 baseline. All 39 math and Nova IDs were inspected against bank items or lesson objectives. Twenty legacy bank aliases were mapped from code, grade and content evidence. The other math and Nova IDs have documented holds. The remaining dispositions queue semantic review.",
   "counts": {
-    "candidate_for_adjudication": 18,
-    "hold": 18,
+    "hold": 19,
     "mapped_in_first_tranche": 3,
+    "mapped_in_followup": 17,
     "queued_for_semantic_review": 190
   },
   "entries": [
@@ -972,8 +972,8 @@
         "v2"
       ],
       "priorEvidence": "adjudicated: Grade-7 circles is 7.G.B.4, absent from catalogue; ccss.math.7.g.b.6 covers area/surface-area/volume of polygonal shapes, not circles.",
-      "disposition": "candidate_for_adjudication",
-      "reason": "The item computes the circumference of a garden given its radius. It does not assess area derivation.",
+      "disposition": "mapped_in_followup",
+      "reason": "The only legacy use, math-7-circumference-05, is at Grade 7 and cites 7.G.B.4, an exact code match. The item computes the circumference of a garden given its radius. It does not assess area derivation. This association supplies no v3 slot credit.",
       "legacyBankExamples": [
         {
           "bank": 2,
@@ -999,7 +999,8 @@
             "Shows informally how cutting a circle into wedges and rearranging them links its area to half the circumference times the radius"
           ]
         }
-      ]
+      ],
+      "mappedGraphId": "ccss.math.7.g.b.4"
     },
     {
       "sourceId": "math.comparison.1",
@@ -1007,8 +1008,8 @@
         "v2"
       ],
       "priorEvidence": "adjudicated: Grade-1 number comparison (1.NBT.B.3) absent; grade-1 skills are shapes, time, place value, addition — none is comparison.",
-      "disposition": "candidate_for_adjudication",
-      "reason": "The item selects the comparison sign for a pair of two-digit numbers, the second evidence statement.",
+      "disposition": "mapped_in_followup",
+      "reason": "The only legacy use, math-1-compare-numbers-04, is at Grade 1 and cites 1.NBT.B.3, an exact code match. The item selects the comparison sign for a pair of two-digit numbers, the second evidence statement. This association supplies no v3 slot credit.",
       "legacyBankExamples": [
         {
           "bank": 2,
@@ -1034,7 +1035,8 @@
             "Writes or selects the correct symbol (>, =, or <) for a pair of two-digit numbers and shows the comparison with a model when asked"
           ]
         }
-      ]
+      ],
+      "mappedGraphId": "ccss.math.1.nbt.b.3"
     },
     {
       "sourceId": "math.complex-numbers.11",
@@ -1077,7 +1079,7 @@
         "v2"
       ],
       "priorEvidence": "adjudicated: Grade-4 decimal standards (4.NF.C.6/7) absent; grade-4 catalogue skills are multi-digit add/subtract, like-denominator fractions, word problems.",
-      "disposition": "candidate_for_adjudication",
+      "disposition": "hold",
       "reason": "The only legacy item, math-4-compare-decimals-05, cites 4.NF.C.7 but includes a thousandths choice. The current Grade 4 skill ccss.math.4.nf.c.7 compares through hundredths. Hold this alias until the precision mismatch is addressed.",
       "legacyBankExamples": [
         {
@@ -1112,8 +1114,8 @@
         "v2"
       ],
       "priorEvidence": "adjudicated: Grade-3 division (3.OA.A.2, 3.OA.C.7) absent; ccss.math.3.oa.a.1 describes interpreting products (multiplication), not division.",
-      "disposition": "candidate_for_adjudication",
-      "reason": "The item asks for the unknown group size in a sharing story within 100. Its recorded standard supports multiplication and division in context.",
+      "disposition": "mapped_in_followup",
+      "reason": "The only legacy use, math-3-share-stickers-05, is at Grade 3 and cites 3.OA.A.3, an exact code match. The item asks for the unknown group size in a sharing story within 100. Its recorded standard supports multiplication and division in context. This association supplies no v3 slot credit.",
       "legacyBankExamples": [
         {
           "bank": 2,
@@ -1139,7 +1141,8 @@
             "Chooses multiplication or division to match the story and explains or shows why that operation fits"
           ]
         }
-      ]
+      ],
+      "mappedGraphId": "ccss.math.3.oa.a.3"
     },
     {
       "sourceId": "math.exponents.8",
@@ -1147,8 +1150,8 @@
         "v2"
       ],
       "priorEvidence": "adjudicated: Grade-8 integer-exponent properties (8.EE.A.1) absent; ccss.math.hsn.rn.a.1 is rational exponents at gradeBand 9 — different skill and grade.",
-      "disposition": "candidate_for_adjudication",
-      "reason": "The item applies the same-base product rule with integer exponents.",
+      "disposition": "mapped_in_followup",
+      "reason": "The only legacy use, math-8-exponent-product-01, is at Grade 8 and cites 8.EE.A.1, an exact code match. The item applies the same-base product rule with integer exponents. This association supplies no v3 slot credit.",
       "legacyBankExamples": [
         {
           "bank": 2,
@@ -1174,7 +1177,8 @@
             "Rewrites a negative exponent as a reciprocal and evaluates, such as simplifying a product of powers to 1/27"
           ]
         }
-      ]
+      ],
+      "mappedGraphId": "ccss.math.8.ee.a.1"
     },
     {
       "sourceId": "math.expressions.6",
@@ -1182,8 +1186,8 @@
         "v2"
       ],
       "priorEvidence": "adjudicated: Grade-6 expressions (6.EE.A.2) absent; ccss.math.6.ee.b.5 is solving equations, a different skill, and HSA-SSE skills are gradeBand 9.",
-      "disposition": "candidate_for_adjudication",
-      "reason": "The item selects a variable expression for a verbal subtraction-and-multiplication description.",
+      "disposition": "mapped_in_followup",
+      "reason": "The only legacy use, math-6-write-expression-03, is at Grade 6 and cites 6.EE.A.2a, an exact code match. The item selects a variable expression for a verbal subtraction-and-multiplication description. This association supplies no v3 slot credit.",
       "legacyBankExamples": [
         {
           "bank": 2,
@@ -1209,7 +1213,8 @@
             "Reads an expression back into words, keeping the operation order the expression shows"
           ]
         }
-      ]
+      ],
+      "mappedGraphId": "ccss.math.6.ee.a.2a"
     },
     {
       "sourceId": "math.fraction-division.5",
@@ -1217,8 +1222,8 @@
         "v2"
       ],
       "priorEvidence": "adjudicated: Grade-5 fraction division (5.NF.B.7) absent; ccss.math.5.nf.a.1 is addition/subtraction, not division.",
-      "disposition": "candidate_for_adjudication",
-      "reason": "The item asks how many quarter-cup portions fit into three cups, with context units. The visual model and equation are unobserved.",
+      "disposition": "mapped_in_followup",
+      "reason": "The only legacy use, math-5-divide-unit-fraction-06, is at Grade 5 and cites 5.NF.B.7c, an exact code match. The item asks how many quarter-cup portions fit into three cups, with context units. The visual model and equation are unobserved. This association supplies no v3 slot credit.",
       "legacyBankExamples": [
         {
           "bank": 2,
@@ -1244,7 +1249,8 @@
             "States the answer in the story's units, such as servings made or chocolate each person gets"
           ]
         }
-      ]
+      ],
+      "mappedGraphId": "ccss.math.5.nf.b.7c"
     },
     {
       "sourceId": "math.fraction-division.6",
@@ -1252,8 +1258,8 @@
         "v2"
       ],
       "priorEvidence": "adjudicated: Grade-6 fraction division (6.NS.A.1) absent; grade-6 catalogue skills are equations, ratios, statistics.",
-      "disposition": "candidate_for_adjudication",
-      "reason": "The item computes a quotient of two fractions. The visual representation and explanation are unobserved.",
+      "disposition": "mapped_in_followup",
+      "reason": "The only legacy use, math-6-divide-fractions-02, is at Grade 6 and cites 6.NS.A.1, an exact code match. The item computes a quotient of two fractions. The visual representation and explanation are unobserved. This association supplies no v3 slot credit.",
       "legacyBankExamples": [
         {
           "bank": 2,
@@ -1280,7 +1286,8 @@
             "Solves a story problem requiring division of fractions by fractions and states the answer in the story's units"
           ]
         }
-      ]
+      ],
+      "mappedGraphId": "ccss.math.6.ns.a.1"
     },
     {
       "sourceId": "math.fraction-multiplication.5",
@@ -1371,8 +1378,8 @@
         "v2"
       ],
       "priorEvidence": "adjudicated: Grade-8 linear equations (8.EE.C.7) absent; ccss.math.8.ee.b.5 covers graphing proportional relationships only, and systems are the separate math.systems-of-equations.8 id.",
-      "disposition": "candidate_for_adjudication",
-      "reason": "The item solves a linear equation with parentheses. It lacks a substitution check.",
+      "disposition": "mapped_in_followup",
+      "reason": "The only legacy use, math-8-solve-distribute-03, is at Grade 8 and cites 8.EE.C.7b, an exact code match. The item solves a linear equation with parentheses. It lacks a substitution check. This association supplies no v3 slot credit.",
       "legacyBankExamples": [
         {
           "bank": 2,
@@ -1398,7 +1405,8 @@
             "Checks a solution by substitution into the original equation"
           ]
         }
-      ]
+      ],
+      "mappedGraphId": "ccss.math.8.ee.c.7b"
     },
     {
       "sourceId": "math.linear-equations.9",
@@ -1406,8 +1414,8 @@
         "v2"
       ],
       "priorEvidence": "adjudicated: Solving linear equations in one variable (HSA-REI.B.3) absent; ccss.math.hsa.rei.c.6 is systems, which the separate math.systems.9 id covers.",
-      "disposition": "candidate_for_adjudication",
-      "reason": "The item solves a one-variable numerical linear equation. The grade and exact standard agree.",
+      "disposition": "mapped_in_followup",
+      "reason": "The only legacy use, math-9-linear-eq-01, is at Grade 9 and cites HSA.REI.B.3, an exact code match. The item solves a one-variable numerical linear equation. The grade and exact standard agree. This association supplies no v3 slot credit.",
       "legacyBankExamples": [
         {
           "bank": 2,
@@ -1433,7 +1441,8 @@
             "Solves and represents a linear inequality, reversing its direction after division by a negative coefficient and separating cases when a literal coefficient’s sign is unspecified."
           ]
         }
-      ]
+      ],
+      "mappedGraphId": "ccss.math.hsa.rei.b.3"
     },
     {
       "sourceId": "math.logarithms.11",
@@ -1476,8 +1485,8 @@
         "v2"
       ],
       "priorEvidence": "adjudicated: Grade-2 money (2.MD.C.8) absent; grade-2 catalogue skills are shapes, length, place value, add/subtract.",
-      "disposition": "candidate_for_adjudication",
-      "reason": "The item totals a mix of quarters and dimes and selects the total in cents.",
+      "disposition": "mapped_in_followup",
+      "reason": "The only legacy use, math-2-count-coins-04, is at Grade 2 and cites 2.MD.C.8, an exact code match. The item totals a mix of quarters and dimes and selects the total in cents. This association supplies no v3 slot credit.",
       "legacyBankExamples": [
         {
           "bank": 2,
@@ -1503,7 +1512,8 @@
             "Solves a one-step money story, such as how many cents are left after buying an item, and records the answer with the $ or ¢ symbol"
           ]
         }
-      ]
+      ],
+      "mappedGraphId": "ccss.math.2.md.c.8"
     },
     {
       "sourceId": "math.multiplication.4",
@@ -1547,8 +1557,8 @@
         "v2"
       ],
       "priorEvidence": "adjudicated: Grade-5 order of operations (5.OA.A.1) absent; grade-5 catalogue skills are coordinate plotting, multi-digit multiplication, fraction add/subtract.",
-      "disposition": "candidate_for_adjudication",
-      "reason": "The item evaluates an expression that contains parentheses, matching the first evidence statement.",
+      "disposition": "mapped_in_followup",
+      "reason": "The only legacy use, math-5-order-ops-04, is at Grade 5 and cites 5.OA.A.1, an exact code match. The item evaluates an expression that contains parentheses, matching the first evidence statement. This association supplies no v3 slot credit.",
       "legacyBankExamples": [
         {
           "bank": 2,
@@ -1574,7 +1584,8 @@
             "Shows how moving the parentheses in an expression changes its value, with one worked pair"
           ]
         }
-      ]
+      ],
+      "mappedGraphId": "ccss.math.5.oa.a.1"
     },
     {
       "sourceId": "math.percent-change.7",
@@ -1582,8 +1593,8 @@
         "v2"
       ],
       "priorEvidence": "adjudicated: Percent problems incl. percent change are 7.RP.A.3, absent; ccss.math.7.rp.a.2 (recognize proportional relationships) is a different described skill.",
-      "disposition": "candidate_for_adjudication",
-      "reason": "The item selects the percent increase from $40 to $50. It does not explicitly ask the learner to state the reference amount.",
+      "disposition": "mapped_in_followup",
+      "reason": "The only legacy use, math-7-percent-increase-04, is at Grade 7 and cites 7.RP.A.3, an exact code match. The item selects the percent increase from $40 to $50. It does not explicitly ask the learner to state the reference amount. This association supplies no v3 slot credit.",
       "legacyBankExamples": [
         {
           "bank": 2,
@@ -1609,7 +1620,8 @@
             "Computes a percent increase, decrease, or error and explains what the percent is of"
           ]
         }
-      ]
+      ],
+      "mappedGraphId": "ccss.math.7.rp.a.3"
     },
     {
       "sourceId": "math.place-value.5",
@@ -1617,8 +1629,8 @@
         "v2"
       ],
       "priorEvidence": "adjudicated: Grade-5 place value incl. decimals (5.NBT.A.1/3) absent; 1.nbt.b.2 and 2.nbt.a.1 are early-grade place value, a clearly different band, and 5.nbt.b.5 is multiplication.",
-      "disposition": "candidate_for_adjudication",
-      "reason": "The item multiplies 3.06 by ten and checks the result. It does not elicit an explanation of the place-value pattern.",
+      "disposition": "mapped_in_followup",
+      "reason": "The only legacy use, math-5-times-ten-01, is at Grade 5 and cites 5.NBT.A.2, an exact code match. The item multiplies 3.06 by ten and checks the result. It does not elicit an explanation of the place-value pattern. This association supplies no v3 slot credit.",
       "legacyBankExamples": [
         {
           "bank": 2,
@@ -1644,7 +1656,8 @@
             "Writes powers of 10 in exponent form, such as 10 to the third for 1000, and uses them in a product or quotient"
           ]
         }
-      ]
+      ],
+      "mappedGraphId": "ccss.math.5.nbt.a.2"
     },
     {
       "sourceId": "math.place_value.4",
@@ -1723,8 +1736,8 @@
         "v2"
       ],
       "priorEvidence": "adjudicated: Grade-7 probability (7.SP.C) absent; grade-7 catalogue skills are geometry measurement, rational numbers, proportional relationships.",
-      "disposition": "candidate_for_adjudication",
-      "reason": "The legacy umbrella code splits in the graph. The question names fixed marble counts and one random draw, so an equal-chance model for individual marbles fits 7a and excludes the empirical frequency model in 7b.",
+      "disposition": "mapped_in_followup",
+      "reason": "The only legacy use, math-7-probability-not-blue-06, is at Grade 7 and cites umbrella 7.SP.C.7 and fits the theoretical case 7.SP.C.7a. The legacy umbrella code splits in the graph. The question names fixed marble counts and one random draw, so an equal-chance model for individual marbles fits 7a and excludes the empirical frequency model in 7b. This association supplies no v3 slot credit.",
       "legacyBankExamples": [
         {
           "bank": 2,
@@ -1750,7 +1763,8 @@
             "Uses the model to find the probability of an event, such as drawing a named student from a class at random"
           ]
         }
-      ]
+      ],
+      "mappedGraphId": "ccss.math.7.sp.c.7a"
     },
     {
       "sourceId": "math.problem_solving.3",
@@ -1758,8 +1772,8 @@
         "v2"
       ],
       "priorEvidence": "adjudicated: Grade-3 two-step word problems (3.OA.D.8) absent; grade-3 catalogue skills (area, unit fractions, interpret products) do not describe general problem solving.",
-      "disposition": "candidate_for_adjudication",
-      "reason": "The item models multiplication followed by subtraction in one story. It asks for the result alone, so no credit for an equation or reasonableness check.",
+      "disposition": "mapped_in_followup",
+      "reason": "The only legacy use, math-3-pencil-packs-06, is at Grade 3 and cites 3.OA.D.8, an exact code match. The item models multiplication followed by subtraction in one story. It asks for the result alone, so no credit for an equation or reasonableness check. This association supplies no v3 slot credit.",
       "legacyBankExamples": [
         {
           "bank": 2,
@@ -1785,7 +1799,8 @@
             "Checks an answer's reasonableness with a rounding-based estimate or another mental check, and says whether the answer fits"
           ]
         }
-      ]
+      ],
+      "mappedGraphId": "ccss.math.3.oa.d.8"
     },
     {
       "sourceId": "math.rounding.3",
@@ -1793,8 +1808,8 @@
         "v2"
       ],
       "priorEvidence": "adjudicated: Grade-3 rounding (3.NBT.A.1) absent; grade-3 catalogue skills are area, unit fractions, interpret products.",
-      "disposition": "candidate_for_adjudication",
-      "reason": "The item rounds a whole number to the nearest ten. It omits the requested justification, so no credit for the full evidence.",
+      "disposition": "mapped_in_followup",
+      "reason": "The only legacy use, math-3-round-tens-02, is at Grade 3 and cites 3.NBT.A.1, an exact code match. The item rounds a whole number to the nearest ten. It omits the requested justification, so no credit for the full evidence. This association supplies no v3 slot credit.",
       "legacyBankExamples": [
         {
           "bank": 2,
@@ -1820,7 +1835,8 @@
             "Names or selects the two tens (or hundreds) a number sits between before rounding"
           ]
         }
-      ]
+      ],
+      "mappedGraphId": "ccss.math.3.nbt.a.1"
     },
     {
       "sourceId": "math.scientific-notation.8",
@@ -1911,8 +1927,8 @@
         "v2"
       ],
       "priorEvidence": "adjudicated: Grade-2 skip counting by 5s/10s/100s (2.NBT.A.2) absent; ccss.math.k.cc.a.1 (count by tens) is a K skill, a different band and level.",
-      "disposition": "candidate_for_adjudication",
-      "reason": "The item extends a sequence starting at a multiple of five, one of the skill’s stated cases.",
+      "disposition": "mapped_in_followup",
+      "reason": "The only legacy use, math-2-skip-count-fives-01, is at Grade 2 and cites 2.NBT.A.2, an exact code match. The item extends a sequence starting at a multiple of five, one of the skill’s stated cases. This association supplies no v3 slot credit.",
       "legacyBankExamples": [
         {
           "bank": 2,
@@ -1938,7 +1954,8 @@
             "Skip-counts by 5s or 10s starting from a multiple of that number, and by 100s from any whole hundred"
           ]
         }
-      ]
+      ],
+      "mappedGraphId": "ccss.math.2.nbt.a.2"
     },
     {
       "sourceId": "math.transformations.12",

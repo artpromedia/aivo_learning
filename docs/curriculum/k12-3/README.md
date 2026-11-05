@@ -1,36 +1,42 @@
 # K12-3 draft item bank
 
-The first tranche covers Grade 4 math. All v3 records have provenance
-`ai_drafted` and reviewer `null`. The bank is an authoring input for human
-review. Import, calibration and runtime delivery require separate decisions.
+The draft bank covers math from Kindergarten through Grade 8. All v3 records
+have provenance `ai_drafted` and reviewer `null`. Independent item checks
+support authoring coverage. Import, calibration and runtime delivery require
+separate decisions.
 
-## Grade 4 math
+## K–8 math
 
-| Slice | Skills | Evidence statements | Draft items |
-|---|---:|---:|---:|
-| Geometry and measurement | 10 | 21 | 63 |
-| Place value and operations in base ten | 6 | 12 | 36 |
-| Fractions and decimals | 12 | 23 | 69 |
-| Operations and algebraic thinking | 6 | 14 | 42 |
-| Total | 34 | 70 | 210 |
+| Grade | Universe entries | Skills | Evidence statements | Draft items |
+|---|---:|---:|---:|---:|
+| K | 25 | 24 | 46 | 138 |
+| 1 | 24 | 24 | 47 | 141 |
+| 2 | 28 | 30 | 60 | 180 |
+| 3 | 37 | 33 | 66 | 198 |
+| 4 | 37 | 34 | 70 | 210 |
+| 5 | 40 | 32 | 64 | 192 |
+| 6 | 47 | 43 | 85 | 255 |
+| 7 | 43 | 37 | 72 | 216 |
+| 8 | 36 | 32 | 66 | 198 |
+| Total | 317 | 289 | 576 | 1,728 |
 
-The item layer is complete for 37 Grade 4 math universe entries. Each
-statement has an easier, on-level and harder item. The tranche contains 20
-multiple-choice items and 190 constructed-response items with scoring
-criteria. The latter elicit work such as drawing an angle, building a model,
-or explaining a regrouping step. They require an import and scoring path that
-supports those responses before delivery.
+The draft item layer is complete for the 317 K–8 math universe entries.
+Each statement has an easier, on-level and harder item. The bank contains
+75 multiple-choice items and 1,653 constructed-response items. Constructed
+responses elicit work such as drawing an angle, building a model, or explaining
+a regrouping step. They require an import and scoring path that supports those
+responses before delivery.
 
-An independent check re-solved the items in all four slices. Revisions made
-rectangle and angle stimuli executable, clarified number-line and area-model
-directions, checked comparison referents and remainder contexts, and tightened
-fraction equivalence, conversion and regrouping criteria. The full corpus
-check compares the new stems with both legacy banks. Human review is pending.
+Independent checks re-solved the items and examined task scope and difficulty
+in each grade. Revisions specified shape materials and graph scales, aligned
+rounding and regrouping prompts with their rubrics, and made the assumptions
+for compound probability explicit. The full corpus check compares stems
+within v3 and against both legacy banks.
 
 ## Work order
 
 `item-work-order.json` lists the current catalogue evidence and all 18,663
-v3 slots. The first tranche fills 210, leaving 18,453 open. The work order
+v3 slots. The K–8 math tranche fills 1,728, leaving 16,935 open. The work order
 also lists 27 K–12 universe entries blocked at the skill layer. PreK and
 ADULT rows fall outside this K–12 work order.
 
@@ -42,8 +48,8 @@ transfer demanded by the task. Provide four distinct choices with one key,
 or an exemplar with observable criteria for a constructed response.
 
 `legacy-triage.json` records the 229 unmapped legacy IDs at the Wave 2
-baseline. Three Grade 4 aliases were mapped after checking code, grade and
-content. The remaining 226 are open, including the Grade 4 decimal alias
+baseline. Twenty math aliases were mapped after checking code, grade and
+content. The remaining 209 are open, including the Grade 4 decimal alias
 whose only item includes thousandths. Legacy associations grant no v3 slot
 credit. The legacy bank import path is governed separately by D-11.
 
