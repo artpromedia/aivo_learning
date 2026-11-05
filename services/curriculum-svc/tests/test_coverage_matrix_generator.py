@@ -70,8 +70,12 @@ def test_matrix_counts_are_derived_and_honest(tmp_path):
     # merge with the CCSS import's; only the 6.SP.B.5.context variant is
     # new (1872 -> 1873). SEL adversarial review: +1 — the
     # casel.sa.feelings.3 adoption was reverted into the split draft skill
-    # aivo.sel.3.early-warning-signals (1873 -> 1874).
-    assert summary["uniqueSkills"] == 1874
+    # aivo.sel.3.early-warning-signals (1873 -> 1874). K12-2 reading +
+    # writing slices: +603 — the ELA seed id convention (grade-first,
+    # ccss.ela.3.rf.4) differs from the CCSS import's spelling, so unlike
+    # math none of the 604 new skills merge; the same asymmetry already
+    # held for the pre-K12-2 ELA seeds (1874 -> 2477).
+    assert summary["uniqueSkills"] == 2477
 
     # Nothing may claim production_qualified: no task-quality evidence exists.
     assert summary["cellsByStatus"]["production_qualified"] == 0

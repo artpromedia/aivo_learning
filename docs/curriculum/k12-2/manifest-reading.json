@@ -5,9 +5,9 @@
   "gradeScope": "K-8",
   "summary": {
     "entries": 326,
-    "withExistingSkill": 20,
-    "withParentStandardSkill": 31,
-    "needingNewSkill": 275
+    "withExistingSkill": 314,
+    "withParentStandardSkill": 4,
+    "needingNewSkill": 8
   },
   "entries": [
     {
@@ -17,7 +17,9 @@
       "descriptor": "Figure out or clear up what unknown and multiple-meaning words and phrases mean in grade 1 reading and topics, using a mix of strategies",
       "framework": "CCSS-ELA",
       "code": "L.1.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.l.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-1-4a",
@@ -26,7 +28,9 @@
       "descriptor": "Use the rest of the sentence as a clue to what a word or phrase means",
       "framework": "CCSS-ELA",
       "code": "L.1.4a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.l.4a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-1-4b",
@@ -35,7 +39,9 @@
       "descriptor": "Use common prefixes and endings as clues to what a word means",
       "framework": "CCSS-ELA",
       "code": "L.1.4b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.l.4b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-1-4c",
@@ -44,7 +50,9 @@
       "descriptor": "Spot common root words, like look, and the forms made from them, like looks, looked, and looking",
       "framework": "CCSS-ELA",
       "code": "L.1.4c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.l.4c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-1-5",
@@ -53,7 +61,9 @@
       "descriptor": "Show you understand how words relate and how their meanings differ, with guidance and support from adults",
       "framework": "CCSS-ELA",
       "code": "L.1.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.l.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-1-5a",
@@ -62,7 +72,9 @@
       "descriptor": "Sort words into categories, like colors or clothing, to learn what each category means",
       "framework": "CCSS-ELA",
       "code": "L.1.5a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.l.5a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-1-5b",
@@ -71,7 +83,9 @@
       "descriptor": "Tell what a word means by its category and a key trait or two, like a duck is a bird that swims",
       "framework": "CCSS-ELA",
       "code": "L.1.5b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.l.5b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-1-5c",
@@ -80,7 +94,9 @@
       "descriptor": "Connect words to real life, like naming places at home that are cozy",
       "framework": "CCSS-ELA",
       "code": "L.1.5c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.l.5c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-1-5d",
@@ -89,7 +105,9 @@
       "descriptor": "Tell apart verbs that differ in manner (peek, stare) and adjectives in strength (large, gigantic) by defining, choosing, or acting them out",
       "framework": "CCSS-ELA",
       "code": "L.1.5d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.l.5d"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-1-6",
@@ -98,7 +116,9 @@
       "descriptor": "Use words and phrases gained from talk, reading, read-alouds, and responding to texts, including conjunctions like because for simple links",
       "framework": "CCSS-ELA",
       "code": "L.1.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.l.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-2-4",
@@ -108,7 +128,8 @@
       "framework": "CCSS-ELA",
       "code": "L.2.4",
       "existingSkillIds": [
-        "ccss.ela.2.l.4"
+        "ccss.ela.2.l.4",
+        "ccss.ela.2.l.4.strategies"
       ]
     },
     {
@@ -120,7 +141,8 @@
       "code": "L.2.4a",
       "existingSkillIds": [],
       "parentStandardSkillIds": [
-        "ccss.ela.2.l.4"
+        "ccss.ela.2.l.4",
+        "ccss.ela.2.l.4.strategies"
       ]
     },
     {
@@ -130,9 +152,8 @@
       "descriptor": "Work out what a new word means when a known prefix joins a known word, like happy and unhappy or tell and retell",
       "framework": "CCSS-ELA",
       "code": "L.2.4b",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.2.l.4"
+      "existingSkillIds": [
+        "ccss.ela.2.l.4b"
       ]
     },
     {
@@ -142,9 +163,8 @@
       "descriptor": "Use a root word you know as a clue to a new word with the same root, like addition and additional",
       "framework": "CCSS-ELA",
       "code": "L.2.4c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.2.l.4"
+      "existingSkillIds": [
+        "ccss.ela.2.l.4c"
       ]
     },
     {
@@ -154,9 +174,8 @@
       "descriptor": "Predict what a compound word means from the meanings of its parts, like birdhouse, bookshelf, or notebook",
       "framework": "CCSS-ELA",
       "code": "L.2.4d",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.2.l.4"
+      "existingSkillIds": [
+        "ccss.ela.2.l.4d"
       ]
     },
     {
@@ -166,9 +185,8 @@
       "descriptor": "Look up or double-check what words and phrases mean using glossaries and beginning dictionaries, in print or digital form",
       "framework": "CCSS-ELA",
       "code": "L.2.4e",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.2.l.4"
+      "existingSkillIds": [
+        "ccss.ela.2.l.4e"
       ]
     },
     {
@@ -178,7 +196,9 @@
       "descriptor": "Show you understand how words relate to each other and how their meanings differ",
       "framework": "CCSS-ELA",
       "code": "L.2.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.l.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-2-5a",
@@ -187,7 +207,9 @@
       "descriptor": "Connect words to real life, like describing foods that are spicy or juicy",
       "framework": "CCSS-ELA",
       "code": "L.2.5a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.l.5a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-2-5b",
@@ -196,7 +218,9 @@
       "descriptor": "Tell apart shades of meaning in closely related verbs (toss, throw, hurl) and adjectives (thin, slender, skinny, scrawny)",
       "framework": "CCSS-ELA",
       "code": "L.2.5b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.l.5b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-2-6",
@@ -205,7 +229,9 @@
       "descriptor": "Use words and phrases learned from talking, being read to, reading, and responding to texts, including adjectives and adverbs that describe",
       "framework": "CCSS-ELA",
       "code": "L.2.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.l.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-3-4",
@@ -214,7 +240,9 @@
       "descriptor": "Figure out or clear up what unknown and multiple-meaning words and phrases mean in grade 3 reading and topics, using a range of strategies",
       "framework": "CCSS-ELA",
       "code": "L.3.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.l.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-3-4a",
@@ -223,7 +251,9 @@
       "descriptor": "Use the rest of the sentence as a clue to what a word or phrase means",
       "framework": "CCSS-ELA",
       "code": "L.3.4a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.l.4a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-3-4b",
@@ -232,7 +262,9 @@
       "descriptor": "Work out what a new word means when a known affix joins a known word, like agreeable and disagreeable or heat and preheat",
       "framework": "CCSS-ELA",
       "code": "L.3.4b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.l.4b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-3-4c",
@@ -241,7 +273,9 @@
       "descriptor": "Use a root word you know as a clue to a new word with the same root, like company and companion",
       "framework": "CCSS-ELA",
       "code": "L.3.4c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.l.4c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-3-4d",
@@ -250,7 +284,9 @@
       "descriptor": "Pin down or double-check the exact meaning of key words and phrases using glossaries or beginning dictionaries, in print or digital form",
       "framework": "CCSS-ELA",
       "code": "L.3.4d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.l.4d"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-3-5",
@@ -259,7 +295,9 @@
       "descriptor": "Show you understand how words relate to each other and how their meanings differ",
       "framework": "CCSS-ELA",
       "code": "L.3.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.l.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-3-5a",
@@ -268,7 +306,9 @@
       "descriptor": "Tell the literal and nonliteral meanings of words and phrases apart in context, like take steps",
       "framework": "CCSS-ELA",
       "code": "L.3.5a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.l.5a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-3-5b",
@@ -277,7 +317,9 @@
       "descriptor": "Connect words to real life, like describing people who are friendly or helpful",
       "framework": "CCSS-ELA",
       "code": "L.3.5b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.l.5b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-3-5c",
@@ -286,7 +328,9 @@
       "descriptor": "Tell apart related words that describe states of mind or degrees of certainty, like knew, believed, suspected, heard, and wondered",
       "framework": "CCSS-ELA",
       "code": "L.3.5c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.l.5c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-3-6",
@@ -295,7 +339,9 @@
       "descriptor": "Learn and accurately use grade 3 conversational, academic, and subject words, including ones that signal where and when things happen",
       "framework": "CCSS-ELA",
       "code": "L.3.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.l.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-4-4",
@@ -304,7 +350,9 @@
       "descriptor": "Figure out or clear up what unknown and multiple-meaning words and phrases mean in grade 4 reading and topics, using a range of strategies",
       "framework": "CCSS-ELA",
       "code": "L.4.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.l.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-4-4a",
@@ -313,7 +361,9 @@
       "descriptor": "Use context, like definitions, examples, or restatements in the text, as a clue to what a word or phrase means",
       "framework": "CCSS-ELA",
       "code": "L.4.4a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.l.4a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-4-4b",
@@ -322,7 +372,9 @@
       "descriptor": "Use common grade 4 Greek and Latin affixes and roots as clues to a word's meaning, like telegraph, photograph, and autograph",
       "framework": "CCSS-ELA",
       "code": "L.4.4b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.l.4b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-4-4c",
@@ -331,7 +383,9 @@
       "descriptor": "Use print and digital references like dictionaries, glossaries, and thesauruses to find pronunciations and the exact meanings of key words",
       "framework": "CCSS-ELA",
       "code": "L.4.4c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.l.4c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-4-5",
@@ -340,7 +394,9 @@
       "descriptor": "Show you understand figurative language, how words relate, and the small differences in word meanings",
       "framework": "CCSS-ELA",
       "code": "L.4.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.l.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-4-5a",
@@ -349,7 +405,9 @@
       "descriptor": "Explain what simple similes and metaphors mean in context, like as pretty as a picture",
       "framework": "CCSS-ELA",
       "code": "L.4.5a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.l.5a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-4-5b",
@@ -358,7 +416,9 @@
       "descriptor": "Spot common idioms, adages, and proverbs and explain what they mean",
       "framework": "CCSS-ELA",
       "code": "L.4.5b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.l.5b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-4-5c",
@@ -367,7 +427,9 @@
       "descriptor": "Show what words mean by connecting them to their opposites (antonyms) and to words with similar but not identical meanings (synonyms)",
       "framework": "CCSS-ELA",
       "code": "L.4.5c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.l.5c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-4-6",
@@ -376,7 +438,9 @@
       "descriptor": "Learn and accurately use grade 4 academic and subject words, including ones for precise actions or emotions and ones basic to a topic",
       "framework": "CCSS-ELA",
       "code": "L.4.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.l.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-5-4",
@@ -385,7 +449,9 @@
       "descriptor": "Figure out or clear up what unknown and multiple-meaning words and phrases mean in grade 5 reading and topics, using a range of strategies",
       "framework": "CCSS-ELA",
       "code": "L.5.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.l.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-5-4a",
@@ -394,7 +460,9 @@
       "descriptor": "Use context, like cause-and-effect relationships and comparisons in the text, as a clue to what a word or phrase means",
       "framework": "CCSS-ELA",
       "code": "L.5.4a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.l.4a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-5-4b",
@@ -403,7 +471,9 @@
       "descriptor": "Use common grade 5 Greek and Latin affixes and roots as clues to a word's meaning, like photograph and photosynthesis",
       "framework": "CCSS-ELA",
       "code": "L.5.4b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.l.4b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-5-4c",
@@ -412,7 +482,9 @@
       "descriptor": "Use print and digital references like dictionaries, glossaries, and thesauruses to find pronunciations and the exact meanings of key words",
       "framework": "CCSS-ELA",
       "code": "L.5.4c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.l.4c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-5-5",
@@ -444,9 +516,8 @@
       "descriptor": "Spot common idioms, adages, and proverbs and explain what they mean",
       "framework": "CCSS-ELA",
       "code": "L.5.5b",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.5.l.5"
+      "existingSkillIds": [
+        "ccss.ela.5.l.5b"
       ]
     },
     {
@@ -456,9 +527,8 @@
       "descriptor": "Use how particular words relate, like synonyms, antonyms, and homographs, to understand each word better",
       "framework": "CCSS-ELA",
       "code": "L.5.5c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.5.l.5"
+      "existingSkillIds": [
+        "ccss.ela.5.l.5c"
       ]
     },
     {
@@ -468,7 +538,9 @@
       "descriptor": "Learn and accurately use grade 5 academic and subject words, including ones signaling contrast, addition, and other links, like however",
       "framework": "CCSS-ELA",
       "code": "L.5.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.l.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-6-4",
@@ -477,7 +549,9 @@
       "descriptor": "Work out or clear up what unknown and multiple-meaning words and phrases mean in grade 6 reading and topics, using a range of strategies",
       "framework": "CCSS-ELA",
       "code": "L.6.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.l.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-6-4a",
@@ -486,7 +560,9 @@
       "descriptor": "Use context, like the overall meaning of a sentence or a word's position and function, as a clue to what a word or phrase means",
       "framework": "CCSS-ELA",
       "code": "L.6.4a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.l.4a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-6-4b",
@@ -495,7 +571,9 @@
       "descriptor": "Use common grade 6 Greek or Latin affixes and roots as clues to a word's meaning, like audience, auditory, and audible",
       "framework": "CCSS-ELA",
       "code": "L.6.4b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.l.4b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-6-4c",
@@ -504,7 +582,9 @@
       "descriptor": "Use print and digital references like dictionaries and thesauruses to find a word's pronunciation, exact meaning, or part of speech",
       "framework": "CCSS-ELA",
       "code": "L.6.4c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.l.4c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-6-4d",
@@ -513,7 +593,9 @@
       "descriptor": "Double-check your first guess at what a word or phrase means, like testing it against the context or a dictionary",
       "framework": "CCSS-ELA",
       "code": "L.6.4d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.l.4d"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-6-5",
@@ -522,7 +604,9 @@
       "descriptor": "Show you understand figurative language, how words relate, and the small differences in word meanings",
       "framework": "CCSS-ELA",
       "code": "L.6.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.l.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-6-5a",
@@ -531,7 +615,9 @@
       "descriptor": "Make sense of figures of speech in context, like personification",
       "framework": "CCSS-ELA",
       "code": "L.6.5a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.l.5a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-6-5b",
@@ -540,7 +626,9 @@
       "descriptor": "Use how particular words relate, like cause-effect, part-whole, or item-category, to understand each word better",
       "framework": "CCSS-ELA",
       "code": "L.6.5b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.l.5b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-6-5c",
@@ -549,7 +637,9 @@
       "descriptor": "Tell apart the connotations of words that share a definition, like stingy, scrimping, economical, unwasteful, and thrifty",
       "framework": "CCSS-ELA",
       "code": "L.6.5c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.l.5c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-6-6",
@@ -558,7 +648,9 @@
       "descriptor": "Learn and accurately use grade 6 academic and subject words, and build vocabulary when a word matters for understanding or expression",
       "framework": "CCSS-ELA",
       "code": "L.6.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.l.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-7-4",
@@ -567,7 +659,9 @@
       "descriptor": "Work out or clear up what unknown and multiple-meaning words and phrases mean in grade 7 reading and topics, using a range of strategies",
       "framework": "CCSS-ELA",
       "code": "L.7.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.l.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-7-4a",
@@ -576,7 +670,9 @@
       "descriptor": "Use context, like the overall meaning of a sentence or a word's position and function, as a clue to what a word or phrase means",
       "framework": "CCSS-ELA",
       "code": "L.7.4a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.l.4a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-7-4b",
@@ -585,7 +681,9 @@
       "descriptor": "Use common grade 7 Greek or Latin affixes and roots as clues to a word's meaning, like belligerent, bellicose, and rebel",
       "framework": "CCSS-ELA",
       "code": "L.7.4b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.l.4b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-7-4c",
@@ -594,7 +692,9 @@
       "descriptor": "Use general and specialized references, print or digital, to find a word's pronunciation, exact meaning, or part of speech",
       "framework": "CCSS-ELA",
       "code": "L.7.4c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.l.4c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-7-4d",
@@ -603,7 +703,9 @@
       "descriptor": "Double-check your first guess at what a word or phrase means, like testing it against the context or a dictionary",
       "framework": "CCSS-ELA",
       "code": "L.7.4d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.l.4d"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-7-5",
@@ -612,7 +714,9 @@
       "descriptor": "Show you understand figurative language, how words relate, and the small differences in word meanings",
       "framework": "CCSS-ELA",
       "code": "L.7.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.l.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-7-5a",
@@ -621,7 +725,9 @@
       "descriptor": "Make sense of figures of speech in context, like literary, biblical, and mythological allusions",
       "framework": "CCSS-ELA",
       "code": "L.7.5a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.l.5a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-7-5b",
@@ -630,7 +736,9 @@
       "descriptor": "Use how particular words relate, like synonym and antonym pairs or analogies, to understand each word better",
       "framework": "CCSS-ELA",
       "code": "L.7.5b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.l.5b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-7-5c",
@@ -639,7 +747,9 @@
       "descriptor": "Tell apart the connotations of words that share a definition, like refined, respectful, polite, diplomatic, and condescending",
       "framework": "CCSS-ELA",
       "code": "L.7.5c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.l.5c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-7-6",
@@ -648,7 +758,9 @@
       "descriptor": "Learn and accurately use grade 7 academic and subject words, and build vocabulary when a word matters for understanding or expression",
       "framework": "CCSS-ELA",
       "code": "L.7.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.l.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-8-4",
@@ -657,7 +769,9 @@
       "descriptor": "Work out or clear up what unknown and multiple-meaning words or phrases mean in grade 8 reading and topics, using a range of strategies",
       "framework": "CCSS-ELA",
       "code": "L.8.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.l.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-8-4a",
@@ -666,7 +780,9 @@
       "descriptor": "Use context, like the overall meaning of a sentence or a word's position and function, as a clue to what a word or phrase means",
       "framework": "CCSS-ELA",
       "code": "L.8.4a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.l.4a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-8-4b",
@@ -675,7 +791,9 @@
       "descriptor": "Use common grade 8 Greek or Latin affixes and roots as clues to a word's meaning, like precede, recede, and secede",
       "framework": "CCSS-ELA",
       "code": "L.8.4b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.l.4b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-8-4c",
@@ -684,7 +802,9 @@
       "descriptor": "Use general and specialized references, print or digital, to find a word's pronunciation, exact meaning, or part of speech",
       "framework": "CCSS-ELA",
       "code": "L.8.4c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.l.4c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-8-4d",
@@ -693,7 +813,9 @@
       "descriptor": "Double-check your first guess at what a word or phrase means, like testing it against the context or a dictionary",
       "framework": "CCSS-ELA",
       "code": "L.8.4d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.l.4d"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-8-5",
@@ -702,7 +824,9 @@
       "descriptor": "Show you understand figurative language, how words relate, and the small differences in word meanings",
       "framework": "CCSS-ELA",
       "code": "L.8.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.l.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-8-5a",
@@ -711,7 +835,9 @@
       "descriptor": "Make sense of figures of speech in context, like verbal irony and puns",
       "framework": "CCSS-ELA",
       "code": "L.8.5a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.l.5a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-8-5b",
@@ -720,7 +846,9 @@
       "descriptor": "Use how particular words relate to each other to understand each word better",
       "framework": "CCSS-ELA",
       "code": "L.8.5b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.l.5b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-8-5c",
@@ -729,7 +857,9 @@
       "descriptor": "Tell apart the connotations of words that share a definition, like bullheaded, willful, firm, persistent, and resolute",
       "framework": "CCSS-ELA",
       "code": "L.8.5c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.l.5c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-8-6",
@@ -738,7 +868,9 @@
       "descriptor": "Learn and accurately use grade 8 academic and subject words, and build vocabulary when a word matters for understanding or expression",
       "framework": "CCSS-ELA",
       "code": "L.8.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.l.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-k-4",
@@ -747,7 +879,9 @@
       "descriptor": "Figure out or clear up what unknown and multiple-meaning words and phrases mean in kindergarten reading and topics",
       "framework": "CCSS-ELA",
       "code": "L.K.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.l.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-k-4a",
@@ -756,7 +890,9 @@
       "descriptor": "Spot a new meaning for a word you already know and use it correctly, like duck the bird and to duck down",
       "framework": "CCSS-ELA",
       "code": "L.K.4a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.l.4a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-k-4b",
@@ -765,7 +901,9 @@
       "descriptor": "Use the most common endings and prefixes, like -ed, -s, re-, un-, pre-, -ful, and -less, as clues to a new word's meaning",
       "framework": "CCSS-ELA",
       "code": "L.K.4b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.l.4b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-k-5",
@@ -774,7 +912,9 @@
       "descriptor": "Explore how words relate to each other and how their meanings differ, with guidance and support from adults",
       "framework": "CCSS-ELA",
       "code": "L.K.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.l.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-k-5a",
@@ -783,7 +923,9 @@
       "descriptor": "Sort everyday objects into categories, like shapes or foods, to learn what each category means",
       "framework": "CCSS-ELA",
       "code": "L.K.5a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.l.5a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-k-5b",
@@ -792,7 +934,9 @@
       "descriptor": "Match common verbs and adjectives to their opposites to show what they mean",
       "framework": "CCSS-ELA",
       "code": "L.K.5b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.l.5b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-k-5c",
@@ -801,7 +945,9 @@
       "descriptor": "Connect words to real life, like naming places at school that are colorful",
       "framework": "CCSS-ELA",
       "code": "L.K.5c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.l.5c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-k-5d",
@@ -810,7 +956,9 @@
       "descriptor": "Act out verbs that name almost the same action, like walk, march, strut, and prance, to show how they differ",
       "framework": "CCSS-ELA",
       "code": "L.K.5d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.l.5d"
+      ]
     },
     {
       "entryId": "u.reading.ccss.l-k-6",
@@ -819,7 +967,9 @@
       "descriptor": "Use new words and phrases picked up from conversations, being read to, reading, and responding to texts",
       "framework": "CCSS-ELA",
       "code": "L.K.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.l.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-1-1",
@@ -837,7 +987,9 @@
       "descriptor": "Point out what makes a sentence a sentence, like the first word, its capital letter, and its ending punctuation",
       "framework": "CCSS-ELA",
       "code": "RF.1.1a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.rf.1a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-1-2",
@@ -855,7 +1007,9 @@
       "descriptor": "Tell long vowel sounds from short ones in spoken one-syllable words",
       "framework": "CCSS-ELA",
       "code": "RF.1.2a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.rf.2a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-1-2b",
@@ -864,7 +1018,9 @@
       "descriptor": "Say one-syllable words out loud by blending their sounds together, including consonant blends",
       "framework": "CCSS-ELA",
       "code": "RF.1.2b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.rf.2b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-1-2c",
@@ -873,7 +1029,9 @@
       "descriptor": "Say the first, middle vowel, and last sounds in spoken one-syllable words",
       "framework": "CCSS-ELA",
       "code": "RF.1.2c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.rf.2c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-1-2d",
@@ -882,7 +1040,9 @@
       "descriptor": "Break a spoken one-syllable word into its full sequence of single sounds",
       "framework": "CCSS-ELA",
       "code": "RF.1.2d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.rf.2d"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-1-3",
@@ -902,9 +1062,8 @@
       "descriptor": "Match common consonant digraphs, like sh and ch, to the sounds they spell",
       "framework": "CCSS-ELA",
       "code": "RF.1.3a",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.1.rf.3"
+      "existingSkillIds": [
+        "ccss.ela.1.rf.3a"
       ]
     },
     {
@@ -914,9 +1073,8 @@
       "descriptor": "Sound out one-syllable words that are spelled the regular way",
       "framework": "CCSS-ELA",
       "code": "RF.1.3b",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.1.rf.3"
+      "existingSkillIds": [
+        "ccss.ela.1.rf.3b"
       ]
     },
     {
@@ -926,9 +1084,8 @@
       "descriptor": "Show how final -e and common vowel teams spell long vowel sounds",
       "framework": "CCSS-ELA",
       "code": "RF.1.3c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.1.rf.3"
+      "existingSkillIds": [
+        "ccss.ela.1.rf.3c"
       ]
     },
     {
@@ -938,9 +1095,8 @@
       "descriptor": "Count the syllables in a printed word by remembering that every syllable needs a vowel sound",
       "framework": "CCSS-ELA",
       "code": "RF.1.3d",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.1.rf.3"
+      "existingSkillIds": [
+        "ccss.ela.1.rf.3d"
       ]
     },
     {
@@ -950,9 +1106,8 @@
       "descriptor": "Sound out two-syllable words with basic patterns by splitting them into syllables",
       "framework": "CCSS-ELA",
       "code": "RF.1.3e",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.1.rf.3"
+      "existingSkillIds": [
+        "ccss.ela.1.rf.3e"
       ]
     },
     {
@@ -962,9 +1117,8 @@
       "descriptor": "Read words that have endings added, like -s, -ed, and -ing",
       "framework": "CCSS-ELA",
       "code": "RF.1.3f",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.1.rf.3"
+      "existingSkillIds": [
+        "ccss.ela.1.rf.3f"
       ]
     },
     {
@@ -974,9 +1128,8 @@
       "descriptor": "Read grade 1 words that are not spelled the way they sound",
       "framework": "CCSS-ELA",
       "code": "RF.1.3g",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.1.rf.3"
+      "existingSkillIds": [
+        "ccss.ela.1.rf.3g"
       ]
     },
     {
@@ -995,7 +1148,9 @@
       "descriptor": "Read grade 1 level text with a goal in mind and show you understand it",
       "framework": "CCSS-ELA",
       "code": "RF.1.4a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.rf.4a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-1-4b",
@@ -1004,7 +1159,9 @@
       "descriptor": "Read grade 1 level text aloud correctly, at a good pace, and with expression after practice readings",
       "framework": "CCSS-ELA",
       "code": "RF.1.4b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.rf.4b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-1-4c",
@@ -1013,7 +1170,9 @@
       "descriptor": "Check a word against the rest of the sentence and fix mistakes, rereading when you need to",
       "framework": "CCSS-ELA",
       "code": "RF.1.4c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.rf.4c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-2-3",
@@ -1022,7 +1181,9 @@
       "descriptor": "Use grade 2 phonics and word-study skills to figure out words",
       "framework": "CCSS-ELA",
       "code": "RF.2.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.rf.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-2-3a",
@@ -1031,7 +1192,9 @@
       "descriptor": "Tell long vowels from short vowels while reading one-syllable words spelled the regular way",
       "framework": "CCSS-ELA",
       "code": "RF.2.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.rf.3a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-2-3b",
@@ -1040,7 +1203,9 @@
       "descriptor": "Match more common vowel teams to the sounds they spell",
       "framework": "CCSS-ELA",
       "code": "RF.2.3b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.rf.3b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-2-3c",
@@ -1049,7 +1214,9 @@
       "descriptor": "Sound out regularly spelled two-syllable words that have long vowels",
       "framework": "CCSS-ELA",
       "code": "RF.2.3c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.rf.3c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-2-3d",
@@ -1058,7 +1225,9 @@
       "descriptor": "Sound out words that have common prefixes and suffixes",
       "framework": "CCSS-ELA",
       "code": "RF.2.3d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.rf.3d"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-2-3e",
@@ -1067,7 +1236,9 @@
       "descriptor": "Spot words whose spellings match their sounds in common but not fully regular ways",
       "framework": "CCSS-ELA",
       "code": "RF.2.3e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.rf.3e"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-2-3f",
@@ -1076,7 +1247,9 @@
       "descriptor": "Read grade 2 words that are not spelled the way they sound",
       "framework": "CCSS-ELA",
       "code": "RF.2.3f",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.rf.3f"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-2-4",
@@ -1096,9 +1269,8 @@
       "descriptor": "Read grade 2 level text with a goal in mind and show you understand it",
       "framework": "CCSS-ELA",
       "code": "RF.2.4a",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.2.rf.4"
+      "existingSkillIds": [
+        "ccss.ela.2.rf.4a"
       ]
     },
     {
@@ -1120,9 +1292,8 @@
       "descriptor": "Check a word against the rest of the sentence and fix mistakes, rereading when you need to",
       "framework": "CCSS-ELA",
       "code": "RF.2.4c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.2.rf.4"
+      "existingSkillIds": [
+        "ccss.ela.2.rf.4c"
       ]
     },
     {
@@ -1132,7 +1303,9 @@
       "descriptor": "Use grade 3 phonics and word-study skills to figure out words",
       "framework": "CCSS-ELA",
       "code": "RF.3.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.rf.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-3-3a",
@@ -1141,7 +1314,9 @@
       "descriptor": "Spot the most common prefixes and derivational suffixes and tell what they mean",
       "framework": "CCSS-ELA",
       "code": "RF.3.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.rf.3a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-3-3b",
@@ -1150,7 +1325,9 @@
       "descriptor": "Sound out words that have common Latin suffixes",
       "framework": "CCSS-ELA",
       "code": "RF.3.3b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.rf.3b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-3-3c",
@@ -1159,7 +1336,9 @@
       "descriptor": "Sound out words with more than one syllable",
       "framework": "CCSS-ELA",
       "code": "RF.3.3c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.rf.3c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-3-3d",
@@ -1168,7 +1347,9 @@
       "descriptor": "Read grade 3 words that are not spelled the way they sound",
       "framework": "CCSS-ELA",
       "code": "RF.3.3d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.rf.3d"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-3-4",
@@ -1186,7 +1367,9 @@
       "descriptor": "Read grade 3 level text with a goal in mind and show you understand it",
       "framework": "CCSS-ELA",
       "code": "RF.3.4a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.rf.4a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-3-4b",
@@ -1195,7 +1378,9 @@
       "descriptor": "Read grade 3 level prose and poetry aloud correctly, at a good pace, and with expression after practice readings",
       "framework": "CCSS-ELA",
       "code": "RF.3.4b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.rf.4b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-3-4c",
@@ -1204,7 +1389,9 @@
       "descriptor": "Check a word against the rest of the sentence and fix mistakes, rereading when you need to",
       "framework": "CCSS-ELA",
       "code": "RF.3.4c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.rf.4c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-4-3",
@@ -1222,7 +1409,9 @@
       "descriptor": "Read unfamiliar multisyllabic words accurately, in and out of context, using letter sounds, syllable patterns, and roots and affixes",
       "framework": "CCSS-ELA",
       "code": "RF.4.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.rf.3a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-4-4",
@@ -1240,7 +1429,9 @@
       "descriptor": "Read grade 4 level text with a goal in mind and show you understand it",
       "framework": "CCSS-ELA",
       "code": "RF.4.4a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.rf.4a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-4-4b",
@@ -1249,7 +1440,9 @@
       "descriptor": "Read grade 4 level prose and poetry aloud correctly, at a good pace, and with expression after practice readings",
       "framework": "CCSS-ELA",
       "code": "RF.4.4b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.rf.4b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-4-4c",
@@ -1258,7 +1451,9 @@
       "descriptor": "Check a word against the rest of the sentence and fix mistakes, rereading when you need to",
       "framework": "CCSS-ELA",
       "code": "RF.4.4c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.rf.4c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-5-3",
@@ -1276,7 +1471,9 @@
       "descriptor": "Read unfamiliar multisyllabic words accurately, in and out of context, using letter sounds, syllable patterns, and roots and affixes",
       "framework": "CCSS-ELA",
       "code": "RF.5.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.rf.3a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-5-4",
@@ -1294,7 +1491,9 @@
       "descriptor": "Read grade 5 level text with a goal in mind and show you understand it",
       "framework": "CCSS-ELA",
       "code": "RF.5.4a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.rf.4a"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-5-4b",
@@ -1303,7 +1502,9 @@
       "descriptor": "Read grade 5 level prose and poetry aloud correctly, at a good pace, and with expression after practice readings",
       "framework": "CCSS-ELA",
       "code": "RF.5.4b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.rf.4b"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-5-4c",
@@ -1312,7 +1513,9 @@
       "descriptor": "Check a word against the rest of the sentence and fix mistakes, rereading when you need to",
       "framework": "CCSS-ELA",
       "code": "RF.5.4c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.rf.4c"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rf-k-1",
@@ -1344,9 +1547,8 @@
       "descriptor": "Show that each spoken word is written with its own specific sequence of letters",
       "framework": "CCSS-ELA",
       "code": "RF.K.1b",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.k.rf.1"
+      "existingSkillIds": [
+        "ccss.ela.k.rf.1b"
       ]
     },
     {
@@ -1356,9 +1558,8 @@
       "descriptor": "Show that spaces in print mark where one word ends and the next begins",
       "framework": "CCSS-ELA",
       "code": "RF.K.1c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.k.rf.1"
+      "existingSkillIds": [
+        "ccss.ela.k.rf.1c"
       ]
     },
     {
@@ -1368,9 +1569,8 @@
       "descriptor": "Name every uppercase and lowercase letter of the alphabet",
       "framework": "CCSS-ELA",
       "code": "RF.K.1d",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.k.rf.1"
+      "existingSkillIds": [
+        "ccss.ela.k.rf.1d"
       ]
     },
     {
@@ -1391,9 +1591,8 @@
       "descriptor": "Pick out rhyming words and make rhymes of your own",
       "framework": "CCSS-ELA",
       "code": "RF.K.2a",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.k.rf.2"
+      "existingSkillIds": [
+        "ccss.ela.k.rf.2a"
       ]
     },
     {
@@ -1403,9 +1602,8 @@
       "descriptor": "Count, say, put together, and break apart the syllables in spoken words",
       "framework": "CCSS-ELA",
       "code": "RF.K.2b",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.k.rf.2"
+      "existingSkillIds": [
+        "ccss.ela.k.rf.2b"
       ]
     },
     {
@@ -1415,9 +1613,8 @@
       "descriptor": "Put together and break apart the onset and rime of one-syllable spoken words",
       "framework": "CCSS-ELA",
       "code": "RF.K.2c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.k.rf.2"
+      "existingSkillIds": [
+        "ccss.ela.k.rf.2c"
       ]
     },
     {
@@ -1427,9 +1624,8 @@
       "descriptor": "Say the first, middle vowel, and last sounds in three-sound CVC words, not counting ones that end in /l/, /r/, or /x/",
       "framework": "CCSS-ELA",
       "code": "RF.K.2d",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.k.rf.2"
+      "existingSkillIds": [
+        "ccss.ela.k.rf.2d"
       ]
     },
     {
@@ -1439,9 +1635,8 @@
       "descriptor": "Make new words by adding or swapping single sounds in simple one-syllable words",
       "framework": "CCSS-ELA",
       "code": "RF.K.2e",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.k.rf.2"
+      "existingSkillIds": [
+        "ccss.ela.k.rf.2e"
       ]
     },
     {
@@ -1462,9 +1657,8 @@
       "descriptor": "Say the main sound, or the most common sounds, for each consonant letter",
       "framework": "CCSS-ELA",
       "code": "RF.K.3a",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.k.rf.3"
+      "existingSkillIds": [
+        "ccss.ela.k.rf.3a"
       ]
     },
     {
@@ -1474,9 +1668,8 @@
       "descriptor": "Match the long and short sounds of the five major vowels to their common spellings",
       "framework": "CCSS-ELA",
       "code": "RF.K.3b",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.k.rf.3"
+      "existingSkillIds": [
+        "ccss.ela.k.rf.3b"
       ]
     },
     {
@@ -1486,9 +1679,8 @@
       "descriptor": "Read common sight words such as the, of, to, you, she, my, is, are, do, and does",
       "framework": "CCSS-ELA",
       "code": "RF.K.3c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.k.rf.3"
+      "existingSkillIds": [
+        "ccss.ela.k.rf.3c"
       ]
     },
     {
@@ -1498,9 +1690,8 @@
       "descriptor": "Tell apart words that look almost the same by naming the sounds of the letters that differ",
       "framework": "CCSS-ELA",
       "code": "RF.K.3d",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.k.rf.3"
+      "existingSkillIds": [
+        "ccss.ela.k.rf.3d"
       ]
     },
     {
@@ -1510,7 +1701,9 @@
       "descriptor": "Read beginner-level books with a goal in mind and show you understand what they say",
       "framework": "CCSS-ELA",
       "code": "RF.K.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.rf.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-1-1",
@@ -1519,7 +1712,9 @@
       "descriptor": "Ask and answer questions about key details in an information text",
       "framework": "CCSS-ELA",
       "code": "RI.1.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.ri.1"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-1-10",
@@ -1528,7 +1723,9 @@
       "descriptor": "Read informational texts at the right level of difficulty for grade 1, with prompting and support",
       "framework": "CCSS-ELA",
       "code": "RI.1.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.ri.10"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-1-2",
@@ -1537,7 +1734,9 @@
       "descriptor": "Tell the main topic of an information text and retell its key details",
       "framework": "CCSS-ELA",
       "code": "RI.1.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.ri.2"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-1-3",
@@ -1546,7 +1745,9 @@
       "descriptor": "Describe how two people, events, ideas, or facts in an information text connect",
       "framework": "CCSS-ELA",
       "code": "RI.1.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.ri.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-1-4",
@@ -1555,7 +1756,9 @@
       "descriptor": "Ask and answer questions that help you figure out or clear up what words and phrases in a text mean",
       "framework": "CCSS-ELA",
       "code": "RI.1.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.ri.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-1-5",
@@ -1564,7 +1767,9 @@
       "descriptor": "Find key facts in a text using features like headings, tables of contents, glossaries, electronic menus, and icons",
       "framework": "CCSS-ELA",
       "code": "RI.1.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.ri.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-1-6",
@@ -1573,7 +1778,9 @@
       "descriptor": "Tell apart what the pictures in a text show from what its words say",
       "framework": "CCSS-ELA",
       "code": "RI.1.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.ri.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-1-7",
@@ -1582,7 +1789,9 @@
       "descriptor": "Describe the key ideas of a text using its pictures and details",
       "framework": "CCSS-ELA",
       "code": "RI.1.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.ri.7"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-1-8",
@@ -1591,7 +1800,9 @@
       "descriptor": "Point out the reasons an author gives to back up points in a text",
       "framework": "CCSS-ELA",
       "code": "RI.1.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.ri.8"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-1-9",
@@ -1600,7 +1811,9 @@
       "descriptor": "Tell basic ways two texts on the same topic are alike and different, like in their pictures, descriptions, or steps",
       "framework": "CCSS-ELA",
       "code": "RI.1.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.ri.9"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-2-1",
@@ -1609,7 +1822,9 @@
       "descriptor": "Show you understand an information text's key details by asking and answering who, what, where, when, why, and how questions",
       "framework": "CCSS-ELA",
       "code": "RI.2.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.ri.1"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-2-10",
@@ -1618,7 +1833,9 @@
       "descriptor": "Read and understand informational texts (history, science, technical) in the grades 2-3 band by year's end, with help at the high end",
       "framework": "CCSS-ELA",
       "code": "RI.2.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.ri.10"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-2-2",
@@ -1638,7 +1855,9 @@
       "descriptor": "Describe how a series of historical events, science ideas, or steps in a technical procedure in a text connect",
       "framework": "CCSS-ELA",
       "code": "RI.2.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.ri.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-2-4",
@@ -1647,7 +1866,9 @@
       "descriptor": "Figure out what words and phrases mean in a text about a grade 2 topic or subject",
       "framework": "CCSS-ELA",
       "code": "RI.2.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.ri.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-2-5",
@@ -1656,7 +1877,9 @@
       "descriptor": "Find key facts in a text quickly using features like captions, bold print, subheadings, glossaries, indexes, electronic menus, and icons",
       "framework": "CCSS-ELA",
       "code": "RI.2.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.ri.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-2-6",
@@ -1665,7 +1888,9 @@
       "descriptor": "Name the main purpose of a text, including what the author wants to answer, explain, or describe",
       "framework": "CCSS-ELA",
       "code": "RI.2.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.ri.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-2-7",
@@ -1674,7 +1899,9 @@
       "descriptor": "Explain how certain images, like a diagram of how a machine works, add to a text and make it clearer",
       "framework": "CCSS-ELA",
       "code": "RI.2.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.ri.7"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-2-8",
@@ -1683,7 +1910,9 @@
       "descriptor": "Describe how reasons back up the specific points an author makes in a text",
       "framework": "CCSS-ELA",
       "code": "RI.2.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.ri.8"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-2-9",
@@ -1692,7 +1921,9 @@
       "descriptor": "Tell how the most important points in two texts on the same topic are alike and different",
       "framework": "CCSS-ELA",
       "code": "RI.2.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.ri.9"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-3-1",
@@ -1701,7 +1932,9 @@
       "descriptor": "Show you understand an information text by asking and answering questions and pointing straight to the text for your answers",
       "framework": "CCSS-ELA",
       "code": "RI.3.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.ri.1"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-3-10",
@@ -1710,7 +1943,9 @@
       "descriptor": "Read and understand informational texts (history, science, technical) at the high end of the grades 2-3 band on your own by year's end",
       "framework": "CCSS-ELA",
       "code": "RI.3.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.ri.10"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-3-2",
@@ -1719,7 +1954,9 @@
       "descriptor": "Figure out a text's main idea, retell its key details, and explain how they back up that main idea",
       "framework": "CCSS-ELA",
       "code": "RI.3.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.ri.2"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-3-3",
@@ -1728,7 +1965,9 @@
       "descriptor": "Describe how a text's series of historical events, science ideas, or technical steps relate, using time, sequence, and cause-effect words",
       "framework": "CCSS-ELA",
       "code": "RI.3.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.ri.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-3-4",
@@ -1737,7 +1976,9 @@
       "descriptor": "Figure out what general academic and subject-area words and phrases mean in a text about a grade 3 topic",
       "framework": "CCSS-ELA",
       "code": "RI.3.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.ri.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-3-5",
@@ -1746,7 +1987,9 @@
       "descriptor": "Find information on a topic quickly using text features and search tools like key words, sidebars, and hyperlinks",
       "framework": "CCSS-ELA",
       "code": "RI.3.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.ri.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-3-6",
@@ -1755,7 +1998,9 @@
       "descriptor": "Tell your own point of view apart from the point of view of a text's author",
       "framework": "CCSS-ELA",
       "code": "RI.3.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.ri.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-3-7",
@@ -1775,7 +2020,9 @@
       "descriptor": "Describe how particular sentences and paragraphs in a text connect logically, like comparison, cause and effect, or steps in a sequence",
       "framework": "CCSS-ELA",
       "code": "RI.3.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.ri.8"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-3-9",
@@ -1784,7 +2031,9 @@
       "descriptor": "Tell how the most important points and key details in two texts on the same topic are alike and different",
       "framework": "CCSS-ELA",
       "code": "RI.3.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.ri.9"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-4-1",
@@ -1793,7 +2042,9 @@
       "descriptor": "Point to details and examples in an information text when explaining what it says directly and when making inferences from it",
       "framework": "CCSS-ELA",
       "code": "RI.4.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.ri.1"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-4-10",
@@ -1802,7 +2053,9 @@
       "descriptor": "Read and understand informational texts (history, science, technical) in the grades 4-5 band by year's end, with help at the high end",
       "framework": "CCSS-ELA",
       "code": "RI.4.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.ri.10"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-4-2",
@@ -1812,7 +2065,8 @@
       "framework": "CCSS-ELA",
       "code": "RI.4.2",
       "existingSkillIds": [
-        "ccss.ela.4.ri.2"
+        "ccss.ela.4.ri.2",
+        "ccss.ela.4.ri.2.summary"
       ]
     },
     {
@@ -1822,7 +2076,9 @@
       "descriptor": "Explain events, procedures, ideas, or concepts in a history, science, or technical text, telling what happened and why from its details",
       "framework": "CCSS-ELA",
       "code": "RI.4.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.ri.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-4-4",
@@ -1831,7 +2087,9 @@
       "descriptor": "Figure out what general academic and subject-area words or phrases mean in a text about a grade 4 topic",
       "framework": "CCSS-ELA",
       "code": "RI.4.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.ri.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-4-5",
@@ -1840,7 +2098,9 @@
       "descriptor": "Describe how a text or section structures its events, ideas, or information, like time order, comparison, cause-effect, or problem-solution",
       "framework": "CCSS-ELA",
       "code": "RI.4.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.ri.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-4-6",
@@ -1849,7 +2109,9 @@
       "descriptor": "Compare a firsthand and a secondhand account of the same event or topic, describing the differences in focus and information given",
       "framework": "CCSS-ELA",
       "code": "RI.4.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.ri.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-4-7",
@@ -1858,7 +2120,9 @@
       "descriptor": "Interpret information shown visually, orally, or in numbers, like charts, diagrams, and time lines, and tell how it helps explain the text",
       "framework": "CCSS-ELA",
       "code": "RI.4.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.ri.7"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-4-8",
@@ -1867,7 +2131,9 @@
       "descriptor": "Explain how an author uses reasons and evidence to back up particular points in a text",
       "framework": "CCSS-ELA",
       "code": "RI.4.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.ri.8"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-4-9",
@@ -1876,7 +2142,9 @@
       "descriptor": "Pull together information from two texts on the same topic so you can write or speak about the subject knowledgeably",
       "framework": "CCSS-ELA",
       "code": "RI.4.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.ri.9"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-5-1",
@@ -1885,7 +2153,9 @@
       "descriptor": "Quote an information text exactly when explaining what it says directly and when making inferences from it",
       "framework": "CCSS-ELA",
       "code": "RI.5.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.ri.1"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-5-10",
@@ -1894,7 +2164,9 @@
       "descriptor": "Read and understand informational texts (history, science, technical) at the high end of the grades 4-5 band on your own by year's end",
       "framework": "CCSS-ELA",
       "code": "RI.5.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.ri.10"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-5-2",
@@ -1903,7 +2175,9 @@
       "descriptor": "Figure out two or more main ideas of a text, explain how key details back them up, and summarize the text",
       "framework": "CCSS-ELA",
       "code": "RI.5.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.ri.2"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-5-3",
@@ -1912,7 +2186,9 @@
       "descriptor": "Explain how two or more people, events, ideas, or concepts in a history, science, or technical text relate or interact, using its details",
       "framework": "CCSS-ELA",
       "code": "RI.5.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.ri.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-5-4",
@@ -1921,7 +2197,9 @@
       "descriptor": "Figure out what general academic and subject-area words and phrases mean in a text about a grade 5 topic",
       "framework": "CCSS-ELA",
       "code": "RI.5.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.ri.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-5-5",
@@ -1930,7 +2208,9 @@
       "descriptor": "Compare how two or more texts structure their events, ideas, or information, like time order, comparison, cause-effect, or problem-solution",
       "framework": "CCSS-ELA",
       "code": "RI.5.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.ri.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-5-6",
@@ -1939,7 +2219,9 @@
       "descriptor": "Analyze several accounts of the same event or topic, noting important ways their points of view match and differ",
       "framework": "CCSS-ELA",
       "code": "RI.5.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.ri.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-5-7",
@@ -1948,7 +2230,9 @@
       "descriptor": "Pull information from several print or digital sources, showing you can find an answer quickly or solve a problem efficiently",
       "framework": "CCSS-ELA",
       "code": "RI.5.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.ri.7"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-5-8",
@@ -1957,7 +2241,9 @@
       "descriptor": "Explain how an author backs up points with reasons and evidence, telling which reasons and evidence go with which point",
       "framework": "CCSS-ELA",
       "code": "RI.5.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.ri.8"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-5-9",
@@ -1966,7 +2252,9 @@
       "descriptor": "Pull together information from several texts on the same topic so you can write or speak about the subject knowledgeably",
       "framework": "CCSS-ELA",
       "code": "RI.5.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.ri.9"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-6-1",
@@ -1975,7 +2263,9 @@
       "descriptor": "Cite evidence from an information text to back up analysis of what it says directly and of inferences drawn from it",
       "framework": "CCSS-ELA",
       "code": "RI.6.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.ri.1"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-6-10",
@@ -1984,7 +2274,9 @@
       "descriptor": "Read and understand literary nonfiction in the grades 6-8 band by year's end, with help as needed at the high end",
       "framework": "CCSS-ELA",
       "code": "RI.6.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.ri.10"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-6-2",
@@ -1993,7 +2285,9 @@
       "descriptor": "Find a text's central idea and how particular details carry it, and summarize the text without personal opinions or judgments",
       "framework": "CCSS-ELA",
       "code": "RI.6.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.ri.2"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-6-3",
@@ -2002,7 +2296,9 @@
       "descriptor": "Analyze in detail how a text introduces, illustrates, and builds out a key individual, event, or idea, such as through examples or anecdotes",
       "framework": "CCSS-ELA",
       "code": "RI.6.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.ri.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-6-4",
@@ -2011,7 +2307,9 @@
       "descriptor": "Work out the meanings of words and phrases in a text, including figurative, connotative, and technical meanings",
       "framework": "CCSS-ELA",
       "code": "RI.6.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.ri.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-6-5",
@@ -2020,7 +2318,9 @@
       "descriptor": "Analyze how a sentence, paragraph, chapter, or section fits a text's overall structure and helps develop the ideas",
       "framework": "CCSS-ELA",
       "code": "RI.6.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.ri.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-6-6",
@@ -2040,7 +2340,9 @@
       "descriptor": "Pull together information given in different media or formats, like visuals and numbers, and in words, to build a clear picture of a topic",
       "framework": "CCSS-ELA",
       "code": "RI.6.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.ri.7"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-6-8",
@@ -2049,7 +2351,9 @@
       "descriptor": "Trace and judge the argument and specific claims in a text, separating claims backed by reasons and evidence from claims that are not",
       "framework": "CCSS-ELA",
       "code": "RI.6.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.ri.8"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-6-9",
@@ -2058,7 +2362,9 @@
       "descriptor": "Compare one author's presentation of events with another's, like a memoir by a person versus a biography about them",
       "framework": "CCSS-ELA",
       "code": "RI.6.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.ri.9"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-7-1",
@@ -2067,7 +2373,9 @@
       "descriptor": "Cite several pieces of evidence from an information text to back up analysis of what it says directly and of inferences drawn from it",
       "framework": "CCSS-ELA",
       "code": "RI.7.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.ri.1"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-7-10",
@@ -2076,7 +2384,9 @@
       "descriptor": "Read and understand literary nonfiction in the grades 6-8 band by year's end, with help as needed at the high end",
       "framework": "CCSS-ELA",
       "code": "RI.7.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.ri.10"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-7-2",
@@ -2085,7 +2395,9 @@
       "descriptor": "Find two or more central ideas in a text, analyze how they develop across it, and give an objective summary",
       "framework": "CCSS-ELA",
       "code": "RI.7.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.ri.2"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-7-3",
@@ -2094,7 +2406,9 @@
       "descriptor": "Analyze how individuals, events, and ideas in a text interact, like how ideas influence people or people influence events",
       "framework": "CCSS-ELA",
       "code": "RI.7.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.ri.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-7-4",
@@ -2103,7 +2417,9 @@
       "descriptor": "Work out figurative, connotative, and technical word meanings in a text, and analyze how a specific word choice shapes meaning and tone",
       "framework": "CCSS-ELA",
       "code": "RI.7.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.ri.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-7-5",
@@ -2112,7 +2428,9 @@
       "descriptor": "Analyze the structure an author uses to organize a text, including how the major sections add to the whole and develop the ideas",
       "framework": "CCSS-ELA",
       "code": "RI.7.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.ri.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-7-6",
@@ -2121,7 +2439,9 @@
       "descriptor": "Figure out an author's point of view or purpose in a text and analyze how the author sets their position apart from others",
       "framework": "CCSS-ELA",
       "code": "RI.7.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.ri.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-7-7",
@@ -2130,7 +2450,9 @@
       "descriptor": "Compare a text with its audio, video, or multimedia version, analyzing how each medium portrays the subject, like a speech's delivery",
       "framework": "CCSS-ELA",
       "code": "RI.7.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.ri.7"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-7-8",
@@ -2150,7 +2472,9 @@
       "descriptor": "Analyze how two or more authors on one topic shape key information by stressing different evidence or interpreting facts differently",
       "framework": "CCSS-ELA",
       "code": "RI.7.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.ri.9"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-8-1",
@@ -2159,7 +2483,9 @@
       "descriptor": "Cite the evidence from an information text that most strongly backs up analysis of what it says directly and of inferences drawn from it",
       "framework": "CCSS-ELA",
       "code": "RI.8.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.ri.1"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-8-10",
@@ -2168,7 +2494,9 @@
       "descriptor": "Read and understand literary nonfiction at the high end of the grades 6-8 band on your own by year's end",
       "framework": "CCSS-ELA",
       "code": "RI.8.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.ri.10"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-8-2",
@@ -2177,7 +2505,9 @@
       "descriptor": "Find a text's central idea, analyze how it develops and relates to supporting ideas across the text, and give an objective summary",
       "framework": "CCSS-ELA",
       "code": "RI.8.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.ri.2"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-8-3",
@@ -2186,7 +2516,9 @@
       "descriptor": "Analyze how a text connects and distinguishes individuals, ideas, or events, such as through comparisons, analogies, or categories",
       "framework": "CCSS-ELA",
       "code": "RI.8.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.ri.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-8-4",
@@ -2195,7 +2527,9 @@
       "descriptor": "Work out figurative, connotative, and technical meanings in a text, and analyze how word choices, like analogies or allusions, shape tone",
       "framework": "CCSS-ELA",
       "code": "RI.8.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.ri.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-8-5",
@@ -2204,7 +2538,9 @@
       "descriptor": "Analyze in detail a specific paragraph's structure, including the role particular sentences play in developing and sharpening a key concept",
       "framework": "CCSS-ELA",
       "code": "RI.8.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.ri.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-8-6",
@@ -2213,7 +2549,9 @@
       "descriptor": "Find an author's point of view or purpose in a text and analyze how the author acknowledges and answers conflicting evidence or viewpoints",
       "framework": "CCSS-ELA",
       "code": "RI.8.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.ri.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-8-7",
@@ -2222,7 +2560,9 @@
       "descriptor": "Weigh the advantages and disadvantages of different mediums, like print, digital text, video, and multimedia, for presenting a topic or idea",
       "framework": "CCSS-ELA",
       "code": "RI.8.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.ri.7"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-8-8",
@@ -2231,7 +2571,9 @@
       "descriptor": "Lay out and judge a text's argument and claims, weighing the soundness of reasoning and sufficiency of evidence, flagging irrelevant proof",
       "framework": "CCSS-ELA",
       "code": "RI.8.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.ri.8"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-8-9",
@@ -2251,7 +2593,9 @@
       "descriptor": "Ask and answer questions about key details in an information text, with prompting and support",
       "framework": "CCSS-ELA",
       "code": "RI.K.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.ri.1"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-k-10",
@@ -2260,7 +2604,9 @@
       "descriptor": "Join in group reading of information texts with purpose and understanding",
       "framework": "CCSS-ELA",
       "code": "RI.K.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.ri.10"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-k-2",
@@ -2269,7 +2615,9 @@
       "descriptor": "Tell the main topic of an information text and retell its key details, with prompting and support",
       "framework": "CCSS-ELA",
       "code": "RI.K.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.ri.2"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-k-3",
@@ -2278,7 +2626,9 @@
       "descriptor": "Describe how two people, events, ideas, or facts in an information text go together, with prompting and support",
       "framework": "CCSS-ELA",
       "code": "RI.K.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.ri.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-k-4",
@@ -2287,7 +2637,9 @@
       "descriptor": "Ask and answer questions about words you do not know in an information text, with prompting and support",
       "framework": "CCSS-ELA",
       "code": "RI.K.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.ri.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-k-5",
@@ -2296,7 +2648,9 @@
       "descriptor": "Point out a book's front cover, back cover, and title page",
       "framework": "CCSS-ELA",
       "code": "RI.K.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.ri.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-k-6",
@@ -2305,7 +2659,9 @@
       "descriptor": "Name who wrote and who illustrated an information text, and tell what job each one does",
       "framework": "CCSS-ELA",
       "code": "RI.K.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.ri.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-k-7",
@@ -2314,7 +2670,9 @@
       "descriptor": "Tell how a picture goes with the words in an information text, such as what person, place, or idea it shows, with prompting and support",
       "framework": "CCSS-ELA",
       "code": "RI.K.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.ri.7"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-k-8",
@@ -2323,7 +2681,9 @@
       "descriptor": "Point out the reasons an author gives to back up points in an information text, with prompting and support",
       "framework": "CCSS-ELA",
       "code": "RI.K.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.ri.8"
+      ]
     },
     {
       "entryId": "u.reading.ccss.ri-k-9",
@@ -2332,7 +2692,9 @@
       "descriptor": "Tell basic ways two texts on the same topic are alike and different, with prompting and support",
       "framework": "CCSS-ELA",
       "code": "RI.K.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.ri.9"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-1-1",
@@ -2341,7 +2703,9 @@
       "descriptor": "Ask and answer questions about key details in a story",
       "framework": "CCSS-ELA",
       "code": "RL.1.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.rl.1"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-1-10",
@@ -2350,7 +2714,9 @@
       "descriptor": "Read stories and poems at the right level of difficulty for grade 1, with prompting and support",
       "framework": "CCSS-ELA",
       "code": "RL.1.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.rl.10"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-1-2",
@@ -2370,7 +2736,9 @@
       "descriptor": "Describe a story's characters, settings, and major events using key details",
       "framework": "CCSS-ELA",
       "code": "RL.1.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.rl.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-1-4",
@@ -2379,7 +2747,9 @@
       "descriptor": "Point out words and phrases in stories or poems that show feelings or speak to the senses",
       "framework": "CCSS-ELA",
       "code": "RL.1.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.rl.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-1-5",
@@ -2388,7 +2758,9 @@
       "descriptor": "Explain the big differences between storybooks and information books, using many kinds of texts you have read",
       "framework": "CCSS-ELA",
       "code": "RL.1.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.rl.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-1-6",
@@ -2397,7 +2769,9 @@
       "descriptor": "Tell who is telling the story at different points in a text",
       "framework": "CCSS-ELA",
       "code": "RL.1.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.rl.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-1-7",
@@ -2406,7 +2780,9 @@
       "descriptor": "Describe a story's characters, setting, or events using its pictures and details",
       "framework": "CCSS-ELA",
       "code": "RL.1.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.rl.7"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-1-9",
@@ -2415,7 +2791,9 @@
       "descriptor": "Tell how the adventures and experiences of characters in stories are alike and different",
       "framework": "CCSS-ELA",
       "code": "RL.1.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.1.rl.9"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-2-1",
@@ -2424,7 +2802,9 @@
       "descriptor": "Show you understand a story's key details by asking and answering who, what, where, when, why, and how questions",
       "framework": "CCSS-ELA",
       "code": "RL.2.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.rl.1"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-2-10",
@@ -2433,7 +2813,9 @@
       "descriptor": "Read and understand stories and poetry in the grades 2-3 difficulty band by year's end, with help as needed at the top of the range",
       "framework": "CCSS-ELA",
       "code": "RL.2.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.rl.10"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-2-2",
@@ -2442,7 +2824,9 @@
       "descriptor": "Retell stories, including fables and folktales from many cultures, and figure out their central message, lesson, or moral",
       "framework": "CCSS-ELA",
       "code": "RL.2.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.rl.2"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-2-3",
@@ -2451,7 +2835,9 @@
       "descriptor": "Describe what characters in a story do when big events and challenges happen",
       "framework": "CCSS-ELA",
       "code": "RL.2.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.rl.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-2-4",
@@ -2460,7 +2846,9 @@
       "descriptor": "Describe how words and phrases like steady beats, alliteration, rhymes, and repeated lines give a story, poem, or song rhythm and meaning",
       "framework": "CCSS-ELA",
       "code": "RL.2.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.rl.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-2-5",
@@ -2469,7 +2857,9 @@
       "descriptor": "Describe how a whole story is built, including how the beginning opens it and the ending closes the action",
       "framework": "CCSS-ELA",
       "code": "RL.2.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.rl.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-2-6",
@@ -2478,7 +2868,9 @@
       "descriptor": "Show that characters see things differently, including by using a different voice for each one when reading dialogue aloud",
       "framework": "CCSS-ELA",
       "code": "RL.2.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.rl.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-2-7",
@@ -2487,7 +2879,9 @@
       "descriptor": "Show you understand a print or digital story's characters, setting, or plot using what its pictures and words tell you",
       "framework": "CCSS-ELA",
       "code": "RL.2.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.rl.7"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-2-9",
@@ -2496,7 +2890,9 @@
       "descriptor": "Tell how two or more versions of the same story, by different authors or from different cultures, are alike and different",
       "framework": "CCSS-ELA",
       "code": "RL.2.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.2.rl.9"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-3-1",
@@ -2505,7 +2901,9 @@
       "descriptor": "Show you understand a story by asking and answering questions and pointing straight to the text for your answers",
       "framework": "CCSS-ELA",
       "code": "RL.3.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.rl.1"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-3-10",
@@ -2514,7 +2912,9 @@
       "descriptor": "Read and understand stories, dramas, and poetry at the high end of the grades 2-3 difficulty band on your own by year's end",
       "framework": "CCSS-ELA",
       "code": "RL.3.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.rl.10"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-3-2",
@@ -2534,7 +2934,9 @@
       "descriptor": "Describe a story's characters, like their traits, motivations, or feelings, and explain how what they do moves the events along",
       "framework": "CCSS-ELA",
       "code": "RL.3.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.rl.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-3-4",
@@ -2543,7 +2945,9 @@
       "descriptor": "Figure out what words and phrases mean in a text and tell literal from nonliteral language",
       "framework": "CCSS-ELA",
       "code": "RL.3.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.rl.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-3-5",
@@ -2552,7 +2956,9 @@
       "descriptor": "Use terms like chapter, scene, and stanza when discussing stories, dramas, and poems, and describe how each part builds on earlier ones",
       "framework": "CCSS-ELA",
       "code": "RL.3.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.rl.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-3-6",
@@ -2561,7 +2967,9 @@
       "descriptor": "Tell your own point of view apart from the narrator's or the characters' points of view",
       "framework": "CCSS-ELA",
       "code": "RL.3.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.rl.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-3-7",
@@ -2570,7 +2978,9 @@
       "descriptor": "Explain how certain parts of a story's pictures add to what the words say, like setting a mood or highlighting a character or setting",
       "framework": "CCSS-ELA",
       "code": "RL.3.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.rl.7"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-3-9",
@@ -2579,7 +2989,9 @@
       "descriptor": "Tell how themes, settings, and plots compare across stories by one author about the same or similar characters, like books in a series",
       "framework": "CCSS-ELA",
       "code": "RL.3.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.3.rl.9"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-4-1",
@@ -2588,7 +3000,9 @@
       "descriptor": "Point to details and examples in a story when explaining what it says directly and when making inferences from it",
       "framework": "CCSS-ELA",
       "code": "RL.4.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.rl.1"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-4-10",
@@ -2597,7 +3011,9 @@
       "descriptor": "Read and understand stories, dramas, and poetry in the grades 4-5 difficulty band by year's end, with help as needed at the top of the range",
       "framework": "CCSS-ELA",
       "code": "RL.4.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.rl.10"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-4-2",
@@ -2606,7 +3022,9 @@
       "descriptor": "Figure out a theme of a story, drama, or poem from details in the text, and summarize the text",
       "framework": "CCSS-ELA",
       "code": "RL.4.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.rl.2"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-4-3",
@@ -2626,7 +3044,9 @@
       "descriptor": "Figure out what words and phrases mean in a text, including ones that nod to famous figures from mythology, like Herculean",
       "framework": "CCSS-ELA",
       "code": "RL.4.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.rl.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-4-5",
@@ -2635,7 +3055,9 @@
       "descriptor": "Explain big differences among poems, drama, and prose, using structural terms like verse, meter, cast, dialogue, and stage directions",
       "framework": "CCSS-ELA",
       "code": "RL.4.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.rl.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-4-6",
@@ -2644,7 +3066,9 @@
       "descriptor": "Compare the points of view from which different stories are told, including first-person versus third-person narration",
       "framework": "CCSS-ELA",
       "code": "RL.4.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.rl.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-4-7",
@@ -2653,7 +3077,9 @@
       "descriptor": "Connect a story or drama's text to a visual or spoken version of it, noting where each version reflects specific descriptions and directions",
       "framework": "CCSS-ELA",
       "code": "RL.4.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.rl.7"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-4-9",
@@ -2662,7 +3088,9 @@
       "descriptor": "Compare how stories, myths, and traditional tales from different cultures treat similar themes and event patterns, like the quest",
       "framework": "CCSS-ELA",
       "code": "RL.4.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.4.rl.9"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-5-1",
@@ -2671,7 +3099,9 @@
       "descriptor": "Quote a story exactly when explaining what it says directly and when making inferences from it",
       "framework": "CCSS-ELA",
       "code": "RL.5.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.rl.1"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-5-10",
@@ -2680,7 +3110,9 @@
       "descriptor": "Read and understand stories, dramas, and poetry at the high end of the grades 4-5 difficulty band on your own by year's end",
       "framework": "CCSS-ELA",
       "code": "RL.5.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.rl.10"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-5-2",
@@ -2689,7 +3121,9 @@
       "descriptor": "Find a theme of a story, drama, or poem from its details, like how characters face challenges or a speaker reflects, and summarize the text",
       "framework": "CCSS-ELA",
       "code": "RL.5.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.rl.2"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-5-3",
@@ -2698,7 +3132,9 @@
       "descriptor": "Compare two or more characters, settings, or events in a story or drama, drawing on specific details like how the characters interact",
       "framework": "CCSS-ELA",
       "code": "RL.5.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.rl.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-5-4",
@@ -2707,7 +3143,9 @@
       "descriptor": "Figure out what words and phrases mean in a text, including figurative language such as metaphors and similes",
       "framework": "CCSS-ELA",
       "code": "RL.5.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.rl.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-5-5",
@@ -2716,7 +3154,9 @@
       "descriptor": "Explain how a series of chapters, scenes, or stanzas fits together to build the overall structure of a story, drama, or poem",
       "framework": "CCSS-ELA",
       "code": "RL.5.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.rl.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-5-6",
@@ -2736,7 +3176,9 @@
       "descriptor": "Analyze how visual and multimedia elements add meaning, tone, or beauty to a text like a graphic novel or a multimedia myth or poem",
       "framework": "CCSS-ELA",
       "code": "RL.5.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.rl.7"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-5-9",
@@ -2745,7 +3187,9 @@
       "descriptor": "Tell how stories in the same genre, like mysteries or adventure stories, handle similar themes and topics in alike and different ways",
       "framework": "CCSS-ELA",
       "code": "RL.5.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.5.rl.9"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-6-1",
@@ -2754,7 +3198,9 @@
       "descriptor": "Cite evidence from a text to back up analysis of what it says directly and of inferences drawn from it",
       "framework": "CCSS-ELA",
       "code": "RL.6.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.rl.1"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-6-10",
@@ -2763,7 +3209,9 @@
       "descriptor": "Read and understand stories, dramas, and poems in the grades 6-8 band by year's end, with help as needed at the high end",
       "framework": "CCSS-ELA",
       "code": "RL.6.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.rl.10"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-6-2",
@@ -2772,7 +3220,9 @@
       "descriptor": "Find a theme or central idea of a text and how particular details carry it, and summarize the text without personal opinions or judgments",
       "framework": "CCSS-ELA",
       "code": "RL.6.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.rl.2"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-6-3",
@@ -2781,7 +3231,9 @@
       "descriptor": "Describe how a story's or drama's plot unfolds in episodes and how the characters respond or change as it moves toward a resolution",
       "framework": "CCSS-ELA",
       "code": "RL.6.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.rl.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-6-4",
@@ -2801,7 +3253,9 @@
       "descriptor": "Analyze how a sentence, chapter, scene, or stanza fits a text's overall structure and helps develop the theme, setting, or plot",
       "framework": "CCSS-ELA",
       "code": "RL.6.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.rl.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-6-6",
@@ -2810,7 +3264,9 @@
       "descriptor": "Explain how an author develops the point of view of a text's narrator or speaker",
       "framework": "CCSS-ELA",
       "code": "RL.6.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.rl.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-6-7",
@@ -2819,7 +3275,9 @@
       "descriptor": "Compare reading a story, drama, or poem with hearing or watching an audio, video, or live version, including what you see and hear each way",
       "framework": "CCSS-ELA",
       "code": "RL.6.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.rl.7"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-6-9",
@@ -2828,7 +3286,9 @@
       "descriptor": "Compare texts in different forms or genres, like stories and poems or historical novels and fantasy, in how they treat similar themes",
       "framework": "CCSS-ELA",
       "code": "RL.6.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.6.rl.9"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-7-1",
@@ -2837,7 +3297,9 @@
       "descriptor": "Cite several pieces of evidence from a text to back up analysis of what it says directly and of inferences drawn from it",
       "framework": "CCSS-ELA",
       "code": "RL.7.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.rl.1"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-7-10",
@@ -2846,7 +3308,9 @@
       "descriptor": "Read and understand literature in the grades 6-8 band by year's end, with help as needed at the high end",
       "framework": "CCSS-ELA",
       "code": "RL.7.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.rl.10"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-7-2",
@@ -2855,7 +3319,9 @@
       "descriptor": "Find a theme or central idea of a text, analyze how it develops across the text, and give an objective summary",
       "framework": "CCSS-ELA",
       "code": "RL.7.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.rl.2"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-7-3",
@@ -2864,7 +3330,9 @@
       "descriptor": "Analyze how particular elements of a story or drama interact, like how setting shapes the characters or plot",
       "framework": "CCSS-ELA",
       "code": "RL.7.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.rl.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-7-4",
@@ -2873,7 +3341,9 @@
       "descriptor": "Work out figurative and connotative word meanings in a text, and analyze how rhymes and repeated sounds affect a verse, stanza, or section",
       "framework": "CCSS-ELA",
       "code": "RL.7.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.rl.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-7-5",
@@ -2882,7 +3352,9 @@
       "descriptor": "Analyze how a drama's or poem's form or structure, like a soliloquy or sonnet, adds to its meaning",
       "framework": "CCSS-ELA",
       "code": "RL.7.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.rl.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-7-6",
@@ -2891,7 +3363,9 @@
       "descriptor": "Analyze how an author develops and contrasts the points of view of different characters or narrators in a text",
       "framework": "CCSS-ELA",
       "code": "RL.7.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.rl.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-7-7",
@@ -2900,7 +3374,9 @@
       "descriptor": "Compare a written story, drama, or poem with its audio, film, staged, or multimedia version, weighing techniques unique to each medium",
       "framework": "CCSS-ELA",
       "code": "RL.7.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.rl.7"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-7-9",
@@ -2909,7 +3385,9 @@
       "descriptor": "Compare a fictional time, place, or character with a historical account of the same period to see how fiction writers use or alter history",
       "framework": "CCSS-ELA",
       "code": "RL.7.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.7.rl.9"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-8-1",
@@ -2918,7 +3396,9 @@
       "descriptor": "Cite the evidence from a text that most strongly backs up analysis of what it says directly and of inferences drawn from it",
       "framework": "CCSS-ELA",
       "code": "RL.8.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.rl.1"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-8-10",
@@ -2927,7 +3407,9 @@
       "descriptor": "Read and understand stories, dramas, and poems at the high end of the grades 6-8 band on your own by year's end",
       "framework": "CCSS-ELA",
       "code": "RL.8.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.rl.10"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-8-2",
@@ -2936,7 +3418,9 @@
       "descriptor": "Find a theme or central idea of a text, analyze how it develops and ties to the characters, setting, and plot, and give an objective summary",
       "framework": "CCSS-ELA",
       "code": "RL.8.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.rl.2"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-8-3",
@@ -2945,7 +3429,9 @@
       "descriptor": "Analyze how particular lines of dialogue or incidents in a story or drama drive the action, reveal a character, or prompt a decision",
       "framework": "CCSS-ELA",
       "code": "RL.8.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.rl.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-8-4",
@@ -2954,7 +3440,9 @@
       "descriptor": "Work out figurative and connotative meanings in a text, and analyze how word choices, like analogies or allusions, shape meaning and tone",
       "framework": "CCSS-ELA",
       "code": "RL.8.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.rl.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-8-5",
@@ -2974,7 +3462,9 @@
       "descriptor": "Analyze how gaps between what characters and the audience know, as in dramatic irony, create effects like suspense or humor",
       "framework": "CCSS-ELA",
       "code": "RL.8.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.rl.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-8-7",
@@ -2983,7 +3473,9 @@
       "descriptor": "Analyze how far a filmed or live production stays true to or departs from the text or script, judging the director's and actors' choices",
       "framework": "CCSS-ELA",
       "code": "RL.8.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.rl.7"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-8-9",
@@ -2992,7 +3484,9 @@
       "descriptor": "Analyze how modern fiction draws themes, event patterns, or character types from myths, traditional stories, or religious works, made new",
       "framework": "CCSS-ELA",
       "code": "RL.8.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.8.rl.9"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-k-1",
@@ -3012,7 +3506,9 @@
       "descriptor": "Join in group reading of stories and poems with purpose and understanding",
       "framework": "CCSS-ELA",
       "code": "RL.K.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.rl.10"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-k-2",
@@ -3021,7 +3517,9 @@
       "descriptor": "Retell a familiar story and include its key details, with prompting and support",
       "framework": "CCSS-ELA",
       "code": "RL.K.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.rl.2"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-k-3",
@@ -3030,7 +3528,9 @@
       "descriptor": "Name the characters, settings, and major events in a story, with prompting and support",
       "framework": "CCSS-ELA",
       "code": "RL.K.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.rl.3"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-k-4",
@@ -3039,7 +3539,9 @@
       "descriptor": "Ask and answer questions about words you do not know in a story",
       "framework": "CCSS-ELA",
       "code": "RL.K.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.rl.4"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-k-5",
@@ -3048,7 +3550,9 @@
       "descriptor": "Tell what kind of text a book is, such as a storybook or a poem",
       "framework": "CCSS-ELA",
       "code": "RL.K.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.rl.5"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-k-6",
@@ -3057,7 +3561,9 @@
       "descriptor": "Name who wrote a story and who drew its pictures, and tell what job each one does, with prompting and support",
       "framework": "CCSS-ELA",
       "code": "RL.K.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.rl.6"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-k-7",
@@ -3066,7 +3572,9 @@
       "descriptor": "Tell how a picture matches the moment of the story where it appears, with prompting and support",
       "framework": "CCSS-ELA",
       "code": "RL.K.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.rl.7"
+      ]
     },
     {
       "entryId": "u.reading.ccss.rl-k-9",
@@ -3075,7 +3583,9 @@
       "descriptor": "Tell how the adventures and experiences of characters in familiar stories are alike and different, with prompting and support",
       "framework": "CCSS-ELA",
       "code": "RL.K.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.ela.k.rl.9"
+      ]
     }
   ]
 }

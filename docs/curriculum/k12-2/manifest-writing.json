@@ -5,9 +5,9 @@
   "gradeScope": "K-8",
   "summary": {
     "entries": 328,
-    "withExistingSkill": 16,
-    "withParentStandardSkill": 32,
-    "needingNewSkill": 280
+    "withExistingSkill": 302,
+    "withParentStandardSkill": 5,
+    "needingNewSkill": 21
   },
   "entries": [
     {
@@ -18,7 +18,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.1.w.2"
+        "aivo.writing.1.fix-wrong-letter",
+        "ccss.writing.1.l.1a",
+        "aivo.writing.1.print-letters-memory"
       ]
     },
     {
@@ -29,8 +31,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.1.w.2",
-        "ccss.writing.1.w.5"
+        "aivo.writing.1.print-letters-memory",
+        "ccss.writing.1.l.1a",
+        "aivo.writing.1.type-short-words"
       ]
     },
     {
@@ -41,7 +44,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.1.w.2"
+        "aivo.writing.1.space-between-words",
+        "aivo.writing.1.type-short-words",
+        "ccss.writing.1.l.2b"
       ]
     },
     {
@@ -50,7 +55,12 @@
       "subDomain": "handwriting-transcription",
       "descriptor": "Type short words letter by letter on a keyboard, pressing the space bar once between words",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.writing.1.type-short-words",
+        "aivo.writing.1.space-between-words",
+        "aivo.writing.1.fix-wrong-letter"
+      ]
     },
     {
       "entryId": "u.writing.aivo.handwriting-transcription.2.timed-legible-copy",
@@ -60,8 +70,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.2.w.3",
-        "ccss.writing.2.w.1"
+        "aivo.writing.2.timed-legible-copy",
+        "ccss.writing.2.l.1b",
+        "ccss.writing.2.l.1d"
       ]
     },
     {
@@ -72,8 +83,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.2.w.3",
-        "ccss.writing.2.w.1"
+        "aivo.writing.2.type-full-sentence",
+        "ccss.writing.2.l.2c",
+        "aivo.writing.2.write-dictated-sentences"
       ]
     },
     {
@@ -84,8 +96,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.2.w.1",
-        "ccss.writing.2.w.3"
+        "aivo.writing.2.write-dictated-sentences",
+        "ccss.writing.2.l.1f",
+        "ccss.writing.2.l.2b"
       ]
     },
     {
@@ -96,7 +109,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.3.w.4"
+        "aivo.writing.3.home-row-typing",
+        "aivo.writing.3.use-word-prediction",
+        "aivo.writing.3.join-cursive-letters"
       ]
     },
     {
@@ -107,7 +122,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.3.w.4"
+        "aivo.writing.3.join-cursive-letters",
+        "ccss.writing.3.l.1h",
+        "ccss.writing.3.l.2c"
       ]
     },
     {
@@ -118,7 +135,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.3.w.4"
+        "aivo.writing.3.legible-full-paragraph",
+        "ccss.writing.3.l.2f",
+        "ccss.writing.3.l.3"
       ]
     },
     {
@@ -129,7 +148,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.3.w.4"
+        "aivo.writing.3.use-word-prediction",
+        "aivo.writing.3.home-row-typing",
+        "ccss.writing.3.l.1a"
       ]
     },
     {
@@ -140,8 +161,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.4.w.2",
-        "ccss.writing.4.w.5"
+        "aivo.writing.4.choose-writing-tool",
+        "ccss.writing.4.w.4",
+        "ccss.writing.4.l.1e"
       ]
     },
     {
@@ -152,7 +174,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.4.w.2"
+        "aivo.writing.4.joined-cursive-sentences",
+        "ccss.writing.4.l.1",
+        "ccss.writing.4.w.3"
       ]
     },
     {
@@ -163,7 +187,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.4.w.5"
+        "aivo.writing.4.sustained-typing",
+        "aivo.writing.4.choose-writing-tool",
+        "aivo.writing.4.joined-cursive-sentences"
       ]
     },
     {
@@ -174,7 +200,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.5.w.1"
+        "aivo.writing.5.fast-usable-notes",
+        "ccss.writing.5.l.1",
+        "ccss.writing.5.l.1d"
       ]
     },
     {
@@ -185,7 +213,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.5.w.1"
+        "aivo.writing.5.format-typed-piece",
+        "ccss.writing.5.l.2",
+        "ccss.writing.5.w.2d"
       ]
     },
     {
@@ -196,7 +226,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.5.w.1"
+        "aivo.writing.5.type-twenty-wpm",
+        "ccss.writing.5.w.3c",
+        "ccss.writing.5.l.2e"
       ]
     },
     {
@@ -207,8 +239,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.k.w.1",
-        "ccss.writing.k.w.3"
+        "aivo.writing.k.copy-letters-top-down",
+        "aivo.writing.k.type-own-name",
+        "ccss.writing.k.l.1a"
       ]
     },
     {
@@ -217,7 +250,12 @@
       "subDomain": "handwriting-transcription",
       "descriptor": "Print own first name with a capital first letter only, readable without a model to copy",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.writing.k.print-first-name",
+        "ccss.writing.k.l.2a",
+        "aivo.writing.k.copy-letters-top-down"
+      ]
     },
     {
       "entryId": "u.writing.aivo.handwriting-transcription.k.three-finger-grip",
@@ -227,7 +265,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.k.w.3"
+        "aivo.writing.k.three-finger-grip",
+        "aivo.writing.k.print-first-name",
+        "aivo.writing.k.copy-letters-top-down"
       ]
     },
     {
@@ -238,8 +278,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ccss.writing.k.w.3",
-        "ccss.writing.k.w.1"
+        "aivo.writing.k.type-own-name",
+        "aivo.writing.k.copy-letters-top-down",
+        "aivo.writing.k.print-first-name"
       ]
     },
     {
@@ -250,7 +291,8 @@
       "framework": "CCSS-ELA",
       "code": "L.1.1",
       "existingSkillIds": [
-        "ccss.ela.1.l.1"
+        "ccss.ela.1.l.1",
+        "ccss.writing.1.l.1"
       ]
     },
     {
@@ -260,9 +302,8 @@
       "descriptor": "Print all of the uppercase and lowercase letters",
       "framework": "CCSS-ELA",
       "code": "L.1.1a",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.1.l.1"
+      "existingSkillIds": [
+        "ccss.writing.1.l.1a"
       ]
     },
     {
@@ -272,9 +313,8 @@
       "descriptor": "Use common nouns, proper nouns, and possessive nouns",
       "framework": "CCSS-ELA",
       "code": "L.1.1b",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.1.l.1"
+      "existingSkillIds": [
+        "ccss.writing.1.l.1b"
       ]
     },
     {
@@ -284,9 +324,8 @@
       "descriptor": "Match singular and plural nouns with the right verbs in basic sentences, like He hops and We hop",
       "framework": "CCSS-ELA",
       "code": "L.1.1c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.1.l.1"
+      "existingSkillIds": [
+        "ccss.writing.1.l.1c"
       ]
     },
     {
@@ -296,9 +335,8 @@
       "descriptor": "Use personal, possessive, and indefinite pronouns, like I, me, my, they, them, their, anyone, and everything",
       "framework": "CCSS-ELA",
       "code": "L.1.1d",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.1.l.1"
+      "existingSkillIds": [
+        "ccss.writing.1.l.1d"
       ]
     },
     {
@@ -308,9 +346,8 @@
       "descriptor": "Pick verbs that show past, present, or future, like walked, walk, and will walk",
       "framework": "CCSS-ELA",
       "code": "L.1.1e",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.1.l.1"
+      "existingSkillIds": [
+        "ccss.writing.1.l.1e"
       ]
     },
     {
@@ -320,9 +357,8 @@
       "descriptor": "Use common, frequently occurring adjectives",
       "framework": "CCSS-ELA",
       "code": "L.1.1f",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.1.l.1"
+      "existingSkillIds": [
+        "ccss.writing.1.l.1f"
       ]
     },
     {
@@ -332,9 +368,8 @@
       "descriptor": "Use common conjunctions like and, but, or, so, and because",
       "framework": "CCSS-ELA",
       "code": "L.1.1g",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.1.l.1"
+      "existingSkillIds": [
+        "ccss.writing.1.l.1g"
       ]
     },
     {
@@ -344,9 +379,8 @@
       "descriptor": "Use determiners, like articles and words such as this and that",
       "framework": "CCSS-ELA",
       "code": "L.1.1h",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.1.l.1"
+      "existingSkillIds": [
+        "ccss.writing.1.l.1h"
       ]
     },
     {
@@ -356,9 +390,8 @@
       "descriptor": "Use common prepositions, like during, beyond, and toward",
       "framework": "CCSS-ELA",
       "code": "L.1.1i",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.1.l.1"
+      "existingSkillIds": [
+        "ccss.writing.1.l.1i"
       ]
     },
     {
@@ -368,9 +401,8 @@
       "descriptor": "Say and stretch complete simple and compound sentences that tell, ask, command, or exclaim, when given a prompt",
       "framework": "CCSS-ELA",
       "code": "L.1.1j",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.1.l.1"
+      "existingSkillIds": [
+        "ccss.writing.1.l.1j"
       ]
     },
     {
@@ -380,7 +412,9 @@
       "descriptor": "Follow the rules for standard English capital letters, punctuation, and spelling in your writing",
       "framework": "CCSS-ELA",
       "code": "L.1.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.1.l.2"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-1-2a",
@@ -389,7 +423,9 @@
       "descriptor": "Put capital letters on dates and people's names",
       "framework": "CCSS-ELA",
       "code": "L.1.2a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.1.l.2a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-1-2b",
@@ -398,7 +434,9 @@
       "descriptor": "End every sentence with the right punctuation mark",
       "framework": "CCSS-ELA",
       "code": "L.1.2b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.1.l.2b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-1-2c",
@@ -407,7 +445,9 @@
       "descriptor": "Put commas in dates and between single words in a list",
       "framework": "CCSS-ELA",
       "code": "L.1.2c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.1.l.2c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-1-2d",
@@ -416,7 +456,9 @@
       "descriptor": "Spell words with common patterns correctly, along with common words that break the rules",
       "framework": "CCSS-ELA",
       "code": "L.1.2d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.1.l.2d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-1-2e",
@@ -425,7 +467,9 @@
       "descriptor": "Spell words you have not been taught the way they sound, using what you know about sounds and spelling rules",
       "framework": "CCSS-ELA",
       "code": "L.1.2e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.1.l.2e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-2-1",
@@ -434,7 +478,9 @@
       "descriptor": "Use the rules of standard English grammar and word use when you write or speak",
       "framework": "CCSS-ELA",
       "code": "L.2.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.l.1"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-2-1a",
@@ -443,7 +489,9 @@
       "descriptor": "Use collective nouns, like group",
       "framework": "CCSS-ELA",
       "code": "L.2.1a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.l.1a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-2-1b",
@@ -452,7 +500,9 @@
       "descriptor": "Make and use common irregular plural nouns, like feet, children, teeth, mice, and fish",
       "framework": "CCSS-ELA",
       "code": "L.2.1b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.l.1b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-2-1c",
@@ -461,7 +511,9 @@
       "descriptor": "Use reflexive pronouns, like myself and ourselves",
       "framework": "CCSS-ELA",
       "code": "L.2.1c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.l.1c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-2-1d",
@@ -470,7 +522,9 @@
       "descriptor": "Make and use the past tense of common irregular verbs, like sat, hid, and told",
       "framework": "CCSS-ELA",
       "code": "L.2.1d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.l.1d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-2-1e",
@@ -479,7 +533,9 @@
       "descriptor": "Pick correctly between adjectives and adverbs based on the word being described",
       "framework": "CCSS-ELA",
       "code": "L.2.1e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.l.1e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-2-1f",
@@ -488,7 +544,9 @@
       "descriptor": "Make, stretch, and rearrange complete simple and compound sentences, like The boy watched the movie and The little boy watched the movie",
       "framework": "CCSS-ELA",
       "code": "L.2.1f",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.l.1f"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-2-2",
@@ -497,7 +555,9 @@
       "descriptor": "Follow the rules for standard English capital letters, punctuation, and spelling in your writing",
       "framework": "CCSS-ELA",
       "code": "L.2.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.l.2"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-2-2a",
@@ -506,7 +566,9 @@
       "descriptor": "Put capital letters on holidays, product names, and place names",
       "framework": "CCSS-ELA",
       "code": "L.2.2a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.l.2a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-2-2b",
@@ -515,7 +577,9 @@
       "descriptor": "Put commas in the greetings and closings of letters",
       "framework": "CCSS-ELA",
       "code": "L.2.2b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.l.2b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-2-2c",
@@ -524,7 +588,9 @@
       "descriptor": "Use an apostrophe to make contractions and common possessives",
       "framework": "CCSS-ELA",
       "code": "L.2.2c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.l.2c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-2-2d",
@@ -533,7 +599,9 @@
       "descriptor": "Apply spelling patterns you have learned to new words, like using cage to spell badge or boy to spell boil",
       "framework": "CCSS-ELA",
       "code": "L.2.2d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.l.2d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-2-2e",
@@ -542,7 +610,9 @@
       "descriptor": "Check and fix spellings using reference materials, including beginning dictionaries, when needed",
       "framework": "CCSS-ELA",
       "code": "L.2.2e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.l.2e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-2-3",
@@ -551,7 +621,9 @@
       "descriptor": "Apply what you know about language and its rules when writing, speaking, reading, or listening",
       "framework": "CCSS-ELA",
       "code": "L.2.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.l.3"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-2-3a",
@@ -560,7 +632,9 @@
       "descriptor": "Tell how formal and informal English compare",
       "framework": "CCSS-ELA",
       "code": "L.2.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.l.3a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-1",
@@ -569,7 +643,9 @@
       "descriptor": "Use the rules of standard English grammar and word use when you write or speak",
       "framework": "CCSS-ELA",
       "code": "L.3.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.1"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-1a",
@@ -578,7 +654,9 @@
       "descriptor": "Explain what nouns, pronouns, verbs, adjectives, and adverbs do in general and what job each does in a particular sentence",
       "framework": "CCSS-ELA",
       "code": "L.3.1a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.1a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-1b",
@@ -587,7 +665,9 @@
       "descriptor": "Make and use regular and irregular plural nouns",
       "framework": "CCSS-ELA",
       "code": "L.3.1b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.1b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-1c",
@@ -596,7 +676,9 @@
       "descriptor": "Use abstract nouns, like childhood",
       "framework": "CCSS-ELA",
       "code": "L.3.1c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.1c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-1d",
@@ -605,7 +687,9 @@
       "descriptor": "Make and use regular and irregular verbs",
       "framework": "CCSS-ELA",
       "code": "L.3.1d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.1d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-1e",
@@ -614,7 +698,9 @@
       "descriptor": "Make and use the simple verb tenses, like I walked, I walk, and I will walk",
       "framework": "CCSS-ELA",
       "code": "L.3.1e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.1e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-1f",
@@ -623,7 +709,9 @@
       "descriptor": "Make subjects agree with their verbs and pronouns agree with their antecedents",
       "framework": "CCSS-ELA",
       "code": "L.3.1f",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.1f"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-1g",
@@ -632,7 +720,9 @@
       "descriptor": "Make and use comparative and superlative adjectives and adverbs, picking the right one for the word being described",
       "framework": "CCSS-ELA",
       "code": "L.3.1g",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.1g"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-1h",
@@ -641,7 +731,9 @@
       "descriptor": "Use coordinating and subordinating conjunctions",
       "framework": "CCSS-ELA",
       "code": "L.3.1h",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.1h"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-1i",
@@ -650,7 +742,9 @@
       "descriptor": "Produce simple, compound, and complex sentences",
       "framework": "CCSS-ELA",
       "code": "L.3.1i",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.1i"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-2",
@@ -659,7 +753,9 @@
       "descriptor": "Follow the rules for standard English capital letters, punctuation, and spelling in your writing",
       "framework": "CCSS-ELA",
       "code": "L.3.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.2"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-2a",
@@ -668,7 +764,9 @@
       "descriptor": "Put capital letters on the right words in titles",
       "framework": "CCSS-ELA",
       "code": "L.3.2a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.2a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-2b",
@@ -677,7 +775,9 @@
       "descriptor": "Put commas in addresses",
       "framework": "CCSS-ELA",
       "code": "L.3.2b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.2b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-2c",
@@ -686,7 +786,9 @@
       "descriptor": "Punctuate dialogue with commas and quotation marks",
       "framework": "CCSS-ELA",
       "code": "L.3.2c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.2c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-2d",
@@ -695,7 +797,9 @@
       "descriptor": "Make and use possessives",
       "framework": "CCSS-ELA",
       "code": "L.3.2d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.2d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-2e",
@@ -704,7 +808,9 @@
       "descriptor": "Spell high-frequency and studied words correctly, including adding suffixes to base words, like sitting, smiled, cries, and happiness",
       "framework": "CCSS-ELA",
       "code": "L.3.2e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.2e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-2f",
@@ -713,7 +819,9 @@
       "descriptor": "Spell words using patterns and rules, like word families, position-based spellings, syllable patterns, ending rules, and word parts",
       "framework": "CCSS-ELA",
       "code": "L.3.2f",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.2f"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-2g",
@@ -722,7 +830,9 @@
       "descriptor": "Check and fix spellings using reference materials, including beginning dictionaries, when needed",
       "framework": "CCSS-ELA",
       "code": "L.3.2g",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.2g"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-3",
@@ -731,7 +841,9 @@
       "descriptor": "Apply what you know about language and its rules when writing, speaking, reading, or listening",
       "framework": "CCSS-ELA",
       "code": "L.3.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.3"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-3a",
@@ -740,7 +852,9 @@
       "descriptor": "Pick words and phrases for the effect they create",
       "framework": "CCSS-ELA",
       "code": "L.3.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.3a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-3-3b",
@@ -749,7 +863,9 @@
       "descriptor": "Notice and follow the ways spoken standard English differs from written standard English",
       "framework": "CCSS-ELA",
       "code": "L.3.3b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.l.3b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-4-1",
@@ -758,7 +874,9 @@
       "descriptor": "Use the rules of standard English grammar and word use when you write or speak",
       "framework": "CCSS-ELA",
       "code": "L.4.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.l.1"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-4-1a",
@@ -767,7 +885,9 @@
       "descriptor": "Use relative pronouns like who, whose, whom, which, and that, and relative adverbs like where, when, and why",
       "framework": "CCSS-ELA",
       "code": "L.4.1a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.l.1a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-4-1b",
@@ -776,7 +896,9 @@
       "descriptor": "Make and use the progressive verb tenses, like I was walking, I am walking, and I will be walking",
       "framework": "CCSS-ELA",
       "code": "L.4.1b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.l.1b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-4-1c",
@@ -785,7 +907,9 @@
       "descriptor": "Use modal auxiliaries like can, may, and must to express different conditions",
       "framework": "CCSS-ELA",
       "code": "L.4.1c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.l.1c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-4-1d",
@@ -794,7 +918,9 @@
       "descriptor": "Put adjectives in their conventional order in sentences, like a small red bag rather than a red small bag",
       "framework": "CCSS-ELA",
       "code": "L.4.1d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.l.1d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-4-1e",
@@ -803,7 +929,9 @@
       "descriptor": "Make and use prepositional phrases",
       "framework": "CCSS-ELA",
       "code": "L.4.1e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.l.1e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-4-1f",
@@ -812,7 +940,9 @@
       "descriptor": "Produce complete sentences, spotting and fixing fragments and run-ons that do not belong",
       "framework": "CCSS-ELA",
       "code": "L.4.1f",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.l.1f"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-4-1g",
@@ -821,7 +951,9 @@
       "descriptor": "Use commonly confused words correctly, like to, too, and two, or there and their",
       "framework": "CCSS-ELA",
       "code": "L.4.1g",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.l.1g"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-4-2",
@@ -830,7 +962,9 @@
       "descriptor": "Follow the rules for standard English capital letters, punctuation, and spelling in your writing",
       "framework": "CCSS-ELA",
       "code": "L.4.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.l.2"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-4-2a",
@@ -839,7 +973,9 @@
       "descriptor": "Capitalize words correctly",
       "framework": "CCSS-ELA",
       "code": "L.4.2a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.l.2a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-4-2b",
@@ -848,7 +984,9 @@
       "descriptor": "Mark direct speech and quotations from a text with commas and quotation marks",
       "framework": "CCSS-ELA",
       "code": "L.4.2b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.l.2b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-4-2c",
@@ -857,7 +995,9 @@
       "descriptor": "Put a comma before the coordinating conjunction in a compound sentence",
       "framework": "CCSS-ELA",
       "code": "L.4.2c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.l.2c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-4-2d",
@@ -866,7 +1006,9 @@
       "descriptor": "Spell grade 4 words correctly, checking references when needed",
       "framework": "CCSS-ELA",
       "code": "L.4.2d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.l.2d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-4-3",
@@ -875,7 +1017,9 @@
       "descriptor": "Apply what you know about language and its rules when writing, speaking, reading, or listening",
       "framework": "CCSS-ELA",
       "code": "L.4.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.l.3"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-4-3a",
@@ -884,7 +1028,9 @@
       "descriptor": "Pick words and phrases that express ideas precisely",
       "framework": "CCSS-ELA",
       "code": "L.4.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.l.3a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-4-3b",
@@ -893,7 +1039,9 @@
       "descriptor": "Pick punctuation for the effect it creates",
       "framework": "CCSS-ELA",
       "code": "L.4.3b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.l.3b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-4-3c",
@@ -902,7 +1050,9 @@
       "descriptor": "Tell apart situations that call for formal English, like presenting ideas, from ones where informal talk fits, like small-group discussion",
       "framework": "CCSS-ELA",
       "code": "L.4.3c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.l.3c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-5-1",
@@ -911,7 +1061,9 @@
       "descriptor": "Use the rules of standard English grammar and word use when you write or speak",
       "framework": "CCSS-ELA",
       "code": "L.5.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.l.1"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-5-1a",
@@ -920,7 +1072,9 @@
       "descriptor": "Explain what conjunctions, prepositions, and interjections do in general and what job each does in a particular sentence",
       "framework": "CCSS-ELA",
       "code": "L.5.1a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.l.1a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-5-1b",
@@ -929,7 +1083,9 @@
       "descriptor": "Make and use the perfect verb tenses, like I had walked, I have walked, and I will have walked",
       "framework": "CCSS-ELA",
       "code": "L.5.1b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.l.1b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-5-1c",
@@ -938,7 +1094,9 @@
       "descriptor": "Pick verb tenses that express different times, sequences, states, and conditions",
       "framework": "CCSS-ELA",
       "code": "L.5.1c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.l.1c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-5-1d",
@@ -947,7 +1105,9 @@
       "descriptor": "Spot and fix shifts in verb tense that do not belong",
       "framework": "CCSS-ELA",
       "code": "L.5.1d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.l.1d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-5-1e",
@@ -956,7 +1116,9 @@
       "descriptor": "Use correlative conjunctions, like either/or and neither/nor",
       "framework": "CCSS-ELA",
       "code": "L.5.1e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.l.1e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-5-2",
@@ -965,7 +1127,9 @@
       "descriptor": "Follow the rules for standard English capital letters, punctuation, and spelling in your writing",
       "framework": "CCSS-ELA",
       "code": "L.5.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.l.2"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-5-2a",
@@ -974,7 +1138,9 @@
       "descriptor": "Separate items in a series with punctuation",
       "framework": "CCSS-ELA",
       "code": "L.5.2a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.l.2a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-5-2b",
@@ -983,7 +1149,9 @@
       "descriptor": "Set off an introductory element from the rest of the sentence with a comma",
       "framework": "CCSS-ELA",
       "code": "L.5.2b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.l.2b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-5-2c",
@@ -992,7 +1160,9 @@
       "descriptor": "Set off yes and no, tag questions, and direct address with commas, like Yes, thank you or Is that you, Steve?",
       "framework": "CCSS-ELA",
       "code": "L.5.2c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.l.2c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-5-2d",
@@ -1001,7 +1171,9 @@
       "descriptor": "Mark the titles of works with underlining, quotation marks, or italics",
       "framework": "CCSS-ELA",
       "code": "L.5.2d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.l.2d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-5-2e",
@@ -1010,7 +1182,9 @@
       "descriptor": "Spell grade 5 words correctly, checking references when needed",
       "framework": "CCSS-ELA",
       "code": "L.5.2e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.l.2e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-5-3",
@@ -1019,7 +1193,9 @@
       "descriptor": "Apply what you know about language and its rules when writing, speaking, reading, or listening",
       "framework": "CCSS-ELA",
       "code": "L.5.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.l.3"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-5-3a",
@@ -1028,7 +1204,9 @@
       "descriptor": "Stretch, combine, and trim sentences to sharpen meaning, hold reader or listener interest, and improve style",
       "framework": "CCSS-ELA",
       "code": "L.5.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.l.3a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-5-3b",
@@ -1037,7 +1215,9 @@
       "descriptor": "Tell how varieties of English, like dialects and registers, compare in stories, dramas, or poems",
       "framework": "CCSS-ELA",
       "code": "L.5.3b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.l.3b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-6-1",
@@ -1046,7 +1226,9 @@
       "descriptor": "Use the rules of standard English grammar and word use when you write or speak",
       "framework": "CCSS-ELA",
       "code": "L.6.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.l.1"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-6-1a",
@@ -1055,7 +1237,9 @@
       "descriptor": "Put pronouns in the proper case: subjective, objective, or possessive",
       "framework": "CCSS-ELA",
       "code": "L.6.1a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.l.1a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-6-1b",
@@ -1064,7 +1248,9 @@
       "descriptor": "Use intensive pronouns, like myself and ourselves",
       "framework": "CCSS-ELA",
       "code": "L.6.1b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.l.1b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-6-1c",
@@ -1073,7 +1259,9 @@
       "descriptor": "Spot and fix shifts in pronoun number and person that do not belong",
       "framework": "CCSS-ELA",
       "code": "L.6.1c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.l.1c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-6-1d",
@@ -1082,7 +1270,9 @@
       "descriptor": "Spot and fix vague pronouns whose antecedents are unclear or ambiguous",
       "framework": "CCSS-ELA",
       "code": "L.6.1d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.l.1d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-6-1e",
@@ -1091,7 +1281,9 @@
       "descriptor": "Notice departures from standard English in your own and others' language, and use strategies to improve expression in conventional English",
       "framework": "CCSS-ELA",
       "code": "L.6.1e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.l.1e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-6-2",
@@ -1100,7 +1292,9 @@
       "descriptor": "Follow the rules for standard English capital letters, punctuation, and spelling in your writing",
       "framework": "CCSS-ELA",
       "code": "L.6.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.l.2"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-6-2a",
@@ -1109,7 +1303,9 @@
       "descriptor": "Set off nonrestrictive or parenthetical elements with commas, parentheses, or dashes",
       "framework": "CCSS-ELA",
       "code": "L.6.2a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.l.2a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-6-2b",
@@ -1118,7 +1314,9 @@
       "descriptor": "Spell words correctly",
       "framework": "CCSS-ELA",
       "code": "L.6.2b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.l.2b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-6-3",
@@ -1127,7 +1325,9 @@
       "descriptor": "Apply what you know about language and its rules when writing, speaking, reading, or listening",
       "framework": "CCSS-ELA",
       "code": "L.6.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.l.3"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-6-3a",
@@ -1136,7 +1336,9 @@
       "descriptor": "Vary your sentence patterns to sharpen meaning, hold interest, and improve style",
       "framework": "CCSS-ELA",
       "code": "L.6.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.l.3a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-6-3b",
@@ -1145,7 +1347,9 @@
       "descriptor": "Keep your style and tone consistent",
       "framework": "CCSS-ELA",
       "code": "L.6.3b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.l.3b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-7-1",
@@ -1154,7 +1358,9 @@
       "descriptor": "Use the rules of standard English grammar and word use when you write or speak",
       "framework": "CCSS-ELA",
       "code": "L.7.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.l.1"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-7-1a",
@@ -1163,7 +1369,9 @@
       "descriptor": "Explain what phrases and clauses do in general and what job each does in specific sentences",
       "framework": "CCSS-ELA",
       "code": "L.7.1a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.l.1a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-7-1b",
@@ -1172,7 +1380,9 @@
       "descriptor": "Choose among simple, compound, complex, and compound-complex sentences to signal different relationships among ideas",
       "framework": "CCSS-ELA",
       "code": "L.7.1b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.l.1b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-7-1c",
@@ -1181,7 +1391,9 @@
       "descriptor": "Place phrases and clauses well within a sentence, spotting and fixing misplaced and dangling modifiers",
       "framework": "CCSS-ELA",
       "code": "L.7.1c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.l.1c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-7-2",
@@ -1190,7 +1402,9 @@
       "descriptor": "Follow the rules for standard English capital letters, punctuation, and spelling in your writing",
       "framework": "CCSS-ELA",
       "code": "L.7.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.l.2"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-7-2a",
@@ -1199,7 +1413,9 @@
       "descriptor": "Put a comma between coordinate adjectives, like a fascinating, enjoyable movie, but not between ones like old green shirt",
       "framework": "CCSS-ELA",
       "code": "L.7.2a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.l.2a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-7-2b",
@@ -1208,7 +1424,9 @@
       "descriptor": "Spell words correctly",
       "framework": "CCSS-ELA",
       "code": "L.7.2b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.l.2b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-7-3",
@@ -1217,7 +1435,9 @@
       "descriptor": "Apply what you know about language and its rules when writing, speaking, reading, or listening",
       "framework": "CCSS-ELA",
       "code": "L.7.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.l.3"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-7-3a",
@@ -1226,7 +1446,9 @@
       "descriptor": "Choose language that says things precisely and concisely, spotting and cutting wordiness and redundancy",
       "framework": "CCSS-ELA",
       "code": "L.7.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.l.3a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-8-1",
@@ -1235,7 +1457,9 @@
       "descriptor": "Use the rules of standard English grammar and word use when you write or speak",
       "framework": "CCSS-ELA",
       "code": "L.8.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.l.1"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-8-1a",
@@ -1244,7 +1468,9 @@
       "descriptor": "Explain what verbals (gerunds, participles, infinitives) do in general and what job each does in particular sentences",
       "framework": "CCSS-ELA",
       "code": "L.8.1a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.l.1a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-8-1b",
@@ -1253,7 +1479,9 @@
       "descriptor": "Form and use verbs in the active and passive voice",
       "framework": "CCSS-ELA",
       "code": "L.8.1b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.l.1b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-8-1c",
@@ -1262,7 +1490,9 @@
       "descriptor": "Form and use verbs in the indicative, imperative, interrogative, conditional, and subjunctive moods",
       "framework": "CCSS-ELA",
       "code": "L.8.1c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.l.1c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-8-1d",
@@ -1271,7 +1501,9 @@
       "descriptor": "Spot and fix shifts in verb voice and mood that do not belong",
       "framework": "CCSS-ELA",
       "code": "L.8.1d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.l.1d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-8-2",
@@ -1280,7 +1512,9 @@
       "descriptor": "Follow the rules for standard English capital letters, punctuation, and spelling in your writing",
       "framework": "CCSS-ELA",
       "code": "L.8.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.l.2"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-8-2a",
@@ -1289,7 +1523,9 @@
       "descriptor": "Mark a pause or break with punctuation like a comma, ellipsis, or dash",
       "framework": "CCSS-ELA",
       "code": "L.8.2a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.l.2a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-8-2b",
@@ -1298,7 +1534,9 @@
       "descriptor": "Mark an omission with an ellipsis",
       "framework": "CCSS-ELA",
       "code": "L.8.2b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.l.2b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-8-2c",
@@ -1307,7 +1545,9 @@
       "descriptor": "Spell words correctly",
       "framework": "CCSS-ELA",
       "code": "L.8.2c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.l.2c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-8-3",
@@ -1316,7 +1556,9 @@
       "descriptor": "Apply what you know about language and its rules when writing, speaking, reading, or listening",
       "framework": "CCSS-ELA",
       "code": "L.8.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.l.3"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-8-3a",
@@ -1325,7 +1567,9 @@
       "descriptor": "Use active and passive voice and the conditional and subjunctive moods for effect, like stressing the actor or expressing uncertainty",
       "framework": "CCSS-ELA",
       "code": "L.8.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.l.3a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-k-1",
@@ -1334,7 +1578,9 @@
       "descriptor": "Use the rules of standard English grammar and word use when you write or speak",
       "framework": "CCSS-ELA",
       "code": "L.K.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.k.l.1"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-k-1a",
@@ -1343,7 +1589,9 @@
       "descriptor": "Print many of the uppercase and lowercase letters",
       "framework": "CCSS-ELA",
       "code": "L.K.1a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.k.l.1a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-k-1b",
@@ -1352,7 +1600,9 @@
       "descriptor": "Use common, frequently occurring nouns and verbs",
       "framework": "CCSS-ELA",
       "code": "L.K.1b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.k.l.1b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-k-1c",
@@ -1361,7 +1611,9 @@
       "descriptor": "Say regular plural nouns out loud by adding /s/ or /es/, like dog, dogs or wish, wishes",
       "framework": "CCSS-ELA",
       "code": "L.K.1c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.k.l.1c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-k-1d",
@@ -1370,7 +1622,9 @@
       "descriptor": "Show you understand question words like who, what, where, when, why, and how, and use them",
       "framework": "CCSS-ELA",
       "code": "L.K.1d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.k.l.1d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-k-1e",
@@ -1379,7 +1633,9 @@
       "descriptor": "Use the most common prepositions, like to, from, in, out, on, off, for, of, by, and with",
       "framework": "CCSS-ELA",
       "code": "L.K.1e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.k.l.1e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-k-1f",
@@ -1388,7 +1644,9 @@
       "descriptor": "Say complete sentences and stretch them longer during shared language activities",
       "framework": "CCSS-ELA",
       "code": "L.K.1f",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.k.l.1f"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-k-2",
@@ -1397,7 +1655,9 @@
       "descriptor": "Follow the rules for standard English capital letters, punctuation, and spelling in your writing",
       "framework": "CCSS-ELA",
       "code": "L.K.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.k.l.2"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-k-2a",
@@ -1406,7 +1666,9 @@
       "descriptor": "Begin each sentence with a capital letter and always capitalize the word I",
       "framework": "CCSS-ELA",
       "code": "L.K.2a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.k.l.2a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-k-2b",
@@ -1415,7 +1677,9 @@
       "descriptor": "Point to and name the punctuation marks that end sentences",
       "framework": "CCSS-ELA",
       "code": "L.K.2b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.k.l.2b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-k-2c",
@@ -1424,7 +1688,9 @@
       "descriptor": "Match most consonant and short-vowel sounds to a letter or letters and write them",
       "framework": "CCSS-ELA",
       "code": "L.K.2c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.k.l.2c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.l-k-2d",
@@ -1433,7 +1699,9 @@
       "descriptor": "Spell simple words the way they sound, using what you know about letters and sounds",
       "framework": "CCSS-ELA",
       "code": "L.K.2d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.k.l.2d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-1-1",
@@ -1442,7 +1710,9 @@
       "descriptor": "Write an opinion piece that introduces the topic or book, states an opinion, gives one reason for it, and wraps up with some closure",
       "framework": "CCSS-ELA",
       "code": "W.1.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.1.w.1"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-1-2",
@@ -1462,7 +1732,9 @@
       "descriptor": "Write a story that retells two or more events in order, adds some details, uses time-order words, and wraps up with some closure",
       "framework": "CCSS-ELA",
       "code": "W.1.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.1.w.3"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-1-5",
@@ -1482,7 +1754,9 @@
       "descriptor": "Use a variety of digital tools to make and publish writing, alone or with classmates, with guidance and support from adults",
       "framework": "CCSS-ELA",
       "code": "W.1.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.1.w.6"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-1-7",
@@ -1491,7 +1765,9 @@
       "descriptor": "Take part in shared research and writing projects, like using several how-to books on a topic to write a set of instructions",
       "framework": "CCSS-ELA",
       "code": "W.1.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.1.w.7"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-1-8",
@@ -1500,7 +1776,9 @@
       "descriptor": "Answer a question by recalling experiences or gathering facts from provided sources, with guidance and support from adults",
       "framework": "CCSS-ELA",
       "code": "W.1.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.1.w.8"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-2-1",
@@ -1520,7 +1798,9 @@
       "descriptor": "Write an informative piece that introduces a topic, develops points with facts and definitions, and ends with a concluding part",
       "framework": "CCSS-ELA",
       "code": "W.2.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.w.2"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-2-3",
@@ -1540,7 +1820,9 @@
       "descriptor": "Stay focused on a topic and make writing stronger by revising and editing, with guidance and support from adults and peers",
       "framework": "CCSS-ELA",
       "code": "W.2.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.w.5"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-2-6",
@@ -1549,7 +1831,9 @@
       "descriptor": "Use a variety of digital tools to make and publish writing, alone or with classmates, with guidance and support from adults",
       "framework": "CCSS-ELA",
       "code": "W.2.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.w.6"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-2-7",
@@ -1558,7 +1842,9 @@
       "descriptor": "Take part in shared research and writing projects, like reading books on one topic to make a report or recording science observations",
       "framework": "CCSS-ELA",
       "code": "W.2.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.w.7"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-2-8",
@@ -1567,7 +1853,9 @@
       "descriptor": "Answer a question by recalling experiences or gathering facts from provided sources",
       "framework": "CCSS-ELA",
       "code": "W.2.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.2.w.8"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-1",
@@ -1576,7 +1864,9 @@
       "descriptor": "Write an opinion piece about a topic or text that backs up a point of view with reasons",
       "framework": "CCSS-ELA",
       "code": "W.3.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.1"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-10",
@@ -1588,7 +1878,9 @@
       "flags": [
         "subdomain_mapping_soft"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.10"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-1a",
@@ -1597,7 +1889,9 @@
       "descriptor": "Introduce the topic or text, state an opinion, and set up a structure that lists your reasons",
       "framework": "CCSS-ELA",
       "code": "W.3.1a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.1a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-1b",
@@ -1606,7 +1900,9 @@
       "descriptor": "Give reasons that back up the opinion",
       "framework": "CCSS-ELA",
       "code": "W.3.1b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.1b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-1c",
@@ -1615,7 +1911,9 @@
       "descriptor": "Connect your opinion and reasons with linking words and phrases like because, therefore, since, and for example",
       "framework": "CCSS-ELA",
       "code": "W.3.1c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.1c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-1d",
@@ -1624,7 +1922,9 @@
       "descriptor": "End with a concluding statement or section",
       "framework": "CCSS-ELA",
       "code": "W.3.1d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.1d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-2",
@@ -1633,7 +1933,9 @@
       "descriptor": "Write an informative piece that looks closely at a topic and shares ideas and information clearly",
       "framework": "CCSS-ELA",
       "code": "W.3.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.2"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-2a",
@@ -1642,7 +1944,9 @@
       "descriptor": "Introduce a topic, group related information together, and add illustrations when they help readers understand",
       "framework": "CCSS-ELA",
       "code": "W.3.2a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.2a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-2b",
@@ -1651,7 +1955,9 @@
       "descriptor": "Build out the topic with facts, definitions, and details",
       "framework": "CCSS-ELA",
       "code": "W.3.2b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.2b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-2c",
@@ -1660,7 +1966,9 @@
       "descriptor": "Connect ideas within groups of information using linking words and phrases like also, another, and, more, and but",
       "framework": "CCSS-ELA",
       "code": "W.3.2c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.2c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-2d",
@@ -1669,7 +1977,9 @@
       "descriptor": "End with a concluding statement or section",
       "framework": "CCSS-ELA",
       "code": "W.3.2d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.2d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-3",
@@ -1678,7 +1988,9 @@
       "descriptor": "Write a story about real or imagined experiences using good technique, descriptive details, and a clear order of events",
       "framework": "CCSS-ELA",
       "code": "W.3.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.3"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-3a",
@@ -1687,7 +1999,9 @@
       "descriptor": "Set up a situation, bring in a narrator or characters, and arrange events in an order that unfolds naturally",
       "framework": "CCSS-ELA",
       "code": "W.3.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.3a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-3b",
@@ -1696,7 +2010,9 @@
       "descriptor": "Develop events with dialogue and descriptions of actions, thoughts, and feelings, or show how characters respond to situations",
       "framework": "CCSS-ELA",
       "code": "W.3.3b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.3b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-3c",
@@ -1705,7 +2021,9 @@
       "descriptor": "Signal the order of events with time-order words and phrases",
       "framework": "CCSS-ELA",
       "code": "W.3.3c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.3c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-3d",
@@ -1714,7 +2032,9 @@
       "descriptor": "Bring the story to a close",
       "framework": "CCSS-ELA",
       "code": "W.3.3d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.3d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-4",
@@ -1734,7 +2054,9 @@
       "descriptor": "Make writing better by planning, revising, and editing, with guidance and support from peers and adults",
       "framework": "CCSS-ELA",
       "code": "W.3.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.5"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-6",
@@ -1743,7 +2065,9 @@
       "descriptor": "Use technology and keyboarding to make and publish writing and to work with others, with guidance and support from adults",
       "framework": "CCSS-ELA",
       "code": "W.3.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.6"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-7",
@@ -1752,7 +2076,9 @@
       "descriptor": "Carry out short research projects that build what you know about a topic",
       "framework": "CCSS-ELA",
       "code": "W.3.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.7"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-3-8",
@@ -1761,7 +2087,9 @@
       "descriptor": "Gather facts from experiences, print, and digital sources, take brief notes, and sort the evidence into provided categories",
       "framework": "CCSS-ELA",
       "code": "W.3.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.3.w.8"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-1",
@@ -1770,7 +2098,9 @@
       "descriptor": "Write an opinion piece about a topic or text that backs up a point of view with reasons and information",
       "framework": "CCSS-ELA",
       "code": "W.4.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.1"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-10",
@@ -1782,7 +2112,9 @@
       "flags": [
         "subdomain_mapping_soft"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.10"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-1a",
@@ -1791,7 +2123,9 @@
       "descriptor": "Introduce the topic or text clearly, state an opinion, and build a structure that groups related ideas to serve your purpose",
       "framework": "CCSS-ELA",
       "code": "W.4.1a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.1a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-1b",
@@ -1800,7 +2134,9 @@
       "descriptor": "Give reasons that are backed by facts and details",
       "framework": "CCSS-ELA",
       "code": "W.4.1b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.1b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-1c",
@@ -1809,7 +2145,9 @@
       "descriptor": "Connect your opinion and reasons with words and phrases like for instance, in order to, and in addition",
       "framework": "CCSS-ELA",
       "code": "W.4.1c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.1c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-1d",
@@ -1818,7 +2156,9 @@
       "descriptor": "End with a concluding statement or section tied to the opinion you presented",
       "framework": "CCSS-ELA",
       "code": "W.4.1d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.1d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-2",
@@ -1838,9 +2178,8 @@
       "descriptor": "Introduce a topic clearly, group related information in paragraphs and sections, and add headings, pictures, and multimedia when they help",
       "framework": "CCSS-ELA",
       "code": "W.4.2a",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.writing.4.w.2"
+      "existingSkillIds": [
+        "ccss.writing.4.w.2a"
       ]
     },
     {
@@ -1850,9 +2189,8 @@
       "descriptor": "Build out the topic with facts, definitions, concrete details, quotations, or other related information and examples",
       "framework": "CCSS-ELA",
       "code": "W.4.2b",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.writing.4.w.2"
+      "existingSkillIds": [
+        "ccss.writing.4.w.2b"
       ]
     },
     {
@@ -1862,9 +2200,8 @@
       "descriptor": "Connect ideas within groups of information using words and phrases like another, for example, also, and because",
       "framework": "CCSS-ELA",
       "code": "W.4.2c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.writing.4.w.2"
+      "existingSkillIds": [
+        "ccss.writing.4.w.2c"
       ]
     },
     {
@@ -1874,9 +2211,8 @@
       "descriptor": "Use precise language and subject-area vocabulary to inform about or explain the topic",
       "framework": "CCSS-ELA",
       "code": "W.4.2d",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.writing.4.w.2"
+      "existingSkillIds": [
+        "ccss.writing.4.w.2d"
       ]
     },
     {
@@ -1898,7 +2234,9 @@
       "descriptor": "Write a story about real or imagined experiences using good technique, descriptive details, and a clear order of events",
       "framework": "CCSS-ELA",
       "code": "W.4.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.3"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-3a",
@@ -1907,7 +2245,9 @@
       "descriptor": "Orient the reader by setting up a situation and bringing in a narrator or characters, and arrange events in an order that unfolds naturally",
       "framework": "CCSS-ELA",
       "code": "W.4.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.3a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-3b",
@@ -1916,7 +2256,9 @@
       "descriptor": "Build out experiences and events with dialogue and description, or show how characters respond to situations",
       "framework": "CCSS-ELA",
       "code": "W.4.3b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.3b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-3c",
@@ -1925,7 +2267,9 @@
       "descriptor": "Manage the order of events with a variety of transition words and phrases",
       "framework": "CCSS-ELA",
       "code": "W.4.3c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.3c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-3d",
@@ -1934,7 +2278,9 @@
       "descriptor": "Convey experiences and events precisely with concrete words and phrases and sensory details",
       "framework": "CCSS-ELA",
       "code": "W.4.3d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.3d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-3e",
@@ -1943,7 +2289,9 @@
       "descriptor": "End with a conclusion that follows from the experiences or events you narrated",
       "framework": "CCSS-ELA",
       "code": "W.4.3e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.3e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-4",
@@ -1952,7 +2300,9 @@
       "descriptor": "Produce clear, coherent writing whose development and organization fit the task, purpose, and audience",
       "framework": "CCSS-ELA",
       "code": "W.4.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.4"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-5",
@@ -1972,7 +2322,9 @@
       "descriptor": "Use technology and the Internet to produce and share writing and work with others, typing a page or more per sitting, with some adult help",
       "framework": "CCSS-ELA",
       "code": "W.4.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.6"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-7",
@@ -1981,7 +2333,9 @@
       "descriptor": "Carry out short research projects that build knowledge by digging into different parts of a topic",
       "framework": "CCSS-ELA",
       "code": "W.4.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.7"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-8",
@@ -1990,7 +2344,9 @@
       "descriptor": "Gather relevant facts from experiences, print, and digital sources, take notes, sort the information into categories, and list your sources",
       "framework": "CCSS-ELA",
       "code": "W.4.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.8"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-9",
@@ -1999,7 +2355,9 @@
       "descriptor": "Pull evidence from literary or informational texts to back up analysis, reflection, and research",
       "framework": "CCSS-ELA",
       "code": "W.4.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.9"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-9a",
@@ -2008,7 +2366,9 @@
       "descriptor": "Apply the grade 4 reading standards for literature when writing about stories, dramas, and poems",
       "framework": "CCSS-ELA",
       "code": "W.4.9a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.9a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-4-9b",
@@ -2017,7 +2377,9 @@
       "descriptor": "Apply the grade 4 reading standards for informational texts when writing about them",
       "framework": "CCSS-ELA",
       "code": "W.4.9b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.4.w.9b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-1",
@@ -2040,7 +2402,9 @@
       "flags": [
         "subdomain_mapping_soft"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.10"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-1a",
@@ -2073,9 +2437,8 @@
       "descriptor": "Connect your opinion and reasons with words, phrases, and clauses like consequently and specifically",
       "framework": "CCSS-ELA",
       "code": "W.5.1c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.writing.5.w.1"
+      "existingSkillIds": [
+        "ccss.writing.5.w.1c"
       ]
     },
     {
@@ -2085,9 +2448,8 @@
       "descriptor": "End with a concluding statement or section tied to the opinion you presented",
       "framework": "CCSS-ELA",
       "code": "W.5.1d",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.writing.5.w.1"
+      "existingSkillIds": [
+        "ccss.writing.5.w.1d"
       ]
     },
     {
@@ -2097,7 +2459,9 @@
       "descriptor": "Write an informative piece that looks closely at a topic and shares ideas and information clearly",
       "framework": "CCSS-ELA",
       "code": "W.5.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.2"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-2a",
@@ -2106,7 +2470,9 @@
       "descriptor": "Introduce a topic clearly with a general observation and focus, group information logically, and add headings or multimedia when they help",
       "framework": "CCSS-ELA",
       "code": "W.5.2a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.2a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-2b",
@@ -2115,7 +2481,9 @@
       "descriptor": "Build out the topic with facts, definitions, concrete details, quotations, or other related information and examples",
       "framework": "CCSS-ELA",
       "code": "W.5.2b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.2b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-2c",
@@ -2124,7 +2492,9 @@
       "descriptor": "Connect ideas within and across groups of information using words, phrases, and clauses like in contrast and especially",
       "framework": "CCSS-ELA",
       "code": "W.5.2c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.2c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-2d",
@@ -2133,7 +2503,9 @@
       "descriptor": "Use precise language and subject-area vocabulary to inform about or explain the topic",
       "framework": "CCSS-ELA",
       "code": "W.5.2d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.2d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-2e",
@@ -2142,7 +2514,9 @@
       "descriptor": "End with a concluding statement or section tied to the information or explanation you presented",
       "framework": "CCSS-ELA",
       "code": "W.5.2e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.2e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-3",
@@ -2151,7 +2525,9 @@
       "descriptor": "Write a story about real or imagined experiences using good technique, descriptive details, and a clear order of events",
       "framework": "CCSS-ELA",
       "code": "W.5.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.3"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-3a",
@@ -2160,7 +2536,9 @@
       "descriptor": "Orient the reader by setting up a situation and bringing in a narrator or characters, and arrange events in an order that unfolds naturally",
       "framework": "CCSS-ELA",
       "code": "W.5.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.3a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-3b",
@@ -2169,7 +2547,9 @@
       "descriptor": "Develop events with narrative techniques like dialogue, description, and pacing, or show how characters respond to situations",
       "framework": "CCSS-ELA",
       "code": "W.5.3b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.3b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-3c",
@@ -2178,7 +2558,9 @@
       "descriptor": "Manage the order of events with a variety of transition words, phrases, and clauses",
       "framework": "CCSS-ELA",
       "code": "W.5.3c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.3c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-3d",
@@ -2187,7 +2569,9 @@
       "descriptor": "Convey experiences and events precisely with concrete words and phrases and sensory details",
       "framework": "CCSS-ELA",
       "code": "W.5.3d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.3d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-3e",
@@ -2196,7 +2580,9 @@
       "descriptor": "End with a conclusion that follows from the experiences or events you narrated",
       "framework": "CCSS-ELA",
       "code": "W.5.3e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.3e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-4",
@@ -2205,7 +2591,9 @@
       "descriptor": "Produce clear, coherent writing whose development and organization fit the task, purpose, and audience",
       "framework": "CCSS-ELA",
       "code": "W.5.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.4"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-5",
@@ -2214,7 +2602,9 @@
       "descriptor": "Make writing better by planning, revising, editing, rewriting, or trying a new approach, with guidance and support from peers and adults",
       "framework": "CCSS-ELA",
       "code": "W.5.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.5"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-6",
@@ -2223,7 +2613,9 @@
       "descriptor": "Use technology and the Internet to produce and share writing and work with others, typing two or more pages a sitting, with adult help",
       "framework": "CCSS-ELA",
       "code": "W.5.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.6"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-7",
@@ -2232,7 +2624,9 @@
       "descriptor": "Carry out short research projects that use several sources to build knowledge by digging into different parts of a topic",
       "framework": "CCSS-ELA",
       "code": "W.5.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.7"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-8",
@@ -2241,7 +2635,9 @@
       "descriptor": "Gather relevant facts from experiences, print, and digital sources, summarize or paraphrase them in notes and final work, and list sources",
       "framework": "CCSS-ELA",
       "code": "W.5.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.8"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-9",
@@ -2250,7 +2646,9 @@
       "descriptor": "Pull evidence from literary or informational texts to back up analysis, reflection, and research",
       "framework": "CCSS-ELA",
       "code": "W.5.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.9"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-9a",
@@ -2259,7 +2657,9 @@
       "descriptor": "Apply the grade 5 reading standards for literature when writing about stories, dramas, and poems",
       "framework": "CCSS-ELA",
       "code": "W.5.9a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.9a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-5-9b",
@@ -2268,7 +2668,9 @@
       "descriptor": "Apply the grade 5 reading standards for informational texts when writing about them",
       "framework": "CCSS-ELA",
       "code": "W.5.9b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.5.w.9b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-1",
@@ -2277,7 +2679,9 @@
       "descriptor": "Write an argument that backs up claims with clear reasons and relevant evidence",
       "framework": "CCSS-ELA",
       "code": "W.6.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.w.1"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-10",
@@ -2289,7 +2693,9 @@
       "flags": [
         "subdomain_mapping_soft"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.w.10"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-1a",
@@ -2298,7 +2704,9 @@
       "descriptor": "Introduce your claims and lay out the reasons and evidence clearly",
       "framework": "CCSS-ELA",
       "code": "W.6.1a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.w.1a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-1b",
@@ -2307,7 +2715,9 @@
       "descriptor": "Back up claims with clear reasons and relevant evidence from credible sources, showing you understand the topic or text",
       "framework": "CCSS-ELA",
       "code": "W.6.1b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.w.1b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-1c",
@@ -2316,7 +2726,9 @@
       "descriptor": "Use words, phrases, and clauses that make the links between claims and reasons clear",
       "framework": "CCSS-ELA",
       "code": "W.6.1c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.w.1c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-1d",
@@ -2325,7 +2737,9 @@
       "descriptor": "Set up and keep a formal style",
       "framework": "CCSS-ELA",
       "code": "W.6.1d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.w.1d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-1e",
@@ -2334,7 +2748,9 @@
       "descriptor": "End with a concluding statement or section that follows from the argument",
       "framework": "CCSS-ELA",
       "code": "W.6.1e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.w.1e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-2",
@@ -2354,9 +2770,8 @@
       "descriptor": "Introduce a topic, organize ideas by definition, classification, comparison, or cause-effect, and add headings or graphics when they help",
       "framework": "CCSS-ELA",
       "code": "W.6.2a",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.writing.6.w.2"
+      "existingSkillIds": [
+        "ccss.writing.6.w.2a"
       ]
     },
     {
@@ -2378,9 +2793,8 @@
       "descriptor": "Use fitting transitions to make the relationships among ideas and concepts clear",
       "framework": "CCSS-ELA",
       "code": "W.6.2c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.writing.6.w.2"
+      "existingSkillIds": [
+        "ccss.writing.6.w.2c"
       ]
     },
     {
@@ -2390,9 +2804,8 @@
       "descriptor": "Use precise language and subject-area vocabulary to inform about or explain the topic",
       "framework": "CCSS-ELA",
       "code": "W.6.2d",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.writing.6.w.2"
+      "existingSkillIds": [
+        "ccss.writing.6.w.2d"
       ]
     },
     {
@@ -2402,9 +2815,8 @@
       "descriptor": "Set up and keep a formal style",
       "framework": "CCSS-ELA",
       "code": "W.6.2e",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.writing.6.w.2"
+      "existingSkillIds": [
+        "ccss.writing.6.w.2e"
       ]
     },
     {
@@ -2414,9 +2826,8 @@
       "descriptor": "End with a concluding statement or section that follows from the information or explanation",
       "framework": "CCSS-ELA",
       "code": "W.6.2f",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.writing.6.w.2"
+      "existingSkillIds": [
+        "ccss.writing.6.w.2f"
       ]
     },
     {
@@ -2426,7 +2837,9 @@
       "descriptor": "Write a story about real or imagined experiences using good technique, relevant descriptive details, and well-structured event sequences",
       "framework": "CCSS-ELA",
       "code": "W.6.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.w.3"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-3a",
@@ -2435,7 +2848,9 @@
       "descriptor": "Hook and orient the reader with a context and a narrator or characters, and order events so they unfold naturally and logically",
       "framework": "CCSS-ELA",
       "code": "W.6.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.w.3a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-3b",
@@ -2444,7 +2859,9 @@
       "descriptor": "Develop experiences, events, and characters with narrative techniques like dialogue, pacing, and description",
       "framework": "CCSS-ELA",
       "code": "W.6.3b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.w.3b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-3c",
@@ -2453,7 +2870,9 @@
       "descriptor": "Use varied transition words, phrases, and clauses to show sequence and signal shifts in time frame or setting",
       "framework": "CCSS-ELA",
       "code": "W.6.3c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.w.3c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-3d",
@@ -2462,7 +2881,9 @@
       "descriptor": "Convey experiences and events with precise words, relevant descriptive details, and sensory language",
       "framework": "CCSS-ELA",
       "code": "W.6.3d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.w.3d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-3e",
@@ -2471,7 +2892,9 @@
       "descriptor": "End with a conclusion that follows from the experiences or events you narrated",
       "framework": "CCSS-ELA",
       "code": "W.6.3e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.w.3e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-4",
@@ -2480,7 +2903,9 @@
       "descriptor": "Produce clear, coherent writing whose development, organization, and style fit the task, purpose, and audience",
       "framework": "CCSS-ELA",
       "code": "W.6.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.w.4"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-5",
@@ -2489,7 +2914,9 @@
       "descriptor": "Improve writing by planning, revising, editing, rewriting, or trying a new approach, with some guidance from peers and adults",
       "framework": "CCSS-ELA",
       "code": "W.6.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.w.5"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-6",
@@ -2498,7 +2925,9 @@
       "descriptor": "Use technology, including the Internet, to produce and publish writing and work with others, typing three or more pages in one sitting",
       "framework": "CCSS-ELA",
       "code": "W.6.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.w.6"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-7",
@@ -2507,7 +2936,9 @@
       "descriptor": "Carry out short research projects that answer a question, drawing on several sources and refocusing the search when it makes sense",
       "framework": "CCSS-ELA",
       "code": "W.6.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.w.7"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-8",
@@ -2516,7 +2947,9 @@
       "descriptor": "Gather facts from several print and digital sources, weigh their credibility, and quote or paraphrase without plagiarism, citing sources",
       "framework": "CCSS-ELA",
       "code": "W.6.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.6.w.8"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-6-9",
@@ -2536,9 +2969,8 @@
       "descriptor": "Apply the grade 6 reading standards for literature when writing about stories, dramas, and poems",
       "framework": "CCSS-ELA",
       "code": "W.6.9a",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.writing.6.w.9"
+      "existingSkillIds": [
+        "ccss.writing.6.w.9a"
       ]
     },
     {
@@ -2548,9 +2980,8 @@
       "descriptor": "Apply the grade 6 reading standards for literary nonfiction when writing about it",
       "framework": "CCSS-ELA",
       "code": "W.6.9b",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.writing.6.w.9"
+      "existingSkillIds": [
+        "ccss.writing.6.w.9b"
       ]
     },
     {
@@ -2574,7 +3005,9 @@
       "flags": [
         "subdomain_mapping_soft"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.10"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-1a",
@@ -2595,9 +3028,8 @@
       "descriptor": "Back up claims with logical reasoning and relevant evidence from accurate, credible sources, showing you understand the topic or text",
       "framework": "CCSS-ELA",
       "code": "W.7.1b",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.writing.7.w.1"
+      "existingSkillIds": [
+        "ccss.writing.7.w.1b"
       ]
     },
     {
@@ -2607,9 +3039,8 @@
       "descriptor": "Use words, phrases, and clauses that tie the piece together and clarify how claims, reasons, and evidence relate",
       "framework": "CCSS-ELA",
       "code": "W.7.1c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.writing.7.w.1"
+      "existingSkillIds": [
+        "ccss.writing.7.w.1c"
       ]
     },
     {
@@ -2619,9 +3050,8 @@
       "descriptor": "Set up and keep a formal style",
       "framework": "CCSS-ELA",
       "code": "W.7.1d",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.writing.7.w.1"
+      "existingSkillIds": [
+        "ccss.writing.7.w.1d"
       ]
     },
     {
@@ -2631,9 +3061,8 @@
       "descriptor": "End with a concluding statement or section that follows from and supports the argument",
       "framework": "CCSS-ELA",
       "code": "W.7.1e",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.writing.7.w.1"
+      "existingSkillIds": [
+        "ccss.writing.7.w.1e"
       ]
     },
     {
@@ -2643,7 +3072,9 @@
       "descriptor": "Write an informative piece that examines a topic and conveys ideas and information by selecting, organizing, and analyzing relevant content",
       "framework": "CCSS-ELA",
       "code": "W.7.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.2"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-2a",
@@ -2652,7 +3083,9 @@
       "descriptor": "Introduce a topic with a preview, organize ideas by definition, classification, comparison, or cause-effect, adding headings as needed",
       "framework": "CCSS-ELA",
       "code": "W.7.2a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.2a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-2b",
@@ -2661,7 +3094,9 @@
       "descriptor": "Build out the topic with relevant facts, definitions, concrete details, quotations, or other information and examples",
       "framework": "CCSS-ELA",
       "code": "W.7.2b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.2b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-2c",
@@ -2670,7 +3105,9 @@
       "descriptor": "Use fitting transitions that tie the piece together and clarify how ideas and concepts relate",
       "framework": "CCSS-ELA",
       "code": "W.7.2c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.2c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-2d",
@@ -2679,7 +3116,9 @@
       "descriptor": "Use precise language and subject-area vocabulary to inform about or explain the topic",
       "framework": "CCSS-ELA",
       "code": "W.7.2d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.2d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-2e",
@@ -2688,7 +3127,9 @@
       "descriptor": "Set up and keep a formal style",
       "framework": "CCSS-ELA",
       "code": "W.7.2e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.2e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-2f",
@@ -2697,7 +3138,9 @@
       "descriptor": "End with a concluding statement or section that follows from and supports the information or explanation",
       "framework": "CCSS-ELA",
       "code": "W.7.2f",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.2f"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-3",
@@ -2706,7 +3149,9 @@
       "descriptor": "Write a story about real or imagined experiences using good technique, relevant descriptive details, and well-structured event sequences",
       "framework": "CCSS-ELA",
       "code": "W.7.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.3"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-3a",
@@ -2715,7 +3160,9 @@
       "descriptor": "Hook and orient the reader with a context, point of view, and a narrator or characters, and order events naturally and logically",
       "framework": "CCSS-ELA",
       "code": "W.7.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.3a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-3b",
@@ -2724,7 +3171,9 @@
       "descriptor": "Develop experiences, events, and characters with narrative techniques like dialogue, pacing, and description",
       "framework": "CCSS-ELA",
       "code": "W.7.3b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.3b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-3c",
@@ -2733,7 +3182,9 @@
       "descriptor": "Use varied transition words, phrases, and clauses to show sequence and signal shifts in time frame or setting",
       "framework": "CCSS-ELA",
       "code": "W.7.3c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.3c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-3d",
@@ -2742,7 +3193,9 @@
       "descriptor": "Capture the action and convey experiences with precise words, relevant descriptive details, and sensory language",
       "framework": "CCSS-ELA",
       "code": "W.7.3d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.3d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-3e",
@@ -2751,7 +3204,9 @@
       "descriptor": "End with a conclusion that follows from and reflects on the experiences or events you narrated",
       "framework": "CCSS-ELA",
       "code": "W.7.3e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.3e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-4",
@@ -2760,7 +3215,9 @@
       "descriptor": "Produce clear, coherent writing whose development, organization, and style fit the task, purpose, and audience",
       "framework": "CCSS-ELA",
       "code": "W.7.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.4"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-5",
@@ -2769,7 +3226,9 @@
       "descriptor": "Improve writing by planning, revising, editing, or rewriting, with some peer and adult support, focusing on purpose and audience",
       "framework": "CCSS-ELA",
       "code": "W.7.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.5"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-6",
@@ -2778,7 +3237,9 @@
       "descriptor": "Use technology, including the Internet, to produce and publish writing, link to and cite sources, and interact and collaborate with others",
       "framework": "CCSS-ELA",
       "code": "W.7.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.6"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-7",
@@ -2787,7 +3248,9 @@
       "descriptor": "Carry out short research projects that answer a question, drawing on several sources and raising new focused questions for further research",
       "framework": "CCSS-ELA",
       "code": "W.7.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.7"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-8",
@@ -2796,7 +3259,9 @@
       "descriptor": "Gather facts from print and digital sources with strong search terms, weigh their credibility, and quote or cite without plagiarism",
       "framework": "CCSS-ELA",
       "code": "W.7.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.8"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-9",
@@ -2805,7 +3270,9 @@
       "descriptor": "Pull evidence from literary or informational texts to back up analysis, reflection, and research",
       "framework": "CCSS-ELA",
       "code": "W.7.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.9"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-9a",
@@ -2814,7 +3281,9 @@
       "descriptor": "Apply the grade 7 reading standards for literature when writing about stories, dramas, and poems",
       "framework": "CCSS-ELA",
       "code": "W.7.9a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.9a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-7-9b",
@@ -2823,7 +3292,9 @@
       "descriptor": "Apply the grade 7 reading standards for literary nonfiction when writing about it",
       "framework": "CCSS-ELA",
       "code": "W.7.9b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.7.w.9b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-1",
@@ -2832,7 +3303,9 @@
       "descriptor": "Write an argument that backs up claims with clear reasons and relevant evidence",
       "framework": "CCSS-ELA",
       "code": "W.8.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.1"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-10",
@@ -2844,7 +3317,9 @@
       "flags": [
         "subdomain_mapping_soft"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.10"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-1a",
@@ -2853,7 +3328,9 @@
       "descriptor": "Introduce your claims, acknowledge opposing claims and set yours apart from them, and lay out the reasons and evidence logically",
       "framework": "CCSS-ELA",
       "code": "W.8.1a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.1a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-1b",
@@ -2862,7 +3339,9 @@
       "descriptor": "Back up claims with logical reasoning and relevant evidence from accurate, credible sources, showing you understand the topic or text",
       "framework": "CCSS-ELA",
       "code": "W.8.1b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.1b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-1c",
@@ -2871,7 +3350,9 @@
       "descriptor": "Use words, phrases, and clauses that tie the piece together and clarify how claims, counterclaims, reasons, and evidence relate",
       "framework": "CCSS-ELA",
       "code": "W.8.1c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.1c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-1d",
@@ -2880,7 +3361,9 @@
       "descriptor": "Set up and keep a formal style",
       "framework": "CCSS-ELA",
       "code": "W.8.1d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.1d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-1e",
@@ -2889,7 +3372,9 @@
       "descriptor": "End with a concluding statement or section that follows from and supports the argument",
       "framework": "CCSS-ELA",
       "code": "W.8.1e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.1e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-2",
@@ -2898,7 +3383,9 @@
       "descriptor": "Write an informative piece that examines a topic and conveys ideas and information by selecting, organizing, and analyzing relevant content",
       "framework": "CCSS-ELA",
       "code": "W.8.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.2"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-2a",
@@ -2907,7 +3394,9 @@
       "descriptor": "Introduce a topic clearly with a preview, organize ideas into broader categories, and add headings, graphics, or multimedia when they help",
       "framework": "CCSS-ELA",
       "code": "W.8.2a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.2a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-2b",
@@ -2916,7 +3405,9 @@
       "descriptor": "Build out the topic with relevant, well-chosen facts, definitions, concrete details, quotations, or other information and examples",
       "framework": "CCSS-ELA",
       "code": "W.8.2b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.2b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-2c",
@@ -2925,7 +3416,9 @@
       "descriptor": "Use fitting, varied transitions that tie the piece together and clarify how ideas and concepts relate",
       "framework": "CCSS-ELA",
       "code": "W.8.2c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.2c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-2d",
@@ -2934,7 +3427,9 @@
       "descriptor": "Use precise language and subject-area vocabulary to inform about or explain the topic",
       "framework": "CCSS-ELA",
       "code": "W.8.2d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.2d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-2e",
@@ -2943,7 +3438,9 @@
       "descriptor": "Set up and keep a formal style",
       "framework": "CCSS-ELA",
       "code": "W.8.2e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.2e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-2f",
@@ -2952,7 +3449,9 @@
       "descriptor": "End with a concluding statement or section that follows from and supports the information or explanation",
       "framework": "CCSS-ELA",
       "code": "W.8.2f",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.2f"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-3",
@@ -2961,7 +3460,9 @@
       "descriptor": "Write a story about real or imagined experiences using good technique, relevant descriptive details, and well-structured event sequences",
       "framework": "CCSS-ELA",
       "code": "W.8.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.3"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-3a",
@@ -2970,7 +3471,9 @@
       "descriptor": "Hook and orient the reader with a context, point of view, and a narrator or characters, and order events naturally and logically",
       "framework": "CCSS-ELA",
       "code": "W.8.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.3a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-3b",
@@ -2979,7 +3482,9 @@
       "descriptor": "Develop experiences, events, and characters with narrative techniques like dialogue, pacing, description, and reflection",
       "framework": "CCSS-ELA",
       "code": "W.8.3b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.3b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-3c",
@@ -2988,7 +3493,9 @@
       "descriptor": "Use varied transitions to show sequence, signal shifts in time frame or setting, and show how experiences and events relate",
       "framework": "CCSS-ELA",
       "code": "W.8.3c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.3c"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-3d",
@@ -2997,7 +3504,9 @@
       "descriptor": "Capture the action and convey experiences with precise words, relevant descriptive details, and sensory language",
       "framework": "CCSS-ELA",
       "code": "W.8.3d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.3d"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-3e",
@@ -3006,7 +3515,9 @@
       "descriptor": "End with a conclusion that follows from and reflects on the experiences or events you narrated",
       "framework": "CCSS-ELA",
       "code": "W.8.3e",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.3e"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-4",
@@ -3037,7 +3548,9 @@
       "descriptor": "Use technology, including the Internet, to produce and publish writing, show how information and ideas relate, and collaborate with others",
       "framework": "CCSS-ELA",
       "code": "W.8.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.6"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-7",
@@ -3046,7 +3559,9 @@
       "descriptor": "Carry out short research projects answering a question, including one you posed, using several sources and raising new questions to explore",
       "framework": "CCSS-ELA",
       "code": "W.8.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.7"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-8",
@@ -3055,7 +3570,9 @@
       "descriptor": "Gather facts from print and digital sources with strong search terms, weigh their credibility, and quote or cite without plagiarism",
       "framework": "CCSS-ELA",
       "code": "W.8.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.8"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-9",
@@ -3064,7 +3581,9 @@
       "descriptor": "Pull evidence from literary or informational texts to back up analysis, reflection, and research",
       "framework": "CCSS-ELA",
       "code": "W.8.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.9"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-9a",
@@ -3073,7 +3592,9 @@
       "descriptor": "Apply the grade 8 reading standards for literature when writing about stories, dramas, and poems",
       "framework": "CCSS-ELA",
       "code": "W.8.9a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.9a"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-8-9b",
@@ -3082,7 +3603,9 @@
       "descriptor": "Apply the grade 8 reading standards for literary nonfiction when writing about it",
       "framework": "CCSS-ELA",
       "code": "W.8.9b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.8.w.9b"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-k-1",
@@ -3103,7 +3626,9 @@
       "descriptor": "Make an informative piece through drawing, dictating, and writing that names a topic and gives some information about it",
       "framework": "CCSS-ELA",
       "code": "W.K.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.k.w.2"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-k-3",
@@ -3123,7 +3648,9 @@
       "descriptor": "Add details that make writing stronger after hearing questions and ideas from classmates, with guidance and support from adults",
       "framework": "CCSS-ELA",
       "code": "W.K.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.k.w.5"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-k-6",
@@ -3132,7 +3659,9 @@
       "descriptor": "Try a variety of digital tools to make and publish writing, alone or with classmates, with guidance and support from adults",
       "framework": "CCSS-ELA",
       "code": "W.K.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.k.w.6"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-k-7",
@@ -3141,7 +3670,9 @@
       "descriptor": "Take part in shared research and writing projects, like exploring books by one favorite author and sharing opinions about them",
       "framework": "CCSS-ELA",
       "code": "W.K.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.k.w.7"
+      ]
     },
     {
       "entryId": "u.writing.ccss.w-k-8",
@@ -3150,7 +3681,9 @@
       "descriptor": "Answer a question by recalling experiences or gathering facts from provided sources, with guidance and support from adults",
       "framework": "CCSS-ELA",
       "code": "W.K.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.writing.k.w.8"
+      ]
     }
   ]
 }
