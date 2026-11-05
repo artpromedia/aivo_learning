@@ -1283,7 +1283,7 @@ export function LessonShellClient({
           data-testid="lesson-placement-deferred"
           className="mx-auto max-w-[1280px] px-4 pt-2 text-sm font-semibold text-ink-2 lg:px-6"
         >
-          {t("placementDeferred")}
+          {t("placementDeferred.note")}
         </p>
       ) : null}
       {view.sessionId && engagementStatusKey && (

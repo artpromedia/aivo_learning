@@ -601,7 +601,13 @@ export const getOnboardingConfirmations = () =>
  * against the date on file. Note: this does not refresh the web's local
  * learner copy — callers re-read the learner or the onboarding context.
  */
-export const updateLearner = (id: ID, input: { name?: string; gradeLevel?: string; dateOfBirth?: string; location?: { zipCode?: string; country?: string } }) =>
+export type LearnerProfileUpdate = {
+  name?: string;
+  gradeLevel?: string;
+  dateOfBirth?: string;
+  location?: { zipCode?: string; country?: string };
+};
+export const updateLearner = (id: ID, input: LearnerProfileUpdate) =>
   viaServiceWrite<{ success?: boolean }, { success: boolean }>(
     "identity",
     `/api/users/learners/${encodeURIComponent(id)}`,
