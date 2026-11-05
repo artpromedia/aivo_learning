@@ -237,9 +237,9 @@ in all.
 ### Grade 4 (37 entries)
 
 3 existing skills completed (annotation fields only), 4 parent-standard
-judgment calls (1 parent extension, 3 new lettered skills), 31 unjoined
-entries covered by 28 new skills (4.NF.B.4 umbrella rides 4b;
-4.MD.C.5/5a/5b share one lesson) — 31 new draft skills in all.
+judgment calls (1 parent extension, 3 new lettered skills), 30 unjoined
+entries covered by 27 new skills (4.NF.B.4 umbrella rides 4b;
+4.MD.C.5/5a/5b share one lesson) — 30 new draft skills in all.
 
 #### Parent-standard decisions
 
