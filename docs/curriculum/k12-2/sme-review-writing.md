@@ -231,3 +231,142 @@ abbreviated.
 - W.3.10 (routine writing) is developed as the integration of the three
   grade-3 genre umbrellas; its manifest `subdomain_mapping_soft` flag is
   carried through (filed under `revision`).
+
+## Grades 4-5
+
+Scope: the 90 writing universe entries with grade 4 or 5 (46 + 44).
+3 existing skills completed (annotation fields only, two of them with
+parent extensions), 9 parent-standard judgment calls (3 parent
+extensions, 6 new lettered skills), 6 aivoScope skills, 84 new draft
+skills in `k12w1-writing-k-8`.
+
+### Parent-standard decisions (manifest `parentStandardSkillIds` rows)
+
+| entry | parent skill | decision | reason |
+|---|---|---|---|
+| `u.writing.ccss.w-4-2a` | `ccss-writing.4.W.2` | new lettered skill | Headings, sections, and multimedia formatting are not taught by "groups related facts". |
+| `u.writing.ccss.w-4-2b` | `ccss-writing.4.W.2` | new lettered skill | Development breadth (facts, definitions, concrete details, quotations, examples) exceeds the parent's fact-grouping description. |
+| `u.writing.ccss.w-4-2c` | `ccss-writing.4.W.2` | new lettered skill | Linking words/phrases are absent from the parent's description. |
+| `u.writing.ccss.w-4-2d` | `ccss-writing.4.W.2` | new lettered skill | Precise/domain language is its own craft move, not fact grouping. |
+| `u.writing.ccss.w-4-2e` | `ccss-writing.4.W.2` | extend parent universeRefs | Parent's description says "includes a closing" — exactly 2e's concluding statement tied to the information. |
+| `u.writing.ccss.w-5-1a` | `ccss-writing.5.W.1` | extend parent universeRefs | Parent's description IS "groups my reasons logically" — 1a's logically-grouped structure. |
+| `u.writing.ccss.w-5-1b` | `ccss-writing.5.W.1` | extend parent universeRefs | Parent's "supports them with facts" is 1b's reasons backed by facts and details. |
+| `u.writing.ccss.w-5-1c` | `ccss-writing.5.W.1` | new lettered skill | Clause-level connectors (consequently, specifically) are not in the parent's description. |
+| `u.writing.ccss.w-5-1d` | `ccss-writing.5.W.1` | new lettered skill | A conclusion tied to the opinion is not taught by grouping/supporting reasons. |
+
+### Skills completed in existing (attested) graphs — annotation fields only
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-writing.4.W.2` | `w-4-2`, `w-4-2e` | 4.W.2 | 4 | informative | ccss-writing.1.W.2 | grouped facts held in paragraphs; closing tied to the information | parent extension covers 2e |
+| `ccss-writing.4.W.5` | `w-4-5` | 4.W.5 | 4 | revision | ccss-writing.1.W.5 | plan before draft; revise with peer/adult guidance; distinct clarity edit pass | |
+| `ccss-writing.5.W.1` | `w-5-1`, `w-5-1a`, `w-5-1b` | 5.W.1 | 5 | opinion-argument | ccss-writing.2.W.1 | intro + opinion + logical grouping; ordered reasons backed by facts/details | parent extension covers 1a + 1b |
+
+### New draft skills — grades 4-5 (expansion graph `k12w1-writing-k-8`)
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `aivo.writing.4.choose-writing-tool` | `…4.choose-writing-tool` | — | 4 | handwriting-transcription | 3 legible-full-paragraph, 3 home-row-typing | picks hand/keyboard/AAC per task and executes; names fit reason | aivoScope |
+| `aivo.writing.4.joined-cursive-sentences` | `…4.joined-cursive-sentences` | — | 4 | handwriting-transcription | 3 join-cursive-letters | joined cursive sentences with capitals; complete readable note copy at own working pace | aivoScope; **no_timed_pressure**: descriptor's "fast enough to keep up" evidenced as complete+readable at own pace |
+| `aivo.writing.4.sustained-typing` | `…4.sustained-typing` | — | 4 | handwriting-transcription | 3 home-row-typing | ~10-minute sustained stretch, breaks as access need; eyes on screen/source | aivoScope; duration is stamina, not a timer — SME confirm framing |
+| `ccss-writing.4.L.1a` | `l-4-1a` | L.4.1a | 4 | sentence-construction | 3.L.1i | combines via relative clause; which vs where choices | |
+| `ccss-writing.4.L.1b` | `l-4-1b` | L.4.1b | 4 | sentence-construction | 3.L.1e | forms 3 progressives; simple vs progressive for ongoingness | |
+| `ccss-writing.4.L.1c` | `l-4-1c` | L.4.1c | 4 | sentence-construction | 3.L.1e | modal fits situation (must=rule, may=permission); meaning shift on swap | |
+| `ccss-writing.4.L.1d` | `l-4-1d` | L.4.1d | 4 | sentence-construction | 2.L.1e | orders 2-3 adjectives conventionally; natural vs scrambled | |
+| `ccss-writing.4.L.1e` | `l-4-1e` | L.4.1e | 4 | sentence-construction | 1.L.1i | expands with prep phrase (where/when/how); identifies phrases + roles | |
+| `ccss-writing.4.L.1f` | `l-4-1f` | L.4.1f | 4 | sentence-construction | 3.L.1i | sorts complete/fragment/run-on; repairs both kinds | |
+| `ccss-writing.4.L.1g` | `l-4-1g` | L.4.1g | 4 | sentence-construction | 3.L.2e | to/too/two, there/their/they're selection; fixes own draft | |
+| `ccss-writing.4.L.1` | `l-4-1` | L.4.1 | 4 | sentence-construction | 4.L.1b, 4.L.1f | paragraph free of frag/run-on with progressive + modal; combined edit | umbrella integration skill |
+| `ccss-writing.4.L.2a` | `l-4-2a` | L.4.2a | 4 | sentence-construction | 3.L.2a | all capital rules together across passage; rule behind each fix | |
+| `ccss-writing.4.L.2b` | `l-4-2b` | L.4.2b | 4 | sentence-construction | 3.L.2c | direct speech AND text quotations; quote vs paraphrase marking | |
+| `ccss-writing.4.L.2c` | `l-4-2c` | L.4.2c | 4 | sentence-construction | 3.L.1h | comma before coordinator in compounds; vs compound verb no-comma | |
+| `ccss-writing.4.L.2d` | `l-4-2d` | L.4.2d | 4 | sentence-construction | 3.L.2e, 3.L.2g | grade words in independent writing; unprompted reference checks | |
+| `ccss-writing.4.L.2` | `l-4-2` | L.4.2 | 4 | sentence-construction | 4.L.2a-d | full-mechanics edit of own piece; one-pass planted-error find | umbrella integration skill |
+| `ccss-writing.4.L.3a` | `l-4-3a` | L.4.3a | 4 | sentence-construction | 3.L.3a | vague→precise swaps; near-synonym precision choices | |
+| `ccss-writing.4.L.3b` | `l-4-3b` | L.4.3b | 4 | sentence-construction | 4.L.2c | same sentence punctuated two ways + effect; mark for stated effect | |
+| `ccss-writing.4.L.3c` | `l-4-3c` | L.4.3c | 4 | sentence-construction | 3.L.3b | sorts situations by formality expectation; two versions matched | |
+| `ccss-writing.4.L.3` | `l-4-3` | L.4.3 | 4 | sentence-construction | 4.L.3a-c | word+mark+register revision serving purpose; one choice of each kind shown | umbrella integration skill |
+| `ccss-writing.4.W.1a` | `w-4-1a` | W.4.1a | 4 | opinion-argument | 3.W.1a | clear intro + stance; grouped-idea structure plan | |
+| `ccss-writing.4.W.1b` | `w-4-1b` | W.4.1b | 4 | opinion-argument | 3.W.1b | each reason gets fact/detail; supported vs bare assertion | new vs gr.3: facts behind reasons |
+| `ccss-writing.4.W.1c` | `w-4-1c` | W.4.1c | 4 | opinion-argument | 3.W.1c | phrase-level links (for instance, in addition); varies repetitive links | |
+| `ccss-writing.4.W.1d` | `w-4-1d` | W.4.1d | 4 | opinion-argument | 3.W.1d | conclusion explicitly tied to opinion; fixes drifting ending | |
+| `ccss-writing.4.W.1` | `w-4-1` | W.4.1 | 4 | opinion-argument | 4.W.1a-d | full piece, grouped paragraphs + info support; consistent POV | umbrella composition skill |
+| `ccss-writing.4.W.2a` | `w-4-2a` | W.4.2a | 4 | informative | 3.W.2a | paragraphs + sections; headings/illustrations/multimedia where aiding | |
+| `ccss-writing.4.W.2b` | `w-4-2b` | W.4.2b | 4 | informative | 3.W.2b | ≥3 support kinds incl. quotations; support-to-paragraph matching | |
+| `ccss-writing.4.W.2c` | `w-4-2c` | W.4.2c | 4 | informative | 3.W.2c | another/for example/because links; relation-fit | |
+| `ccss-writing.4.W.2d` | `w-4-2d` | W.4.2d | 4 | informative | 3.L.3a | domain vocabulary correct; loose→precise upgrades | |
+| `ccss-writing.4.W.3a` | `w-4-3a` | W.4.3a | 4 | narrative | 3.W.3a | reader-orienting opening; natural unfolding from it | |
+| `ccss-writing.4.W.3b` | `w-4-3b` | W.4.3b | 4 | narrative | 3.W.3b | dialogue AND description per event; response via words/actions/inner | |
+| `ccss-writing.4.W.3c` | `w-4-3c` | W.4.3c | 4 | narrative | 3.W.3c | VARIETY of transitions; de-repetition revision | |
+| `ccss-writing.4.W.3d` | `w-4-3d` | W.4.3d | 4 | narrative | 3.W.3b | concrete + five-senses details; vague→sensory upgrade | |
+| `ccss-writing.4.W.3e` | `w-4-3e` | W.4.3e | 4 | narrative | 3.W.3d | conclusion follows from events; ending-story matching | |
+| `ccss-writing.4.W.3` | `w-4-3` | W.4.3 | 4 | narrative | 4.W.3a-e | complete narrative with technique; orientation→conclusion coherence | umbrella composition skill |
+| `ccss-writing.4.W.4` | `w-4-4` | W.4.4 | 4 | revision | 3.W.5 | development+organization fit task/purpose/audience; audience rework | true prereq 3.W.4 attested — in-graph lean on 3.W.5 |
+| `ccss-writing.4.W.6` | `w-4-6` | W.4.6 | 4 | revision | 3.W.6, aivo 4 sustained-typing | ~page per sitting, some adult help; online share + collaborator response | |
+| `ccss-writing.4.W.7` | `w-4-7` | W.4.7 | 4 | research | 3.W.7 | ≥2 aspects of one topic; synthesis into whole-topic knowledge | |
+| `ccss-writing.4.W.8` | `w-4-8` | W.4.8 | 4 | research | 3.W.8 | RELEVANT-ness filtering; categorized notes + source list | new vs gr.3: relevance + crediting |
+| `ccss-writing.4.W.9a` | `w-4-9a` | W.4.9a | 4 | research | 3.W.8 | literature claims cited to details; detail-claim support choice | reading-standards dependency lives in attested ELA graphs (code comment) |
+| `ccss-writing.4.W.9b` | `w-4-9b` | W.4.9b | 4 | research | 3.W.8 | author's reasons/evidence explained; quote per claim | |
+| `ccss-writing.4.W.9` | `w-4-9` | W.4.9 | 4 | research | 4.W.9a, 4.W.9b | evidence from lit + info texts in analysis; detail-claim ties | umbrella |
+| `ccss-writing.4.W.10` | `w-4-10` | W.4.10 | 4 | revision | 4.W.1, 4.W.3, 4.W.4 | extended piece across days; single-sitting discipline pieces, own pace | subdomain_mapping_soft carried; no timed pressure |
+| `aivo.writing.5.fast-usable-notes` | `…5.fast-usable-notes` | — | 5 | handwriting-transcription | 4 joined-cursive-sentences | key points of short spoken passage, replay/pause as access need; abbreviations reread same day | aivoScope; **no_timed_pressure**: "fast enough to keep up" evidenced as key-point capture with replays available |
+| `aivo.writing.5.format-typed-piece` | `…5.format-typed-piece` | — | 5 | handwriting-transcription | 2 type-full-sentence | title line + paragraph breaks + even spacing via editor controls; wording unchanged | aivoScope |
+| `aivo.writing.5.type-twenty-wpm` | `…5.type-twenty-wpm` | — | 5 | handwriting-transcription | 4 sustained-typing | transcription with errors only in unfamiliar words; ~20 wpm observed from work samples, not timed drills | aivoScope; **no_timed_pressure**: rate benchmark framed like math fluency (own pace, no drills) — SME confirm |
+| `ccss-writing.5.L.1a` | `l-5-1a` | L.5.1a | 5 | sentence-construction | 3.L.1a, 4.L.1e | conj/prep/interjection functions; job in THAT sentence | |
+| `ccss-writing.5.L.1b` | `l-5-1b` | L.5.1b | 5 | sentence-construction | 4.L.1b | forms 3 perfects; finished-before relation | |
+| `ccss-writing.5.L.1c` | `l-5-1c` | L.5.1c | 5 | sentence-construction | 5.L.1b | tense for time/sequence/state/condition; mixed-tense passage correct | |
+| `ccss-writing.5.L.1d` | `l-5-1d` | L.5.1d | 5 | sentence-construction | 5.L.1c | finds + fixes unjustified shifts; flashback vs accident | |
+| `ccss-writing.5.L.1e` | `l-5-1e` | L.5.1e | 5 | sentence-construction | 3.L.1h | either/or, neither/nor, both/and; parallel parts | |
+| `ccss-writing.5.L.1` | `l-5-1` | L.5.1 | 5 | sentence-construction | 5.L.1d, 5.L.1e | perfects + correlatives, no unjustified shifts; combined edit | umbrella integration skill |
+| `ccss-writing.5.L.2a` | `l-5-2a` | L.5.2a | 5 | sentence-construction | 4.L.2c | series of words/phrases/items; run-together fix | |
+| `ccss-writing.5.L.2b` | `l-5-2b` | L.5.2b | 5 | sentence-construction | 4.L.2c | comma after introductory element; boundary identification | |
+| `ccss-writing.5.L.2c` | `l-5-2c` | L.5.2c | 5 | sentence-construction | 4.L.2c | yes/no, tags, direct address; dialogue-line fixes | |
+| `ccss-writing.5.L.2d` | `l-5-2d` | L.5.2d | 5 | sentence-construction | 3.L.2a | italics/underline/quotes by work kind; wrong-marking fixes | |
+| `ccss-writing.5.L.2e` | `l-5-2e` | L.5.2e | 5 | sentence-construction | 4.L.2d | multisyllabic/affixed forms; reference verify + apply | |
+| `ccss-writing.5.L.2` | `l-5-2` | L.5.2 | 5 | sentence-construction | 5.L.2b, 5.L.2c, 5.L.2e | gr-5 comma + title set across own piece; one-pass planted-error edit | umbrella integration skill |
+| `ccss-writing.5.L.3a` | `l-5-3a` | L.5.3a | 5 | sentence-construction | 4.L.1f | combine/split/trim improving flow; names the gain | |
+| `ccss-writing.5.L.3b` | `l-5-3b` | L.5.3b | 5 | sentence-construction | 4.L.3c | dialect/register comparison in texts; what the variety adds | dialects framed as rule-governed varieties, never errors (code comment) |
+| `ccss-writing.5.L.3` | `l-5-3` | L.5.3 | 5 | sentence-construction | 5.L.3a, 5.L.3b | variety + register revision in one pass; reading-to-writing transfer | umbrella integration skill |
+| `ccss-writing.5.W.1c` | `w-5-1c` | W.5.1c | 5 | opinion-argument | 4.W.1c | consequently/specifically clause links; logical-force match | |
+| `ccss-writing.5.W.1d` | `w-5-1d` | W.5.1d | 5 | opinion-argument | 4.W.1d | conclusion echoes strongest reasons; flat-ending strengthening | |
+| `ccss-writing.5.W.2a` | `w-5-2a` | W.5.2a | 5 | informative | 4.W.2a | general observation → focus intro; logical grouping + headings/multimedia | new vs gr.4: observation-and-focus opening |
+| `ccss-writing.5.W.2b` | `w-5-2b` | W.5.2b | 5 | informative | 4.W.2b | support SELECTED per section; justifies quotation/example placement | new vs gr.4: selection, not just inclusion |
+| `ccss-writing.5.W.2c` | `w-5-2c` | W.5.2c | 5 | informative | 4.W.2c | links within AND ACROSS sections (in contrast, especially); bridging sentence | |
+| `ccss-writing.5.W.2d` | `w-5-2d` | W.5.2d | 5 | informative | 4.W.2d | consistent domain vocabulary throughout + defining; terminology consistency fix | |
+| `ccss-writing.5.W.2e` | `w-5-2e` | W.5.2e | 5 | informative | 3.W.2d | conclusion tied to the explanation's focus; focus-ignoring ending revision | gr-4 counterpart (2e) covered by attested parent — in-graph lean on 3.W.2d |
+| `ccss-writing.5.W.2` | `w-5-2` | W.5.2 | 5 | informative | 5.W.2a-e | complete examination of a topic; coherence across whole piece | umbrella composition skill |
+| `ccss-writing.5.W.3a` | `w-5-3a` | W.5.3a | 5 | narrative | 4.W.3a | orientation sets up FULL arc; opening-vs-later-events check | |
+| `ccss-writing.5.W.3b` | `w-5-3b` | W.5.3b | 5 | narrative | 4.W.3b | PACING joins dialogue/description; expand key + compress minor | new at gr.5: pacing |
+| `ccss-writing.5.W.3c` | `w-5-3c` | W.5.3c | 5 | narrative | 4.W.3c | clause-level transitions; jumps/overlaps in time | |
+| `ccss-writing.5.W.3d` | `w-5-3d` | W.5.3d | 5 | narrative | 4.W.3d | details matched to mood; cuts distracting detail | |
+| `ccss-writing.5.W.3e` | `w-5-3e` | W.5.3e | 5 | narrative | 4.W.3e | resolution answers the set-up; opening→ending line traced | |
+| `ccss-writing.5.W.3` | `w-5-3` | W.5.3 | 5 | narrative | 5.W.3a-e | paced, detailed complete narrative; scene/pacing balance | umbrella composition skill |
+| `ccss-writing.5.W.4` | `w-5-4` | W.5.4 | 5 | revision | 4.W.4 | multi-paragraph coherence for task/purpose/audience; consistency beyond single paragraphs | |
+| `ccss-writing.5.W.5` | `w-5-5` | W.5.5 | 5 | revision | 3.W.5 | plan/revise/edit cycle; REWRITE or new approach when revision can't fix | new at gr.5: rewriting/new approach; gr-4 step (4.W.5) attested — in-graph lean on 3.W.5 |
+| `ccss-writing.5.W.6` | `w-5-6` | W.5.6 | 5 | revision | 4.W.6, aivo 5 type-twenty-wpm | ≥2 pages per sitting with accessible input; internet share + collaborator input | |
+| `ccss-writing.5.W.7` | `w-5-7` | W.5.7 | 5 | research | 4.W.7 | SEVERAL sources in one inquiry; combines two sources on same aspect | |
+| `ccss-writing.5.W.8` | `w-5-8` | W.5.8 | 5 | research | 4.W.8 | summarize/paraphrase without copying; source list | new vs gr.4: own-words transformation |
+| `ccss-writing.5.W.9a` | `w-5-9a` | W.5.9a | 5 | research | 4.W.9a | character/setting/event comparison with cited details | |
+| `ccss-writing.5.W.9b` | `w-5-9b` | W.5.9b | 5 | research | 4.W.9b | which evidence supports which point; under-supported point flagged | |
+| `ccss-writing.5.W.9` | `w-5-9` | W.5.9 | 5 | research | 5.W.9a, 5.W.9b | evidence-grounded analysis; integrated (not dropped-in) quotes | umbrella |
+| `ccss-writing.5.W.10` | `w-5-10` | W.5.10 | 5 | revision | 5.W.2, 5.W.3, 5.W.4 | extended piece advanced across sessions; single-sitting range, own pace | subdomain_mapping_soft carried; no timed pressure |
+
+### Open flags for the SME (grades 4-5)
+
+- **no_timed_pressure** (3 aivoScope skills above): the universe
+  descriptors for grade-4 cursive note-keeping, grade-5 spoken-passage
+  notes, and grade-5 "20 wpm" typing all carry speed framing. Per the
+  program rules each is evidenced as completeness/accuracy at the
+  learner's own pace (with replays/breaks as access needs), and the wpm
+  benchmark reads from ordinary work samples, not timed drills — the
+  same compromise the math pilot used for fluency standards. SME should
+  confirm these framings satisfy the intent of the transcription
+  benchmarks.
+- **Parent extensions** (4.W.2→2e, 5.W.1→1a+1b): evidence added to the
+  attested skills stays inside their attested descriptions; the other
+  letters are separate draft skills. If an SME judges either description
+  too thin to carry its letters, the fallback is a scope_conflict
+  remainder skill as in grade 1.
+- W.4.9a/b and W.5.9a/b depend on the grade's reading standards, which
+  live in the attested ELA graphs; within this graph they chain from
+  note-taking/evidence skills (code comments mark the dependency).

@@ -166,6 +166,16 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "4.W.2" }],
       prerequisites: ["ccss-writing.1.W.2"],
+      subDomain: "informative",
+      // Parent extension: the attested description ("groups related
+      // facts and includes a closing") honestly covers the umbrella and
+      // letter e (concluding statement tied to the information); letters
+      // a-d are K12-2 draft skills in k12w1-writing-k-8.
+      universeRefs: ["u.writing.ccss.w-4-2", "u.writing.ccss.w-4-2e"],
+      evidenceStatements: [
+        "Writes an article that keeps related facts grouped together in paragraphs",
+        "Closes with a concluding statement or section tied to the information the article presented",
+      ],
     },
     {
       id: "ccss-writing.4.W.5",
@@ -175,6 +185,12 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "4.W.5" }],
       prerequisites: ["ccss-writing.1.W.5"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-4-5"],
+      evidenceStatements: [
+        "Plans a piece before drafting, then revises it with guidance and support from peers and adults",
+        "Edits the revised draft for clarity in a distinct pass, acting on specific feedback",
+      ],
     },
 
     // ---- Grade 5 ----
@@ -187,6 +203,17 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "5",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "5.W.1" }],
       prerequisites: ["ccss-writing.2.W.1"],
+      subDomain: "opinion-argument",
+      // Parent extension: the attested description ("groups my reasons
+      // logically and supports them with facts") honestly covers the
+      // umbrella plus letters a (logically grouped structure) and b
+      // (reasons backed by facts, in order); letters c and d are K12-2
+      // draft skills in k12w1-writing-k-8.
+      universeRefs: ["u.writing.ccss.w-5-1", "u.writing.ccss.w-5-1a", "u.writing.ccss.w-5-1b"],
+      evidenceStatements: [
+        "Introduces a topic or text, states an opinion, and organizes the reasons into logical groups",
+        "Orders the reasons deliberately and backs each with facts and details",
+      ],
     },
 
     // ---- Grade 6 ----

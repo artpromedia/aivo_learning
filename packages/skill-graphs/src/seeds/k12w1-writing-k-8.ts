@@ -1918,5 +1918,1417 @@ export const k12w1WritingK8: SkillGraph = {
         "Completes a short single-sitting piece for a stated task, purpose, and audience, at the learner's own pace",
       ],
     },
+
+    // ---- Grade 4 ----
+    // Handwriting & transcription (Aivo-scope).
+    {
+      id: "aivo.writing.4.choose-writing-tool",
+      title: "Match the writing tool to the job",
+      description:
+        "I can decide whether handwriting, a keyboard, or my AAC device fits a task, and say why.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [],
+      prerequisites: ["aivo.writing.3.legible-full-paragraph", "aivo.writing.3.home-row-typing"],
+      subDomain: "handwriting-transcription",
+      universeRefs: ["u.writing.aivo.handwriting-transcription.4.choose-writing-tool"],
+      evidenceStatements: [
+        "Given a writing task such as a quick label, a long draft, or a shared document, picks handwriting, keyboard, or AAC and carries the task out with it",
+        "Explains or shows a reason the chosen tool fits, such as speed, comfort, neatness, or sharing needs",
+      ],
+    },
+    {
+      id: "aivo.writing.4.joined-cursive-sentences",
+      title: "Write sentences in joined cursive",
+      description:
+        "I can write whole sentences in connected cursive, capitals included, steadily enough for note copying.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [],
+      prerequisites: ["aivo.writing.3.join-cursive-letters"],
+      subDomain: "handwriting-transcription",
+      universeRefs: ["u.writing.aivo.handwriting-transcription.4.joined-cursive-sentences"],
+      evidenceStatements: [
+        "Writes full sentences in joined cursive, including cursive capitals, that stay legible",
+        "Copies a set of board or screen notes in cursive completely and readably, at the learner's own working pace",
+      ],
+    },
+    {
+      id: "aivo.writing.4.sustained-typing",
+      title: "Keep typing with your eyes on the text",
+      description:
+        "I can type steadily through a long stretch while watching the screen or source, not my fingers.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [],
+      prerequisites: ["aivo.writing.3.home-row-typing"],
+      subDomain: "handwriting-transcription",
+      universeRefs: ["u.writing.aivo.handwriting-transcription.4.sustained-typing"],
+      evidenceStatements: [
+        "Sustains typing through an extended stretch of around ten minutes, with breaks as an access need allows",
+        "Keeps eyes mostly on the screen or the source text rather than the keys while typing",
+      ],
+    },
+
+    // Sentence construction — L.4.1 lettered parts, then the umbrella.
+    {
+      id: "ccss-writing.4.L.1a",
+      title: "Point back with who, which, and where",
+      description:
+        "I can use words like who, which, that, where, and when to add information about a noun.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.4.1a" }],
+      prerequisites: ["ccss-writing.3.L.1i"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-4-1a"],
+      evidenceStatements: [
+        "Combines two sentences by turning one into a clause with a relative pronoun such as who, whose, which, or that",
+        "Chooses between relative pronouns and relative adverbs, such as which versus where, for a given sentence",
+      ],
+    },
+    {
+      id: "ccss-writing.4.L.1b",
+      title: "Show ongoing action with -ing tenses",
+      description:
+        "I can use forms like was walking, am walking, and will be walking to show action in progress.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.4.1b" }],
+      prerequisites: ["ccss-writing.3.L.1e"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-4-1b"],
+      evidenceStatements: [
+        "Forms the past, present, and future progressive of a given verb",
+        "Chooses between a simple and a progressive tense to match whether an action was ongoing, such as 'I was reading when you called'",
+      ],
+    },
+    {
+      id: "ccss-writing.4.L.1c",
+      title: "Signal possibility and necessity with helpers",
+      description:
+        "I can use helper words like can, may, and must to show how sure, allowed, or required something is.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.4.1c" }],
+      prerequisites: ["ccss-writing.3.L.1e"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-4-1c"],
+      evidenceStatements: [
+        "Completes sentences with the modal that fits the situation, such as must for a rule and may for permission",
+        "Rewrites a sentence with a different modal and tells or shows how the meaning changed",
+      ],
+    },
+    {
+      id: "ccss-writing.4.L.1d",
+      title: "Put describing words in their natural order",
+      description:
+        "I can order adjectives the way English expects, like a small red bag, not a red small bag.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.4.1d" }],
+      prerequisites: ["ccss-writing.2.L.1e"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-4-1d"],
+      evidenceStatements: [
+        "Arranges two or three given adjectives before a noun in conventional order",
+        "Picks the phrase that sounds natural from ordered and scrambled versions and uses it in a sentence",
+      ],
+    },
+    {
+      id: "ccss-writing.4.L.1e",
+      title: "Build phrases that start with a preposition",
+      description:
+        "I can add phrases like under the old bridge to say where, when, or how something happens.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.4.1e" }],
+      prerequisites: ["ccss-writing.1.L.1i"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-4-1e"],
+      evidenceStatements: [
+        "Expands a bare sentence with a prepositional phrase telling where, when, or how",
+        "Identifies the prepositional phrases in a sentence and what each one tells the reader",
+      ],
+    },
+    {
+      id: "ccss-writing.4.L.1f",
+      title: "Hunt down fragments and run-ons",
+      description:
+        "I can spot a piece of a sentence or two sentences stuck together, and fix either one.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.4.1f" }],
+      prerequisites: ["ccss-writing.3.L.1i"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-4-1f"],
+      evidenceStatements: [
+        "Sorts items into complete sentences, fragments, and run-ons",
+        "Repairs a fragment by adding what is missing and a run-on by splitting or properly joining it",
+      ],
+    },
+    {
+      id: "ccss-writing.4.L.1g",
+      title: "Keep look-alike words straight",
+      description:
+        "I can choose correctly between words like to, too, and two, or there, their, and they're.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.4.1g" }],
+      prerequisites: ["ccss-writing.3.L.2e"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-4-1g"],
+      evidenceStatements: [
+        "Selects the correct homophone for each blank in sentences using sets such as to/too/two and there/their/they're",
+        "Finds and fixes a misused look-alike word in their own draft",
+      ],
+    },
+    {
+      id: "ccss-writing.4.L.1",
+      title: "Write with grade-four grammar working together",
+      description:
+        "I can use progressive tenses, helper verbs, and full sentences correctly in one piece of writing.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.4.1" }],
+      prerequisites: ["ccss-writing.4.L.1b", "ccss-writing.4.L.1f"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-4-1"],
+      evidenceStatements: [
+        "Produces a paragraph free of fragments and run-ons that uses at least one progressive tense and one modal correctly",
+        "Edits a flawed paragraph for relative clauses, tense, and sentence completeness together",
+      ],
+    },
+
+    // Sentence construction — L.4.2 lettered parts, then the umbrella.
+    {
+      id: "ccss-writing.4.L.2a",
+      title: "Apply every capital rule you know",
+      description:
+        "I can capitalize correctly across a whole piece: sentence starts, names, titles, and more.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.4.2a" }],
+      prerequisites: ["ccss-writing.3.L.2a"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-4-2a"],
+      evidenceStatements: [
+        "Applies capitalization rules together across one passage, covering sentence openers, proper nouns, and titles",
+        "Justifies or shows the rule behind each capital fixed in an editing pass",
+      ],
+    },
+    {
+      id: "ccss-writing.4.L.2b",
+      title: "Quote speech and sources exactly",
+      description:
+        "I can use quotation marks and commas both for what someone says and for words I take from a text.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.4.2b" }],
+      prerequisites: ["ccss-writing.3.L.2c"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-4-2b"],
+      evidenceStatements: [
+        "Punctuates direct speech and a quotation copied from a text, with quotation marks and the comma placed correctly",
+        "Distinguishes a direct quotation that needs marks from a reworded paraphrase that does not",
+      ],
+    },
+    {
+      id: "ccss-writing.4.L.2c",
+      title: "Put the comma before your joiner",
+      description:
+        "I can place a comma before and, but, or so when they join two complete thoughts.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.4.2c" }],
+      prerequisites: ["ccss-writing.3.L.1h"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-4-2c"],
+      evidenceStatements: [
+        "Adds the comma before the coordinating conjunction in compound sentences",
+        "Tells apart a compound sentence that needs the comma from a simple sentence with a compound verb that does not",
+      ],
+    },
+    {
+      id: "ccss-writing.4.L.2d",
+      title: "Spell grade-level words, checking when unsure",
+      description:
+        "I can spell the words fourth graders use, and check a reference the moment one looks off.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.4.2d" }],
+      prerequisites: ["ccss-writing.3.L.2e", "ccss-writing.3.L.2g"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-4-2d"],
+      evidenceStatements: [
+        "Spells grade-appropriate words correctly in independent writing",
+        "Consults a dictionary or spelling tool to verify or correct doubtful words as needed, without prompting",
+      ],
+    },
+    {
+      id: "ccss-writing.4.L.2",
+      title: "Edit for grade-four mechanics end to end",
+      description:
+        "I can carry capitals, quotation marks, compound commas, and spelling checks through a full edit.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.4.2" }],
+      prerequisites: [
+        "ccss-writing.4.L.2a",
+        "ccss-writing.4.L.2b",
+        "ccss-writing.4.L.2c",
+        "ccss-writing.4.L.2d",
+      ],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-4-2"],
+      evidenceStatements: [
+        "Edits their own multi-paragraph piece applying capitalization, quotation, comma, and spelling conventions together",
+        "Finds most planted mechanics errors in a provided passage in one pass",
+      ],
+    },
+
+    // Sentence construction — L.4.3 lettered parts, then the umbrella.
+    {
+      id: "ccss-writing.4.L.3a",
+      title: "Say exactly what you mean",
+      description:
+        "I can swap vague words for precise ones so the reader pictures just what I intend.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.4.3a" }],
+      prerequisites: ["ccss-writing.3.L.3a"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-4-3a"],
+      evidenceStatements: [
+        "Replaces vague words such as thing, stuff, or nice with words that pin down the intended meaning",
+        "Chooses between near-synonyms, such as stroll versus march, to express the idea precisely",
+      ],
+    },
+    {
+      id: "ccss-writing.4.L.3b",
+      title: "Pick punctuation for its effect",
+      description:
+        "I can choose between marks like a dash, a period, or an exclamation point to change how a line lands.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.4.3b" }],
+      prerequisites: ["ccss-writing.4.L.2c"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-4-3b"],
+      evidenceStatements: [
+        "Punctuates the same sentence two ways and tells or shows how the feel changes",
+        "Selects the punctuation that creates a stated effect, such as excitement or a dramatic pause",
+      ],
+    },
+    {
+      id: "ccss-writing.4.L.3c",
+      title: "Know when the moment calls for formal English",
+      description:
+        "I can tell which situations need formal English, like a presentation, and which allow casual talk.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.4.3c" }],
+      prerequisites: ["ccss-writing.3.L.3b"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-4-3c"],
+      evidenceStatements: [
+        "Sorts situations such as presenting to the class and chatting in a small group by whether formal English is expected",
+        "Produces a formal and an informal version of the same request and matches each to its situation",
+      ],
+    },
+    {
+      id: "ccss-writing.4.L.3",
+      title: "Tune word, mark, and register to your purpose",
+      description:
+        "I can adjust my word choices, punctuation, and formality so a piece works for its purpose.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.4.3" }],
+      prerequisites: ["ccss-writing.4.L.3a", "ccss-writing.4.L.3b", "ccss-writing.4.L.3c"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-4-3"],
+      evidenceStatements: [
+        "Revises a draft so word precision, punctuation effects, and formality all serve the stated purpose and audience",
+        "Explains or shows one choice of each kind made during the revision",
+      ],
+    },
+
+    // Opinion writing — W.4.1 and its lettered parts.
+    {
+      id: "ccss-writing.4.W.1a",
+      title: "Open with a stance and a grouped plan",
+      description:
+        "I can introduce my topic clearly, take a position, and group related ideas so my piece has a shape.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.1a" }],
+      prerequisites: ["ccss-writing.3.W.1a"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-4-1a"],
+      evidenceStatements: [
+        "Writes an introduction that presents the topic clearly and states an opinion on it",
+        "Plans a structure in which related ideas sit together in groups that serve the writer's purpose",
+      ],
+    },
+    {
+      id: "ccss-writing.4.W.1b",
+      title: "Anchor each reason in facts",
+      description:
+        "I can support every reason I give with facts and details, not just with another claim.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.1b" }],
+      prerequisites: ["ccss-writing.3.W.1b"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-4-1b"],
+      evidenceStatements: [
+        "Backs each stated reason with at least one fact or concrete detail",
+        "Tells apart a reason supported by information from a bare assertion in a sample argument",
+      ],
+    },
+    {
+      id: "ccss-writing.4.W.1c",
+      title: "Bridge ideas with richer connectors",
+      description:
+        "I can link my opinion and reasons with phrases like for instance, in order to, and in addition.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.1c" }],
+      prerequisites: ["ccss-writing.3.W.1c"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-4-1c"],
+      evidenceStatements: [
+        "Connects opinion and reasons using phrase-level links such as for instance, in order to, and in addition",
+        "Upgrades repetitive links in a draft, varying the connectors while keeping the logic",
+      ],
+    },
+    {
+      id: "ccss-writing.4.W.1d",
+      title: "Conclude in step with your opinion",
+      description:
+        "I can end my piece with a conclusion that clearly belongs to the opinion I argued.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.1d" }],
+      prerequisites: ["ccss-writing.3.W.1d"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-4-1d"],
+      evidenceStatements: [
+        "Writes a concluding statement or section explicitly related to the opinion presented",
+        "Spots a conclusion that drifts from the stated opinion and revises it to match",
+      ],
+    },
+    {
+      id: "ccss-writing.4.W.1",
+      title: "Argue a position with reasons and information",
+      description:
+        "I can write a complete opinion piece where grouped ideas, factual support, and the ending all serve my view.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.1" }],
+      prerequisites: [
+        "ccss-writing.4.W.1a",
+        "ccss-writing.4.W.1b",
+        "ccss-writing.4.W.1c",
+        "ccss-writing.4.W.1d",
+      ],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-4-1"],
+      evidenceStatements: [
+        "Produces a full opinion piece on a topic or text supported by reasons and information, organized in grouped paragraphs",
+        "Maintains the point of view consistently from introduction through conclusion",
+      ],
+    },
+
+    // Informative writing — W.4.2 lettered parts a-d (new skills; the
+    // attested ccss-writing.4.W.2 parent honestly covers the umbrella
+    // and letter e — see the SME sheet's parent-standard decisions).
+    {
+      id: "ccss-writing.4.W.2a",
+      title: "Structure information with sections and visuals",
+      description:
+        "I can organize an informative piece into paragraphs and sections with headings or pictures where they help.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.2a" }],
+      prerequisites: ["ccss-writing.3.W.2a"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-4-2a"],
+      evidenceStatements: [
+        "Introduces a topic clearly and arranges related information into paragraphs and sections",
+        "Adds formatting such as headings, illustrations, or multimedia where it aids comprehension",
+      ],
+    },
+    {
+      id: "ccss-writing.4.W.2b",
+      title: "Develop your topic from every angle",
+      description:
+        "I can flesh out a topic with facts, definitions, concrete details, quotations, and examples.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.2b" }],
+      prerequisites: ["ccss-writing.3.W.2b"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-4-2b"],
+      evidenceStatements: [
+        "Develops a topic using at least three kinds of support, such as facts, definitions, concrete details, quotations, or examples",
+        "Matches each piece of support to the paragraph it belongs in",
+      ],
+    },
+    {
+      id: "ccss-writing.4.W.2c",
+      title: "Link facts so the thread shows",
+      description:
+        "I can connect the ideas in my explanation with words and phrases like another, for example, and because.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.2c" }],
+      prerequisites: ["ccss-writing.3.W.2c"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-4-2c"],
+      evidenceStatements: [
+        "Links ideas within groups of information using words and phrases such as another, for example, also, and because",
+        "Chooses the connector that signals the intended relation, such as cause or addition",
+      ],
+    },
+    {
+      id: "ccss-writing.4.W.2d",
+      title: "Teach with the subject's own words",
+      description:
+        "I can use precise wording and the vocabulary of the subject when I explain a topic.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.2d" }],
+      prerequisites: ["ccss-writing.3.L.3a"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-4-2d"],
+      evidenceStatements: [
+        "Uses domain-specific vocabulary correctly when informing about a topic",
+        "Replaces loose wording in an explanation with precise, subject-appropriate language",
+      ],
+    },
+
+    // Narrative writing — W.4.3 and its lettered parts.
+    {
+      id: "ccss-writing.4.W.3a",
+      title: "Orient your reader before the action",
+      description:
+        "I can open a story so the reader knows the situation, the narrator or characters, and where events are headed.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.3a" }],
+      prerequisites: ["ccss-writing.3.W.3a"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-4-3a"],
+      evidenceStatements: [
+        "Writes an opening that orients the reader to the situation and introduces a narrator or characters",
+        "Organizes the story's events into a sequence that unfolds naturally from that opening",
+      ],
+    },
+    {
+      id: "ccss-writing.4.W.3b",
+      title: "Deepen events with talk and detail",
+      description:
+        "I can grow each story event with dialogue and description that show how characters respond.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.3b" }],
+      prerequisites: ["ccss-writing.3.W.3b"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-4-3b"],
+      evidenceStatements: [
+        "Develops an event using both dialogue and description rather than a bare report of what happened",
+        "Shows a character's response to a situation through words, actions, or inner reaction",
+      ],
+    },
+    {
+      id: "ccss-writing.4.W.3c",
+      title: "Move through time with varied transitions",
+      description:
+        "I can manage my story's timeline with a range of transition words and phrases, not just then.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.3c" }],
+      prerequisites: ["ccss-writing.3.W.3c"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-4-3c"],
+      evidenceStatements: [
+        "Uses a variety of transitional words and phrases to manage event order across a story",
+        "Revises a draft that overuses one transition, replacing repeats with varied alternatives",
+      ],
+    },
+    {
+      id: "ccss-writing.4.W.3d",
+      title: "Make the reader see, hear, and feel it",
+      description:
+        "I can choose concrete words and sensory details that put the reader inside the event.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.3d" }],
+      prerequisites: ["ccss-writing.3.W.3b"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-4-3d"],
+      evidenceStatements: [
+        "Conveys an experience using concrete words and details of sight, sound, touch, smell, or taste",
+        "Upgrades a vague sentence into one with precise, sensory language",
+      ],
+    },
+    {
+      id: "ccss-writing.4.W.3e",
+      title: "End where your events lead",
+      description: "I can write an ending that follows naturally from what happened in my story.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.3e" }],
+      prerequisites: ["ccss-writing.3.W.3d"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-4-3e"],
+      evidenceStatements: [
+        "Writes a conclusion that follows from the narrated experiences or events rather than appearing from nowhere",
+        "Matches candidate endings to the stories they logically complete",
+      ],
+    },
+    {
+      id: "ccss-writing.4.W.3",
+      title: "Tell a developed story with technique",
+      description:
+        "I can write a full narrative that orients the reader, develops events, manages time, and lands its ending.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.3" }],
+      prerequisites: [
+        "ccss-writing.4.W.3a",
+        "ccss-writing.4.W.3b",
+        "ccss-writing.4.W.3c",
+        "ccss-writing.4.W.3d",
+        "ccss-writing.4.W.3e",
+      ],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-4-3"],
+      evidenceStatements: [
+        "Produces a complete real or imagined narrative using dialogue, description, sensory detail, and varied transitions",
+        "Keeps the orientation, event development, and conclusion working as one coherent story",
+      ],
+    },
+
+    // Production, technology, research — W.4 codes.
+    {
+      id: "ccss-writing.4.W.4",
+      title: "Shape a piece for its task, purpose, and audience",
+      description:
+        "I can write clearly and organize my ideas to fit what the task needs and who will read it.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.4" }],
+      prerequisites: ["ccss-writing.3.W.5"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-4-4"],
+      evidenceStatements: [
+        "Produces a clear, coherent piece whose development and organization match a stated task, purpose, and audience",
+        "Reworks the same content for a different audience, changing organization or detail level appropriately",
+      ],
+    },
+    {
+      id: "ccss-writing.4.W.6",
+      title: "Produce and publish a full page online",
+      description:
+        "I can use the internet and writing tools to draft, share, and improve about a page of writing in one sitting.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.6" }],
+      prerequisites: ["ccss-writing.3.W.6", "aivo.writing.4.sustained-typing"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-4-6"],
+      evidenceStatements: [
+        "Produces about a page of writing in one sitting using a keyboard or accessible input, with some adult help",
+        "Shares the piece online with a class tool and responds to a collaborator's addition or comment",
+      ],
+    },
+    {
+      id: "ccss-writing.4.W.7",
+      title: "Investigate a topic from several angles",
+      description:
+        "I can build knowledge through a research project that explores different aspects of one topic.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.7" }],
+      prerequisites: ["ccss-writing.3.W.7"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-4-7"],
+      evidenceStatements: [
+        "Conducts a short research project that investigates at least two different aspects of one topic",
+        "Shows how the gathered information fits together into knowledge about the whole topic",
+      ],
+    },
+    {
+      id: "ccss-writing.4.W.8",
+      title: "Collect, sort, and credit your information",
+      description:
+        "I can gather relevant facts, take notes in categories, and list the sources they came from.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.8" }],
+      prerequisites: ["ccss-writing.3.W.8"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-4-8"],
+      evidenceStatements: [
+        "Gathers relevant information from experience and from print and digital sources, filtering out what does not bear on the question",
+        "Takes categorized notes and provides a list of the sources used",
+      ],
+    },
+    {
+      id: "ccss-writing.4.W.9a",
+      title: "Write about stories with text evidence",
+      description:
+        "I can use details from a story, drama, or poem as evidence when I write about it.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.9a" }],
+      prerequisites: ["ccss-writing.3.W.8"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-4-9a"],
+      evidenceStatements: [
+        "Writes about a story, drama, or poem citing specific details, such as a character's thoughts, words, or actions, as evidence",
+        "Chooses the text detail that actually supports a given claim about the literature",
+      ],
+      // Depends on grade-4 reading-standards skills that live in the
+      // attested ELA graphs; within this graph it builds on note-taking.
+    },
+    {
+      id: "ccss-writing.4.W.9b",
+      title: "Write about information texts with evidence",
+      description:
+        "I can back up what I write about an informational text with reasons and evidence from it.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.9b" }],
+      prerequisites: ["ccss-writing.3.W.8"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-4-9b"],
+      evidenceStatements: [
+        "Writes about an informational text explaining how the author uses reasons and evidence to support points",
+        "Quotes or paraphrases the passage that supports each claim made about the text",
+      ],
+    },
+    {
+      id: "ccss-writing.4.W.9",
+      title: "Ground your analysis in what the text says",
+      description:
+        "I can pull evidence from fiction or nonfiction to support my analysis, reflection, or research.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.9" }],
+      prerequisites: ["ccss-writing.4.W.9a", "ccss-writing.4.W.9b"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-4-9"],
+      evidenceStatements: [
+        "Draws evidence from literary or informational texts to support a written analysis or research point",
+        "Keeps each cited detail clearly tied to the claim it supports",
+      ],
+    },
+    {
+      id: "ccss-writing.4.W.10",
+      title: "Keep a steady writing practice",
+      description:
+        "I can carry long projects through research and revision, and still turn out short pieces in one sitting.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.10" }],
+      prerequisites: ["ccss-writing.4.W.1", "ccss-writing.4.W.3", "ccss-writing.4.W.4"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-4-10"],
+      evidenceStatements: [
+        "Maintains one extended piece across days that include research, reflection, and revision stages",
+        "Produces discipline-specific short pieces in single sittings for different tasks and audiences, at the learner's own pace",
+      ],
+    },
+
+    // ---- Grade 5 ----
+    // Handwriting & transcription (Aivo-scope).
+    {
+      id: "aivo.writing.5.fast-usable-notes",
+      title: "Catch spoken ideas in notes you can reread",
+      description:
+        "I can take handwritten notes on a short talk, using shortcuts I can still read later.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [],
+      prerequisites: ["aivo.writing.4.joined-cursive-sentences"],
+      subDomain: "handwriting-transcription",
+      universeRefs: ["u.writing.aivo.handwriting-transcription.5.fast-usable-notes"],
+      evidenceStatements: [
+        "Takes handwritten notes during a short spoken passage that capture its key points, with replays or pauses available as an access need",
+        "Uses abbreviations or symbols while note-taking and rereads them accurately later the same day",
+      ],
+    },
+    {
+      id: "aivo.writing.5.format-typed-piece",
+      title: "Lay out a typed piece cleanly",
+      description:
+        "I can give a typed piece a title line, paragraph breaks, and even spacing without changing its words.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [],
+      prerequisites: ["aivo.writing.2.type-full-sentence"],
+      subDomain: "handwriting-transcription",
+      universeRefs: ["u.writing.aivo.handwriting-transcription.5.format-typed-piece"],
+      evidenceStatements: [
+        "Formats an existing typed piece with a title line, paragraph breaks, and consistent spacing using editor controls",
+        "Leaves the wording unchanged while formatting, confirmed by comparing before and after",
+      ],
+    },
+    {
+      id: "aivo.writing.5.type-twenty-wpm",
+      title: "Type from a page with steady accuracy",
+      description:
+        "I can copy-type from a printed page smoothly, spelling familiar words right as I go.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [],
+      prerequisites: ["aivo.writing.4.sustained-typing"],
+      subDomain: "handwriting-transcription",
+      universeRefs: ["u.writing.aivo.handwriting-transcription.5.type-twenty-wpm"],
+      evidenceStatements: [
+        "Transcribes from a printed source with spelling errors only in unfamiliar words",
+        "Builds toward a working rate of roughly 20 words per minute, observed from ordinary work samples rather than timed drills, at the learner's own pace",
+      ],
+    },
+
+    // Sentence construction — L.5.1 lettered parts, then the umbrella.
+    {
+      id: "ccss-writing.5.L.1a",
+      title: "Explain the little connectors' jobs",
+      description:
+        "I can tell what conjunctions, prepositions, and interjections do, in general and in a specific sentence.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.5.1a" }],
+      prerequisites: ["ccss-writing.3.L.1a", "ccss-writing.4.L.1e"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-5-1a"],
+      evidenceStatements: [
+        "Identifies the conjunctions, prepositions, and interjections in a sentence and states each one's general function",
+        "Explains or shows what a particular conjunction or preposition is doing in that specific sentence",
+      ],
+    },
+    {
+      id: "ccss-writing.5.L.1b",
+      title: "Use the have-tenses for finished action",
+      description:
+        "I can use forms like had walked, have walked, and will have walked to relate actions in time.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.5.1b" }],
+      prerequisites: ["ccss-writing.4.L.1b"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-5-1b"],
+      evidenceStatements: [
+        "Forms the past, present, and future perfect of a given verb",
+        "Chooses a perfect tense to show one action finished before another, such as 'I had walked home before it rained'",
+      ],
+    },
+    {
+      id: "ccss-writing.5.L.1c",
+      title: "Pick the tense that fits the timeline",
+      description:
+        "I can choose among all the tenses I know to express times, sequences, states, and conditions.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.5.1c" }],
+      prerequisites: ["ccss-writing.5.L.1b"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-5-1c"],
+      evidenceStatements: [
+        "Selects the verb tense that conveys a described time relation, sequence, state, or condition",
+        "Writes a short passage whose mixed tenses correctly reflect when each event happens",
+      ],
+    },
+    {
+      id: "ccss-writing.5.L.1d",
+      title: "Catch tense shifts that jar the reader",
+      description:
+        "I can notice when a passage hops between tenses for no reason, and settle it.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.5.1d" }],
+      prerequisites: ["ccss-writing.5.L.1c"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-5-1d"],
+      evidenceStatements: [
+        "Finds the inappropriate tense shifts in a passage and corrects them to a consistent timeline",
+        "Distinguishes a justified tense change, such as a flashback, from an accidental shift",
+      ],
+    },
+    {
+      id: "ccss-writing.5.L.1e",
+      title: "Pair up either/or and neither/nor",
+      description:
+        "I can use paired conjunctions like either/or and neither/nor with both halves in place.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.5.1e" }],
+      prerequisites: ["ccss-writing.3.L.1h"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-5-1e"],
+      evidenceStatements: [
+        "Completes sentences using correlative pairs such as either/or, neither/nor, and both/and",
+        "Writes an original sentence with a correlative pair joining parallel parts",
+      ],
+    },
+    {
+      id: "ccss-writing.5.L.1",
+      title: "Command tense and connection in one passage",
+      description:
+        "I can keep tenses consistent and connectors well chosen through a whole piece of my writing.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.5.1" }],
+      prerequisites: ["ccss-writing.5.L.1d", "ccss-writing.5.L.1e"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-5-1"],
+      evidenceStatements: [
+        "Writes a passage using perfect tenses and paired conjunctions correctly, with no unjustified tense shifts",
+        "Edits a flawed passage for tense consistency and conjunction use together",
+      ],
+    },
+
+    // Sentence construction — L.5.2 lettered parts, then the umbrella.
+    {
+      id: "ccss-writing.5.L.2a",
+      title: "Keep list items cleanly separated",
+      description: "I can punctuate every item in a series so the list reads without a stumble.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.5.2a" }],
+      prerequisites: ["ccss-writing.4.L.2c"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-5-2a"],
+      evidenceStatements: [
+        "Punctuates series of words, phrases, and longer items correctly in their own sentences",
+        "Fixes a series whose missing or misplaced punctuation makes items run together",
+      ],
+    },
+    {
+      id: "ccss-writing.5.L.2b",
+      title: "Set off your sentence's warm-up",
+      description:
+        "I can put a comma after an opening phrase, like After the game, before the main idea starts.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.5.2b" }],
+      prerequisites: ["ccss-writing.4.L.2c"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-5-2b"],
+      evidenceStatements: [
+        "Places a comma after introductory words, phrases, or clauses in their own sentences",
+        "Identifies where the introductory element ends and the main clause begins",
+      ],
+    },
+    {
+      id: "ccss-writing.5.L.2c",
+      title: "Comma off the asides and call-outs",
+      description:
+        "I can use commas around yes, no, tag questions, and names I address, like Is that you, Steve?",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.5.2c" }],
+      prerequisites: ["ccss-writing.4.L.2c"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-5-2c"],
+      evidenceStatements: [
+        "Sets off yes and no, tag questions, and direct address with commas in written sentences",
+        "Adds the missing commas to dialogue lines that greet, confirm, or call someone by name",
+      ],
+    },
+    {
+      id: "ccss-writing.5.L.2d",
+      title: "Dress titles in the right marks",
+      description:
+        "I can mark work titles with italics, underlining, or quotation marks, matching the kind of work.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.5.2d" }],
+      prerequisites: ["ccss-writing.3.L.2a"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-5-2d"],
+      evidenceStatements: [
+        "Formats book, article, song, and poem titles with underlining, italics, or quotation marks as conventions require",
+        "Fixes title formatting in sentences that mark them wrongly or not at all",
+      ],
+    },
+    {
+      id: "ccss-writing.5.L.2e",
+      title: "Own your grade-five spelling",
+      description:
+        "I can spell the words fifth graders need, reaching for a reference when a word resists.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.5.2e" }],
+      prerequisites: ["ccss-writing.4.L.2d"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-5-2e"],
+      evidenceStatements: [
+        "Spells grade-appropriate words, including multisyllabic and affixed forms, correctly in independent writing",
+        "Verifies hard words with print or digital references and applies the correction",
+      ],
+    },
+    {
+      id: "ccss-writing.5.L.2",
+      title: "Punctuate like a grade-five editor",
+      description:
+        "I can carry series commas, opener commas, aside commas, and title marks through a full piece.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.5.2" }],
+      prerequisites: ["ccss-writing.5.L.2b", "ccss-writing.5.L.2c", "ccss-writing.5.L.2e"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-5-2"],
+      evidenceStatements: [
+        "Applies the grade-five comma and title conventions together across their own multi-paragraph piece",
+        "Corrects most planted punctuation and spelling errors in a provided passage in one editing pass",
+      ],
+    },
+
+    // Sentence construction — L.5.3 lettered parts, then the umbrella.
+    {
+      id: "ccss-writing.5.L.3a",
+      title: "Resculpt sentences for sharper style",
+      description:
+        "I can expand, combine, or trim my sentences to sharpen meaning and keep readers interested.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.5.3a" }],
+      prerequisites: ["ccss-writing.4.L.1f"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-5-3a"],
+      evidenceStatements: [
+        "Combines choppy sentences, splits an overloaded one, or trims extra words, improving the passage's flow",
+        "Explains or shows how a specific change sharpened meaning, interest, or style",
+      ],
+    },
+    {
+      id: "ccss-writing.5.L.3b",
+      title: "Compare the Englishes you meet in books",
+      description:
+        "I can notice how dialects and registers differ in stories, plays, and poems, and what each adds.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.5.3b" }],
+      prerequisites: ["ccss-writing.4.L.3c"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-5-3b"],
+      evidenceStatements: [
+        "Compares how two characters or texts use different varieties of English, naming a concrete difference",
+        "Tells or shows what a dialect or register choice adds to a story, drama, or poem",
+      ],
+      // Neurodiversity note: dialects are treated as varieties with their
+      // own rules, never as errors.
+    },
+    {
+      id: "ccss-writing.5.L.3",
+      title: "Use language knowledge as a craft tool",
+      description:
+        "I can apply what I know about sentences and language varieties whenever I write, speak, read, or listen.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.5.3" }],
+      prerequisites: ["ccss-writing.5.L.3a", "ccss-writing.5.L.3b"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-5-3"],
+      evidenceStatements: [
+        "Revises their own passage for sentence variety and register in the same pass",
+        "Connects a language observation from reading or listening to a choice in their own writing",
+      ],
+    },
+
+    // Opinion writing — W.5.1c and W.5.1d (new skills; the attested
+    // ccss-writing.5.W.1 parent honestly covers the umbrella plus
+    // letters a and b — see the SME sheet's parent-standard decisions).
+    {
+      id: "ccss-writing.5.W.1c",
+      title: "Link claims with clause-level connectors",
+      description:
+        "I can join my opinion and reasons with connectors like consequently and specifically.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.1c" }],
+      prerequisites: ["ccss-writing.4.W.1c"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-5-1c"],
+      evidenceStatements: [
+        "Connects opinion and reasons using words, phrases, and clauses such as consequently and specifically",
+        "Chooses the connector whose logical force matches the relation, such as consequence versus example",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.1d",
+      title: "Close the case you argued",
+      description:
+        "I can write an ending that gathers my reasons back into the opinion they support.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.1d" }],
+      prerequisites: ["ccss-writing.4.W.1d"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-5-1d"],
+      evidenceStatements: [
+        "Writes a concluding statement or section that is explicitly related to the opinion presented and echoes its strongest reasons",
+        "Strengthens a flat conclusion so it draws on the piece's own reasons",
+      ],
+    },
+
+    // Informative writing — W.5.2 and its lettered parts.
+    {
+      id: "ccss-writing.5.W.2a",
+      title: "Open with an observation, then focus",
+      description:
+        "I can start an informative piece with a general observation, narrow to my focus, and group what follows logically.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.2a" }],
+      prerequisites: ["ccss-writing.4.W.2a"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-5-2a"],
+      evidenceStatements: [
+        "Writes an introduction that moves from a general observation to a clear focus on the topic",
+        "Groups information logically and adds headings or multimedia where they aid the reader",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.2b",
+      title: "Choose the support each section needs",
+      description:
+        "I can decide which mix of facts, quotations, details, and examples develops each part of my topic best.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.2b" }],
+      prerequisites: ["ccss-writing.4.W.2b"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-5-2b"],
+      evidenceStatements: [
+        "Develops each section of a topic with support selected to fit it, drawing on facts, definitions, concrete details, quotations, and examples",
+        "Justifies or shows why a chosen quotation or example belongs in its section",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.2c",
+      title: "Connect ideas across your whole explanation",
+      description:
+        "I can link ideas within and between sections with connectors like in contrast and especially.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.2c" }],
+      prerequisites: ["ccss-writing.4.W.2c"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-5-2c"],
+      evidenceStatements: [
+        "Connects ideas both within a section and across sections using words, phrases, and clauses such as in contrast and especially",
+        "Adds a bridging sentence that carries the reader from one section into the next",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.2d",
+      title: "Hold your precision through the piece",
+      description:
+        "I can keep my wording precise and my subject vocabulary steady from the first section to the last.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.2d" }],
+      prerequisites: ["ccss-writing.4.W.2d"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-5-2d"],
+      evidenceStatements: [
+        "Uses precise language and domain vocabulary consistently across a whole explanation, defining terms where readers need it",
+        "Replaces inconsistent or loose terminology so the same thing is called by the same precise name throughout",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.2e",
+      title: "Conclude from your explanation's focus",
+      description:
+        "I can end an informative piece with a conclusion that ties back to the focus I explained.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.2e" }],
+      prerequisites: ["ccss-writing.3.W.2d"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-5-2e"],
+      evidenceStatements: [
+        "Writes a concluding statement or section explicitly related to the information or explanation presented",
+        "Revises an ending that ignores the piece's focus so it follows from what was explained",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.2",
+      title: "Deliver a fully built explanation",
+      description:
+        "I can write an informative piece whose focus, sections, connectors, and ending work as one explanation.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.2" }],
+      prerequisites: [
+        "ccss-writing.5.W.2a",
+        "ccss-writing.5.W.2b",
+        "ccss-writing.5.W.2c",
+        "ccss-writing.5.W.2d",
+        "ccss-writing.5.W.2e",
+      ],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-5-2"],
+      evidenceStatements: [
+        "Produces a complete informative piece that examines a topic and conveys ideas and information clearly",
+        "Keeps focus, organization, support, and vocabulary coherent across the entire piece",
+      ],
+    },
+
+    // Narrative writing — W.5.3 and its lettered parts.
+    {
+      id: "ccss-writing.5.W.3a",
+      title: "Set the stage for the whole arc",
+      description:
+        "I can open a story with a situation and characters set up so every later event has a place.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.3a" }],
+      prerequisites: ["ccss-writing.4.W.3a"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-5-3a"],
+      evidenceStatements: [
+        "Writes an orientation whose situation, narrator, and characters set up the full sequence of events",
+        "Checks a drafted opening against the story's later events and fixes what it fails to set up",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.3b",
+      title: "Direct your scenes with pacing",
+      description:
+        "I can slow a big moment down and move quickly past small ones, using dialogue and description on purpose.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.3b" }],
+      prerequisites: ["ccss-writing.4.W.3b"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-5-3b"],
+      evidenceStatements: [
+        "Uses narrative techniques including dialogue, description, and pacing to develop events and character responses",
+        "Expands a key moment and compresses a minor one in the same draft, changing the story's rhythm",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.3c",
+      title: "Steer time with phrases and clauses",
+      description:
+        "I can manage my story's sequence with transitions built from words, phrases, and whole clauses.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.3c" }],
+      prerequisites: ["ccss-writing.4.W.3c"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-5-3c"],
+      evidenceStatements: [
+        "Manages event order using transitional words, phrases, and clauses, such as 'while the others slept'",
+        "Uses a transition to handle a jump or overlap in time clearly",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.3d",
+      title: "Pick details that earn their place",
+      description:
+        "I can choose the concrete words and sensory details that carry the exact feeling of a moment.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.3d" }],
+      prerequisites: ["ccss-writing.4.W.3d"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-5-3d"],
+      evidenceStatements: [
+        "Conveys experiences precisely with concrete words and sensory details matched to the moment's mood",
+        "Cuts a detail that distracts from a scene and defends or shows the cut",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.3e",
+      title: "Resolve what your story set in motion",
+      description:
+        "I can end my story with a conclusion that answers what the opening and events set up.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.3e" }],
+      prerequisites: ["ccss-writing.4.W.3e"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-5-3e"],
+      evidenceStatements: [
+        "Writes a conclusion that follows from the narrated experiences and resolves the situation the orientation opened",
+        "Traces or shows the line from opening to ending that makes the conclusion fit",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.3",
+      title: "Compose a paced, detailed narrative",
+      description:
+        "I can write a full story whose orientation, pacing, transitions, details, and ending work together.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.3" }],
+      prerequisites: [
+        "ccss-writing.5.W.3a",
+        "ccss-writing.5.W.3b",
+        "ccss-writing.5.W.3c",
+        "ccss-writing.5.W.3d",
+        "ccss-writing.5.W.3e",
+      ],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-5-3"],
+      evidenceStatements: [
+        "Produces a complete real or imagined narrative using technique, descriptive details, and clear event sequences",
+        "Balances scene development and pacing so the story holds together as a whole",
+      ],
+    },
+
+    // Production, technology, research — W.5 codes.
+    {
+      id: "ccss-writing.5.W.4",
+      title: "Sustain clarity across a longer piece",
+      description:
+        "I can keep a multi-paragraph piece clear, organized, and tuned to its readers from start to finish.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.4" }],
+      prerequisites: ["ccss-writing.4.W.4"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-5-4"],
+      evidenceStatements: [
+        "Produces a clear, coherent multi-paragraph piece whose development and organization suit the task, purpose, and audience",
+        "Keeps organization and tone consistent across the entire piece rather than only in single paragraphs",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.5",
+      title: "Rewrite, or try a whole new approach",
+      description:
+        "I can improve a piece by planning, revising, editing, rewriting, or starting again from a better angle.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.5" }],
+      prerequisites: ["ccss-writing.3.W.5"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-5-5"],
+      evidenceStatements: [
+        "Carries one piece through planning, revising, and editing with guidance from peers and adults",
+        "Rewrites a section, or restarts with a new approach, when revision alone cannot fix the problem, and tells or shows why",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.6",
+      title: "Produce multi-page work online",
+      description:
+        "I can use internet tools to write, share, and collaborate on pieces of two pages or more.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.6" }],
+      prerequisites: ["ccss-writing.4.W.6", "aivo.writing.5.type-twenty-wpm"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-5-6"],
+      evidenceStatements: [
+        "Produces a piece of two or more pages in a sitting using a keyboard or accessible input, with some adult help",
+        "Uses internet tools to share the work and incorporate a collaborator's input",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.7",
+      title: "Weave several sources into one inquiry",
+      description:
+        "I can run a research project that pulls several sources together to explore parts of a topic.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.7" }],
+      prerequisites: ["ccss-writing.4.W.7"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-5-7"],
+      evidenceStatements: [
+        "Uses several sources in one short research project investigating different aspects of a topic",
+        "Shows where two sources address the same aspect and combines what they say",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.8",
+      title: "Summarize sources in your own words",
+      description:
+        "I can turn what sources say into my own summaries and paraphrases, in notes and finished work, with sources listed.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.8" }],
+      prerequisites: ["ccss-writing.4.W.8"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-5-8"],
+      evidenceStatements: [
+        "Summarizes or paraphrases source information in notes and in finished writing without copying the source's wording",
+        "Provides a list of sources for the gathered information",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.9a",
+      title: "Analyze literature on the page",
+      description:
+        "I can compare characters, settings, or events in a story using details the text actually gives.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.9a" }],
+      prerequisites: ["ccss-writing.4.W.9a"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-5-9a"],
+      evidenceStatements: [
+        "Writes a comparison of characters, settings, or events in a story or drama, citing specific textual details",
+        "Grounds each comparison point in a quoted or paraphrased detail rather than general impressions",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.9b",
+      title: "Weigh an author's reasons and evidence",
+      description:
+        "I can write about which of an author's points are well supported by reasons and evidence, and which are not.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.9b" }],
+      prerequisites: ["ccss-writing.4.W.9b"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-5-9b"],
+      evidenceStatements: [
+        "Writes about an informational text, identifying which reasons and evidence support which of the author's points",
+        "Flags a point the author leaves under-supported and shows the gap",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.9",
+      title: "Build written analysis on textual evidence",
+      description:
+        "I can support my analysis, reflection, and research with evidence drawn from the texts themselves.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.9" }],
+      prerequisites: ["ccss-writing.5.W.9a", "ccss-writing.5.W.9b"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-5-9"],
+      evidenceStatements: [
+        "Draws evidence from literary and informational texts to support written analysis, reflection, and research",
+        "Integrates the cited evidence into their own sentences rather than dropping in unexplained quotes",
+      ],
+    },
+    {
+      id: "ccss-writing.5.W.10",
+      title: "Run long and short writing in parallel",
+      description:
+        "I can keep an extended piece moving across sessions while also finishing quick pieces on demand.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.10" }],
+      prerequisites: ["ccss-writing.5.W.2", "ccss-writing.5.W.3", "ccss-writing.5.W.4"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-5-10"],
+      evidenceStatements: [
+        "Advances one extended piece through research, reflection, and revision across multiple sessions",
+        "Completes single-sitting pieces for a range of discipline-specific tasks, purposes, and audiences, at the learner's own pace",
+      ],
+    },
   ],
 };
