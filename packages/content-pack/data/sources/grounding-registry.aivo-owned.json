@@ -1,7 +1,7 @@
 {
   "kind": "aivo.grounding-reference-registry/1",
-  "version": "2026-10-25.aivo-owned.1",
-  "description": "AIVO-owned grounding reference sources (B24, decision D-25): AIVO-authored skill summaries from the planner skill graphs and authored lesson copy, compiled per coverage-matrix subject and band group by packages/content-pack/scripts/build-aivo-grounding-sources.mjs (--check verifies drift). Every entry is servingClearance pending-governance-D-25, so the curriculum-svc provider REFUSES to load this registry until the D-25 decision flips it to cleared. This file is deliberately SEPARATE from grounding-registry.json: a pending source must never block the cleared registry from loading.",
+  "version": "2026-11-05.aivo-owned.2",
+  "description": "AIVO-owned grounding reference sources (B24, decision D-25): AIVO-authored skill summaries from the planner skill graphs and authored lesson copy, compiled per coverage-matrix subject and band group by packages/content-pack/scripts/build-aivo-grounding-sources.mjs (--check verifies drift). Every entry is servingClearance cleared under decision D-25, decided 2026-11-05 by the owner (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). This file is deliberately SEPARATE from grounding-registry.json (third-party sources, untouched by D-25).",
   "sources": [
     {
       "sourceId": "aivo-owned-coding",
@@ -19,8 +19,8 @@
         "url": "https://aivolearning.com",
         "rightsHolder": "AIVO Learning",
         "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
-        "servingClearance": "pending-governance-D-25",
-        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
         "recordedIn": [
           "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
           "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
@@ -65,8 +65,8 @@
         "url": "https://aivolearning.com",
         "rightsHolder": "AIVO Learning",
         "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
-        "servingClearance": "pending-governance-D-25",
-        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
         "recordedIn": [
           "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
           "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
@@ -111,8 +111,8 @@
         "url": "https://aivolearning.com",
         "rightsHolder": "AIVO Learning",
         "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
-        "servingClearance": "pending-governance-D-25",
-        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
         "recordedIn": [
           "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
           "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
@@ -157,8 +157,8 @@
         "url": "https://aivolearning.com",
         "rightsHolder": "AIVO Learning",
         "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
-        "servingClearance": "pending-governance-D-25",
-        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
         "recordedIn": [
           "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
           "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
@@ -203,8 +203,8 @@
         "url": "https://aivolearning.com",
         "rightsHolder": "AIVO Learning",
         "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
-        "servingClearance": "pending-governance-D-25",
-        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
         "recordedIn": [
           "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
           "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
@@ -249,8 +249,8 @@
         "url": "https://aivolearning.com",
         "rightsHolder": "AIVO Learning",
         "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
-        "servingClearance": "pending-governance-D-25",
-        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
         "recordedIn": [
           "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
           "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
@@ -295,8 +295,8 @@
         "url": "https://aivolearning.com",
         "rightsHolder": "AIVO Learning",
         "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
-        "servingClearance": "pending-governance-D-25",
-        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
         "recordedIn": [
           "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
           "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
@@ -341,8 +341,8 @@
         "url": "https://aivolearning.com",
         "rightsHolder": "AIVO Learning",
         "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
-        "servingClearance": "pending-governance-D-25",
-        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
         "recordedIn": [
           "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
           "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
@@ -387,8 +387,8 @@
         "url": "https://aivolearning.com",
         "rightsHolder": "AIVO Learning",
         "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
-        "servingClearance": "pending-governance-D-25",
-        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
         "recordedIn": [
           "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
           "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
@@ -433,8 +433,8 @@
         "url": "https://aivolearning.com",
         "rightsHolder": "AIVO Learning",
         "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
-        "servingClearance": "pending-governance-D-25",
-        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
         "recordedIn": [
           "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
           "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
@@ -479,8 +479,8 @@
         "url": "https://aivolearning.com",
         "rightsHolder": "AIVO Learning",
         "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
-        "servingClearance": "pending-governance-D-25",
-        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
         "recordedIn": [
           "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
           "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
@@ -525,8 +525,8 @@
         "url": "https://aivolearning.com",
         "rightsHolder": "AIVO Learning",
         "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
-        "servingClearance": "pending-governance-D-25",
-        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
         "recordedIn": [
           "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
           "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
@@ -571,8 +571,8 @@
         "url": "https://aivolearning.com",
         "rightsHolder": "AIVO Learning",
         "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
-        "servingClearance": "pending-governance-D-25",
-        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
         "recordedIn": [
           "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
           "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
@@ -617,8 +617,8 @@
         "url": "https://aivolearning.com",
         "rightsHolder": "AIVO Learning",
         "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
-        "servingClearance": "pending-governance-D-25",
-        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
         "recordedIn": [
           "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
           "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"

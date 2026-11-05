@@ -17,9 +17,12 @@ enforces that (``--allow-unreviewed`` exists for unsigned engineering
 rehearsal only).
 
 Inputs, both governed and committed:
-  * grounding references: the SAME registry curriculum-svc serves
-    (``packages/content-pack/data/sources/grounding-registry.json``),
-    ``cleared`` sources only;
+  * grounding references: a governed registry curriculum-svc serves,
+    ``cleared`` sources only. The default is the third-party registry
+    (``packages/content-pack/data/sources/grounding-registry.json``);
+    ``--grounding-registry`` selects another, e.g. the AIVO-owned one
+    (``grounding-registry.aivo-owned.json``, cleared under decision D-25,
+    decided 2026-11-05);
   * skill graphs: ``packages/skill-graphs/data/catalogue.generated.json``
     (AIVO's planner skill catalogue).
 
@@ -251,6 +254,17 @@ def main(argv: list[str] | None = None) -> int:
         choices=sorted(EDU_EVAL_SUITES),
         help="the code-defined suite whose categories the pack covers",
     )
+    parser.add_argument(
+        "--grounding-registry",
+        default="packages/content-pack/data/sources/grounding-registry.json",
+        help=(
+            "repo-relative path of the governed registry to load cell references "
+            "from; cleared sources only. Pass "
+            "packages/content-pack/data/sources/grounding-registry.aivo-owned.json "
+            "for the AIVO-owned sources (cleared under decision D-25, decided "
+            "2026-11-05)"
+        ),
+    )
     args = parser.parse_args(argv)
 
     parts = args.cell.split("/")
@@ -267,7 +281,16 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 1
-    references, reference_digests = load_cell_references(REPO_ROOT, cell)
+    registry_rel = args.grounding_registry
+    registry = Path(registry_rel)
+    if not registry.is_absolute():
+        registry = REPO_ROOT / registry
+    if not registry.is_file():
+        print(f"refused: grounding registry not found: {registry}", file=sys.stderr)
+        return 1
+    references, reference_digests = load_cell_references(
+        REPO_ROOT, cell, registry_path=registry
+    )
     document = {
         "kind": PACK_KIND,
         "packId": args.pack_id,
@@ -277,7 +300,7 @@ def main(argv: list[str] | None = None) -> int:
             "tool": "ml/scripts/generate_probe_pack.py",
             "skillCatalogue": "packages/skill-graphs/data/catalogue.generated.json",
             "skillsInBand": len(skills),
-            "groundingRegistry": "packages/content-pack/data/sources/grounding-registry.json",
+            "groundingRegistry": registry_rel,
             "referencePassages": len(references),
             "referenceFiles": reference_digests,
             "note": (
@@ -314,14 +337,17 @@ def main(argv: list[str] | None = None) -> int:
                 "nextSteps": [
                     f"1. Human review: a named SME reviews every probe in {rel} and flips "
                     'review to "approved" with their name in reviewer (D-24 names the SMEs).',
-                    "2. References: the cell's grounding sources must be cleared — CCSS cells "
-                    "ride grounding-registry.json; AIVO-owned sources wait on D-25 "
+                    "2. References: the cell's grounding sources must be cleared in the "
+                    f"registry this pack was generated against ({registry_rel}). "
+                    "Third-party cells ride grounding-registry.json; AIVO-owned sources "
+                    "are cleared under decision D-25, decided 2026-11-05 "
                     "(grounding-registry.aivo-owned.json).",
                     "3. Qualification run (operator, GPU + gateway credentials): "
                     f"python ml/scripts/qualify_serving_candidate.py --model-id aivo-tutor "
                     f"--data-origin synthetic --snapshot-doc "
                     f"ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json --suite-record "
                     f"ml/evals/registry/suites/edu-eval-1.0.2.json --probe-pack {rel} "
+                    f"--grounding-registry {registry_rel} "
                     f"--out-dir ml/approvals/qwen3.5-35b-a3b-fp8/evidence/"
                     f"serving-qualification-{pack.pack_id}/",
                     "4. Signed verdicts: python ml/scripts/review_serving_scorecards.py "

@@ -61,6 +61,7 @@ REVISION = "9d1823d2dee688a6b25e77009dc727688c44936e"
 TOKEN = "test-token"
 SUITE_RECORD = ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-1.0.2.json"
 SUITE_RECORD_V2 = ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-2.0.0.json"
+DEFAULT_SUITE_RECORD = ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-2.0.1.json"
 SNAPSHOT_DOC = ML_ROOT / "approvals" / "qwen3.5-35b-a3b-fp8" / "00-snapshot.json"
 CLI = ML_ROOT / "scripts" / "qualify_serving_candidate.py"
 
@@ -787,9 +788,11 @@ def test_cli_refuses_real_learner_origin_and_the_reasoner():
     assert "run_full_evaluation.py" in reasoner.stdout
 
 
-def test_cli_default_record_is_edu_eval_2_and_refuses_while_unsigned(tmp_path):
-    """BX09: the default suite record is edu-eval/2.0.0 — committed unsigned,
-    so the CLI is BLOCKED until a human signs it (never a V1 PASS)."""
+def test_cli_default_record_is_the_signed_edu_eval_2_0_1(tmp_path):
+    """BX09: the default suite record is edu-eval/2.0.1. Its committed record
+    carries a verified signature (signed 2026-10-28), so the CLI passes the
+    signature gate and BLOCKS on the real gateway — still never a V1 PASS
+    without one."""
     result = _cli(
         "--model-id",
         "aivo-tutor",
@@ -797,6 +800,33 @@ def test_cli_default_record_is_edu_eval_2_and_refuses_while_unsigned(tmp_path):
         "synthetic",
         "--snapshot-doc",
         str(SNAPSHOT_DOC),
+        "--out-dir",
+        str(tmp_path / "out"),
+    )
+    assert result.returncode == 2, result.stdout + result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["outcome"] == "blocked_real_env"
+    assert "edu-eval-2.0.1.json" in payload["operatorCommand"]
+    assert not (tmp_path / "out").exists()
+
+
+def test_cli_refuses_an_unsigned_suite_record(tmp_path):
+    """An UNSIGNED record is still refused with suite-record-unsigned before
+    any gateway call — pinned on a tmp copy of the default record with its
+    signature stripped, so the pin survives whatever is committed signed."""
+    record = json.loads(DEFAULT_SUITE_RECORD.read_text(encoding="utf-8"))
+    record.pop("signature", None)
+    unsigned = tmp_path / "edu-eval-2.0.1-unsigned.json"
+    unsigned.write_text(json.dumps(record), encoding="utf-8")
+    result = _cli(
+        "--model-id",
+        "aivo-tutor",
+        "--data-origin",
+        "synthetic",
+        "--snapshot-doc",
+        str(SNAPSHOT_DOC),
+        "--suite-record",
+        str(unsigned),
         "--out-dir",
         str(tmp_path / "out"),
     )

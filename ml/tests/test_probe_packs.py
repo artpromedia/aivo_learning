@@ -49,8 +49,8 @@ AUTHORED_CELLS = {
 
 def _load_module(path: Path, name: str):
     spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
-    assert spec.loader is not None
     spec.loader.exec_module(module)
     return module
 
@@ -206,6 +206,55 @@ def test_cell_references_come_from_the_governed_registry():
         {"subject": "music", "gradeBand": "3-5", "language": "en", "jurisdiction": "US", "curriculum": "us-ccss"},
     )
     assert none_rows == [] and none_digests == {}
+
+
+def test_cell_references_load_from_the_aivo_owned_registry_cleared_under_d25():
+    """Decision D-25 (decided 2026-11-05) cleared the AIVO-owned registry:
+    registry_path grounds a cell on it, mirroring the provider's
+    GROUNDING_REFERENCES_REGISTRY. AIVO text cites no third-party code."""
+    registry = (
+        REPO_ROOT
+        / "packages/content-pack/data/sources/grounding-registry.aivo-owned.json"
+    )
+    rows, digests = load_cell_references(
+        REPO_ROOT,
+        {
+            "subject": "math",
+            "gradeBand": "K-2",
+            "language": "en",
+            "jurisdiction": "US",
+            "curriculum": "aivo-owned",
+        },
+        registry_path=registry,
+    )
+    assert rows and digests
+    assert all(code is None for _passage, code in rows)
+
+
+def test_generator_grounds_a_pack_on_the_aivo_owned_registry(tmp_path, capsys):
+    generator = _load_module(GENERATOR, "generate_probe_pack_test_aivo_owned")
+    out = tmp_path / "nova-k2-aivo-owned.json"
+    registry_rel = "packages/content-pack/data/sources/grounding-registry.aivo-owned.json"
+    code = generator.main(
+        [
+            "--cell",
+            "math/K-2/en/US/aivo-owned",
+            "--pack-id",
+            "nova-k2-aivo-owned-test",
+            "--out",
+            str(out),
+            "--grounding-registry",
+            registry_rel,
+        ]
+    )
+    assert code == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["referencePassagesForCell"] > 0
+    document = json.loads(out.read_text(encoding="utf-8"))
+    assert document["generator"]["groundingRegistry"] == registry_rel
+    # The printed qualification command grounds the run on the same registry.
+    steps = " ".join(summary["nextSteps"])
+    assert f"--grounding-registry {registry_rel}" in steps
 
 
 # ── review-state enforcement in the CLI ───────────────────────────────────

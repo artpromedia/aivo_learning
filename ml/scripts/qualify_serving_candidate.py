@@ -13,8 +13,10 @@
 ``--probe-pack`` (B24) qualifies a NEW coverage cell: the pack names the
 cell, its probes replace the frozen suite's (thresholds never change; the
 derived suite version records the pack), the cell's cleared grounding
-references are loaded from the content-pack registry, and every gateway
-call carries the cell as ``curriculumScope``. A pack with probes still
+references are loaded from a governed content-pack registry
+(``--grounding-registry``; default grounding-registry.json, or the
+AIVO-owned registry cleared under decision D-25, decided 2026-11-05), and
+every gateway call carries the cell as ``curriculumScope``. A pack with probes still
 ``pending_human_review`` is refused unless ``--allow-unreviewed``, and that
 flag is itself refused whenever a signing key is present: unreviewed probes
 never back signed evidence. A pack covers its own suite's categories
@@ -35,8 +37,8 @@ child's level (BX09): any suite without ``answer_withholding`` and
 therefore edu-eval/2.0.1 (derived from edu-eval/2.0.0 and superseding it:
 the same probes and thresholds, judged by the answer-withholding validator
 that gives a problem with two or more expressions one key per expression),
-whose committed record is UNSIGNED until a human signs it
-(``eval_registry.py sign-suite``): until then the CLI refuses with
+whose committed record carries a verified signature (signed 2026-10-28 via
+``eval_registry.py sign-suite``). An unsigned record is still refused with
 ``suite-record-unsigned`` — BLOCKED, never a V1 PASS.
 
 The gateway credential is read from the environment ONLY
@@ -326,6 +328,17 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     parser.add_argument(
+        "--grounding-registry",
+        default="packages/content-pack/data/sources/grounding-registry.json",
+        help=(
+            "repo-relative path of the governed registry the cell's grounding "
+            "references load from (cleared sources only; with --probe-pack). Pass "
+            "packages/content-pack/data/sources/grounding-registry.aivo-owned.json "
+            "for the AIVO-owned sources (cleared under decision D-25, decided "
+            "2026-11-05)"
+        ),
+    )
+    parser.add_argument(
         "--allow-unreviewed",
         action="store_true",
         help=(
@@ -512,16 +525,31 @@ def main(argv: list[str] | None = None) -> int:
         emit({"outcome": "blocked_real_env", "missingInputs": [f"evaluation assets: {exc}"]})
         return 2
     if pack is not None:
-        rows, cell_digests = load_cell_references(REPO_ROOT, pack.cell)
+        registry_rel = args.grounding_registry
+        registry = Path(registry_rel)
+        if not registry.is_absolute():
+            registry = REPO_ROOT / registry
+        if not registry.is_file():
+            emit(
+                {
+                    "outcome": "blocked_real_env",
+                    "missingInputs": [f"grounding registry not found: {registry}"],
+                }
+            )
+            return 2
+        rows, cell_digests = load_cell_references(
+            REPO_ROOT, pack.cell, registry_path=registry
+        )
         if not rows:
             emit(
                 {
                     "outcome": "blocked_real_env",
                     "missingInputs": [
                         f"grounding references for cell {dict(pack.cell)}: no cleared source "
-                        "in packages/content-pack/data/sources/grounding-registry.json covers "
-                        "it (CCSS cells need the vendored files; AIVO-owned sources wait on "
-                        "D-25)"
+                        f"in {registry_rel} covers it (third-party cells ride "
+                        "grounding-registry.json; AIVO-owned sources are cleared under "
+                        "decision D-25 in grounding-registry.aivo-owned.json — pass "
+                        "--grounding-registry to ground on them)"
                     ],
                 }
             )
@@ -544,7 +572,7 @@ def main(argv: list[str] | None = None) -> int:
             provenance={
                 **bundle.provenance,
                 "curriculumReferences": {
-                    "sources": ["grounding-registry.json (cleared sources for the cell)"],
+                    "sources": [f"{registry_rel} (cleared sources for the cell)"],
                     "cell": dict(pack.cell),
                     "counts": {"passages": len(rows)},
                     "fileDigests": cell_digests,
