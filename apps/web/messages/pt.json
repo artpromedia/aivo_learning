@@ -9067,7 +9067,12 @@
       "cancel": "Cancelar",
       "empty": "Ainda não há tarefas adaptativas.",
       "withdrawn": "Retirada",
-      "changedBy": "por {teacher}"
+      "changedBy": "por {teacher}",
+      "errors": {
+        "conflict": "Esta tarefa mudou desde que você a abriu. Recarregue e tente novamente.",
+        "notFound": "Esta tarefa não está mais disponível.",
+        "generic": "Não foi possível salvar a alteração. Tente novamente."
+      }
     },
     "reviewQueue": {
       "title": "Respostas para revisar",
@@ -17907,7 +17912,13 @@
       "objectivesCount": "{count} objetivos",
       "previousVersionHint": "A versão anterior {title} pode ser republicada para reverter.",
       "noDistrictIds": "Ainda não foi encontrada nenhuma identidade de distrito nos alunos desta organização.",
-      "unassignedSchool": "Sem escola"
+      "unassignedSchool": "Sem escola",
+      "assignStatus": {
+        "active": "Ativa",
+        "scheduled": "Agendada",
+        "ended": "Encerrada",
+        "unknown": "Desconhecida"
+      }
     },
     "baselinePolicies": {
       "title": "Políticas de avaliação inicial",
@@ -28878,7 +28889,12 @@
         "accommodationNote": "Sempre ativos e nunca contados como apoio: {list}.",
         "supportedNote": "Contado como com apoio, não como independente.",
         "uncertain": "Ainda incerto",
-        "noneUncertain": "Nada desta lição está marcado como incerto."
+        "noneUncertain": "Nada desta lição está marcado como incerto.",
+        "uncertainReason": {
+          "regressed": "um resultado posterior mais fraco reduziu a confiança — a AIVO verificará novamente antes de se basear nele",
+          "fewObservations": "menos observações do que a política exige",
+          "mixed": "os resultados são mistos; são necessários mais itens independentes"
+        }
       },
       "next": {
         "heading": "O que a Aivo mudará a seguir — e por quê",
@@ -28946,7 +28962,8 @@
           "approved": "Item aprovado",
           "notApproved": "Currículo não aprovado (status: {status})"
         },
-        "note": "Com base nos comprovantes de resposta salvos pelo servidor. Escolher uma forma correta não é o mesmo que usá-la em uma frase nova. Isto não é um diagnóstico e não altera nenhum plano por si só."
+        "note": "Com base nos comprovantes de resposta salvos pelo servidor. Escolher uma forma correta não é o mesmo que usá-la em uma frase nova. Isto não é um diagnóstico e não altera nenhum plano por si só.",
+        "unknown": "Não reconhecido"
       },
       "lasting": {
         "heading": "Duradouro vs. concluído",
@@ -29955,6 +29972,24 @@
       "availabilityStatuses": {
         "available": "Disponível",
         "on_leave": "De licença"
+      },
+      "eventKinds": {
+        "created": "Caso criado",
+        "assigned": "Atribuído",
+        "reassigned": "Reatribuído",
+        "deadline_set": "Prazo de revisão definido",
+        "acknowledged": "Confirmado",
+        "action_recorded": "Ação registrada",
+        "outcome_recorded": "Resultado registrado",
+        "handoff": "Transferido",
+        "escalated": "Escalonado",
+        "resolved": "Resolvido",
+        "closed": "Fechado",
+        "reopened": "Reaberto",
+        "reviewer_unavailable": "Revisor indisponível",
+        "safe_policy_applied": "Política segura aplicada",
+        "signal_merged": "Sinal mesclado",
+        "unknown": "Evento do caso"
       }
     },
     "title": "Casos de apoio",
@@ -30782,7 +30817,20 @@
         "stale": "Pode estar desatualizado",
         "unavailable": "Ainda não há informações suficientes"
       },
-      "classLiveTitle": "Sua turma está ao vivo"
+      "classLiveTitle": "Sua turma está ao vivo",
+      "assignmentStatusValues": {
+        "active": "Ativa",
+        "withdrawn": "Retirada",
+        "archived": "Arquivada",
+        "unknown": "Desconhecida"
+      },
+      "recommendationReasons": {
+        "consecutive_incorrect_checks": "Várias verificações seguidas estavam incorretas.",
+        "did_not_join": "O aluno não entrou nesta sessão.",
+        "evidence_backed_misconception": "As evidências apontam para um equívoco compartilhado.",
+        "no_check_in_evidence": "Nenhuma verificação levantou preocupações.",
+        "unknown": "Com base nas evidências desta sessão."
+      }
     },
     "offline": {
       "title": "Aulas para baixar",

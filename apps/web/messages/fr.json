@@ -9067,7 +9067,12 @@
       "cancel": "Annuler",
       "empty": "Pas encore de devoirs adaptatifs.",
       "withdrawn": "Retiré",
-      "changedBy": "par {teacher}"
+      "changedBy": "par {teacher}",
+      "errors": {
+        "conflict": "Ce devoir a changé depuis son ouverture. Rechargez et réessayez.",
+        "notFound": "Ce devoir n'est plus disponible.",
+        "generic": "La modification n'a pas pu être enregistrée. Réessayez."
+      }
     },
     "reviewQueue": {
       "title": "Réponses à réviser",
@@ -17907,7 +17912,13 @@
       "objectivesCount": "{count} objectifs",
       "previousVersionHint": "La version précédente {title} peut être republiée pour revenir en arrière.",
       "noDistrictIds": "Aucune identité de district trouvée pour l’instant chez les apprenants de ce locataire.",
-      "unassignedSchool": "Aucune école"
+      "unassignedSchool": "Aucune école",
+      "assignStatus": {
+        "active": "En vigueur",
+        "scheduled": "Planifiée",
+        "ended": "Terminée",
+        "unknown": "Inconnue"
+      }
     },
     "baselinePolicies": {
       "title": "Politiques de bilan initial",
@@ -28878,7 +28889,12 @@
         "accommodationNote": "Toujours actifs et jamais comptés comme aide : {list}.",
         "supportedNote": "Compté comme avec aide, pas en autonomie.",
         "uncertain": "Encore incertain",
-        "noneUncertain": "Rien de cette leçon n'est signalé comme incertain."
+        "noneUncertain": "Rien de cette leçon n'est signalé comme incertain.",
+        "uncertainReason": {
+          "regressed": "un résultat ultérieur plus faible a réduit la confiance — AIVO vérifiera à nouveau avant de s'y fier",
+          "fewObservations": "moins d'observations que la politique n'en exige",
+          "mixed": "les résultats sont mitigés ; il faut plus d'exercices en autonomie"
+        }
       },
       "next": {
         "heading": "Ce qu'Aivo changera ensuite — et pourquoi",
@@ -28946,7 +28962,8 @@
           "approved": "Item approuvé",
           "notApproved": "Programme non approuvé (statut : {status})"
         },
-        "note": "D'après les reçus de réponse enregistrés par le serveur. Choisir une forme correcte n'est pas la même chose que l'utiliser dans une nouvelle phrase. Ce n'est pas un diagnostic et cela ne change aucun plan à lui seul."
+        "note": "D'après les reçus de réponse enregistrés par le serveur. Choisir une forme correcte n'est pas la même chose que l'utiliser dans une nouvelle phrase. Ce n'est pas un diagnostic et cela ne change aucun plan à lui seul.",
+        "unknown": "Non reconnu"
       },
       "lasting": {
         "heading": "Ce qui reste vs. ce qui est fait",
@@ -29955,6 +29972,24 @@
       "availabilityStatuses": {
         "available": "Disponible",
         "on_leave": "En congé"
+      },
+      "eventKinds": {
+        "created": "Dossier créé",
+        "assigned": "Assigné",
+        "reassigned": "Réassigné",
+        "deadline_set": "Échéance de revue fixée",
+        "acknowledged": "Pris en charge",
+        "action_recorded": "Action enregistrée",
+        "outcome_recorded": "Résultat enregistré",
+        "handoff": "Transmis",
+        "escalated": "Remonté",
+        "resolved": "Résolu",
+        "closed": "Fermé",
+        "reopened": "Rouvert",
+        "reviewer_unavailable": "Réviseur indisponible",
+        "safe_policy_applied": "Politique de sécurité appliquée",
+        "signal_merged": "Signal fusionné",
+        "unknown": "Événement du dossier"
       }
     },
     "title": "Dossiers d'assistance",
@@ -30782,7 +30817,20 @@
         "stale": "Peut ne pas être à jour",
         "unavailable": "Pas encore assez d’informations"
       },
-      "classLiveTitle": "Ton cours est en direct"
+      "classLiveTitle": "Ton cours est en direct",
+      "assignmentStatusValues": {
+        "active": "En cours",
+        "withdrawn": "Retirée",
+        "archived": "Archivée",
+        "unknown": "Inconnue"
+      },
+      "recommendationReasons": {
+        "consecutive_incorrect_checks": "Plusieurs vérifications consécutives étaient incorrectes.",
+        "did_not_join": "L'élève n'a pas rejoint cette session.",
+        "evidence_backed_misconception": "Les preuves indiquent une idée fausse partagée.",
+        "no_check_in_evidence": "Aucune vérification n'a soulevé d'inquiétude.",
+        "unknown": "D'après les preuves de cette session."
+      }
     },
     "offline": {
       "title": "Leçons téléchargeables",

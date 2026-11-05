@@ -9067,7 +9067,12 @@
       "cancel": "Abbrechen",
       "empty": "Noch keine adaptiven Aufgaben.",
       "withdrawn": "Zurückgezogen",
-      "changedBy": "von {teacher}"
+      "changedBy": "von {teacher}",
+      "errors": {
+        "conflict": "Diese Zuweisung hat sich seit dem Öffnen geändert. Neu laden und erneut versuchen.",
+        "notFound": "Diese Zuweisung ist nicht mehr verfügbar.",
+        "generic": "Die Änderung konnte nicht gespeichert werden. Bitte erneut versuchen."
+      }
     },
     "reviewQueue": {
       "title": "Zu prüfende Antworten",
@@ -17907,7 +17912,13 @@
       "objectivesCount": "{count} Lernziele",
       "previousVersionHint": "Die vorherige Version {title} kann erneut veröffentlicht werden, um zurückzusetzen.",
       "noDistrictIds": "Für die Lernenden dieses Mandanten wurde noch keine Bezirks-Identität gefunden.",
-      "unassignedSchool": "Keine Schule"
+      "unassignedSchool": "Keine Schule",
+      "assignStatus": {
+        "active": "Aktiv",
+        "scheduled": "Geplant",
+        "ended": "Beendet",
+        "unknown": "Unbekannt"
+      }
     },
     "baselinePolicies": {
       "title": "Baseline-Richtlinien",
@@ -28878,7 +28889,12 @@
         "accommodationNote": "Immer aktiv und nie als Hilfe gezählt: {list}.",
         "supportedNote": "Zählt als mit Hilfe, nicht als eigenständig.",
         "uncertain": "Noch unsicher",
-        "noneUncertain": "Nichts aus dieser Lektion ist als unsicher markiert."
+        "noneUncertain": "Nichts aus dieser Lektion ist als unsicher markiert.",
+        "uncertainReason": {
+          "regressed": "ein späteres, schwächeres Ergebnis hat das Vertrauen gesenkt — AIVO prüft erneut, bevor es sich darauf stützt",
+          "fewObservations": "weniger Beobachtungen, als die Richtlinie verlangt",
+          "mixed": "die Ergebnisse sind gemischt; es sind mehr selbstständige Aufgaben nötig"
+        }
       },
       "next": {
         "heading": "Was Aivo als Nächstes ändert — und warum",
@@ -28946,7 +28962,8 @@
           "approved": "Freigegebene Aufgabe",
           "notApproved": "Kein freigegebener Lehrplaninhalt (Status: {status})"
         },
-        "note": "Aus den vom Server gespeicherten Antwortbelegen. Eine richtige Form zu wählen ist nicht dasselbe, wie sie in einem neuen Satz zu verwenden. Dies ist keine Diagnose und ändert für sich allein keinen Plan."
+        "note": "Aus den vom Server gespeicherten Antwortbelegen. Eine richtige Form zu wählen ist nicht dasselbe, wie sie in einem neuen Satz zu verwenden. Dies ist keine Diagnose und ändert für sich allein keinen Plan.",
+        "unknown": "Nicht erkannt"
       },
       "lasting": {
         "heading": "Bleibend vs. erledigt",
@@ -29955,6 +29972,24 @@
       "availabilityStatuses": {
         "available": "Verfügbar",
         "on_leave": "Abwesend"
+      },
+      "eventKinds": {
+        "created": "Fall erstellt",
+        "assigned": "Zugewiesen",
+        "reassigned": "Neu zugewiesen",
+        "deadline_set": "Prüffrist gesetzt",
+        "acknowledged": "Bestätigt",
+        "action_recorded": "Maßnahme erfasst",
+        "outcome_recorded": "Ergebnis erfasst",
+        "handoff": "Übergeben",
+        "escalated": "Eskaliert",
+        "resolved": "Gelöst",
+        "closed": "Geschlossen",
+        "reopened": "Wieder geöffnet",
+        "reviewer_unavailable": "Prüfer nicht verfügbar",
+        "safe_policy_applied": "Sicherheitsrichtlinie angewendet",
+        "signal_merged": "Signal zusammengeführt",
+        "unknown": "Fallereignis"
       }
     },
     "title": "Supportfälle",
@@ -30782,7 +30817,20 @@
         "stale": "Möglicherweise nicht aktuell",
         "unavailable": "Noch nicht genug Informationen"
       },
-      "classLiveTitle": "Deine Klasse ist live"
+      "classLiveTitle": "Deine Klasse ist live",
+      "assignmentStatusValues": {
+        "active": "Aktiv",
+        "withdrawn": "Zurückgezogen",
+        "archived": "Archiviert",
+        "unknown": "Unbekannt"
+      },
+      "recommendationReasons": {
+        "consecutive_incorrect_checks": "Mehrere Überprüfungen hintereinander waren falsch.",
+        "did_not_join": "Der Lernende ist dieser Sitzung nicht beigetreten.",
+        "evidence_backed_misconception": "Die Belege deuten auf ein gemeinsames Missverständnis hin.",
+        "no_check_in_evidence": "Keine Überprüfung ergab Bedenken.",
+        "unknown": "Auf Grundlage der Belege dieser Sitzung."
+      }
     },
     "offline": {
       "title": "Lektionen herunterladen",

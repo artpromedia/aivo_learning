@@ -9067,7 +9067,12 @@
       "cancel": "キャンセル",
       "empty": "アダプティブ課題はまだありません。",
       "withdrawn": "取り下げ済み",
-      "changedBy": "変更者：{teacher}"
+      "changedBy": "変更者：{teacher}",
+      "errors": {
+        "conflict": "この課題は開いた後に変更されました。再読み込みしてからやり直してください。",
+        "notFound": "この課題は利用できなくなりました。",
+        "generic": "変更を保存できませんでした。もう一度お試しください。"
+      }
     },
     "reviewQueue": {
       "title": "レビュー待ちの回答",
@@ -17907,7 +17912,13 @@
       "objectivesCount": "学習目標 {count} 件",
       "previousVersionHint": "前のバージョン {title} を再公開してロールバックできます。",
       "noDistrictIds": "このテナントの学習者には、まだ学区の識別情報が見つかりません。",
-      "unassignedSchool": "学校なし"
+      "unassignedSchool": "学校なし",
+      "assignStatus": {
+        "active": "有効",
+        "scheduled": "予約済み",
+        "ended": "終了",
+        "unknown": "不明"
+      }
     },
     "baselinePolicies": {
       "title": "ベースラインポリシー",
@@ -28878,7 +28889,12 @@
         "accommodationNote": "常にオンで、支援として数えられないもの：{list}。",
         "supportedNote": "支援ありとして数え、自力には数えません。",
         "uncertain": "まだ不確か",
-        "noneUncertain": "このレッスンで不確かとされたものはありません。"
+        "noneUncertain": "このレッスンで不確かとされたものはありません。",
+        "uncertainReason": {
+          "regressed": "後のより弱い結果により確度が下がりました — AIVO は依拠する前に再確認します",
+          "fewObservations": "ポリシーが必要とする観察数に達していません",
+          "mixed": "結果にばらつきがあります。自力で解く問題がさらに必要です"
+        }
       },
       "next": {
         "heading": "Aivoが次に変えること — とその理由",
@@ -28946,7 +28962,8 @@
           "approved": "承認済みの問題",
           "notApproved": "承認されたカリキュラムではありません（状態：{status}）"
         },
-        "note": "サーバーが保存した解答記録にもとづきます。正しい形を選べることと、新しい文で使えることは同じではありません。これは診断ではなく、これだけで計画が変わることはありません。"
+        "note": "サーバーが保存した解答記録にもとづきます。正しい形を選べることと、新しい文で使えることは同じではありません。これは診断ではなく、これだけで計画が変わることはありません。",
+        "unknown": "不明"
       },
       "lasting": {
         "heading": "定着 vs. 完了",
@@ -29955,6 +29972,24 @@
       "availabilityStatuses": {
         "available": "対応可能",
         "on_leave": "休暇中"
+      },
+      "eventKinds": {
+        "created": "ケース作成",
+        "assigned": "割り当て",
+        "reassigned": "再割り当て",
+        "deadline_set": "レビュー期限設定",
+        "acknowledged": "確認済み",
+        "action_recorded": "対応を記録",
+        "outcome_recorded": "結果を記録",
+        "handoff": "引き継ぎ",
+        "escalated": "エスカレーション",
+        "resolved": "解決",
+        "closed": "クローズ",
+        "reopened": "再オープン",
+        "reviewer_unavailable": "レビュー担当者不在",
+        "safe_policy_applied": "セーフポリシー適用",
+        "signal_merged": "シグナル統合",
+        "unknown": "ケースイベント"
       }
     },
     "title": "サポートケース",
@@ -30782,7 +30817,20 @@
         "stale": "古い情報の可能性があります",
         "unavailable": "判断するには情報が不足しています"
       },
-      "classLiveTitle": "クラスの授業中です"
+      "classLiveTitle": "クラスの授業中です",
+      "assignmentStatusValues": {
+        "active": "有効",
+        "withdrawn": "取り下げ済み",
+        "archived": "アーカイブ済み",
+        "unknown": "不明"
+      },
+      "recommendationReasons": {
+        "consecutive_incorrect_checks": "連続して複数のチェックが不正解でした。",
+        "did_not_join": "この学習者はこのセッションに参加しませんでした。",
+        "evidence_backed_misconception": "証拠は共通の誤解を示しています。",
+        "no_check_in_evidence": "チェックで懸念は見つかりませんでした。",
+        "unknown": "このセッションの証拠に基づきます。"
+      }
     },
     "offline": {
       "title": "ダウンロードできるレッスン",

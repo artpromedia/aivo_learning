@@ -24,6 +24,13 @@ import { useToast } from "@/components/primitives/Toast";
 const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
+/** Reviewed copy per error code the assignment routes return; generic otherwise. */
+function mutationErrorKey(code: string | undefined): string {
+  if (code === "SVC_409") return "errors.conflict";
+  if (code === "SVC_404") return "errors.notFound";
+  return "errors.generic";
+}
+
 function Row({
   a,
   onChanged,
@@ -64,7 +71,7 @@ function Row({
       setDetail(null);
       onChanged();
     } else {
-      toast(res.error?.message ?? "error", { tone: "error" });
+      toast(t(mutationErrorKey(res.error?.code)), { tone: "error" });
     }
   };
 
@@ -75,7 +82,7 @@ function Row({
     setBusy(false);
     setConfirming(false);
     if (res.status === "success") onChanged();
-    else toast(res.error?.message ?? "error", { tone: "error" });
+    else toast(t(mutationErrorKey(res.error?.code)), { tone: "error" });
   };
 
   return (

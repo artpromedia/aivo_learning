@@ -29,6 +29,25 @@ import { supportCaseBodies, supportCaseErrorCode } from "./support-case-workflow
 
 const REVIEWER_ROLES = ["teacher", "therapist", "case_manager", "sped_lead", "school_admin", "district_admin"] as const;
 
+/** Timeline event kinds the case service appends; unknown kinds get the unknown label. */
+const EVENT_KIND_KEYS: Record<string, string> = {
+  created: "values.eventKinds.created",
+  assigned: "values.eventKinds.assigned",
+  reassigned: "values.eventKinds.reassigned",
+  deadline_set: "values.eventKinds.deadline_set",
+  acknowledged: "values.eventKinds.acknowledged",
+  action_recorded: "values.eventKinds.action_recorded",
+  outcome_recorded: "values.eventKinds.outcome_recorded",
+  handoff: "values.eventKinds.handoff",
+  escalated: "values.eventKinds.escalated",
+  resolved: "values.eventKinds.resolved",
+  closed: "values.eventKinds.closed",
+  reopened: "values.eventKinds.reopened",
+  reviewer_unavailable: "values.eventKinds.reviewer_unavailable",
+  safe_policy_applied: "values.eventKinds.safe_policy_applied",
+  signal_merged: "values.eventKinds.signal_merged",
+};
+
 function errorCodeIsKnown(code: string): boolean {
   return ["NOT_FOUND", "STALE_VERSION", "ILLEGAL_TRANSITION", "CLOSURE_CRITERIA_UNMET", "ASSIGNEE_HAS_NO_ACCESS", "RECEIPT_REQUIRED", "VALIDATION_FAILED", "FORBIDDEN", "UNAUTHENTICATED", "SERVICE_UNREACHABLE"].includes(code);
 }
@@ -170,7 +189,7 @@ export function SupportCaseDetail({
             {detail.events.map((event) => (
               <li key={event.id} className="relative text-sm">
                 <span className="absolute -left-[1.38rem] top-1 h-2 w-2 rounded-full bg-primary" />
-                <p className="font-bold">{event.kind}</p>
+                <p className="font-bold">{t(EVENT_KIND_KEYS[event.kind] ?? "values.eventKinds.unknown")}</p>
                 <p className="mt-1 text-xs text-ink-2"><time dateTime={event.createdAt}>{formatDate(event.createdAt)}</time> · {event.actorRole}</p>
                 <pre className="mt-2 whitespace-pre-wrap break-words rounded-lg bg-canvas p-3 font-mono text-xs">{JSON.stringify(event.detail, null, 2)}</pre>
               </li>

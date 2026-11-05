@@ -183,7 +183,6 @@ function DrawerEvidenceItem({
                 : loaded.state === "unavailable"
                   ? "No excerpt is available for this source."
                   : "This source carries no excerpt."}
-              {loaded.reason ? ` ${loaded.reason}` : ""}
             </p>
           )}
           <button

@@ -204,7 +204,7 @@ export function ProductTour({ freePlan, signupHref, pricingHref, synthetic }: Pr
           ) : stepId === "profile" ? (
             <ProfileStep t={t} fixture={fixture} synthetic={synthetic} />
           ) : stepId === "reason" ? (
-            <ReasonStep t={t} fixture={fixture} synthetic={synthetic} />
+            <ReasonStep t={t} synthetic={synthetic} />
           ) : stepId === "lesson" ? (
             <LessonStep t={t} fixture={fixture} cfg={cfg} onCfg={setCfg} synthetic={synthetic} />
           ) : stepId === "summary" ? (
@@ -331,12 +331,12 @@ function ProfileStep({ t, fixture, synthetic }: { t: Translate; fixture: TourFix
   );
 }
 
-function ReasonStep({ t, fixture, synthetic }: { t: Translate; fixture: TourFixture; synthetic: React.ReactNode }) {
+function ReasonStep({ t, synthetic }: { t: Translate; synthetic: React.ReactNode }) {
   return (
     <article className="relative rounded-card border border-default bg-surface p-6" data-testid="tour-step-reason">
       {synthetic}
       <h3 className={`${STEP_TITLE} pe-28`}>{t("steps.reason.title")}</h3>
-      <p className="mt-3 max-w-[68ch] font-body text-base leading-relaxed text-ink-2">{fixture.reason}</p>
+      <p className="mt-3 max-w-[68ch] font-body text-base leading-relaxed text-ink-2">{t("data.reason")}</p>
       <p className="mt-3 font-body text-xs font-bold text-muted-strong">{t("steps.reason.note")}</p>
       <p className="mt-1.5 font-body text-xs font-bold text-muted-strong">{t("steps.reason.transparency")}</p>
     </article>

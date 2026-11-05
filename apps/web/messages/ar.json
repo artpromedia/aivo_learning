@@ -9067,7 +9067,12 @@
       "cancel": "إلغاء",
       "empty": "لا توجد واجبات تكيفية بعد.",
       "withdrawn": "مسحوب",
-      "changedBy": "بواسطة {teacher}"
+      "changedBy": "بواسطة {teacher}",
+      "errors": {
+        "conflict": "تغيّر هذا الواجب منذ فتحه. أعد التحميل ثم حاول مرة أخرى.",
+        "notFound": "لم يعد هذا الواجب متاحًا.",
+        "generic": "تعذّر حفظ التغيير. حاول مرة أخرى."
+      }
     },
     "reviewQueue": {
       "title": "إجابات بحاجة للمراجعة",
@@ -17907,7 +17912,13 @@
       "objectivesCount": "{count} من الأهداف",
       "previousVersionHint": "يمكن إعادة نشر النسخة السابقة {title} للتراجع.",
       "noDistrictIds": "لم يتم العثور بعد على هوية منطقة تعليمية لدى متعلمي هذا المستأجر.",
-      "unassignedSchool": "بدون مدرسة"
+      "unassignedSchool": "بدون مدرسة",
+      "assignStatus": {
+        "active": "نشط",
+        "scheduled": "مجدول",
+        "ended": "منتهٍ",
+        "unknown": "غير معروف"
+      }
     },
     "baselinePolicies": {
       "title": "سياسات خط الأساس",
@@ -28878,7 +28889,12 @@
         "accommodationNote": "مفعَّل دائمًا ولا يُحتسب أبدًا كدعم: {list}.",
         "supportedNote": "يُحتسب كأداء بدعم، لا كأداء مستقل.",
         "uncertain": "لا يزال غير مؤكد",
-        "noneUncertain": "لا شيء من هذا الدرس موسوم كغير مؤكد."
+        "noneUncertain": "لا شيء من هذا الدرس موسوم كغير مؤكد.",
+        "uncertainReason": {
+          "regressed": "نتيجة لاحقة أضعف خفّضت الثقة — سيتحقق AIVO مرة أخرى قبل الاعتماد عليها",
+          "fewObservations": "عدد الملاحظات أقل مما تتطلبه السياسة",
+          "mixed": "النتائج متفاوتة؛ يلزم مزيد من التمارين المستقلة"
+        }
       },
       "next": {
         "heading": "ما الذي ستغيّره Aivo بعد ذلك — ولماذا",
@@ -28946,7 +28962,8 @@
           "approved": "بند معتمد",
           "notApproved": "منهج غير معتمد (الحالة: {status})"
         },
-        "note": "من إيصالات الإجابات التي حفظها الخادم. اختيار الصيغة الصحيحة ليس مثل استخدامها في جملة جديدة. هذا ليس تشخيصًا ولا يغيّر أي خطة بمفرده."
+        "note": "من إيصالات الإجابات التي حفظها الخادم. اختيار الصيغة الصحيحة ليس مثل استخدامها في جملة جديدة. هذا ليس تشخيصًا ولا يغيّر أي خطة بمفرده.",
+        "unknown": "غير معروف"
       },
       "lasting": {
         "heading": "ما يدوم مقابل ما أُنجز",
@@ -29955,6 +29972,24 @@
       "availabilityStatuses": {
         "available": "متاح",
         "on_leave": "في إجازة"
+      },
+      "eventKinds": {
+        "created": "تم إنشاء الحالة",
+        "assigned": "تم الإسناد",
+        "reassigned": "أُعيد الإسناد",
+        "deadline_set": "تم تحديد موعد المراجعة",
+        "acknowledged": "تم الإقرار",
+        "action_recorded": "تم تسجيل الإجراء",
+        "outcome_recorded": "تم تسجيل النتيجة",
+        "handoff": "تم التسليم",
+        "escalated": "تم التصعيد",
+        "resolved": "تم الحل",
+        "closed": "تم الإغلاق",
+        "reopened": "أُعيد الفتح",
+        "reviewer_unavailable": "المراجع غير متاح",
+        "safe_policy_applied": "طُبّقت سياسة الأمان",
+        "signal_merged": "تم دمج الإشارة",
+        "unknown": "حدث الحالة"
       }
     },
     "title": "حالات الدعم",
@@ -30782,7 +30817,20 @@
         "stale": "قد تكون قديمة",
         "unavailable": "لا توجد معلومات كافية بعد"
       },
-      "classLiveTitle": "صفك مباشر الآن"
+      "classLiveTitle": "صفك مباشر الآن",
+      "assignmentStatusValues": {
+        "active": "نشط",
+        "withdrawn": "مسحوب",
+        "archived": "مؤرشف",
+        "unknown": "غير معروف"
+      },
+      "recommendationReasons": {
+        "consecutive_incorrect_checks": "عدة فحوصات متتالية كانت إجاباتها خاطئة.",
+        "did_not_join": "لم ينضم المتعلم إلى هذه الجلسة.",
+        "evidence_backed_misconception": "تشير الأدلة إلى سوء فهم مشترك.",
+        "no_check_in_evidence": "لم تُثر الفحوصات أي مخاوف.",
+        "unknown": "استنادًا إلى أدلة هذه الجلسة."
+      }
     },
     "offline": {
       "title": "دروس قابلة للتنزيل",
