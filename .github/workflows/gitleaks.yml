@@ -1,9 +1,16 @@
 name: gitleaks
 
 # Secret scanning on every push/PR. Fails the build if a credential is detected (config: .gitleaks.toml).
+#
+# SEC-3 (red team 2026-11-04): pushes to EVERY branch are scanned again.
+# 4f4b4785 narrowed the push trigger to main, so a secret pushed to a working
+# branch sat unscanned until (and unless) a PR was opened. This is a single
+# ~1-minute job, so it keeps its per-push cost low while the full suite stays
+# PR/main-only. The `scan` check remains required on main
+# (scripts/ci/check-branch-protection.mjs REQUIRED_CHECKS).
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
     branches: [main]
 

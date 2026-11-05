@@ -106,7 +106,7 @@
       "file": ".github/workflows/gitleaks.yml",
       "name": "gitleaks",
       "purpose": "Secret scanning",
-      "trigger": "push(main), pull_request(main)",
+      "trigger": "push(** — every branch, SEC-3), pull_request(main)",
       "permissions": "contents:read",
       "secrets": ["GITLEAKS_LICENSE (optional)"],
       "status": "PASS",

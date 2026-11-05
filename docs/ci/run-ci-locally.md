@@ -11,10 +11,10 @@ changes, this page is wrong until it is re-read.
 
 | workflow | push trigger | what it runs |
 | --- | --- | --- |
-| `ci.yml` | `main`, PRs, `workflow_dispatch` | verify-static, verify-web-test (4 shards), verify-test, verify-build, six `db-certification-*` legs, coverage-matrix, migration-cycle, model-program-integration, model-plane-network-policy, billing-integration, infra-integration, admin-svc-district-certification, real-service-journeys, release-gate, python-validate (5 services + ml), explainer-render-worker-image, agent-eval (non-main pushes only) |
+| `ci.yml` | `main`, PRs, `workflow_dispatch` | verify-static, verify-web-test (4 shards), verify-test, verify-build, six `db-certification-*` legs, coverage-matrix, migration-cycle, model-program-integration, model-plane-network-policy, billing-integration, infra-integration, admin-svc-district-certification, real-service-journeys, release-gate, python-validate (5 services + ml), explainer-render-worker-image, agent-eval-scope + agent-eval (PRs touching tutor/evaluation paths, and `workflow_dispatch`; never `main`) |
 | `e2e.yml` | `main`, PRs, nightly, `workflow_dispatch` | api-lanes, ui-journeys (20 lanes), learning-loop, lms-passback, ix03-journeys |
 | `e2e-realinfra.yml` | `main`, PRs, nightly, `workflow_dispatch` | Playwright `tests/realinfra`, reports-svc artifact-store test, k6 smoke |
-| `gitleaks.yml` | `main`, PRs | gitleaks (required check `scan`) |
+| `gitleaks.yml` | every branch, PRs | gitleaks (required check `scan`) |
 | `security.yml` | `main`, PRs, weekly | gitleaks (again), trivy fs/config, kubeconform + kube-linter, actionlint + zizmor, syft SBOM |
 | `sbom-sign.yml` | `main`, PRs | syft, then keyless cosign (needs GitHub OIDC) |
 | `build-artifacts.yml` | `main` | GHCR image builds, Trivy image scan, live agent eval, release manifest (needs secrets) |
@@ -207,16 +207,45 @@ For a typical change, in this order, stopping at the first failure:
 ## Trigger policy (since 2026-11-04)
 
 - Pushes to working branches (`claude/**`, `devin/**`, anything but `main`)
-  start no workflow. A PR against `main` runs the full suite; `ci.yml`,
-  `e2e.yml` and `e2e-realinfra.yml` also accept `workflow_dispatch` for an
-  on-demand run of any branch. The ci.yml agent-eval job (the live pre-merge
-  gate) runs on such a dispatch; on `main` the exact-SHA evaluation belongs to
-  build-artifacts.
+  start no suite workflow — except `gitleaks.yml`, which scans pushes to every
+  branch (SEC-3: a secret pushed to a branch is caught before a PR exists). A
+  PR against `main` runs the full suite; `ci.yml`, `e2e.yml` and
+  `e2e-realinfra.yml` also accept `workflow_dispatch` for an on-demand run of
+  any branch.
+- The ci.yml live tutor-agent evaluation (`agent-eval`, the pre-merge gate)
+  runs on every PR whose diff touches tutor or evaluation paths
+  (`scripts/ci/agent-eval-scope.mjs`, decided by the `agent-eval-scope` job)
+  and on a `workflow_dispatch` of a branch; on `main` the exact-SHA
+  evaluation belongs to build-artifacts.
 - `dependency-review.yml` was removed: `security.yml` runs the identical
-  dependency-review job on every PR and feeds it into `security-gate`.
+  dependency-review job on every PR and feeds it into `security-gate`. When a
+  PR changes dependency manifests and GitHub does not serve dependency review
+  for the repository (no Dependency graph / Advanced Security), the job now
+  FAILS rather than recording "NOT RUN" and passing.
 - gitleaks still runs twice on a push to `main` and on PRs, because BOTH
   `gitleaks / scan` and `Security & Supply-Chain / gitleaks` are required
   status checks on `main` (`scripts/ci/check-branch-protection.mjs`
   REQUIRED_CHECKS, mirrored in `docs/ops/branch-protection.md`). Removing one
   needs the ruleset edited first; otherwise every PR waits on a check that
   never reports.
+
+## Required checks on `main`
+
+The ruleset requires exactly these contexts (canonical list:
+`scripts/ci/check-branch-protection.mjs` `REQUIRED_CHECKS`):
+
+| Context | Workflow |
+| --- | --- |
+| `verify` | `ci.yml` |
+| `release-gate` | `ci.yml` |
+| `cross-platform-status` | `ci.yml` |
+| `admin-svc-district-certification` | `ci.yml` |
+| `migration-cycle / migration-cycle` | `migrations.yml` (called from `ci.yml`) |
+| `validate` | `mobile.yml` |
+| `api-e2e` | `e2e.yml` |
+| `security-gate` | `security.yml` (fan-in, includes dependency-review) |
+| `gitleaks` | `security.yml` |
+| `scan` | `gitleaks.yml` |
+
+`agent-eval`, `commitlint` and the path-filtered image workflows are not
+required contexts.
