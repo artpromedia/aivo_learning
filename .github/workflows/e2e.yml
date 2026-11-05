@@ -419,6 +419,7 @@ jobs:
             specs: >-
               tests/ui/parent-resource-detail.ui.spec.ts
               tests/ui/role-home-captures.ui.spec.ts
+              tests/ui/onboarding-dob-grade.ui.spec.ts
           - id: teacher
             specs: >-
               tests/ui/teacher-parity.ui.spec.ts
