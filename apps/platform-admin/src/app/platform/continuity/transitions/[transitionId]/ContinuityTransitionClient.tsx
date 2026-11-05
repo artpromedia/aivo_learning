@@ -106,6 +106,7 @@ export default function ContinuityTransitionClient({ transitionId }: { transitio
   const waiting = isWaitingForSecondGuardian(transition);
   const errorKey = continuityErrorKey(error);
   const terminal = ["committed", "cancelled", "compensated"].includes(transition.status);
+  const committing = transition.status === "committing";
   const accountRecovery = transition.kind === "account_manager_recovery";
 
   return (
@@ -174,7 +175,7 @@ export default function ContinuityTransitionClient({ transitionId }: { transitio
         </section>
       )}
       {["authorized", "failed"].includes(transition.status) && <button disabled={busy || stale} onClick={() => void ask(t("detail.commit"), () => commitContinuityTransition(transitionId, transition.version))} className="rounded-md bg-indigo-700 px-4 py-2 text-white">{t("detail.commit")}</button>}
-      {!terminal && transition.status !== "committing" && <div className="space-y-2"><label>{t("detail.reason")}<input value={reason} onChange={(e) => setReason(e.target.value)} className="ml-2 rounded-md border p-2" /></label><button disabled={busy || stale || !reason.trim()} onClick={() => void ask(t("detail.cancel"), () => cancelContinuityTransition(transitionId, transition.version, reason.trim()))} className="mr-2 rounded-md border px-3 py-2">{t("detail.cancel")}</button></div>}
+      {!terminal && !committing && <div className="space-y-2"><label>{t("detail.reason")}<input value={reason} onChange={(e) => setReason(e.target.value)} className="ml-2 rounded-md border p-2" /></label><button disabled={busy || stale || !reason.trim()} onClick={() => void ask(t("detail.cancel"), () => cancelContinuityTransition(transitionId, transition.version, reason.trim()))} className="mr-2 rounded-md border px-3 py-2">{t("detail.cancel")}</button></div>}
       {transition.status === "committed" && <div className="space-y-2"><label>{t("detail.reason")}<input value={reason} onChange={(e) => setReason(e.target.value)} className="ml-2 rounded-md border p-2" /></label><button disabled={busy || stale || !reason.trim()} onClick={() => void ask(t("detail.compensate"), () => compensateContinuityTransition(transitionId, transition.version, reason.trim()))} className="rounded-md border px-3 py-2">{t("detail.compensate")}</button></div>}
 
       <ConfirmDialog config={confirm} onClose={() => setConfirm(null)} />

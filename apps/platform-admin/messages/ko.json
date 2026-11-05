@@ -1328,7 +1328,18 @@
     "marginPercent": "마진 %",
     "confirmScope": "단일 기간: {period} · 제목: {subject} · 버전: {version} · 통화: {currency}. 서버는 작업을 적용하기 전에 이 버전을 확인합니다. 컬렉션은 새 버전을 생성합니다. 되돌릴 수 없습니다.",
     "defaultActiveDefinition": "해당 기간에 1회 이상의 수업 세션을 완료한 개별 학습자",
-    "defaultSessionDefinition": "서버에서 검증된 증거로 완료된 수업 세션"
+    "defaultSessionDefinition": "서버에서 검증된 증거로 완료된 수업 세션",
+    "reasons": {
+      "denominatorNotComputed": "분모가 아직 계산되지 않았습니다",
+      "denominatorZero": "분모가 0입니다",
+      "costIncomplete": "비용 데이터가 불완전합니다",
+      "noProviderRecord": "이 기간에 가져온 공급자 기록이 없습니다",
+      "providerRecordNotTenantAttributed": "공급자 기록이 이 테넌트에 귀속되지 않았습니다",
+      "cohortMembershipNotDeclared": "코호트 소속이 선언되지 않았습니다",
+      "fxRateNotDeclared": "통화 환산을 위한 환율이 선언되지 않았습니다",
+      "ledgerTableMissing": "원장 테이블을 사용할 수 없습니다",
+      "unknown": "인식할 수 없는 사유 코드"
+    }
   },
   "schoolDeployments": {
     "title": "학교 배포",
@@ -1779,7 +1790,13 @@
         "delivered": "전송 서비스에서 이메일 전달을 확인했습니다.",
         "failed": "이메일 실패({reason}). 계정 변경 자체는 저장되었습니다.",
         "retry": "운영자 행에서 초대를 다시 보낼 수 있습니다.",
-        "unknownReason": "사유 없음"
+        "unknownReason": "사유 없음",
+        "reasons": {
+          "timeout": "메일 서비스가 시간 초과되었습니다",
+          "unreachable": "메일 서비스에 연결할 수 없습니다",
+          "providerNotConfigured": "이 환경에는 메일 발송이 구성되어 있지 않습니다",
+          "providerError": "메일 서비스가 오류를 보고했습니다"
+        }
       },
       "sessions": {
         "revoked": "종료된 활성 세션: {count}.",
@@ -2801,7 +2818,12 @@
         "noMode": "최근 제공 레코드에 generationMode가 포함되어 있지 않습니다. 아직 제공되지 않았거나 행이 출처 열보다 앞에 있습니다.",
         "learningUnconfigured": "LEARNING_SVC_URL는 제어 영역에 대해 구성되지 않았습니다.",
         "servesAbsent": "learning-svc는 {path} 읽기를 제공하지 않습니다. 이 콘솔에서 접근할 수 있는 어떤 엔드포인트에도 실제 AIVO_LESSON_SCRIPT_MODE가 공개되어 있지 않습니다"
-      }
+      },
+      "invalidNotJson": "파일이 유효한 JSON이 아닙니다",
+      "invalidNotJsonObject": "문서가 JSON 객체가 아닙니다",
+      "invalidMissingSeal": "sha256 봉인이 없습니다",
+      "invalidSealMismatch": "sha256 봉인이 문서 본문과 일치하지 않습니다",
+      "invalidReasonUnknown": "인식할 수 없는 검증 검사에 실패했습니다"
     },
     "batchFive": {
       "unavailable": "사용 불가",
@@ -3862,7 +3884,8 @@
         "aivoAqua": "Aivo 아쿠아",
         "midnightNavy": "미드나이트 네이비",
         "lavenderTeal": "라벤더와 틸",
-        "orchidPurple": "오키드 퍼플"
+        "orchidPurple": "오키드 퍼플",
+        "unknown": "알 수 없는 색상"
       }
     },
     "provision": {
@@ -4938,6 +4961,15 @@
         "fulfilledScoped": "이행됨, 범위가 확인되지 않음",
         "rejected": "거부됨",
         "unknown": "알 수 없는 상태"
+      },
+      "types": {
+        "access": "열람",
+        "erasure": "삭제",
+        "portability": "데이터 이동",
+        "rectification": "정정",
+        "restriction": "처리 제한",
+        "objection": "이의 제기",
+        "unknown": "알 수 없는 유형"
       }
     },
     "privacyRequestDetail": {

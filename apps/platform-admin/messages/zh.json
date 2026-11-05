@@ -1328,7 +1328,18 @@
     "marginPercent": "保证金%",
     "confirmScope": "单期：{period} · 主题：{subject} · 版本：{version} · 货币：{currency}。服务器在应用操作之前检查此版本。集合创建新版本；它是不可逆的。",
     "defaultActiveDefinition": "在此期间完成 ≥ 1 节课程的独特学习者",
-    "defaultSessionDefinition": "通过服务器验证的证据完成课程"
+    "defaultSessionDefinition": "通过服务器验证的证据完成课程",
+    "reasons": {
+      "denominatorNotComputed": "分母尚未计算",
+      "denominatorZero": "分母为零",
+      "costIncomplete": "成本数据不完整",
+      "noProviderRecord": "该期间没有导入的服务商记录",
+      "providerRecordNotTenantAttributed": "服务商记录未归属于此租户",
+      "cohortMembershipNotDeclared": "未声明群组成员资格",
+      "fxRateNotDeclared": "未声明用于货币换算的汇率",
+      "ledgerTableMissing": "分类账表不可用",
+      "unknown": "无法识别的原因代码"
+    }
   },
   "schoolDeployments": {
     "title": "学校部署",
@@ -1779,7 +1790,13 @@
         "delivered": "投递服务已确认邮件已交付。",
         "failed": "邮件发送失败（{reason}）。账户更改本身已保存。",
         "retry": "您可以在该操作员所在行重新发送邀请。",
-        "unknownReason": "未提供原因"
+        "unknownReason": "未提供原因",
+        "reasons": {
+          "timeout": "邮件服务超时",
+          "unreachable": "无法连接邮件服务",
+          "providerNotConfigured": "此环境未配置邮件发送",
+          "providerError": "邮件服务返回了错误"
+        }
       },
       "sessions": {
         "revoked": "已结束的活动会话：{count}。",
@@ -2801,7 +2818,12 @@
         "noMode": "最近的服务记录没有携带 generationMode — 尚未提供任何服务，或者行早于出处列",
         "learningUnconfigured": "控制平面未配置LEARNING_SVC_URL",
         "servesAbsent": "learning-svc 未提供 {path} 读取接口 — 此控制台可访问的任何端点均未发布实际的 AIVO_LESSON_SCRIPT_MODE"
-      }
+      },
+      "invalidNotJson": "文件不是有效的JSON",
+      "invalidNotJsonObject": "文档不是JSON对象",
+      "invalidMissingSeal": "缺少sha256封签",
+      "invalidSealMismatch": "sha256封签与文档正文不匹配",
+      "invalidReasonUnknown": "一项无法识别的校验未通过"
     },
     "batchFive": {
       "unavailable": "不可用",
@@ -3862,7 +3884,8 @@
         "aivoAqua": "Aivo 水蓝",
         "midnightNavy": "午夜海军蓝",
         "lavenderTeal": "薰衣草与蓝绿色",
-        "orchidPurple": "兰花紫"
+        "orchidPurple": "兰花紫",
+        "unknown": "未知颜色"
       }
     },
     "provision": {
@@ -4938,6 +4961,15 @@
         "fulfilledScoped": "已完成，范围未确认",
         "rejected": "被拒绝",
         "unknown": "状态未知"
+      },
+      "types": {
+        "access": "访问",
+        "erasure": "删除",
+        "portability": "数据可携",
+        "rectification": "更正",
+        "restriction": "限制",
+        "objection": "反对",
+        "unknown": "未知类型"
       }
     },
     "privacyRequestDetail": {

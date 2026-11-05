@@ -1328,7 +1328,18 @@
     "marginPercent": "Marge %",
     "confirmScope": "Einzelperiode: {period} · Betreff: {subject} · Version: {version} · Währung: {currency}. Der Server prüft diese Version, bevor er die Aktion anwendet. Sammlung erstellt eine neue Version; es ist nicht umkehrbar.",
     "defaultActiveDefinition": "verschiedene Lernende mit ≥ 1 abgeschlossener Unterrichtseinheit im Zeitraum",
-    "defaultSessionDefinition": "Unterrichtseinheiten, die mit serververifizierten Beweisen abgeschlossen wurden"
+    "defaultSessionDefinition": "Unterrichtseinheiten, die mit serververifizierten Beweisen abgeschlossen wurden",
+    "reasons": {
+      "denominatorNotComputed": "Nenner noch nicht berechnet",
+      "denominatorZero": "Der Nenner ist null",
+      "costIncomplete": "Die Kostendaten sind unvollständig",
+      "noProviderRecord": "Kein importierter Anbieterdatensatz für diesen Zeitraum",
+      "providerRecordNotTenantAttributed": "Der Anbieterdatensatz ist diesem Mandanten nicht zugeordnet",
+      "cohortMembershipNotDeclared": "Die Kohortenzugehörigkeit ist nicht deklariert",
+      "fxRateNotDeclared": "Kein deklarierter Wechselkurs für die Währungsumrechnung",
+      "ledgerTableMissing": "Die Ledger-Tabelle ist nicht verfügbar",
+      "unknown": "Unbekannter Begründungscode"
+    }
   },
   "schoolDeployments": {
     "title": "Schulbereitstellungen",
@@ -1779,7 +1790,13 @@
         "delivered": "Der Zustelldienst hat die Übergabe der E-Mail bestätigt.",
         "failed": "Die E-Mail ist fehlgeschlagen ({reason}). Die Kontoänderung selbst wurde gespeichert.",
         "retry": "Sie können die Einladung in der Zeile des Operators erneut senden.",
-        "unknownReason": "keine Begründung angegeben"
+        "unknownReason": "keine Begründung angegeben",
+        "reasons": {
+          "timeout": "der E-Mail-Dienst hat das Zeitlimit überschritten",
+          "unreachable": "der E-Mail-Dienst war nicht erreichbar",
+          "providerNotConfigured": "der E-Mail-Versand ist in dieser Umgebung nicht konfiguriert",
+          "providerError": "der E-Mail-Dienst hat einen Fehler gemeldet"
+        }
       },
       "sessions": {
         "revoked": "Beendete aktive Sitzungen: {count}.",
@@ -2801,7 +2818,12 @@
         "noMode": "Kein aktueller Zustellungsdatensatz trägt ein generationMode – es wurde noch nichts zugestellt, oder die Zeilen sind älter als die Herkunftsspalten",
         "learningUnconfigured": "LEARNING_SVC_URL ist nicht für die Steuerungsebene konfiguriert",
         "servesAbsent": "learning-svc bietet keinen Lesezugriff auf {path} — der effektive AIVO_LESSON_SCRIPT_MODE wird an keinem für diese Konsole erreichbaren Endpunkt veröffentlicht"
-      }
+      },
+      "invalidNotJson": "die Datei ist kein gültiges JSON",
+      "invalidNotJsonObject": "das Dokument ist kein JSON-Objekt",
+      "invalidMissingSeal": "das sha256-Siegel fehlt",
+      "invalidSealMismatch": "das sha256-Siegel stimmt nicht mit dem Dokumentinhalt überein",
+      "invalidReasonUnknown": "eine unbekannte Validierungsprüfung ist fehlgeschlagen"
     },
     "batchFive": {
       "unavailable": "Nicht verfügbar",
@@ -3862,7 +3884,8 @@
         "aivoAqua": "Aivo Türkis",
         "midnightNavy": "Mitternachtsblau",
         "lavenderTeal": "Lavendel und Petrol",
-        "orchidPurple": "Orchideenlila"
+        "orchidPurple": "Orchideenlila",
+        "unknown": "Unbekannte Farbe"
       }
     },
     "provision": {
@@ -4938,6 +4961,15 @@
         "fulfilledScoped": "Erfüllt, Umfang unbestätigt",
         "rejected": "Abgelehnt",
         "unknown": "Unbekannter Status"
+      },
+      "types": {
+        "access": "Auskunft",
+        "erasure": "Löschung",
+        "portability": "Datenübertragbarkeit",
+        "rectification": "Berichtigung",
+        "restriction": "Einschränkung",
+        "objection": "Widerspruch",
+        "unknown": "Unbekannter Typ"
       }
     },
     "privacyRequestDetail": {

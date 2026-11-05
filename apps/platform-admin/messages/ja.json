@@ -1328,7 +1328,18 @@
     "marginPercent": "マージン%",
     "confirmScope": "単一期間: {period} · 件名: {subject} · バージョン: {version} · 通貨: {currency}。サーバーはアクションを適用する前にこのバージョンをチェックします。コレクションは新しいバージョンを作成します。可逆的ではありません。",
     "defaultActiveDefinition": "期間内に 1 つ以上のレッスンセッションを完了した個別の学習者",
-    "defaultSessionDefinition": "サーバー検証済みの証拠を使用して完了したレッスンセッション"
+    "defaultSessionDefinition": "サーバー検証済みの証拠を使用して完了したレッスンセッション",
+    "reasons": {
+      "denominatorNotComputed": "分母がまだ計算されていません",
+      "denominatorZero": "分母がゼロです",
+      "costIncomplete": "コストデータが不完全です",
+      "noProviderRecord": "この期間にインポートされたプロバイダー記録がありません",
+      "providerRecordNotTenantAttributed": "プロバイダー記録がこのテナントに帰属していません",
+      "cohortMembershipNotDeclared": "コホートのメンバーシップが宣言されていません",
+      "fxRateNotDeclared": "通貨換算のための為替レートが宣言されていません",
+      "ledgerTableMissing": "台帳テーブルを利用できません",
+      "unknown": "認識できない理由コード"
+    }
   },
   "schoolDeployments": {
     "title": "学校導入計画",
@@ -1779,7 +1790,13 @@
         "delivered": "配信サービスがメールの引き渡しを確認しました。",
         "failed": "メールの送信に失敗しました（{reason}）。アカウントの変更自体は保存されています。",
         "retry": "オペレーターの行から招待を再送信できます。",
-        "unknownReason": "理由の記載なし"
+        "unknownReason": "理由の記載なし",
+        "reasons": {
+          "timeout": "メールサービスがタイムアウトしました",
+          "unreachable": "メールサービスに接続できませんでした",
+          "providerNotConfigured": "この環境ではメール配信が設定されていません",
+          "providerError": "メールサービスがエラーを返しました"
+        }
       },
       "sessions": {
         "revoked": "終了したアクティブなセッション: {count}。",
@@ -2801,7 +2818,12 @@
         "noMode": "最近の配信レコードに generationMode が含まれていない - まだ何も配信されていないか、行が来歴列よりも古い",
         "learningUnconfigured": "LEARNING_SVC_URL はコントロール プレーン用に構成されていません",
         "servesAbsent": "learning-svc は {path} の読み取りを提供していません。このコンソールから到達できるどのエンドポイントにも、有効な AIVO_LESSON_SCRIPT_MODE は公開されていません"
-      }
+      },
+      "invalidNotJson": "ファイルが有効なJSONではありません",
+      "invalidNotJsonObject": "ドキュメントがJSONオブジェクトではありません",
+      "invalidMissingSeal": "sha256シールがありません",
+      "invalidSealMismatch": "sha256シールがドキュメント本文と一致しません",
+      "invalidReasonUnknown": "認識できない検証チェックに失敗しました"
     },
     "batchFive": {
       "unavailable": "利用不可",
@@ -3862,7 +3884,8 @@
         "aivoAqua": "Aivo アクア",
         "midnightNavy": "ミッドナイトネイビー",
         "lavenderTeal": "ラベンダーとティール",
-        "orchidPurple": "オーキッドパープル"
+        "orchidPurple": "オーキッドパープル",
+        "unknown": "不明な色"
       }
     },
     "provision": {
@@ -4938,6 +4961,15 @@
         "fulfilledScoped": "満たされていますが、範囲は未確認です",
         "rejected": "拒否されました",
         "unknown": "不明なステータス"
+      },
+      "types": {
+        "access": "アクセス",
+        "erasure": "消去",
+        "portability": "データポータビリティ",
+        "rectification": "訂正",
+        "restriction": "処理の制限",
+        "objection": "異議",
+        "unknown": "不明な種類"
       }
     },
     "privacyRequestDetail": {

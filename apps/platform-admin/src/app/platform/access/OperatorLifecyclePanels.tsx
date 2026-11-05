@@ -274,16 +274,32 @@ export function InvitationBadge({ invitation }: { invitation: OperatorInvitation
     : invitation.state === "accepted" || invitation.state === "email_delivered"
       ? "ok"
       : "warn";
+  const showExpiry = Boolean(invitation.expiresAt) && invitation.state !== "accepted" && invitation.state !== "revoked";
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
       <Badge tone={tone}>{t(`invitation.${invitation.state}`)}</Badge>
-      {invitation.expiresAt && invitation.state !== "accepted" && invitation.state !== "revoked" ? (
+      {invitation.expiresAt && showExpiry ? (
         <span className="text-xs text-slate-500">
           {t("invitation.expires", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(invitation.expiresAt)) })}
         </span>
       ) : null}
     </span>
   );
+}
+
+/** Email delivery failure codes (identity-svc staff routes) → reviewed copy. */
+const DELIVERY_REASON_KEYS: Record<string, string> = {
+  comms_timeout: "timeout",
+  comms_unreachable: "unreachable",
+  comms_svc_url_unset: "providerNotConfigured",
+  internal_service_key_unset: "providerNotConfigured",
+};
+
+function deliveryReasonLabel(reason: string | null, t: (key: string) => string): string {
+  const key = reason
+    ? DELIVERY_REASON_KEYS[reason] ?? (reason.startsWith("comms_http_") ? "providerError" : null)
+    : null;
+  return key ? t(`receipt.delivery.reasons.${key}`) : t("receipt.delivery.unknownReason");
 }
 
 export function ReceiptPanel({
@@ -307,7 +323,7 @@ export function ReceiptPanel({
   if (receipt.replayed) lines.push(t("receipt.replayed"));
   if (receipt.invitation) lines.push(t(`invitation.${receipt.invitation.state}`));
   if (receipt.delivery.state === "failed") {
-    lines.push(t("receipt.delivery.failed", { reason: receipt.delivery.reason ?? t("receipt.delivery.unknownReason") }));
+    lines.push(t("receipt.delivery.failed", { reason: deliveryReasonLabel(receipt.delivery.reason, t) }));
     if (receipt.delivery.retryable) lines.push(t("receipt.delivery.retry"));
   } else if (receipt.delivery.state !== "none") {
     lines.push(t(`receipt.delivery.${receipt.delivery.state}`));

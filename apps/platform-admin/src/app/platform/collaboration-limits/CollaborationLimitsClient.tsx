@@ -138,6 +138,10 @@ export function CollaborationLimitsClient({ canManage, operator }: { canManage: 
     });
   };
 
+  // Field errors hold reviewed, localized copy (set from the platformMutations
+  // catalog above), never a wire code.
+  const reasonFieldError = fieldErrors.reason ?? null;
+
   return (
     <div>
       <ConfirmDialog config={confirm} onClose={() => setConfirm(null)} />
@@ -187,7 +191,7 @@ export function CollaborationLimitsClient({ canManage, operator }: { canManage: 
             className="min-h-24 w-full rounded-lg border border-plane-200 p-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-action" />
           <p id="collaboration-reason-help" className="text-xs">{copy("reasonHelp")}</p>
           <p id="collaboration-reason-count" className="text-xs">{copy("counter", { count: reason.length, max: 1000 })}</p>
-          <p id="collaboration-reason-error" role={fieldErrors.reason ? "alert" : undefined} className="text-xs text-internal">{fieldErrors.reason}</p>
+          <p id="collaboration-reason-error" role={reasonFieldError ? "alert" : undefined} className="text-xs text-internal">{reasonFieldError}</p>
           <label className="block text-sm font-semibold" htmlFor="collaboration-reference">{copy("reference")}</label>
           <input id="collaboration-reference" value={reference} maxLength={128} disabled={busy || !canManage}
             onChange={(event) => { setReference(event.target.value); setFieldErrors((old) => ({ ...old, reference: undefined })); }}

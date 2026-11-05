@@ -85,13 +85,15 @@ export function SupportViewState({
   consents?: Record<string, D05Read<SupportConsent>>;
 }) {
   const t = useTranslations("platformB.supportViewState");
+  const activeOk = active.state === "ok";
+  const historyOk = history.state === "ok";
   return (
     <section>
       <h1>{t("title")}</h1>
       <ConsoleNote tone="readOnly">{t("subtitle")}</ConsoleNote>
       <p>{t("activeSource", { readAt: active.readAt })}</p>
       <h2>{t("activeRead")}</h2>
-      {active.state !== "ok" ? (
+      {!activeOk ? (
         <p>
           {t(active.state === "permission_limited" ? "permissionLimited" : "unavailable")} {t("activeUnknown")}
         </p>
@@ -114,7 +116,7 @@ export function SupportViewState({
       )}
       <h2>{t("history")}</h2>
       <p>{t("historySource", { readAt: history.readAt })}</p>
-      {history.state !== "ok" ? (
+      {!historyOk ? (
         <p>
           {t(history.state === "permission_limited" ? "permissionLimited" : "unavailable")} {t("historyUnknown")}
         </p>

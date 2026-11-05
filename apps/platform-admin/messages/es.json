@@ -1328,7 +1328,18 @@
     "marginPercent": "% de margen",
     "confirmScope": "Período único: {period} · Asunto: {subject} · Versión: {version} · Moneda: {currency}. El servidor comprueba esta versión antes de aplicar la acción. La colección crea una nueva versión; no es reversible.",
     "defaultActiveDefinition": "alumnos distintos con ≥ 1 sesión de lección completa en el período",
-    "defaultSessionDefinition": "Sesiones de lecciones completadas con evidencia verificada por el servidor."
+    "defaultSessionDefinition": "Sesiones de lecciones completadas con evidencia verificada por el servidor.",
+    "reasons": {
+      "denominatorNotComputed": "Denominador aún no calculado",
+      "denominatorZero": "El denominador es cero",
+      "costIncomplete": "Los datos de costos están incompletos",
+      "noProviderRecord": "No hay registro importado del proveedor para este período",
+      "providerRecordNotTenantAttributed": "El registro del proveedor no está atribuido a este tenant",
+      "cohortMembershipNotDeclared": "La pertenencia a la cohorte no está declarada",
+      "fxRateNotDeclared": "No hay tipo de cambio declarado para la conversión de moneda",
+      "ledgerTableMissing": "La tabla del libro mayor no está disponible",
+      "unknown": "Código de motivo no reconocido"
+    }
   },
   "schoolDeployments": {
     "title": "Implementaciones escolares",
@@ -1779,7 +1790,13 @@
         "delivered": "El servicio de entrega confirmó el envío del correo.",
         "failed": "Falló el correo ({reason}). El cambio de cuenta sí se guardó.",
         "retry": "Puedes reenviar la invitación desde la fila del operador.",
-        "unknownReason": "sin motivo indicado"
+        "unknownReason": "sin motivo indicado",
+        "reasons": {
+          "timeout": "el servicio de correo agotó el tiempo de espera",
+          "unreachable": "no se pudo contactar con el servicio de correo",
+          "providerNotConfigured": "el envío de correo no está configurado en este entorno",
+          "providerError": "el servicio de correo devolvió un error"
+        }
       },
       "sessions": {
         "revoked": "Sesiones activas cerradas: {count}.",
@@ -2801,7 +2818,12 @@
         "noMode": "ningún registro de servicio reciente lleva un generationMode: todavía no se ha servido nada o las filas son anteriores a las columnas de procedencia.",
         "learningUnconfigured": "LEARNING_SVC_URL no está configurado para el plano de control",
         "servesAbsent": "learning-svc no ofrece lectura de {path}; el valor efectivo de AIVO_LESSON_SCRIPT_MODE no se publica en ningún punto de conexión accesible desde esta consola"
-      }
+      },
+      "invalidNotJson": "el archivo no es JSON válido",
+      "invalidNotJsonObject": "el documento no es un objeto JSON",
+      "invalidMissingSeal": "falta el sello sha256",
+      "invalidSealMismatch": "el sello sha256 no coincide con el cuerpo del documento",
+      "invalidReasonUnknown": "falló una comprobación de validación no reconocida"
     },
     "batchFive": {
       "unavailable": "No disponible",
@@ -3862,7 +3884,8 @@
         "aivoAqua": "Aivo Aguamarina",
         "midnightNavy": "Azul medianoche",
         "lavenderTeal": "Lavanda y verde azulado",
-        "orchidPurple": "Púrpura orquídea"
+        "orchidPurple": "Púrpura orquídea",
+        "unknown": "Color desconocido"
       }
     },
     "provision": {
@@ -4938,6 +4961,15 @@
         "fulfilledScoped": "Cumplido, alcance no confirmado",
         "rejected": "Rechazado",
         "unknown": "Estado desconocido"
+      },
+      "types": {
+        "access": "Acceso",
+        "erasure": "Supresión",
+        "portability": "Portabilidad",
+        "rectification": "Rectificación",
+        "restriction": "Limitación",
+        "objection": "Oposición",
+        "unknown": "Tipo desconocido"
       }
     },
     "privacyRequestDetail": {

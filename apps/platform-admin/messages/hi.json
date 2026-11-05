@@ -1328,7 +1328,18 @@
     "marginPercent": "मार्जिन %",
     "confirmScope": "एकल अवधि: {period} · विषय: {subject} · संस्करण: {version} · मुद्रा: {currency}. कार्रवाई लागू करने से पहले सर्वर इस संस्करण की जाँच करता है। संग्रह एक नया संस्करण बनाता है; यह प्रतिवर्ती नहीं है.",
     "defaultActiveDefinition": "अवधि में ≥ 1 पूर्ण पाठ सत्र वाले विशिष्ट शिक्षार्थी",
-    "defaultSessionDefinition": "सर्वर-सत्यापित साक्ष्य के साथ पाठ सत्र पूरे हुए"
+    "defaultSessionDefinition": "सर्वर-सत्यापित साक्ष्य के साथ पाठ सत्र पूरे हुए",
+    "reasons": {
+      "denominatorNotComputed": "हर की गणना अभी नहीं हुई है",
+      "denominatorZero": "हर शून्य है",
+      "costIncomplete": "लागत डेटा अधूरा है",
+      "noProviderRecord": "इस अवधि के लिए कोई आयातित प्रदाता रिकॉर्ड नहीं है",
+      "providerRecordNotTenantAttributed": "प्रदाता रिकॉर्ड इस टेनेंट से संबद्ध नहीं है",
+      "cohortMembershipNotDeclared": "कोहोर्ट सदस्यता घोषित नहीं है",
+      "fxRateNotDeclared": "मुद्रा रूपांतरण के लिए कोई घोषित विनिमय दर नहीं है",
+      "ledgerTableMissing": "लेजर तालिका उपलब्ध नहीं है",
+      "unknown": "अपरिचित कारण कोड"
+    }
   },
   "schoolDeployments": {
     "title": "स्कूल परिनियोजन",
@@ -1779,7 +1790,13 @@
         "delivered": "वितरण सेवा ने ईमेल सौंपे जाने की पुष्टि की।",
         "failed": "ईमेल विफल हुआ ({reason})। खाते का बदलाव स्वयं सहेजा गया।",
         "retry": "आप ऑपरेटर की पंक्ति से आमंत्रण फिर से भेज सकते हैं।",
-        "unknownReason": "कोई कारण नहीं बताया गया"
+        "unknownReason": "कोई कारण नहीं बताया गया",
+        "reasons": {
+          "timeout": "ईमेल सेवा का समय समाप्त हो गया",
+          "unreachable": "ईमेल सेवा से संपर्क नहीं हो सका",
+          "providerNotConfigured": "इस परिवेश में ईमेल भेजना कॉन्फ़िगर नहीं है",
+          "providerError": "ईमेल सेवा ने एक त्रुटि बताई"
+        }
       },
       "sessions": {
         "revoked": "समाप्त सक्रिय सत्र: {count}।",
@@ -2801,7 +2818,12 @@
         "noMode": "किसी भी हालिया सर्व रिकॉर्ड में generationMode नहीं है - अभी तक कुछ भी नहीं परोसा गया है, या पंक्तियाँ उद्गम कॉलम से पहले की हैं",
         "learningUnconfigured": "LEARNING_SVC_URL नियंत्रण विमान के लिए कॉन्फ़िगर नहीं किया गया है",
         "servesAbsent": "learning-svc में {path} पढ़ने का कोई एंडपॉइंट नहीं है — प्रभावी AIVO_LESSON_SCRIPT_MODE इस कंसोल की पहुँच वाले किसी भी एंडपॉइंट पर प्रकाशित नहीं है"
-      }
+      },
+      "invalidNotJson": "फ़ाइल मान्य JSON नहीं है",
+      "invalidNotJsonObject": "दस्तावेज़ JSON ऑब्जेक्ट नहीं है",
+      "invalidMissingSeal": "sha256 सील मौजूद नहीं है",
+      "invalidSealMismatch": "sha256 सील दस्तावेज़ की सामग्री से मेल नहीं खाती",
+      "invalidReasonUnknown": "एक अपरिचित सत्यापन जाँच विफल रही"
     },
     "batchFive": {
       "unavailable": "अनुपलब्ध",
@@ -3862,7 +3884,8 @@
         "aivoAqua": "Aivo एक्वा",
         "midnightNavy": "मिडनाइट नेवी",
         "lavenderTeal": "लैवेंडर और टील",
-        "orchidPurple": "ऑर्किड पर्पल"
+        "orchidPurple": "ऑर्किड पर्पल",
+        "unknown": "अज्ञात रंग"
       }
     },
     "provision": {
@@ -4938,6 +4961,15 @@
         "fulfilledScoped": "पूर्ण, दायरा अपुष्ट",
         "rejected": "अस्वीकृत",
         "unknown": "अज्ञात स्थिति"
+      },
+      "types": {
+        "access": "एक्सेस",
+        "erasure": "मिटाना",
+        "portability": "पोर्टेबिलिटी",
+        "rectification": "सुधार",
+        "restriction": "प्रतिबंध",
+        "objection": "आपत्ति",
+        "unknown": "अज्ञात प्रकार"
       }
     },
     "privacyRequestDetail": {

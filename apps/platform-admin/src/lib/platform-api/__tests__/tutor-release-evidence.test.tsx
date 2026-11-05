@@ -166,7 +166,8 @@ describe("published tutor operator evidence", () => {
         }}
       />,
     );
-    expect(html).toContain("<strong>certified_for_agentic</strong>");
+    expect(html).toContain("<strong>Certified for agentic use</strong>");
+    expect(html).not.toContain("certified_for_agentic</strong>");
     expect(html).toContain(
       "not tutor lifecycle, rollout, coverage, D06 or release qualification",
     );
@@ -197,7 +198,7 @@ describe("published tutor operator evidence", () => {
         />,
       );
       expect(html).toContain(reason);
-      expect(html).toContain("<strong>blocked</strong>");
+      expect(html).toContain("<strong>Blocked</strong>");
       expect(html).toContain("not-reviewed");
       expect(html).toContain("not exposed by this endpoint");
     },
@@ -375,9 +376,9 @@ describe("published tutor operator evidence", () => {
         <ManifestFacts manifest={manifest} />
       </>,
     );
-    expect(html).toContain("<strong>blocked</strong>");
+    expect(html).toContain("<strong>Blocked</strong>");
     expect(html).toContain("evidence_complete");
-    expect(html).not.toContain("<strong>certified_for_agentic</strong>");
+    expect(html).not.toContain("Certified for agentic use");
     expect(html).toContain("never override this state");
   });
 });
