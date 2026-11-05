@@ -13,7 +13,9 @@ const GENESIS = "GENESIS";
 
 /** Value patterns that must never land in the audit log. */
 const PII_VALUE = /(\b\d{3}-\d{2}-\d{4}\b)|(\b[\w.+-]+@[\w-]+\.[\w.-]+\b)|(\b\d{16}\b)/g;
-const SENSITIVE_KEYS = new Set(["password", "token", "ssn", "dob", "email", "phone", "address", "apiKey"]);
+// A child's date of birth never lands in the audit log under any spelling;
+// the learner-create audit records grade provenance only.
+const SENSITIVE_KEYS = new Set(["password", "token", "ssn", "dob", "dateOfBirth", "date_of_birth", "birthDate", "birthdate", "email", "phone", "address", "apiKey"]);
 
 function redact(details: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
