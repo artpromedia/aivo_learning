@@ -194,6 +194,15 @@ test("an uncovered grade gets placement_deferred with a first lesson; the marker
   assert.notEqual(again.body.sessionId, first.body.sessionId);
   assert.deepEqual(await marker(fam.learnerId), stored);
 
+  // Racing prepares: a second write of the same (status, grade) — even one
+  // carrying a later deferredAt — changes no row, so the first deferral wins.
+  const { writePlacementDeferralMarker } = await import("../src/services/placement-deferral.js");
+  assert.equal(
+    await writePlacementDeferralMarker(db, fam.learnerId, { ...stored, deferredAt: new Date(Date.now() + 60_000).toISOString() }),
+    false,
+  );
+  assert.deepEqual(await marker(fam.learnerId), stored);
+
   // A build that predates the status (no acceptsStatuses) still starts the
   // lesson: `ready`, with the same deferral block — never an unknown gate.
   const legacyClient = await prepare(fam, { startFresh: true, acceptsStatuses: undefined });
