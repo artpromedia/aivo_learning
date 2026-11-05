@@ -35,6 +35,8 @@ import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { resolvePlanAccess, shellOf } from "../lesson-shell/store";
+import { ageBandForAge } from "@aivo/grade-placement";
+import { ageFromDateOfBirth } from "../family/learner-onboarding";
 
 export const PLAN_POLICY_VERSION = "web-plan-v2-civil-capacity";
 export const RETENTION_POLICY_VERSION = "web-retention-v1";
@@ -81,6 +83,18 @@ function ageBandFromGrade(grade: string): "younger" | "older" {
   if (g === "K" || g === "PK" || g === "TK") return "younger";
   const n = Number.parseInt(g, 10);
   return Number.isFinite(n) && n <= 2 ? "younger" : "older";
+}
+
+/**
+ * The plan's presentation band: the look follows AGE when a date of birth is
+ * on file (the K–2 age register, up to age 7, is "younger"), and falls back
+ * to the grade rule above only when it is not. Which items the plan holds
+ * still follows the grade; only the card count and identity size read this.
+ */
+export function planAgeBand(learner: { grade?: string | null; dateOfBirth?: string | null } | null | undefined, today?: string): "younger" | "older" {
+  const age = ageFromDateOfBirth(learner?.dateOfBirth ?? null, today);
+  if (age !== null) return ageBandForAge(age) === "prek2" ? "younger" : "older";
+  return ageBandFromGrade(learner?.grade ?? "3");
 }
 
 // ---------------------------------------------------------------------------
@@ -687,11 +701,11 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
   const planDateStart = dayWindow.start;
 
   const [learner] = await db
-    .select({ firstName: s.learners.firstName, grade: s.learners.grade })
+    .select({ firstName: s.learners.firstName, grade: s.learners.grade, dateOfBirth: s.learners.dateOfBirth })
     .from(s.learners)
     .where(and(eq(s.learners.tenantId, tenantId), eq(s.learners.id, learnerId)));
   const greetingName = learner?.firstName ?? "";
-  const ageBand = ageBandFromGrade(learner?.grade ?? "3");
+  const ageBand = planAgeBand(learner);
 
   const inputs = await gatherInputs(db, tenantId, learnerId, now);
 
