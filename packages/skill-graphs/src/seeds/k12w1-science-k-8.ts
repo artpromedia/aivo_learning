@@ -588,5 +588,337 @@ export const k12w1ScienceK8: SkillGraph = {
         "Sorts pictures of Earth's water, such as glaciers and lakes, into solid and liquid groups",
       ],
     },
+
+    // ---- Grade 3 ----
+    // Science practices
+    {
+      id: "aivo.science.3.claim-because-evidence",
+      title: "Say it with 'because'",
+      description:
+        "I can make a claim about an investigation and add 'because' with the data that supports it.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.2.claim-with-one-support"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.3.claim-because-evidence"],
+      evidenceStatements: [
+        "Writes or states a claim about an investigation using 'because', citing one piece of recorded data as the evidence",
+        "Picks, from a data table, the row or value that best supports a given claim",
+      ],
+    },
+    {
+      id: "aivo.science.3.frame-testable-question",
+      title: "Turn a wondering into a test",
+      description:
+        "I can turn my wondering into a question that names what to change and what to watch.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.1.sort-testable-questions"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.3.frame-testable-question"],
+      evidenceStatements: [
+        "Restates a wondering as a testable question that names the one thing to change and the one thing to observe",
+        "Sorts proposed questions by whether they name something changeable and something observable",
+      ],
+    },
+    {
+      id: "aivo.science.3.graph-collected-data",
+      title: "Table it, then graph it",
+      description:
+        "I can record repeated measurements in a table and turn them into a bar graph.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.2.measure-in-centimeters"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.3.graph-collected-data"],
+      evidenceStatements: [
+        "Collects repeated measurements into a labeled data table",
+        "Builds a bar graph from the table with labeled axes and bars that match the recorded values",
+      ],
+    },
+    {
+      id: "aivo.science.3.predict-with-model",
+      title: "Predict with a model, then check",
+      description:
+        "I can use a model to predict what will happen, then test it and mark whether I was right.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.2.compare-model-to-real"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.3.predict-with-model"],
+      evidenceStatements: [
+        "Uses a diagram or physical model to make a prediction about what happens next",
+        "Runs the test or observation and marks whether the prediction held, with one sentence or selection about why",
+      ],
+    },
+
+    // Physical science
+    {
+      id: "ngss.3-PS2-2",
+      title: "Motion you can count on",
+      description:
+        "I can observe a repeating motion, find its pattern, and use it to say what happens next.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [{ framework: "NGSS", code: "3-PS2-2" }],
+      // True disciplinary prerequisite (ngss.3-PS2-1, balanced and
+      // unbalanced forces) lives in the attested ngss-science-3-8 graph;
+      // in-graph the skill leans on the predict-with-model practice it
+      // exercises. Flagged in the SME sheet.
+      prerequisites: ["aivo.science.3.predict-with-model"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.3-ps2-2"],
+      evidenceStatements: [
+        "Observes or measures a repeating motion, such as a swing or a bouncing ball, and records its pattern",
+        "Uses the recorded pattern to predict the object's next motion and checks the prediction",
+      ],
+    },
+    {
+      id: "ngss.3-PS2-3",
+      title: "Ask how magnets and static act at a distance",
+      description:
+        "I can ask cause-and-effect questions about magnets or static electricity working without touching.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [{ framework: "NGSS", code: "3-PS2-3" }],
+      prerequisites: ["aivo.science.3.frame-testable-question"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.3-ps2-3"],
+      evidenceStatements: [
+        "After exploring magnets or statically charged objects, writes or states a cause-and-effect question about two objects interacting without touching",
+        "Sorts the group's questions by whether an investigation with the available materials could answer them",
+      ],
+    },
+    {
+      id: "ngss.3-PS2-4",
+      title: "A problem magnets could solve",
+      description: "I can define a simple problem that magnets could help solve.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [{ framework: "NGSS", code: "3-PS2-4" }],
+      prerequisites: ["ngss.3-PS2-3", "ngss.3-5-ETS1-1"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.3-ps2-4"],
+      evidenceStatements: [
+        "States a problem, such as keeping a cabinet door shut, and explains how a magnet's properties could solve it",
+        "Lists at least one success criterion the magnetic solution would need to meet",
+      ],
+    },
+
+    // Life science
+    {
+      id: "ngss.3-LS2-1",
+      title: "Why animals form groups",
+      description: "I can argue with evidence that living in groups helps some animals survive.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [{ framework: "NGSS", code: "3-LS2-1" }],
+      prerequisites: ["ngss.1-LS1-2"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.3-ls2-1"],
+      evidenceStatements: [
+        "States a claim that group living helps a named animal, supported by evidence such as shared defense, hunting together, or raising young",
+        "Matches examples of group behavior, such as a bee hive or a wolf pack, to the survival help each provides",
+      ],
+    },
+    {
+      id: "ngss.3-LS3-1",
+      title: "Traits run in families",
+      description:
+        "I can use data to show that offspring inherit traits from parents and that individuals still vary.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [{ framework: "NGSS", code: "3-LS3-1" }],
+      prerequisites: ["ngss.1-LS3-1"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.3-ls3-1"],
+      evidenceStatements: [
+        "Uses trait data, such as flower color or coat pattern, to show offspring resembling their parents",
+        "Points out variation in one trait among siblings or members of the same group in the data",
+      ],
+    },
+    {
+      id: "ngss.3-LS3-2",
+      title: "The environment shapes traits",
+      description:
+        "I can use evidence to show that surroundings can change the traits an organism ends up with.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [{ framework: "NGSS", code: "3-LS3-2" }],
+      prerequisites: ["ngss.3-LS3-1"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.3-ls3-2"],
+      evidenceStatements: [
+        "Matches cases, such as a well-watered versus dry plant or a well-fed versus underfed animal, to the environmental cause of the trait difference",
+        "Uses one case's evidence to explain that the trait change came from the environment rather than from inheritance",
+      ],
+    },
+    {
+      id: "ngss.3-LS4-1",
+      title: "What fossils tell us",
+      description:
+        "I can study fossils and the rocks around them for clues about long-ago living things and their homes.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [{ framework: "NGSS", code: "3-LS4-1" }],
+      prerequisites: ["ngss.2-LS4-1"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.3-ls4-1"],
+      evidenceStatements: [
+        "Examines fossil pictures or casts and records what kind of organism each one was",
+        "Uses fossil evidence, such as a fish fossil found in a desert, to infer what the environment was like long ago",
+      ],
+    },
+    {
+      id: "ngss.3-LS4-2",
+      title: "Small differences, big advantages",
+      description:
+        "I can explain how a trait difference can help one individual survive or reproduce better than another.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [{ framework: "NGSS", code: "3-LS4-2" }],
+      prerequisites: ["ngss.3-LS3-1"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.3-ls4-2"],
+      evidenceStatements: [
+        "Given two individuals of one species with different versions of a trait, such as thicker thorns, explains which is more likely to survive a named pressure and why",
+        "Cites evidence from a card set or data table when making the comparison",
+      ],
+    },
+    {
+      id: "ngss.3-LS4-3",
+      title: "Who survives where?",
+      description:
+        "I can argue from evidence that a habitat suits some organisms well, some poorly, and some not at all.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [{ framework: "NGSS", code: "3-LS4-3" }],
+      prerequisites: ["ngss.2-LS4-1"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.3-ls4-3"],
+      evidenceStatements: [
+        "Sorts organisms into thrive, struggle, and cannot-survive groups for a described habitat and defends each placement with a need-based reason",
+        "Uses evidence about one organism's needs to argue why it cannot survive in a named habitat",
+      ],
+    },
+    {
+      id: "ngss.3-LS4-4",
+      title: "When a habitat changes",
+      description: "I can weigh a plan for helping living things when their environment changes.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [{ framework: "NGSS", code: "3-LS4-4" }],
+      prerequisites: ["ngss.3-LS4-3", "ngss.3-5-ETS1-2"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.3-ls4-4"],
+      evidenceStatements: [
+        "Describes a given environmental change, such as a drained pond or a cleared field, and which organisms it affects",
+        "Judges a proposed solution, such as a wildlife corridor, by how well it helps the affected organisms, citing evidence",
+      ],
+    },
+
+    // Earth & space science
+    {
+      id: "ngss.3-ESS2-1",
+      title: "Season-by-season weather data",
+      description:
+        "I can organize weather records into tables and graphs that show what a season is usually like.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [{ framework: "NGSS", code: "3-ESS2-1" }],
+      prerequisites: ["ngss.K-ESS2-1", "aivo.science.3.graph-collected-data"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.3-ess2-1"],
+      evidenceStatements: [
+        "Enters weather measurements, such as temperature or rainfall, into a table organized by season",
+        "Makes a graph from the table and uses it to state, write, or select the conditions typical for a named season",
+      ],
+    },
+    {
+      id: "ngss.3-ESS2-2",
+      title: "Climates around the world",
+      description:
+        "I can use maps and texts to describe how climate differs from one world region to another.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [{ framework: "NGSS", code: "3-ESS2-2" }],
+      prerequisites: ["ngss.3-ESS2-1"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.3-ess2-2"],
+      evidenceStatements: [
+        "Gathers climate facts for two or more world regions from maps, tables, or texts",
+        "Describes how the regions' typical temperature and precipitation differ, citing the source used",
+      ],
+    },
+    {
+      id: "ngss.3-ESS3-1",
+      title: "Does this hazard plan hold up?",
+      description:
+        "I can make a claim about how well a design reduces damage from a weather hazard and support it.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [{ framework: "NGSS", code: "3-ESS3-1" }],
+      prerequisites: ["ngss.3-ESS2-1", "aivo.science.3.claim-because-evidence"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.3-ess3-1"],
+      evidenceStatements: [
+        "Makes a claim about the merit of a design, such as a lightning rod or a levee, that reduces a weather-related hazard's impact",
+        "Supports the claim with at least one piece of evidence about how the design works",
+      ],
+    },
+
+    // Engineering in science (3-5 band PE, band-start placement at 3).
+    {
+      id: "ngss.3-5-ETS1-1",
+      title: "Define a problem with criteria and limits",
+      description:
+        "I can describe a design problem and list what counts as success and what limits I must work within.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [{ framework: "NGSS", code: "3-5-ETS1-1" }],
+      prerequisites: ["ngss.K-2-ETS1-1"],
+      subDomain: "engineering-in-science",
+      universeRefs: ["u.science.ngss.3-5-ets1-1"],
+      evidenceStatements: [
+        "States a design problem from a given need or want and lists at least two success criteria",
+        "Names the limits on the design, such as allowed materials, time, or cost",
+      ],
+    },
+    {
+      id: "ngss.3-5-ETS1-2",
+      title: "Compare possible solutions fairly",
+      description:
+        "I can come up with several solutions and judge each one against the same criteria and limits.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [{ framework: "NGSS", code: "3-5-ETS1-2" }],
+      prerequisites: ["ngss.3-5-ETS1-1"],
+      subDomain: "engineering-in-science",
+      universeRefs: ["u.science.ngss.3-5-ets1-2"],
+      evidenceStatements: [
+        "Generates at least two different solutions to the same problem",
+        "Scores or ranks each solution against the shared criteria and constraints and shows the comparison",
+      ],
+    },
+    {
+      id: "ngss.3-5-ETS1-3",
+      title: "Test a model to find weak points",
+      description:
+        "I can run fair tests on a model and use the failures to find what to improve.",
+      subject: "science",
+      gradeBand: "3",
+      frameworkRefs: [{ framework: "NGSS", code: "3-5-ETS1-3" }],
+      prerequisites: ["ngss.3-5-ETS1-2", "aivo.science.3.frame-testable-question"],
+      subDomain: "engineering-in-science",
+      universeRefs: ["u.science.ngss.3-5-ets1-3"],
+      evidenceStatements: [
+        "Plans a fair test of a prototype, changing one variable at a time",
+        "Records where the model performed poorly or failed and names one improvement the results point to",
+      ],
+    },
   ],
 };

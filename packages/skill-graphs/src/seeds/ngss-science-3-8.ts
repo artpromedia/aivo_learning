@@ -37,6 +37,17 @@ export const ngssScience3To8: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "NGSS", code: "3-LS1-1" }],
       prerequisites: [],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.3-ls1-1"],
+      evidenceStatements: [
+        "Builds or completes a life-cycle diagram for a chosen plant or animal, placing birth, growth, reproduction, and death stages in order",
+        "Compares the life-cycle diagrams of two organisms, such as a butterfly and a bean plant, pointing out stages that look different but serve the same step",
+      ],
+      // Graph-local entry point: this graph has no earlier life-science
+      // skill; the K-2 grounding (K-LS1-1 and peers) lives in the
+      // k12w1-science-k-8 expansion graph, which cannot be referenced
+      // cross-graph.
+      entryPoint: true,
     },
     {
       id: "ngss.3-PS2-1",
@@ -47,6 +58,16 @@ export const ngssScience3To8: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "NGSS", code: "3-PS2-1" }],
       prerequisites: [],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.3-ps2-1"],
+      evidenceStatements: [
+        "Plans and runs a test, such as a tug-of-war or a rolling cart, that shows an object staying still when forces balance and moving when they do not",
+        "Records what happened to the object's motion in each trial and states, writes, or selects which trials had unbalanced forces",
+      ],
+      // Graph-local entry point: the K-2 forces grounding (K-PS2-1/2)
+      // lives in the attested ngss-k2-physical-science graph, which
+      // cannot be referenced cross-graph.
+      entryPoint: true,
     },
 
     // ---- Grade 4 ----

@@ -110,3 +110,54 @@ No id, title, description, frameworkRefs or prerequisites were changed.
   out the investigation — the "helps set up" framing is deliberate for
   grade 2 motor/executive accessibility. SME to confirm the framing
   still meets the PE.
+
+## Grade 3
+
+Scope: the 22 science universe entries with grade 3. 2 existing skills
+completed (annotation fields only) in the attested `ngss-science-3-8`
+graph; 20 new draft skills (13 NGSS-coded incl. the three 3-5-ETS1 band
+PEs, 4 Aivo-native practices) in `k12w1-science-k-8`.
+
+### Skills completed in existing (attested) graphs — annotation fields only
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ngss.3-LS1-1` | `u.science.ngss.3-ls1-1` | 3-LS1-1 | 3 | life-science | (none, EP) | orders life-cycle stages in a diagram; compares two organisms' cycles | graph_local_entry_point (K-2 life grounding in `k12w1-science-k-8`, not referenceable cross-graph) |
+| `ngss.3-PS2-1` | `u.science.ngss.3-ps2-1` | 3-PS2-1 | 3 | physical-science | (none, EP) | balanced/unbalanced force test with cart or tug-of-war; labels trials by force balance | graph_local_entry_point (K-2 forces grounding in attested `ngss-k2-physical-science`) |
+
+### New draft skills — expansion graph `k12w1-science-k-8`
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `aivo.science.3.claim-because-evidence` | `...science-practices.3.claim-because-evidence` | — | 3 | science-practices | 2.claim-with-one-support | claim with "because" citing recorded data; picks supporting table row | aivoScope |
+| `aivo.science.3.frame-testable-question` | `...science-practices.3.frame-testable-question` | — | 3 | science-practices | 1.sort-testable-questions | restates wondering naming change + observe; sorts questions by testability | aivoScope |
+| `aivo.science.3.graph-collected-data` | `...science-practices.3.graph-collected-data` | — | 3 | science-practices | 2.measure-in-centimeters | repeated measurements into labeled table; bar graph matching values | aivoScope |
+| `aivo.science.3.predict-with-model` | `...science-practices.3.predict-with-model` | — | 3 | science-practices | 2.compare-model-to-real | model-based prediction; tests and marks whether it held | aivoScope |
+| `ngss.3-PS2-2` | `u.science.ngss.3-ps2-2` | 3-PS2-2 | 3 | physical-science | 3.predict-with-model | records repeating-motion pattern; predicts next motion and checks | true disciplinary prereq `ngss.3-PS2-1` in attested graph (in-graph practice prereq used) |
+| `ngss.3-PS2-3` | `u.science.ngss.3-ps2-3` | 3-PS2-3 | 3 | physical-science | 3.frame-testable-question | cause-effect question about non-contact magnet/static interaction; sorts answerable questions | |
+| `ngss.3-PS2-4` | `u.science.ngss.3-ps2-4` | 3-PS2-4 | 3 | physical-science | 3-PS2-3, 3-5-ETS1-1 | problem a magnet could solve, with how; one success criterion | |
+| `ngss.3-LS2-1` | `u.science.ngss.3-ls2-1` | 3-LS2-1 | 3 | life-science | 1-LS1-2 | claim that group living helps named animal + evidence; matches group behaviors to benefits | |
+| `ngss.3-LS3-1` | `u.science.ngss.3-ls3-1` | 3-LS3-1 | 3 | life-science | 1-LS3-1 | offspring resemble parents in trait data; variation within siblings | |
+| `ngss.3-LS3-2` | `u.science.ngss.3-ls3-2` | 3-LS3-2 | 3 | life-science | 3-LS3-1 | matches trait difference to environmental cause; environment-not-inheritance explanation | |
+| `ngss.3-LS4-1` | `u.science.ngss.3-ls4-1` | 3-LS4-1 | 3 | life-science | 2-LS4-1 | records organism kind from fossils; infers long-ago environment | |
+| `ngss.3-LS4-2` | `u.science.ngss.3-ls4-2` | 3-LS4-2 | 3 | life-science | 3-LS3-1 | which trait version survives a named pressure, and why; cites card/table evidence | |
+| `ngss.3-LS4-3` | `u.science.ngss.3-ls4-3` | 3-LS4-3 | 3 | life-science | 2-LS4-1 | thrive/struggle/cannot-survive sort with need-based reasons; argues one cannot-survive case | |
+| `ngss.3-LS4-4` | `u.science.ngss.3-ls4-4` | 3-LS4-4 | 3 | life-science | 3-LS4-3, 3-5-ETS1-2 | describes environmental change and affected organisms; judges proposed solution with evidence | |
+| `ngss.3-ESS2-1` | `u.science.ngss.3-ess2-1` | 3-ESS2-1 | 3 | earth-space-science | K-ESS2-1, 3.graph-collected-data | seasonal weather table; graph used to state typical conditions | |
+| `ngss.3-ESS2-2` | `u.science.ngss.3-ess2-2` | 3-ESS2-2 | 3 | earth-space-science | 3-ESS2-1 | climate facts for 2+ world regions; describes differences citing source | |
+| `ngss.3-ESS3-1` | `u.science.ngss.3-ess3-1` | 3-ESS3-1 | 3 | earth-space-science | 3-ESS2-1, 3.claim-because-evidence | merit claim about hazard-reduction design; supports with evidence on how it works | |
+| `ngss.3-5-ETS1-1` | `u.science.ngss.3-5-ets1-1` | 3-5-ETS1-1 | 3 | engineering-in-science | K-2-ETS1-1 | design problem with 2+ success criteria; names material/time/cost limits | band_scope_sequence_pending |
+| `ngss.3-5-ETS1-2` | `u.science.ngss.3-5-ets1-2` | 3-5-ETS1-2 | 3 | engineering-in-science | 3-5-ETS1-1 | 2+ solutions; scored/ranked against shared criteria | band_scope_sequence_pending |
+| `ngss.3-5-ETS1-3` | `u.science.ngss.3-5-ets1-3` | 3-5-ETS1-3 | 3 | engineering-in-science | 3-5-ETS1-2, 3.frame-testable-question | fair test varying one thing; failure points → one improvement | band_scope_sequence_pending |
+
+### Open flags for the SME (grade 3)
+
+- The separate `ngss.eng.3-5.ETS1-*` skills (subject stem_engineering,
+  framework NGSS-Engineering, graph `ngss-engineering-design-3-5`) cover
+  the same band PEs for the engineering tutor; the science-subject
+  skills here are deliberate variants for the science universe (the
+  manifest's mechanical match keys on framework NGSS, which those do not
+  carry). Ids do not collide after normalization.
+- `ngss.3-PS2-2` leans on the in-graph modeling practice; its true
+  disciplinary prerequisite (`ngss.3-PS2-1`) is attested in
+  `ngss-science-3-8` and cannot be referenced cross-graph.
