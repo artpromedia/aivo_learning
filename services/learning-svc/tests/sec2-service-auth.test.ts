@@ -144,6 +144,17 @@ describe("learning-svc legacy service secret (rollout)", () => {
   });
 });
 
+describe("learning-svc bearer audience", () => {
+  it("refuses a bearer minted for another audience and accepts its own", async () => {
+    const foreign = await signJWT({ sub: USER, role: "PARENT", tenantId: T2, aud: ["aivo:web", "aivo:tutor-svc"] });
+    assert.equal((await probe({ authorization: `Bearer ${foreign}` })).statusCode, 401);
+    const own = await signJWT({ sub: USER, role: "PARENT", tenantId: T2, aud: ["aivo:web", "aivo:learning-svc"] });
+    const res = await probe({ authorization: `Bearer ${own}` });
+    assert.equal(res.statusCode, 200, res.body);
+    assert.equal(res.json().auth.sub, USER);
+  });
+});
+
 describe("learning-svc user bearer tenant", () => {
   it("ignores a spoofed x-tenant-id (and a service credential) when a user bearer is present", async () => {
     const bearer = await signJWT({ sub: USER, role: "PARENT", tenantId: T2 });

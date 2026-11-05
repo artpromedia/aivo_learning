@@ -50,6 +50,9 @@ before(async () => {
     auth: req.auth,
     curriculum: await extractCurriculumAuth(req),
   }));
+  // Routes under the old "/docs" and "/json" prefix bypass.
+  app.get("/docs/sec2-probe", async () => ({ ok: true }));
+  app.get("/json-sec2-probe", async () => ({ ok: true }));
   await app.ready();
 });
 
@@ -144,6 +147,27 @@ describe("tutor-svc legacy service secret (rollout)", () => {
     assert.equal(legacy.statusCode, 401, legacy.body);
     const ok = await probe({ "x-aivo-service-token": signed(T1) });
     assert.equal(ok.statusCode, 200, ok.body);
+  });
+});
+
+describe("tutor-svc auth wall", () => {
+  it("has no /docs or /json prefix bypass", async () => {
+    for (const url of ["/docs/sec2-probe", "/json-sec2-probe"]) {
+      const res = await app.inject({ method: "GET", url });
+      assert.equal(res.statusCode, 401, `${url}: ${res.body}`);
+    }
+    const bearer = await signJWT({ sub: USER, role: "PARENT", tenantId: T1 });
+    const authed = await app.inject({ method: "GET", url: "/docs/sec2-probe", headers: { authorization: `Bearer ${bearer}` } });
+    assert.equal(authed.statusCode, 200, authed.body);
+  });
+
+  it("refuses a bearer minted for another audience (hook and curriculum routes)", async () => {
+    const foreign = await signJWT({ sub: USER, role: "PARENT", tenantId: T1, aud: ["aivo:web", "aivo:family-svc"] });
+    assert.equal((await probe({ authorization: `Bearer ${foreign}` })).statusCode, 401);
+    const own = await signJWT({ sub: USER, role: "PARENT", tenantId: T1, aud: ["aivo:web", "aivo:tutor-svc"] });
+    const res = await probe({ authorization: `Bearer ${own}` });
+    assert.equal(res.statusCode, 200, res.body);
+    assert.equal(res.json().curriculum.sub, USER, "the curriculum routes accept the tutor-svc audience");
   });
 });
 

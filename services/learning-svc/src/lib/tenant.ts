@@ -2,6 +2,7 @@ import { FastifyRequest, FastifyReply, FastifyInstance } from "fastify";
 import { and, eq } from "drizzle-orm";
 import { learners, resolveLearnerAccess, type LearnerRelationship } from "@aivo/db";
 import { emitLessonAudit } from "./audit.js";
+import { BEARER_AUDIENCE } from "./bearer-audience.js";
 import { learnersInCallerClasses } from "../services/classroom/authority.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -240,11 +241,16 @@ export function registerAuthHook(app: FastifyInstance): void {
   });
 }
 
+/**
+ * The verified user principal (bearer, else the access_token cookie). The
+ * token must carry learning-svc's audience (BEARER_AUDIENCE) when it carries
+ * one at all; AIVO_JWT_AUDIENCE_MODE=enforce also refuses tokens without one.
+ */
 export async function extractAuth(request: FastifyRequest): Promise<JWTPayload | null> {
   const authHeader = request.headers.authorization;
   if (authHeader?.startsWith("Bearer ")) {
     try {
-      return await verifyJWT(authHeader.slice(7));
+      return await verifyJWT(authHeader.slice(7), { audience: BEARER_AUDIENCE });
     } catch {
       return null;
     }
@@ -253,7 +259,7 @@ export async function extractAuth(request: FastifyRequest): Promise<JWTPayload |
   const match = cookieHeader.match(/access_token=([^;]+)/);
   if (match) {
     try {
-      return await verifyJWT(match[1]);
+      return await verifyJWT(match[1], { audience: BEARER_AUDIENCE });
     } catch {
       return null;
     }

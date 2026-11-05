@@ -17,6 +17,7 @@ import {
   serviceAuthMode,
 } from "@aivo/security";
 import { testHelpersEnabled } from "../routes/test-helpers.js";
+import { BEARER_AUDIENCE } from "./bearer-audience.js";
 
 const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "";
 if (process.env.NODE_ENV === "production" && !INTERNAL_SERVICE_TOKEN) {
@@ -154,13 +155,14 @@ export function registerAuthHook(app: FastifyInstance): void {
 
   app.addHook("onRequest", async (req: FastifyRequest, reply: FastifyReply) => {
     const url = req.url || "";
+    // No "/docs" or "/json" prefix bypass (SEC-2): the API docs are served
+    // only outside production and sit behind the same auth as every route,
+    // and a prefix match would exempt any future route that starts with it.
     if (
       req.method === "OPTIONS" ||
       url === "/" ||
       url.startsWith("/health") ||
-      url === "/api/tutors/version" ||
-      url.startsWith("/docs") ||
-      url.startsWith("/json")
+      url === "/api/tutors/version"
     ) {
       return;
     }
@@ -209,11 +211,16 @@ export function registerAuthHook(app: FastifyInstance): void {
   });
 }
 
+/**
+ * The verified user principal (bearer, else the access_token cookie). The
+ * token must carry tutor-svc's audience (BEARER_AUDIENCE) when it carries
+ * one at all; AIVO_JWT_AUDIENCE_MODE=enforce also refuses tokens without one.
+ */
 export async function extractAuth(request: FastifyRequest): Promise<JWTPayload | null> {
   const authHeader = request.headers.authorization;
   if (authHeader?.startsWith("Bearer ")) {
     try {
-      return await verifyJWT(authHeader.slice(7));
+      return await verifyJWT(authHeader.slice(7), { audience: BEARER_AUDIENCE });
     } catch {
       return null;
     }
@@ -222,7 +229,7 @@ export async function extractAuth(request: FastifyRequest): Promise<JWTPayload |
   const match = cookieHeader.match(/access_token=([^;]+)/);
   if (match) {
     try {
-      return await verifyJWT(match[1]);
+      return await verifyJWT(match[1], { audience: BEARER_AUDIENCE });
     } catch {
       return null;
     }
