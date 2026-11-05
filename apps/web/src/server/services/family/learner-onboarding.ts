@@ -11,6 +11,7 @@
  * (age in years, the age band, the under-13 consent rule). Nothing in this
  * module logs, and no error message carries the date back.
  */
+import { createHash } from "node:crypto";
 import {
   ageBandForAge,
   ageYearsOn,
@@ -204,4 +205,25 @@ export function ageFacts(dateOfBirth: string | null | undefined, gradeAgeFallbac
     requiresParentConsent: ageYears === null ? true : isUnder13(dateOfBirth as string, today),
     needsDateOfBirth: ageYears === null,
   };
+}
+
+/**
+ * Stable sha256 of a learner-create request body (keys sorted recursively),
+ * so the LOCAL store can tell a same-key replay from a different save under
+ * the same Idempotency-Key without storing the body — the date of birth
+ * never lands in the operations table
+ * (docs/onboarding/part-b-frontend-requests.md item 4).
+ */
+export function hashLearnerCreateBody(body: unknown): string {
+  const stable = (v: unknown): unknown =>
+    Array.isArray(v)
+      ? v.map(stable)
+      : v && typeof v === "object"
+        ? Object.fromEntries(
+            Object.entries(v as Record<string, unknown>)
+              .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+              .map(([k, val]) => [k, stable(val)]),
+          )
+        : v;
+  return createHash("sha256").update(JSON.stringify(stable(body ?? null))).digest("hex");
 }

@@ -218,6 +218,66 @@ describe("local store (identity-svc not configured)", () => {
   });
 });
 
+describe("local store honours the Idempotency-Key (docs/onboarding/part-b-frontend-requests.md item 4)", () => {
+  beforeEach(() => {
+    delete process.env.IDENTITY_SVC_URL;
+  });
+
+  async function postWithKey(key: string, body: unknown): Promise<{ status: number; json: Envelope }> {
+    const { POST } = await import("@/app/api/parent/learners/route");
+    const res = await POST(
+      new Request("http://x/api/parent/learners", {
+        method: "POST",
+        headers: { "idempotency-key": key },
+        body: JSON.stringify(body),
+      }),
+    );
+    return { status: res.status, json: (await res.json()) as Envelope };
+  }
+
+  const body = { firstName: "Ada", dateOfBirth: "2019-04-12", zipCode: "90210", country: "US" };
+
+  it("a same-key, same-body replay returns the FIRST learner and inserts no duplicate", async () => {
+    const key = `learner-create.${crypto.randomUUID()}`;
+    const first = await postWithKey(key, body);
+    expect(first.status).toBe(200);
+    const replay = await postWithKey(key, body);
+    expect(replay.status).toBe(200);
+    expect(replay.json.data?.id).toBe(first.json.data?.id);
+    expect(await rowsFor(actor.tenantId)).toHaveLength(1);
+  });
+
+  it("a same-key, DIFFERENT-body request is the 409 the identity path answers, and stores nothing new", async () => {
+    const key = `learner-create.${crypto.randomUUID()}`;
+    const first = await postWithKey(key, body);
+    expect(first.status).toBe(200);
+    const conflicting = await postWithKey(key, { ...body, firstName: "Maya" });
+    expect(conflicting.status).toBe(409);
+    expect(conflicting.json.error).toMatchObject({ code: "IDEMPOTENCY_CONFLICT" });
+    expect(await rowsFor(actor.tenantId)).toHaveLength(1);
+  });
+
+  it("a different key with the same body is a new save (two learners), as before", async () => {
+    const a = await postWithKey(`learner-create.${crypto.randomUUID()}`, body);
+    const b = await postWithKey(`learner-create.${crypto.randomUUID()}`, body);
+    expect(a.status).toBe(200);
+    expect(b.status).toBe(200);
+    expect(a.json.data?.id).not.toBe(b.json.data?.id);
+    expect(await rowsFor(actor.tenantId)).toHaveLength(2);
+  });
+
+  it("the operations table stores only the key and a body hash — never the date of birth", async () => {
+    const key = `learner-create.${crypto.randomUUID()}`;
+    await postWithKey(key, body);
+    const ops = await db
+      .select()
+      .from(schema.learnerCreateOperations)
+      .where(and(eq(schema.learnerCreateOperations.tenantId, actor.tenantId), eq(schema.learnerCreateOperations.operationKey, key)));
+    expect(ops).toHaveLength(1);
+    expect(JSON.stringify(ops[0])).not.toContain("2019-04-12");
+  });
+});
+
 describe("identity-svc store", () => {
   let calls: Array<{ url: string; init: RequestInit | undefined }>;
 

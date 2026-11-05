@@ -1444,6 +1444,13 @@ export interface Notification {
   learnerId: ID | null;
   category: string | null;
   template: string | null;
+  /**
+   * Localizable parameters for rows whose `template` the client recognizes
+   * (docs/onboarding/part-b-frontend-requests.md item 1 — grade_rollover:
+   * learnerName, fromGrade, toGrade, schoolYear). `text` stays the server's
+   * English fallback.
+   */
+  params: Record<string, string> | null;
 }
 
 // ---------- live feed (net-new; poll→SSE) ----------

@@ -543,6 +543,13 @@ export const parentInAppNotifications = pgTable("parent_in_app_notifications", {
   title: varchar("title", { length: 255 }).notNull(),
   body: text("body"),
   link: varchar("link", { length: 1024 }),
+  /**
+   * Localizable parameters for clients that recognize `template`
+   * (0383; docs/onboarding/part-b-frontend-requests.md item 1) —
+   * grade_rollover: { learnerName, fromGrade, toGrade, schoolYear }.
+   * `title`/`body` stay the sender's English fallbacks.
+   */
+  params: jsonb("params").$type<Record<string, string> | null>(),
   readAt: timestamp("read_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

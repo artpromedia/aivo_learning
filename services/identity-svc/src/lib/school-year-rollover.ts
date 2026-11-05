@@ -176,6 +176,15 @@ function notice(row: any, item: RolloverPlanItem, schoolYear: string, base: stri
         `If that is not right, you can change the grade.`,
     link: `${base}/parent/learners/${row.id}/edit`,
     eventKey: `grade_rollover:${row.id}:${schoolYear}`,
+    // Localizable parameters (docs/onboarding/part-b-frontend-requests.md
+    // item 1): clients that recognize the template render reviewed copy from
+    // these; title and body above stay the English fallbacks.
+    params: {
+      learnerName: first,
+      fromGrade: item.fromGrade ?? item.toGrade!,
+      toGrade: item.toGrade!,
+      schoolYear,
+    },
   };
 }
 

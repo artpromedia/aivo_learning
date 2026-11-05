@@ -138,8 +138,16 @@ test("--apply moves each learner up once, keeps the offset, flags grade 12, reco
     assert.ok(n.payload.eventKey.endsWith(":2027-28"));
     assert.ok(!JSON.stringify(n.payload).includes(DOB), "no date of birth in the notice");
     assert.ok(!JSON.stringify(n.payload).includes("2018"), "nor its year");
+    // Localizable params ride with the English fallbacks
+    // (docs/onboarding/part-b-frontend-requests.md item 1).
+    assert.equal(typeof n.payload.params.learnerName, "string");
+    assert.match(n.payload.params.toGrade, /^(PreK|K|Grade \d{1,2})$/);
+    assert.match(n.payload.params.fromGrade, /^(PreK|K|Grade \d{1,2})$/);
+    assert.equal(n.payload.params.schoolYear, "2027-28");
   }
-  assert.equal(notices.find((n: any) => n.learner_id === s.top.id).payload.template, "grade_rollover_at_top");
+  const topNotice = notices.find((n: any) => n.learner_id === s.top.id).payload;
+  assert.equal(topNotice.template, "grade_rollover_at_top");
+  assert.equal(topNotice.params.toGrade, "Grade 12");
   // The brain hears about each grade change (and not about grade 12).
   const commands = snap.outbox.filter((o: any) => o.aggregate_type === "brain.enrolled_grade.set");
   assert.deepEqual(

@@ -911,6 +911,15 @@ export interface LearnerDashboard {
    * activity (doc 13); legacy consumers ignore it.
    */
   degraded?: true;
+  /**
+   * learning-svc's placement-deferral marker, read through family-svc
+   * (docs/onboarding/part-b-frontend-requests.md item 3): set when the
+   * assessment bank could not measure the enrolled grade, so the parent
+   * home can say lessons begin at the start of that grade while the level
+   * check becomes available. Absent/null when no (valid) marker is on file;
+   * `resolved` markers are returned so the surface decides what to show.
+   */
+  placementDeferral?: { status: "deferred" | "baseline_due" | "resolved"; enrolledGrade: string } | null;
 }
 export const getLearnerDashboard = async (id: ID) => {
   const empty: LearnerDashboard = {

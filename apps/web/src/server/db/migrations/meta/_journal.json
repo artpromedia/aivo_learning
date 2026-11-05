@@ -505,6 +505,13 @@
       "when": 1788500000071,
       "tag": "0071_user_onboarding_confirmations",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1788500000072,
+      "tag": "0072_learner_create_operations",
+      "breakpoints": true
     }
   ]
 }

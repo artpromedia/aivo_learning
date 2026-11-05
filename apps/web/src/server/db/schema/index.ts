@@ -38,3 +38,4 @@ export * from "./product_analytics";
 export * from "./adaptive_plan";
 export * from "./learner_analytics";
 export * from "./onboarding_confirmations";
+export * from "./learner_create_operations";

@@ -3,7 +3,7 @@ import { resolveGradeForCreate, parseStoredGradeLevel, toStoredGradeLevel, type 
 import { authorize, fail, guard, ok } from "@/server/core/http";
 import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
-import { learners, iepProfiles } from "@/server/db/schema";
+import { learners, iepProfiles, learnerCreateOperations } from "@/server/db/schema";
 import type { Learner } from "@/lib/contracts/types";
 import { NextResponse } from "next/server";
 import { getServiceSession, mintServiceToken } from "@/lib/services/auth";
@@ -15,6 +15,7 @@ import {
   ageFacts,
   forwardedGradeLevel,
   gradeErrorResponse,
+  hashLearnerCreateBody,
   invalidSchoolingModeResponse,
   isAgeBand,
   isGradeSource,
@@ -454,6 +455,39 @@ export async function POST(req: Request) {
       return ok(dto);
     }
 
+    // The LOCAL store honours the Idempotency-Key exactly as identity-svc
+    // does (docs/onboarding/part-b-frontend-requests.md item 4): a same-key,
+    // same-body replay returns the learner the first call created, and a
+    // same-key, different-body request is the same 409 the identity path
+    // answers — otherwise the client's retry flow cannot be exercised in the
+    // identity-unconfigured (dev/PGlite) topology.
+    const bodyHash = hashLearnerCreateBody(body);
+    const [priorOp] = await db
+      .select()
+      .from(learnerCreateOperations)
+      .where(and(
+        eq(learnerCreateOperations.tenantId, auth.actor.tenantId),
+        eq(learnerCreateOperations.guardianId, auth.actor.id),
+        eq(learnerCreateOperations.operationKey, idemKey),
+      ))
+      .limit(1);
+    if (priorOp) {
+      if (priorOp.bodyHash !== bodyHash) {
+        return fail("IDEMPOTENCY_CONFLICT", "This operation reference belongs to a different save. Reconcile that save before starting another.", 409);
+      }
+      const [existing] = await db
+        .select()
+        .from(learners)
+        .where(and(eq(learners.id, priorOp.learnerId), eq(learners.tenantId, auth.actor.tenantId)))
+        .limit(1);
+      // Replay of the committed save: the first learner, no second row, no
+      // second audit event.
+      if (existing) return ok(toLearnerDto(existing, { hasIep: false, setupComplete: false }));
+      // The first effect no longer exists (row removed in a dev store):
+      // clear the stale record and run the create afresh below.
+      await storeWrite(() => db.delete(learnerCreateOperations).where(eq(learnerCreateOperations.id, priorOp.id)));
+    }
+
     // No local learner cap: subscriptions are per learner (see the note
     // above), so the local insert path admits any number of learners for a
     // family guardian. Seat-licensed tenants are capped upstream in
@@ -471,6 +505,18 @@ export async function POST(req: Request) {
           ...columns,
         })
         .returning(),
+    );
+    await storeWrite(() =>
+      db
+        .insert(learnerCreateOperations)
+        .values({
+          tenantId: auth.actor.tenantId,
+          guardianId: auth.actor.id,
+          operationKey: idemKey,
+          bodyHash,
+          learnerId: row.id,
+        })
+        .onConflictDoNothing(),
     );
 
     await appendAudit(db, {
