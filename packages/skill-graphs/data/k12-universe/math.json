@@ -1,0 +1,5227 @@
+{
+  "kind": "aivo.k12-universe/1",
+  "subject": "math",
+  "version": "0.1.0-proposed",
+  "status": "proposed",
+  "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
+  "counts": {
+    "entries": 317,
+    "descriptorPending": 317,
+    "byGrade": {
+      "1": 24,
+      "2": 28,
+      "3": 37,
+      "4": 37,
+      "5": 40,
+      "6": 47,
+      "7": 43,
+      "8": 36,
+      "K": 25
+    },
+    "bySubDomain": {
+      "counting-cardinality": 10,
+      "geometry-k5": 21,
+      "measurement-data": 50,
+      "operations-algebraic-thinking": 34,
+      "place-value-base-ten": 39,
+      "fractions-decimals": 37,
+      "expressions-equations": 31,
+      "geometry-6-8": 22,
+      "ratios-proportional-relationships": 14,
+      "statistics-probability-6-8": 26,
+      "the-number-system": 28,
+      "functions-8": 5
+    },
+    "gapsWithReason": 0,
+    "cellsMissingReason": 28
+  },
+  "entries": [
+    {
+      "id": "u.math.ccss.k-cc-a-1",
+      "subject": "math",
+      "subDomain": "counting-cardinality",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.CC.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-cc-a-2",
+      "subject": "math",
+      "subDomain": "counting-cardinality",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.CC.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-cc-a-3",
+      "subject": "math",
+      "subDomain": "counting-cardinality",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.CC.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-cc-b-4",
+      "subject": "math",
+      "subDomain": "counting-cardinality",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.CC.B.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-cc-b-4a",
+      "subject": "math",
+      "subDomain": "counting-cardinality",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.CC.B.4a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-cc-b-4b",
+      "subject": "math",
+      "subDomain": "counting-cardinality",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.CC.B.4b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-cc-b-4c",
+      "subject": "math",
+      "subDomain": "counting-cardinality",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.CC.B.4c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-cc-b-5",
+      "subject": "math",
+      "subDomain": "counting-cardinality",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.CC.B.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-cc-c-6",
+      "subject": "math",
+      "subDomain": "counting-cardinality",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.CC.C.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-cc-c-7",
+      "subject": "math",
+      "subDomain": "counting-cardinality",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.CC.C.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-g-a-1",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.G.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-g-a-2",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.G.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-g-a-3",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.G.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-g-b-4",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.G.B.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-g-b-5",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.G.B.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-g-b-6",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.G.B.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-md-a-1",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.MD.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-md-a-2",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.MD.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-md-b-3",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.MD.B.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-oa-a-1",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.OA.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-oa-a-2",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.OA.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-oa-a-3",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.OA.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-oa-a-4",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.OA.A.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-oa-a-5",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.OA.A.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.k-nbt-a-1",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "K.NBT.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-g-a-1",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.G.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-g-a-2",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.G.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-g-a-3",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.G.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-md-a-1",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.MD.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-md-a-2",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.MD.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-md-b-3",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.MD.B.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-md-c-4",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.MD.C.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-oa-a-1",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.OA.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-oa-a-2",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.OA.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-oa-b-3",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.OA.B.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-oa-b-4",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.OA.B.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-oa-c-5",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.OA.C.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-oa-c-6",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.OA.C.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-oa-d-7",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.OA.D.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-oa-d-8",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.OA.D.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-nbt-a-1",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.NBT.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-nbt-b-2",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.NBT.B.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-nbt-b-2a",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.NBT.B.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-nbt-b-2b",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.NBT.B.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-nbt-b-2c",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.NBT.B.2c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-nbt-b-3",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.NBT.B.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-nbt-c-4",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.NBT.C.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-nbt-c-5",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.NBT.C.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.1-nbt-c-6",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "1.NBT.C.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-g-a-1",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.G.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-g-a-2",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.G.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-g-a-3",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.G.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-md-a-1",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.MD.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-md-a-2",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.MD.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-md-a-3",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.MD.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-md-a-4",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.MD.A.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-md-b-5",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.MD.B.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-md-b-6",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.MD.B.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-md-c-7",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.MD.C.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-md-c-8",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.MD.C.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-md-d-10",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.MD.D.10",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-md-d-9",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.MD.D.9",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-oa-a-1",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.OA.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-oa-b-2",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.OA.B.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-oa-c-3",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.OA.C.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-oa-c-4",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.OA.C.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-nbt-a-1",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.NBT.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-nbt-a-1a",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.NBT.A.1a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-nbt-a-1b",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.NBT.A.1b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-nbt-a-2",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.NBT.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-nbt-a-3",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.NBT.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-nbt-a-4",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.NBT.A.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-nbt-b-5",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.NBT.B.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-nbt-b-6",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.NBT.B.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-nbt-b-7",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.NBT.B.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-nbt-b-8",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.NBT.B.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.2-nbt-b-9",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "2.NBT.B.9",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-nf-a-1",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.NF.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-nf-a-2",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.NF.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-nf-a-2a",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.NF.A.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-nf-a-2b",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.NF.A.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-nf-a-3",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.NF.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-nf-a-3a",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.NF.A.3a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-nf-a-3b",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.NF.A.3b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-nf-a-3c",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.NF.A.3c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-nf-a-3d",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.NF.A.3d",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-g-a-1",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.G.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-g-a-2",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.G.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-md-a-1",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.MD.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-md-a-2",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.MD.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-md-b-3",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.MD.B.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-md-b-4",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.MD.B.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-md-c-5",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.MD.C.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-md-c-5a",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.MD.C.5a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-md-c-5b",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.MD.C.5b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-md-c-6",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.MD.C.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-md-c-7",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.MD.C.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-md-c-7a",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.MD.C.7a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-md-c-7b",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.MD.C.7b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-md-c-7c",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.MD.C.7c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-md-c-7d",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.MD.C.7d",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-md-d-8",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.MD.D.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-oa-a-1",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.OA.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-oa-a-2",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.OA.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-oa-a-3",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.OA.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-oa-a-4",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.OA.A.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-oa-b-5",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.OA.B.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-oa-b-6",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.OA.B.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-oa-c-7",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.OA.C.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-oa-d-8",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.OA.D.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-oa-d-9",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.OA.D.9",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-nbt-a-1",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.NBT.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-nbt-a-2",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.NBT.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.3-nbt-a-3",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "3.NBT.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nf-a-1",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NF.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nf-a-2",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NF.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nf-b-3",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NF.B.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nf-b-3a",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NF.B.3a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nf-b-3b",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NF.B.3b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nf-b-3c",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NF.B.3c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nf-b-3d",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NF.B.3d",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nf-b-4",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NF.B.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nf-b-4a",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NF.B.4a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nf-b-4b",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NF.B.4b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nf-b-4c",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NF.B.4c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nf-c-5",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NF.C.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nf-c-6",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NF.C.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nf-c-7",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NF.C.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-g-a-1",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.G.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-g-a-2",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.G.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-g-a-3",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.G.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-md-a-1",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.MD.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-md-a-2",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.MD.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-md-a-3",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.MD.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-md-b-4",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.MD.B.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-md-c-5",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.MD.C.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-md-c-5a",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.MD.C.5a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-md-c-5b",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.MD.C.5b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-md-c-6",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.MD.C.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-md-c-7",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.MD.C.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-oa-a-1",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.OA.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-oa-a-2",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.OA.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-oa-a-3",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.OA.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-oa-b-4",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.OA.B.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-oa-c-5",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.OA.C.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nbt-a-1",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NBT.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nbt-a-2",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NBT.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nbt-a-3",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NBT.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nbt-b-4",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NBT.B.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nbt-b-5",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NBT.B.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.4-nbt-b-6",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "4.NBT.B.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nf-a-1",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NF.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nf-a-2",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NF.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nf-b-3",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NF.B.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nf-b-4",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NF.B.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nf-b-4a",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NF.B.4a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nf-b-4b",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NF.B.4b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nf-b-5",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NF.B.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nf-b-5a",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NF.B.5a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nf-b-5b",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NF.B.5b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nf-b-6",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NF.B.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nf-b-7",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NF.B.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nf-b-7a",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NF.B.7a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nf-b-7b",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NF.B.7b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nf-b-7c",
+      "subject": "math",
+      "subDomain": "fractions-decimals",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NF.B.7c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-g-a-1",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.G.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-g-a-2",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.G.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-g-b-3",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.G.B.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-g-b-4",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.G.B.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-md-a-1",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.MD.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-md-b-2",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.MD.B.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-md-c-3",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.MD.C.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-md-c-3a",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.MD.C.3a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-md-c-3b",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.MD.C.3b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-md-c-4",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.MD.C.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-md-c-5",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.MD.C.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-md-c-5a",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.MD.C.5a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-md-c-5b",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.MD.C.5b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-md-c-5c",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.MD.C.5c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-oa-a-1",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.OA.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-oa-a-2",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.OA.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-oa-b-3",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.OA.B.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nbt-a-1",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NBT.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nbt-a-2",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NBT.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nbt-a-3",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NBT.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nbt-a-3a",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NBT.A.3a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nbt-a-3b",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NBT.A.3b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nbt-a-4",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NBT.A.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nbt-b-5",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NBT.B.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nbt-b-6",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NBT.B.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.5-nbt-b-7",
+      "subject": "math",
+      "subDomain": "place-value-base-ten",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "5.NBT.B.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ee-a-1",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.EE.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ee-a-2",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.EE.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ee-a-2a",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.EE.A.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ee-a-2b",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.EE.A.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ee-a-2c",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.EE.A.2c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ee-a-3",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.EE.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ee-a-4",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.EE.A.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ee-b-5",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.EE.B.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ee-b-6",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.EE.B.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ee-b-7",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.EE.B.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ee-b-8",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.EE.B.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ee-c-9",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.EE.C.9",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-g-a-1",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.G.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-g-a-2",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.G.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-g-a-3",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.G.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-g-a-4",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.G.A.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-rp-a-1",
+      "subject": "math",
+      "subDomain": "ratios-proportional-relationships",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.RP.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-rp-a-2",
+      "subject": "math",
+      "subDomain": "ratios-proportional-relationships",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.RP.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-rp-a-3",
+      "subject": "math",
+      "subDomain": "ratios-proportional-relationships",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.RP.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-rp-a-3a",
+      "subject": "math",
+      "subDomain": "ratios-proportional-relationships",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.RP.A.3a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-rp-a-3b",
+      "subject": "math",
+      "subDomain": "ratios-proportional-relationships",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.RP.A.3b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-rp-a-3c",
+      "subject": "math",
+      "subDomain": "ratios-proportional-relationships",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.RP.A.3c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-rp-a-3d",
+      "subject": "math",
+      "subDomain": "ratios-proportional-relationships",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.RP.A.3d",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-sp-a-1",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.SP.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-sp-a-2",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.SP.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-sp-a-3",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.SP.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-sp-b-4",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.SP.B.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-sp-b-5",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.SP.B.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-sp-b-5a",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.SP.B.5a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-sp-b-5b",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.SP.B.5b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-sp-b-5c",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.SP.B.5c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-sp-b-5d",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.SP.B.5d",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ns-a-1",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.NS.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ns-b-2",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.NS.B.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ns-b-3",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.NS.B.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ns-b-4",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.NS.B.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ns-c-5",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.NS.C.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ns-c-6",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.NS.C.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ns-c-6a",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.NS.C.6a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ns-c-6b",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.NS.C.6b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ns-c-6c",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.NS.C.6c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ns-c-7",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.NS.C.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ns-c-7a",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.NS.C.7a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ns-c-7b",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.NS.C.7b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ns-c-7c",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.NS.C.7c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ns-c-7d",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.NS.C.7d",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.6-ns-c-8",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "6.NS.C.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-ee-a-1",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.EE.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-ee-a-2",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.EE.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-ee-b-3",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.EE.B.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-ee-b-4",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.EE.B.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-ee-b-4a",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.EE.B.4a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-ee-b-4b",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.EE.B.4b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-g-a-1",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.G.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-g-a-2",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.G.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-g-a-3",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.G.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-g-b-4",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.G.B.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-g-b-5",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.G.B.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-g-b-6",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.G.B.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-rp-a-1",
+      "subject": "math",
+      "subDomain": "ratios-proportional-relationships",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.RP.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-rp-a-2",
+      "subject": "math",
+      "subDomain": "ratios-proportional-relationships",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.RP.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-rp-a-2a",
+      "subject": "math",
+      "subDomain": "ratios-proportional-relationships",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.RP.A.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-rp-a-2b",
+      "subject": "math",
+      "subDomain": "ratios-proportional-relationships",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.RP.A.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-rp-a-2c",
+      "subject": "math",
+      "subDomain": "ratios-proportional-relationships",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.RP.A.2c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-rp-a-2d",
+      "subject": "math",
+      "subDomain": "ratios-proportional-relationships",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.RP.A.2d",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-rp-a-3",
+      "subject": "math",
+      "subDomain": "ratios-proportional-relationships",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.RP.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-sp-a-1",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.SP.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-sp-a-2",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.SP.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-sp-b-3",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.SP.B.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-sp-b-4",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.SP.B.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-sp-c-5",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.SP.C.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-sp-c-6",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.SP.C.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-sp-c-7",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.SP.C.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-sp-c-7a",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.SP.C.7a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-sp-c-7b",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.SP.C.7b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-sp-c-8",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.SP.C.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-sp-c-8a",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.SP.C.8a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-sp-c-8b",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.SP.C.8b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-sp-c-8c",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.SP.C.8c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-ns-a-1",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.NS.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-ns-a-1a",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.NS.A.1a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-ns-a-1b",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.NS.A.1b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-ns-a-1c",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.NS.A.1c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-ns-a-1d",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.NS.A.1d",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-ns-a-2",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.NS.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-ns-a-2a",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.NS.A.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-ns-a-2b",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.NS.A.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-ns-a-2c",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.NS.A.2c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-ns-a-2d",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.NS.A.2d",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.7-ns-a-3",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "7.NS.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-ee-a-1",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.EE.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-ee-a-2",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.EE.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-ee-a-3",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.EE.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-ee-a-4",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.EE.A.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-ee-b-5",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.EE.B.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-ee-b-6",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.EE.B.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-ee-c-7",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.EE.C.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-ee-c-7a",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.EE.C.7a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-ee-c-7b",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.EE.C.7b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-ee-c-8",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.EE.C.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-ee-c-8a",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.EE.C.8a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-ee-c-8b",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.EE.C.8b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-ee-c-8c",
+      "subject": "math",
+      "subDomain": "expressions-equations",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.EE.C.8c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-f-a-1",
+      "subject": "math",
+      "subDomain": "functions-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.F.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-f-a-2",
+      "subject": "math",
+      "subDomain": "functions-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.F.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-f-a-3",
+      "subject": "math",
+      "subDomain": "functions-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.F.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-f-b-4",
+      "subject": "math",
+      "subDomain": "functions-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.F.B.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-f-b-5",
+      "subject": "math",
+      "subDomain": "functions-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.F.B.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-g-a-1",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.G.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-g-a-1a",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.G.A.1a",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-g-a-1b",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.G.A.1b",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-g-a-1c",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.G.A.1c",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-g-a-2",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.G.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-g-a-3",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.G.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-g-a-4",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.G.A.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-g-a-5",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.G.A.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-g-b-6",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.G.B.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-g-b-7",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.G.B.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-g-b-8",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.G.B.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-g-c-9",
+      "subject": "math",
+      "subDomain": "geometry-6-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.G.C.9",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-sp-a-1",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.SP.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-sp-a-2",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.SP.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-sp-a-3",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.SP.A.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-sp-a-4",
+      "subject": "math",
+      "subDomain": "statistics-probability-6-8",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.SP.A.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-ns-a-1",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.NS.A.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss.8-ns-a-2",
+      "subject": "math",
+      "subDomain": "the-number-system",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "8.NS.A.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    }
+  ],
+  "gaps": [],
+  "cellsMissingReason": [
+    {
+      "subDomain": "counting-cardinality",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "measurement-data",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "geometry-k5",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "number-quantity-hs",
+      "grade": "9"
+    },
+    {
+      "subDomain": "number-quantity-hs",
+      "grade": "10"
+    },
+    {
+      "subDomain": "number-quantity-hs",
+      "grade": "11"
+    },
+    {
+      "subDomain": "number-quantity-hs",
+      "grade": "12"
+    },
+    {
+      "subDomain": "algebra-hs",
+      "grade": "9"
+    },
+    {
+      "subDomain": "algebra-hs",
+      "grade": "10"
+    },
+    {
+      "subDomain": "algebra-hs",
+      "grade": "11"
+    },
+    {
+      "subDomain": "algebra-hs",
+      "grade": "12"
+    },
+    {
+      "subDomain": "functions-hs",
+      "grade": "9"
+    },
+    {
+      "subDomain": "functions-hs",
+      "grade": "10"
+    },
+    {
+      "subDomain": "functions-hs",
+      "grade": "11"
+    },
+    {
+      "subDomain": "functions-hs",
+      "grade": "12"
+    },
+    {
+      "subDomain": "geometry-hs",
+      "grade": "9"
+    },
+    {
+      "subDomain": "geometry-hs",
+      "grade": "10"
+    },
+    {
+      "subDomain": "geometry-hs",
+      "grade": "11"
+    },
+    {
+      "subDomain": "geometry-hs",
+      "grade": "12"
+    },
+    {
+      "subDomain": "statistics-probability-hs",
+      "grade": "9"
+    },
+    {
+      "subDomain": "statistics-probability-hs",
+      "grade": "10"
+    },
+    {
+      "subDomain": "statistics-probability-hs",
+      "grade": "11"
+    },
+    {
+      "subDomain": "statistics-probability-hs",
+      "grade": "12"
+    },
+    {
+      "subDomain": "calculus",
+      "grade": "11"
+    },
+    {
+      "subDomain": "calculus",
+      "grade": "12"
+    },
+    {
+      "subDomain": "ap-statistics",
+      "grade": "11"
+    },
+    {
+      "subDomain": "ap-statistics",
+      "grade": "12"
+    }
+  ]
+}

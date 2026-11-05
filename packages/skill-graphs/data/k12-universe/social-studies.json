@@ -1,0 +1,351 @@
+{
+  "kind": "aivo.k12-universe/1",
+  "subject": "social-studies",
+  "version": "0.1.0-proposed",
+  "status": "proposed",
+  "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
+  "counts": {
+    "entries": 0,
+    "descriptorPending": 0,
+    "byGrade": {},
+    "bySubDomain": {},
+    "gapsWithReason": 0,
+    "cellsMissingReason": 83
+  },
+  "entries": [],
+  "gaps": [],
+  "cellsMissingReason": [
+    {
+      "subDomain": "civics",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "civics",
+      "grade": "K"
+    },
+    {
+      "subDomain": "civics",
+      "grade": "1"
+    },
+    {
+      "subDomain": "civics",
+      "grade": "2"
+    },
+    {
+      "subDomain": "civics",
+      "grade": "3"
+    },
+    {
+      "subDomain": "civics",
+      "grade": "4"
+    },
+    {
+      "subDomain": "civics",
+      "grade": "5"
+    },
+    {
+      "subDomain": "civics",
+      "grade": "6"
+    },
+    {
+      "subDomain": "civics",
+      "grade": "7"
+    },
+    {
+      "subDomain": "civics",
+      "grade": "8"
+    },
+    {
+      "subDomain": "civics",
+      "grade": "9"
+    },
+    {
+      "subDomain": "civics",
+      "grade": "10"
+    },
+    {
+      "subDomain": "civics",
+      "grade": "11"
+    },
+    {
+      "subDomain": "civics",
+      "grade": "12"
+    },
+    {
+      "subDomain": "economics",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "economics",
+      "grade": "K"
+    },
+    {
+      "subDomain": "economics",
+      "grade": "1"
+    },
+    {
+      "subDomain": "economics",
+      "grade": "2"
+    },
+    {
+      "subDomain": "economics",
+      "grade": "3"
+    },
+    {
+      "subDomain": "economics",
+      "grade": "4"
+    },
+    {
+      "subDomain": "economics",
+      "grade": "5"
+    },
+    {
+      "subDomain": "economics",
+      "grade": "6"
+    },
+    {
+      "subDomain": "economics",
+      "grade": "7"
+    },
+    {
+      "subDomain": "economics",
+      "grade": "8"
+    },
+    {
+      "subDomain": "economics",
+      "grade": "9"
+    },
+    {
+      "subDomain": "economics",
+      "grade": "10"
+    },
+    {
+      "subDomain": "economics",
+      "grade": "11"
+    },
+    {
+      "subDomain": "economics",
+      "grade": "12"
+    },
+    {
+      "subDomain": "history",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "history",
+      "grade": "K"
+    },
+    {
+      "subDomain": "history",
+      "grade": "1"
+    },
+    {
+      "subDomain": "history",
+      "grade": "2"
+    },
+    {
+      "subDomain": "history",
+      "grade": "3"
+    },
+    {
+      "subDomain": "history",
+      "grade": "4"
+    },
+    {
+      "subDomain": "history",
+      "grade": "5"
+    },
+    {
+      "subDomain": "history",
+      "grade": "6"
+    },
+    {
+      "subDomain": "history",
+      "grade": "7"
+    },
+    {
+      "subDomain": "history",
+      "grade": "8"
+    },
+    {
+      "subDomain": "history",
+      "grade": "9"
+    },
+    {
+      "subDomain": "history",
+      "grade": "10"
+    },
+    {
+      "subDomain": "history",
+      "grade": "11"
+    },
+    {
+      "subDomain": "history",
+      "grade": "12"
+    },
+    {
+      "subDomain": "geography-in-social-studies",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "geography-in-social-studies",
+      "grade": "K"
+    },
+    {
+      "subDomain": "geography-in-social-studies",
+      "grade": "1"
+    },
+    {
+      "subDomain": "geography-in-social-studies",
+      "grade": "2"
+    },
+    {
+      "subDomain": "geography-in-social-studies",
+      "grade": "3"
+    },
+    {
+      "subDomain": "geography-in-social-studies",
+      "grade": "4"
+    },
+    {
+      "subDomain": "geography-in-social-studies",
+      "grade": "5"
+    },
+    {
+      "subDomain": "geography-in-social-studies",
+      "grade": "6"
+    },
+    {
+      "subDomain": "geography-in-social-studies",
+      "grade": "7"
+    },
+    {
+      "subDomain": "geography-in-social-studies",
+      "grade": "8"
+    },
+    {
+      "subDomain": "geography-in-social-studies",
+      "grade": "9"
+    },
+    {
+      "subDomain": "geography-in-social-studies",
+      "grade": "10"
+    },
+    {
+      "subDomain": "geography-in-social-studies",
+      "grade": "11"
+    },
+    {
+      "subDomain": "geography-in-social-studies",
+      "grade": "12"
+    },
+    {
+      "subDomain": "inquiry-and-sources",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "inquiry-and-sources",
+      "grade": "K"
+    },
+    {
+      "subDomain": "inquiry-and-sources",
+      "grade": "1"
+    },
+    {
+      "subDomain": "inquiry-and-sources",
+      "grade": "2"
+    },
+    {
+      "subDomain": "inquiry-and-sources",
+      "grade": "3"
+    },
+    {
+      "subDomain": "inquiry-and-sources",
+      "grade": "4"
+    },
+    {
+      "subDomain": "inquiry-and-sources",
+      "grade": "5"
+    },
+    {
+      "subDomain": "inquiry-and-sources",
+      "grade": "6"
+    },
+    {
+      "subDomain": "inquiry-and-sources",
+      "grade": "7"
+    },
+    {
+      "subDomain": "inquiry-and-sources",
+      "grade": "8"
+    },
+    {
+      "subDomain": "inquiry-and-sources",
+      "grade": "9"
+    },
+    {
+      "subDomain": "inquiry-and-sources",
+      "grade": "10"
+    },
+    {
+      "subDomain": "inquiry-and-sources",
+      "grade": "11"
+    },
+    {
+      "subDomain": "inquiry-and-sources",
+      "grade": "12"
+    },
+    {
+      "subDomain": "personal-finance",
+      "grade": "K"
+    },
+    {
+      "subDomain": "personal-finance",
+      "grade": "1"
+    },
+    {
+      "subDomain": "personal-finance",
+      "grade": "2"
+    },
+    {
+      "subDomain": "personal-finance",
+      "grade": "3"
+    },
+    {
+      "subDomain": "personal-finance",
+      "grade": "4"
+    },
+    {
+      "subDomain": "personal-finance",
+      "grade": "5"
+    },
+    {
+      "subDomain": "personal-finance",
+      "grade": "6"
+    },
+    {
+      "subDomain": "personal-finance",
+      "grade": "7"
+    },
+    {
+      "subDomain": "personal-finance",
+      "grade": "8"
+    },
+    {
+      "subDomain": "personal-finance",
+      "grade": "9"
+    },
+    {
+      "subDomain": "personal-finance",
+      "grade": "10"
+    },
+    {
+      "subDomain": "personal-finance",
+      "grade": "11"
+    },
+    {
+      "subDomain": "personal-finance",
+      "grade": "12"
+    }
+  ]
+}

@@ -1,0 +1,363 @@
+{
+  "kind": "aivo.k12-universe/1",
+  "subject": "engineering",
+  "version": "0.1.0-proposed",
+  "status": "proposed",
+  "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
+  "counts": {
+    "entries": 0,
+    "descriptorPending": 0,
+    "byGrade": {},
+    "bySubDomain": {},
+    "gapsWithReason": 0,
+    "cellsMissingReason": 86
+  },
+  "entries": [],
+  "gaps": [],
+  "cellsMissingReason": [
+    {
+      "subDomain": "defining-problems",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "K"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "1"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "2"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "3"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "4"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "5"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "6"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "7"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "8"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "9"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "10"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "11"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "12"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "K"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "1"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "2"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "3"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "4"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "5"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "6"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "7"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "8"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "9"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "10"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "11"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "12"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "K"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "1"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "2"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "3"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "4"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "5"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "6"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "7"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "8"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "9"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "10"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "11"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "12"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "K"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "1"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "2"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "3"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "4"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "5"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "6"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "7"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "8"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "9"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "10"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "11"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "12"
+    },
+    {
+      "subDomain": "structures",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "structures",
+      "grade": "K"
+    },
+    {
+      "subDomain": "structures",
+      "grade": "1"
+    },
+    {
+      "subDomain": "structures",
+      "grade": "2"
+    },
+    {
+      "subDomain": "structures",
+      "grade": "3"
+    },
+    {
+      "subDomain": "structures",
+      "grade": "4"
+    },
+    {
+      "subDomain": "structures",
+      "grade": "5"
+    },
+    {
+      "subDomain": "structures",
+      "grade": "6"
+    },
+    {
+      "subDomain": "structures",
+      "grade": "7"
+    },
+    {
+      "subDomain": "structures",
+      "grade": "8"
+    },
+    {
+      "subDomain": "structures",
+      "grade": "9"
+    },
+    {
+      "subDomain": "structures",
+      "grade": "10"
+    },
+    {
+      "subDomain": "structures",
+      "grade": "11"
+    },
+    {
+      "subDomain": "structures",
+      "grade": "12"
+    },
+    {
+      "subDomain": "simple-machines",
+      "grade": "1"
+    },
+    {
+      "subDomain": "simple-machines",
+      "grade": "2"
+    },
+    {
+      "subDomain": "simple-machines",
+      "grade": "3"
+    },
+    {
+      "subDomain": "simple-machines",
+      "grade": "4"
+    },
+    {
+      "subDomain": "simple-machines",
+      "grade": "5"
+    },
+    {
+      "subDomain": "simple-machines",
+      "grade": "6"
+    },
+    {
+      "subDomain": "simple-machines",
+      "grade": "7"
+    },
+    {
+      "subDomain": "simple-machines",
+      "grade": "8"
+    },
+    {
+      "subDomain": "circuits",
+      "grade": "3"
+    },
+    {
+      "subDomain": "circuits",
+      "grade": "4"
+    },
+    {
+      "subDomain": "circuits",
+      "grade": "5"
+    },
+    {
+      "subDomain": "circuits",
+      "grade": "6"
+    },
+    {
+      "subDomain": "circuits",
+      "grade": "7"
+    },
+    {
+      "subDomain": "circuits",
+      "grade": "8"
+    },
+    {
+      "subDomain": "circuits",
+      "grade": "9"
+    },
+    {
+      "subDomain": "circuits",
+      "grade": "10"
+    },
+    {
+      "subDomain": "circuits",
+      "grade": "11"
+    },
+    {
+      "subDomain": "circuits",
+      "grade": "12"
+    }
+  ]
+}

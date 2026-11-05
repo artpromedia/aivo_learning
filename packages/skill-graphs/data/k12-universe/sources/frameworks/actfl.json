@@ -1,0 +1,138 @@
+{
+  "kind": "aivo.k12-framework-retrieval/1",
+  "framework": "ACTFL-WRS",
+  "retrieved": true,
+  "universeEntries": false,
+  "sourceUrl": "https://www.actfl.org/uploads/files/general/World-ReadinessStandardsforLearningLanguages.pdf",
+  "retrievedAt": "2026-11-05T12:30:44Z",
+  "retrievalMethod": "WebSearch restricted to actfl.org (direct fetch blocked by the session network policy); re-verify with a direct fetch of the official PDF once actfl.org is allowed",
+  "flags": [
+    "retrieval_via_search_snippets",
+    "reverify_direct_fetch"
+  ],
+  "note": "Band-level standards (K-12 by design): stored as frameworkRefs source material for K12-2 skill tagging, not as universe cells \u2014 the world-languages universe is Aivo's grade-by-grade proficiency progression.",
+  "itemCount": 22,
+  "items": [
+    {
+      "code": "actfl.wrs.communication.interpersonal",
+      "descriptor": "Interpersonal Communication \u2014 learner takes part in two-way spoken, signed, or written exchanges, negotiating meaning and sharing information, reactions, feelings, and opinions.",
+      "gradeOrBand": "K-12",
+      "subDomain": "communication"
+    },
+    {
+      "code": "actfl.wrs.communication.interpretive",
+      "descriptor": "Interpretive Communication \u2014 learner makes sense of and analyzes what they hear, read, or view across a range of topics.",
+      "gradeOrBand": "K-12",
+      "subDomain": "communication"
+    },
+    {
+      "code": "actfl.wrs.communication.presentational",
+      "descriptor": "Presentational Communication \u2014 learner delivers information, concepts, and ideas to an audience to inform, explain, persuade, or narrate, choosing suitable media and adjusting to listeners, readers, or viewers.",
+      "gradeOrBand": "K-12",
+      "subDomain": "communication"
+    },
+    {
+      "code": "actfl.wrs.cultures.practices-to-perspectives",
+      "descriptor": "Relating Cultural Practices to Perspectives \u2014 learner uses the target language to examine, explain, and reflect on how a culture's practices connect to its underlying viewpoints.",
+      "gradeOrBand": "K-12",
+      "subDomain": "cultures"
+    },
+    {
+      "code": "actfl.wrs.cultures.products-to-perspectives",
+      "descriptor": "Relating Cultural Products to Perspectives \u2014 learner uses the target language to examine, explain, and reflect on how a culture's products connect to its underlying viewpoints.",
+      "gradeOrBand": "K-12",
+      "subDomain": "cultures"
+    },
+    {
+      "code": "actfl.wrs.connections.making-connections",
+      "descriptor": "Making Connections \u2014 learner builds, reinforces, and extends knowledge of other disciplines through the target language while exercising critical thinking and creative problem solving.",
+      "gradeOrBand": "K-12",
+      "subDomain": "connections"
+    },
+    {
+      "code": "actfl.wrs.connections.acquiring-information",
+      "descriptor": "Acquiring Information and Diverse Perspectives \u2014 learner taps sources available through the target language and its cultures to gather and critically weigh information and differing viewpoints.",
+      "gradeOrBand": "K-12",
+      "subDomain": "connections"
+    },
+    {
+      "code": "actfl.wrs.comparisons.language",
+      "descriptor": "Language Comparisons \u2014 learner probes how language itself works by comparing the language studied with their own.",
+      "gradeOrBand": "K-12",
+      "subDomain": "comparisons"
+    },
+    {
+      "code": "actfl.wrs.comparisons.cultural",
+      "descriptor": "Cultural Comparisons \u2014 learner probes the concept of culture by comparing the cultures studied with their own.",
+      "gradeOrBand": "K-12",
+      "subDomain": "comparisons"
+    },
+    {
+      "code": "actfl.wrs.communities.school-and-global",
+      "descriptor": "School and Global Communities \u2014 learner uses the target language within and beyond the classroom to interact and collaborate in their community and the wider world.",
+      "gradeOrBand": "K-12",
+      "subDomain": "communities"
+    },
+    {
+      "code": "actfl.wrs.communities.lifelong-learning",
+      "descriptor": "Lifelong Learning \u2014 learner sets personal goals and reflects on progress in using languages for enjoyment, enrichment, and advancement.",
+      "gradeOrBand": "K-12",
+      "subDomain": "communities"
+    },
+    {
+      "code": "actfl.level.novice-low",
+      "descriptor": "Novice Low \u2014 lowest sublevel (baseline performance) of the Novice major level on the ACTFL proficiency scale.",
+      "gradeOrBand": "K-12"
+    },
+    {
+      "code": "actfl.level.novice-mid",
+      "descriptor": "Novice Mid \u2014 middle sublevel (solid performance) of the Novice major level.",
+      "gradeOrBand": "K-12"
+    },
+    {
+      "code": "actfl.level.novice-high",
+      "descriptor": "Novice High \u2014 top sublevel of Novice, performing with quality and quantity at the level.",
+      "gradeOrBand": "K-12"
+    },
+    {
+      "code": "actfl.level.intermediate-low",
+      "descriptor": "Intermediate Low \u2014 lowest sublevel (baseline performance) of the Intermediate major level.",
+      "gradeOrBand": "K-12"
+    },
+    {
+      "code": "actfl.level.intermediate-mid",
+      "descriptor": "Intermediate Mid \u2014 middle sublevel (solid performance) of the Intermediate major level.",
+      "gradeOrBand": "K-12"
+    },
+    {
+      "code": "actfl.level.intermediate-high",
+      "descriptor": "Intermediate High \u2014 top sublevel of Intermediate, performing with quality and quantity at the level.",
+      "gradeOrBand": "K-12"
+    },
+    {
+      "code": "actfl.level.advanced-low",
+      "descriptor": "Advanced Low \u2014 lowest sublevel (baseline performance) of the Advanced major level (Advanced sublevels added in the 1999 revision).",
+      "gradeOrBand": "K-12"
+    },
+    {
+      "code": "actfl.level.advanced-mid",
+      "descriptor": "Advanced Mid \u2014 middle sublevel (solid performance) of the Advanced major level.",
+      "gradeOrBand": "K-12"
+    },
+    {
+      "code": "actfl.level.advanced-high",
+      "descriptor": "Advanced High \u2014 top sublevel of Advanced, performing with quality and quantity at the level.",
+      "gradeOrBand": "K-12"
+    },
+    {
+      "code": "actfl.level.superior",
+      "descriptor": "Superior \u2014 major level above Advanced; published with no Low/Mid/High sublevels; the highest rating the ACTFL OPI scale assigns.",
+      "gradeOrBand": "K-12"
+    },
+    {
+      "code": "actfl.level.distinguished",
+      "descriptor": "Distinguished \u2014 highest major level of the scale, added in the 2012 ACTFL Proficiency Guidelines; no sublevels.",
+      "gradeOrBand": "K-12"
+    }
+  ]
+}

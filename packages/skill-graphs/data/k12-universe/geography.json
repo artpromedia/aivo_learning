@@ -1,0 +1,355 @@
+{
+  "kind": "aivo.k12-universe/1",
+  "subject": "geography",
+  "version": "0.1.0-proposed",
+  "status": "proposed",
+  "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
+  "counts": {
+    "entries": 0,
+    "descriptorPending": 0,
+    "byGrade": {},
+    "bySubDomain": {},
+    "gapsWithReason": 0,
+    "cellsMissingReason": 84
+  },
+  "entries": [],
+  "gaps": [],
+  "cellsMissingReason": [
+    {
+      "subDomain": "world-in-spatial-terms",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "world-in-spatial-terms",
+      "grade": "K"
+    },
+    {
+      "subDomain": "world-in-spatial-terms",
+      "grade": "1"
+    },
+    {
+      "subDomain": "world-in-spatial-terms",
+      "grade": "2"
+    },
+    {
+      "subDomain": "world-in-spatial-terms",
+      "grade": "3"
+    },
+    {
+      "subDomain": "world-in-spatial-terms",
+      "grade": "4"
+    },
+    {
+      "subDomain": "world-in-spatial-terms",
+      "grade": "5"
+    },
+    {
+      "subDomain": "world-in-spatial-terms",
+      "grade": "6"
+    },
+    {
+      "subDomain": "world-in-spatial-terms",
+      "grade": "7"
+    },
+    {
+      "subDomain": "world-in-spatial-terms",
+      "grade": "8"
+    },
+    {
+      "subDomain": "world-in-spatial-terms",
+      "grade": "9"
+    },
+    {
+      "subDomain": "world-in-spatial-terms",
+      "grade": "10"
+    },
+    {
+      "subDomain": "world-in-spatial-terms",
+      "grade": "11"
+    },
+    {
+      "subDomain": "world-in-spatial-terms",
+      "grade": "12"
+    },
+    {
+      "subDomain": "places-regions",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "places-regions",
+      "grade": "K"
+    },
+    {
+      "subDomain": "places-regions",
+      "grade": "1"
+    },
+    {
+      "subDomain": "places-regions",
+      "grade": "2"
+    },
+    {
+      "subDomain": "places-regions",
+      "grade": "3"
+    },
+    {
+      "subDomain": "places-regions",
+      "grade": "4"
+    },
+    {
+      "subDomain": "places-regions",
+      "grade": "5"
+    },
+    {
+      "subDomain": "places-regions",
+      "grade": "6"
+    },
+    {
+      "subDomain": "places-regions",
+      "grade": "7"
+    },
+    {
+      "subDomain": "places-regions",
+      "grade": "8"
+    },
+    {
+      "subDomain": "places-regions",
+      "grade": "9"
+    },
+    {
+      "subDomain": "places-regions",
+      "grade": "10"
+    },
+    {
+      "subDomain": "places-regions",
+      "grade": "11"
+    },
+    {
+      "subDomain": "places-regions",
+      "grade": "12"
+    },
+    {
+      "subDomain": "physical-systems",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "physical-systems",
+      "grade": "K"
+    },
+    {
+      "subDomain": "physical-systems",
+      "grade": "1"
+    },
+    {
+      "subDomain": "physical-systems",
+      "grade": "2"
+    },
+    {
+      "subDomain": "physical-systems",
+      "grade": "3"
+    },
+    {
+      "subDomain": "physical-systems",
+      "grade": "4"
+    },
+    {
+      "subDomain": "physical-systems",
+      "grade": "5"
+    },
+    {
+      "subDomain": "physical-systems",
+      "grade": "6"
+    },
+    {
+      "subDomain": "physical-systems",
+      "grade": "7"
+    },
+    {
+      "subDomain": "physical-systems",
+      "grade": "8"
+    },
+    {
+      "subDomain": "physical-systems",
+      "grade": "9"
+    },
+    {
+      "subDomain": "physical-systems",
+      "grade": "10"
+    },
+    {
+      "subDomain": "physical-systems",
+      "grade": "11"
+    },
+    {
+      "subDomain": "physical-systems",
+      "grade": "12"
+    },
+    {
+      "subDomain": "human-systems",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "human-systems",
+      "grade": "K"
+    },
+    {
+      "subDomain": "human-systems",
+      "grade": "1"
+    },
+    {
+      "subDomain": "human-systems",
+      "grade": "2"
+    },
+    {
+      "subDomain": "human-systems",
+      "grade": "3"
+    },
+    {
+      "subDomain": "human-systems",
+      "grade": "4"
+    },
+    {
+      "subDomain": "human-systems",
+      "grade": "5"
+    },
+    {
+      "subDomain": "human-systems",
+      "grade": "6"
+    },
+    {
+      "subDomain": "human-systems",
+      "grade": "7"
+    },
+    {
+      "subDomain": "human-systems",
+      "grade": "8"
+    },
+    {
+      "subDomain": "human-systems",
+      "grade": "9"
+    },
+    {
+      "subDomain": "human-systems",
+      "grade": "10"
+    },
+    {
+      "subDomain": "human-systems",
+      "grade": "11"
+    },
+    {
+      "subDomain": "human-systems",
+      "grade": "12"
+    },
+    {
+      "subDomain": "environment-society",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "environment-society",
+      "grade": "K"
+    },
+    {
+      "subDomain": "environment-society",
+      "grade": "1"
+    },
+    {
+      "subDomain": "environment-society",
+      "grade": "2"
+    },
+    {
+      "subDomain": "environment-society",
+      "grade": "3"
+    },
+    {
+      "subDomain": "environment-society",
+      "grade": "4"
+    },
+    {
+      "subDomain": "environment-society",
+      "grade": "5"
+    },
+    {
+      "subDomain": "environment-society",
+      "grade": "6"
+    },
+    {
+      "subDomain": "environment-society",
+      "grade": "7"
+    },
+    {
+      "subDomain": "environment-society",
+      "grade": "8"
+    },
+    {
+      "subDomain": "environment-society",
+      "grade": "9"
+    },
+    {
+      "subDomain": "environment-society",
+      "grade": "10"
+    },
+    {
+      "subDomain": "environment-society",
+      "grade": "11"
+    },
+    {
+      "subDomain": "environment-society",
+      "grade": "12"
+    },
+    {
+      "subDomain": "uses-of-geography",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "uses-of-geography",
+      "grade": "K"
+    },
+    {
+      "subDomain": "uses-of-geography",
+      "grade": "1"
+    },
+    {
+      "subDomain": "uses-of-geography",
+      "grade": "2"
+    },
+    {
+      "subDomain": "uses-of-geography",
+      "grade": "3"
+    },
+    {
+      "subDomain": "uses-of-geography",
+      "grade": "4"
+    },
+    {
+      "subDomain": "uses-of-geography",
+      "grade": "5"
+    },
+    {
+      "subDomain": "uses-of-geography",
+      "grade": "6"
+    },
+    {
+      "subDomain": "uses-of-geography",
+      "grade": "7"
+    },
+    {
+      "subDomain": "uses-of-geography",
+      "grade": "8"
+    },
+    {
+      "subDomain": "uses-of-geography",
+      "grade": "9"
+    },
+    {
+      "subDomain": "uses-of-geography",
+      "grade": "10"
+    },
+    {
+      "subDomain": "uses-of-geography",
+      "grade": "11"
+    },
+    {
+      "subDomain": "uses-of-geography",
+      "grade": "12"
+    }
+  ]
+}

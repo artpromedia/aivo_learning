@@ -1,0 +1,5083 @@
+{
+  "kind": "aivo.k12-universe/1",
+  "subject": "writing",
+  "version": "0.1.0-proposed",
+  "status": "proposed",
+  "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
+  "counts": {
+    "entries": 307,
+    "descriptorPending": 307,
+    "byGrade": {
+      "1": 24,
+      "2": 22,
+      "3": 42,
+      "4": 43,
+      "5": 41,
+      "6": 40,
+      "7": 37,
+      "8": 39,
+      "K": 19
+    },
+    "bySubDomain": {
+      "informative": 41,
+      "narrative": 38,
+      "opinion-argument": 36,
+      "research": 33,
+      "revision": 30,
+      "sentence-construction": 129
+    },
+    "gapsWithReason": 0,
+    "cellsMissingReason": 32
+  },
+  "entries": [
+    {
+      "id": "u.writing.ccss.w-k-2",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.K.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-k-3",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.K.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-k-1",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.K.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-k-7",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.K.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-k-8",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.K.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-k-5",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.K.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-k-6",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.K.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-k-1",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.K.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-k-1a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.K.1a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-k-1b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.K.1b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-k-1c",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.K.1c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-k-1d",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.K.1d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-k-1e",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.K.1e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-k-1f",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.K.1f",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-k-2",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.K.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-k-2a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.K.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-k-2b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.K.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-k-2c",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.K.2c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-k-2d",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "K",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.K.2d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-1-2",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.1.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-1-3",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.1.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-1-1",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.1.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-1-7",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.1.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-1-8",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.1.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-1-5",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.1.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-1-6",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.1.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-1-1",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.1.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-1-1a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.1.1a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-1-1b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.1.1b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-1-1c",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.1.1c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-1-1d",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.1.1d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-1-1e",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.1.1e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-1-1f",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.1.1f",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-1-1g",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.1.1g",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-1-1h",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.1.1h",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-1-1i",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.1.1i",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-1-1j",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.1.1j",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-1-2",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.1.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-1-2a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.1.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-1-2b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.1.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-1-2c",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.1.2c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-1-2d",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.1.2d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-1-2e",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "1",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.1.2e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-2-2",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.2.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-2-3",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.2.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-2-1",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.2.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-2-7",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.2.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-2-8",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.2.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-2-5",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.2.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-2-6",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.2.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-2-1",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.2.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-2-1a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.2.1a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-2-1b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.2.1b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-2-1c",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.2.1c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-2-1d",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.2.1d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-2-1e",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.2.1e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-2-1f",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.2.1f",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-2-2",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.2.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-2-2a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.2.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-2-2b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.2.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-2-2c",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.2.2c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-2-2d",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.2.2d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-2-2e",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.2.2e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-2-3",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.2.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-2-3a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "2",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.2.3a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-2",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-2a",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-2b",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-2c",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.2c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-2d",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.2d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-3",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-3a",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.3a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-3b",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.3b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-3c",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.3c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-3d",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.3d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-1",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-1a",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.1a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-1b",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.1b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-1c",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.1c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-1d",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.1d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-7",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-8",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-10",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.10",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "subdomain_mapping_soft",
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-4",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-5",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-3-6",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.3.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-1",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-1a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.1a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-1b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.1b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-1c",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.1c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-1d",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.1d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-1e",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.1e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-1f",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.1f",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-1g",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.1g",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-1h",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.1h",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-1i",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.1i",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-2",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-2a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-2b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-2c",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.2c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-2d",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.2d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-2e",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.2e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-2f",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.2f",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-2g",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.2g",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-3",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-3a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.3a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-3-3b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "3",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.3.3b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-2",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-2a",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-2b",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-2c",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.2c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-2d",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.2d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-2e",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.2e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-3",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-3a",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.3a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-3b",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.3b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-3c",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.3c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-3d",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.3d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-3e",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.3e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-1",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-1a",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.1a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-1b",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.1b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-1c",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.1c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-1d",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.1d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-7",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-8",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-9",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.9",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-9a",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.9a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-9b",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.9b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-10",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.10",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "subdomain_mapping_soft",
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-4",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-5",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-4-6",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.4.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-4-1",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.4.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-4-1a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.4.1a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-4-1b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.4.1b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-4-1c",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.4.1c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-4-1d",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.4.1d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-4-1e",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.4.1e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-4-1f",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.4.1f",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-4-1g",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.4.1g",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-4-2",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.4.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-4-2a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.4.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-4-2b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.4.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-4-2c",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.4.2c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-4-2d",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.4.2d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-4-3",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.4.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-4-3a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.4.3a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-4-3b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.4.3b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-4-3c",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "4",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.4.3c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-2",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-2a",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-2b",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-2c",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.2c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-2d",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.2d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-2e",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.2e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-3",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-3a",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.3a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-3b",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.3b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-3c",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.3c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-3d",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.3d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-3e",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.3e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-1",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-1a",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.1a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-1b",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.1b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-1c",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.1c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-1d",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.1d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-7",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-8",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-9",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.9",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-9a",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.9a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-9b",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.9b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-10",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.10",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "subdomain_mapping_soft",
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-4",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-5",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-5-6",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.5.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-5-1",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.5.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-5-1a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.5.1a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-5-1b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.5.1b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-5-1c",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.5.1c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-5-1d",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.5.1d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-5-1e",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.5.1e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-5-2",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.5.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-5-2a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.5.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-5-2b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.5.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-5-2c",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.5.2c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-5-2d",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.5.2d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-5-2e",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.5.2e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-5-3",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.5.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-5-3a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.5.3a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-5-3b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "5",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.5.3b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-2",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-2a",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-2b",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-2c",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.2c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-2d",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.2d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-2e",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.2e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-2f",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.2f",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-3",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-3a",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.3a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-3b",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.3b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-3c",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.3c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-3d",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.3d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-3e",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.3e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-1",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-1a",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.1a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-1b",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.1b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-1c",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.1c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-1d",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.1d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-1e",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.1e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-7",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-8",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-9",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.9",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-9a",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.9a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-9b",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.9b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-10",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.10",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "subdomain_mapping_soft",
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-4",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-5",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-6-6",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.6.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-6-1",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.6.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-6-1a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.6.1a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-6-1b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.6.1b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-6-1c",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.6.1c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-6-1d",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.6.1d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-6-1e",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.6.1e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-6-2",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.6.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-6-2a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.6.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-6-2b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.6.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-6-3",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.6.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-6-3a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.6.3a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-6-3b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "6",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.6.3b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-2",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-2a",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-2b",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-2c",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.2c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-2d",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.2d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-2e",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.2e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-2f",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.2f",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-3",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-3a",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.3a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-3b",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.3b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-3c",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.3c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-3d",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.3d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-3e",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.3e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-1",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-1a",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.1a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-1b",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.1b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-1c",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.1c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-1d",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.1d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-1e",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.1e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-7",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-8",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-9",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.9",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-9a",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.9a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-9b",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.9b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-10",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.10",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "subdomain_mapping_soft",
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-4",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-5",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-7-6",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.7.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-7-1",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.7.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-7-1a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.7.1a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-7-1b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.7.1b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-7-1c",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.7.1c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-7-2",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.7.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-7-2a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.7.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-7-2b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.7.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-7-3",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.7.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-7-3a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "7",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.7.3a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-2",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-2a",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-2b",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-2c",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.2c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-2d",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.2d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-2e",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.2e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-2f",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.2f",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-3",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-3a",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.3a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-3b",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.3b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-3c",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.3c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-3d",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.3d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-3e",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.3e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-1",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-1a",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.1a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-1b",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.1b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-1c",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.1c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-1d",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.1d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-1e",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.1e",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-7",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.7",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-8",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.8",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-9",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.9",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-9a",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.9a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-9b",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.9b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-10",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.10",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "subdomain_mapping_soft",
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-4",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.4",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-5",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.5",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.w-8-6",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.8.6",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-8-1",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.8.1",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-8-1a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.8.1a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-8-1b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.8.1b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-8-1c",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.8.1c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-8-1d",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.8.1d",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-8-2",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.8.2",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-8-2a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.8.2a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-8-2b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.8.2b",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-8-2c",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.8.2c",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-8-3",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.8.3",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss.l-8-3a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "8",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.8.3a",
+        "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
+      },
+      "descriptor": "",
+      "flags": [
+        "descriptor_pending"
+      ],
+      "status": "proposed"
+    }
+  ],
+  "gaps": [],
+  "cellsMissingReason": [
+    {
+      "subDomain": "handwriting-transcription",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "handwriting-transcription",
+      "grade": "K"
+    },
+    {
+      "subDomain": "handwriting-transcription",
+      "grade": "1"
+    },
+    {
+      "subDomain": "handwriting-transcription",
+      "grade": "2"
+    },
+    {
+      "subDomain": "handwriting-transcription",
+      "grade": "3"
+    },
+    {
+      "subDomain": "handwriting-transcription",
+      "grade": "4"
+    },
+    {
+      "subDomain": "handwriting-transcription",
+      "grade": "5"
+    },
+    {
+      "subDomain": "opinion-argument",
+      "grade": "9"
+    },
+    {
+      "subDomain": "opinion-argument",
+      "grade": "10"
+    },
+    {
+      "subDomain": "opinion-argument",
+      "grade": "11"
+    },
+    {
+      "subDomain": "opinion-argument",
+      "grade": "12"
+    },
+    {
+      "subDomain": "informative",
+      "grade": "9"
+    },
+    {
+      "subDomain": "informative",
+      "grade": "10"
+    },
+    {
+      "subDomain": "informative",
+      "grade": "11"
+    },
+    {
+      "subDomain": "informative",
+      "grade": "12"
+    },
+    {
+      "subDomain": "narrative",
+      "grade": "9"
+    },
+    {
+      "subDomain": "narrative",
+      "grade": "10"
+    },
+    {
+      "subDomain": "narrative",
+      "grade": "11"
+    },
+    {
+      "subDomain": "narrative",
+      "grade": "12"
+    },
+    {
+      "subDomain": "revision",
+      "grade": "9"
+    },
+    {
+      "subDomain": "revision",
+      "grade": "10"
+    },
+    {
+      "subDomain": "revision",
+      "grade": "11"
+    },
+    {
+      "subDomain": "revision",
+      "grade": "12"
+    },
+    {
+      "subDomain": "research",
+      "grade": "9"
+    },
+    {
+      "subDomain": "research",
+      "grade": "10"
+    },
+    {
+      "subDomain": "research",
+      "grade": "11"
+    },
+    {
+      "subDomain": "research",
+      "grade": "12"
+    },
+    {
+      "subDomain": "sentence-construction",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "sentence-construction",
+      "grade": "9"
+    },
+    {
+      "subDomain": "sentence-construction",
+      "grade": "10"
+    },
+    {
+      "subDomain": "sentence-construction",
+      "grade": "11"
+    },
+    {
+      "subDomain": "sentence-construction",
+      "grade": "12"
+    }
+  ]
+}

@@ -1,0 +1,295 @@
+{
+  "kind": "aivo.k12-universe/1",
+  "subject": "coding",
+  "version": "0.1.0-proposed",
+  "status": "proposed",
+  "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
+  "counts": {
+    "entries": 0,
+    "descriptorPending": 0,
+    "byGrade": {},
+    "bySubDomain": {},
+    "gapsWithReason": 0,
+    "cellsMissingReason": 69
+  },
+  "entries": [],
+  "gaps": [],
+  "cellsMissingReason": [
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "K"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "1"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "2"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "3"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "4"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "5"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "6"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "7"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "8"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "9"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "10"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "11"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "12"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "K"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "1"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "2"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "3"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "4"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "5"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "6"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "7"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "8"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "9"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "10"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "11"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "12"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "K"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "1"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "2"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "3"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "4"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "5"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "6"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "7"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "8"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "9"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "10"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "11"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "12"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "K"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "1"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "2"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "3"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "4"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "5"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "6"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "7"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "8"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "9"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "10"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "11"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "12"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "K"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "1"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "2"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "3"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "4"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "5"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "6"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "7"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "8"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "9"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "10"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "11"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "12"
+    }
+  ]
+}

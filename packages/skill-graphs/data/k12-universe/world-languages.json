@@ -1,0 +1,423 @@
+{
+  "kind": "aivo.k12-universe/1",
+  "subject": "world-languages",
+  "version": "0.1.0-proposed",
+  "status": "proposed",
+  "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
+  "counts": {
+    "entries": 0,
+    "descriptorPending": 0,
+    "byGrade": {},
+    "bySubDomain": {},
+    "gapsWithReason": 0,
+    "cellsMissingReason": 101
+  },
+  "entries": [],
+  "gaps": [],
+  "cellsMissingReason": [
+    {
+      "subDomain": "interpersonal-communication",
+      "grade": "K"
+    },
+    {
+      "subDomain": "interpersonal-communication",
+      "grade": "1"
+    },
+    {
+      "subDomain": "interpersonal-communication",
+      "grade": "2"
+    },
+    {
+      "subDomain": "interpersonal-communication",
+      "grade": "3"
+    },
+    {
+      "subDomain": "interpersonal-communication",
+      "grade": "4"
+    },
+    {
+      "subDomain": "interpersonal-communication",
+      "grade": "5"
+    },
+    {
+      "subDomain": "interpersonal-communication",
+      "grade": "6"
+    },
+    {
+      "subDomain": "interpersonal-communication",
+      "grade": "7"
+    },
+    {
+      "subDomain": "interpersonal-communication",
+      "grade": "8"
+    },
+    {
+      "subDomain": "interpersonal-communication",
+      "grade": "9"
+    },
+    {
+      "subDomain": "interpersonal-communication",
+      "grade": "10"
+    },
+    {
+      "subDomain": "interpersonal-communication",
+      "grade": "11"
+    },
+    {
+      "subDomain": "interpersonal-communication",
+      "grade": "12"
+    },
+    {
+      "subDomain": "interpretive-listening",
+      "grade": "K"
+    },
+    {
+      "subDomain": "interpretive-listening",
+      "grade": "1"
+    },
+    {
+      "subDomain": "interpretive-listening",
+      "grade": "2"
+    },
+    {
+      "subDomain": "interpretive-listening",
+      "grade": "3"
+    },
+    {
+      "subDomain": "interpretive-listening",
+      "grade": "4"
+    },
+    {
+      "subDomain": "interpretive-listening",
+      "grade": "5"
+    },
+    {
+      "subDomain": "interpretive-listening",
+      "grade": "6"
+    },
+    {
+      "subDomain": "interpretive-listening",
+      "grade": "7"
+    },
+    {
+      "subDomain": "interpretive-listening",
+      "grade": "8"
+    },
+    {
+      "subDomain": "interpretive-listening",
+      "grade": "9"
+    },
+    {
+      "subDomain": "interpretive-listening",
+      "grade": "10"
+    },
+    {
+      "subDomain": "interpretive-listening",
+      "grade": "11"
+    },
+    {
+      "subDomain": "interpretive-listening",
+      "grade": "12"
+    },
+    {
+      "subDomain": "interpretive-reading",
+      "grade": "1"
+    },
+    {
+      "subDomain": "interpretive-reading",
+      "grade": "2"
+    },
+    {
+      "subDomain": "interpretive-reading",
+      "grade": "3"
+    },
+    {
+      "subDomain": "interpretive-reading",
+      "grade": "4"
+    },
+    {
+      "subDomain": "interpretive-reading",
+      "grade": "5"
+    },
+    {
+      "subDomain": "interpretive-reading",
+      "grade": "6"
+    },
+    {
+      "subDomain": "interpretive-reading",
+      "grade": "7"
+    },
+    {
+      "subDomain": "interpretive-reading",
+      "grade": "8"
+    },
+    {
+      "subDomain": "interpretive-reading",
+      "grade": "9"
+    },
+    {
+      "subDomain": "interpretive-reading",
+      "grade": "10"
+    },
+    {
+      "subDomain": "interpretive-reading",
+      "grade": "11"
+    },
+    {
+      "subDomain": "interpretive-reading",
+      "grade": "12"
+    },
+    {
+      "subDomain": "presentational-speaking",
+      "grade": "K"
+    },
+    {
+      "subDomain": "presentational-speaking",
+      "grade": "1"
+    },
+    {
+      "subDomain": "presentational-speaking",
+      "grade": "2"
+    },
+    {
+      "subDomain": "presentational-speaking",
+      "grade": "3"
+    },
+    {
+      "subDomain": "presentational-speaking",
+      "grade": "4"
+    },
+    {
+      "subDomain": "presentational-speaking",
+      "grade": "5"
+    },
+    {
+      "subDomain": "presentational-speaking",
+      "grade": "6"
+    },
+    {
+      "subDomain": "presentational-speaking",
+      "grade": "7"
+    },
+    {
+      "subDomain": "presentational-speaking",
+      "grade": "8"
+    },
+    {
+      "subDomain": "presentational-speaking",
+      "grade": "9"
+    },
+    {
+      "subDomain": "presentational-speaking",
+      "grade": "10"
+    },
+    {
+      "subDomain": "presentational-speaking",
+      "grade": "11"
+    },
+    {
+      "subDomain": "presentational-speaking",
+      "grade": "12"
+    },
+    {
+      "subDomain": "presentational-writing",
+      "grade": "1"
+    },
+    {
+      "subDomain": "presentational-writing",
+      "grade": "2"
+    },
+    {
+      "subDomain": "presentational-writing",
+      "grade": "3"
+    },
+    {
+      "subDomain": "presentational-writing",
+      "grade": "4"
+    },
+    {
+      "subDomain": "presentational-writing",
+      "grade": "5"
+    },
+    {
+      "subDomain": "presentational-writing",
+      "grade": "6"
+    },
+    {
+      "subDomain": "presentational-writing",
+      "grade": "7"
+    },
+    {
+      "subDomain": "presentational-writing",
+      "grade": "8"
+    },
+    {
+      "subDomain": "presentational-writing",
+      "grade": "9"
+    },
+    {
+      "subDomain": "presentational-writing",
+      "grade": "10"
+    },
+    {
+      "subDomain": "presentational-writing",
+      "grade": "11"
+    },
+    {
+      "subDomain": "presentational-writing",
+      "grade": "12"
+    },
+    {
+      "subDomain": "culture",
+      "grade": "K"
+    },
+    {
+      "subDomain": "culture",
+      "grade": "1"
+    },
+    {
+      "subDomain": "culture",
+      "grade": "2"
+    },
+    {
+      "subDomain": "culture",
+      "grade": "3"
+    },
+    {
+      "subDomain": "culture",
+      "grade": "4"
+    },
+    {
+      "subDomain": "culture",
+      "grade": "5"
+    },
+    {
+      "subDomain": "culture",
+      "grade": "6"
+    },
+    {
+      "subDomain": "culture",
+      "grade": "7"
+    },
+    {
+      "subDomain": "culture",
+      "grade": "8"
+    },
+    {
+      "subDomain": "culture",
+      "grade": "9"
+    },
+    {
+      "subDomain": "culture",
+      "grade": "10"
+    },
+    {
+      "subDomain": "culture",
+      "grade": "11"
+    },
+    {
+      "subDomain": "culture",
+      "grade": "12"
+    },
+    {
+      "subDomain": "connections-comparisons-communities",
+      "grade": "K"
+    },
+    {
+      "subDomain": "connections-comparisons-communities",
+      "grade": "1"
+    },
+    {
+      "subDomain": "connections-comparisons-communities",
+      "grade": "2"
+    },
+    {
+      "subDomain": "connections-comparisons-communities",
+      "grade": "3"
+    },
+    {
+      "subDomain": "connections-comparisons-communities",
+      "grade": "4"
+    },
+    {
+      "subDomain": "connections-comparisons-communities",
+      "grade": "5"
+    },
+    {
+      "subDomain": "connections-comparisons-communities",
+      "grade": "6"
+    },
+    {
+      "subDomain": "connections-comparisons-communities",
+      "grade": "7"
+    },
+    {
+      "subDomain": "connections-comparisons-communities",
+      "grade": "8"
+    },
+    {
+      "subDomain": "connections-comparisons-communities",
+      "grade": "9"
+    },
+    {
+      "subDomain": "connections-comparisons-communities",
+      "grade": "10"
+    },
+    {
+      "subDomain": "connections-comparisons-communities",
+      "grade": "11"
+    },
+    {
+      "subDomain": "connections-comparisons-communities",
+      "grade": "12"
+    },
+    {
+      "subDomain": "scripts-writing-systems",
+      "grade": "1"
+    },
+    {
+      "subDomain": "scripts-writing-systems",
+      "grade": "2"
+    },
+    {
+      "subDomain": "scripts-writing-systems",
+      "grade": "3"
+    },
+    {
+      "subDomain": "scripts-writing-systems",
+      "grade": "4"
+    },
+    {
+      "subDomain": "scripts-writing-systems",
+      "grade": "5"
+    },
+    {
+      "subDomain": "scripts-writing-systems",
+      "grade": "6"
+    },
+    {
+      "subDomain": "scripts-writing-systems",
+      "grade": "7"
+    },
+    {
+      "subDomain": "scripts-writing-systems",
+      "grade": "8"
+    },
+    {
+      "subDomain": "scripts-writing-systems",
+      "grade": "9"
+    },
+    {
+      "subDomain": "scripts-writing-systems",
+      "grade": "10"
+    },
+    {
+      "subDomain": "scripts-writing-systems",
+      "grade": "11"
+    },
+    {
+      "subDomain": "scripts-writing-systems",
+      "grade": "12"
+    }
+  ]
+}

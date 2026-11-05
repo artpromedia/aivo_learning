@@ -1,0 +1,311 @@
+{
+  "kind": "aivo.k12-universe/1",
+  "subject": "science",
+  "version": "0.1.0-proposed",
+  "status": "proposed",
+  "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
+  "counts": {
+    "entries": 0,
+    "descriptorPending": 0,
+    "byGrade": {},
+    "bySubDomain": {},
+    "gapsWithReason": 0,
+    "cellsMissingReason": 73
+  },
+  "entries": [],
+  "gaps": [],
+  "cellsMissingReason": [
+    {
+      "subDomain": "physical-science",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "physical-science",
+      "grade": "K"
+    },
+    {
+      "subDomain": "physical-science",
+      "grade": "1"
+    },
+    {
+      "subDomain": "physical-science",
+      "grade": "2"
+    },
+    {
+      "subDomain": "physical-science",
+      "grade": "3"
+    },
+    {
+      "subDomain": "physical-science",
+      "grade": "4"
+    },
+    {
+      "subDomain": "physical-science",
+      "grade": "5"
+    },
+    {
+      "subDomain": "physical-science",
+      "grade": "6"
+    },
+    {
+      "subDomain": "physical-science",
+      "grade": "7"
+    },
+    {
+      "subDomain": "physical-science",
+      "grade": "8"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "K"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "1"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "2"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "3"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "4"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "5"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "6"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "7"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "8"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "K"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "1"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "2"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "3"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "4"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "5"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "6"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "7"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "8"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "K"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "1"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "2"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "3"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "4"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "5"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "6"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "7"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "8"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "9"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "10"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "11"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "12"
+    },
+    {
+      "subDomain": "science-practices",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "science-practices",
+      "grade": "K"
+    },
+    {
+      "subDomain": "science-practices",
+      "grade": "1"
+    },
+    {
+      "subDomain": "science-practices",
+      "grade": "2"
+    },
+    {
+      "subDomain": "science-practices",
+      "grade": "3"
+    },
+    {
+      "subDomain": "science-practices",
+      "grade": "4"
+    },
+    {
+      "subDomain": "science-practices",
+      "grade": "5"
+    },
+    {
+      "subDomain": "science-practices",
+      "grade": "6"
+    },
+    {
+      "subDomain": "science-practices",
+      "grade": "7"
+    },
+    {
+      "subDomain": "science-practices",
+      "grade": "8"
+    },
+    {
+      "subDomain": "biology",
+      "grade": "9"
+    },
+    {
+      "subDomain": "biology",
+      "grade": "10"
+    },
+    {
+      "subDomain": "biology",
+      "grade": "11"
+    },
+    {
+      "subDomain": "biology",
+      "grade": "12"
+    },
+    {
+      "subDomain": "chemistry",
+      "grade": "9"
+    },
+    {
+      "subDomain": "chemistry",
+      "grade": "10"
+    },
+    {
+      "subDomain": "chemistry",
+      "grade": "11"
+    },
+    {
+      "subDomain": "chemistry",
+      "grade": "12"
+    },
+    {
+      "subDomain": "physics",
+      "grade": "9"
+    },
+    {
+      "subDomain": "physics",
+      "grade": "10"
+    },
+    {
+      "subDomain": "physics",
+      "grade": "11"
+    },
+    {
+      "subDomain": "physics",
+      "grade": "12"
+    },
+    {
+      "subDomain": "earth-space-hs",
+      "grade": "9"
+    },
+    {
+      "subDomain": "earth-space-hs",
+      "grade": "10"
+    },
+    {
+      "subDomain": "earth-space-hs",
+      "grade": "11"
+    },
+    {
+      "subDomain": "earth-space-hs",
+      "grade": "12"
+    },
+    {
+      "subDomain": "environmental-science",
+      "grade": "9"
+    },
+    {
+      "subDomain": "environmental-science",
+      "grade": "10"
+    },
+    {
+      "subDomain": "environmental-science",
+      "grade": "11"
+    },
+    {
+      "subDomain": "environmental-science",
+      "grade": "12"
+    }
+  ]
+}

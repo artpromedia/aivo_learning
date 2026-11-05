@@ -1,0 +1,387 @@
+{
+  "kind": "aivo.k12-universe/1",
+  "subject": "music",
+  "version": "0.1.0-proposed",
+  "status": "proposed",
+  "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
+  "counts": {
+    "entries": 0,
+    "descriptorPending": 0,
+    "byGrade": {},
+    "bySubDomain": {},
+    "gapsWithReason": 0,
+    "cellsMissingReason": 92
+  },
+  "entries": [],
+  "gaps": [],
+  "cellsMissingReason": [
+    {
+      "subDomain": "rhythm-meter",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "rhythm-meter",
+      "grade": "K"
+    },
+    {
+      "subDomain": "rhythm-meter",
+      "grade": "1"
+    },
+    {
+      "subDomain": "rhythm-meter",
+      "grade": "2"
+    },
+    {
+      "subDomain": "rhythm-meter",
+      "grade": "3"
+    },
+    {
+      "subDomain": "rhythm-meter",
+      "grade": "4"
+    },
+    {
+      "subDomain": "rhythm-meter",
+      "grade": "5"
+    },
+    {
+      "subDomain": "rhythm-meter",
+      "grade": "6"
+    },
+    {
+      "subDomain": "rhythm-meter",
+      "grade": "7"
+    },
+    {
+      "subDomain": "rhythm-meter",
+      "grade": "8"
+    },
+    {
+      "subDomain": "rhythm-meter",
+      "grade": "9"
+    },
+    {
+      "subDomain": "rhythm-meter",
+      "grade": "10"
+    },
+    {
+      "subDomain": "rhythm-meter",
+      "grade": "11"
+    },
+    {
+      "subDomain": "rhythm-meter",
+      "grade": "12"
+    },
+    {
+      "subDomain": "pitch-melody",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "pitch-melody",
+      "grade": "K"
+    },
+    {
+      "subDomain": "pitch-melody",
+      "grade": "1"
+    },
+    {
+      "subDomain": "pitch-melody",
+      "grade": "2"
+    },
+    {
+      "subDomain": "pitch-melody",
+      "grade": "3"
+    },
+    {
+      "subDomain": "pitch-melody",
+      "grade": "4"
+    },
+    {
+      "subDomain": "pitch-melody",
+      "grade": "5"
+    },
+    {
+      "subDomain": "pitch-melody",
+      "grade": "6"
+    },
+    {
+      "subDomain": "pitch-melody",
+      "grade": "7"
+    },
+    {
+      "subDomain": "pitch-melody",
+      "grade": "8"
+    },
+    {
+      "subDomain": "pitch-melody",
+      "grade": "9"
+    },
+    {
+      "subDomain": "pitch-melody",
+      "grade": "10"
+    },
+    {
+      "subDomain": "pitch-melody",
+      "grade": "11"
+    },
+    {
+      "subDomain": "pitch-melody",
+      "grade": "12"
+    },
+    {
+      "subDomain": "harmony",
+      "grade": "3"
+    },
+    {
+      "subDomain": "harmony",
+      "grade": "4"
+    },
+    {
+      "subDomain": "harmony",
+      "grade": "5"
+    },
+    {
+      "subDomain": "harmony",
+      "grade": "6"
+    },
+    {
+      "subDomain": "harmony",
+      "grade": "7"
+    },
+    {
+      "subDomain": "harmony",
+      "grade": "8"
+    },
+    {
+      "subDomain": "harmony",
+      "grade": "9"
+    },
+    {
+      "subDomain": "harmony",
+      "grade": "10"
+    },
+    {
+      "subDomain": "harmony",
+      "grade": "11"
+    },
+    {
+      "subDomain": "harmony",
+      "grade": "12"
+    },
+    {
+      "subDomain": "notation",
+      "grade": "K"
+    },
+    {
+      "subDomain": "notation",
+      "grade": "1"
+    },
+    {
+      "subDomain": "notation",
+      "grade": "2"
+    },
+    {
+      "subDomain": "notation",
+      "grade": "3"
+    },
+    {
+      "subDomain": "notation",
+      "grade": "4"
+    },
+    {
+      "subDomain": "notation",
+      "grade": "5"
+    },
+    {
+      "subDomain": "notation",
+      "grade": "6"
+    },
+    {
+      "subDomain": "notation",
+      "grade": "7"
+    },
+    {
+      "subDomain": "notation",
+      "grade": "8"
+    },
+    {
+      "subDomain": "notation",
+      "grade": "9"
+    },
+    {
+      "subDomain": "notation",
+      "grade": "10"
+    },
+    {
+      "subDomain": "notation",
+      "grade": "11"
+    },
+    {
+      "subDomain": "notation",
+      "grade": "12"
+    },
+    {
+      "subDomain": "dynamics-expression",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "dynamics-expression",
+      "grade": "K"
+    },
+    {
+      "subDomain": "dynamics-expression",
+      "grade": "1"
+    },
+    {
+      "subDomain": "dynamics-expression",
+      "grade": "2"
+    },
+    {
+      "subDomain": "dynamics-expression",
+      "grade": "3"
+    },
+    {
+      "subDomain": "dynamics-expression",
+      "grade": "4"
+    },
+    {
+      "subDomain": "dynamics-expression",
+      "grade": "5"
+    },
+    {
+      "subDomain": "dynamics-expression",
+      "grade": "6"
+    },
+    {
+      "subDomain": "dynamics-expression",
+      "grade": "7"
+    },
+    {
+      "subDomain": "dynamics-expression",
+      "grade": "8"
+    },
+    {
+      "subDomain": "dynamics-expression",
+      "grade": "9"
+    },
+    {
+      "subDomain": "dynamics-expression",
+      "grade": "10"
+    },
+    {
+      "subDomain": "dynamics-expression",
+      "grade": "11"
+    },
+    {
+      "subDomain": "dynamics-expression",
+      "grade": "12"
+    },
+    {
+      "subDomain": "listening",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "listening",
+      "grade": "K"
+    },
+    {
+      "subDomain": "listening",
+      "grade": "1"
+    },
+    {
+      "subDomain": "listening",
+      "grade": "2"
+    },
+    {
+      "subDomain": "listening",
+      "grade": "3"
+    },
+    {
+      "subDomain": "listening",
+      "grade": "4"
+    },
+    {
+      "subDomain": "listening",
+      "grade": "5"
+    },
+    {
+      "subDomain": "listening",
+      "grade": "6"
+    },
+    {
+      "subDomain": "listening",
+      "grade": "7"
+    },
+    {
+      "subDomain": "listening",
+      "grade": "8"
+    },
+    {
+      "subDomain": "listening",
+      "grade": "9"
+    },
+    {
+      "subDomain": "listening",
+      "grade": "10"
+    },
+    {
+      "subDomain": "listening",
+      "grade": "11"
+    },
+    {
+      "subDomain": "listening",
+      "grade": "12"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "K"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "1"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "2"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "3"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "4"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "5"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "6"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "7"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "8"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "9"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "10"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "11"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "12"
+    }
+  ]
+}

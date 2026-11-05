@@ -1,0 +1,419 @@
+{
+  "kind": "aivo.k12-universe/1",
+  "subject": "art",
+  "version": "0.1.0-proposed",
+  "status": "proposed",
+  "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
+  "counts": {
+    "entries": 0,
+    "descriptorPending": 0,
+    "byGrade": {},
+    "bySubDomain": {},
+    "gapsWithReason": 0,
+    "cellsMissingReason": 100
+  },
+  "entries": [],
+  "gaps": [],
+  "cellsMissingReason": [
+    {
+      "subDomain": "elements-principles",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "elements-principles",
+      "grade": "K"
+    },
+    {
+      "subDomain": "elements-principles",
+      "grade": "1"
+    },
+    {
+      "subDomain": "elements-principles",
+      "grade": "2"
+    },
+    {
+      "subDomain": "elements-principles",
+      "grade": "3"
+    },
+    {
+      "subDomain": "elements-principles",
+      "grade": "4"
+    },
+    {
+      "subDomain": "elements-principles",
+      "grade": "5"
+    },
+    {
+      "subDomain": "elements-principles",
+      "grade": "6"
+    },
+    {
+      "subDomain": "elements-principles",
+      "grade": "7"
+    },
+    {
+      "subDomain": "elements-principles",
+      "grade": "8"
+    },
+    {
+      "subDomain": "elements-principles",
+      "grade": "9"
+    },
+    {
+      "subDomain": "elements-principles",
+      "grade": "10"
+    },
+    {
+      "subDomain": "elements-principles",
+      "grade": "11"
+    },
+    {
+      "subDomain": "elements-principles",
+      "grade": "12"
+    },
+    {
+      "subDomain": "color",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "color",
+      "grade": "K"
+    },
+    {
+      "subDomain": "color",
+      "grade": "1"
+    },
+    {
+      "subDomain": "color",
+      "grade": "2"
+    },
+    {
+      "subDomain": "color",
+      "grade": "3"
+    },
+    {
+      "subDomain": "color",
+      "grade": "4"
+    },
+    {
+      "subDomain": "color",
+      "grade": "5"
+    },
+    {
+      "subDomain": "color",
+      "grade": "6"
+    },
+    {
+      "subDomain": "color",
+      "grade": "7"
+    },
+    {
+      "subDomain": "color",
+      "grade": "8"
+    },
+    {
+      "subDomain": "color",
+      "grade": "9"
+    },
+    {
+      "subDomain": "color",
+      "grade": "10"
+    },
+    {
+      "subDomain": "color",
+      "grade": "11"
+    },
+    {
+      "subDomain": "color",
+      "grade": "12"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "K"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "1"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "2"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "3"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "4"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "5"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "6"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "7"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "8"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "9"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "10"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "11"
+    },
+    {
+      "subDomain": "composition",
+      "grade": "12"
+    },
+    {
+      "subDomain": "media-making",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "media-making",
+      "grade": "K"
+    },
+    {
+      "subDomain": "media-making",
+      "grade": "1"
+    },
+    {
+      "subDomain": "media-making",
+      "grade": "2"
+    },
+    {
+      "subDomain": "media-making",
+      "grade": "3"
+    },
+    {
+      "subDomain": "media-making",
+      "grade": "4"
+    },
+    {
+      "subDomain": "media-making",
+      "grade": "5"
+    },
+    {
+      "subDomain": "media-making",
+      "grade": "6"
+    },
+    {
+      "subDomain": "media-making",
+      "grade": "7"
+    },
+    {
+      "subDomain": "media-making",
+      "grade": "8"
+    },
+    {
+      "subDomain": "media-making",
+      "grade": "9"
+    },
+    {
+      "subDomain": "media-making",
+      "grade": "10"
+    },
+    {
+      "subDomain": "media-making",
+      "grade": "11"
+    },
+    {
+      "subDomain": "media-making",
+      "grade": "12"
+    },
+    {
+      "subDomain": "creative-process",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "creative-process",
+      "grade": "K"
+    },
+    {
+      "subDomain": "creative-process",
+      "grade": "1"
+    },
+    {
+      "subDomain": "creative-process",
+      "grade": "2"
+    },
+    {
+      "subDomain": "creative-process",
+      "grade": "3"
+    },
+    {
+      "subDomain": "creative-process",
+      "grade": "4"
+    },
+    {
+      "subDomain": "creative-process",
+      "grade": "5"
+    },
+    {
+      "subDomain": "creative-process",
+      "grade": "6"
+    },
+    {
+      "subDomain": "creative-process",
+      "grade": "7"
+    },
+    {
+      "subDomain": "creative-process",
+      "grade": "8"
+    },
+    {
+      "subDomain": "creative-process",
+      "grade": "9"
+    },
+    {
+      "subDomain": "creative-process",
+      "grade": "10"
+    },
+    {
+      "subDomain": "creative-process",
+      "grade": "11"
+    },
+    {
+      "subDomain": "creative-process",
+      "grade": "12"
+    },
+    {
+      "subDomain": "critique",
+      "grade": "1"
+    },
+    {
+      "subDomain": "critique",
+      "grade": "2"
+    },
+    {
+      "subDomain": "critique",
+      "grade": "3"
+    },
+    {
+      "subDomain": "critique",
+      "grade": "4"
+    },
+    {
+      "subDomain": "critique",
+      "grade": "5"
+    },
+    {
+      "subDomain": "critique",
+      "grade": "6"
+    },
+    {
+      "subDomain": "critique",
+      "grade": "7"
+    },
+    {
+      "subDomain": "critique",
+      "grade": "8"
+    },
+    {
+      "subDomain": "critique",
+      "grade": "9"
+    },
+    {
+      "subDomain": "critique",
+      "grade": "10"
+    },
+    {
+      "subDomain": "critique",
+      "grade": "11"
+    },
+    {
+      "subDomain": "critique",
+      "grade": "12"
+    },
+    {
+      "subDomain": "art-history-culture",
+      "grade": "1"
+    },
+    {
+      "subDomain": "art-history-culture",
+      "grade": "2"
+    },
+    {
+      "subDomain": "art-history-culture",
+      "grade": "3"
+    },
+    {
+      "subDomain": "art-history-culture",
+      "grade": "4"
+    },
+    {
+      "subDomain": "art-history-culture",
+      "grade": "5"
+    },
+    {
+      "subDomain": "art-history-culture",
+      "grade": "6"
+    },
+    {
+      "subDomain": "art-history-culture",
+      "grade": "7"
+    },
+    {
+      "subDomain": "art-history-culture",
+      "grade": "8"
+    },
+    {
+      "subDomain": "art-history-culture",
+      "grade": "9"
+    },
+    {
+      "subDomain": "art-history-culture",
+      "grade": "10"
+    },
+    {
+      "subDomain": "art-history-culture",
+      "grade": "11"
+    },
+    {
+      "subDomain": "art-history-culture",
+      "grade": "12"
+    },
+    {
+      "subDomain": "portfolio",
+      "grade": "6"
+    },
+    {
+      "subDomain": "portfolio",
+      "grade": "7"
+    },
+    {
+      "subDomain": "portfolio",
+      "grade": "8"
+    },
+    {
+      "subDomain": "portfolio",
+      "grade": "9"
+    },
+    {
+      "subDomain": "portfolio",
+      "grade": "10"
+    },
+    {
+      "subDomain": "portfolio",
+      "grade": "11"
+    },
+    {
+      "subDomain": "portfolio",
+      "grade": "12"
+    }
+  ]
+}

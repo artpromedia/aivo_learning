@@ -1,0 +1,399 @@
+{
+  "kind": "aivo.k12-universe/1",
+  "subject": "physical-education",
+  "version": "0.1.0-proposed",
+  "status": "proposed",
+  "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
+  "counts": {
+    "entries": 0,
+    "descriptorPending": 0,
+    "byGrade": {},
+    "bySubDomain": {},
+    "gapsWithReason": 0,
+    "cellsMissingReason": 95
+  },
+  "entries": [],
+  "gaps": [],
+  "cellsMissingReason": [
+    {
+      "subDomain": "motor-skills",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "motor-skills",
+      "grade": "K"
+    },
+    {
+      "subDomain": "motor-skills",
+      "grade": "1"
+    },
+    {
+      "subDomain": "motor-skills",
+      "grade": "2"
+    },
+    {
+      "subDomain": "motor-skills",
+      "grade": "3"
+    },
+    {
+      "subDomain": "motor-skills",
+      "grade": "4"
+    },
+    {
+      "subDomain": "motor-skills",
+      "grade": "5"
+    },
+    {
+      "subDomain": "motor-skills",
+      "grade": "6"
+    },
+    {
+      "subDomain": "motor-skills",
+      "grade": "7"
+    },
+    {
+      "subDomain": "motor-skills",
+      "grade": "8"
+    },
+    {
+      "subDomain": "motor-skills",
+      "grade": "9"
+    },
+    {
+      "subDomain": "motor-skills",
+      "grade": "10"
+    },
+    {
+      "subDomain": "motor-skills",
+      "grade": "11"
+    },
+    {
+      "subDomain": "motor-skills",
+      "grade": "12"
+    },
+    {
+      "subDomain": "movement-concepts",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "movement-concepts",
+      "grade": "K"
+    },
+    {
+      "subDomain": "movement-concepts",
+      "grade": "1"
+    },
+    {
+      "subDomain": "movement-concepts",
+      "grade": "2"
+    },
+    {
+      "subDomain": "movement-concepts",
+      "grade": "3"
+    },
+    {
+      "subDomain": "movement-concepts",
+      "grade": "4"
+    },
+    {
+      "subDomain": "movement-concepts",
+      "grade": "5"
+    },
+    {
+      "subDomain": "movement-concepts",
+      "grade": "6"
+    },
+    {
+      "subDomain": "movement-concepts",
+      "grade": "7"
+    },
+    {
+      "subDomain": "movement-concepts",
+      "grade": "8"
+    },
+    {
+      "subDomain": "movement-concepts",
+      "grade": "9"
+    },
+    {
+      "subDomain": "movement-concepts",
+      "grade": "10"
+    },
+    {
+      "subDomain": "movement-concepts",
+      "grade": "11"
+    },
+    {
+      "subDomain": "movement-concepts",
+      "grade": "12"
+    },
+    {
+      "subDomain": "fitness",
+      "grade": "K"
+    },
+    {
+      "subDomain": "fitness",
+      "grade": "1"
+    },
+    {
+      "subDomain": "fitness",
+      "grade": "2"
+    },
+    {
+      "subDomain": "fitness",
+      "grade": "3"
+    },
+    {
+      "subDomain": "fitness",
+      "grade": "4"
+    },
+    {
+      "subDomain": "fitness",
+      "grade": "5"
+    },
+    {
+      "subDomain": "fitness",
+      "grade": "6"
+    },
+    {
+      "subDomain": "fitness",
+      "grade": "7"
+    },
+    {
+      "subDomain": "fitness",
+      "grade": "8"
+    },
+    {
+      "subDomain": "fitness",
+      "grade": "9"
+    },
+    {
+      "subDomain": "fitness",
+      "grade": "10"
+    },
+    {
+      "subDomain": "fitness",
+      "grade": "11"
+    },
+    {
+      "subDomain": "fitness",
+      "grade": "12"
+    },
+    {
+      "subDomain": "personal-social-responsibility",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "personal-social-responsibility",
+      "grade": "K"
+    },
+    {
+      "subDomain": "personal-social-responsibility",
+      "grade": "1"
+    },
+    {
+      "subDomain": "personal-social-responsibility",
+      "grade": "2"
+    },
+    {
+      "subDomain": "personal-social-responsibility",
+      "grade": "3"
+    },
+    {
+      "subDomain": "personal-social-responsibility",
+      "grade": "4"
+    },
+    {
+      "subDomain": "personal-social-responsibility",
+      "grade": "5"
+    },
+    {
+      "subDomain": "personal-social-responsibility",
+      "grade": "6"
+    },
+    {
+      "subDomain": "personal-social-responsibility",
+      "grade": "7"
+    },
+    {
+      "subDomain": "personal-social-responsibility",
+      "grade": "8"
+    },
+    {
+      "subDomain": "personal-social-responsibility",
+      "grade": "9"
+    },
+    {
+      "subDomain": "personal-social-responsibility",
+      "grade": "10"
+    },
+    {
+      "subDomain": "personal-social-responsibility",
+      "grade": "11"
+    },
+    {
+      "subDomain": "personal-social-responsibility",
+      "grade": "12"
+    },
+    {
+      "subDomain": "nutrition",
+      "grade": "K"
+    },
+    {
+      "subDomain": "nutrition",
+      "grade": "1"
+    },
+    {
+      "subDomain": "nutrition",
+      "grade": "2"
+    },
+    {
+      "subDomain": "nutrition",
+      "grade": "3"
+    },
+    {
+      "subDomain": "nutrition",
+      "grade": "4"
+    },
+    {
+      "subDomain": "nutrition",
+      "grade": "5"
+    },
+    {
+      "subDomain": "nutrition",
+      "grade": "6"
+    },
+    {
+      "subDomain": "nutrition",
+      "grade": "7"
+    },
+    {
+      "subDomain": "nutrition",
+      "grade": "8"
+    },
+    {
+      "subDomain": "nutrition",
+      "grade": "9"
+    },
+    {
+      "subDomain": "nutrition",
+      "grade": "10"
+    },
+    {
+      "subDomain": "nutrition",
+      "grade": "11"
+    },
+    {
+      "subDomain": "nutrition",
+      "grade": "12"
+    },
+    {
+      "subDomain": "mental-emotional-health",
+      "grade": "K"
+    },
+    {
+      "subDomain": "mental-emotional-health",
+      "grade": "1"
+    },
+    {
+      "subDomain": "mental-emotional-health",
+      "grade": "2"
+    },
+    {
+      "subDomain": "mental-emotional-health",
+      "grade": "3"
+    },
+    {
+      "subDomain": "mental-emotional-health",
+      "grade": "4"
+    },
+    {
+      "subDomain": "mental-emotional-health",
+      "grade": "5"
+    },
+    {
+      "subDomain": "mental-emotional-health",
+      "grade": "6"
+    },
+    {
+      "subDomain": "mental-emotional-health",
+      "grade": "7"
+    },
+    {
+      "subDomain": "mental-emotional-health",
+      "grade": "8"
+    },
+    {
+      "subDomain": "mental-emotional-health",
+      "grade": "9"
+    },
+    {
+      "subDomain": "mental-emotional-health",
+      "grade": "10"
+    },
+    {
+      "subDomain": "mental-emotional-health",
+      "grade": "11"
+    },
+    {
+      "subDomain": "mental-emotional-health",
+      "grade": "12"
+    },
+    {
+      "subDomain": "safety",
+      "grade": "PreK"
+    },
+    {
+      "subDomain": "safety",
+      "grade": "K"
+    },
+    {
+      "subDomain": "safety",
+      "grade": "1"
+    },
+    {
+      "subDomain": "safety",
+      "grade": "2"
+    },
+    {
+      "subDomain": "safety",
+      "grade": "3"
+    },
+    {
+      "subDomain": "safety",
+      "grade": "4"
+    },
+    {
+      "subDomain": "safety",
+      "grade": "5"
+    },
+    {
+      "subDomain": "safety",
+      "grade": "6"
+    },
+    {
+      "subDomain": "safety",
+      "grade": "7"
+    },
+    {
+      "subDomain": "safety",
+      "grade": "8"
+    },
+    {
+      "subDomain": "safety",
+      "grade": "9"
+    },
+    {
+      "subDomain": "safety",
+      "grade": "10"
+    },
+    {
+      "subDomain": "safety",
+      "grade": "11"
+    },
+    {
+      "subDomain": "safety",
+      "grade": "12"
+    }
+  ]
+}

@@ -1,0 +1,2394 @@
+{
+  "kind": "aivo.k12-universe/1",
+  "subject": "executive-function",
+  "version": "0.1.0-proposed",
+  "status": "proposed",
+  "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
+  "counts": {
+    "entries": 196,
+    "descriptorPending": 0,
+    "byGrade": {
+      "1": 14,
+      "2": 14,
+      "3": 14,
+      "4": 14,
+      "5": 14,
+      "6": 14,
+      "7": 14,
+      "8": 14,
+      "9": 14,
+      "10": 14,
+      "11": 14,
+      "12": 14,
+      "PreK": 14,
+      "K": 14
+    },
+    "bySubDomain": {
+      "flexible-thinking": 28,
+      "organization": 28,
+      "planning": 28,
+      "self-monitoring": 28,
+      "task-initiation": 28,
+      "time-awareness": 28,
+      "working-memory": 28
+    },
+    "gapsWithReason": 0,
+    "cellsMissingReason": 0
+  },
+  "entries": [
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.prek.accept-changed-card",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Move to the new activity when a schedule card is changed, with a warning and adult support",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.prek.pretend-new-use",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use an object a new pretend way in play, like a block as a phone, after seeing it modeled",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.prek.match-spot-cleanup",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Put materials back in their picture-labeled spot during cleanup",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.prek.sort-two-bins",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort toys or classroom objects into two labeled bins by type",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.prek.choice-board-pick",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pick the next play activity by placing its photo or symbol card on a choice board",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.prek.first-next-play-cards",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Place two picture cards in first-next order to show a familiar play routine before doing it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.prek.match-to-model",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Check own work against a model picture, pointing to the parts that match",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.prek.show-help-card",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show an I-need-help card, sign or gesture when stuck, before leaving the task",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.prek.first-then-start",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Start the shown activity within a minute after an adult presents the first-then board",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.prek.follow-transition-cue",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Move to the next activity area when handed its transition object or picture cue",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.prek.point-to-now",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to the picture of the current activity on the daily visual schedule when asked",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.prek.stop-at-timer-end",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "End or hand over an activity when the visual timer runs out, after one warning",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.prek.find-hidden-object",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find a toy hidden under one of two cups after watching it being hidden",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.prek.follow-one-step",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Carry out a one-step direction given with a gesture or picture cue, like put the ball in the bin",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.k.switch-sort-rule",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Switch sorting rule mid-game, from color to shape, when the new rule card is shown",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.k.take-backup-choice",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pick an offered backup option when the first-choice activity or material is unavailable",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.k.match-the-photo",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Reset own cubby or spot to match a photo of how it looks when done",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.k.pack-by-picture-list",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pack and unpack a backpack following a three-item picture list",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.k.first-next-last-cards",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Arrange three picture cards into first-next-last order and follow them through a classroom task",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.k.gather-pictured-materials",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Gather the materials shown on a picture list before starting an art or building activity",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.k.check-off-each-step",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Check off each step of a routine on a picture checklist as it is completed",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.k.two-item-work-check",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare finished work to a two-item picture check (name on paper, all parts done) and fix misses",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.k.first-then-nonpreferred",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Start a short non-preferred task when the first-then board pairs it with a preferred one",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.k.start-on-signal",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Begin a familiar task within one minute of a visual or spoken start signal",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.k.check-whats-next",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Check the picture schedule and point to the activity that comes next in the day",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.k.work-until-timer-ends",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep working through a short task until the visual timer finishes",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.k.copy-short-pattern",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Copy a two-to-three block pattern or movement sequence right after watching it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.k.two-step-direction",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Carry out a two-step direction given once, with a picture cue available as backup",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.1.follow-changed-rule",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep playing a game after a rule changes, following the new rule after one practice round",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.1.try-second-way",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Try a second way to do a task when the first way fails, after one prompt",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.1.two-folder-sort",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "File work into separate labeled folders for finished and unfinished pieces",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.1.two-minute-desk-reset",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Reset a desk or workspace in a daily two-minute tidy using a picture checklist",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.1.follow-four-step-plan",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow a four-step visual plan, moving a clip or marker along as each step is finished",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.1.pick-task-materials",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pick out the materials a task needs from a mixed supply using a picture checklist",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.1.find-one-error",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find one error in own finished work using a simple checklist before turning it in",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.1.midtask-thumb-check",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show at a mid-task cue, with a thumb scale or chart, whether the plan is still being followed",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.1.ready-checklist-start",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Begin seatwork after finishing a posted ready-to-start picture checklist: materials out, seated, go",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.1.restart-after-break",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Return to an unfinished task when the break timer sounds, without a reminder from an adult",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.1.minute-or-ten",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Judge whether a familiar activity takes closer to one minute or ten minutes",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.1.sort-day-parts",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort pictures of daily events into morning, afternoon and night",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.1.collect-three-items",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Collect three items from around the room after the item list is shown and then hidden",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.1.two-steps-no-pictures",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Carry out a two-step direction without picture support, rehearsing it first by repeating or gesturing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.2.handle-plan-change",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Handle a schedule change by checking the updated schedule and showing or stating the new plan",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.2.name-two-solutions",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Offer more than one solution to a simple problem before choosing which to try",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.2.check-leaving-list",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Check a posted packing list before leaving school and load every listed item",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.2.two-sided-folder",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Carry papers in a take-home folder with keep-home and bring-back sides, filing each paper on the correct side",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.2.sequence-and-fix-steps",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sequence provided step cards for a familiar task and fix one card placed out of order",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.2.show-task-goal",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "State or select what the finished task should look like before starting, using a sentence frame or symbol choices",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.2.rate-and-give-reason",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Rate how a task went on an easy-okay-hard scale and match the rating to one reason",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.2.three-point-edit",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Run a three-point edit (capitals, end marks, spacing) on every piece of own writing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.2.first-small-step",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Start a big-feeling task by doing one named small first step within two minutes",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.2.start-unprompted",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Begin independent work within two minutes of class directions without an individual prompt",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.2.finish-in-countdown",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Finish a routine task before a visible countdown ends, checking it at least once midway",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.2.read-time-left",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Read a timer or clock to tell how much time is left for an activity",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.2.hold-through-distractor",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Hold a number or word in mind through a short unrelated task, then use it correctly",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.2.rehearse-three-steps",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow a three-step direction given once, using a chosen rehearsal trick: whisper it, finger-count it, picture it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.3.shift-from-menu",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Shift strategy when stuck by choosing from a posted strategy menu instead of repeating the failed try",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.3.size-the-problem",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort problems into big and small and match the size of the reaction to the size of the problem",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.3.find-any-paper-fast",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep a subject binder or folder system in which any requested paper turns up within a minute",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.3.one-place-for-assignments",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write every assignment in one agreed place (planner or sheet) at the moment it is given",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.3.mark-steps-done",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Mark finished steps on a written plan and point out or name what is still left to do",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.3.split-into-steps",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Split a one-day assignment into two or three written steps on a planning template",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.3.catch-errors-live",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Catch and fix own errors during a task rather than only at the end, marking each catch",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.3.rubric-before-submit",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare work to the rubric before submitting and fix one gap the comparison shows",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.3.pick-start-strategy",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Name what makes a task hard to start and pick one getting-started strategy from a posted menu",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.3.self-start-routine",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Run a self-start routine from a posted card: read directions, gather materials, begin step one",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.3.estimate-then-time",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Estimate how long a familiar task will take, time it, and compare the guess with the result",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.3.self-timed-chunks",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Split work into timed chunks with short breaks, running the timer independently",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.3.hold-interim-result",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Solve two-step mental math within 20, holding the first result while doing the second step",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.3.write-it-down",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write multi-step directions down right away instead of trying to hold them all in mind",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.4.adjust-group-change",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep contributing when group work changes unexpectedly (absent partner, changed topic)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.4.brainstorm-alternatives",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Generate several alternative solutions in a timed brainstorm, keeping odd ideas on the list",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.4.name-files-on-save",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Save digital schoolwork with clear names into the right folder at the moment of saving",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.4.weekly-bag-cleanout",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Clean out bag and binder weekly, sorting papers into keep, file and recycle",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.4.plan-two-day-task",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Plan a two-day assignment as ordered steps, listing the materials each step needs",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.4.sort-first-vs-anytime",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort project steps into must-do-first and can-do-anytime groups before starting",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.4.catch-own-drift",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Notice drifting off task and return within a set time, tallying each self-catch",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.4.chart-own-progress",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Track a personal goal (pages read, problems done) on a chart and describe the trend",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.4.alarm-starts-homework",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Start homework at a planned time cued by a self-set timer or alarm",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.4.leave-preferred-activity",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Stop a preferred activity and start the scheduled task when the alarm sounds, within two minutes",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.4.budget-the-afternoon",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Budget an afternoon by giving each task a rough duration and checking it fits the time available",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.4.self-cued-wrapup",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Start wrapping up when five minutes remain, cued by a self-set timer instead of an adult",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.4.note-spoken-steps",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Jot short notes during spoken instructions, capturing every required step",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.4.paraphrase-to-confirm",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Paraphrase a two-sentence instruction back before starting, to confirm it is held right",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.5.restate-other-view",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Restate a different viewpoint on a disagreement fairly before giving a reply to it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.5.revise-mid-task",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Change approach mid-task when new information shows the current one is wrong, instead of finishing it wrong",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.5.set-up-unit-system",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Set up binder sections or notebooks for a new unit at its start and maintain them through the unit",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.5.track-borrowed-items",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Track borrowed items (library books, chargers, equipment) with a simple list and return routine",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.5.backward-plan-week",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Plan a week-long project backward from the due date, writing one milestone per day on a template",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.5.estimate-step-needs",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Estimate the time and materials each project step needs and record them in a planner",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.5.check-own-patterns",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Proofread using a personal list built from own past error patterns, not a generic checklist",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.5.predict-then-compare",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Predict own score on a practice task, compare with the actual result, and explain the gap",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.5.beat-the-blank-page",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Produce the first sentence or step of an open-ended assignment within five minutes of sitting down",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.5.hard-part-first",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Begin the hardest part of a task first inside a self-timed ten-minute focus block",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.5.alarms-for-transitions",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Leave on time for scheduled transitions (class, bus, practice) using self-set alarms",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.5.calibrate-estimates",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Log estimated versus actual task times for a week and adjust the next week's estimates",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.5.speed-note-system",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Capture instructions at speed using a self-made abbreviation or symbol system",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.5.track-two-streams",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Track two things at once in a game or task, like score and turn order, adding a tracker if needed",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.6.failure-as-data",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Treat a failed attempt as data: state what the failure shows and change the next attempt",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.6.reset-between-task-types",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Switch between unlike tasks (math to essay) using a short self-chosen reset routine",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.6.digital-class-folders",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep a digital workspace with a folder per class, clearing downloads and desktop weekly",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.6.own-multiclass-system",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Run a self-chosen system (locker plan, color coding) for managing materials across classrooms",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.6.map-weekly-milestones",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Divide a multi-week project into weekly milestones using a provided project map",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.6.one-planner-all-classes",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Record assignments from every class in one planner, marking each due date the day it is assigned",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.6.checkpoint-verify",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pause at planned checkpoints in a long task to verify the work still matches the instructions",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.6.weekly-works-log",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Log weekly what worked and what did not in study tasks, and change one thing the next week",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.6.log-what-gets-delayed",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep a one-week log of which tasks get delayed and spot the pattern in what is avoided",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.6.start-from-own-list",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Start tasks in order from a self-made list, without adult prompting between tasks",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.6.allocate-homework-time",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Allocate time across several classes' homework in a written after-school schedule",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.6.notice-the-time-slip",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Notice mid-task that time is slipping, half the time gone with less than half done, and speed up or ask for help",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.6.chunk-the-directions",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow multi-step spoken directions by chunking them into two or three labeled groups",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.6.offload-or-hold",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Decide when to offload information (write, photo, record) versus hold it in mind, and say why",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.7.build-a-compromise",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Negotiate a compromise in a group conflict, naming what each side gives and gets",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.7.weigh-two-ideas",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Hold two competing explanations at once and list what evidence would decide between them",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.7.fix-the-broken-system",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Diagnose where a failing system breaks (overflowing binder, lost files) and reorganize that point",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.7.one-source-of-truth",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Maintain one source of truth for assignments across paper, portal and messages, reconciling it daily",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.7.rank-with-grid",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Rank a day's tasks by urgency and importance on a two-by-two grid and start with the top square",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.7.shift-later-steps",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Adjust a written project plan when a step runs long, moving the later steps on the timeline",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.7.effort-versus-results",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare effort spent to results gained across tasks and name where effort is going to waste",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.7.monitor-comprehension",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Notice comprehension breaking down while reading and apply a fix-up: reread, note, or ask",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.7.prep-the-night-before",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Lower start-up friction by laying out materials and workspace the night before a work session",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.7.test-a-start-strategy",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Try a chosen start strategy (five-minute rule, body doubling) for a week and log whether it helped",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.7.backward-count-days",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Count back from a due date to set a start date, counting only days actually free to work",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.7.buffer-own-estimates",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Add a self-chosen buffer to time estimates after comparing past estimates with actual times",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.7.restate-the-discussion",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow a group discussion closely enough to restate the last two speakers' points on request",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.7.summarize-from-memory",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Summarize a just-read paragraph from memory, covering its main points without looking back",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.8.adapt-known-method",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Adapt a familiar method to a new kind of problem, stating what was kept and what changed",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.8.reframe-stuck-thought",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Reframe a setback by writing the stuck thought and one realistic alternative to it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.8.evening-prep-routine",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Prepare the next day's materials each evening, adjusting for that week's exceptions",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.8.organize-project-materials",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Organize a long project's notes, sources and drafts so any piece is findable at every stage",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.8.add-buffer-time",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Add buffer time when scheduling multi-step work, marking the steps where delays are likely",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.8.draft-own-plan",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Draft a plan for an open-ended project, choosing the steps, order and checkpoints without a template",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.8.best-work-conditions",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify the conditions of own best work (place, time, state) from a two-week log",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.8.self-assess-with-evidence",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Self-assess work against a rubric, justifying each level with evidence, before seeing the grade",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.8.clear-one-distraction",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Remove one named distraction (phone in another room, tabs closed) before starting focused work",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.8.schedule-the-first-step",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Start long-term assignments within two days of getting them by scheduling the first step",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.8.build-weekly-schedule",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a weekly schedule balancing school, activities and rest, and follow it for a full week",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.8.schedule-energy-blocks",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Schedule focused work blocks at personal high-energy times of day, on purpose",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.8.build-capture-system",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a personal capture system (planner plus notes) so no assignment depends on memory alone",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.8.hold-multistep-results",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Work a multi-step problem holding earlier results in mind, then verify against written work",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.9.argue-other-side",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Argue the other side of own position credibly for two minutes, using its real strongest points",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.9.drop-familiar-strategy",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Replace a study strategy when the evidence shows it is not working, despite its familiarity",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.9.organize-shared-work",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep group work organized in shared folders with version names so the group loses nothing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.9.port-to-new-term",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Rebuild a working organization system within the first week of a new term or schedule change",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.9.month-calendar-plan",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Lay out a multi-week assignment on a monthly calendar, planning around known commitments",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.9.set-up-planning-tool",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose a planning tool (paper planner, app or calendar) and set it up for one course's real workload",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.9.classify-error-types",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort errors on returned work into types and set one targeted fix for the next attempt",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.9.midpoint-progress-check",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Check progress against plan at the midpoint of a long assignment and re-scope if behind",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.9.match-strategy-to-task",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match the start strategy to the task type (timed sprint to draft, checklist for labs) and say why",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.9.self-started-study",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Initiate study sessions from a weekly schedule, most weeks, without reminders from others",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.9.audit-a-real-week",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Audit where one real week's time actually went and compare the result against stated priorities",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.9.sequence-week-deadlines",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Meet several same-week deadlines by sequencing the work day by day in a planner",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.9.layered-lecture-notes",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Take lecture notes that separate main ideas from details while the lecture is still going",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.9.name-the-strategy-used",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Apply memory strategies (chunking, mnemonics, spaced review) to course content and name which one was used",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.10.add-middle-options",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Spot own either-or thinking in a decision and add at least two middle options",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.10.replan-on-constraint",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Replan quickly when a project constraint changes (lost source, new requirement), keeping the goal fixed",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.10.exam-ready-materials",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep course materials exam-ready (notes dated, handouts filed) so studying starts without a hunt",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.10.streamline-the-system",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Drop or simplify system steps that are not maintained in practice, keeping what actually runs",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.10.phase-the-project",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Break a research project into phases with self-set interim deadlines and note one risk per phase",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.10.plan-group-roles",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a group task plan that assigns steps, owners and dates in a shared document",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.10.ask-targeted-feedback",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Request feedback with specific questions about known weak points instead of asking if it is good",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.10.calibrate-confidence",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Mark confidence on each test answer, then compare the marks against results to calibrate sureness",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.10.reward-tied-to-finish",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Begin low-interest required tasks using a self-chosen reward tied to finishing a set chunk",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.10.track-start-slips",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Track planned versus actual start times for a week and change the plan where slips cluster",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.10.midweek-replan",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Re-plan the rest of the week when events change, keeping committed deadlines intact",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.10.weekly-deadline-review",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep long-range deadlines visible (calendar or app) and review them in a set weekly check",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.10.merge-into-one-checklist",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Merge instructions from several sources (rubric, spoken notes, email) into one working checklist",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.10.restructure-from-memory",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Rebuild studied material from memory into a new form (map or table) to expose what is not yet held",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.11.commit-then-revise",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Commit to a working interpretation in open-ended work and revise it as evidence arrives",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.11.transfer-the-strategy",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Transfer a strategy across domains (debate prep to essays, game review to study) and judge the fit",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.11.build-reference-system",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build reference materials (formula sheets, summaries) organized for reuse across courses",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.11.organize-applications",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Track application or portfolio materials (deadlines, documents, versions) across several months",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.11.compare-two-plans",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare two workable plans for the same goal and justify the choice by time, effort and risk",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.11.map-semester-load",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Map a semester's workload to find heavy weeks and shift start dates to spread the effort",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.11.postmortem-the-outcome",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Review an outcome honestly, separating controllable causes from uncontrollable ones",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.11.track-term-trends",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Track grades, timing and feedback across a term and adjust strategy before the term ends",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.11.shrink-the-stuck-step",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Restart stalled long-term work by naming the stuck point and shrinking the next step until it starts",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.11.start-undeadlined-work",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Initiate work with no external deadline (test prep, applications) by setting own start triggers",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.11.monthly-time-budget",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Balance competing long-term demands (courses, job, applications) in a monthly time budget",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.11.pace-long-sessions",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pace work sessions over two hours with planned breaks so late-session quality holds up",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.11.externalize-interim-work",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Reduce load during complex tasks by externalizing intermediate products: outlines, scratch work, drafts",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.11.patch-memory-slips",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Trace each memory slip (missed step, lost instruction) to the capture gap that let it through, and fix it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.12.persist-or-pivot",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Decide when to persist and when to pivot on a long-term goal, using criteria set in advance",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.12.produce-plan-b",
+      "subject": "executive-function",
+      "subDomain": "flexible-thinking",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Produce a credible plan B within days when a major plan falls through (rejection, lost option)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.12.design-for-new-context",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design an organization system for an unfamiliar context (job, college) from own known needs",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.organization.12.monthly-system-review",
+      "subject": "executive-function",
+      "subDomain": "organization",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Run a monthly reset of own organization systems without anyone prompting it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.12.revise-after-review",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Revise a long-term plan after a milestone review, recording what changed and why",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.planning.12.run-capstone-plan",
+      "subject": "executive-function",
+      "subDomain": "planning",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Run a multi-week capstone or application process from a self-built plan with milestone check-ins",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.12.describe-own-profile",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Describe own performance profile (strengths, error patterns, supports) accurately, as in an interview",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.12.run-own-review-cycle",
+      "subject": "executive-function",
+      "subDomain": "self-monitoring",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Run a plan-do-review-adjust cycle across all commitments without anyone prompting it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.12.design-start-protocol",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design a personal start-up protocol for work or study after graduation and trial it for two weeks",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.12.sustain-start-routines",
+      "subject": "executive-function",
+      "subDomain": "task-initiation",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep self-started work routines going for a month, repairing a routine when it breaks",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.12.own-the-calendar",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Manage own calendar end to end (commitments, deadlines, travel time) for a term without external checks",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.12.plan-around-time-traps",
+      "subject": "executive-function",
+      "subDomain": "time-awareness",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Name personal time traps (underestimating, hyperfocus, drift) and plan a countermeasure for each",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.12.explain-memory-profile",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explain own working-memory strengths, limits and offsetting supports, as for a job or college setting",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.12.integrated-memory-system",
+      "subject": "executive-function",
+      "subDomain": "working-memory",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Run calendar, notes and reminders as one integrated memory system across school, work and home",
+      "flags": [],
+      "status": "proposed"
+    }
+  ],
+  "gaps": [],
+  "cellsMissingReason": []
+}
