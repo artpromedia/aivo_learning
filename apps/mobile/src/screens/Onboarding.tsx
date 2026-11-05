@@ -330,7 +330,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
         <Pressable onPress={onCancel} testID="onboarding-maybe-later"><Text style={s.later}>{t("maybeLater")}</Text></Pressable>
       </View>
       <StationBar phase={phase} stages={stationStages} />
-      {choice.kind !== "none" ? (
+      {choice.kind === "pick" || choice.kind === "confirm" ? (
         <View style={s.card} testID="onboarding-district">
           <Text style={s.title}>{choice.kind === "pick" ? tz("districtTitle", { name: name.trim() }) : tz("confirmTitle", { name: name.trim() })}</Text>
           <Text style={s.sub}>{choice.kind === "pick" ? tz("districtBody", { name: name.trim() }) : tz("confirmBody")}</Text>

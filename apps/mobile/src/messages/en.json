@@ -1693,5 +1693,33 @@
       "shareSkip": "Sharing is always optional — you never have to.",
       "share": "I want to talk to someone"
     }
+  },
+  "mobile": {
+    "pages": {
+      "gradebook": {
+        "statusUnknown": "Status unavailable"
+      }
+    }
+  },
+  "continuity": {
+    "externalStatuses": {
+      "active": "Active",
+      "committed": "Applied",
+      "dismissed": "Dismissed",
+      "ended": "Ended",
+      "failed": "Failed",
+      "linked": "Linked",
+      "unavailable": "Unavailable",
+      "unknown": "Status not available"
+    }
+  },
+  "learningExperience": {
+    "recommendationReasons": {
+      "consecutive_incorrect_checks": "Several check-ins in a row were incorrect",
+      "did_not_join": "Did not join the session",
+      "evidence_backed_misconception": "Evidence points to a misconception",
+      "no_check_in_evidence": "Check-ins show no concerns",
+      "unknown": "Reason not available"
+    }
   }
 }

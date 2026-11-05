@@ -39,7 +39,10 @@ test("EntryCheck distinguishes a failed session load and offers retry", async ()
   const screen = renderMobileScreen("../../../screens/EntryCheck", "EntryCheck", {}, { translations });
 
   await waitFor(() => expect(screen.getByTestId("entry-check-load-unavailable")).toBeTruthy());
-  expect(screen.getByText("The session could not be retrieved.")).toBeTruthy();
+  // The service's engineer-facing `error.message` must never reach the screen
+  // (gate UI-STR-04); the reviewed screen copy renders instead.
+  expect(screen.queryByText("The session could not be retrieved.")).toBeNull();
+  expect(screen.getAllByText("entryCheck.unavailable").length).toBeGreaterThan(0);
   expect(screen.getByText("Retry")).toBeTruthy();
   expectEmojiFree(screen.toJSON());
 });
