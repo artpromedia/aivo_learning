@@ -499,6 +499,12 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "8",
       frameworkRefs: [{ framework: "CCSS-Math", code: "8.EE.B.5" }],
       prerequisites: ["ccss-math.7.RP.A.2", "ccss-math.5.G.A.1"],
+      subDomain: "expressions-equations",
+      universeRefs: ["u.math.ccss.8-ee-b-5"],
+      evidenceStatements: [
+        "Graphs a proportional relationship and reads the unit rate as the graph's slope",
+        "Compares two proportional relationships given in different representations, such as deciding which of two objects has greater speed from a graph and an equation",
+      ],
     },
     {
       id: "ccss-math.8.F.A.1",
@@ -508,6 +514,12 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "8",
       frameworkRefs: [{ framework: "CCSS-Math", code: "8.F.A.1" }],
       prerequisites: ["ccss-math.6.EE.B.5"],
+      subDomain: "functions-8",
+      universeRefs: ["u.math.ccss.8-f-a-1"],
+      evidenceStatements: [
+        "Decides whether a rule, table, or set of pairs is a function by checking that each input gets exactly one output",
+        "Reads a function's graph as the set of its input-output pairs, locating the output for a given input on it",
+      ],
     },
     {
       id: "ccss-math.8.G.B.7",
@@ -517,6 +529,12 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "8",
       frameworkRefs: [{ framework: "CCSS-Math", code: "8.G.B.7" }],
       prerequisites: ["ccss-math.7.G.B.6"],
+      subDomain: "geometry-6-8",
+      universeRefs: ["u.math.ccss.8-g-b-7"],
+      evidenceStatements: [
+        "Applies the Pythagorean Theorem to find an unknown side length of a right triangle in a two-dimensional problem",
+        "Applies the theorem in a three-dimensional problem, such as the diagonal of a box, identifying the right triangle used",
+      ],
     },
   ],
 };

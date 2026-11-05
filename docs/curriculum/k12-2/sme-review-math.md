@@ -483,3 +483,90 @@ skills), 32 unjoined entries covered by 28 new skills (the 7.NS.A.2,
 | `ccss-math.7.SP.C.8a` | `u.math.ccss.7-sp-c-8`, `8a` | 7.SP.C.8a | 7 | statistics-probability-6-8 | 7.SP.C.7a | compound probability as fraction of sample space | carries umbrella jointly with 8b |
 | `ccss-math.7.SP.C.8b` | `u.math.ccss.7-sp-c-8`, `8b` | 7.SP.C.8b | 7 | statistics-probability-6-8 | 7.SP.C.8a | sample space via list/table/tree; matching outcomes picked | carries umbrella jointly with 8a |
 | `ccss-math.7.SP.C.8c` | `u.math.ccss.7-sp-c-8c` | 7.SP.C.8c | 7 | statistics-probability-6-8 | 7.SP.C.8b, 7.SP.C.6 | designs simulation matching probabilities; estimates from generated frequencies | |
+
+### Grade 8 (36 entries)
+
+3 existing skills completed (annotation fields only), no parent rows;
+33 unjoined entries covered by 28 new skills (8.G.A.1/1a/1b/1c share
+one rigid-motions experiment lesson; the 8.EE.C.7 and 8.EE.C.8
+umbrellas ride 7b and 8b).
+
+#### Skills completed in `ccss-math-1-8` (annotation fields only)
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-math.8.EE.B.5` | `u.math.ccss.8-ee-b-5` | 8.EE.B.5 | 8 | expressions-equations | 7.RP.A.2, 5.G.A.1 | graphs proportional relationship, slope = unit rate; compares two representations | |
+| `ccss-math.8.F.A.1` | `u.math.ccss.8-f-a-1` | 8.F.A.1 | 8 | functions-8 | 6.EE.B.5 | one-output-per-input test on rules/tables; graph read as input-output pairs | |
+| `ccss-math.8.G.B.7` | `u.math.ccss.8-g-b-7` | 8.G.B.7 | 8 | geometry-6-8 | 7.G.B.6 | theorem applied in 2D; 3D box diagonal with the right triangle identified | |
+
+#### New draft skills — expansion graph `k12w1-math-k-8`
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-math.8.NS.A.1` | `u.math.ccss.8-ns-a-1` | 8.NS.A.1 | 8 | the-number-system | 7.NS.A.2d | rational vs irrational classification; repeating decimal -> fraction | |
+| `ccss-math.8.NS.A.2` | `u.math.ccss.8-ns-a-2` | 8.NS.A.2 | 8 | the-number-system | 8.NS.A.1 | rational squeeze of sqrt 2 refined; compares/plots/estimates pi squared | |
+| `ccss-math.8.EE.A.1` | `u.math.ccss.8-ee-a-1` | 8.EE.A.1 | 8 | expressions-equations | 6.EE.A.1, 7.NS.A.2a | integer-exponent properties applied; negative exponent as reciprocal | |
+| `ccss-math.8.EE.A.2` | `u.math.ccss.8-ee-a-2` | 8.EE.A.2 | 8 | expressions-equations | 8.EE.A.1, 8.NS.A.1 | solves x^2 = p, x^3 = p with roots; small perfect roots; sqrt 2 irrational | |
+| `ccss-math.8.EE.A.3` | `u.math.ccss.8-ee-a-3` | 8.EE.A.3 | 8 | expressions-equations | 8.EE.A.1, 5.NBT.A.2 | digit x power-of-10 estimates; how-many-times-larger comparisons | |
+| `ccss-math.8.EE.A.4` | `u.math.ccss.8-ee-a-4` | 8.EE.A.4 | 8 | expressions-equations | 8.EE.A.3 | scientific-notation operations incl. mixed forms and E-notation; unit choice | |
+| `ccss-math.8.EE.B.6` | `u.math.ccss.8-ee-b-6` | 8.EE.B.6 | 8 | expressions-equations | 8.G.A.4, 7.RP.A.2c | similar-triangles slope argument; derives y = mx and y = mx + b | |
+| `ccss-math.8.EE.C.7a` | `u.math.ccss.8-ee-c-7a` | 8.EE.C.7a | 8 | expressions-equations | 7.EE.B.4a | reduces to x = a / a = a / a = b and names solution count; example per case | |
+| `ccss-math.8.EE.C.7b` | `u.math.ccss.8-ee-c-7`, `7b` | 8.EE.C.7b | 8 | expressions-equations | 8.EE.C.7a, 7.EE.A.1 | solves with distribution and like-term collection; substitution check | carries umbrella 8.EE.C.7 |
+| `ccss-math.8.EE.C.8a` | `u.math.ccss.8-ee-c-8a` | 8.EE.C.8a | 8 | expressions-equations | 8.EE.C.7b, 8.EE.B.6 | solution = intersection satisfying both; substitution verification | |
+| `ccss-math.8.EE.C.8b` | `u.math.ccss.8-ee-c-8`, `8b` | 8.EE.C.8b | 8 | expressions-equations | 8.EE.C.8a | substitution/elimination solving; graphing estimate; no-solution by inspection | carries umbrella 8.EE.C.8 |
+| `ccss-math.8.EE.C.8c` | `u.math.ccss.8-ee-c-8c` | 8.EE.C.8c | 8 | expressions-equations | 8.EE.C.8b | writes system from two-condition story; interprets solution pair | |
+| `ccss-math.8.F.A.3` | `u.math.ccss.8-f-a-3` | 8.F.A.3 | 8 | functions-8 | 8.EE.B.6 | y = mx + b as linear with straight-line graph; nonlinear counterexample plotted | |
+| `ccss-math.8.F.A.2` | `u.math.ccss.8-f-a-2` | 8.F.A.2 | 8 | functions-8 | 8.F.A.3 | compares rate/start across table vs equation vs graph; faster-growth claim backed | |
+| `ccss-math.8.F.B.4` | `u.math.ccss.8-f-b-4` | 8.F.B.4 | 8 | functions-8 | 8.F.A.3, 7.RP.A.2c | rate and initial value from description/pairs/table/graph; model interpreted | |
+| `ccss-math.8.F.B.5` | `u.math.ccss.8-f-b-5` | 8.F.B.5 | 8 | functions-8 | 8.F.A.3 | qualitative increase/decrease/linear description; sketch from verbal story | |
+| `ccss-math.8.G.A.1` | `u.math.ccss.8-g-a-1`, `1a`, `1b`, `1c` | 8.G.A.1 | 8 | geometry-6-8 | 4.G.A.3 | rigid-motion experiments: segments keep length, angles keep measure, parallels stay parallel | one lesson honestly teaches umbrella + 1a + 1b + 1c |
+| `ccss-math.8.G.A.2` | `u.math.ccss.8-g-a-2` | 8.G.A.2 | 8 | geometry-6-8 | 8.G.A.1 | names rigid sequence showing congruence; justifies non-congruence | |
+| `ccss-math.8.G.A.3` | `u.math.ccss.8-g-a-3` | 8.G.A.3 | 8 | geometry-6-8 | 8.G.A.2, 6.NS.C.6b | coordinate effects of dilations/translations/rotations/reflections; applies and writes images | |
+| `ccss-math.8.G.A.4` | `u.math.ccss.8-g-a-4` | 8.G.A.4 | 8 | geometry-6-8 | 8.G.A.3, 7.G.A.1 | similarity sequence incl. dilation; scale factor stated | |
+| `ccss-math.8.G.A.5` | `u.math.ccss.8-g-a-5` | 8.G.A.5 | 8 | geometry-6-8 | 7.G.B.5, 8.G.A.4 | informal angle-sum/exterior-angle arguments; transversal angles; AA similarity | |
+| `ccss-math.8.G.B.6` | `u.math.ccss.8-g-b-6` | 8.G.B.6 | 8 | geometry-6-8 | 8.G.A.5, 6.G.A.1 | explains a Pythagorean proof; converse proof applied as a right-triangle test | |
+| `ccss-math.8.G.B.8` | `u.math.ccss.8-g-b-8` | 8.G.B.8 | 8 | geometry-6-8 | 8.G.B.6, 6.NS.C.8 | coordinate distance via constructed right triangle; route comparison | |
+| `ccss-math.8.G.C.9` | `u.math.ccss.8-g-c-9` | 8.G.C.9 | 8 | geometry-6-8 | 7.G.B.4, 6.G.A.2 | cone/cylinder/sphere volume formulas in problems; related-solid comparison | |
+| `ccss-math.8.SP.A.1` | `u.math.ccss.8-sp-a-1` | 8.SP.A.1 | 8 | statistics-probability-6-8 | 6.SP.B.4, 5.G.A.2 | constructs labeled scatter plot; clusters/outliers/association described | |
+| `ccss-math.8.SP.A.2` | `u.math.ccss.8-sp-a-2` | 8.SP.A.2 | 8 | statistics-probability-6-8 | 8.SP.A.1 | informal fit line balanced; fit judged by closeness | |
+| `ccss-math.8.SP.A.3` | `u.math.ccss.8-sp-a-3` | 8.SP.A.3 | 8 | statistics-probability-6-8 | 8.SP.A.2, 8.F.B.4 | predictions from model equation; slope/intercept in data units | |
+| `ccss-math.8.SP.A.4` | `u.math.ccss.8-sp-a-4` | 8.SP.A.4 | 8 | statistics-probability-6-8 | 6.SP.A.1, 6.RP.A.3c | two-way frequency table built; relative frequencies read for association | |
+
+### Open flags for the SME — grades 2-8
+
+- **graph_local_entry_point** (6 completed skills: 2.G.A.1, 2.MD.A.1,
+  3.NF.A.1, 5.G.A.1, 6.EE.B.5, 6.SP.B.5): these attested skills open
+  their graph's strand with `entryPoint: true` because their true
+  prerequisites live in the `k12w1-math-k-8` expansion graph, which the
+  attested `ccss-math-1-8` graph cannot reference. The reverse also
+  happens (new skills whose true prerequisite is attested): 2.MD.C.7
+  (1.MD.B.3), 3.G.A.1 (2.G.A.1), 5.G.A.2 (5.G.A.1) chain onto honest
+  in-graph alternatives instead, noted per row. No grade 2-8 NEW skill
+  needed `entryPoint: true` — every one chains in-graph, so cross-grade
+  progression is unbroken inside the expansion graph.
+- **Fluency standards** (2.OA.B.2, 2.NBT.B.5, 3.OA.C.7, 3.NBT.A.2,
+  4.NBT.B.4, 5.NBT.B.5, 6.NS.B.2, 6.NS.B.3): evidenced "from memory or
+  an efficient strategy, at the learner's own pace" — no timed
+  pressure. The attested 2.OA.B.2 description itself says "quickly";
+  its evidence uses own-pace framing — an SME should confirm this
+  reading (the description was not touched).
+- **scope_conflict** (4.NF.B.3): the attested parent's like-denominator
+  computation description does not teach the umbrella entry's
+  decompose-into-unit-fractions claim; the draft skill
+  `ccss-math.4.NF.B.3b` carries that remainder and both list the
+  umbrella entry.
+- **Split umbrellas listed on two skills** (5.NBT.A.3 on 3a+3b,
+  5.NF.B.7 on 7a+7b, 6.NS.C.7 on 7a+7c, 6.EE.A.2 on 2a+2c, 7.NS.A.2 on
+  2a+2b, 7.EE.B.4 on 4a+4b, 7.SP.C.7 on 7a+7b, 7.SP.C.8 on 8a+8b): the
+  umbrella's claim is the union of two lettered halves, so both halves
+  list it rather than either half overclaiming alone.
+- **Combined-letters lessons** (3.MD.C.5+5a+5b, 4.MD.C.5+5a+5b,
+  5.MD.C.3+3a+3b, 5.NF.B.5+5a+5b, 6.SP.B.5a+5b as
+  `ccss-math.6.SP.B.5.context`, 8.G.A.1+1a+1b+1c): each is one honest
+  lesson; an SME wanting finer grain can split them without id
+  conflicts (the lettered codes are unused as ids).
+- **Variant-suffix id** `ccss-math.6.SP.B.5.context` follows the
+  `1.NBT.C.4.regrouping` precedent (no invented sub-letter).
+- No uncoverable entries: all 268 grade 2-8 manifest entries are
+  skill-layer complete; no framework code was invented (every
+  frameworkRef is the manifest row's pre-verified code).
