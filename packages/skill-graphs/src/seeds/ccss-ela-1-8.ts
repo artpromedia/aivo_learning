@@ -173,6 +173,12 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "4.RL.3" }],
       prerequisites: ["ccss-ela.3.RL.2"],
+      subDomain: "literature",
+      universeRefs: ["u.reading.ccss.rl-4-3"],
+      evidenceStatements: [
+        "Describes a character, setting, or event from a story or drama in depth, drawing on specific details such as a character's thoughts, words, or actions",
+        "Chooses the textual details that reveal the most about the described element and explains what each shows",
+      ],
     },
     {
       id: "ccss-ela.4.RI.2",
@@ -182,6 +188,16 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "4.RI.2" }],
       prerequisites: ["ccss-ela.2.RI.2"],
+      subDomain: "informational-text",
+      // Covers main idea + supporting details per the attested
+      // description; the entry's summarizing remainder is the draft
+      // skill ccss-ela.4.RI.2.summary in the k12w1-reading-k-8 graph
+      // (scope_conflict in the SME sheet).
+      universeRefs: ["u.reading.ccss.ri-4-2"],
+      evidenceStatements: [
+        "Determines the main idea of a grade-4 information text, stating or selecting it",
+        "Explains how specific key details support that main idea, citing each detail",
+      ],
     },
 
     // ---- Grade 5 ----
@@ -193,6 +209,12 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "5",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "5.RL.6" }],
       prerequisites: ["ccss-ela.4.RL.3"],
+      subDomain: "literature",
+      universeRefs: ["u.reading.ccss.rl-5-6"],
+      evidenceStatements: [
+        "Describes how a narrator's or speaker's point of view influences the way events are described in a story or poem",
+        "Shows how a scene would read differently if told from another participant's point of view",
+      ],
     },
     {
       id: "ccss-ela.5.L.5",
@@ -202,6 +224,17 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "5",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "5.L.5" }],
       prerequisites: ["ccss-ela.2.L.4"],
+      subDomain: "vocabulary",
+      // Covers L.5.5a by parent extension: the attested description IS
+      // interpreting similes, metaphors, and idioms in context. The
+      // umbrella's word-relationships remainder is carried by the draft
+      // skill ccss-ela.5.L.5c in the k12w1-reading-k-8 graph
+      // (scope_conflict in the SME sheet).
+      universeRefs: ["u.reading.ccss.l-5-5", "u.reading.ccss.l-5-5a"],
+      evidenceStatements: [
+        "Interprets figurative language, including similes and metaphors, as used in context",
+        "Explains what an idiom or figurative phrase means in the passage and what it adds there",
+      ],
     },
 
     // ---- Grade 6 ----

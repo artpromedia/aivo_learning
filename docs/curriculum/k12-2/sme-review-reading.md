@@ -302,3 +302,115 @@ ids). Evidence abbreviated.
   AAC-persona alternatives to "speaking in a different voice" and to
   oral expression; SME to confirm device delivery satisfies the
   standards' oral intent.
+
+## Grades 4-5
+
+Scope: the 68 reading universe entries with grade 4 or 5. 4 existing
+skills completed (annotation fields only; 1 with a parent extension),
+3 parent-standard judgment calls (1 parent extension, 2 new lettered
+skills), and 60 new draft skills (one scope-remainder variant).
+Umbrella entries carried by related skills: RF.4.3a/RF.5.3a each carry
+their grade's phonics umbrella (the single letter IS the umbrella's
+content), RF.4.4a/RF.5.4a carry the fluency umbrellas, the attested
+`ccss-ela.5.L.5` carries L.5.5a, and `ccss-ela.5.L.5c` carries the
+L.5.5 umbrella's word-relationships remainder.
+
+### Parent-standard decisions (manifest `parentStandardSkillIds` rows)
+
+| entry | parent skill | decision | reason |
+|---|---|---|---|
+| `u.reading.ccss.l-5-5a` | `ccss-ela.5.L.5` | extend parent universeRefs | Parent's attested description IS interpreting similes, metaphors, and idioms in context — exactly 5a. |
+| `u.reading.ccss.l-5-5b` | `ccss-ela.5.L.5` | new lettered skill | Adages and proverbs (compressed general advice) go beyond the parent's idioms-in-context scope; own lesson. |
+| `u.reading.ccss.l-5-5c` | `ccss-ela.5.L.5` | new lettered skill | Synonym/antonym/homograph relationships are not figurative language; the parent's description does not touch them. |
+
+### Skills completed in existing (attested) graphs — annotation fields only
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-ela.4.RL.3` | `u.reading.ccss.rl-4-3` | 4.RL.3 | 4 | literature | 3.RL.2 | in-depth character/setting/event via thoughts/words/actions; picks most revealing details | |
+| `ccss-ela.4.RI.2` | `u.reading.ccss.ri-4-2` | 4.RI.2 | 4 | informational-text | 2.RI.2 | main idea + how each key detail supports it | **scope_conflict**: entry's "summarize the text" remainder is draft `ccss-ela.4.RI.2.summary` |
+| `ccss-ela.5.RL.6` | `u.reading.ccss.rl-5-6` | 5.RL.6 | 5 | literature | 4.RL.3 | narrator's POV shapes event description; re-tells scene from other POV | |
+| `ccss-ela.5.L.5` | `u.reading.ccss.l-5-5`, `l-5-5a` | 5.L.5 | 5 | vocabulary | 2.L.4 | interprets similes/metaphors/idioms in context | parent extension covers 5a; **scope_conflict**: umbrella's word-relationships remainder carried by draft `ccss-ela.5.L.5c` |
+
+### New draft skills — grades 4-5 (expansion graph `k12w1-reading-k-8`)
+
+| skill id | code | grade | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|
+| `4.RF.3a` | RF.4.3a | 4 | 3.RF.3 | multisyllabic words in/out of context via letter-sound + syllabication + morphology | carries RF.4.3 umbrella (3a is its only letter) |
+| `4.RF.4a` | RF.4.4a | 4 | 3.RF.4a, 4.RF.3a | genre-varied purposeful reading, own pace; approach changes by purpose | carries RF.4.4 umbrella; no timed pressure |
+| `4.RF.4b` | RF.4.4b | 4 | 3.RF.4b | meaningful stress/tone (device ok), own pace, successive readings | new at gr-4: stress carries meaning; no timed pressure |
+| `4.RF.4c` | RF.4.4c | 4 | 3.RF.4c | paragraph-level context check; traces back late-breaking misreads | |
+| `4.RL.1` | RL.4.1 | 4 | 3.RL.1 | cites details for explicit claims AND inferences | new at gr-4: inference |
+| `4.RL.2` | RL.4.2 | 4 | 2.RL.2, 4.RL.1 | theme from details; neutral ordered summary | true prereq attested `3.RL.2` (in-graph chain used) |
+| `4.RL.4` | RL.4.4 | 4 | 3.RL.4 | in-text meanings incl. mythological allusions (Herculean) | |
+| `4.RL.5` | RL.4.5 | 4 | 3.RL.5 | poem/drama/prose structural differences; verse/meter/cast/stage terms | |
+| `4.RL.6` | RL.4.6 | 4 | 3.RL.6 | first vs third person; what each narrator can reveal | |
+| `4.RL.7` | RL.4.7 | 4 | 3.RL.7 | text ↔ visual/oral version; where version follows/departs from text | |
+| `4.RL.9` | RL.4.9 | 4 | 3.RL.9 | theme/event-pattern treatment across cultures (quest, good vs evil) | |
+| `4.RL.10` | RL.4.10 | 4 | 3.RL.10 | 4-5 band, scaffold only at high end; tracks subplot | no timed pressure |
+| `4.RI.1` | RI.4.1 | 4 | 3.RI.1 | cites details/examples for explicit content and inferences | |
+| `4.RI.2.summary` | RI.4.2 | 4 | 4.RI.1 | few-sentence summary keeping main idea; checks for additions/omissions | scope-remainder of attested `ccss-ela.4.RI.2` |
+| `4.RI.3` | RI.4.3 | 4 | 3.RI.3 | explains what happened AND why from stated info; supported vs guessed | |
+| `4.RI.4` | RI.4.4 | 4 | 3.RI.4 | gr-4 academic/domain word meanings; plain-words restatement | |
+| `4.RI.5` | RI.4.5 | 4 | 3.RI.8 | names overall structure (chronology/comparison/cause/problem-solution) | |
+| `4.RI.6` | RI.4.6 | 4 | 3.RI.6 | firsthand vs secondhand; differences in focus and information | |
+| `4.RI.7` | RI.4.7 | 4 | 2.RI.7 | interprets charts/time lines/diagrams/animations; ties to text | true prereq attested `3.RI.7` (in-graph chain used) |
+| `4.RI.8` | RI.4.8 | 4 | 3.RI.8 | HOW reasons+evidence support points; reason vs evidence | |
+| `4.RI.9` | RI.4.9 | 4 | 3.RI.9 | integrates two texts into one knowledgeable account | |
+| `4.RI.10` | RI.4.10 | 4 | 3.RI.10 | 4-5 band info texts; discipline conventions | no timed pressure |
+| `4.L.4a` | L.4.4a | 4 | 3.L.4a | definition/example/restatement clues, named by kind | |
+| `4.L.4b` | L.4.4b | 4 | 3.L.4b, 3.L.4c | Greek/Latin pieces (graph/photo/auto) | |
+| `4.L.4c` | L.4.4c | 4 | 3.L.4d | references for pronunciation + precise meaning | |
+| `4.L.4` | L.4.4 | 4 | 4a, 4b, 4c | flexible strategy choice with justification and fallback | |
+| `4.L.5a` | L.4.5a | 4 | 3.L.5a | explains simple similes/metaphors in context | |
+| `4.L.5b` | L.4.5b | 4 | 3.L.5a | idioms/adages/proverbs recognized and explained; matched to situations | |
+| `4.L.5c` | L.4.5c | 4 | 2.L.5b | antonym + not-identical synonym per word; near-synonym contrast | |
+| `4.L.5` | L.4.5 | 4 | 5a, 5b, 5c | figurative + relationships + nuances handled together in one passage | |
+| `4.L.6` | L.4.6 | 4 | 3.L.6 | precise action/emotion words (quizzed/whined); topic-basic terms | |
+| `5.RF.3a` | RF.5.3a | 5 | 4.RF.3a | stacked-morpheme academic words in/out of context | carries RF.5.3 umbrella; new at gr-5: denser academic morphology |
+| `5.RF.4a` | RF.5.4a | 5 | 4.RF.4a, 5.RF.3a | self-directed purpose/strategy across full chapter/article | carries RF.5.4 umbrella; no timed pressure |
+| `5.RF.4b` | RF.5.4b | 5 | 4.RF.4b | genre-fitted delivery (poem vs dialogue) in one session | no timed pressure |
+| `5.RF.4c` | RF.5.4c | 5 | 4.RF.4c | repairs in technical-vocabulary texts; flags exact slip point | |
+| `5.RL.1` | RL.5.1 | 5 | 4.RL.1 | exact quotations for explicit content and inferences | new at gr-5: verbatim quoting |
+| `5.RL.2` | RL.5.2 | 5 | 4.RL.2 | theme via character responses/speaker reflection; arc-preserving summary | |
+| `5.RL.3` | RL.5.3 | 5 | 3.RL.3 | compares 2+ characters/settings/events within one work; interactions as evidence | true prereq attested `4.RL.3` (in-graph chain used) |
+| `5.RL.4` | RL.5.4 | 5 | 4.RL.4 | figurative language incl. metaphors/similes; what literal wording would lose | |
+| `5.RL.5` | RL.5.5 | 5 | 4.RL.5 | how part-series provides overall structure; part's contribution | |
+| `5.RL.7` | RL.5.7 | 5 | 4.RL.7 | visual/multimedia contribution to meaning/tone/beauty (graphic novel) | |
+| `5.RL.9` | RL.5.9 | 5 | 4.RL.9 | same-genre approaches to similar themes; bent conventions | |
+| `5.RL.10` | RL.5.10 | 5 | 4.RL.10 | high end of 4-5 band independently | no timed pressure |
+| `5.RI.1` | RI.5.1 | 5 | 4.RI.1 | accurate quoting; best-quote selection defended | |
+| `5.RI.2` | RI.5.2 | 5 | 4.RI.2.summary | two+ main ideas, each with support; all-ideas summary | |
+| `5.RI.3` | RI.5.3 | 5 | 4.RI.3 | relationships/interactions between 2+ individuals/events/ideas | |
+| `5.RI.4` | RI.5.4 | 5 | 4.RI.4 | gr-5 academic/domain meanings; term tracked across text | |
+| `5.RI.5` | RI.5.5 | 5 | 4.RI.5 | compares structures ACROSS texts; structure-to-goal fit | |
+| `5.RI.6` | RI.5.6 | 5 | 4.RI.6 | multiple accounts; POV similarities/differences and their source | |
+| `5.RI.7` | RI.5.7 | 5 | 4.RI.7 | multiple print/digital sources to answer/solve efficiently | |
+| `5.RI.8` | RI.5.8 | 5 | 4.RI.8 | which reasons/evidence go with which point; thin support flagged | |
+| `5.RI.9` | RI.5.9 | 5 | 4.RI.9 | several texts integrated; overlaps/gaps/contradictions resolved | |
+| `5.RI.10` | RI.5.10 | 5 | 4.RI.10 | high end of 4-5 band info texts independently | no timed pressure |
+| `5.L.4a` | L.5.4a | 5 | 4.L.4a | cause-effect/comparison logic as meaning clue | |
+| `5.L.4b` | L.5.4b | 5 | 4.L.4b | roots into academic words (photosynthesis); guess verified in context | |
+| `5.L.4c` | L.5.4c | 5 | 4.L.4c | picks the right reference tool per need | |
+| `5.L.4` | L.5.4 | 5 | 4a, 4b, 4c | repertoire with two-step solve (strategy, check, refine) | |
+| `5.L.5b` | L.5.5b | 5 | 4.L.5b | proverbs/adages as compressed advice; applied to new situations | |
+| `5.L.5c` | L.5.5c | 5 | 4.L.5c | synonym/antonym/homograph relations sharpen both words | carries L.5.5 umbrella remainder (see scope_conflict above) |
+| `5.L.6` | L.5.6 | 5 | 4.L.6 | logical connectors (however/moreover) + academic/domain words | |
+
+### Open flags for the SME (grades 4-5)
+
+- **scope_conflict** (2): `ccss-ela.4.RI.2` (attested description stops
+  at main idea + details; summarizing lives in `4.RI.2.summary`, both
+  list `u.reading.ccss.ri-4-2`) and `ccss-ela.5.L.5` (attested
+  description is figurative language; the umbrella's word-relationships
+  remainder lives on `5.L.5c`, both list `u.reading.ccss.l-5-5`).
+- **Attested-grade gaps bridged in-graph**: `4.RL.2`→`2.RL.2` (true
+  prereq attested `3.RL.2`), `4.RI.7`→`2.RI.7` (true prereq attested
+  `3.RI.7`), `5.RL.3`→`3.RL.3` (true prereq attested `4.RL.3`).
+- **Fluency and band-proficiency without timed pressure** (RF.4.4a/b,
+  RF.5.4a/b, RL/RI 4.10 and 5.10): "appropriate rate" and
+  "proficiently" are evidenced at the learner's own pace; no
+  words-per-minute targets anywhere.
+- RF.4.3a vs RF.5.3a share official text; the grade-5 skill is scoped
+  to denser academic morphology (stacked affixes, discipline terms) so
+  the two are not duplicates — SME to confirm the split reads cleanly.
