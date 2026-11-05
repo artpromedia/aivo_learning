@@ -48,6 +48,19 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "1.L.1" }],
       prerequisites: [],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-1-1"],
+      evidenceStatements: [
+        "Speaks, signs, or writes a complete sentence with a naming part and a telling part when sharing an idea",
+        "Turns a sentence fragment into a complete sentence by adding the missing part",
+      ],
+      // K12-2 annotation: graph-local entry point — this attested graph
+      // has no earlier language-conventions skill for it to build on; the
+      // K steps are K12-2 draft skills in k12w1-writing-k-8 (see
+      // sme-review-writing.md). Evidence stays within this skill's
+      // attested "complete sentences" scope; the umbrella entry's word-form
+      // remainder is the draft skill ccss-writing.1.L.1 (scope_conflict).
+      entryPoint: true,
     },
 
     // ---- Grade 2 ----

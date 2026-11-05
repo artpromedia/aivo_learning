@@ -62,6 +62,12 @@ export const ccssElaKindergarten: SkillGraph = {
       gradeBand: "K",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.K.1" }],
       prerequisites: ["ccss-ela.K.RF.3"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-k-1"],
+      evidenceStatements: [
+        "Tells an opinion about a book or topic by dictating, drawing, or writing, and names what the opinion is about",
+        "Chooses between two stated opinions the one that matches their own and shows why with a picture or word",
+      ],
     },
   ],
 };
