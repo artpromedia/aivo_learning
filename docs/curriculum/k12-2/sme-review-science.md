@@ -230,3 +230,75 @@ Aivo-native practices) in `k12w1-science-k-8`.
   observation; stated as "barely changes" rather than "does not change"
   for accuracy (minerals do come from soil). SME to confirm framing
   (sme_accuracy).
+
+## Grade 6 — part 1: practices, engineering, physical science
+
+Scope: the grade-6 science-practices (4), engineering-in-science (4) and
+physical-science (19) universe entries, plus the six MS entries matched
+to existing skills across all sub-domains. **Every MS-coded row below
+carries `band_scope_sequence_pending`** (band-start placement at grade
+6). 6 existing skills completed (annotation fields only) in the attested
+`ngss-science-3-8` graph; 24 new draft skills in `k12w1-science-k-8`.
+
+### Skills completed in existing (attested) graphs — annotation fields only
+
+NOTE for the SME/integrator: four of these attested skills carry
+gradeBand 7 or 8 (the ngss-science-3-8 seed stamped MS PEs across 6-8),
+while the universe places every MS PE at grade 6. gradeBand is an
+attested fact this slice may not change; the mismatch is part of the
+pending band scope-and-sequence decision.
+
+| skill id | universe entries | code | gradeBand | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ngss.MS-PS1-1.g6` | `u.science.ngss.ms-ps1-1` | MS-PS1-1 | 6 | physical-science | 5-PS1-1 | ball-and-stick models of simple molecules; molecule vs extended structure | band_scope_sequence_pending |
+| `ngss.MS-LS1-1.g6` | `u.science.ngss.ms-ls1-1` | MS-LS1-1 | 6 | life-science | 3-LS1-1 | records cells on slides/micrographs; argues all living things have cells | band_scope_sequence_pending |
+| `ngss.MS-PS2-2.g7` | `u.science.ngss.ms-ps2-2` | MS-PS2-2 | 7 | physical-science | 4-PS3-1 | force/mass cart investigation with controls; motion change depends on force and mass | band_scope_sequence_pending; gradeBand 7 vs universe grade 6 |
+| `ngss.MS-LS2-4.g7` | `u.science.ngss.ms-ls2-4` | MS-LS2-4 | 7 | life-science | (none, EP) | argument from before/after ecosystem data; separates evidence from reasoning | band_scope_sequence_pending; gradeBand 7 vs universe grade 6; graph_local_entry_point (elementary ecosystems grounding in `k12w1-science-k-8`) |
+| `ngss.MS-ESS1-1.g8` | `u.science.ngss.ms-ess1-1` | MS-ESS1-1 | 8 | earth-space-science | 5-ESS1-1 | lamp-and-globe moon-phase cycle; eclipse alignments and tilted-orbit seasons | band_scope_sequence_pending; gradeBand 8 vs universe grade 6 |
+| `ngss.MS-PS3-1.g8` | `u.science.ngss.ms-ps3-1` | MS-PS3-1 | 8 | physical-science | MS-PS2-2.g7 | KE-vs-mass and KE-vs-speed graphs; proportional to mass, faster with speed | band_scope_sequence_pending; gradeBand 8 vs universe grade 6 |
+
+### New draft skills — expansion graph `k12w1-science-k-8` (all gradeBand 6)
+
+All MS-coded ids below append `.g6` (existing-seed convention for MS
+PEs, and the plain `ngss.MS-ETS1-*` ids are taken by the attested
+stem_engineering skills).
+
+| skill id | universe entries | code | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|
+| `aivo.science.6.compute-from-data` | `...science-practices.6.compute-from-data` | — | science-practices | 5.average-repeated-trials | organizes table/spreadsheet; computes total/difference/rate answering the question | aivoScope |
+| `aivo.science.6.model-system-parts` | `...science-practices.6.model-system-parts` | — | science-practices | 5.model-unseen-process | model with parts/inputs/outputs; explains one interaction | aivoScope |
+| `aivo.science.6.refine-to-measurable` | `...science-practices.6.refine-to-measurable` | — | science-practices | 5.name-the-variables | rewrites question with measurable quantities + relationship; checks against tools | aivoScope |
+| `aivo.science.6.sort-evidence-from-opinion` | `...science-practices.6.sort-evidence-from-opinion` | — | science-practices | 5.claim-evidence-reasoning | marks evidence/opinion/inference in article; which statements truly support | aivoScope |
+| `ngss.MS-ETS1-1.g6` | `u.science.ngss.ms-ets1-1` | MS-ETS1-1 | engineering-in-science | 3-5-ETS1-1 | problem definition with measurable criteria + science limits; impact on people/nature in constraints | band_scope_sequence_pending; science variant of attested stem_engineering `ngss.MS-ETS1-1` |
+| `ngss.MS-ETS1-2.g6` | `u.science.ngss.ms-ets1-2` | MS-ETS1-2 | engineering-in-science | MS-ETS1-1.g6 | criteria matrix scoring; justified recommendation | band_scope_sequence_pending; science variant |
+| `ngss.MS-ETS1-3.g6` | `u.science.ngss.ms-ets1-3` | MS-ETS1-3 | engineering-in-science | MS-ETS1-2.g6 | best-per-criterion analysis; recombined design with expected gain | band_scope_sequence_pending; science variant |
+| `ngss.MS-ETS1-4.g6` | `u.science.ngss.ms-ets1-4` | MS-ETS1-4 | engineering-in-science | MS-ETS1-3.g6 | data-producing model; 2+ test-modify cycles recorded | band_scope_sequence_pending; science variant |
+| `ngss.MS-PS1-2.g6` | `u.science.ngss.ms-ps1-2` | MS-PS1-2 | physical-science | 5-PS1-4 | property table before/after interaction; reaction vs no-reaction justified | band_scope_sequence_pending |
+| `ngss.MS-PS1-3.g6` | `u.science.ngss.ms-ps1-3` | MS-PS1-3 | physical-science | MS-PS1-2.g6 | traces synthetic material from resource through chemical change; benefit + trade-off cited | band_scope_sequence_pending |
+| `ngss.MS-PS1-4.g6` | `u.science.ngss.ms-ps1-4` | MS-PS1-4 | physical-science | 6.model-system-parts | particle-motion model under heating/cooling; predicts state + temperature | band_scope_sequence_pending; true prereq `ngss.5-PS1-1` attested |
+| `ngss.MS-PS1-5.g6` | `u.science.ngss.ms-ps1-5` | MS-PS1-5 | physical-science | MS-PS1-2.g6 | atom-matched before/after reaction models; why mass cannot change | band_scope_sequence_pending; true conceptual sibling `ngss.MS-PS1-1.g6` attested |
+| `ngss.MS-PS1-6.g6` | `u.science.ngss.ms-ps1-6` | MS-PS1-6 | physical-science | MS-PS1-2.g6, MS-ETS1-1.g6 | hand-warmer/cold-pack device; tested + modified on temperature data | band_scope_sequence_pending |
+| `ngss.MS-PS2-1.g6` | `u.science.ngss.ms-ps2-1` | MS-PS2-1 | physical-science | 4-PS3-3, MS-ETS1-1.g6 | third-law explanation of collision; defended protection design | band_scope_sequence_pending; true prereq `ngss.MS-PS2-2.g7` attested |
+| `ngss.MS-PS2-3.g6` | `u.science.ngss.ms-ps2-3` | MS-PS2-3 | physical-science | 3-PS2-3 | data-answerable questions on distance/current/turns; one strength factor identified | band_scope_sequence_pending |
+| `ngss.MS-PS2-4.g6` | `u.science.ngss.ms-ps2-4` | MS-PS2-4 | physical-science | 5-PS2-1 | orbit evidence that gravity attracts; mass comparisons for strength | band_scope_sequence_pending |
+| `ngss.MS-PS2-5.g6` | `u.science.ngss.ms-ps2-5` | MS-PS2-5 | physical-science | MS-PS2-3.g6 | non-contact force investigation; evaluates whether design shows a field | band_scope_sequence_pending |
+| `ngss.MS-PS3-2.g6` | `u.science.ngss.ms-ps3-2` | MS-PS3-2 | physical-science | MS-PS2-5.g6 | PE change as objects move apart/together; where stored energy is greatest | band_scope_sequence_pending |
+| `ngss.MS-PS3-3.g6` | `u.science.ngss.ms-ps3-3` | MS-PS3-3 | physical-science | MS-PS1-4.g6, MS-ETS1-1.g6 | insulator/spreader design; temperature-tested, improved on criteria | band_scope_sequence_pending |
+| `ngss.MS-PS3-4.g6` | `u.science.ngss.ms-ps3-4` | MS-PS3-4 | physical-science | MS-PS1-4.g6, 6.refine-to-measurable | energy+mass → temperature-change investigation; small vs large samples | band_scope_sequence_pending |
+| `ngss.MS-PS3-5.g6` | `u.science.ngss.ms-ps3-5` | MS-PS3-5 | physical-science | 4-PS3-3 | argues energy moved in/out when KE changed; names where it went | band_scope_sequence_pending; true prereq `ngss.MS-PS3-1.g8` attested |
+| `ngss.MS-PS4-1.g6` | `u.science.ngss.ms-ps4-1` | MS-PS4-1 | physical-science | 4-PS4-1 | amplitude/wavelength/frequency read from waves; energy grows with amplitude | band_scope_sequence_pending |
+| `ngss.MS-PS4-2.g6` | `u.science.ngss.ms-ps4-2` | MS-PS4-2 | physical-science | MS-PS4-1.g6 | reflect/absorb/transmit model for light + sound; predicts and checks | band_scope_sequence_pending |
+| `ngss.MS-PS4-3.g6` | `u.science.ngss.ms-ps4-3` | MS-PS4-3 | physical-science | 4-PS4-3, MS-PS4-1.g6 | analog vs digital degradation summary; cited reliability argument | band_scope_sequence_pending |
+
+### Open flags for the SME (grade 6, part 1)
+
+- `ngss.MS-PS4-1.g6` evidence keeps the energy-amplitude relation
+  qualitative ("grows with amplitude") rather than the energy ∝
+  amplitude² statement, matching the MS-PS4-1 clarification's
+  "describe waves with both qualitative and quantitative thinking" at
+  introduction level. SME to confirm (sme_accuracy).
+- `ngss.MS-PS3-1.g8`'s completed evidence states kinetic energy grows
+  "in proportion to mass and much faster with speed" — the attested
+  description says "relationships ... to mass and speed" without the
+  square; the proportional phrasing stays within graph-reading scope.
+  SME to confirm (sme_accuracy).

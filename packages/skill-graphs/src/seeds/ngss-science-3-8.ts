@@ -159,6 +159,12 @@ export const ngssScience3To8: SkillGraph = {
       gradeBand: "6",
       frameworkRefs: [{ framework: "NGSS", code: "MS-PS1-1" }],
       prerequisites: ["ngss.5-PS1-1"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps1-1"],
+      evidenceStatements: [
+        "Builds ball-and-stick or drawn models of simple molecules such as water or carbon dioxide, showing which atoms each contains",
+        "Models the difference between a simple molecule and an extended structure, such as a salt crystal lattice",
+      ],
     },
     {
       id: "ngss.MS-LS1-1.g6",
@@ -169,6 +175,12 @@ export const ngssScience3To8: SkillGraph = {
       gradeBand: "6",
       frameworkRefs: [{ framework: "NGSS", code: "MS-LS1-1" }],
       prerequisites: ["ngss.3-LS1-1"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls1-1"],
+      evidenceStatements: [
+        "Examines prepared slides or micrograph images and records whether each specimen shows cells",
+        "Uses the observations to argue that living things are made of one or more cells, addressing one non-living counterexample",
+      ],
     },
 
     // ---- Grade 7 (MS- pack, anchored to grade 7) ----
@@ -181,6 +193,12 @@ export const ngssScience3To8: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "NGSS", code: "MS-PS2-2" }],
       prerequisites: ["ngss.4-PS3-1"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps2-2"],
+      evidenceStatements: [
+        "Plans an investigation varying force or mass on a cart and measuring the change in motion, with controlled variables identified",
+        "Uses the collected data to state how the object's change in motion depends on both the total force and the object's mass",
+      ],
     },
     {
       id: "ngss.MS-LS2-4.g7",
@@ -191,6 +209,16 @@ export const ngssScience3To8: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "NGSS", code: "MS-LS2-4" }],
       prerequisites: [],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls2-4"],
+      evidenceStatements: [
+        "Constructs an argument from a data set, such as a stream study before and after a drought, that a physical or biological change shifted the ecosystem's populations",
+        "Distinguishes the empirical evidence in the argument from the reasoning that connects it to the claim",
+      ],
+      // Graph-local entry point: the elementary ecosystems grounding
+      // (3-LS4-3, 5-LS2-1 and peers) lives in the k12w1-science-k-8
+      // expansion graph, which cannot be referenced cross-graph.
+      entryPoint: true,
     },
 
     // ---- Grade 8 (MS- pack, anchored to grade 8) ----
@@ -203,6 +231,12 @@ export const ngssScience3To8: SkillGraph = {
       gradeBand: "8",
       frameworkRefs: [{ framework: "NGSS", code: "MS-ESS1-1" }],
       prerequisites: ["ngss.5-ESS1-1"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.ms-ess1-1"],
+      evidenceStatements: [
+        "Uses a lamp-and-globe or orbit-diagram model to reproduce the repeating cycle of moon phases",
+        "Uses the model to explain why eclipses happen only at some alignments and why seasons follow Earth's tilted orbit",
+      ],
     },
     {
       id: "ngss.MS-PS3-1.g8",
@@ -213,6 +247,12 @@ export const ngssScience3To8: SkillGraph = {
       gradeBand: "8",
       frameworkRefs: [{ framework: "NGSS", code: "MS-PS3-1" }],
       prerequisites: ["ngss.MS-PS2-2.g7"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps3-1"],
+      evidenceStatements: [
+        "Constructs graphs from given or collected data relating kinetic energy to mass and to speed",
+        "Interprets the graphs to state that kinetic energy grows in proportion to mass and much faster with speed, citing data points",
+      ],
     },
   ],
 };

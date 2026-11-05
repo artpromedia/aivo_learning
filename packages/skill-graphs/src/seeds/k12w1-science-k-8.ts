@@ -1446,5 +1446,402 @@ export const k12w1ScienceK8: SkillGraph = {
         "Reports how the practice protects a resource, citing the sources used",
       ],
     },
+
+    // ---- Grade 6 ----
+    // NGSS middle-school PEs sit at grade 6 in the universe (band-start
+    // placement, flag band_scope_sequence_pending); skills here match.
+    // Science practices
+    {
+      id: "aivo.science.6.compute-from-data",
+      title: "Crunch the numbers",
+      description:
+        "I can organize data in a table or spreadsheet and compute the totals, differences, or rates that answer my question.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.5.average-repeated-trials"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.6.compute-from-data"],
+      evidenceStatements: [
+        "Organizes collected data in a table or spreadsheet with labeled columns",
+        "Computes a total, difference, or rate from the data and states what it says about the question",
+      ],
+    },
+    {
+      id: "aivo.science.6.model-system-parts",
+      title: "Map the system",
+      description:
+        "I can model a system's parts, inputs, and outputs and use it to explain how the parts interact.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.5.model-unseen-process"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.6.model-system-parts"],
+      evidenceStatements: [
+        "Builds a model naming a system's parts, inputs, and outputs",
+        "Uses the model to explain one interaction between parts, such as what happens when an input changes",
+      ],
+    },
+    {
+      id: "aivo.science.6.refine-to-measurable",
+      title: "Make the question measurable",
+      description:
+        "I can sharpen a research question until it names measurable quantities and a relationship data could show.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.5.name-the-variables"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.6.refine-to-measurable"],
+      evidenceStatements: [
+        "Rewrites a broad question so it names measurable quantities and the relationship between them",
+        "Checks a question against the available tools and says whether the data could actually answer it",
+      ],
+    },
+    {
+      id: "aivo.science.6.sort-evidence-from-opinion",
+      title: "Evidence or opinion?",
+      description:
+        "I can tell apart evidence, opinion, and inference when I read a science claim in an article.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.5.claim-evidence-reasoning"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.6.sort-evidence-from-opinion"],
+      evidenceStatements: [
+        "Marks which statements in a short article are evidence, which are opinion, and which are inference",
+        "Explains which statements actually support the article's claim and which only sound supportive",
+      ],
+    },
+
+    // Engineering in science (MS band PEs at band-start grade 6;
+    // science-subject variants of the stem_engineering ngss.MS-ETS1-*
+    // skills, hence the .g6 suffix to avoid id collisions).
+    {
+      id: "ngss.MS-ETS1-1.g6",
+      title: "Define a problem worth engineering",
+      description:
+        "I can define a design problem precisely, including scientific limits and effects on people and nature.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-ETS1-1" }],
+      prerequisites: ["ngss.3-5-ETS1-1"],
+      subDomain: "engineering-in-science",
+      universeRefs: ["u.science.ngss.ms-ets1-1"],
+      evidenceStatements: [
+        "Writes a problem definition with measurable criteria and constraints, naming the science principles that limit solutions",
+        "Identifies at least one potential impact of candidate solutions on people or the environment and folds it into the constraints",
+      ],
+    },
+    {
+      id: "ngss.MS-ETS1-2.g6",
+      title: "Judge designs with a process",
+      description:
+        "I can use a systematic process to judge how well competing designs meet the criteria and constraints.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-ETS1-2" }],
+      prerequisites: ["ngss.MS-ETS1-1.g6"],
+      subDomain: "engineering-in-science",
+      universeRefs: ["u.science.ngss.ms-ets1-2"],
+      evidenceStatements: [
+        "Builds a criteria-based matrix or checklist and scores each competing design with it",
+        "Recommends a design, or none, from the scores and justifies the recommendation",
+      ],
+    },
+    {
+      id: "ngss.MS-ETS1-3.g6",
+      title: "Combine the best features",
+      description:
+        "I can analyze test data from several designs and combine their best features into a better one.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-ETS1-3" }],
+      prerequisites: ["ngss.MS-ETS1-2.g6"],
+      subDomain: "engineering-in-science",
+      universeRefs: ["u.science.ngss.ms-ets1-3"],
+      evidenceStatements: [
+        "Analyzes test data from several designs to find which performs best on each criterion",
+        "Proposes a new design that combines the best-performing features and explains the expected gain",
+      ],
+    },
+    {
+      id: "ngss.MS-ETS1-4.g6",
+      title: "Model, test, tweak, repeat",
+      description:
+        "I can build a model that generates data so a design can be tested and improved again and again.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-ETS1-4" }],
+      prerequisites: ["ngss.MS-ETS1-3.g6"],
+      subDomain: "engineering-in-science",
+      universeRefs: ["u.science.ngss.ms-ets1-4"],
+      evidenceStatements: [
+        "Builds a physical or simulated model of a proposed design that produces test data",
+        "Runs at least two test-and-modify cycles, recording what changed and how performance moved",
+      ],
+    },
+
+    // Physical science
+    {
+      id: "ngss.MS-PS1-2.g6",
+      title: "Reaction or not? Check the properties",
+      description:
+        "I can compare substance properties before and after mixing to decide whether a chemical reaction happened.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-PS1-2" }],
+      prerequisites: ["ngss.5-PS1-4"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps1-2"],
+      evidenceStatements: [
+        "Records properties such as color, odor, density, or melting point before and after substances interact",
+        "Uses the property changes to justify calling the result a chemical reaction, or no reaction when the properties persist",
+      ],
+    },
+    {
+      id: "ngss.MS-PS1-3.g6",
+      title: "From nature to synthetic",
+      description:
+        "I can gather information showing that synthetic materials begin as natural resources and affect society.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-PS1-3" }],
+      prerequisites: ["ngss.MS-PS1-2.g6"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps1-3"],
+      evidenceStatements: [
+        "Traces one synthetic material, such as plastic or a medicine, from its natural-resource origin through the chemical change that makes it",
+        "Reports one societal benefit and one cost or trade-off of the material, citing the sources used",
+      ],
+    },
+    {
+      id: "ngss.MS-PS1-4.g6",
+      title: "Particles, heat, and states of matter",
+      description:
+        "I can model how adding or removing heat changes particle motion, temperature, and state in a pure substance.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-PS1-4" }],
+      // True disciplinary prerequisite (ngss.5-PS1-1, particle model)
+      // is attested in ngss-science-3-8; in-graph the skill leans on
+      // the system-modeling practice it exercises.
+      prerequisites: ["aivo.science.6.model-system-parts"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps1-4"],
+      evidenceStatements: [
+        "Models particle motion in a pure substance before and after thermal energy is added or removed",
+        "Uses the model to predict the state and relative temperature after a described heating or cooling",
+      ],
+    },
+    {
+      id: "ngss.MS-PS1-5.g6",
+      title: "Atoms in, atoms out",
+      description:
+        "I can use a model to show a chemical reaction keeps every atom, so mass stays the same.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-PS1-5" }],
+      prerequisites: ["ngss.MS-PS1-2.g6"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps1-5"],
+      evidenceStatements: [
+        "Builds before-and-after models of a reaction, matching every atom on both sides",
+        "Uses the matched atoms to explain why the total mass cannot change in the reaction",
+      ],
+    },
+    {
+      id: "ngss.MS-PS1-6.g6",
+      title: "Design with chemistry's heat",
+      description:
+        "I can build, test, and improve a device that uses a chemical process to release or soak up heat.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-PS1-6" }],
+      prerequisites: ["ngss.MS-PS1-2.g6", "ngss.MS-ETS1-1.g6"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps1-6"],
+      evidenceStatements: [
+        "Builds a device using a thermal-energy-releasing or -absorbing process, such as a hand-warmer mix or a cold pack",
+        "Tests the device against the design criteria and modifies it based on the measured temperature change",
+      ],
+    },
+    {
+      id: "ngss.MS-PS2-1.g6",
+      title: "Collisions by design",
+      description: "I can use Newton's third law to design a solution to a collision problem.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-PS2-1" }],
+      prerequisites: ["ngss.4-PS3-3", "ngss.MS-ETS1-1.g6"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps2-1"],
+      evidenceStatements: [
+        "Applies the equal-and-opposite forces idea to explain what happens to each object in a described collision",
+        "Designs and defends a solution to a collision problem, such as a cushioned barrier or helmet padding",
+      ],
+    },
+    {
+      id: "ngss.MS-PS2-3.g6",
+      title: "What strengthens electric and magnetic forces?",
+      description:
+        "I can question data to find the factors that change the strength of electric and magnetic forces.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-PS2-3" }],
+      prerequisites: ["ngss.3-PS2-3"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps2-3"],
+      evidenceStatements: [
+        "Asks questions answerable from given data about factors such as distance, current, or number of coil turns",
+        "Uses the data to identify at least one factor that strengthens or weakens the force",
+      ],
+    },
+    {
+      id: "ngss.MS-PS2-4.g6",
+      title: "Gravity everywhere, mass matters",
+      description:
+        "I can argue from evidence that gravity always pulls objects together and grows with their masses.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-PS2-4" }],
+      prerequisites: ["ngss.5-PS2-1"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps2-4"],
+      evidenceStatements: [
+        "Constructs an argument using evidence, such as the orbits of moons and planets, that gravitational interactions always attract",
+        "Uses mass comparisons, such as Earth versus the moon, to support that larger masses mean stronger gravitational pull",
+      ],
+    },
+    {
+      id: "ngss.MS-PS2-5.g6",
+      title: "Force fields are real",
+      description:
+        "I can investigate and show that objects push or pull each other through fields even without touching.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-PS2-5" }],
+      prerequisites: ["ngss.MS-PS2-3.g6"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps2-5"],
+      evidenceStatements: [
+        "Carries out an investigation, such as magnets acting through paper or charged balloons deflecting a stream, showing force exerted without contact",
+        "Evaluates whether the investigation's design truly shows a field acting across the gap, and suggests one improvement",
+      ],
+    },
+    {
+      id: "ngss.MS-PS3-2.g6",
+      title: "Stored energy in positions",
+      description:
+        "I can model how moving objects apart or together changes the energy stored in the system.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-PS3-2" }],
+      prerequisites: ["ngss.MS-PS2-5.g6"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps3-2"],
+      evidenceStatements: [
+        "Models the potential energy change as two interacting objects, such as magnets or a ball and Earth, are moved apart or together",
+        "Uses the model to state where the stored energy is greatest and the evidence for it",
+      ],
+    },
+    {
+      id: "ngss.MS-PS3-3.g6",
+      title: "Trap the heat or let it flow",
+      description:
+        "I can design and test a device that keeps thermal energy in or moves it out as fast as possible.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-PS3-3" }],
+      prerequisites: ["ngss.MS-PS1-4.g6", "ngss.MS-ETS1-1.g6"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps3-3"],
+      evidenceStatements: [
+        "Designs a device that minimizes or maximizes thermal energy transfer, such as an insulated cup or a heat spreader",
+        "Tests the device with temperature measurements and improves it against the stated criteria",
+      ],
+    },
+    {
+      id: "ngss.MS-PS3-4.g6",
+      title: "Heat, mass, and temperature change",
+      description:
+        "I can investigate how the energy added and the amount of matter decide a sample's temperature change.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-PS3-4" }],
+      prerequisites: ["ngss.MS-PS1-4.g6", "aivo.science.6.refine-to-measurable"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps3-4"],
+      evidenceStatements: [
+        "Plans and runs an investigation linking transferred energy and sample mass to the measured temperature change, with variables identified",
+        "Uses the data to state how the same energy input changes the temperature of small versus large samples",
+      ],
+    },
+    {
+      id: "ngss.MS-PS3-5.g6",
+      title: "Where did the motion energy go?",
+      description:
+        "I can argue from evidence that when an object's motion energy changes, energy moved in or out of it.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-PS3-5" }],
+      prerequisites: ["ngss.4-PS3-3"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps3-5"],
+      evidenceStatements: [
+        "Uses observations of a slowing or speeding object to argue that energy was transferred to or from it",
+        "Names the evidence for where the energy went or came from, such as warmer surfaces or a compressed spring",
+      ],
+    },
+    {
+      id: "ngss.MS-PS4-1.g6",
+      title: "Wave math",
+      description:
+        "I can describe a simple wave with math and show that bigger amplitude means more energy.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-PS4-1" }],
+      prerequisites: ["ngss.4-PS4-1"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps4-1"],
+      evidenceStatements: [
+        "Measures or reads amplitude, wavelength, and frequency from wave diagrams or generated waves",
+        "Uses comparisons of waves to show that the energy carried grows with amplitude",
+      ],
+    },
+    {
+      id: "ngss.MS-PS4-2.g6",
+      title: "Reflect, absorb, or pass through",
+      description:
+        "I can model what happens when waves hit different materials: bouncing, soaking in, or passing through.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-PS4-2" }],
+      prerequisites: ["ngss.MS-PS4-1.g6"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps4-2"],
+      evidenceStatements: [
+        "Models a wave meeting materials that reflect, absorb, or transmit it, covering both light and sound cases",
+        "Predicts from the model what a named material will do to a wave and checks the prediction against observations",
+      ],
+    },
+    {
+      id: "ngss.MS-PS4-3.g6",
+      title: "Why digital signals travel well",
+      description:
+        "I can use technical information to argue that digital signals carry information more reliably than analog ones.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-PS4-3" }],
+      prerequisites: ["ngss.4-PS4-3", "ngss.MS-PS4-1.g6"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps4-3"],
+      evidenceStatements: [
+        "Summarizes qualitative technical information comparing how analog and digital signals degrade and are corrected",
+        "Constructs an argument, citing that information, that digitized signals encode and transmit information more reliably",
+      ],
+    },
   ],
 };
