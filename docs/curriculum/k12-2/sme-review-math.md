@@ -292,3 +292,53 @@ entries covered by 28 new skills (4.NF.B.4 umbrella rides 4b;
 | `ccss-math.4.G.A.1` | `u.math.ccss.4-g-a-1` | 4.G.A.1 | 4 | geometry-k5 | 3.G.A.1 | draws named objects (segment, ray, angle kinds, parallel/perpendicular); finds them in figures | |
 | `ccss-math.4.G.A.2` | `u.math.ccss.4-g-a-2` | 4.G.A.2 | 4 | geometry-k5 | 4.G.A.1, 3.G.A.1 | sorts figures by parallel/perpendicular sides and angle types; right triangles as own category | |
 | `ccss-math.4.G.A.3` | `u.math.ccss.4-g-a-3` | 4.G.A.3 | 4 | geometry-k5 | 4.G.A.1 | finds/draws symmetry lines by folding or tracing; sorts by number of lines | |
+
+### Grade 5 (40 entries)
+
+3 existing skills completed (annotation fields only), no parent rows;
+37 unjoined entries covered by 29 new skills (5.MD.C.3/3a/3b and
+5.NF.B.5/5a/5b each share one lesson; the 5.NBT.A.3 and 5.NF.B.7
+umbrellas ride both of their lettered skills; 5.NF.B.4 rides 4a;
+5.MD.C.5 rides 5b).
+
+#### Skills completed in `ccss-math-1-8` (annotation fields only)
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-math.5.NBT.B.5` | `u.math.ccss.5-nbt-b-5` | 5.NBT.B.5 | 5 | place-value-base-ten | 4.NBT.B.4 | standard-algorithm multiplication, own pace; partial-product placement explained | fluency stated without timed pressure |
+| `ccss-math.5.NF.A.1` | `u.math.ccss.5-nf-a-1` | 5.NF.A.1 | 5 | fractions-decimals | 4.NF.B.3 | common-denominator rewrite for unlike +/-; mixed numbers with renaming | |
+| `ccss-math.5.G.A.1` | `u.math.ccss.5-g-a-1` | 5.G.A.1 | 5 | geometry-k5 | (none, EP) | plots ordered pair along axes; reads coordinates as distances from origin | graph_local_entry_point (true prereq `ccss-math.2.MD.B.6` in k12w1 graph) |
+
+#### New draft skills — expansion graph `k12w1-math-k-8`
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-math.5.OA.A.1` | `u.math.ccss.5-oa-a-1` | 5.OA.A.1 | 5 | operations-algebraic-thinking | 3.OA.D.8 | evaluates nested grouping symbols inside-out; moved parentheses change value | |
+| `ccss-math.5.OA.A.2` | `u.math.ccss.5-oa-a-2` | 5.OA.A.2 | 5 | operations-algebraic-thinking | 5.OA.A.1 | writes expression from words; describes structure without evaluating | |
+| `ccss-math.5.OA.B.3` | `u.math.ccss.5-oa-b-3` | 5.OA.B.3 | 5 | operations-algebraic-thinking | 4.OA.C.5, 5.G.A.2 | two sequences from rules, ordered pairs graphed; relationship between terms | |
+| `ccss-math.5.NBT.A.1` | `u.math.ccss.5-nbt-a-1` | 5.NBT.A.1 | 5 | place-value-base-ten | 4.NBT.A.1, 4.NF.C.6 | ten-times/one-tenth digit relations incl. decimals; tenth = ten hundredths | |
+| `ccss-math.5.NBT.A.2` | `u.math.ccss.5-nbt-a-2` | 5.NBT.A.2 | 5 | place-value-base-ten | 5.NBT.A.1 | zero/decimal-point patterns for powers of 10; exponent form used | |
+| `ccss-math.5.NBT.A.3a` | `u.math.ccss.5-nbt-a-3`, `3a` | 5.NBT.A.3a | 5 | place-value-base-ten | 4.NF.C.6, 5.NBT.A.1 | thousandths in numerals/words/expanded with place fractions | carries umbrella jointly with 3b |
+| `ccss-math.5.NBT.A.3b` | `u.math.ccss.5-nbt-a-3`, `3b` | 5.NBT.A.3b | 5 | place-value-base-ten | 5.NBT.A.3a, 4.NF.C.7 | compares thousandths with >, =, <; 0.4 vs 0.399 explained | carries umbrella jointly with 3a |
+| `ccss-math.5.NBT.A.4` | `u.math.ccss.5-nbt-a-4` | 5.NBT.A.4 | 5 | place-value-base-ten | 5.NBT.A.3b, 4.NBT.A.3 | rounds decimal to named place with candidates shown | |
+| `ccss-math.5.NBT.B.6` | `u.math.ccss.5-nbt-b-6` | 5.NBT.B.6 | 5 | place-value-base-ten | 4.NBT.B.6 | 4-digit / 2-digit with strategies; model-backed explanation | |
+| `ccss-math.5.NBT.B.7` | `u.math.ccss.5-nbt-b-7` | 5.NBT.B.7 | 5 | place-value-base-ten | 5.NBT.A.3a, 4.NBT.B.5 | decimal +/- with models tied to written method; simple x and / with point placement explained | |
+| `ccss-math.5.NF.A.2` | `u.math.ccss.5-nf-a-2` | 5.NF.A.2 | 5 | fractions-decimals | 4.NF.B.3d, 4.NF.A.2 | unlike-denominator stories; benchmark rejection of unreasonable sums | |
+| `ccss-math.5.NF.B.3` | `u.math.ccss.5-nf-b-3` | 5.NF.B.3 | 5 | fractions-decimals | 4.NBT.B.6, 4.NF.B.3b | a/b as a / b with sharing model; story quotients between whole numbers | |
+| `ccss-math.5.NF.B.4a` | `u.math.ccss.5-nf-b-4`, `4a` | 5.NF.B.4a | 5 | fractions-decimals | 4.NF.B.4b | (a/b) x q as a parts of q split into b; equals a x q / b | carries umbrella 5.NF.B.4 |
+| `ccss-math.5.NF.B.4b` | `u.math.ccss.5-nf-b-4b` | 5.NF.B.4b | 5 | fractions-decimals | 5.NF.B.4a, 4.MD.A.3 | tiles fractional-side rectangle with unit-fraction squares; area = product | |
+| `ccss-math.5.NF.B.5` | `u.math.ccss.5-nf-b-5`, `5a`, `5b` | 5.NF.B.5 | 5 | fractions-decimals | 5.NF.B.4a | predicts product size from other factor without computing; explains incl. n/n | one lesson honestly teaches umbrella + 5a + 5b |
+| `ccss-math.5.NF.B.6` | `u.math.ccss.5-nf-b-6` | 5.NF.B.6 | 5 | fractions-decimals | 5.NF.B.4a, 4.NF.B.4c | real-world fraction/mixed products with model; checks against size prediction | |
+| `ccss-math.5.NF.B.7a` | `u.math.ccss.5-nf-b-7`, `7a` | 5.NF.B.7a | 5 | fractions-decimals | 5.NF.B.3 | 1/3 / 4 = 1/12 with model; multiplication check | carries umbrella jointly with 7b |
+| `ccss-math.5.NF.B.7b` | `u.math.ccss.5-nf-b-7`, `7b` | 5.NF.B.7b | 5 | fractions-decimals | 5.NF.B.7a | how many 1/4s in 3 with model; multiplication check | carries umbrella jointly with 7a |
+| `ccss-math.5.NF.B.7c` | `u.math.ccss.5-nf-b-7c` | 5.NF.B.7c | 5 | fractions-decimals | 5.NF.B.7a, 5.NF.B.7b | real-world unit-fraction division with model and equation; answer in story units | |
+| `ccss-math.5.MD.A.1` | `u.math.ccss.5-md-a-1` | 5.MD.A.1 | 5 | measurement-data | 4.MD.A.1, 5.NBT.A.2 | two-way conversions incl. decimals; conversion inside multi-step problem | |
+| `ccss-math.5.MD.B.2` | `u.math.ccss.5-md-b-2` | 5.MD.B.2 | 5 | measurement-data | 4.MD.B.4, 5.NF.A.2 | fraction-unit line plot; fraction-operation questions incl. redistribution | |
+| `ccss-math.5.MD.C.3` | `u.math.ccss.5-md-c-3`, `3a`, `3b` | 5.MD.C.3 | 5 | measurement-data | 3.MD.C.5 | volume = space inside; unit cube as unit; n cubes = n cubic units | one lesson honestly teaches umbrella + 3a + 3b |
+| `ccss-math.5.MD.C.4` | `u.math.ccss.5-md-c-4` | 5.MD.C.4 | 5 | measurement-data | 5.MD.C.3 | counts cubes in named cubic units; layer-organized counting | |
+| `ccss-math.5.MD.C.5a` | `u.math.ccss.5-md-c-5a` | 5.MD.C.5a | 5 | measurement-data | 5.MD.C.4, 4.NBT.B.5 | packing shows l x w x h counts every cube; base layer x layers | |
+| `ccss-math.5.MD.C.5b` | `u.math.ccss.5-md-c-5`, `5b` | 5.MD.C.5b | 5 | measurement-data | 5.MD.C.5a | applies V = lwh / V = bh in real problems; unknown edge | carries umbrella 5.MD.C.5 |
+| `ccss-math.5.MD.C.5c` | `u.math.ccss.5-md-c-5c` | 5.MD.C.5c | 5 | measurement-data | 5.MD.C.5b | decomposes composite prisms, adds volumes; real-world L-shaped space | |
+| `ccss-math.5.G.A.2` | `u.math.ccss.5-g-a-2` | 5.G.A.2 | 5 | geometry-k5 | 2.MD.B.6 | plots first-quadrant points for a situation; interprets coordinates in context | true prereq `ccss-math.5.G.A.1` in attested graph (in-graph prereq is number-line placement) |
+| `ccss-math.5.G.B.3` | `u.math.ccss.5-g-b-3` | 5.G.B.3 | 5 | geometry-k5 | 4.G.A.2 | category attributes inherited by subcategories; must-be-true decisions | |
+| `ccss-math.5.G.B.4` | `u.math.ccss.5-g-b-4` | 5.G.B.4 | 5 | geometry-k5 | 5.G.B.3 | quadrilateral hierarchy with justified placement; classifies at every level | |

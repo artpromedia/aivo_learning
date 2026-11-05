@@ -330,6 +330,12 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "5",
       frameworkRefs: [{ framework: "CCSS-Math", code: "5.NBT.B.5" }],
       prerequisites: ["ccss-math.4.NBT.B.4"],
+      subDomain: "place-value-base-ten",
+      universeRefs: ["u.math.ccss.5-nbt-b-5"],
+      evidenceStatements: [
+        "Multiplies multi-digit whole numbers with the standard algorithm, placing partial products correctly, at the learner's own pace",
+        "Explains one step of a worked multiplication in place-value terms, such as why a partial product is shifted one place",
+      ],
     },
     {
       id: "ccss-math.5.NF.A.1",
@@ -339,6 +345,12 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "5",
       frameworkRefs: [{ framework: "CCSS-Math", code: "5.NF.A.1" }],
       prerequisites: ["ccss-math.4.NF.B.3"],
+      subDomain: "fractions-decimals",
+      universeRefs: ["u.math.ccss.5-nf-a-1"],
+      evidenceStatements: [
+        "Adds or subtracts two fractions with unlike denominators by first rewriting both with a common denominator",
+        "Adds or subtracts mixed numbers with unlike denominators, showing the renaming step",
+      ],
     },
     {
       id: "ccss-math.5.G.A.1",
@@ -348,6 +360,16 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "5",
       frameworkRefs: [{ framework: "CCSS-Math", code: "5.G.A.1" }],
       prerequisites: [],
+      subDomain: "geometry-k5",
+      universeRefs: ["u.math.ccss.5-g-a-1"],
+      evidenceStatements: [
+        "Plots a point from an ordered pair on a coordinate grid, moving along the x-axis and then the y-axis",
+        "Reads each coordinate of a plotted point as a distance from the origin along its matching axis",
+      ],
+      // Graph-local entry point: the true prerequisite (number-line
+      // placement, ccss-math.2.MD.B.6) lives in the k12w1-math-k-8 graph,
+      // which this graph cannot reference.
+      entryPoint: true,
     },
 
     // ---- Grade 6 ----
