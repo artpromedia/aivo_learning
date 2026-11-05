@@ -147,3 +147,47 @@ Aivo-scope skills have EMPTY frameworkRefs (code column shows `aivo`).
   (e.g. `D2.Eco.12` ← `D2.Civ.5` for government-provided services;
   `D4.Act.6` ← `D2.Civ.14`); an SME should confirm these orderings
   don't fight district pacing.
+
+## Grades 1-2
+
+Scope: the 28 social-studies universe entries with grade 1 or 2 — all
+Aivo-scope (C3 bands the whole K-2 span; these rows are Aivo-native
+content knowledge). 28 new draft skills, empty frameworkRefs, in
+`k12w1-social-studies-k-8`. No existing-skill completions in this slice.
+All prerequisites chain to grade-K skills in the same graph (none are
+entry points).
+
+### New draft skills — expansion graph `k12w1-social-studies-k-8`
+
+Universe entry column abbreviates `u.social-studies.aivo.<subDomain>.<grade>.`.
+
+| skill id | universe entry (slug) | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|
+| `aivo.social-studies.1.helpers-solve-problems` | helpers-solve-problems | 1 | civics | K.match-school-helpers | matches helpers to solved problems; picks helper for new problem | |
+| `aivo.social-studies.1.match-rule-reasons` | match-rule-reasons | 1 | civics | c3.k2.D2.Civ.3 | matches rules to safe/fair reason cards; gives reason for a new rule | |
+| `aivo.social-studies.1.sort-setting-rules` | sort-setting-rules | 1 | civics | c3.k2.D2.Civ.12 | sorts rules to home/school/playground; names a rule that changes between places | |
+| `aivo.social-studies.1.goods-services-sort` | goods-services-sort | 1 | economics | c3.k2.D2.Eco.3 | sorts goods vs services, ≤1 mix-up; labels new card with why | |
+| `aivo.social-studies.1.producer-consumer-tag` | producer-consumer-tag | 1 | economics | 1.goods-services-sort | labels producers/consumers in scenes; shows what each makes or uses | |
+| `aivo.social-studies.1.spend-three-tokens` | spend-three-tokens | 1 | economics | K.count-tokens-to-buy, K.one-choice-at-a-time | spends 3 tokens among 5 items without going over; names a given-up item | |
+| `aivo.social-studies.1.my-places-map` | my-places-map | 1 | geography-in-social-studies | K.classroom-map-cards | marks home/school/+1 on neighborhood map; shows two closest marks | |
+| `aivo.social-studies.1.map-key-symbols` | map-key-symbols | 1 | geography-in-social-studies | 1.my-places-map | matches 3 symbols to real-place photos via key; points to key when asked | |
+| `aivo.social-studies.1.hot-cold-places-sort` | hot-cold-places-sort | 1 | geography-in-social-studies | c3.k2.D2.Geo.4 | sorts clothing/houses to hot/cold boards; packs for a named place | |
+| `aivo.social-studies.1.personal-timeline-three` | personal-timeline-three | 1 | history | K.first-next-last-year | builds 3-dated-event personal timeline; points to earliest/latest | |
+| `aivo.social-studies.1.school-then-now` | school-then-now | 1 | history | K.long-ago-today-objects | sorts school-life pictures then/now; names one difference | |
+| `aivo.social-studies.1.biography-story-strip` | biography-story-strip | 1 | history | 1.personal-timeline-three | sequences read-aloud biography on 3-picture strip; first vs last | |
+| `aivo.social-studies.1.needs-first-shopping` | needs-first-shopping | 1 | personal-finance | K.sort-needs-wants, 1.spend-three-tokens | buys all needs before wants within 5 tokens; points to skipped want | |
+| `aivo.social-studies.1.save-toward-goal` | save-toward-goal | 1 | personal-finance | K.spend-save-jars | adds saved tokens to chart until goal; tells tokens still needed | |
+| `aivo.social-studies.2.match-government-services` | match-government-services | 2 | civics | c3.k2.D2.Eco.12 | matches local services to needs met; picks service for a described family | |
+| `aivo.social-studies.2.fair-solution-script` | fair-solution-script | 2 | civics | c3.k2.D2.Civ.10 | states the problem (sentence or symbols); offers fair fix and checks agreement | |
+| `aivo.social-studies.2.class-civic-project` | class-civic-project | 2 | civics | c3.k2.D4.Act.7 | completes one small civic act in a team; shows before/after change | |
+| `aivo.social-studies.2.jobs-earn-income` | jobs-earn-income | 2 | economics | c3.k2.D2.Eco.6, 1.goods-services-sort | matches jobs to what each sells; shows pay via earn-and-spend chain | |
+| `aivo.social-studies.2.farm-to-table-sequence` | farm-to-table-sequence | 2 | economics | 1.producer-consumer-tag | sequences farm→truck→store→home; names worker at each step | |
+| `aivo.social-studies.2.barter-vs-money` | barter-vs-money | 2 | economics | 1.spend-three-tokens | acts out barter and money trades; names one problem money fixes | |
+| `aivo.social-studies.2.grid-map-directions` | grid-map-directions | 2 | geography-in-social-studies | 1.map-key-symbols | follows 2-step compass directions on grid; gives next direction to partner | |
+| `aivo.social-studies.2.nested-maps-locate` | nested-maps-locate | 2 | geography-in-social-studies | 1.my-places-map | points out town/state/country across zooming maps; orders by area | |
+| `aivo.social-studies.2.community-types-sort` | community-types-sort | 2 | geography-in-social-studies | c3.k2.D2.Geo.8 | sorts features to urban/suburban/rural; adds own card with why | |
+| `aivo.social-studies.2.three-generation-timeline` | three-generation-timeline | 2 | history | 1.personal-timeline-three | three-generation timeline, one story/artifact each; places named artifact | family OR community framing kept (not all learners have three known family generations) |
+| `aivo.social-studies.2.task-across-time` | task-across-time | 2 | history | 1.school-then-now | compares one chore across two periods; names the changing tool/invention | |
+| `aivo.social-studies.2.local-landmark-story` | local-landmark-story | 2 | history | c3.k2.D2.His.10 | identifies what a landmark honors (fact card provided); states one fact | assessment items must use synthetic landmarks, not real local ones |
+| `aivo.social-studies.2.cheaper-choice` | cheaper-choice | 2 | personal-finance | 1.spend-three-tokens | picks cheaper of two similar items; states tokens saved | |
+| `aivo.social-studies.2.ten-day-savings-chart` | ten-day-savings-chart | 2 | personal-finance | 1.save-toward-goal | marks daily progress on 10-day chart; mid-point on-track check | |
