@@ -737,7 +737,7 @@ export function TutorStage() {
   } else if (session.status === "systemState" && session.systemState) {
     body = (
       <SystemStateCard
-        state={session.systemState as Exclude<typeof session.systemState, "ready" | "resume">}
+        state={session.systemState as Exclude<typeof session.systemState, "ready" | "resume" | "placement_deferred">}
         preparing={tutorPreparing}
         tutorName={tutorName}
         context={session.stateContext}

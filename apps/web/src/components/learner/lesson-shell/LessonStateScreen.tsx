@@ -20,7 +20,9 @@ import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import { Button } from "@/components/primitives/Button";
 import { tutorOrFallback } from "./identity";
 
-type SystemState = Exclude<PrepareLessonResponse["status"], "ready" | "resume">;
+// `placement_deferred` serves a lesson (useLessonSession starts it like
+// `ready`), so it is never a gate card here.
+type SystemState = Exclude<PrepareLessonResponse["status"], "ready" | "resume" | "placement_deferred">;
 
 /**
  * All nine designed gate cards (design: AIVO Learner Shell spec §2 — the

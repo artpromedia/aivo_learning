@@ -242,6 +242,13 @@ export interface LessonSessionView {
   representations: RepresentationState;
   status: LessonShellStatus;
   systemState: PrepareLessonResponse["status"] | null;
+  /**
+   * Onboarding decision 5: set when prepare served this lesson with
+   * placement DEFERRED (`placement_deferred`): the assessment bank cannot
+   * measure the learner's grade yet, so the lesson runs at the grade's entry
+   * level and claims no measured level. Null for every other serve.
+   */
+  placementDeferral: PrepareLessonResponse["placementDeferral"] | null;
   stateContext: Record<string, string | number | null> | null;
   /** The server-decided support plan for this session; null when none was sent. */
   supports: LessonSupportsWire | null;
@@ -1255,6 +1262,7 @@ export function useLessonSession(options: {
 
   const [status, setStatus] = React.useState<LessonShellStatus>("loading");
   const [systemState, setSystemState] = React.useState<PrepareLessonResponse["status"] | null>(null);
+  const [placementDeferral, setPlacementDeferral] = React.useState<PrepareLessonResponse["placementDeferral"] | null>(null);
   const [stateContext, setStateContext] = React.useState<Record<string, string | number | null> | null>(null);
   /** D05 entry provenance progress + entry-resolution error (§16). */
   const [entryProgress, setEntryProgress] = React.useState<{
@@ -1864,12 +1872,18 @@ export function useLessonSession(options: {
         setStatus("resumeOffer");
         return;
       }
-      if (data.status !== "ready") {
+      // `placement_deferred` SERVES a lesson exactly like `ready` (onboarding
+      // decision 5): the bank cannot measure the learner's grade yet, so the
+      // lesson runs at the grade's entry level. Treating it as a gate card
+      // would rebuild the dead end it exists to remove.
+      if (data.status !== "ready" && data.status !== "placement_deferred") {
         setSystemState(data.status);
+        setPlacementDeferral(null);
         setStatus("systemState");
         return;
       }
       setSystemState(null);
+      setPlacementDeferral(data.status === "placement_deferred" ? (data.placementDeferral ?? null) : null);
       setSessionId(data.sessionId ?? null);
       // How the learner left this session answering (D1). Absent = they never
       // chose, and every step keeps offering exactly what it already offered.
@@ -3091,6 +3105,7 @@ export function useLessonSession(options: {
     ...representationActions,
     status,
     systemState,
+    placementDeferral,
     stateContext,
     supports,
     reportSupport,

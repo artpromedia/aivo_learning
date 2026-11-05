@@ -686,7 +686,14 @@ export function LessonShellClient({
     );
   }
 
-  if (view.status === "systemState" && view.systemState && view.systemState !== "ready" && view.systemState !== "resume") {
+  if (
+    view.status === "systemState" &&
+    view.systemState &&
+    view.systemState !== "ready" &&
+    view.systemState !== "resume" &&
+    // A served lesson, never a gate card (the hook never parks it here).
+    view.systemState !== "placement_deferred"
+  ) {
     return (
       <ShellStateRoot uiState={uiState}>
         <LessonStateScreen
