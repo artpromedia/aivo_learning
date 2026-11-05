@@ -380,8 +380,8 @@ env:
 #       arrive with it; boot-env.ts still fails closed when they are missing)
 #   security (SEC-001)                     AUDIT_LOG_SIGNING_KEY — no Helm
 #       service reads it today, so none receives it
-#   observability (OBS-001)                SENTRY_DSN — no Helm service reads
-#       it today, so none receives it
+#   observability (OBS-001)                SENTRY_DSN — sharedData: every
+#       service reads it through the shared Sentry init (SEC-3)
 #   storage/*                              per service (object-store users)
 #   service-keys/<service> (SEC-2)         SERVICE_SIGNING_KEY, each service its
 #       own Ed25519 key, for every service that depends on @aivo/security.
@@ -405,6 +405,11 @@ externalSecrets:
     #     still sends/accepts while AIVO_SERVICE_AUTH_MODE=accept.
     - secretKey: INTERNAL_SERVICE_TOKEN
       remoteRef: { key: aivo-prod/internal-auth, property: INTERNAL_SERVICE_TOKEN }
+    # --- observability — OBS-001: every service reads it through
+    #     @aivo/observability (Node) or _sentry.py (Python); Sentry stays off
+    #     when it is empty. vault-seed-paths.sh seeds it as operator-required.
+    - secretKey: SENTRY_DSN
+      remoteRef: { key: aivo-prod/observability, property: SENTRY_DSN }
   # Per-service; each values-production-<service>.yaml replaces this list.
   data: []
 

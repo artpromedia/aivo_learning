@@ -282,6 +282,11 @@ externalSecrets:
     #     still sends/accepts while AIVO_SERVICE_AUTH_MODE=accept.
     - secretKey: INTERNAL_SERVICE_TOKEN
       remoteRef: { key: aivo-staging/internal-auth, property: INTERNAL_SERVICE_TOKEN }
+    # --- observability — OBS-001: every service reads it through
+    #     @aivo/observability (Node) or _sentry.py (Python); Sentry stays off
+    #     when it is empty. vault-seed-paths.sh seeds it as operator-required.
+    - secretKey: SENTRY_DSN
+      remoteRef: { key: aivo-staging/observability, property: SENTRY_DSN }
   # Per-service; each values-staging-<service>.yaml replaces this list.
   data: []
 

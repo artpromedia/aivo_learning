@@ -260,7 +260,7 @@ export function checkDockerfileText(text, file, { argExceptions = FROM_ARG_EXCEP
   return out;
 }
 
-const SKIP_DIRS = new Set(["node_modules", ".git", "dist", ".next", ".turbo", "coverage", "__pycache__", ".venv", "venv"]);
+const SKIP_DIRS = new Set(["node_modules", ".git", ".claude", "dist", ".next", ".turbo", "coverage", "__pycache__", ".venv", "venv"]);
 
 function walkFiles(root, rel, accept, out) {
   const abs = path.join(root, rel);
