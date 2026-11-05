@@ -1653,7 +1653,7 @@
       "subject": "social",
       "gradeBand": "2",
       "label": "Chart my strengths and my next step",
-      "summary": "I can show two things I do well and one thing I am still practicing.",
+      "summary": "I can build a chart that holds my strong spots and the one skill I am growing next.",
       "prerequisites": [
         "aivo.sel.1.choose-strength-card"
       ],
@@ -1752,7 +1752,7 @@
       "id": "aivo.sel.3.disagree-with-idea",
       "subject": "social",
       "gradeBand": "3",
-      "label": "Disagree with the idea, not the person",
+      "label": "Push back kindly on an idea",
       "summary": "I can use a sentence frame to push back on an idea while staying kind to its owner.",
       "prerequisites": [
         "aivo.sel.2.carry-group-role"
@@ -1767,6 +1767,26 @@
         "Sorts example statements into 'about the idea' and 'about the person' piles"
       ],
       "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.disagree-with-idea)"
+    },
+    {
+      "id": "aivo.sel.3.early-warning-signals",
+      "subject": "social",
+      "gradeBand": "3",
+      "label": "Catch a feeling while it is small",
+      "summary": "I can catch the clues my body gives while a feeling is still small.",
+      "prerequisites": [
+        "aivo.sel.2.rate-feeling-size"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.3.early-warning-signals"
+      ],
+      "evidenceStatements": [
+        "Lists, points to, or selects two body signals that show up early as a feeling starts to grow",
+        "Names the feeling each early signal usually points to, before the feeling gets big"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.early-warning-signals)"
     },
     {
       "id": "aivo.sel.3.feeling-clue-checklist",
@@ -1804,7 +1824,7 @@
       ],
       "evidenceStatements": [
         "Chooses a focus tool (desk screen, headphones, seat change) before starting and uses it through a fifteen-minute work block in a busy room",
-        "Finishes the block's task and tells or shows whether the tool helped"
+        "Stays with the task through the block at their own pace, then tells or shows whether the tool helped"
       ],
       "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.focus-tool-fifteen)"
     },
@@ -1953,7 +1973,7 @@
       "subject": "social",
       "gradeBand": "3",
       "label": "Think of two ways first",
-      "summary": "I can list two different ways to solve a problem before choosing one.",
+      "summary": "I can hold my first idea until a second one exists, so my choice is between two real options.",
       "prerequisites": [
         "aivo.sel.2.size-the-problem"
       ],
@@ -2356,7 +2376,7 @@
       "subject": "social",
       "gradeBand": "5",
       "label": "Set a goal I can measure",
-      "summary": "I can give a goal a clear finish line and chart my progress toward it over two weeks.",
+      "summary": "I can decide how I will know a goal is finished, then record each day how close I am getting.",
       "prerequisites": [
         "aivo.sel.4.midpoint-goal-check"
       ],
@@ -2678,7 +2698,7 @@
       "subject": "social",
       "gradeBand": "6",
       "label": "Spot a group's unwritten rules",
-      "summary": "I can watch a new group once and write down the rules nobody announced.",
+      "summary": "I can watch a new group once and capture, in writing or with my AAC, the rules nobody announced.",
       "prerequisites": [
         "aivo.sel.4.find-hidden-expectations"
       ],
@@ -2688,7 +2708,7 @@
         "u.social.aivo.social-awareness.6.list-group-norms"
       ],
       "evidenceStatements": [
-        "After observing one session of a synthetic group (team, club, group chat), lists at least three unwritten norms",
+        "After observing one session of a synthetic group (team, club, group chat), lists — by speech, writing, or AAC — at least three unwritten norms",
         "Marks which norm would be easiest for a newcomer to miss, and why"
       ],
       "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.list-group-norms)"
@@ -2989,7 +3009,7 @@
         "u.social.aivo.relationship-skills.7.mediate-peer-dispute"
       ],
       "evidenceStatements": [
-        "In role-play, runs the mediation steps: each side speaks, the mediator restates, options are generated, both agree",
+        "In role-play, runs the mediation steps by speech or AAC: each side speaks, the mediator restates, options are generated, both agree",
         "Restates each side's position to that side's satisfaction before moving to options"
       ],
       "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.mediate-peer-dispute)"
@@ -3109,7 +3129,7 @@
         "u.social.aivo.social-awareness.7.steelman-restate"
       ],
       "evidenceStatements": [
-        "Restates a disagreed-with opinion until the holder (or a rubric) confirms the restatement is accurate",
+        "Restates — by speech, writing, or AAC — a disagreed-with opinion until the holder (or a rubric) confirms the restatement is accurate",
         "Keeps the restatement free of loaded words or straw-man edits"
       ],
       "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.steelman-restate)"
@@ -3373,7 +3393,7 @@
         "u.social.aivo.relationship-skills.8.raise-missed-work"
       ],
       "evidenceStatements": [
-        "In role-play, raises a teammate's missed work with them directly, using the team's agreed norm and respectful wording",
+        "In role-play, raises a teammate's missed work with them directly — by speech, writing, or AAC — using the team's agreed norm and respectful wording",
         "Escalates only after the direct conversation, and shows the step order"
       ],
       "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.raise-missed-work)"
@@ -3394,7 +3414,7 @@
         "u.social.aivo.social-awareness.8.read-group-signals"
       ],
       "evidenceStatements": [
-        "While presenting (live or recorded role-play), follows an observable-signals checklist (leaning in, looking away, questions, fidgeting)",
+        "While presenting (live or recorded role-play, in any communication mode — speech, AAC, or prepared slides), follows an observable-signals checklist (leaning in, looking away, questions, fidgeting)",
         "Makes one mid-course adjustment (slow down, add an example, invite a question) tied to a checklist signal"
       ],
       "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.read-group-signals)"
@@ -5356,14 +5376,6 @@
         }
       ],
       "subDomain": "self-awareness",
-      "universeRefs": [
-        "u.social.aivo.self-awareness.3.early-warning-signals"
-      ],
-      "evidenceStatements": [
-        "Lists, points to, or selects two body signals that show up early as a feeling starts to grow",
-        "Names the feeling each early signal usually points to, before the feeling gets big"
-      ],
-      "entryPoint": true,
       "source": "CASEL — CASEL Framework for Social and Emotional Learning (2020) (seed casel-sel-3-12, original id casel.sa.feelings.3)"
     },
     {
@@ -22374,6 +22386,7 @@
         "aivo.sel.3.apologize-and-repair",
         "aivo.sel.3.compare-setting-rules",
         "aivo.sel.3.disagree-with-idea",
+        "aivo.sel.3.early-warning-signals",
         "aivo.sel.3.feeling-clue-checklist",
         "aivo.sel.3.focus-tool-fifteen",
         "aivo.sel.3.name-personal-triggers",

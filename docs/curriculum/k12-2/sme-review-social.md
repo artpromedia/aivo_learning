@@ -111,7 +111,7 @@ appended to `k12w1-sel-k-8`.
 
 | entry | existing skill | decision | reason |
 |---|---|---|---|
-| `u.social.aivo.self-awareness.3.early-warning-signals` | `casel.sa.feelings.3` | adopt | Skill's description already is naming feelings AND noticing them in the body; early body signals are that noticing, aimed at the moment a feeling starts. |
+| `u.social.aivo.self-awareness.3.early-warning-signals` | `casel.sa.feelings.3` | SPLIT (adversarial review) | Originally adopted; the review found the attested description teaches naming feelings and noticing them in the body, while the entry requires catching signals EARLY, before the feeling grows — evidence on the attested skill would have widened its reviewed scope. The adoption was reverted and the entry moved to the new draft skill `aivo.sel.3.early-warning-signals` (scope_conflict pattern). |
 | `u.social.aivo.self-management.4.coping-script-pause` | `casel.sm.cope.4` | adopt | Using a coping strategy mid-frustration is the skill's described behavior; the script is the enactment. |
 | all other 3-5 rows (43) | (various candidates) | new skill | Candidates were token overlaps only (e.g. `casel.sa.feelings.3` suggested for every grade-3 row); none honestly teaches the descriptor. In particular `casel.rdm.choices.5` (prospective consequence-thinking) does not teach the grade-5 fairness audit, retrospective review, or criteria scoring, and `casel.soa.empathy.5` does not teach the intent-vs-impact split. |
 
@@ -119,8 +119,8 @@ appended to `k12w1-sel-k-8`.
 
 | skill id | universe entries | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
 |---|---|---|---|---|---|---|
-| `casel.sa.feelings.3` | `…self-awareness.3.early-warning-signals` | 3 | self-awareness | (none, EP) | lists/selects two early body signals as a feeling grows; names the feeling each signals | graph_local_entry_point (true prereqs in `casel-sel-k2` / `sel-k12-depth`) |
 | `casel.sm.cope.4` | `…self-management.4.coping-script-pause` | 4 | self-management | casel.sa.feelings.3 | says/displays coping script mid-frustration and follows it; returns to task | |
+| `aivo.sel.3.early-warning-signals` (new, replaces the reverted `casel.sa.feelings.3` adoption) | `…self-awareness.3.early-warning-signals` | 3 | self-awareness | aivo.sel.2.rate-feeling-size | lists/selects two early body signals as a feeling grows; names the feeling each signals | scope_conflict split from `casel.sa.feelings.3` per adversarial review |
 
 ### New draft skills — expansion graph `k12w1-sel-k-8` (status draft, v0.1.0)
 
@@ -241,7 +241,7 @@ appended to `k12w1-sel-k-8`, completing the wave.
 
 ## Open flags for the SME (whole wave)
 
-- **graph_local_entry_point** (10 skills): `validateGraph` rejects
+- **graph_local_entry_point** (8 skills): `validateGraph` rejects
   cross-graph prerequisites, so skills whose true prerequisite lives in the
   attested CASEL seed graphs carry `entryPoint: true` as a graph-scoped
   marker with a code comment, not a claim that a learner needs nothing
@@ -249,8 +249,9 @@ appended to `k12w1-sel-k-8`, completing the wave.
   `k.ask-break-with-card`, `k.choose-helping-action`,
   `1.split-partner-task`, `1.explain-class-rule`, `1.wider-feeling-words`,
   `1.decode-common-gestures`. In completed existing graphs:
-  `casel.g1.self_awareness.body_clues` (true prereq in `casel-sel-k2`),
-  `casel.sa.feelings.3` (true prereqs in `casel-sel-k2`/`sel-k12-depth`).
+  `casel.g1.self_awareness.body_clues` (true prereq in `casel-sel-k2`).
+  (`casel.sa.feelings.3` left this list when its adoption was reverted by
+  adversarial review.)
   `casel.k2.self_awareness.feelings` is a deliberate K strand opener, not
   graph-local. Cross-graph sequencing is noted here so a future graph
   merge or cross-graph edge mechanism can restore it.
@@ -273,15 +274,29 @@ appended to `k12w1-sel-k-8`, completing the wave.
   choice). SME to confirm the boundaries hold in item writing (K12-3).
 - **Sensitive-topic entries authored as given**: the universe descriptors
   for `plan-exit-moves` (vaping, shoplifting), `sort-relationship-patterns`
-  (control behaviors) and `bystander-four-d` (harassment) name
-  risk/safeguarding content. The skills keep all scenarios synthetic and
+  (control behaviors), `bystander-four-d` (harassment) and
+  `digital-footprint-audit` (online permanence) name risk/safeguarding
+  content. The skills keep all scenarios synthetic and
   behavioral; a counselor-credentialed SME should review these four
   especially before any runtime serving beyond `scaffold`.
 - **Cross-competency prerequisites** (flagged per row above, e.g.
   SA rating → SM strategy matching, RDM pressure steps → SOA tactic
   naming): used only where the dependency is honest; the dominant chains
   stay within each CASEL competency across grades.
-- **Adoption restraint**: 12 existing skills were completed by meaning;
+- **Post-review fixes (adversarial pass)**: one blocking fix —
+  `aivo.sel.3.focus-tool-fifteen`'s second evidence statement had turned a
+  sustained-engagement block into completion-under-timer pressure; it now
+  reads "stays with the task through the block at their own pace". Four
+  descriptor-paraphrase rewordings (`5.measurable-goal-track`,
+  `3.two-solutions-first`, `2.strengths-chart` descriptions; the
+  `3.disagree-with-idea` title), AAC/output-mode alternatives added to the
+  five communication-heavy 6-8 skills (`6.list-group-norms`,
+  `7.mediate-peer-dispute`, `7.steelman-restate`, `8.raise-missed-work`,
+  `8.read-group-signals`), and the `casel.sa.feelings.3` adoption reverted
+  into the `aivo.sel.3.early-warning-signals` split recorded above. Counts
+  after the split: 11 adopted skills covering 12 entries, 123 new draft
+  skills.
+- **Adoption restraint**: 11 existing skills were completed by meaning;
   every other candidate suggestion was rejected as token overlap. The two
   deliberate near-misses worth SME eyes: `casel.soa.diversity.8` vs
   `aivo.sel.8.counter-a-stereotype` (scope kept inside the attested

@@ -1,7 +1,8 @@
 {"passage":"Show I am listening: I can use our agreed signal while a partner talks and repeat back one thing they said.","aliases":["aivo.sel.3.agreed-listening-signal"]}
 {"passage":"Apologize and make it right: I can say sorry for the exact thing I did and offer one way to make it better.","aliases":["aivo.sel.3.apologize-and-repair"]}
 {"passage":"Different places, different rules: I can tell how what's okay in one school place is different in another.","aliases":["aivo.sel.3.compare-setting-rules"]}
-{"passage":"Disagree with the idea, not the person: I can use a sentence frame to push back on an idea while staying kind to its owner.","aliases":["aivo.sel.3.disagree-with-idea"]}
+{"passage":"Push back kindly on an idea: I can use a sentence frame to push back on an idea while staying kind to its owner.","aliases":["aivo.sel.3.disagree-with-idea"]}
+{"passage":"Catch a feeling while it is small: I can catch the clues my body gives while a feeling is still small.","aliases":["aivo.sel.3.early-warning-signals"]}
 {"passage":"Use clues, then check: I can gather face, body, tone, and situation clues about someone's feeling and ask them if my guess fits.","aliases":["aivo.sel.3.feeling-clue-checklist"]}
 {"passage":"Pick a focus tool and use it: I can choose a tool that blocks distractions and finish my work block with it.","aliases":["aivo.sel.3.focus-tool-fifteen"]}
 {"passage":"Know my triggers: I can mark two situations that often start a big feeling for me.","aliases":["aivo.sel.3.name-personal-triggers"]}
@@ -11,7 +12,7 @@
 {"passage":"Say what each side wants: I can name what both people in a disagreement are hoping for.","aliases":["aivo.sel.3.state-both-sides"]}
 {"passage":"Try my strategy first: I can use one of my own calm-down tools before I call an adult, then share how it went.","aliases":["aivo.sel.3.try-strategy-first"]}
 {"passage":"Feel two things at once: I can spot when one event gives me two feelings together, like excited and nervous.","aliases":["aivo.sel.3.two-feelings-at-once"]}
-{"passage":"Think of two ways first: I can list two different ways to solve a problem before choosing one.","aliases":["aivo.sel.3.two-solutions-first"]}
+{"passage":"Think of two ways first: I can hold my first idea until a second one exists, so my choice is between two real options.","aliases":["aivo.sel.3.two-solutions-first"]}
 {"passage":"Change the rules so everyone plays: I can adjust how a game works so a classmate who plays differently gets a full part.","aliases":["aivo.sel.4.adapt-game-rules"]}
 {"passage":"Pick the right online response: I can match an unkind or unsafe online moment to the response that fits it.","aliases":["aivo.sel.4.block-report-tell"]}
 {"passage":"Build my calm kit: I can put together my own kit of calming tools and say which moment each one is for.","aliases":["aivo.sel.4.build-calm-kit"]}
@@ -31,7 +32,7 @@
 {"passage":"Make an if-then plan: I can turn one of my triggers into an if-then plan and run the plan when the moment comes.","aliases":["aivo.sel.5.if-then-trigger-plan"]}
 {"passage":"Meant it vs. how it landed: I can label what a person was trying to do and, separately, how it felt to the other person.","aliases":["aivo.sel.5.intent-vs-impact"]}
 {"passage":"Give and take feedback: I can offer a keep-and-change note on a classmate's work and hear one about mine without fighting it.","aliases":["aivo.sel.5.keep-change-feedback"]}
-{"passage":"Set a goal I can measure: I can give a goal a clear finish line and chart my progress toward it over two weeks.","aliases":["aivo.sel.5.measurable-goal-track"]}
+{"passage":"Set a goal I can measure: I can decide how I will know a goal is finished, then record each day how close I am getting.","aliases":["aivo.sel.5.measurable-goal-track"]}
 {"passage":"Use my pre-test routine: I can run my chosen steady-down steps right before a test or performance.","aliases":["aivo.sel.5.pre-test-routine"]}
 {"passage":"Look back at a decision: I can study a choice I already made and pull out one lesson for next time.","aliases":["aivo.sel.5.review-past-decision"]}
 {"passage":"Run a group project: I can help plan a group project, hold my part of the task list, and join both check-ins.","aliases":["aivo.sel.5.run-group-project"]}

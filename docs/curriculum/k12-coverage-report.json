@@ -65270,19 +65270,16 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "casel.sa.feelings.3"
+            "aivo.sel.3.early-warning-signals"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: casel.sa.feelings.3#0:easier, casel.sa.feelings.3#0:on_level, casel.sa.feelings.3#0:harder, casel.sa.feelings.3#1:easier, casel.sa.feelings.3#1:on_level, casel.sa.feelings.3#1:harder"
+          "reason": "missing items: aivo.sel.3.early-warning-signals#0:easier, aivo.sel.3.early-warning-signals#0:on_level, aivo.sel.3.early-warning-signals#0:harder, aivo.sel.3.early-warning-signals#1:easier, aivo.sel.3.early-warning-signals#1:on_level, aivo.sel.3.early-warning-signals#1:harder"
         },
         "lesson": {
-          "complete": true,
-          "templateIds": [
-            "harmony.how-are-you-feeling.v1",
-            "harmony.all-tutors.v1"
-          ]
+          "complete": false,
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true

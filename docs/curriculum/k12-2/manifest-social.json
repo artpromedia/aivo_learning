@@ -96,7 +96,7 @@
       "candidates": [
         "aivo.sel.3.agreed-listening-signal",
         "aivo.sel.3.apologize-and-repair",
-        "aivo.sel.3.disagree-with-idea"
+        "aivo.sel.3.focus-tool-fifteen"
       ]
     },
     {
@@ -225,8 +225,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.sel.6.openers-and-followups",
-        "aivo.sel.6.group-decision-method",
-        "aivo.sel.6.list-group-norms"
+        "aivo.sel.6.list-group-norms",
+        "aivo.sel.6.group-decision-method"
       ]
     },
     {
@@ -471,9 +471,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "aivo.sel.3.two-solutions-first",
         "aivo.sel.3.compare-setting-rules",
-        "aivo.sel.3.try-strategy-first"
+        "aivo.sel.3.try-strategy-first",
+        "aivo.sel.3.two-feelings-at-once"
       ]
     },
     {
@@ -798,7 +798,7 @@
       "candidates": [
         "aivo.sel.3.name-personal-triggers",
         "aivo.sel.3.feeling-clue-checklist",
-        "aivo.sel.3.two-solutions-first"
+        "aivo.sel.3.early-warning-signals"
       ]
     },
     {
@@ -1161,8 +1161,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.sel.3.split-assignment-dates",
-        "aivo.sel.3.disagree-with-idea",
-        "aivo.sel.3.focus-tool-fifteen"
+        "aivo.sel.3.focus-tool-fifteen",
+        "aivo.sel.3.pros-cons-t-chart"
       ]
     },
     {
@@ -1174,8 +1174,7 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.sel.3.try-strategy-first",
-        "aivo.sel.3.feeling-clue-checklist",
-        "aivo.sel.3.two-solutions-first"
+        "aivo.sel.3.feeling-clue-checklist"
       ]
     },
     {
@@ -1238,9 +1237,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "aivo.sel.5.measurable-goal-track",
         "aivo.sel.5.compare-without-ranking",
-        "aivo.sel.5.score-options-criteria"
+        "aivo.sel.5.score-options-criteria",
+        "aivo.sel.5.sort-self-talk"
       ]
     },
     {
@@ -1292,7 +1291,7 @@
       "candidates": [
         "aivo.sel.6.self-requested-break",
         "aivo.sel.6.choose-personal-values",
-        "aivo.sel.6.refuse-and-stay-friends"
+        "aivo.sel.6.list-group-norms"
       ]
     },
     {
@@ -1500,7 +1499,7 @@
       "candidates": [
         "aivo.sel.3.compare-setting-rules",
         "aivo.sel.3.two-feelings-at-once",
-        "casel.sa.feelings.3"
+        "aivo.sel.3.two-solutions-first"
       ]
     },
     {
@@ -1526,7 +1525,7 @@
       "candidates": [
         "aivo.sel.3.state-both-sides",
         "aivo.sel.3.compare-setting-rules",
-        "aivo.sel.3.two-solutions-first"
+        "aivo.sel.3.name-personal-triggers"
       ]
     },
     {
@@ -1629,8 +1628,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.sel.6.name-pressure-moves",
-        "aivo.sel.6.list-group-norms",
-        "aivo.sel.6.plan-week-downtime"
+        "aivo.sel.6.plan-week-downtime",
+        "aivo.sel.6.refuse-and-stay-friends"
       ]
     },
     {

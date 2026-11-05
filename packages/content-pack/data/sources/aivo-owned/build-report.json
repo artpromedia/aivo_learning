@@ -2,7 +2,7 @@
   "kind": "aivo.aivo-owned-grounding-build-report/1",
   "builtFrom": {
     "catalogue": "packages/skill-graphs/data/catalogue.generated.json",
-    "catalogueSha256": "26ffc097e28b363760f25cccdd46455ffab43eccaf2052608b8395232b77ea89",
+    "catalogueSha256": "9182feb4ef40a809372d42158c43e32a5fa7516e7cdb58a3841a6edd616b9e52",
     "lessons": "packages/content-pack/src/lessons/all-tutors.ts"
   },
   "passageCounts": {
@@ -68,7 +68,7 @@
     },
     "sel": {
       "K-2": 52,
-      "3-5": 48,
+      "3-5": 49,
       "6-8": 48,
       "9-12": 6
     },
@@ -91,7 +91,7 @@
       "9-12": 5
     }
   },
-  "totalPassages": 1084,
+  "totalPassages": 1085,
   "subjects": 14,
   "exclusions": [
     {

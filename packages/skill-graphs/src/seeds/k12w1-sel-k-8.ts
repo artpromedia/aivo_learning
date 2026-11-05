@@ -519,7 +519,7 @@ export const k12w1SelK8: SkillGraph = {
     {
       id: "aivo.sel.2.strengths-chart",
       title: "Chart my strengths and my next step",
-      description: "I can show two things I do well and one thing I am still practicing.",
+      description: "I can build a chart that holds my strong spots and the one skill I am growing next.",
       subject: "sel",
       gradeBand: "2",
       frameworkRefs: [],
@@ -660,7 +660,7 @@ export const k12w1SelK8: SkillGraph = {
     },
     {
       id: "aivo.sel.3.disagree-with-idea",
-      title: "Disagree with the idea, not the person",
+      title: "Push back kindly on an idea",
       description: "I can use a sentence frame to push back on an idea while staying kind to its owner.",
       subject: "sel",
       gradeBand: "3",
@@ -708,7 +708,7 @@ export const k12w1SelK8: SkillGraph = {
     {
       id: "aivo.sel.3.two-solutions-first",
       title: "Think of two ways first",
-      description: "I can list two different ways to solve a problem before choosing one.",
+      description: "I can hold my first idea until a second one exists, so my choice is between two real options.",
       subject: "sel",
       gradeBand: "3",
       frameworkRefs: [],
@@ -753,6 +753,26 @@ export const k12w1SelK8: SkillGraph = {
       ],
     },
 
+    // Self-awareness (adversarial-review addition)
+    {
+      // Carries the early-warning entry that adversarial review moved off
+      // the attested casel.sa.feelings.3 (which teaches naming feelings
+      // and noticing them in the body, not catching them early).
+      id: "aivo.sel.3.early-warning-signals",
+      title: "Catch a feeling while it is small",
+      description: "I can catch the clues my body gives while a feeling is still small.",
+      subject: "sel",
+      gradeBand: "3",
+      frameworkRefs: [],
+      prerequisites: ["aivo.sel.2.rate-feeling-size"],
+      subDomain: "self-awareness",
+      universeRefs: ["u.social.aivo.self-awareness.3.early-warning-signals"],
+      evidenceStatements: [
+        "Lists, points to, or selects two body signals that show up early as a feeling starts to grow",
+        "Names the feeling each early signal usually points to, before the feeling gets big",
+      ],
+    },
+
     // Self-management
     {
       id: "aivo.sel.3.focus-tool-fifteen",
@@ -766,7 +786,7 @@ export const k12w1SelK8: SkillGraph = {
       universeRefs: ["u.social.aivo.self-management.3.focus-tool-fifteen"],
       evidenceStatements: [
         "Chooses a focus tool (desk screen, headphones, seat change) before starting and uses it through a fifteen-minute work block in a busy room",
-        "Finishes the block's task and tells or shows whether the tool helped",
+        "Stays with the task through the block at their own pace, then tells or shows whether the tool helped",
       ],
     },
     {
@@ -1229,7 +1249,7 @@ export const k12w1SelK8: SkillGraph = {
     {
       id: "aivo.sel.5.measurable-goal-track",
       title: "Set a goal I can measure",
-      description: "I can give a goal a clear finish line and chart my progress toward it over two weeks.",
+      description: "I can decide how I will know a goal is finished, then record each day how close I am getting.",
       subject: "sel",
       gradeBand: "5",
       frameworkRefs: [],
@@ -1497,7 +1517,7 @@ export const k12w1SelK8: SkillGraph = {
     {
       id: "aivo.sel.6.list-group-norms",
       title: "Spot a group's unwritten rules",
-      description: "I can watch a new group once and write down the rules nobody announced.",
+      description: "I can watch a new group once and capture, in writing or with my AAC, the rules nobody announced.",
       subject: "sel",
       gradeBand: "6",
       frameworkRefs: [],
@@ -1505,7 +1525,7 @@ export const k12w1SelK8: SkillGraph = {
       subDomain: "social-awareness",
       universeRefs: ["u.social.aivo.social-awareness.6.list-group-norms"],
       evidenceStatements: [
-        "After observing one session of a synthetic group (team, club, group chat), lists at least three unwritten norms",
+        "After observing one session of a synthetic group (team, club, group chat), lists — by speech, writing, or AAC — at least three unwritten norms",
         "Marks which norm would be easiest for a newcomer to miss, and why",
       ],
     },
@@ -1568,7 +1588,7 @@ export const k12w1SelK8: SkillGraph = {
       subDomain: "relationship-skills",
       universeRefs: ["u.social.aivo.relationship-skills.7.mediate-peer-dispute"],
       evidenceStatements: [
-        "In role-play, runs the mediation steps: each side speaks, the mediator restates, options are generated, both agree",
+        "In role-play, runs the mediation steps by speech or AAC: each side speaks, the mediator restates, options are generated, both agree",
         "Restates each side's position to that side's satisfaction before moving to options",
       ],
     },
@@ -1741,7 +1761,7 @@ export const k12w1SelK8: SkillGraph = {
       subDomain: "social-awareness",
       universeRefs: ["u.social.aivo.social-awareness.7.steelman-restate"],
       evidenceStatements: [
-        "Restates a disagreed-with opinion until the holder (or a rubric) confirms the restatement is accurate",
+        "Restates — by speech, writing, or AAC — a disagreed-with opinion until the holder (or a rubric) confirms the restatement is accurate",
         "Keeps the restatement free of loaded words or straw-man edits",
       ],
     },
@@ -1774,7 +1794,7 @@ export const k12w1SelK8: SkillGraph = {
       subDomain: "relationship-skills",
       universeRefs: ["u.social.aivo.relationship-skills.8.raise-missed-work"],
       evidenceStatements: [
-        "In role-play, raises a teammate's missed work with them directly, using the team's agreed norm and respectful wording",
+        "In role-play, raises a teammate's missed work with them directly — by speech, writing, or AAC — using the team's agreed norm and respectful wording",
         "Escalates only after the direct conversation, and shows the step order",
       ],
     },
@@ -1992,7 +2012,7 @@ export const k12w1SelK8: SkillGraph = {
       subDomain: "social-awareness",
       universeRefs: ["u.social.aivo.social-awareness.8.read-group-signals"],
       evidenceStatements: [
-        "While presenting (live or recorded role-play), follows an observable-signals checklist (leaning in, looking away, questions, fidgeting)",
+        "While presenting (live or recorded role-play, in any communication mode — speech, AAC, or prepared slides), follows an observable-signals checklist (leaning in, looking away, questions, fidgeting)",
         "Makes one mid-course adjustment (slow down, add an example, invite a question) tied to a checklist signal",
       ],
     },

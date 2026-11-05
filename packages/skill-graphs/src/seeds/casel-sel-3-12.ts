@@ -29,18 +29,12 @@ export const caselSel3To12: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "CASEL", code: "Self-Awareness" }],
       prerequisites: [],
-      // K12-2 completion — annotation fields only (id, title, description,
-      // frameworkRefs and prerequisites untouched).
-      subDomain: "self-awareness",
-      universeRefs: ["u.social.aivo.self-awareness.3.early-warning-signals"],
-      evidenceStatements: [
-        "Lists, points to, or selects two body signals that show up early as a feeling starts to grow",
-        "Names the feeling each early signal usually points to, before the feeling gets big",
-      ],
-      // Graph-local entry point: the true prerequisites (the K-2 feelings
-      // skills) live in the casel-sel-k2 and sel-k12-depth graphs, which
-      // this graph cannot reference.
-      entryPoint: true,
+      // K12-2 adversarial review reverted this skill's adoption of the
+      // early-warning-signals entry: the attested description teaches
+      // naming feelings and noticing them in the body, while the entry
+      // requires catching signals EARLY, before the feeling grows — that
+      // deepening lives in the draft skill aivo.sel.3.early-warning-signals
+      // (k12w1-sel-k-8), per the scope_conflict pattern.
     },
     {
       id: "casel.sa.strengths.6",

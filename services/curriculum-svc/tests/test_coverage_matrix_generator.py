@@ -68,8 +68,10 @@ def test_matrix_counts_are_derived_and_honest(tmp_path):
     # the CCSS import covers only math/ELA, so none merge) (1723 -> 1872).
     # K12-2 math 2-8 slice: +1 — all 212 CCSS-coded ids (letters included)
     # merge with the CCSS import's; only the 6.SP.B.5.context variant is
-    # new (1872 -> 1873).
-    assert summary["uniqueSkills"] == 1873
+    # new (1872 -> 1873). SEL adversarial review: +1 — the
+    # casel.sa.feelings.3 adoption was reverted into the split draft skill
+    # aivo.sel.3.early-warning-signals (1873 -> 1874).
+    assert summary["uniqueSkills"] == 1874
 
     # Nothing may claim production_qualified: no task-quality evidence exists.
     assert summary["cellsByStatus"]["production_qualified"] == 0

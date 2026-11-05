@@ -490,17 +490,17 @@
         {
           "path": "aivo-owned/sel-k-2.jsonl",
           "gradeBand": "K-2",
-          "sha256": "8389f88f9cb54e81e49cb66bc742b0c8554f85271e2880906f19c859a4bbc250"
+          "sha256": "004a2d0be4d928576e53ad224d1d51ce2c2859d3711623a4daea57222295b3ac"
         },
         {
           "path": "aivo-owned/sel-3-5.jsonl",
           "gradeBand": "3-5",
-          "sha256": "6430bd2bbf906925a18e1ed6eedd2f5e0bb1c4ea7ecce5d12eefeb3501db680d"
+          "sha256": "1f07589f700d9a94dfcdd3f52bd1086861a136cb6fbd832f54829f4fab39cf11"
         },
         {
           "path": "aivo-owned/sel-6-8.jsonl",
           "gradeBand": "6-8",
-          "sha256": "c3737eac5b8b36acb633584e924671e4a3a9b075d54edf3f5f1c91787cb6c795"
+          "sha256": "b882d877d03070bfa5902b128c0ee107de1fead38f2f7ae9de01319ff00830c3"
         },
         {
           "path": "aivo-owned/sel-9-12.jsonl",
