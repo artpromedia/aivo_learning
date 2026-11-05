@@ -174,3 +174,62 @@ skills in all.
 | `ccss-math.2.MD.D.10` | `u.math.ccss.2-md-d-10` | 2.MD.D.10 | 2 | measurement-data | 1.MD.C.4 | builds picture/single-unit bar graph <=4 categories; compare questions from bars | |
 | `ccss-math.2.G.A.2` | `u.math.ccss.2-g-a-2` | 2.G.A.2 | 2 | geometry-k5 | 1.G.A.3, 2.OA.C.4 | tiles rectangle into equal rows/columns of squares; totals by counting or row addition | |
 | `ccss-math.2.G.A.3` | `u.math.ccss.2-g-a-3` | 2.G.A.3 | 2 | geometry-k5 | 1.G.A.3 | partitions into halves/thirds/fourths, names shares; equal fourths shaped differently, whole = four fourths | new at gr.2 vs 1.G.A.3: thirds + equal-shares-different-shapes |
+
+### Grade 3 (37 entries)
+
+3 existing skills completed (annotation fields only), 4 parent-standard
+judgment calls (1 parent extension, 3 new lettered skills), 30 unjoined
+entries covered by 26 new skills (two umbrella entries ride their
+lettered skills; 3.MD.C.5/5a/5b share one lesson) — 29 new draft skills
+in all.
+
+#### Parent-standard decisions
+
+| entry | parent skill | decision | reason |
+|---|---|---|---|
+| `u.math.ccss.3-md-c-7a` | `ccss-math.3.MD.C.7` | new lettered skill | The tiling-equals-multiplying ARGUMENT is its own lesson; the attested parent states the multiply-the-sides result. |
+| `u.math.ccss.3-md-c-7b` | `ccss-math.3.MD.C.7` | extend parent universeRefs | Multiplying side lengths to solve rectangle area problems IS the parent's attested description. |
+| `u.math.ccss.3-md-c-7c` | `ccss-math.3.MD.C.7` | new lettered skill | Distributive-property area models are a distinct instructional moment the formula skill does not teach. |
+| `u.math.ccss.3-md-c-7d` | `ccss-math.3.MD.C.7` | new lettered skill | Decomposing rectilinear figures is new content beyond single-rectangle area. |
+
+#### Skills completed in `ccss-math-1-8` (annotation fields only)
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-math.3.OA.A.1` | `u.math.ccss.3-oa-a-1` | 3.OA.A.1 | 3 | operations-algebraic-thinking | 2.OA.B.2 | builds equal-groups meaning of a product; matches expression to story/array, names factors' roles | |
+| `ccss-math.3.NF.A.1` | `u.math.ccss.3-nf-a-1` | 3.NF.A.1 | 3 | fractions-decimals | (none, EP) | shades/names 1/b of a b-part whole; builds a/b from unit fractions | graph_local_entry_point (true prereq `ccss-math.2.G.A.3` in k12w1 graph) |
+| `ccss-math.3.MD.C.7` | `u.math.ccss.3-md-c-7`, `3-md-c-7b` | 3.MD.C.7 | 3 | measurement-data | 3.OA.A.1 | multiplies side lengths incl. real-world; represents a product as a rectangle's area | parent extension covers 7b |
+
+#### New draft skills — expansion graph `k12w1-math-k-8`
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-math.3.OA.A.2` | `u.math.ccss.3-oa-a-2` | 3.OA.A.2 | 3 | operations-algebraic-thinking | 2.OA.C.4 | deals set into shares, quotient = share size; makes groups, quotient = group count | |
+| `ccss-math.3.OA.A.3` | `u.math.ccss.3-oa-a-3` | 3.OA.A.3 | 3 | operations-algebraic-thinking | 3.OA.A.2, 2.OA.C.4 | models equal-group/array/measurement stories within 100; picks x or / and justifies | |
+| `ccss-math.3.OA.A.4` | `u.math.ccss.3-oa-a-4` | 3.OA.A.4 | 3 | operations-algebraic-thinking | 3.OA.A.2, 1.OA.D.8 | finds unknown in any position (8 x ? = 48, ? / 6 = 7) | |
+| `ccss-math.3.OA.B.5` | `u.math.ccss.3-oa-b-5` | 3.OA.B.5 | 3 | operations-algebraic-thinking | 3.OA.A.2 | order swap shown with array; splits a factor (7x6 from 7x5 + 7x1) | |
+| `ccss-math.3.OA.B.6` | `u.math.ccss.3-oa-b-6` | 3.OA.B.6 | 3 | operations-algebraic-thinking | 3.OA.A.4 | restates 32/8 as 8 x ? = 32, shows with model or fact | |
+| `ccss-math.3.OA.C.7` | `u.math.ccss.3-oa-c-7` | 3.OA.C.7 | 3 | operations-algebraic-thinking | 3.OA.B.5, 3.OA.B.6 | products/quotients within 100 via relationships, own pace; one-digit products from memory or derived fact | fluency stated without timed pressure |
+| `ccss-math.3.OA.D.8` | `u.math.ccss.3-oa-d-8` | 3.OA.D.8 | 3 | operations-algebraic-thinking | 3.OA.A.3, 3.NBT.A.1 | two-step story, letter for unknown; rounding-based reasonableness check | |
+| `ccss-math.3.OA.D.9` | `u.math.ccss.3-oa-d-9` | 3.OA.D.9 | 3 | operations-algebraic-thinking | 3.OA.B.5 | finds/continues table patterns; explains via operation properties | |
+| `ccss-math.3.NBT.A.1` | `u.math.ccss.3-nbt-a-1` | 3.NBT.A.1 | 3 | place-value-base-ten | 2.NBT.A.4 | rounds to 10/100 with number line or halfway point; names the two candidates first | |
+| `ccss-math.3.NBT.A.2` | `u.math.ccss.3-nbt-a-2` | 3.NBT.A.2 | 3 | place-value-base-ten | 2.NBT.B.7 | adds/subtracts within 1000 by strategy or algorithm, own pace; explains regrouping once | fluency stated without timed pressure |
+| `ccss-math.3.NBT.A.3` | `u.math.ccss.3-nbt-a-3` | 3.NBT.A.3 | 3 | place-value-base-ten | 2.OA.C.4, 2.NBT.A.1a | 4 x 60 as 4 groups of 6 tens; matches model to written multiplication | |
+| `ccss-math.3.NF.A.2a` | `u.math.ccss.3-nf-a-2a` | 3.NF.A.2a | 3 | fractions-decimals | 2.MD.B.6, 2.G.A.3 | partitions 0-1 into b equal lengths, marks 1/b; equal-length parts justified | |
+| `ccss-math.3.NF.A.2b` | `u.math.ccss.3-nf-a-2`, `3-nf-a-2b` | 3.NF.A.2b | 3 | fractions-decimals | 3.NF.A.2a | steps off a lengths of 1/b incl. >1; names fraction at a marked point | carries umbrella 3.NF.A.2 |
+| `ccss-math.3.NF.A.3a` | `u.math.ccss.3-nf-a-3`, `3-nf-a-3a` | 3.NF.A.3a | 3 | fractions-decimals | 3.NF.A.2b | same point / same amount shows equivalence; sorts pairs by size reasoning | carries umbrella 3.NF.A.3 |
+| `ccss-math.3.NF.A.3b` | `u.math.ccss.3-nf-a-3b` | 3.NF.A.3b | 3 | fractions-decimals | 3.NF.A.3a | generates simple equivalents with model; justifies by matching amounts | |
+| `ccss-math.3.NF.A.3c` | `u.math.ccss.3-nf-a-3c` | 3.NF.A.3c | 3 | fractions-decimals | 3.NF.A.2b | whole number as fraction over 1, same point; spots whole-number fractions | |
+| `ccss-math.3.NF.A.3d` | `u.math.ccss.3-nf-a-3d` | 3.NF.A.3d | 3 | fractions-decimals | 3.NF.A.3a | same-denominator and same-numerator comparisons with >, =, <; rejects different-whole comparisons | |
+| `ccss-math.3.MD.A.1` | `u.math.ccss.3-md-a-1` | 3.MD.A.1 | 3 | measurement-data | 2.MD.C.7 | reads/writes time to the minute; elapsed-minutes story on number line or clock | |
+| `ccss-math.3.MD.A.2` | `u.math.ccss.3-md-a-2` | 3.MD.A.2 | 3 | measurement-data | 2.MD.A.2, 2.OA.A.1 | measures/estimates g, kg, L; one-step same-unit story with drawing | |
+| `ccss-math.3.MD.B.3` | `u.math.ccss.3-md-b-3` | 3.MD.B.3 | 3 | measurement-data | 2.MD.D.10, 3.OA.A.3 | scaled picture/bar graph (symbol = 5); one- and two-step compare questions via scale | |
+| `ccss-math.3.MD.B.4` | `u.math.ccss.3-md-b-4` | 3.MD.B.4 | 3 | measurement-data | 2.MD.D.9, 3.NF.A.2a | measures to half/quarter inch; line plot with fraction scale | |
+| `ccss-math.3.MD.C.5` | `u.math.ccss.3-md-c-5`, `5a`, `5b` | 3.MD.C.5 | 3 | measurement-data | 2.G.A.2 | area = flat space, not border; unit square as unit, no gaps/overlaps; n squares = n square units | one lesson honestly teaches umbrella + 5a + 5b |
+| `ccss-math.3.MD.C.6` | `u.math.ccss.3-md-c-6` | 3.MD.C.6 | 3 | measurement-data | 3.MD.C.5 | counts unit squares in named square units; tracks count row by row | |
+| `ccss-math.3.MD.C.7a` | `u.math.ccss.3-md-c-7a` | 3.MD.C.7a | 3 | measurement-data | 3.MD.C.6, 2.OA.C.4 | tiles, counts, compares to product; rows-as-equal-groups argument | |
+| `ccss-math.3.MD.C.7c` | `u.math.ccss.3-md-c-7c` | 3.MD.C.7c | 3 | measurement-data | 3.MD.C.7a, 3.OA.B.5 | a x (b+c) area split shown; area model simplifies a product | |
+| `ccss-math.3.MD.C.7d` | `u.math.ccss.3-md-c-7d` | 3.MD.C.7d | 3 | measurement-data | 3.MD.C.7a | decomposes rectilinear figure, adds areas; real-world L-shaped room | |
+| `ccss-math.3.MD.D.8` | `u.math.ccss.3-md-d-8` | 3.MD.D.8 | 3 | measurement-data | 2.MD.B.5, 3.MD.C.6 | perimeter and unknown side; same perimeter, different areas built | |
+| `ccss-math.3.G.A.1` | `u.math.ccss.3-g-a-1` | 3.G.A.1 | 3 | geometry-k5 | 1.G.A.1 | sorts rhombus/rectangle/square into quadrilaterals; draws a non-member quadrilateral | true prereq `ccss-math.2.G.A.1` in attested graph (in-graph prereq is gr.1 attributes) |
+| `ccss-math.3.G.A.2` | `u.math.ccss.3-g-a-2` | 3.G.A.2 | 3 | geometry-k5 | 2.G.A.3, 3.MD.C.5 | partitions into equal-area parts; names one part as unit fraction of whole | |

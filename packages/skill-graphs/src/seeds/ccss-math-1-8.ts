@@ -220,6 +220,12 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "CCSS-Math", code: "3.OA.A.1" }],
       prerequisites: ["ccss-math.2.OA.B.2"],
+      subDomain: "operations-algebraic-thinking",
+      universeRefs: ["u.math.ccss.3-oa-a-1"],
+      evidenceStatements: [
+        "Builds or draws the equal-groups meaning of a given product, showing the number of groups and the number in each group",
+        "Matches a multiplication expression to the story or array it describes, and tells or shows what each factor stands for",
+      ],
     },
     {
       id: "ccss-math.3.NF.A.1",
@@ -229,6 +235,16 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "CCSS-Math", code: "3.NF.A.1" }],
       prerequisites: [],
+      subDomain: "fractions-decimals",
+      universeRefs: ["u.math.ccss.3-nf-a-1"],
+      evidenceStatements: [
+        "Builds or shades one part of a whole partitioned into b equal parts and names it as the unit fraction 1/b",
+        "Builds a/b from a unit fraction by taking a parts of size 1/b, and names the fraction shown by a shaded model",
+      ],
+      // Graph-local entry point: the true prerequisite (equal shares of
+      // shapes, ccss-math.2.G.A.3) lives in the k12w1-math-k-8 graph,
+      // which this graph cannot reference.
+      entryPoint: true,
     },
     {
       id: "ccss-math.3.MD.C.7",
@@ -238,6 +254,16 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "CCSS-Math", code: "3.MD.C.7" }],
       prerequisites: ["ccss-math.3.OA.A.1"],
+      subDomain: "measurement-data",
+      // Covers 3.MD.C.7b too: multiplying side lengths to solve rectangle
+      // area problems IS this skill's attested description. The other
+      // lettered parts (7a tiling argument, 7c distributive, 7d
+      // rectilinear) are draft skills in the k12w1-math-k-8 graph.
+      universeRefs: ["u.math.ccss.3-md-c-7", "u.math.ccss.3-md-c-7b"],
+      evidenceStatements: [
+        "Finds a rectangle's area by multiplying its side lengths, including in real-world problems such as the area of a garden bed",
+        "Represents a given product as the area of a rectangle with those side lengths, drawn or tiled",
+      ],
     },
 
     // ---- Grade 4 ----
