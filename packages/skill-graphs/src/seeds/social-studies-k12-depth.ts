@@ -137,9 +137,13 @@ export const socialStudiesK12Depth: SkillGraph = {
       subDomain: "geography-in-social-studies",
       universeRefs: ["u.social-studies.c3.d2-geo-2-k-2"],
       evidenceStatements: [
-        "Uses a map or globe together with a photograph to tell or show two things about a named place",
-        "Finds the same place on a map and in a photo and points to one feature both show",
+        "Uses a simple map or globe to tell or show two things about a named place, such as its land, water, or buildings",
+        "Points to one place near home and one far away on a map or globe and names or selects a feature of each",
       ],
+      // Evidence stays within the attested maps-and-globes description; the
+      // entry's photograph modality is the draft remainder skill
+      // c3.depth.2.Geo.2.photographs in k12w1-social-studies-k-8
+      // (scope_conflict in the SME sheet).
     },
   ],
 };

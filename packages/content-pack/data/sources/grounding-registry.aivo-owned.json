@@ -536,17 +536,17 @@
         {
           "path": "aivo-owned/social-studies-k-2.jsonl",
           "gradeBand": "K-2",
-          "sha256": "895992d7972f68a6a58c589fce89a59a8d7a675a56c7e45853a79d06be9651b4"
+          "sha256": "29d62063f4561fb4274e99601138a986da2c99bae7762a1e38d9cdcc2ba7e861"
         },
         {
           "path": "aivo-owned/social-studies-3-5.jsonl",
           "gradeBand": "3-5",
-          "sha256": "b4eabf15bb94f7c28fcf06b98649aebe129f6ad43d9590264bd2373a52344c03"
+          "sha256": "8e60ba96f09edf8a2729e5f5c0c5bcefcba9a44b8ff5935f5aaf235f5442aace"
         },
         {
           "path": "aivo-owned/social-studies-6-8.jsonl",
           "gradeBand": "6-8",
-          "sha256": "5668a46bda5b0155e2eb0898df6c7962f12c7d7abe28bfff600de897b8d3e16b"
+          "sha256": "aa52265b3fb29d38d494b4ad188de024d1980d87dc4d81ba04b8564beadbf212"
         },
         {
           "path": "aivo-owned/social-studies-9-12.jsonl",

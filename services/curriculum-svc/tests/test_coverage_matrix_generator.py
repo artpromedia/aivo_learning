@@ -87,7 +87,10 @@ def test_matrix_counts_are_derived_and_honest(tmp_path):
     # (2809 -> 2812). Writing adversarial-review fixes: +8 (four
     # scope-conflict remainders, four whole-piece genre integration
     # skills; the 1.L.1 bare-id rename is net zero) (2812 -> 2820).
-    assert summary["uniqueSkills"] == 2820
+    # Social-studies adversarial-review fixes: +3 scope-remainders
+    # (D3.Src.1.pick-the-source, Geo.2.photographs,
+    # Civ.4.officials-levels) (2820 -> 2823).
+    assert summary["uniqueSkills"] == 2823
 
     # Nothing may claim production_qualified: no task-quality evidence exists.
     assert summary["cellsByStatus"]["production_qualified"] == 0

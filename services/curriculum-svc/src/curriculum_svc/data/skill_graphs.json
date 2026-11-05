@@ -3793,7 +3793,7 @@
         "1"
       ],
       "label": "Read the map key",
-      "summary": "I can use a map key to tell what the little symbols mean.",
+      "summary": "I can use a map key to match each little symbol to what it stands for.",
       "prerequisites": [
         "aivo.social-studies.1.my-places-map"
       ],
@@ -3821,7 +3821,7 @@
         "1"
       ],
       "label": "My places on a map",
-      "summary": "I can mark my home, my school, and one more place I know on a neighborhood map.",
+      "summary": "I can put a symbol on our neighborhood map to show where I live, where I learn, and one more spot I know well.",
       "prerequisites": [
         "aivo.social-studies.k.classroom-map-cards"
       ],
@@ -3892,7 +3892,7 @@
         "1"
       ],
       "label": "School long ago and now",
-      "summary": "I can compare school long ago with school today and name one difference.",
+      "summary": "I can compare school long ago with school today and show or name one difference.",
       "prerequisites": [
         "aivo.social-studies.k.long-ago-today-objects"
       ],
@@ -3920,7 +3920,7 @@
         "1"
       ],
       "label": "Spend a small budget",
-      "summary": "I can spend a small number of tokens and tell what I could not buy.",
+      "summary": "I can spend a small number of tokens and point to or tell what I could not buy.",
       "prerequisites": [
         "aivo.social-studies.k.count-tokens-to-buy",
         "aivo.social-studies.k.one-choice-at-a-time"
@@ -4230,7 +4230,7 @@
         "3"
       ],
       "label": "An Indigenous nation of our region, then and after",
-      "summary": "I can describe daily life of an Indigenous nation of my region before European contact and one change contact brought.",
+      "summary": "I can show what daily life looked like in one Indigenous nation of my region before Europeans arrived and explain one way contact changed it.",
       "prerequisites": [
         "c3.3.d2.his.2"
       ],
@@ -4328,7 +4328,7 @@
         "3"
       ],
       "label": "Trade after the making game",
-      "summary": "I can explain why two groups traded in our game by telling what each side makes best.",
+      "summary": "I can use our making game to show that trading happens because each group is better at making a different thing.",
       "prerequisites": [
         "c3.k2.d2.eco.14"
       ],
@@ -4399,7 +4399,7 @@
         "4"
       ],
       "label": "Find cities by coordinates",
-      "summary": "I can use latitude and longitude to place cities in the right hemisphere and continent.",
+      "summary": "I can take a city's coordinates and work out which hemisphere and which continent it sits in.",
       "prerequisites": [
         "aivo.social-studies.3.continents-oceans-locate"
       ],
@@ -4456,7 +4456,7 @@
         "4"
       ],
       "label": "Rights and responsibilities in action",
-      "summary": "I can list rights and responsibilities of community members and show each one in action.",
+      "summary": "I can match everyday situations to the rights people hold in them and to the responsibilities that travel with those rights.",
       "prerequisites": [
         "c3.3.d2.civ.4"
       ],
@@ -4625,7 +4625,7 @@
         "5"
       ],
       "label": "The Constitution as a plan",
-      "summary": "I can describe the US Constitution as the plan for our government, with things it sets up and limits.",
+      "summary": "I can show how the US Constitution works like a blueprint that builds the parts of our government and fences in what they may do.",
       "prerequisites": [
         "aivo.social-studies.3.three-branches-jobs"
       ],
@@ -4710,7 +4710,7 @@
         "5"
       ],
       "label": "Compute the interest",
-      "summary": "I can calculate the interest a savings amount earns in one year and in three years.",
+      "summary": "I can work out how much interest savings will add after one year, then after three, and show how I got each number.",
       "prerequisites": [
         "c3.3.d2.eco.10"
       ],
@@ -4752,7 +4752,7 @@
         "6"
       ],
       "label": "Citizenship in Athens and here",
-      "summary": "I can describe who counted as a citizen in ancient Athens and compare that with citizenship today.",
+      "summary": "I can explain which people ancient Athens treated as citizens, who was shut out, and how today's rules for citizenship differ.",
       "prerequisites": [
         "aivo.social-studies.5.compare-government-forms"
       ],
@@ -4766,7 +4766,7 @@
         "6"
       ],
       "label": "Assembly vs. republic",
-      "summary": "I can compare how the Athenian assembly and the Roman republic made public decisions.",
+      "summary": "I can point out what set Athens's citizen assembly apart from Rome's republic when each settled a public question.",
       "prerequisites": [
         "aivo.social-studies.5.compare-government-forms"
       ],
@@ -5032,7 +5032,7 @@
         "7"
       ],
       "label": "Three powers look outward, 1400s",
-      "summary": "I can compare how Ming China, the Ottomans, and Portugal each approached overseas expansion in the 1400s.",
+      "summary": "I can contrast what Ming China, the Ottoman Empire, and Portugal each wanted from outward expansion in the 1400s and how each pursued it.",
       "prerequisites": [
         "aivo.social-studies.7.geography-spread-barriers"
       ],
@@ -5046,7 +5046,7 @@
         "7"
       ],
       "label": "Read off the market-clearing price",
-      "summary": "I can find the price where supply meets demand in a schedule and say what a shift does to it.",
+      "summary": "I can scan a supply-and-demand table, pick out the clearing price, and predict where that price moves when one side shifts.",
       "prerequisites": [
         "c3.6.d2.eco.6.supply-demand-shifts"
       ],
@@ -5074,7 +5074,7 @@
         "7"
       ],
       "label": "Mountains, seas, and steppes as gatekeepers",
-      "summary": "I can analyze how terrain sped up or blocked the movement of goods, people, and disease in the medieval world.",
+      "summary": "I can trace medieval routes on a map and show where the land itself opened the way for travelers, trade, and disease, and where it shut them out.",
       "prerequisites": [
         "aivo.social-studies.6.trade-route-why-there"
       ],
@@ -5088,7 +5088,7 @@
         "7"
       ],
       "label": "Decode a pay stub",
-      "summary": "I can read a pay stub and point out gross pay, each withholding, and net pay.",
+      "summary": "I can take apart a pay stub, labeling what was earned, what was taken out, and what is left to keep.",
       "prerequisites": [
         "aivo.social-studies.6.scenario-budget"
       ],
@@ -5144,7 +5144,7 @@
         "8"
       ],
       "label": "From slavery's expansion to secession",
-      "summary": "I can connect the disputes over slavery's expansion to secession, using primary sources as my evidence.",
+      "summary": "I can show, with quotes from primary sources, how the fight over whether slavery would spread pushed Southern states toward secession.",
       "prerequisites": [
         "c3.6.d2.his.16"
       ],
@@ -5172,7 +5172,7 @@
         "8"
       ],
       "label": "What moves a credit score",
-      "summary": "I can list the actions that raise or sink a credit score and explain why lenders watch it.",
+      "summary": "I can sort money habits into ones that build a credit score and ones that drag it down, and show what that score tells a lender.",
       "prerequisites": [
         "aivo.social-studies.7.debit-or-credit-when"
       ],
@@ -5186,7 +5186,7 @@
         "8"
       ],
       "label": "Federal, state, or shared",
-      "summary": "I can sort government powers into federal, state, and shared, the way the Constitution divides them.",
+      "summary": "I can decide whether a government power belongs to the nation, the states, or both, and back up each placement with the Constitution.",
       "prerequisites": [
         "aivo.social-studies.4.state-government-parts",
         "aivo.social-studies.5.constitution-purpose"
@@ -5229,7 +5229,7 @@
         "8"
       ],
       "label": "Audit one economic policy",
-      "summary": "I can analyze an economic policy by listing who gains, who pays, and what side effect tags along.",
+      "summary": "I can weigh a tax, tariff, or wage policy by tracking the winners it creates, the bill it hands someone, and the ripple it sets off.",
       "prerequisites": [
         "c3.6.d2.eco.2"
       ],
@@ -5243,7 +5243,7 @@
         "8"
       ],
       "label": "Canals and rails move the people",
-      "summary": "I can use before-and-after maps to explain how canals and railroads shifted where Americans lived and worked.",
+      "summary": "I can read a pair of maps from before and after the canal and railroad boom and point out which places grew, which faded, and why.",
       "prerequisites": [
         "c3.6.d2.geo.7"
       ],
@@ -7512,6 +7512,21 @@
       "source": "C3 — K12-2 Wave 1 — authored against data/k12-universe/social-studies.json (seed k12w1-social-studies-k-8, original id c3.6.D2.Civ.3)"
     },
     {
+      "id": "c3.6.d2.civ.4.officials-levels",
+      "subject": "social-studies",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "Officials and agencies have limits too",
+      "summary": "I can lay out what an elected official or a government agency may and may not do, at more than one level of government, and check the same for one other country.",
+      "prerequisites": [
+        "c3.3.d2.civ.1",
+        "c3.3.d2.civ.5"
+      ],
+      "source": "C3 — K12-2 Wave 1 — authored against data/k12-universe/social-studies.json (seed k12w1-social-studies-k-8, original id c3.6.D2.Civ.4.officials-levels)"
+    },
+    {
       "id": "c3.6.d2.civ.5",
       "subject": "social-studies",
       "gradeBand": "6",
@@ -7718,7 +7733,7 @@
         "6"
       ],
       "label": "Buyers and sellers in three markets",
-      "summary": "I can explain who the buyers and sellers are in product, labor, and lending markets.",
+      "summary": "I can explain who the buyers and sellers are in product, labor, and financial markets, where savers and investors supply the money borrowers use.",
       "prerequisites": [
         "aivo.social-studies.5.market-day-prices"
       ],
@@ -8096,7 +8111,7 @@
         "6"
       ],
       "label": "Two historians, side by side",
-      "summary": "I can compare the central arguments of two history works on related topics, even across different media.",
+      "summary": "I can pull out what each of two history works, such as a book passage and a documentary, is really arguing and weigh the two claims against each other.",
       "prerequisites": [
         "c3.3.d2.his.17"
       ],
@@ -8320,7 +8335,7 @@
         "6"
       ],
       "label": "Explanations that carry their data",
-      "summary": "I can build an explanation on reasons, sequence, examples, and data, and flag its weak joints myself.",
+      "summary": "I can build an explanation on reasons, sequence, examples, and data, and judge where it stands strong and where it wobbles.",
       "prerequisites": [
         "c3.3.d4.com.2"
       ],
@@ -8750,6 +8765,20 @@
       "source": "C3 — NCSS C3 Framework for Social Studies State Standards (2013), K-2 band indicators (seed social-studies-k12-depth, original id c3.depth.2.Geo.2)"
     },
     {
+      "id": "c3.depth.2.geo.2.photographs",
+      "subject": "social-studies",
+      "gradeBand": "K",
+      "normalizedGradeBands": [
+        "K"
+      ],
+      "label": "Pair a photo with the map",
+      "summary": "I can pair a photograph with the spot on a map where it was taken and use both to talk about that place.",
+      "prerequisites": [
+        "c3.k2.d2.geo.3"
+      ],
+      "source": "C3 — K12-2 Wave 1 — authored against data/k12-universe/social-studies.json (seed k12w1-social-studies-k-8, original id c3.depth.2.Geo.2.photographs)"
+    },
+    {
       "id": "c3.depth.2.his.2",
       "subject": "social-studies",
       "gradeBand": "2",
@@ -8936,7 +8965,7 @@
         "K"
       ],
       "label": "What a government does",
-      "summary": "I can tell that a government is a group that makes rules and helps a town, and name one thing it does.",
+      "summary": "I can tell or show that a government is a group that makes rules and helps a town, and point to one thing it does.",
       "prerequisites": [
         "c3.k2.d2.civ.6"
       ],
@@ -9006,7 +9035,7 @@
         "K"
       ],
       "label": "Saving for later",
-      "summary": "I can tell why people keep some money instead of spending it all now.",
+      "summary": "I can tell or show why people keep some money instead of spending it all now.",
       "prerequisites": [
         "aivo.social-studies.k.spend-save-jars"
       ],
@@ -9020,7 +9049,7 @@
         "K"
       ],
       "label": "Things the town gives everyone",
-      "summary": "I can name things a town gives everybody, like parks, libraries, and roads.",
+      "summary": "I can point to or name things a town gives everybody, like parks, libraries, and roads.",
       "prerequisites": [
         "c3.k2.d2.civ.5"
       ],
@@ -9076,7 +9105,7 @@
         "K"
       ],
       "label": "Good side and hard side of a choice",
-      "summary": "I can tell one good thing and one hard thing about a choice I make.",
+      "summary": "I can tell or show one good thing and one hard thing about a choice I make.",
       "prerequisites": [
         "aivo.social-studies.k.one-choice-at-a-time"
       ],
@@ -9104,7 +9133,7 @@
         "K"
       ],
       "label": "Made here or made somewhere else",
-      "summary": "I can name something made or grown near us and something that comes from far away.",
+      "summary": "I can pick out something made or grown near us and something from far away, and point to or name each one.",
       "prerequisites": [
         "c3.k2.d2.eco.3"
       ],
@@ -9202,7 +9231,7 @@
         "K"
       ],
       "label": "When a big storm comes",
-      "summary": "I can tell ways a big storm, flood, or fire changes things for the people who live there.",
+      "summary": "I can show or tell ways a big storm, flood, or fire changes things for the people who live there.",
       "prerequisites": [
         "c3.k2.d2.geo.4"
       ],
@@ -9356,7 +9385,7 @@
         "K"
       ],
       "label": "Ask about an old clue",
-      "summary": "I can ask a question about an old photo or object and the event it comes from.",
+      "summary": "I can ask or choose a question about an old photo or object and the event it comes from.",
       "prerequisites": [
         "c3.k2.d2.his.9"
       ],
@@ -9370,7 +9399,7 @@
         "K"
       ],
       "label": "Why did it happen?",
-      "summary": "I can think of a reason that might explain something that happened before.",
+      "summary": "I can think of or pick a reason that might explain something that happened before.",
       "prerequisites": [
         "aivo.social-studies.k.first-next-last-year"
       ],
@@ -9398,7 +9427,7 @@
         "K"
       ],
       "label": "Ask about people from the past",
-      "summary": "I can ask a question about a person who changed how things are.",
+      "summary": "I can ask or pick a question about a person who changed how things are.",
       "prerequisites": [
         "aivo.social-studies.k.question-card-pick"
       ],
@@ -9440,7 +9469,7 @@
         "K"
       ],
       "label": "Clues from the past",
-      "summary": "I can name kinds of clues that teach us about the past, like photos, letters, and old things.",
+      "summary": "I can sort or name kinds of clues that teach us about the past, like photos, letters, and old things.",
       "prerequisites": [
         "aivo.social-studies.k.photo-drawing-sort"
       ],
@@ -9461,6 +9490,20 @@
       "source": "C3 — NCSS C3 Framework for Social Studies State Standards (2013) (seed c3-social-studies-k2, original id c3.k2.D3.Src.1)"
     },
     {
+      "id": "c3.k2.d3.src.1.pick-the-source",
+      "subject": "social-studies",
+      "gradeBand": "K",
+      "normalizedGradeBands": [
+        "K"
+      ],
+      "label": "Pick the source that can help",
+      "summary": "I can pick which of two sources could help answer our question, after finding out what each one is and where it came from.",
+      "prerequisites": [
+        "aivo.social-studies.k.photo-drawing-sort"
+      ],
+      "source": "C3 — K12-2 Wave 1 — authored against data/k12-universe/social-studies.json (seed k12w1-social-studies-k-8, original id c3.k2.D3.Src.1.pick-the-source)"
+    },
+    {
       "id": "c3.k2.d3.src.2",
       "subject": "social-studies",
       "gradeBand": "K",
@@ -9468,7 +9511,7 @@
         "K"
       ],
       "label": "Fact or feeling",
-      "summary": "I can tell apart what really happened and what someone just likes or thinks.",
+      "summary": "I can sort statements into what really happened and what someone just likes or thinks.",
       "prerequisites": [
         "aivo.social-studies.k.photo-drawing-sort"
       ],
@@ -9566,7 +9609,7 @@
         "K"
       ],
       "label": "Ask about a classmate's claim",
-      "summary": "I can ask a classmate a question about their idea and answer questions about mine.",
+      "summary": "I can ask a classmate a question about their idea, with words, signs, or my device, and answer questions about mine.",
       "prerequisites": [
         "aivo.social-studies.k.question-card-pick"
       ],
@@ -9580,7 +9623,7 @@
         "K"
       ],
       "label": "Ask about how it happened",
-      "summary": "I can ask and answer questions about the steps in an explanation.",
+      "summary": "I can ask and answer questions about the steps in an explanation, with words, pointing, or my device.",
       "prerequisites": [
         "c3.k2.d4.com.2"
       ],
@@ -41946,6 +41989,7 @@
         "c3.6.d2.civ.14",
         "c3.6.d2.civ.2",
         "c3.6.d2.civ.3",
+        "c3.6.d2.civ.4.officials-levels",
         "c3.6.d2.civ.5",
         "c3.6.d2.civ.6",
         "c3.6.d2.civ.7",
@@ -42035,6 +42079,7 @@
         "c3.depth.1.his.1",
         "c3.depth.2.civ.1",
         "c3.depth.2.geo.2",
+        "c3.depth.2.geo.2.photographs",
         "c3.depth.2.his.2",
         "c3.k2.d1.q1",
         "c3.k2.d1.q2",
@@ -42086,6 +42131,7 @@
         "c3.k2.d2.his.6",
         "c3.k2.d2.his.9",
         "c3.k2.d3.src.1",
+        "c3.k2.d3.src.1.pick-the-source",
         "c3.k2.d3.src.2",
         "c3.k2.d4.act.6",
         "c3.k2.d4.act.7",
@@ -47398,5 +47444,5 @@
       "frameworkCode": "US-CCSS"
     }
   ],
-  "curriculumVersion": "cv-0466f38f4a37be67"
+  "curriculumVersion": "cv-97ee47922f8fd7de"
 }

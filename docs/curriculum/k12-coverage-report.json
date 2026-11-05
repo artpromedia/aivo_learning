@@ -53631,12 +53631,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "c3.depth.2.geo.2"
+            "c3.depth.2.geo.2",
+            "c3.depth.2.geo.2.photographs"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: c3.depth.2.geo.2#0:easier, c3.depth.2.geo.2#0:on_level, c3.depth.2.geo.2#0:harder, c3.depth.2.geo.2#1:easier, c3.depth.2.geo.2#1:on_level, c3.depth.2.geo.2#1:harder"
+          "reason": "missing items: c3.depth.2.geo.2#0:easier, c3.depth.2.geo.2#0:on_level, c3.depth.2.geo.2#0:harder, c3.depth.2.geo.2#1:easier, c3.depth.2.geo.2#1:on_level, c3.depth.2.geo.2#1:harder +6 more"
         },
         "lesson": {
           "complete": false,
@@ -54471,12 +54472,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "c3.k2.d3.src.1"
+            "c3.k2.d3.src.1",
+            "c3.k2.d3.src.1.pick-the-source"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: c3.k2.d3.src.1#0:easier, c3.k2.d3.src.1#0:on_level, c3.k2.d3.src.1#0:harder, c3.k2.d3.src.1#1:easier, c3.k2.d3.src.1#1:on_level, c3.k2.d3.src.1#1:harder"
+          "reason": "missing items: c3.k2.d3.src.1#0:easier, c3.k2.d3.src.1#0:on_level, c3.k2.d3.src.1#0:harder, c3.k2.d3.src.1#1:easier, c3.k2.d3.src.1#1:on_level, c3.k2.d3.src.1#1:harder +6 more"
         },
         "lesson": {
           "complete": false,
@@ -59155,12 +59157,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
+            "c3.6.d2.civ.4.officials-levels",
             "c3.8.d2.civ.4"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: c3.8.d2.civ.4#0:easier, c3.8.d2.civ.4#0:harder, c3.8.d2.civ.4#1:easier, c3.8.d2.civ.4#1:harder"
+          "reason": "missing items: c3.6.d2.civ.4.officials-levels#0:easier, c3.6.d2.civ.4.officials-levels#0:on_level, c3.6.d2.civ.4.officials-levels#0:harder, c3.6.d2.civ.4.officials-levels#1:easier, c3.6.d2.civ.4.officials-levels#1:on_level, c3.6.d2.civ.4.officials-levels#1:harder +4 more"
         },
         "lesson": {
           "complete": false,

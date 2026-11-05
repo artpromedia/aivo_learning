@@ -67,8 +67,12 @@ export const c3SocialStudiesK2: SkillGraph = {
       universeRefs: ["u.social-studies.c3.d3-1-k-2"],
       evidenceStatements: [
         "With support, finds one piece of information in a provided photo or short text that helps answer the class question",
-        "Chooses between two offered sources the one that is about the class topic, after hearing what each one is",
+        "Tells or shows one thing the provided photo, object, or short text teaches about life long ago",
       ],
+      // Evidence stays within the attested single-source description; the
+      // entry's source-selection-guided-by-origin element is the draft
+      // remainder skill c3.k2.D3.Src.1.pick-the-source in
+      // k12w1-social-studies-k-8 (scope_conflict in the SME sheet).
     },
     {
       id: "c3.k2.D4.Com.1",
