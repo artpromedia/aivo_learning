@@ -215,6 +215,12 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "6",
       frameworkRefs: [{ framework: "C3", code: "D2.His.14.6-8" }],
       prerequisites: ["c3.5.D2.His.3"],
+      subDomain: "history",
+      universeRefs: ["u.social-studies.c3.d2-his-14-6-8"],
+      evidenceStatements: [
+        "Explains at least two causes behind an ancient society's rise or fall, citing the provided materials",
+        "Describes one effect that followed the change and who felt it",
+      ],
     },
     {
       id: "c3.6.D2.Geo.4",
@@ -247,6 +253,12 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "C3", code: "D2.His.14.6-8" }],
       prerequisites: ["c3.6.D2.His.2"],
+      subDomain: "history",
+      universeRefs: ["u.social-studies.c3.d2-his-14-6-8"],
+      evidenceStatements: [
+        "Identifies political, economic, and social causes of one major historical change, at least one of each",
+        "Explains which effects of the change followed from which causes, for two cause-effect pairs",
+      ],
     },
     {
       id: "c3.7.D2.Geo.9",
@@ -266,6 +278,15 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "C3", code: "D3.2.6-8" }],
       prerequisites: ["c3.5.D3.Src.1"],
+      subDomain: "inquiry-and-sources",
+      // Covers the entry's corroboration side; the relevance-and-
+      // intended-use credibility test is the draft skill c3.6.D3.Src.2
+      // in k12w1-social-studies-k-8.
+      universeRefs: ["u.social-studies.c3.d3-2-6-8"],
+      evidenceStatements: [
+        "Compares two or more sources on the same event and lists where they agree and where they differ",
+        "Uses a disagreement between the sources to say which point needs more checking before it is believed",
+      ],
     },
 
     // ---- Grade 8: US history (1763–present) ----
@@ -288,6 +309,12 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "8",
       frameworkRefs: [{ framework: "C3", code: "D2.Civ.4.6-8" }],
       prerequisites: ["c3.5.D2.Civ.2"],
+      subDomain: "civics",
+      universeRefs: ["u.social-studies.c3.d2-civ-4-6-8"],
+      evidenceStatements: [
+        "Explains one real example of each branch limiting another, such as a veto, an override, and judicial review",
+        "Names which branch is being checked and which is checking in provided scenarios",
+      ],
     },
     {
       id: "c3.8.D2.Eco.6",
@@ -298,6 +325,15 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "8",
       frameworkRefs: [{ framework: "C3", code: "D2.Eco.6.6-8" }],
       prerequisites: ["c3.6.D2.Eco.3"],
+      subDomain: "economics",
+      // Covers the entry's price-as-allocation-signal side; the
+      // supply-and-demand shift mechanics are the draft remainder skill
+      // c3.6.D2.Eco.6.supply-demand-shifts in k12w1-social-studies-k-8.
+      universeRefs: ["u.social-studies.c3.d2-eco-6-6-8"],
+      evidenceStatements: [
+        "Explains how a price change steers producers toward or away from making a good, using a provided case",
+        "Explains how prices and incentives decide who ends up with a scarce good in that case",
+      ],
     },
     {
       id: "c3.8.D4.Com.2",

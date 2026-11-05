@@ -386,3 +386,149 @@ Prerequisite shorthand as in the grade-3 section.
 | `aivo.social-studies.5.simple-interest-compute` | 5 | personal-finance | 3.D2.Eco.10 | simple interest over 1 and 3 years; triple time → triple interest | |
 | `aivo.social-studies.5.class-economy-ledger` | 5 | personal-finance | aivo:3.first-budget | month-long balanced ledger; finds and fixes a sample error | |
 | `aivo.social-studies.5.windfall-split` | 5 | personal-finance | aivo:3.first-budget | splits windfall spend/save/give; two-sentence justification | |
+
+## Grade 6
+
+Scope: the 87 social-studies universe entries with grade 6 (the C3 6-8
+band sits at the band start). 5 existing skills in `c3-social-studies-3-8`
+completed (annotation fields only); **5 matched skills left untouched**
+because their attested descriptions do not teach the entry their code
+points at (details below); 85 new draft skills (69 C3-coded including
+2 scope-remainders/complements and 5 full-coverage replacements,
+14 Aivo-scope, and the suffixed-id collision case) in
+`k12w1-social-studies-k-8`.
+
+### Scope decisions on matched existing skills (grade-6 band)
+
+Per CONVENTIONS, a completion may not stretch evidence beyond the
+attested description; where the description does not teach the entry at
+all, the existing skill was left untouched (no universeRefs added) and
+a new draft skill covers the entry in full. **The PR description must
+surface these five `code_match_content_mismatch` calls for the human
+reviewer.**
+
+| entry / code | existing skill | decision | reason |
+|---|---|---|---|
+| `d2-civ-4-6-8` D2.Civ.4.6-8 | `c3.8.D2.Civ.4` | annotate | Branch checks-and-balances description honestly carries the powers-and-limits core. |
+| `d2-eco-3-6-8` D2.Eco.3.6-8 | `c3.6.D2.Eco.3` | **leave untouched** | Description teaches ancient trade diffusion, not buyers/sellers in product, labor and financial markets. New full skill `c3.6.D2.Eco.3.market-roles`. |
+| `d2-eco-6-6-8` D2.Eco.6.6-8 | `c3.8.D2.Eco.6` | annotate + remainder | Description teaches prices/incentives as allocation signals; the shift mechanics are the new `c3.6.D2.Eco.6.supply-demand-shifts` (**scope_conflict**). |
+| `d2-geo-4-6-8` D2.Geo.4.6-8 | `c3.6.D2.Geo.4` | **leave untouched** | Description teaches thematic-map comparison, not culture/economy influencing environments and daily life. New full skill `c3.6.D2.Geo.4.culture-shapes-places`. |
+| `d2-geo-9-6-8` D2.Geo.9.6-8 | `c3.7.D2.Geo.9` | **leave untouched** | Description teaches global interconnections, not human-induced environmental change driving conflict/cooperation. New full skill `c3.6.D2.Geo.9`. |
+| `d2-his-5-6-8` D2.His.5.6-8 | `c3.8.D2.His.5` | **leave untouched** | Description teaches founding documents, not how/why perspectives changed over time. New full skill `c3.6.D2.His.5`. |
+| `d2-his-14-6-8` D2.His.14.6-8 | `c3.6.D2.His.2`, `c3.7.D2.His.4` | annotate both | Both descriptions (rise/fall cause-effect; multi-strand causes) honestly teach multiple causes and effects. |
+| `d3-2-6-8` D3.2.6-8 | `c3.7.D3.Src.2` | annotate + complement | Corroboration description covers part of credibility evaluation; the relevance/intended-use test is the new `c3.6.D3.Src.2` (**scope_conflict**). |
+| `d4-2-6-8` D4.2.6-8 | `c3.8.D4.Com.2` | **leave untouched** | Description teaches argument construction (D4.1 territory), not explanation construction. New full skill `c3.6.D4.Com.2`. |
+
+### Skills completed in existing (attested) graphs — annotation fields only
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `c3.8.D2.Civ.4` | `...d2-civ-4-6-8` | D2.Civ.4.6-8 | 6 | civics | c3.5.D2.Civ.2 | real example of each branch checking another; names checker vs checked | skill sits at gradeBand 8 covering the band entry |
+| `c3.8.D2.Eco.6` | `...d2-eco-6-6-8` | D2.Eco.6.6-8 | 6 | economics | c3.6.D2.Eco.3 | price change steers producers; prices decide who gets scarce good | scope_conflict (see remainder); gradeBand 8 |
+| `c3.6.D2.His.2` | `...d2-his-14-6-8` | D2.His.14.6-8 | 6 | history | c3.5.D2.His.3 | 2+ causes of rise/fall, cited; one effect and who felt it | |
+| `c3.7.D2.His.4` | `...d2-his-14-6-8` | D2.His.14.6-8 | 6 | history | c3.6.D2.His.2 | political+economic+social causes; two cause-effect pairs | gradeBand 7 |
+| `c3.7.D3.Src.2` | `...d3-2-6-8` | D3.2.6-8 | 6 | inquiry-and-sources | c3.5.D3.Src.1 | agree/differ list across sources; disagreement → needs more checking | scope_conflict (see complement); gradeBand 7 |
+
+### New draft skills — expansion graph `k12w1-social-studies-k-8`
+
+Prerequisite shorthand as before (`6.X` = `c3.6.X`).
+
+| skill id | code | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|
+| `aivo.social-studies.6.ancient-citizenship-today` | aivo | civics | aivo:5.compare-government-forms | Athenian citizenship incl. exclusions; two differences vs today | sme_accuracy: Athens exclusions (women, enslaved people, metics) stated factually |
+| `aivo.social-studies.6.athens-rome-decisions` | aivo | civics | aivo:5.compare-government-forms | one feature each of assembly and republic; labels resembling system | |
+| `aivo.social-studies.6.rule-of-law-sort` | aivo | civics | 3.D2.Civ.3 | sorts rule-of-law vs rule-by-one; justifies by who rules bind | |
+| `c3.6.D2.Civ.1` | D2.Civ.1.6-8 | civics | 3.D2.Civ.1 | powers/limits chart for citizens/party/interest group/media; actor per situation | |
+| `c3.6.D2.Civ.2` | D2.Civ.2.6-8 | civics | aivo:4.rights-responsibilities | matches 6 citizen roles to contributions; roles in scenario + duties | |
+| `c3.6.D2.Civ.3` | D2.Civ.3.6-8 | civics | 3.D2.Civ.3 | creator/why/effect for constitution, law, treaty; classifies agreements | |
+| `c3.6.D2.Civ.5` | D2.Civ.5.6-8 | civics | 3.D2.Civ.5, aivo:5.constitution-purpose | maps US parts to constitutional text; compares one other system | |
+| `c3.6.D2.Civ.6` | D2.Civ.6.6-8 | civics | 3.D2.Civ.6.benefits-challenges | party/charity/business shaping daily life; classifies + names a power | |
+| `c3.6.D2.Civ.7` | D2.Civ.7.6-8 | civics | 3.D2.Civ.7 | documents own virtue-showing action; principle-grounded response to dispute | |
+| `c3.6.D2.Civ.8` | D2.Civ.8.6-8 | civics | 3.D2.Civ.8, aivo:5.constitution-purpose | finds principle in founding excerpt; traces to modern practice | |
+| `c3.6.D2.Civ.9` | D2.Civ.9.6-8 | civics | 3.D2.Civ.9 | contrasts two bodies' deliberation rules; which fits a decision | |
+| `c3.6.D2.Civ.10` | D2.Civ.10.6-8 | civics | 3.D2.Civ.10 | interest + principle per side; balanced two-sentence account | |
+| `c3.6.D2.Civ.11` | D2.Civ.11.6-8 | civics | 3.D2.Civ.11 | rates procedures on fairness/practicality; recommends with fit defense | |
+| `c3.6.D2.Civ.12` | D2.Civ.12.6-8 | civics | 3.D2.Civ.12 | target/help/gap for proposed rule; picks stronger of two by criteria | |
+| `c3.6.D2.Civ.13` | D2.Civ.13.6-8 | civics | 3.D2.Civ.13 | purpose-implementation-consequence organizer; intended vs unintended | |
+| `c3.6.D2.Civ.14` | D2.Civ.14.6-8 | civics | 3.D2.Civ.14 | compares historical vs contemporary campaigns; how new tools changed them | |
+| `aivo.social-studies.6.economic-systems-sort` | aivo | economics | aivo:5.public-goods-payers | classifies traditional/command/market; who decides production | |
+| `aivo.social-studies.6.product-web-interdependence` | aivo | economics | 3.D2.Eco.4 | diagrams workers/materials/transport; ripple of one node failing | |
+| `aivo.social-studies.6.silk-road-exchange` | aivo | economics | 3.D2.Eco.14 | 2 goods + 1 idea on route map; effect of exchange on a society | |
+| `c3.6.D2.Eco.1` | D2.Eco.1.6-8 | economics | aivo:4.opportunity-cost-choice | effect on individuals/businesses/society; labels benefit vs cost | |
+| `c3.6.D2.Eco.2` | D2.Eco.2.6-8 | economics | aivo:4.opportunity-cost-choice, 3.D2.Eco.8 | benefit/cost table for two solutions; names main cost-bearer | |
+| `c3.6.D2.Eco.3.market-roles` | D2.Eco.3.6-8 | economics | aivo:5.market-day-prices | buyer/seller in product/labor/lending; family as both | full-coverage replacement (mismatch case) |
+| `c3.6.D2.Eco.4` | D2.Eco.4.6-8 | economics | aivo:4.competition-prices | price/wage direction under competition; uses the term correctly | |
+| `c3.6.D2.Eco.5` | D2.Eco.5.6-8 | economics | 3.D2.Eco.5 | counts barter vs money steps; names two transaction costs lowered | |
+| `c3.6.D2.Eco.6.supply-demand-shifts` | D2.Eco.6.6-8 | economics | aivo:5.market-day-prices | price+quantity direction after shift; ≤3-step cause-to-price chain | scope-remainder of attested c3.8.D2.Eco.6 |
+| `c3.6.D2.Eco.7` | D2.Eco.7.6-8 | economics | 3.D2.Eco.7 | cheaper/better/newly-possible + for whom; entrepreneur's risk/reward | |
+| `c3.6.D2.Eco.8` | D2.Eco.8.6-8 | economics | 3.D2.Eco.8 | over/under-production for pollution + vaccination; matches remedy | |
+| `c3.6.D2.Eco.9` | D2.Eco.9.6-8 | economics | 3.D2.Eco.9 | goals/funding/accountability of corp, non-profit, union; classifies action | |
+| `c3.6.D2.Eco.10` | D2.Eco.10.6-8 | economics | 3.D2.Eco.10 | borrowing/saving direction after rate change; new vs old loan cost | |
+| `c3.6.D2.Eco.11` | D2.Eco.11.6-8 | economics | 3.D2.Eco.11 | reads unemployment/inflation/growth data; 2-indicator health report | |
+| `c3.6.D2.Eco.12` | D2.Eco.12.6-8 | economics | 6.D2.Eco.11 | who loses / who's protected under inflation; job-seeker + ripple | |
+| `c3.6.D2.Eco.13` | D2.Eco.13.6-8 | economics | 3.D2.Eco.13 | output-per-worker → affordability; productivity → prices/wages chain | |
+| `c3.6.D2.Eco.14` | D2.Eco.14.6-8 | economics | 3.D2.Eco.14 | defines tariff/quota, traces price effect; who pushes for/against | |
+| `c3.6.D2.Eco.15` | D2.Eco.15.6-8 | economics | 6.D2.Eco.14 | gains/costs grid across consumers/workers/firms; weighed verdict | |
+| `aivo.social-studies.6.checking-vs-savings` | aivo | personal-finance | aivo:3.ways-to-pay | what each account is for; one fee/limit each | |
+| `aivo.social-studies.6.compound-beats-simple` | aivo | personal-finance | aivo:5.simple-interest-compute | 5-year compound vs simple table; why the gap widens | |
+| `aivo.social-studies.6.scenario-budget` | aivo | personal-finance | aivo:5.class-economy-ledger | scenario-income budget within income; which category absorbs a cut | |
+| `aivo.social-studies.6.flood-farming-civilizations` | aivo | geography-in-social-studies | aivo:3.location-shapes-settlement | flooding → farming in two civilizations via physical maps; floodplain features | |
+| `aivo.social-studies.6.trade-route-why-there` | aivo | geography-in-social-studies | 3.D2.Geo.7 | climate+resource+terrain maps explain route; obstacle per detour | |
+| `c3.6.D2.Geo.1` | D2.Geo.1.6-8 | geography-in-social-studies | 3.D2.Geo.1 | map that reveals a pattern, with legend; caption stating pattern+reason | |
+| `c3.6.D2.Geo.2` | D2.Geo.2.6-8 | geography-in-social-studies | 3.D2.Geo.2.images | orders satellite images over time; relates change to location | |
+| `c3.6.D2.Geo.3` | D2.Geo.3.6-8 | geography-in-social-studies | 3.D2.Geo.3 | plots data on map + graph; states agreeing pattern | |
+| `c3.6.D2.Geo.4.culture-shapes-places` | D2.Geo.4.6-8 | geography-in-social-studies | 3.D2.Geo.4 | cultural pattern → land use near+far; economic decision → daily life | full-coverage replacement (mismatch case) |
+| `c3.6.D2.Geo.5` | D2.Geo.5.6-8 | geography-in-social-studies | 3.D2.Geo.10 | similarity grid across 4 traits; which factor matters most | |
+| `c3.6.D2.Geo.6` | D2.Geo.6.6-8 | geography-in-social-studies | 3.D2.Geo.6.cultural-reasons | landscape in traditions/names/symbols; respectful place-identity example | |
+| `c3.6.D2.Geo.7` | D2.Geo.7.6-8 | geography-in-social-studies | 3.D2.Geo.7 | connections before/after transport change; what spread along new links | |
+| `c3.6.D2.Geo.8` | D2.Geo.8.6-8 | geography-in-social-studies | 3.D2.Geo.8 | maps settlement spread/retreat; names driving relationship | |
+| `c3.6.D2.Geo.9` | D2.Geo.9.6-8 | geography-in-social-studies | 6.D2.Geo.8 | affected groups + needs in shared-resource case; conflict/cooperation verdict | full-coverage replacement (mismatch case) |
+| `c3.6.D2.Geo.10` | D2.Geo.10.6-8 | geography-in-social-studies | 3.D2.Geo.10 | paired cultural+environmental contrasts; mutual reinforcement | |
+| `c3.6.D2.Geo.11` | D2.Geo.11.6-8 | geography-in-social-studies | 3.D2.Geo.11 | explains one trade flow from maps; predicts change if production shifts | |
+| `c3.6.D2.Geo.12` | D2.Geo.12.6-8 | geography-in-social-studies | 6.D2.Geo.8 | land-use change at both ends of migration; connects to shift | |
+| `aivo.social-studies.6.river-valley-map-timeline` | aivo | history | aivo:4.state-eras-timeline | places 4 river-valley civilizations by river; orders their rise | |
+| `aivo.social-studies.6.surplus-to-cities` | aivo | history | aivo:6.flood-farming-civilizations | surplus → cities → jobs → writing chain; defends one link | |
+| `aivo.social-studies.6.law-codes-fairness` | aivo | history | aivo:6.rule-of-law-sort | compares two codes on fairness with cited rules; status-dependence noted | sme_accuracy: rules must be quoted/paraphrased accurately from real codes; belief systems described respectfully |
+| `c3.6.D2.His.1` | D2.His.1.6-8 | history | 3.D2.His.14 | event inside era's development; connection via shared context | |
+| `c3.6.D2.His.2.continuity` | D2.His.2.6-8 | history | 3.D2.His.2 | classifies series change/continuity/both; stable-underneath defense | suffixed id (c3.6.D2.His.2 taken by attested D2.His.14 skill) |
+| `c3.6.D2.His.3` | D2.His.3.6-8 | history | 3.D2.His.3 | questions probing significance; who might judge differently | |
+| `c3.6.D2.His.4` | D2.His.4.6-8 | history | 3.D2.His.5 | 3+ factors behind an outlook; counterfactual factor change | |
+| `c3.6.D2.His.5` | D2.His.5.6-8 | history | 3.D2.His.5 | views across two eras with source each; development explaining shift | full-coverage replacement (mismatch case) |
+| `c3.6.D2.His.6` | D2.His.6.6-8 | history | 3.D2.His.6 | inclusion+omission tied to creator's goal; opposite-side emphasis | |
+| `c3.6.D2.His.9` | D2.His.9.6-8 | history | 3.D2.His.9 | classifies cited sources by kind; most-used + missing kind | |
+| `c3.6.D2.His.10` | D2.His.10.6-8 | history | 3.D2.His.10 | question the set can't answer; whose account is missing | |
+| `c3.6.D2.His.11` | D2.His.11.6-8 | history | 3.D2.His.11 | plausible maker/date/audience from companion clues; rates own inference | |
+| `c3.6.D2.His.12` | D2.His.12.6-8 | history | 3.D2.His.12 | follow-up inquiry from disagreements; proposes specific next source | |
+| `c3.6.D2.His.13` | D2.His.13.6-8 | history | 3.D2.His.13 | relevance+utility scores with cited attributes; reject-but-reassign | |
+| `c3.6.D2.His.15` | D2.His.15.6-8 | history | 3.D2.His.14 | ranks 3 causes with evidence; why a lower cause alone insufficient | |
+| `c3.6.D2.His.16` | D2.His.16.6-8 | history | 3.D2.His.16 | groups evidence under claims into outline; handles counter-evidence | |
+| `c3.6.D2.His.17` | D2.His.17.6-8 | history | 3.D2.His.17 | central argument of two works across media; agree + diverge points | |
+| `c3.6.D1.Q1` | D1.1.6-8 | inquiry-and-sources | 3.D1.Q2 | which central ideas a question reaches; revises narrow question | |
+| `c3.6.D1.Q2` | D1.2.6-8 | inquiry-and-sources | 6.D1.Q1 | settled vs debated concepts; one agreed definition to build on | |
+| `c3.6.D1.Q3` | D1.3.6-8 | inquiry-and-sources | 3.D1.Q3 | concept per supporting question + consistency; rewords loose one | |
+| `c3.6.D1.Q4` | D1.4.6-8 | inquiry-and-sources | 3.D1.Q4 | two-way reinforcement explained; swaps weakest supporting question | |
+| `c3.6.D1.Q5` | D1.5.6-8 | inquiry-and-sources | 3.D1.Q5 | source plan with viewpoint per type; adds type for missed viewpoint | |
+| `c3.6.D3.Src.1` | D3.1.6-8 | inquiry-and-sources | 3.D3.Src.2 | notes with origin+authority recorded; marks corroborating notes | |
+| `c3.6.D3.Src.2` | D3.2.6-8 | inquiry-and-sources | 3.D3.Src.2 | credibility via intended use + relevance; trustworthy-for-which-question | complement to attested c3.7.D3.Src.2 |
+| `c3.6.D3.Evi.3` | D3.3.6-8 | inquiry-and-sources | 3.D3.Evi.3 | evidence annotated with limitations; what strongest item can't prove | |
+| `c3.6.D3.Evi.4` | D3.4.6-8 | inquiry-and-sources | 3.D3.Evi.4 | claim + counterclaim with best evidence; strength + limit of both | |
+| `c3.6.D4.Com.1` | D4.1.6-8 | inquiry-and-sources | 3.D4.Com.1 | argument stating own limitation; concedes one point, defends another | |
+| `c3.6.D4.Com.2` | D4.2.6-8 | inquiry-and-sources | 3.D4.Com.2 | explanation with sequence + data; names main uncertainty | full-coverage replacement (mismatch case) |
+| `c3.6.D4.Com.3` | D4.3.6-8 | inquiry-and-sources | 3.D4.Com.3 | two versions for two venues; form + emphasis adaptations explained | |
+| `c3.6.D4.Com.4` | D4.4.6-8 | inquiry-and-sources | 3.D4.Com.4 | critique on sources/logic/omissions; respectful register | |
+| `c3.6.D4.Com.5` | D4.5.6-8 | inquiry-and-sources | 3.D4.Com.5 | diagrams structure, marks unsupported jump; proposes repair | |
+| `c3.6.D4.Act.6` | D4.6.6-8 | inquiry-and-sources | 3.D4.Act.6 | problem at 3 scales with facts; two lenses, what each reveals | |
+| `c3.6.D4.Act.7` | D4.7.6-8 | inquiry-and-sources | 3.D4.Act.7 | rates actions by reach/feasibility + lever; names out-of-reach change | |
+| `c3.6.D4.Act.8` | D4.8.6-8 | inquiry-and-sources | 3.D4.Act.8 | runs deliberative process on outward-facing issue; names safeguard | |
+
+### Open flags for the SME — grade 6
+
+- The five **code_match_content_mismatch** skills left untouched
+  (`c3.6.D2.Eco.3`, `c3.6.D2.Geo.4`, `c3.7.D2.Geo.9`, `c3.8.D2.His.5`,
+  `c3.8.D4.Com.2`) keep their attested facts; their codes now point at
+  entries covered by new draft skills. If an SME instead wants those
+  frameworkRefs corrected, that is an attested-fact change outside this
+  slice's authority.
+- Ancient-world content (Athens citizenship, law codes, Silk Road,
+  river valleys) sticks to widely-taught claims; item writers should
+  source any quoted rule or date rather than extend from the skill text.
