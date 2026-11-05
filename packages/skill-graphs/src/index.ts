@@ -112,6 +112,11 @@ export { stemEngineeringK12Depth } from "./seeds/stem-engineering-k12-depth.js";
 export { creativeArtsK12Depth } from "./seeds/creative-arts-k12-depth.js";
 // K12-2 Wave 1: draft universe-expansion graphs (one per subject, K-8).
 export { k12w1MathK8 } from "./seeds/k12w1-math-k-8.js";
+export { k12w1ReadingK8 } from "./seeds/k12w1-reading-k-8.js";
+export { k12w1WritingK8 } from "./seeds/k12w1-writing-k-8.js";
+export { k12w1ScienceK8 } from "./seeds/k12w1-science-k-8.js";
+export { k12w1SocialStudiesK8 } from "./seeds/k12w1-social-studies-k-8.js";
+export { k12w1SelK8 } from "./seeds/k12w1-sel-k-8.js";
 
 import { ccssMathKindergarten } from "./seeds/ccss-math-k.js";
 import { ccssMath1To8 } from "./seeds/ccss-math-1-8.js";
@@ -184,6 +189,11 @@ import { peHealthK12Depth } from "./seeds/pe-health-k12-depth.js";
 import { stemEngineeringK12Depth } from "./seeds/stem-engineering-k12-depth.js";
 import { creativeArtsK12Depth } from "./seeds/creative-arts-k12-depth.js";
 import { k12w1MathK8 } from "./seeds/k12w1-math-k-8.js";
+import { k12w1ReadingK8 } from "./seeds/k12w1-reading-k-8.js";
+import { k12w1WritingK8 } from "./seeds/k12w1-writing-k-8.js";
+import { k12w1ScienceK8 } from "./seeds/k12w1-science-k-8.js";
+import { k12w1SocialStudiesK8 } from "./seeds/k12w1-social-studies-k-8.js";
+import { k12w1SelK8 } from "./seeds/k12w1-sel-k-8.js";
 
 /** All seed graphs that ship with this package, in registration order. */
 export const SEED_GRAPHS: readonly SkillGraph[] = [
@@ -255,6 +265,11 @@ export const SEED_GRAPHS: readonly SkillGraph[] = [
   creativeArtsK12Depth,
   // K12-2 Wave 1: draft universe-expansion graphs.
   k12w1MathK8,
+  k12w1ReadingK8,
+  k12w1WritingK8,
+  k12w1ScienceK8,
+  k12w1SocialStudiesK8,
+  k12w1SelK8,
 ];
 
 /** Look up a seed graph by id. Returns `undefined` if not found. */
