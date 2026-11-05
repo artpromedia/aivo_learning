@@ -276,7 +276,7 @@ A withheld HAR-* or VIG-* step reaches the client as:
 
 ## 7. Storage
 
-- Migration `0382_whole_learner_district_policy` (with a down file):
+- Migration `0383_whole_learner_district_policy` (with a down file):
   `district_whole_learner_policies` (versions and pending requests),
   `whole_learner_policy_packs`, and `tenants.jurisdiction_*`.
 - Consents use the existing `consents` ledger. No new learner-keyed table

@@ -1,7 +1,7 @@
 # Verification of self-registered district and school tenants
 
 Status: live (SEC-4, red team 4 November 2026). Migration
-`0383_tenant_verification` has a down file. This document is the server
+`0384_tenant_verification` has a down file. This document is the server
 contract for the FIX-2 review queue.
 
 ## Why
