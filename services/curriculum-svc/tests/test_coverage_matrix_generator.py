@@ -66,7 +66,10 @@ def test_matrix_counts_are_derived_and_honest(tmp_path):
     # space to merge into (1601 -> 1723). K12-2 science slice: +149
     # (113 NGSS-coded incl. .g6 engineering variants + 36 aivo.science.*;
     # the CCSS import covers only math/ELA, so none merge) (1723 -> 1872).
-    assert summary["uniqueSkills"] == 1872
+    # K12-2 math 2-8 slice: +1 — all 212 CCSS-coded ids (letters included)
+    # merge with the CCSS import's; only the 6.SP.B.5.context variant is
+    # new (1872 -> 1873).
+    assert summary["uniqueSkills"] == 1873
 
     # Nothing may claim production_qualified: no task-quality evidence exists.
     assert summary["cellsByStatus"]["production_qualified"] == 0

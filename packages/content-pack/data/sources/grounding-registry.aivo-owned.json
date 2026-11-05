@@ -306,17 +306,17 @@
         {
           "path": "aivo-owned/math-k-2.jsonl",
           "gradeBand": "K-2",
-          "sha256": "05287434cefaf2b1789eba5d5bf63b8bae6b838d4e053b09e47f7a62ef4ed386"
+          "sha256": "7aaaf8374c72affa2b611bb1eec15caaf8c104da5b94fc9390f23923bf0c0a59"
         },
         {
           "path": "aivo-owned/math-3-5.jsonl",
           "gradeBand": "3-5",
-          "sha256": "cc9e1b7fac55ee81e54b46cd65db71679ba1d99039974450a67e2d249499b2fd"
+          "sha256": "88860705323392624e4045271cee40b9a1a6eb0e01c0bc23e54b46ab355972a1"
         },
         {
           "path": "aivo-owned/math-6-8.jsonl",
           "gradeBand": "6-8",
-          "sha256": "a79c2dbbc2b23d295fedaaba03d854f777b8b1ee468ae8cf237b923b12e4e4a9"
+          "sha256": "874ac797b201b423caa29898a874bc751a2704267acd7fd9500ce6530e34337b"
         },
         {
           "path": "aivo-owned/math-9-12.jsonl",

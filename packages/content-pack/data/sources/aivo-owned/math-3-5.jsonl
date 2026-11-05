@@ -1,9 +1,97 @@
+{"passage":"Shape families: I can group shapes into families by their shared features and draw a four-sided shape that fits no common family.","aliases":["ccss.math.3.g.a.1"]}
+{"passage":"Equal-area parts named as fractions: I can divide a shape into parts with matching areas and call each part a unit fraction of the whole.","aliases":["ccss.math.3.g.a.2"]}
+{"passage":"Time to the minute and elapsed time: I can read clocks to the exact minute and work out how many minutes an activity takes.","aliases":["ccss.math.3.md.a.1"]}
+{"passage":"Grams, kilograms, and liters: I can weigh and pour to measure mass and liquid amounts, and solve problems about them.","aliases":["ccss.math.3.md.a.2"]}
+{"passage":"Graphs where one symbol stands for many: I can make a graph whose steps or symbols count more than one, and answer harder questions from it.","aliases":["ccss.math.3.md.b.3"]}
+{"passage":"Measure to the half and quarter inch: I can use a ruler's smaller marks to measure lengths and plot the data I gather.","aliases":["ccss.math.3.md.b.4"]}
+{"passage":"What area means: I can tell how much flat space a shape takes up by covering it with same-size squares.","aliases":["ccss.math.3.md.c.5"]}
+{"passage":"Count squares to find area: I can find a shape's area by counting the unit squares that cover it, naming the right square unit.","aliases":["ccss.math.3.md.c.6"]}
 {"passage":"Find area of rectangles: I can find the area of a rectangle by multiplying its side lengths.","aliases":["ccss.math.3.md.c.7"]}
+{"passage":"Why tiling matches multiplying: I can cover a rectangle with squares and show that counting them gives the same answer as multiplying the sides.","aliases":["ccss.math.3.md.c.7a"]}
+{"passage":"Split a side, split the area: I can break one side of a rectangle into two pieces and show the whole area is the two smaller areas added together.","aliases":["ccss.math.3.md.c.7c"]}
+{"passage":"Area of L-shaped figures: I can cut an odd straight-sided figure into rectangles and add their areas to get the total.","aliases":["ccss.math.3.md.c.7d"]}
+{"passage":"Perimeter of polygons: I can find the distance around a shape, fill in a missing side, and show that same-perimeter shapes can hold different areas.","aliases":["ccss.math.3.md.d.8"]}
+{"passage":"Round to the nearest ten or hundred: I can round a number to the closest ten or hundred and show how I decided.","aliases":["ccss.math.3.nbt.a.1"]}
+{"passage":"Add and subtract within 1000 with confidence: I can add and subtract three-digit numbers using place-value steps that I can explain.","aliases":["ccss.math.3.nbt.a.2"]}
+{"passage":"Multiply by tens: I can multiply a one-digit number by 10, 20, and up to 90 by thinking in groups of ten.","aliases":["ccss.math.3.nbt.a.3"]}
 {"passage":"Understand unit fractions: I can show what 1/4 means as one part of a whole split into 4 equal parts.","aliases":["ccss.math.3.nf.a.1"]}
+{"passage":"Put a unit fraction on the number line: I can cut the space between 0 and 1 into equal parts and mark where one part ends.","aliases":["ccss.math.3.nf.a.2a"]}
+{"passage":"Put any fraction on the number line: I can find where a fraction lives on the number line by stepping off unit fractions from 0.","aliases":["ccss.math.3.nf.a.2b"]}
+{"passage":"When two fractions are the same number: I can show that two fractions are equal when they cover the same amount or land on the same spot.","aliases":["ccss.math.3.nf.a.3a"]}
+{"passage":"Make equivalent fractions: I can build a fraction that equals a given one and prove it with a picture or a number line.","aliases":["ccss.math.3.nf.a.3b"]}
+{"passage":"Whole numbers in fraction clothes: I can write a whole number as a fraction and recognize a fraction that is really a whole number.","aliases":["ccss.math.3.nf.a.3c"]}
+{"passage":"Compare fractions that share a part: I can compare two fractions when their tops match or their bottoms match, as long as the wholes are the same.","aliases":["ccss.math.3.nf.a.3d"]}
 {"passage":"Interpret products of whole numbers: I can explain what 5 × 7 means as 5 groups of 7 objects.","aliases":["ccss.math.3.oa.a.1"]}
+{"passage":"What division means: I can show what a division answer stands for: the size of each share or the number of shares.","aliases":["ccss.math.3.oa.a.2"]}
+{"passage":"Multiply and divide in story problems: I can solve stories about equal groups, rows and columns, or measured amounts by multiplying or dividing.","aliases":["ccss.math.3.oa.a.3"]}
+{"passage":"Missing numbers in multiplication and division: I can figure out the unknown number that makes a multiplication or division equation true.","aliases":["ccss.math.3.oa.a.4"]}
+{"passage":"Rearrange factors to make multiplying easier: I can swap, regroup, or split the numbers I am multiplying and still get the same answer.","aliases":["ccss.math.3.oa.b.5"]}
+{"passage":"Divide by finding the missing factor: I can turn a division question into a multiplication question with a missing factor.","aliases":["ccss.math.3.oa.b.6"]}
+{"passage":"Know multiplication and division facts within 100: I can multiply and divide within 100 using facts I know and strategies that connect them.","aliases":["ccss.math.3.oa.c.7"]}
+{"passage":"Two-step problems with any operation: I can solve a story that takes two steps, write its equation with a letter for the unknown, and check that my answer makes sense.","aliases":["ccss.math.3.oa.d.8"]}
+{"passage":"Find and explain number patterns: I can spot a pattern in an addition or multiplication table and explain why it happens.","aliases":["ccss.math.3.oa.d.9"]}
+{"passage":"Lines, rays, and kinds of angles: I can draw and spot points, lines, line segments, rays, the three kinds of angles, and lines that cross squarely or never meet.","aliases":["ccss.math.4.g.a.1"]}
+{"passage":"Classify shapes by lines and angles: I can sort flat shapes by whether their sides are parallel or perpendicular and by the kinds of angles inside them.","aliases":["ccss.math.4.g.a.2"]}
+{"passage":"Lines of symmetry: I can find the fold lines that make a shape's halves match exactly, and draw them.","aliases":["ccss.math.4.g.a.3"]}
+{"passage":"Units within one system: I can tell how units in the same measuring system relate and fill in a table that converts bigger units to smaller ones.","aliases":["ccss.math.4.md.a.1"]}
+{"passage":"Measurement stories with mixed numbers: I can solve stories about distances, time, liquids, weights, and money, even when the amounts use fractions or decimals.","aliases":["ccss.math.4.md.a.2"]}
+{"passage":"Use area and perimeter formulas: I can pick the right rectangle formula for a problem and use it, even when a side length is the unknown.","aliases":["ccss.math.4.md.a.3"]}
+{"passage":"Line plots with eighths: I can plot measurements that use halves, fourths, and eighths, and use the plot to answer fraction questions.","aliases":["ccss.math.4.md.b.4"]}
+{"passage":"What angle measure means: I can explain an angle as a turn between two rays and measure it in degrees of a circle.","aliases":["ccss.math.4.md.c.5"]}
+{"passage":"Measure and draw angles: I can line up a protractor to read an angle's degrees and draw an angle of a size I am given.","aliases":["ccss.math.4.md.c.6"]}
+{"passage":"Angles add up: I can find a missing part of an angle by adding or subtracting the pieces it is split into.","aliases":["ccss.math.4.md.c.7"]}
+{"passage":"Each place is ten times the next: I can show that a digit one place to the left is worth ten times as much.","aliases":["ccss.math.4.nbt.a.1"]}
+{"passage":"Read, write, and compare big numbers: I can write large whole numbers three ways and compare two of them place by place.","aliases":["ccss.math.4.nbt.a.2"]}
+{"passage":"Round to any place: I can round a large number to whichever place is asked, like the nearest thousand.","aliases":["ccss.math.4.nbt.a.3"]}
 {"passage":"Add and subtract multi-digit numbers: I can add or subtract numbers with several digits using the standard algorithm.","aliases":["ccss.math.4.nbt.b.4"]}
+{"passage":"Multiply bigger numbers with models: I can multiply a long number by a one-digit number, and two two-digit numbers, and show my steps with a model.","aliases":["ccss.math.4.nbt.b.5"]}
+{"passage":"Divide with remainders using models: I can divide a long number by a one-digit number, find what is left over, and show how my steps work.","aliases":["ccss.math.4.nbt.b.6"]}
+{"passage":"Why multiplying top and bottom works: I can use pictures to show why a fraction keeps its size when its top and bottom are both multiplied by the same number.","aliases":["ccss.math.4.nf.a.1"]}
+{"passage":"Compare any two fractions: I can compare fractions with different tops and bottoms by renaming them or by using a landmark like one half.","aliases":["ccss.math.4.nf.a.2"]}
 {"passage":"Add and subtract fractions with like denominators: I can add or subtract fractions when their bottom numbers are the same.","aliases":["ccss.math.4.nf.b.3"]}
+{"passage":"Break a fraction into smaller sums: I can pull a fraction apart into same-bottom pieces in more than one way and prove each split with a picture.","aliases":["ccss.math.4.nf.b.3b"]}
+{"passage":"Add and subtract mixed numbers: I can add and subtract mixed numbers that share a bottom number, trading between wholes and parts when needed.","aliases":["ccss.math.4.nf.b.3c"]}
+{"passage":"Fraction story problems: I can solve stories about joining or removing fraction amounts of the same whole.","aliases":["ccss.math.4.nf.b.3d"]}
+{"passage":"A fraction is copies of its unit fraction: I can show a fraction as a whole number of copies of its unit fraction.","aliases":["ccss.math.4.nf.b.4a"]}
+{"passage":"Multiply a whole number by a fraction: I can multiply a whole number times a fraction by counting up unit fractions.","aliases":["ccss.math.4.nf.b.4b"]}
+{"passage":"Stories about fraction multiples: I can solve stories where a fraction amount repeats, like servings that each use part of a cup.","aliases":["ccss.math.4.nf.b.4c"]}
+{"passage":"Tenths meet hundredths: I can rename tenths as hundredths so I can add tenths and hundredths together.","aliases":["ccss.math.4.nf.c.5"]}
+{"passage":"Write fractions as decimals: I can write tenths and hundredths using a decimal point and place them on a number line.","aliases":["ccss.math.4.nf.c.6"]}
+{"passage":"Compare decimals to hundredths: I can decide which of two decimals is bigger by thinking about what each digit is worth.","aliases":["ccss.math.4.nf.c.7"]}
+{"passage":"Multiplication as times-as-many: I can read and write a multiplication equation as one amount being so many times another.","aliases":["ccss.math.4.oa.a.1"]}
+{"passage":"Times-as-many story problems: I can solve comparison stories by multiplying or dividing, and tell them apart from adding stories.","aliases":["ccss.math.4.oa.a.2"]}
 {"passage":"Solve multi-step word problems: I can solve word problems that use more than one step, with whole-number answers.","aliases":["ccss.math.4.oa.a.3"]}
+{"passage":"Factors, multiples, prime and composite: I can list every factor pair of a number up to 100 and tell whether the number is prime or composite.","aliases":["ccss.math.4.oa.b.4"]}
+{"passage":"Patterns that follow a rule: I can build a number or shape pattern from a rule and notice things about it the rule never said.","aliases":["ccss.math.4.oa.c.5"]}
 {"passage":"Plot points on a coordinate plane: I can plot points on a graph using ordered pairs (x, y).","aliases":["ccss.math.5.g.a.1"]}
+{"passage":"Graph real situations with points: I can plot a real situation's values as points and explain what each point says about the situation.","aliases":["ccss.math.5.g.a.2"]}
+{"passage":"Shape families pass down their traits: I can show that whatever is true for a shape family is true for every shape inside it.","aliases":["ccss.math.5.g.b.3"]}
+{"passage":"Build a shape family tree: I can arrange flat shapes into nested groups where each group fits inside a bigger one.","aliases":["ccss.math.5.g.b.4"]}
+{"passage":"Convert units, then solve: I can change a measurement into a different unit of the same system, even with decimals, and use it in a longer problem.","aliases":["ccss.math.5.md.a.1"]}
+{"passage":"Operate on line-plot data: I can use fraction adding, subtracting, and sharing to answer questions about data on a line plot.","aliases":["ccss.math.5.md.b.2"]}
+{"passage":"What volume means: I can tell how much space a solid shape takes up by packing it with same-size cubes.","aliases":["ccss.math.5.md.c.3"]}
+{"passage":"Count cubes to find volume: I can find a solid's volume by counting the unit cubes that fill it, naming the right cubic unit.","aliases":["ccss.math.5.md.c.4"]}
+{"passage":"Why length times width times height works: I can pack a box with cubes to show that multiplying its three edge lengths counts every cube.","aliases":["ccss.math.5.md.c.5a"]}
+{"passage":"Use the volume formulas: I can choose a volume formula for a box-shaped object and use it in a real problem.","aliases":["ccss.math.5.md.c.5b"]}
+{"passage":"Volumes add together: I can find the space inside a shape made of two boxes by adding the two box volumes.","aliases":["ccss.math.5.md.c.5c"]}
+{"passage":"Places shift by tens both ways: I can show that a digit grows ten times moving one place left and shrinks to a tenth moving one place right.","aliases":["ccss.math.5.nbt.a.1"]}
+{"passage":"Multiply and divide by powers of ten: I can predict how the digits and the decimal point move when I multiply or divide by 10, 100, or 1000, and write those numbers with exponents.","aliases":["ccss.math.5.nbt.a.2"]}
+{"passage":"Read and write decimals to thousandths: I can say and write a decimal three ways, down to the thousandths place.","aliases":["ccss.math.5.nbt.a.3a"]}
+{"passage":"Compare decimals to thousandths: I can put decimals in order by weighing each digit's place, even into the thousandths.","aliases":["ccss.math.5.nbt.a.3b"]}
+{"passage":"Round decimals: I can round a decimal to whichever place is asked and defend the choice.","aliases":["ccss.math.5.nbt.a.4"]}
 {"passage":"Multiply multi-digit whole numbers: I can multiply numbers with several digits using the standard algorithm.","aliases":["ccss.math.5.nbt.b.5"]}
+{"passage":"Divide by two-digit numbers: I can divide a big number by a two-digit number and back up every step with a model or equation.","aliases":["ccss.math.5.nbt.b.6"]}
+{"passage":"Decimal arithmetic with models: I can add, subtract, multiply, and divide decimals to hundredths and show with a model why each answer is right.","aliases":["ccss.math.5.nbt.b.7"]}
 {"passage":"Add and subtract fractions with unlike denominators: I can add or subtract fractions even when their bottom numbers are different.","aliases":["ccss.math.5.nf.a.1"]}
+{"passage":"Unlike-denominator story problems: I can solve stories that mix different fraction sizes and use landmarks like one half to catch unreasonable answers.","aliases":["ccss.math.5.nf.a.2"]}
+{"passage":"A fraction is a division: I can read a fraction bar as divide, and share whole things equally even when the answer is not whole.","aliases":["ccss.math.5.nf.b.3"]}
+{"passage":"What a fraction of a quantity means: I can read a fraction times a number as taking parts of that number after splitting it evenly.","aliases":["ccss.math.5.nf.b.4a"]}
+{"passage":"Area with fraction side lengths: I can find the area of a rectangle whose sides are fractions by covering it with unit-fraction squares.","aliases":["ccss.math.5.nf.b.4b"]}
+{"passage":"Multiplying can shrink or stretch: I can predict whether multiplying will make a number bigger or smaller just by looking at the other factor, and say why.","aliases":["ccss.math.5.nf.b.5"]}
+{"passage":"Real-world fraction multiplication: I can solve everyday problems that multiply fractions and mixed numbers, with a picture or an equation.","aliases":["ccss.math.5.nf.b.6"]}
+{"passage":"Split a unit fraction further: I can divide one small part by a whole number and name the even smaller part each share gets.","aliases":["ccss.math.5.nf.b.7a"]}
+{"passage":"How many small parts fit: I can divide a whole number by a small part by counting how many of that part fit inside.","aliases":["ccss.math.5.nf.b.7b"]}
+{"passage":"Sharing stories with unit fractions: I can solve everyday sharing and fitting problems that divide with unit fractions.","aliases":["ccss.math.5.nf.b.7c"]}
+{"passage":"Expressions with grouping symbols: I can work out an expression by doing what is inside the parentheses, brackets, or braces first.","aliases":["ccss.math.5.oa.a.1"]}
+{"passage":"Write and read expressions without solving: I can turn words into a numerical expression and say what an expression does without calculating it.","aliases":["ccss.math.5.oa.a.2"]}
+{"passage":"Two patterns, one graph: I can grow two patterns from two rules, match up their terms as pairs, and plot the pairs.","aliases":["ccss.math.5.oa.b.3"]}

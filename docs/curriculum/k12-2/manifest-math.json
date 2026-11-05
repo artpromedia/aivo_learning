@@ -5,9 +5,9 @@
   "gradeScope": "K-8",
   "summary": {
     "entries": 317,
-    "withExistingSkill": 70,
-    "withParentStandardSkill": 28,
-    "needingNewSkill": 219
+    "withExistingSkill": 283,
+    "withParentStandardSkill": 18,
+    "needingNewSkill": 16
   },
   "entries": [
     {
@@ -294,7 +294,9 @@
       "descriptor": "Split a rectangle into rows and columns of same-size squares and count how many squares there are in all.",
       "framework": "CCSS-M",
       "code": "2.G.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.g.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-g-a-3",
@@ -303,7 +305,9 @@
       "descriptor": "Divide circles and rectangles into two, three, or four equal shares, name the shares, and see that equal shares can have different shapes.",
       "framework": "CCSS-M",
       "code": "2.G.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.g.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-md-a-1",
@@ -323,7 +327,9 @@
       "descriptor": "Measure the same object with two different length units and describe how the unit's size changes the measurement.",
       "framework": "CCSS-M",
       "code": "2.MD.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.md.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-md-a-3",
@@ -332,7 +338,9 @@
       "descriptor": "Estimate lengths in inches, feet, centimeters, and meters.",
       "framework": "CCSS-M",
       "code": "2.MD.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.md.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-md-a-4",
@@ -341,7 +349,9 @@
       "descriptor": "Measure two objects and state how much longer one is than the other in a standard length unit.",
       "framework": "CCSS-M",
       "code": "2.MD.A.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.md.a.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-md-b-5",
@@ -350,7 +360,9 @@
       "descriptor": "Solve story problems about lengths given in the same units using addition and subtraction within 100, with drawings and equations.",
       "framework": "CCSS-M",
       "code": "2.MD.B.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.md.b.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-md-b-6",
@@ -359,7 +371,9 @@
       "descriptor": "Show whole numbers as lengths from 0 on an evenly spaced number line, and use it to show sums and differences within 100.",
       "framework": "CCSS-M",
       "code": "2.MD.B.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.md.b.6"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-md-c-7",
@@ -368,7 +382,9 @@
       "descriptor": "Read and write time to the nearest five minutes from analog and digital clocks, using a.m. and p.m.",
       "framework": "CCSS-M",
       "code": "2.MD.C.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.md.c.7"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-md-c-8",
@@ -377,7 +393,9 @@
       "descriptor": "Solve money story problems with dollar bills, quarters, dimes, nickels, and pennies, writing amounts with the $ and ¢ symbols.",
       "framework": "CCSS-M",
       "code": "2.MD.C.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.md.c.8"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-md-d-10",
@@ -386,7 +404,9 @@
       "descriptor": "Make picture graphs and single-unit bar graphs for data in up to four categories, and use a bar graph to solve simple compare problems.",
       "framework": "CCSS-M",
       "code": "2.MD.D.10",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.md.d.10"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-md-d-9",
@@ -395,7 +415,9 @@
       "descriptor": "Measure the lengths of several objects to the nearest whole unit and display the data on a line plot with a whole-number scale.",
       "framework": "CCSS-M",
       "code": "2.MD.D.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.md.d.9"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-nbt-a-1",
@@ -415,9 +437,8 @@
       "descriptor": "Show that ten tens can be bundled into one unit called a hundred.",
       "framework": "CCSS-M",
       "code": "2.NBT.A.1a",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.2.nbt.a.1"
+      "existingSkillIds": [
+        "ccss.math.2.nbt.a.1a"
       ]
     },
     {
@@ -427,9 +448,8 @@
       "descriptor": "Show that 100, 200, 300, 400, 500, 600, 700, 800, and 900 mean one to nine hundreds with zero tens and zero ones.",
       "framework": "CCSS-M",
       "code": "2.NBT.A.1b",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.2.nbt.a.1"
+      "existingSkillIds": [
+        "ccss.math.2.nbt.a.1b"
       ]
     },
     {
@@ -439,7 +459,9 @@
       "descriptor": "Count within 1000, and skip-count by 5s, 10s, and 100s.",
       "framework": "CCSS-M",
       "code": "2.NBT.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.nbt.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-nbt-a-3",
@@ -448,7 +470,9 @@
       "descriptor": "Read and write numbers up to 1000 as base-ten numerals, in words, and in expanded form.",
       "framework": "CCSS-M",
       "code": "2.NBT.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.nbt.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-nbt-a-4",
@@ -457,7 +481,9 @@
       "descriptor": "Compare two three-digit numbers by the meaning of their hundreds, tens, and ones digits, recording results with >, =, or <.",
       "framework": "CCSS-M",
       "code": "2.NBT.A.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.nbt.a.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-nbt-b-5",
@@ -477,7 +503,9 @@
       "descriptor": "Add up to four two-digit numbers using place-value strategies and properties of operations.",
       "framework": "CCSS-M",
       "code": "2.NBT.B.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.nbt.b.6"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-nbt-b-7",
@@ -486,7 +514,9 @@
       "descriptor": "Add and subtract within 1000 with models or drawings and place-value strategies, composing or decomposing tens and hundreds as needed.",
       "framework": "CCSS-M",
       "code": "2.NBT.B.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.nbt.b.7"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-nbt-b-8",
@@ -495,7 +525,9 @@
       "descriptor": "Add or subtract 10 or 100 in your head to or from any number from 100 to 900.",
       "framework": "CCSS-M",
       "code": "2.NBT.B.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.nbt.b.8"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-nbt-b-9",
@@ -504,7 +536,9 @@
       "descriptor": "Use place value and properties of operations to justify why adding and subtracting strategies work.",
       "framework": "CCSS-M",
       "code": "2.NBT.B.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.nbt.b.9"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-oa-a-1",
@@ -513,7 +547,9 @@
       "descriptor": "Solve one- and two-step story problems within 100 about adding to, taking from, putting together, taking apart, and comparing.",
       "framework": "CCSS-M",
       "code": "2.OA.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.oa.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-oa-b-2",
@@ -533,7 +569,9 @@
       "descriptor": "Decide whether a group of up to 20 objects is odd or even, and write an even number as the sum of two equal addends.",
       "framework": "CCSS-M",
       "code": "2.OA.C.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.oa.c.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-oa-c-4",
@@ -542,7 +580,9 @@
       "descriptor": "Find the total in an array of up to 5 rows and 5 columns by adding, and write an equation showing it as a sum of equal addends.",
       "framework": "CCSS-M",
       "code": "2.OA.C.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.2.oa.c.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-g-a-1",
@@ -551,7 +591,9 @@
       "descriptor": "Sort shapes by shared attributes into categories like quadrilaterals, and draw quadrilaterals besides rhombuses, rectangles, and squares.",
       "framework": "CCSS-M",
       "code": "3.G.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.g.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-g-a-2",
@@ -560,7 +602,9 @@
       "descriptor": "Split a shape into parts with equal areas, naming each part's area as a unit fraction of the whole.",
       "framework": "CCSS-M",
       "code": "3.G.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.g.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-md-a-1",
@@ -569,7 +613,9 @@
       "descriptor": "Tell and write time to the nearest minute, measure time spans in minutes, and solve story problems adding or subtracting minutes.",
       "framework": "CCSS-M",
       "code": "3.MD.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.md.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-md-a-2",
@@ -578,7 +624,9 @@
       "descriptor": "Measure and estimate liquid volumes and masses in grams, kilograms, and liters, and solve one-step problems with same-unit amounts.",
       "framework": "CCSS-M",
       "code": "3.MD.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.md.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-md-b-3",
@@ -587,7 +635,9 @@
       "descriptor": "Make scaled picture graphs and bar graphs for data with several categories, and solve one- and two-step compare problems from them.",
       "framework": "CCSS-M",
       "code": "3.MD.B.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.md.b.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-md-b-4",
@@ -596,7 +646,9 @@
       "descriptor": "Measure lengths with rulers marked in halves and fourths of an inch, and show the data on a line plot with a fitting scale.",
       "framework": "CCSS-M",
       "code": "3.MD.B.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.md.b.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-md-c-5",
@@ -605,7 +657,9 @@
       "descriptor": "Describe area as an attribute of flat figures and explain the ideas behind measuring it.",
       "framework": "CCSS-M",
       "code": "3.MD.C.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.md.c.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-md-c-5a",
@@ -614,7 +668,10 @@
       "descriptor": "Use a unit square, a square with side length 1 unit and one square unit of area, to measure area.",
       "framework": "CCSS-M",
       "code": "3.MD.C.5a",
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "parentStandardSkillIds": [
+        "ccss.math.3.md.c.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-md-c-5b",
@@ -623,7 +680,10 @@
       "descriptor": "Show that a flat figure covered by n unit squares with no gaps or overlaps has an area of n square units.",
       "framework": "CCSS-M",
       "code": "3.MD.C.5b",
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "parentStandardSkillIds": [
+        "ccss.math.3.md.c.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-md-c-6",
@@ -632,7 +692,9 @@
       "descriptor": "Count unit squares, in square cm, square m, square in, square ft, or improvised units, to measure area.",
       "framework": "CCSS-M",
       "code": "3.MD.C.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.md.c.6"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-md-c-7",
@@ -652,9 +714,8 @@
       "descriptor": "Tile a rectangle with whole-number side lengths to find its area, and show it matches multiplying the side lengths.",
       "framework": "CCSS-M",
       "code": "3.MD.C.7a",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.3.md.c.7"
+      "existingSkillIds": [
+        "ccss.math.3.md.c.7a"
       ]
     },
     {
@@ -676,9 +737,8 @@
       "descriptor": "Tile a rectangle with sides a and b + c to show its area is a × b plus a × c, using area models for the distributive property.",
       "framework": "CCSS-M",
       "code": "3.MD.C.7c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.3.md.c.7"
+      "existingSkillIds": [
+        "ccss.math.3.md.c.7c"
       ]
     },
     {
@@ -688,9 +748,8 @@
       "descriptor": "Break a rectilinear figure into non-overlapping rectangles and add their areas to find the total, including in real-world problems.",
       "framework": "CCSS-M",
       "code": "3.MD.C.7d",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.3.md.c.7"
+      "existingSkillIds": [
+        "ccss.math.3.md.c.7d"
       ]
     },
     {
@@ -700,7 +759,9 @@
       "descriptor": "Solve perimeter problems for polygons, finding unknown side lengths and showing rectangles with equal perimeter but different areas.",
       "framework": "CCSS-M",
       "code": "3.MD.D.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.md.d.8"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-nbt-a-1",
@@ -709,7 +770,9 @@
       "descriptor": "Round whole numbers to the nearest 10 or 100 using place-value understanding.",
       "framework": "CCSS-M",
       "code": "3.NBT.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.nbt.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-nbt-a-2",
@@ -718,7 +781,9 @@
       "descriptor": "Add and subtract within 1000 with ease, using strategies and algorithms built on place value and related operations.",
       "framework": "CCSS-M",
       "code": "3.NBT.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.nbt.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-nbt-a-3",
@@ -727,7 +792,9 @@
       "descriptor": "Multiply one-digit numbers by multiples of 10 from 10 to 90, like 9 × 80, using place-value strategies.",
       "framework": "CCSS-M",
       "code": "3.NBT.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.nbt.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-nf-a-1",
@@ -756,7 +823,9 @@
       "descriptor": "Mark 1/b on a number line by splitting the 0-to-1 interval into b equal parts, with the first part's endpoint landing on 1/b.",
       "framework": "CCSS-M",
       "code": "3.NF.A.2a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.nf.a.2a"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-nf-a-2b",
@@ -765,7 +834,9 @@
       "descriptor": "Locate a/b on a number line by marking off a lengths of 1/b from 0, so the interval has size a/b and its endpoint lands on a/b.",
       "framework": "CCSS-M",
       "code": "3.NF.A.2b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.nf.a.2b"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-nf-a-3",
@@ -783,7 +854,9 @@
       "descriptor": "Show that two fractions are equivalent when they are the same size or sit at the same point on a number line.",
       "framework": "CCSS-M",
       "code": "3.NF.A.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.nf.a.3a"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-nf-a-3b",
@@ -792,7 +865,9 @@
       "descriptor": "Find and make simple equivalent fractions, like 1/2 = 2/4 and 4/6 = 2/3, explaining why they are equal with a visual model.",
       "framework": "CCSS-M",
       "code": "3.NF.A.3b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.nf.a.3b"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-nf-a-3c",
@@ -801,7 +876,9 @@
       "descriptor": "Write whole numbers as fractions, like 3 = 3/1, and spot fractions that equal whole numbers, like 6/2 = 3.",
       "framework": "CCSS-M",
       "code": "3.NF.A.3c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.nf.a.3c"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-nf-a-3d",
@@ -810,7 +887,9 @@
       "descriptor": "Compare two fractions with the same numerator or denominator by size, check they share the same whole, and record with >, =, or <.",
       "framework": "CCSS-M",
       "code": "3.NF.A.3d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.nf.a.3d"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-oa-a-1",
@@ -830,7 +909,9 @@
       "descriptor": "Explain what a whole-number quotient means, such as 56 ÷ 8 giving the size of each share or the number of equal shares.",
       "framework": "CCSS-M",
       "code": "3.OA.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.oa.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-oa-a-3",
@@ -839,7 +920,9 @@
       "descriptor": "Solve story problems within 100 about equal groups, arrays, and measurement amounts using multiplication and division.",
       "framework": "CCSS-M",
       "code": "3.OA.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.oa.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-oa-a-4",
@@ -848,7 +931,9 @@
       "descriptor": "Find the missing whole number in a multiplication or division equation relating three whole numbers.",
       "framework": "CCSS-M",
       "code": "3.OA.A.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.oa.a.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-oa-b-5",
@@ -857,7 +942,9 @@
       "descriptor": "Use properties of operations, like swapping or regrouping factors, as strategies to multiply and divide.",
       "framework": "CCSS-M",
       "code": "3.OA.B.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.oa.b.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-oa-b-6",
@@ -866,7 +953,9 @@
       "descriptor": "Solve a division problem by finding the missing factor, such as 32 ÷ 8 by asking what number times 8 makes 32.",
       "framework": "CCSS-M",
       "code": "3.OA.B.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.oa.b.6"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-oa-c-7",
@@ -875,7 +964,9 @@
       "descriptor": "Multiply and divide within 100 with ease, knowing all products of two one-digit numbers from memory by the end of the year.",
       "framework": "CCSS-M",
       "code": "3.OA.C.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.oa.c.7"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-oa-d-8",
@@ -884,7 +975,9 @@
       "descriptor": "Solve two-step story problems with the four operations, writing equations with a letter for the unknown and estimating to check.",
       "framework": "CCSS-M",
       "code": "3.OA.D.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.oa.d.8"
+      ]
     },
     {
       "entryId": "u.math.ccss.3-oa-d-9",
@@ -893,7 +986,9 @@
       "descriptor": "Spot arithmetic patterns, like those in addition or multiplication tables, and explain them using properties of operations.",
       "framework": "CCSS-M",
       "code": "3.OA.D.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.3.oa.d.9"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-g-a-1",
@@ -902,7 +997,9 @@
       "descriptor": "Draw points, lines, segments, rays, right, acute, and obtuse angles, and perpendicular and parallel lines, and find them in figures.",
       "framework": "CCSS-M",
       "code": "4.G.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.g.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-g-a-2",
@@ -911,7 +1008,9 @@
       "descriptor": "Sort flat figures by parallel or perpendicular sides and by angle sizes, and pick out right triangles as their own category.",
       "framework": "CCSS-M",
       "code": "4.G.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.g.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-g-a-3",
@@ -920,7 +1019,9 @@
       "descriptor": "Find lines of symmetry, fold lines that split a figure into matching parts, and identify and draw them on flat figures.",
       "framework": "CCSS-M",
       "code": "4.G.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.g.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-md-a-1",
@@ -929,7 +1030,9 @@
       "descriptor": "Compare unit sizes within one measurement system, like km, m, and cm, and record larger-to-smaller unit equivalents in a two-column table.",
       "framework": "CCSS-M",
       "code": "4.MD.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.md.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-md-a-2",
@@ -938,7 +1041,9 @@
       "descriptor": "Solve measurement story problems about distance, time, volume, mass, and money, including fractions, decimals, and unit conversions.",
       "framework": "CCSS-M",
       "code": "4.MD.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.md.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-md-a-3",
@@ -947,7 +1052,9 @@
       "descriptor": "Use the rectangle area and perimeter formulas to solve real-world and mathematical problems.",
       "framework": "CCSS-M",
       "code": "4.MD.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.md.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-md-b-4",
@@ -956,7 +1063,9 @@
       "descriptor": "Plot measurement data in halves, fourths, and eighths of a unit on a line plot, and use it to add and subtract fractions.",
       "framework": "CCSS-M",
       "code": "4.MD.B.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.md.b.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-md-c-5",
@@ -965,7 +1074,9 @@
       "descriptor": "Describe angles as shapes formed where two rays share an endpoint, and explain the ideas behind measuring them.",
       "framework": "CCSS-M",
       "code": "4.MD.C.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.md.c.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-md-c-5a",
@@ -974,7 +1085,10 @@
       "descriptor": "Measure an angle by the fraction of a circle its rays cut off, where 1/360 of the circle is a one-degree angle.",
       "framework": "CCSS-M",
       "code": "4.MD.C.5a",
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "parentStandardSkillIds": [
+        "ccss.math.4.md.c.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-md-c-5b",
@@ -983,7 +1097,10 @@
       "descriptor": "Show that an angle turning through n one-degree angles has a measure of n degrees.",
       "framework": "CCSS-M",
       "code": "4.MD.C.5b",
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "parentStandardSkillIds": [
+        "ccss.math.4.md.c.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-md-c-6",
@@ -992,7 +1109,9 @@
       "descriptor": "Use a protractor to measure angles in whole-number degrees, and sketch an angle of a given measure.",
       "framework": "CCSS-M",
       "code": "4.MD.C.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.md.c.6"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-md-c-7",
@@ -1001,7 +1120,9 @@
       "descriptor": "Treat angle measure as additive, adding or subtracting the parts of a split angle to find an unknown angle on a diagram.",
       "framework": "CCSS-M",
       "code": "4.MD.C.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.md.c.7"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-nbt-a-1",
@@ -1010,7 +1131,9 @@
       "descriptor": "Show that in a multi-digit whole number, each place is worth ten times the place to its right.",
       "framework": "CCSS-M",
       "code": "4.NBT.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.nbt.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-nbt-a-2",
@@ -1019,7 +1142,9 @@
       "descriptor": "Read, write, and compare multi-digit whole numbers in numerals, words, and expanded form, recording comparisons with >, =, or <.",
       "framework": "CCSS-M",
       "code": "4.NBT.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.nbt.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-nbt-a-3",
@@ -1028,7 +1153,9 @@
       "descriptor": "Round multi-digit whole numbers to any place using place-value understanding.",
       "framework": "CCSS-M",
       "code": "4.NBT.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.nbt.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-nbt-b-4",
@@ -1048,7 +1175,9 @@
       "descriptor": "Multiply up to four digits by one digit, and two two-digit numbers, explaining the work with equations, arrays, or area models.",
       "framework": "CCSS-M",
       "code": "4.NBT.B.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.nbt.b.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-nbt-b-6",
@@ -1057,7 +1186,9 @@
       "descriptor": "Divide dividends of up to four digits by one-digit divisors, finding quotients and remainders, and explain with equations or models.",
       "framework": "CCSS-M",
       "code": "4.NBT.B.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.nbt.b.6"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-nf-a-1",
@@ -1066,7 +1197,9 @@
       "descriptor": "Use visual models to show why a/b equals (n × a)/(n × b), and apply this idea to spot and make equivalent fractions.",
       "framework": "CCSS-M",
       "code": "4.NF.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.nf.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-nf-a-2",
@@ -1075,7 +1208,9 @@
       "descriptor": "Compare fractions with different numerators and denominators using common denominators or benchmarks, recording with >, =, or <.",
       "framework": "CCSS-M",
       "code": "4.NF.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.nf.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-nf-b-3",
@@ -1107,9 +1242,8 @@
       "descriptor": "Break a fraction into sums of same-denominator fractions in more than one way, writing equations and justifying with a model.",
       "framework": "CCSS-M",
       "code": "4.NF.B.3b",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.4.nf.b.3"
+      "existingSkillIds": [
+        "ccss.math.4.nf.b.3b"
       ]
     },
     {
@@ -1119,9 +1253,8 @@
       "descriptor": "Add and subtract mixed numbers with like denominators, such as by rewriting each mixed number as an equivalent fraction.",
       "framework": "CCSS-M",
       "code": "4.NF.B.3c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.4.nf.b.3"
+      "existingSkillIds": [
+        "ccss.math.4.nf.b.3c"
       ]
     },
     {
@@ -1131,9 +1264,8 @@
       "descriptor": "Solve story problems adding and subtracting fractions with like denominators that refer to the same whole, using models and equations.",
       "framework": "CCSS-M",
       "code": "4.NF.B.3d",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.4.nf.b.3"
+      "existingSkillIds": [
+        "ccss.math.4.nf.b.3d"
       ]
     },
     {
@@ -1152,7 +1284,9 @@
       "descriptor": "Show a fraction a/b as a multiple of the unit fraction 1/b, such as 5/4 being 5 × (1/4).",
       "framework": "CCSS-M",
       "code": "4.NF.B.4a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.nf.b.4a"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-nf-b-4b",
@@ -1161,7 +1295,9 @@
       "descriptor": "Rewrite a multiple of a/b as a multiple of 1/b, and use this idea to multiply a fraction by a whole number.",
       "framework": "CCSS-M",
       "code": "4.NF.B.4b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.nf.b.4b"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-nf-b-4c",
@@ -1170,7 +1306,9 @@
       "descriptor": "Solve story problems multiplying a fraction by a whole number, using visual fraction models and equations.",
       "framework": "CCSS-M",
       "code": "4.NF.B.4c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.nf.b.4c"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-nf-c-5",
@@ -1179,7 +1317,9 @@
       "descriptor": "Rewrite a fraction with denominator 10 as hundredths, and use this to add two fractions with denominators 10 and 100.",
       "framework": "CCSS-M",
       "code": "4.NF.C.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.nf.c.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-nf-c-6",
@@ -1188,7 +1328,9 @@
       "descriptor": "Write fractions with denominators 10 or 100 in decimal notation, such as 62/100 as 0.62.",
       "framework": "CCSS-M",
       "code": "4.NF.C.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.nf.c.6"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-nf-c-7",
@@ -1197,7 +1339,9 @@
       "descriptor": "Compare two decimals to hundredths by size, check that both refer to the same whole, and record the results with >, =, or <.",
       "framework": "CCSS-M",
       "code": "4.NF.C.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.nf.c.7"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-oa-a-1",
@@ -1206,7 +1350,9 @@
       "descriptor": "Read a multiplication equation as a comparison, like 35 = 5 × 7 meaning 35 is 5 times as many as 7, and write such equations.",
       "framework": "CCSS-M",
       "code": "4.OA.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.oa.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-oa-a-2",
@@ -1215,7 +1361,9 @@
       "descriptor": "Multiply or divide to solve story problems about times-as-many comparisons, telling them apart from additive comparisons.",
       "framework": "CCSS-M",
       "code": "4.OA.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.oa.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-oa-a-3",
@@ -1235,7 +1383,9 @@
       "descriptor": "Find all factor pairs for numbers from 1 to 100, test whether one is a multiple of a one-digit number, and label numbers prime or composite.",
       "framework": "CCSS-M",
       "code": "4.OA.B.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.oa.b.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.4-oa-c-5",
@@ -1244,7 +1394,9 @@
       "descriptor": "Make a number or shape pattern that follows a given rule, and point out features of the pattern the rule did not state.",
       "framework": "CCSS-M",
       "code": "4.OA.C.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.4.oa.c.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-g-a-1",
@@ -1264,7 +1416,9 @@
       "descriptor": "Graph points in the first quadrant to represent real-world and math problems, and explain what the coordinate values mean in context.",
       "framework": "CCSS-M",
       "code": "5.G.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.g.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-g-b-3",
@@ -1273,7 +1427,9 @@
       "descriptor": "Explain that attributes of a category of flat figures, like having four sides, also belong to every subcategory of it.",
       "framework": "CCSS-M",
       "code": "5.G.B.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.g.b.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-g-b-4",
@@ -1282,7 +1438,9 @@
       "descriptor": "Sort two-dimensional figures into a hierarchy of categories based on their properties.",
       "framework": "CCSS-M",
       "code": "5.G.B.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.g.b.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-md-a-1",
@@ -1291,7 +1449,9 @@
       "descriptor": "Convert between units within one measurement system, like 5 cm to 0.05 m, and use the conversions in multi-step real-world problems.",
       "framework": "CCSS-M",
       "code": "5.MD.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.md.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-md-b-2",
@@ -1300,7 +1460,9 @@
       "descriptor": "Plot measurements in halves, fourths, and eighths of a unit on a line plot, and use fraction operations to answer questions from it.",
       "framework": "CCSS-M",
       "code": "5.MD.B.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.md.b.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-md-c-3",
@@ -1309,7 +1471,9 @@
       "descriptor": "Describe volume as an attribute of solid figures and explain the ideas behind measuring it.",
       "framework": "CCSS-M",
       "code": "5.MD.C.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.md.c.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-md-c-3a",
@@ -1318,7 +1482,10 @@
       "descriptor": "Use a unit cube, a cube with side length 1 unit and one cubic unit of volume, to measure volume.",
       "framework": "CCSS-M",
       "code": "5.MD.C.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "parentStandardSkillIds": [
+        "ccss.math.5.md.c.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-md-c-3b",
@@ -1327,7 +1494,10 @@
       "descriptor": "Show that a solid packed by n unit cubes with no gaps or overlaps has a volume of n cubic units.",
       "framework": "CCSS-M",
       "code": "5.MD.C.3b",
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "parentStandardSkillIds": [
+        "ccss.math.5.md.c.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-md-c-4",
@@ -1336,7 +1506,9 @@
       "descriptor": "Count unit cubes, in cubic cm, cubic in, cubic ft, or improvised units, to measure volume.",
       "framework": "CCSS-M",
       "code": "5.MD.C.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.md.c.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-md-c-5",
@@ -1354,7 +1526,9 @@
       "descriptor": "Pack a right rectangular prism with unit cubes to show its volume equals length times width times height, or base area times height.",
       "framework": "CCSS-M",
       "code": "5.MD.C.5a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.md.c.5a"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-md-c-5b",
@@ -1363,7 +1537,9 @@
       "descriptor": "Use the formulas V = l × w × h and V = b × h to find volumes of right rectangular prisms with whole-number edges in real problems.",
       "framework": "CCSS-M",
       "code": "5.MD.C.5b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.md.c.5b"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-md-c-5c",
@@ -1372,7 +1548,9 @@
       "descriptor": "Add the volumes of two non-overlapping right rectangular prisms to find the volume of the combined solid in real-world problems.",
       "framework": "CCSS-M",
       "code": "5.MD.C.5c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.md.c.5c"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-nbt-a-1",
@@ -1381,7 +1559,9 @@
       "descriptor": "Show that each digit's place is worth 10 times the place to its right and 1/10 of the place to its left.",
       "framework": "CCSS-M",
       "code": "5.NBT.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.nbt.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-nbt-a-2",
@@ -1390,7 +1570,9 @@
       "descriptor": "Explain the zero and decimal-point patterns when multiplying or dividing by powers of 10, writing the powers with exponents.",
       "framework": "CCSS-M",
       "code": "5.NBT.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.nbt.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-nbt-a-3",
@@ -1408,7 +1590,9 @@
       "descriptor": "Read and write decimals to thousandths in numerals, words, and expanded form that shows each place's value.",
       "framework": "CCSS-M",
       "code": "5.NBT.A.3a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.nbt.a.3a"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-nbt-a-3b",
@@ -1417,7 +1601,9 @@
       "descriptor": "Compare two decimals to thousandths by the meaning of each digit's place, recording results with >, =, or <.",
       "framework": "CCSS-M",
       "code": "5.NBT.A.3b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.nbt.a.3b"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-nbt-a-4",
@@ -1426,7 +1612,9 @@
       "descriptor": "Round decimals to any place using place-value understanding.",
       "framework": "CCSS-M",
       "code": "5.NBT.A.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.nbt.a.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-nbt-b-5",
@@ -1446,7 +1634,9 @@
       "descriptor": "Divide dividends of up to four digits by two-digit divisors, explaining the work with equations, arrays, or area models.",
       "framework": "CCSS-M",
       "code": "5.NBT.B.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.nbt.b.6"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-nbt-b-7",
@@ -1455,7 +1645,9 @@
       "descriptor": "Add, subtract, multiply, and divide decimals to hundredths using models and place-value strategies, explaining the reasoning.",
       "framework": "CCSS-M",
       "code": "5.NBT.B.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.nbt.b.7"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-nf-a-1",
@@ -1475,7 +1667,9 @@
       "descriptor": "Solve story problems adding and subtracting fractions with unlike denominators, using benchmarks to judge whether answers make sense.",
       "framework": "CCSS-M",
       "code": "5.NF.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.nf.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-nf-b-3",
@@ -1484,7 +1678,9 @@
       "descriptor": "Read a fraction as dividing numerator by denominator, and solve division story problems with fraction or mixed-number answers.",
       "framework": "CCSS-M",
       "code": "5.NF.B.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.nf.b.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-nf-b-4",
@@ -1502,7 +1698,9 @@
       "descriptor": "Read the product (a/b) × q as a parts of q split into b equal parts, or equally as a × q ÷ b.",
       "framework": "CCSS-M",
       "code": "5.NF.B.4a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.nf.b.4a"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-nf-b-4b",
@@ -1511,7 +1709,9 @@
       "descriptor": "Tile a rectangle with fractional side lengths using unit-fraction squares, showing the area matches multiplying the side lengths.",
       "framework": "CCSS-M",
       "code": "5.NF.B.4b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.nf.b.4b"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-nf-b-5",
@@ -1520,7 +1720,9 @@
       "descriptor": "View multiplication as scaling that resizes a quantity.",
       "framework": "CCSS-M",
       "code": "5.NF.B.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.nf.b.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-nf-b-5a",
@@ -1529,7 +1731,10 @@
       "descriptor": "Predict whether a product will be larger or smaller than one factor by looking at the other factor, without multiplying.",
       "framework": "CCSS-M",
       "code": "5.NF.B.5a",
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "parentStandardSkillIds": [
+        "ccss.math.5.nf.b.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-nf-b-5b",
@@ -1538,7 +1743,10 @@
       "descriptor": "Explain why multiplying by a fraction greater than 1 gives a larger product and by a fraction less than 1 gives a smaller one.",
       "framework": "CCSS-M",
       "code": "5.NF.B.5b",
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "parentStandardSkillIds": [
+        "ccss.math.5.nf.b.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-nf-b-6",
@@ -1547,7 +1755,9 @@
       "descriptor": "Solve real-world problems multiplying fractions and mixed numbers, using visual fraction models or equations.",
       "framework": "CCSS-M",
       "code": "5.NF.B.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.nf.b.6"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-nf-b-7",
@@ -1565,7 +1775,9 @@
       "descriptor": "Divide a unit fraction by a non-zero whole number, compute the quotient, and explain what it means.",
       "framework": "CCSS-M",
       "code": "5.NF.B.7a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.nf.b.7a"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-nf-b-7b",
@@ -1574,7 +1786,9 @@
       "descriptor": "Divide a whole number by a unit fraction, compute the quotient, and explain what it means.",
       "framework": "CCSS-M",
       "code": "5.NF.B.7b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.nf.b.7b"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-nf-b-7c",
@@ -1583,7 +1797,9 @@
       "descriptor": "Solve real-world problems dividing unit fractions by non-zero whole numbers and whole numbers by unit fractions, using models.",
       "framework": "CCSS-M",
       "code": "5.NF.B.7c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.nf.b.7c"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-oa-a-1",
@@ -1592,7 +1808,9 @@
       "descriptor": "Evaluate numerical expressions that contain parentheses, brackets, or braces.",
       "framework": "CCSS-M",
       "code": "5.OA.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.oa.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-oa-a-2",
@@ -1601,7 +1819,9 @@
       "descriptor": "Write simple numerical expressions from verbal descriptions, and describe what expressions mean without working them out.",
       "framework": "CCSS-M",
       "code": "5.OA.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.oa.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.5-oa-b-3",
@@ -1610,7 +1830,9 @@
       "descriptor": "Build two number patterns from two given rules, pair corresponding terms as ordered pairs, and graph them on a coordinate plane.",
       "framework": "CCSS-M",
       "code": "5.OA.B.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.5.oa.b.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ee-a-1",
@@ -1619,7 +1841,9 @@
       "descriptor": "Build and find the value of numerical expressions that include whole-number exponents.",
       "framework": "CCSS-M",
       "code": "6.EE.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ee.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ee-a-2",
@@ -1637,7 +1861,9 @@
       "descriptor": "Translate descriptions of operations into expressions with numbers and letters, like writing 'subtract y from 5' as 5 - y.",
       "framework": "CCSS-M",
       "code": "6.EE.A.2a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ee.a.2a"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ee-a-2b",
@@ -1646,7 +1872,9 @@
       "descriptor": "Name the parts of an expression, such as sum, term, product, factor, quotient, and coefficient, and view parts as single entities.",
       "framework": "CCSS-M",
       "code": "6.EE.A.2b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ee.a.2b"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ee-a-2c",
@@ -1655,7 +1883,9 @@
       "descriptor": "Substitute specific values for variables and evaluate, following the order of operations, including real-world formulas.",
       "framework": "CCSS-M",
       "code": "6.EE.A.2c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ee.a.2c"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ee-a-3",
@@ -1664,7 +1894,9 @@
       "descriptor": "Rewrite expressions into equivalent forms using properties of operations, like applying the distributive property.",
       "framework": "CCSS-M",
       "code": "6.EE.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ee.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ee-a-4",
@@ -1673,7 +1905,9 @@
       "descriptor": "Tell when two expressions are equivalent because they name the same number whatever value is substituted in.",
       "framework": "CCSS-M",
       "code": "6.EE.A.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ee.a.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ee-b-5",
@@ -1693,7 +1927,9 @@
       "descriptor": "Write expressions with variables for real-world and math problems, where a variable is an unknown or any number in a set.",
       "framework": "CCSS-M",
       "code": "6.EE.B.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ee.b.6"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ee-b-7",
@@ -1702,7 +1938,9 @@
       "descriptor": "Write and solve equations of the forms x + p = q and px = q, with nonnegative rational numbers, for real-world and math problems.",
       "framework": "CCSS-M",
       "code": "6.EE.B.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ee.b.7"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ee-b-8",
@@ -1711,7 +1949,9 @@
       "descriptor": "Write inequalities like x > c or x < c for real-world constraints, and show their infinitely many solutions on a number line.",
       "framework": "CCSS-M",
       "code": "6.EE.B.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ee.b.8"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ee-c-9",
@@ -1720,7 +1960,9 @@
       "descriptor": "Relate two changing quantities with an equation in dependent and independent variables, and analyze it with graphs and tables.",
       "framework": "CCSS-M",
       "code": "6.EE.C.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ee.c.9"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-g-a-1",
@@ -1729,7 +1971,9 @@
       "descriptor": "Find areas of triangles, special quadrilaterals, and polygons by composing rectangles or splitting into triangles, in real problems.",
       "framework": "CCSS-M",
       "code": "6.G.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.g.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-g-a-2",
@@ -1738,7 +1982,9 @@
       "descriptor": "Pack a right rectangular prism with fractional edges using unit-fraction cubes, and apply V = l w h and V = b h to find its volume.",
       "framework": "CCSS-M",
       "code": "6.G.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.g.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-g-a-3",
@@ -1747,7 +1993,9 @@
       "descriptor": "Plot polygon vertices on the coordinate plane and find side lengths between points sharing an x- or y-coordinate, in real problems.",
       "framework": "CCSS-M",
       "code": "6.G.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.g.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-g-a-4",
@@ -1756,7 +2004,9 @@
       "descriptor": "Unfold three-dimensional figures into nets of rectangles and triangles, and use the nets to find surface area in real problems.",
       "framework": "CCSS-M",
       "code": "6.G.A.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.g.a.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ns-a-1",
@@ -1765,7 +2015,9 @@
       "descriptor": "Divide fractions by fractions, explain the quotients, and solve related story problems using visual models and equations.",
       "framework": "CCSS-M",
       "code": "6.NS.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ns.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ns-b-2",
@@ -1774,7 +2026,9 @@
       "descriptor": "Divide multi-digit numbers accurately using the standard algorithm.",
       "framework": "CCSS-M",
       "code": "6.NS.B.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ns.b.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ns-b-3",
@@ -1783,7 +2037,9 @@
       "descriptor": "Add, subtract, multiply, and divide multi-digit decimals accurately using the standard algorithm for each operation.",
       "framework": "CCSS-M",
       "code": "6.NS.B.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ns.b.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ns-b-4",
@@ -1792,7 +2048,9 @@
       "descriptor": "Find the greatest common factor of two numbers up to 100 and the least common multiple of two up to 12, and factor sums with it.",
       "framework": "CCSS-M",
       "code": "6.NS.B.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ns.b.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ns-c-5",
@@ -1801,7 +2059,9 @@
       "descriptor": "Use positive and negative numbers for real-world quantities with opposite directions, explaining what 0 means in each situation.",
       "framework": "CCSS-M",
       "code": "6.NS.C.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ns.c.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ns-c-6",
@@ -1819,7 +2079,9 @@
       "descriptor": "Read opposite signs as opposite sides of 0 on the number line, see that -(-3) = 3, and that 0 is its own opposite.",
       "framework": "CCSS-M",
       "code": "6.NS.C.6a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ns.c.6a"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ns-c-6b",
@@ -1828,7 +2090,9 @@
       "descriptor": "Use the signs in an ordered pair to find its quadrant, and read sign changes as reflections across one or both axes.",
       "framework": "CCSS-M",
       "code": "6.NS.C.6b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ns.c.6b"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ns-c-6c",
@@ -1837,7 +2101,9 @@
       "descriptor": "Plot integers and other rational numbers on horizontal and vertical number lines, and pairs of them on the coordinate plane.",
       "framework": "CCSS-M",
       "code": "6.NS.C.6c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ns.c.6c"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ns-c-7",
@@ -1855,7 +2121,9 @@
       "descriptor": "Read an inequality as a statement about where two numbers sit relative to each other on a number line.",
       "framework": "CCSS-M",
       "code": "6.NS.C.7a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ns.c.7a"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ns-c-7b",
@@ -1864,7 +2132,9 @@
       "descriptor": "Write and explain order statements for rational numbers in real-world contexts, like -3°C being warmer than -7°C.",
       "framework": "CCSS-M",
       "code": "6.NS.C.7b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ns.c.7b"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ns-c-7c",
@@ -1873,7 +2143,9 @@
       "descriptor": "Treat absolute value as a number's distance from 0, reading it as the size of a positive or negative real-world quantity.",
       "framework": "CCSS-M",
       "code": "6.NS.C.7c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ns.c.7c"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ns-c-7d",
@@ -1882,7 +2154,9 @@
       "descriptor": "Tell comparisons of absolute value apart from statements about order, like a -30 debt being larger in size than a -20 debt.",
       "framework": "CCSS-M",
       "code": "6.NS.C.7d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ns.c.7d"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-ns-c-8",
@@ -1891,7 +2165,9 @@
       "descriptor": "Graph points in all four quadrants to solve problems, using coordinates and absolute value to find distances between aligned points.",
       "framework": "CCSS-M",
       "code": "6.NS.C.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.ns.c.8"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-rp-a-1",
@@ -1900,7 +2176,9 @@
       "descriptor": "Describe a relationship between two quantities with ratio language, like 2 wings for every 1 beak.",
       "framework": "CCSS-M",
       "code": "6.RP.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.rp.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-rp-a-2",
@@ -1909,7 +2187,9 @@
       "descriptor": "Find the unit rate a/b tied to a ratio a:b with b not zero, and describe it with rate language such as 'per'.",
       "framework": "CCSS-M",
       "code": "6.RP.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.rp.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-rp-a-3",
@@ -1929,9 +2209,8 @@
       "descriptor": "Complete tables of equivalent whole-number ratios, plot the value pairs on the coordinate plane, and compare ratios with tables.",
       "framework": "CCSS-M",
       "code": "6.RP.A.3a",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.6.rp.a.3"
+      "existingSkillIds": [
+        "ccss.math.6.rp.a.3a"
       ]
     },
     {
@@ -1953,9 +2232,8 @@
       "descriptor": "Calculate a percent of a quantity as a rate per 100, and find the whole when given a part and the percent.",
       "framework": "CCSS-M",
       "code": "6.RP.A.3c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.6.rp.a.3"
+      "existingSkillIds": [
+        "ccss.math.6.rp.a.3c"
       ]
     },
     {
@@ -1965,9 +2243,8 @@
       "descriptor": "Convert measurement units with ratio reasoning, handling units correctly when multiplying or dividing quantities.",
       "framework": "CCSS-M",
       "code": "6.RP.A.3d",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.6.rp.a.3"
+      "existingSkillIds": [
+        "ccss.math.6.rp.a.3d"
       ]
     },
     {
@@ -1977,7 +2254,9 @@
       "descriptor": "Tell a statistical question apart from others by whether it anticipates variability in the data that answers it.",
       "framework": "CCSS-M",
       "code": "6.SP.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.sp.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-sp-a-2",
@@ -1986,7 +2265,9 @@
       "descriptor": "Describe the distribution of data collected for a statistical question by its center, spread, and overall shape.",
       "framework": "CCSS-M",
       "code": "6.SP.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.sp.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-sp-a-3",
@@ -1995,7 +2276,9 @@
       "descriptor": "Contrast a measure of center, which sums up all values in one number, with a measure of variation, which tells how values vary.",
       "framework": "CCSS-M",
       "code": "6.SP.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.sp.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-sp-b-4",
@@ -2004,7 +2287,9 @@
       "descriptor": "Show numerical data on number line plots, including dot plots, histograms, and box plots.",
       "framework": "CCSS-M",
       "code": "6.SP.B.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.6.sp.b.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.6-sp-b-5",
@@ -2024,9 +2309,8 @@
       "descriptor": "Report how many observations a data set contains.",
       "framework": "CCSS-M",
       "code": "6.SP.B.5a",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.6.sp.b.5"
+      "existingSkillIds": [
+        "ccss.math.6.sp.b.5.context"
       ]
     },
     {
@@ -2036,9 +2320,8 @@
       "descriptor": "Describe the attribute the data measures, including how it was measured and its units.",
       "framework": "CCSS-M",
       "code": "6.SP.B.5b",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.6.sp.b.5"
+      "existingSkillIds": [
+        "ccss.math.6.sp.b.5.context"
       ]
     },
     {
@@ -2048,9 +2331,8 @@
       "descriptor": "Report center with median or mean and variability with interquartile range or mean absolute deviation, noting patterns and outliers.",
       "framework": "CCSS-M",
       "code": "6.SP.B.5c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.6.sp.b.5"
+      "existingSkillIds": [
+        "ccss.math.6.sp.b.5c"
       ]
     },
     {
@@ -2060,9 +2342,8 @@
       "descriptor": "Choose measures of center and variability that fit the shape of the data distribution and the context of the data.",
       "framework": "CCSS-M",
       "code": "6.SP.B.5d",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.6.sp.b.5"
+      "existingSkillIds": [
+        "ccss.math.6.sp.b.5d"
       ]
     },
     {
@@ -2072,7 +2353,9 @@
       "descriptor": "Add, subtract, factor, and expand linear expressions with rational coefficients, using properties of operations as strategies.",
       "framework": "CCSS-M",
       "code": "7.EE.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.ee.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-ee-a-2",
@@ -2081,7 +2364,9 @@
       "descriptor": "Rewrite an expression in a different form to shed light on a problem, like reading 1.05a as a 5% increase on a.",
       "framework": "CCSS-M",
       "code": "7.EE.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.ee.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-ee-b-3",
@@ -2090,7 +2375,9 @@
       "descriptor": "Solve multi-step problems with positive and negative rationals in any form, converting between forms and estimating to check.",
       "framework": "CCSS-M",
       "code": "7.EE.B.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.ee.b.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-ee-b-4",
@@ -2108,7 +2395,9 @@
       "descriptor": "Solve word problems with equations of the forms px + q = r and p(x + q) = r, comparing algebraic and arithmetic solution paths.",
       "framework": "CCSS-M",
       "code": "7.EE.B.4a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.ee.b.4a"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-ee-b-4b",
@@ -2117,7 +2406,9 @@
       "descriptor": "Solve word problems with inequalities of the forms px + q > r or px + q < r, then graph and interpret the solution set.",
       "framework": "CCSS-M",
       "code": "7.EE.B.4b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.ee.b.4b"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-g-a-1",
@@ -2126,7 +2417,9 @@
       "descriptor": "Compute actual lengths and areas from a scale drawing of a figure, and redraw the figure at a different scale.",
       "framework": "CCSS-M",
       "code": "7.G.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.g.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-g-a-2",
@@ -2135,7 +2428,9 @@
       "descriptor": "Draw shapes meeting given conditions, testing when three angle or side measures make one triangle, many triangles, or none.",
       "framework": "CCSS-M",
       "code": "7.G.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.g.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-g-a-3",
@@ -2144,7 +2439,9 @@
       "descriptor": "Identify the flat cross-sections made by slicing solids such as right rectangular prisms and right rectangular pyramids.",
       "framework": "CCSS-M",
       "code": "7.G.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.g.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-g-b-4",
@@ -2153,7 +2450,9 @@
       "descriptor": "Apply the circle area and circumference formulas to solve problems, and informally derive how the two formulas are related.",
       "framework": "CCSS-M",
       "code": "7.G.B.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.g.b.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-g-b-5",
@@ -2162,7 +2461,9 @@
       "descriptor": "Write and solve simple equations for an unknown angle using supplementary, complementary, vertical, and adjacent angle facts.",
       "framework": "CCSS-M",
       "code": "7.G.B.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.g.b.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-g-b-6",
@@ -2193,9 +2494,8 @@
       "descriptor": "Describe real situations where opposite quantities combine to make 0, like gaining and then spending the same amount.",
       "framework": "CCSS-M",
       "code": "7.NS.A.1a",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.7.ns.a.1"
+      "existingSkillIds": [
+        "ccss.math.7.ns.a.1a"
       ]
     },
     {
@@ -2205,9 +2505,8 @@
       "descriptor": "Locate p + q a distance of |q| from p in the direction set by q's sign, and show that a number plus its opposite makes 0.",
       "framework": "CCSS-M",
       "code": "7.NS.A.1b",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.7.ns.a.1"
+      "existingSkillIds": [
+        "ccss.math.7.ns.a.1b"
       ]
     },
     {
@@ -2217,9 +2516,8 @@
       "descriptor": "Rewrite subtraction as adding the opposite, p - q = p + (-q), and read distance between numbers as the absolute value of their difference.",
       "framework": "CCSS-M",
       "code": "7.NS.A.1c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.7.ns.a.1"
+      "existingSkillIds": [
+        "ccss.math.7.ns.a.1c"
       ]
     },
     {
@@ -2229,9 +2527,8 @@
       "descriptor": "Use properties of operations as strategies when adding and subtracting rational numbers.",
       "framework": "CCSS-M",
       "code": "7.NS.A.1d",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.7.ns.a.1"
+      "existingSkillIds": [
+        "ccss.math.7.ns.a.1d"
       ]
     },
     {
@@ -2250,7 +2547,9 @@
       "descriptor": "Explain the rules for multiplying signed numbers, including why (-1)(-1) = 1, from properties like the distributive property.",
       "framework": "CCSS-M",
       "code": "7.NS.A.2a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.ns.a.2a"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-ns-a-2b",
@@ -2259,7 +2558,9 @@
       "descriptor": "Divide integers with non-zero divisors, seeing every such quotient as a rational number with -(p/q) = (-p)/q = p/(-q).",
       "framework": "CCSS-M",
       "code": "7.NS.A.2b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.ns.a.2b"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-ns-a-2c",
@@ -2268,7 +2569,9 @@
       "descriptor": "Use properties of operations as strategies when multiplying and dividing rational numbers.",
       "framework": "CCSS-M",
       "code": "7.NS.A.2c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.ns.a.2c"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-ns-a-2d",
@@ -2277,7 +2580,9 @@
       "descriptor": "Convert a rational number to a decimal using long division, knowing the decimal ends in 0s or eventually repeats.",
       "framework": "CCSS-M",
       "code": "7.NS.A.2d",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.ns.a.2d"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-ns-a-3",
@@ -2286,7 +2591,9 @@
       "descriptor": "Solve real-world and mathematical problems that use the four operations with rational numbers.",
       "framework": "CCSS-M",
       "code": "7.NS.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.ns.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-rp-a-1",
@@ -2295,7 +2602,9 @@
       "descriptor": "Compute unit rates from ratios of fractions, like miles per hour when distance and time are each given in fractional units.",
       "framework": "CCSS-M",
       "code": "7.RP.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.rp.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-rp-a-2",
@@ -2339,9 +2648,8 @@
       "descriptor": "Write equations such as y = rx to represent proportional relationships.",
       "framework": "CCSS-M",
       "code": "7.RP.A.2c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.7.rp.a.2"
+      "existingSkillIds": [
+        "ccss.math.7.rp.a.2c"
       ]
     },
     {
@@ -2351,9 +2659,8 @@
       "descriptor": "Explain what a point (x, y) on a proportional relationship's graph means in context, especially the points (0, 0) and (1, r).",
       "framework": "CCSS-M",
       "code": "7.RP.A.2d",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.7.rp.a.2"
+      "existingSkillIds": [
+        "ccss.math.7.rp.a.2d"
       ]
     },
     {
@@ -2363,7 +2670,9 @@
       "descriptor": "Solve multistep ratio and percent problems using proportional relationships.",
       "framework": "CCSS-M",
       "code": "7.RP.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.rp.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-sp-a-1",
@@ -2372,7 +2681,9 @@
       "descriptor": "Explain how a random, representative sample lets statistics from the sample support valid conclusions about a whole population.",
       "framework": "CCSS-M",
       "code": "7.SP.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.sp.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-sp-a-2",
@@ -2381,7 +2692,9 @@
       "descriptor": "Draw inferences about a population from a random sample, generating multiple same-size samples to gauge variation in estimates.",
       "framework": "CCSS-M",
       "code": "7.SP.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.sp.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-sp-b-3",
@@ -2390,7 +2703,9 @@
       "descriptor": "Judge how much two similar-spread data distributions overlap, expressing the gap between centers as a multiple of the variability.",
       "framework": "CCSS-M",
       "code": "7.SP.B.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.sp.b.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-sp-b-4",
@@ -2399,7 +2714,9 @@
       "descriptor": "Compare two populations informally using measures of center and variability from random samples of numerical data.",
       "framework": "CCSS-M",
       "code": "7.SP.B.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.sp.b.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-sp-c-5",
@@ -2408,7 +2725,9 @@
       "descriptor": "Express the probability of a chance event as a number from 0 to 1, where near 0 means unlikely, 1/2 neither, and near 1 likely.",
       "framework": "CCSS-M",
       "code": "7.SP.C.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.sp.c.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-sp-c-6",
@@ -2417,7 +2736,9 @@
       "descriptor": "Estimate an event's probability from its long-run relative frequency in collected data, and predict frequencies from a probability.",
       "framework": "CCSS-M",
       "code": "7.SP.C.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.sp.c.6"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-sp-c-7",
@@ -2435,7 +2756,9 @@
       "descriptor": "Build a uniform probability model that gives every outcome equal probability, and use it to find probabilities of events.",
       "framework": "CCSS-M",
       "code": "7.SP.C.7a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.sp.c.7a"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-sp-c-7b",
@@ -2444,7 +2767,9 @@
       "descriptor": "Build a probability model, not necessarily uniform, from frequencies observed in data generated by a chance process.",
       "framework": "CCSS-M",
       "code": "7.SP.C.7b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.sp.c.7b"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-sp-c-8",
@@ -2462,7 +2787,9 @@
       "descriptor": "Treat the probability of a compound event as the fraction of sample-space outcomes in which that event occurs.",
       "framework": "CCSS-M",
       "code": "7.SP.C.8a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.sp.c.8a"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-sp-c-8b",
@@ -2471,7 +2798,9 @@
       "descriptor": "Map the sample space of a compound event with lists, tables, or tree diagrams, and pick out the outcomes matching an everyday event.",
       "framework": "CCSS-M",
       "code": "7.SP.C.8b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.sp.c.8b"
+      ]
     },
     {
       "entryId": "u.math.ccss.7-sp-c-8c",
@@ -2480,7 +2809,9 @@
       "descriptor": "Create a simulation and run it to generate frequencies for compound events.",
       "framework": "CCSS-M",
       "code": "7.SP.C.8c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.7.sp.c.8c"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-ee-a-1",
@@ -2489,7 +2820,9 @@
       "descriptor": "Apply the properties of integer exponents to produce equivalent numerical expressions, like 3² × 3⁻⁵ = 1/27.",
       "framework": "CCSS-M",
       "code": "8.EE.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.ee.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-ee-a-2",
@@ -2498,7 +2831,9 @@
       "descriptor": "Solve x² = p and x³ = p for positive rational p with root symbols, evaluate small perfect roots, and know √2 is irrational.",
       "framework": "CCSS-M",
       "code": "8.EE.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.ee.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-ee-a-3",
@@ -2507,7 +2842,9 @@
       "descriptor": "Estimate very large and very small quantities as a single digit times a power of 10, and compare how many times as big one is.",
       "framework": "CCSS-M",
       "code": "8.EE.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.ee.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-ee-a-4",
@@ -2516,7 +2853,9 @@
       "descriptor": "Calculate with numbers in scientific notation, mix decimal and scientific forms, and choose fitting units for extreme quantities.",
       "framework": "CCSS-M",
       "code": "8.EE.A.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.ee.a.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-ee-b-5",
@@ -2536,7 +2875,9 @@
       "descriptor": "Explain with similar triangles why slope is the same between any two points on a line, and derive y = mx and y = mx + b.",
       "framework": "CCSS-M",
       "code": "8.EE.B.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.ee.b.6"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-ee-c-7",
@@ -2554,7 +2895,9 @@
       "descriptor": "Show whether a linear equation has one solution, infinitely many, or none by simplifying it to x = a, a = a, or a = b.",
       "framework": "CCSS-M",
       "code": "8.EE.C.7a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.ee.c.7a"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-ee-c-7b",
@@ -2563,7 +2906,9 @@
       "descriptor": "Solve linear equations with rational coefficients, expanding with the distributive property and collecting like terms as needed.",
       "framework": "CCSS-M",
       "code": "8.EE.C.7b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.ee.c.7b"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-ee-c-8",
@@ -2581,7 +2926,9 @@
       "descriptor": "Explain that a solution to a system of two linear equations is a point where their graphs intersect, satisfying both equations.",
       "framework": "CCSS-M",
       "code": "8.EE.C.8a",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.ee.c.8a"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-ee-c-8b",
@@ -2590,7 +2937,9 @@
       "descriptor": "Solve systems of two linear equations in two variables algebraically, estimate solutions by graphing, and spot simple cases by eye.",
       "framework": "CCSS-M",
       "code": "8.EE.C.8b",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.ee.c.8b"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-ee-c-8c",
@@ -2599,7 +2948,9 @@
       "descriptor": "Solve real-world and mathematical problems that lead to two linear equations in two variables.",
       "framework": "CCSS-M",
       "code": "8.EE.C.8c",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.ee.c.8c"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-f-a-1",
@@ -2619,7 +2970,9 @@
       "descriptor": "Compare properties of two functions each shown a different way: algebraically, graphically, in tables, or in words.",
       "framework": "CCSS-M",
       "code": "8.F.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.f.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-f-a-3",
@@ -2628,7 +2981,9 @@
       "descriptor": "Recognize y = mx + b as a linear function whose graph is a straight line, and give examples of functions that are not linear.",
       "framework": "CCSS-M",
       "code": "8.F.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.f.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-f-b-4",
@@ -2637,7 +2992,9 @@
       "descriptor": "Model a linear relationship with a function, finding its rate of change and initial value from descriptions, pairs, tables, or graphs.",
       "framework": "CCSS-M",
       "code": "8.F.B.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.f.b.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-f-b-5",
@@ -2646,7 +3003,9 @@
       "descriptor": "Describe from a graph where a function increases, decreases, or is linear or nonlinear, and sketch a graph described in words.",
       "framework": "CCSS-M",
       "code": "8.F.B.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.f.b.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-g-a-1",
@@ -2655,7 +3014,9 @@
       "descriptor": "Verify by experiment what rotations, reflections, and translations preserve.",
       "framework": "CCSS-M",
       "code": "8.G.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.g.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-g-a-1a",
@@ -2664,7 +3025,10 @@
       "descriptor": "Show that rotations, reflections, and translations carry lines to lines and segments to segments of the same length.",
       "framework": "CCSS-M",
       "code": "8.G.A.1a",
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "parentStandardSkillIds": [
+        "ccss.math.8.g.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-g-a-1b",
@@ -2673,7 +3037,10 @@
       "descriptor": "Show that rotations, reflections, and translations carry angles to angles of the same measure.",
       "framework": "CCSS-M",
       "code": "8.G.A.1b",
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "parentStandardSkillIds": [
+        "ccss.math.8.g.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-g-a-1c",
@@ -2682,7 +3049,10 @@
       "descriptor": "Show that rotations, reflections, and translations carry parallel lines to parallel lines.",
       "framework": "CCSS-M",
       "code": "8.G.A.1c",
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "parentStandardSkillIds": [
+        "ccss.math.8.g.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-g-a-2",
@@ -2691,7 +3061,9 @@
       "descriptor": "Show two flat figures are congruent by describing a sequence of rotations, reflections, and translations carrying one onto the other.",
       "framework": "CCSS-M",
       "code": "8.G.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.g.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-g-a-3",
@@ -2700,7 +3072,9 @@
       "descriptor": "Use coordinates to describe how dilations, translations, rotations, and reflections change two-dimensional figures.",
       "framework": "CCSS-M",
       "code": "8.G.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.g.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-g-a-4",
@@ -2709,7 +3083,9 @@
       "descriptor": "Show two flat figures are similar by describing a sequence of rotations, reflections, translations, and dilations linking them.",
       "framework": "CCSS-M",
       "code": "8.G.A.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.g.a.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-g-a-5",
@@ -2718,7 +3094,9 @@
       "descriptor": "Argue informally for the triangle angle sum, exterior angles, angles where a transversal cuts parallel lines, and angle-angle similarity.",
       "framework": "CCSS-M",
       "code": "8.G.A.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.g.a.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-g-b-6",
@@ -2727,7 +3105,9 @@
       "descriptor": "Walk through a proof of the Pythagorean Theorem and a proof of its converse, explaining the steps.",
       "framework": "CCSS-M",
       "code": "8.G.B.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.g.b.6"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-g-b-7",
@@ -2747,7 +3127,9 @@
       "descriptor": "Use the Pythagorean Theorem to find the distance between two points in a coordinate system.",
       "framework": "CCSS-M",
       "code": "8.G.B.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.g.b.8"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-g-c-9",
@@ -2756,7 +3138,9 @@
       "descriptor": "Use the volume formulas for cones, cylinders, and spheres to solve real-world and mathematical problems.",
       "framework": "CCSS-M",
       "code": "8.G.C.9",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.g.c.9"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-ns-a-1",
@@ -2765,7 +3149,9 @@
       "descriptor": "Classify numbers as rational or irrational, show rational decimal expansions eventually repeat, and turn repeating decimals into fractions.",
       "framework": "CCSS-M",
       "code": "8.NS.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.ns.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-ns-a-2",
@@ -2774,7 +3160,9 @@
       "descriptor": "Approximate irrational numbers with rationals to compare them, place them on a number line, and estimate expressions like π².",
       "framework": "CCSS-M",
       "code": "8.NS.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.ns.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-sp-a-1",
@@ -2783,7 +3171,9 @@
       "descriptor": "Make and read scatter plots of two-variable data, describing clusters, outliers, and linear, nonlinear, positive, or negative association.",
       "framework": "CCSS-M",
       "code": "8.SP.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.sp.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-sp-a-2",
@@ -2792,7 +3182,9 @@
       "descriptor": "Fit a straight line informally to a scatter plot that looks linear, judging the fit by how close the points lie to the line.",
       "framework": "CCSS-M",
       "code": "8.SP.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.sp.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-sp-a-3",
@@ -2801,7 +3193,9 @@
       "descriptor": "Use a linear model's equation to solve problems about two-variable measurement data, interpreting the slope and intercept.",
       "framework": "CCSS-M",
       "code": "8.SP.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.sp.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.8-sp-a-4",
@@ -2810,7 +3204,9 @@
       "descriptor": "Build and interpret two-way tables of frequencies and relative frequencies to look for association between two categorical variables.",
       "framework": "CCSS-M",
       "code": "8.SP.A.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.8.sp.a.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.k-cc-a-1",
