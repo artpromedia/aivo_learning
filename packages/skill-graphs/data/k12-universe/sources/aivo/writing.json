@@ -174,33 +174,63 @@
   "gaps": [
     {
       "subDomain": "opinion-argument",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "informative",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "narrative",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "revision",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "research",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "sentence-construction",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     }
   ]
 }

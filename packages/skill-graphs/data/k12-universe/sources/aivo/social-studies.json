@@ -85,7 +85,9 @@
       "subDomain": "civics",
       "grade": "3",
       "descriptor": "Name the three branches of US government and match each to its job: makes laws, carries out laws, interprets laws",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.civics.3.community-decisions",
@@ -98,7 +100,9 @@
       "subDomain": "civics",
       "grade": "4",
       "descriptor": "Identify the governor, state legislature, and state courts and match each to its main job in state government",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.civics.4.idea-to-rule",
@@ -117,14 +121,18 @@
       "subDomain": "civics",
       "grade": "5",
       "descriptor": "Explain the US Constitution as a plan for government, naming two things it sets up and one thing it limits",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.civics.5.bill-of-rights-match",
       "subDomain": "civics",
       "grade": "5",
       "descriptor": "Match three Bill of Rights freedoms (speech, press, religion) to everyday scenarios that use them",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.civics.5.compare-government-forms",
@@ -137,14 +145,18 @@
       "subDomain": "civics",
       "grade": "6",
       "descriptor": "Compare how the Athenian assembly and the Roman republic made decisions, naming one feature of each",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.civics.6.ancient-citizenship-today",
       "subDomain": "civics",
       "grade": "6",
       "descriptor": "Describe who counted as a citizen in ancient Athens and compare that with who holds citizenship today",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.civics.6.rule-of-law-sort",
@@ -157,42 +169,54 @@
       "subDomain": "civics",
       "grade": "7",
       "descriptor": "Explain checks and balances by giving one real example of each US branch limiting another",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.civics.7.bill-to-law-diagram",
       "subDomain": "civics",
       "grade": "7",
       "descriptor": "Diagram how a bill becomes a US federal law from introduction through committee, votes, and signature or veto",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.civics.7.first-amendment-scenarios",
       "subDomain": "civics",
       "grade": "7",
       "descriptor": "Decide which First Amendment freedom each of four scenarios involves and explain each choice in a sentence",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.civics.8.federal-state-powers",
       "subDomain": "civics",
       "grade": "8",
       "descriptor": "Sort six government powers into federal, state, and shared columns as the US Constitution divides them",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.civics.8.voting-rights-amendments",
       "subDomain": "civics",
       "grade": "8",
       "descriptor": "Trace the growth of US voting rights through the 15th, 19th, and 26th Amendments, stating who gained the vote in each",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.civics.8.landmark-case-effects",
       "subDomain": "civics",
       "grade": "8",
       "descriptor": "Summarize a landmark Supreme Court case (e.g. Brown v. Board of Education): the question, the ruling, and one effect",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.civics.9.election-influencers",
@@ -205,7 +229,9 @@
       "subDomain": "civics",
       "grade": "9",
       "descriptor": "Compare presidential and parliamentary systems, naming one real country using each and one key difference",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.civics.9.influence-between-elections",
@@ -218,7 +244,9 @@
       "subDomain": "civics",
       "grade": "10",
       "descriptor": "Evaluate how the United Nations responded to one conflict or crisis, judging what it could and could not do",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.civics.10.map-local-policy-power",
@@ -231,28 +259,36 @@
       "subDomain": "civics",
       "grade": "10",
       "descriptor": "Compare how two countries' laws protect one right named in the Universal Declaration of Human Rights",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.civics.11.interpretation-shifts",
       "subDomain": "civics",
       "grade": "11",
       "descriptor": "Explain how the Supreme Court's reading of equal protection changed from Plessy to Brown and what drove the change",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.civics.11.electoral-college-debate",
       "subDomain": "civics",
       "grade": "11",
       "descriptor": "Evaluate arguments for and against the Electoral College, citing evidence from at least two sources",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.civics.11.civil-disobedience-compare",
       "subDomain": "civics",
       "grade": "11",
       "descriptor": "Compare two arguments for civil disobedience (e.g. Thoreau and King's Birmingham letter) on when breaking a law is just",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.civics.12.constitutional-question-brief",
@@ -409,7 +445,9 @@
       "subDomain": "economics",
       "grade": "6",
       "descriptor": "Name two goods and one idea that moved along the Silk Road and explain one effect of that exchange",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.economics.6.product-web-interdependence",
@@ -440,7 +478,9 @@
       "subDomain": "economics",
       "grade": "8",
       "descriptor": "Explain how one technology (cotton gin, assembly line) changed production costs and workers' lives",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.economics.8.read-economy-graphs",
@@ -477,7 +517,9 @@
       "subDomain": "economics",
       "grade": "10",
       "descriptor": "Describe how the Federal Reserve raises or lowers interest rates to fight inflation or recession, with one historical use",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.economics.10.economy-health-report",
@@ -490,7 +532,9 @@
       "subDomain": "economics",
       "grade": "10",
       "descriptor": "Analyze one economic crisis (Great Depression or 2008) by identifying one cause and evaluating one policy response",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.economics.11.globalization-evidence",
@@ -611,7 +655,9 @@
       "subDomain": "history",
       "grade": "3",
       "descriptor": "Describe daily life of an Indigenous nation of their region before European contact and name one change after it",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.3.cause-effect-chain",
@@ -624,7 +670,9 @@
       "subDomain": "history",
       "grade": "4",
       "descriptor": "Sequence key eras of their state (Indigenous nations, newcomers and settlement, statehood, today) on an illustrated timeline",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.4.push-pull-migration",
@@ -643,147 +691,189 @@
       "subDomain": "history",
       "grade": "5",
       "descriptor": "Link two British policies (taxes, quartering) to colonial responses that led to the American Revolution",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.5.columbian-exchange-effects",
       "subDomain": "history",
       "grade": "5",
       "descriptor": "Describe the Columbian Exchange by naming two things that crossed the Atlantic and one effect of each",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.5.three-perspectives-1770s",
       "subDomain": "history",
       "grade": "5",
       "descriptor": "Retell one 1770s event from the views of a colonist, a British official, and a Native leader",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.6.river-valley-map-timeline",
       "subDomain": "history",
       "grade": "6",
       "descriptor": "Place four river-valley civilizations (Mesopotamia, Egypt, Indus, China) on a map and order their rise on a timeline",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.6.surplus-to-cities",
       "subDomain": "history",
       "grade": "6",
       "descriptor": "Explain how farming surpluses led to cities, specialized jobs, and writing, using one ancient civilization as the example",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.6.law-codes-fairness",
       "subDomain": "history",
       "grade": "6",
       "descriptor": "Compare two ancient law codes or belief systems on how each defined fair treatment, citing one rule from each",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.7.spread-trace-map",
       "subDomain": "history",
       "grade": "7",
       "descriptor": "Trace the spread of one religion or trade network (Islam, Silk Road, trans-Saharan routes) across a mapped region",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.7.black-death-effects",
       "subDomain": "history",
       "grade": "7",
       "descriptor": "Explain one cause and two effects of the Black Death on medieval societies, using population or wage evidence",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.7.expansion-compare-1400s",
       "subDomain": "history",
       "grade": "7",
       "descriptor": "Compare the overseas expansion choices of Ming China, the Ottomans, and Portugal in the 1400s",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.8.constitution-from-articles",
       "subDomain": "history",
       "grade": "8",
       "descriptor": "Explain two weaknesses of the Articles of Confederation and how the US Constitution fixed each",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.8.civil-war-causes",
       "subDomain": "history",
       "grade": "8",
       "descriptor": "Connect disputes over slavery's expansion to secession using excerpts from two primary sources",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.8.reconstruction-gains-rollbacks",
       "subDomain": "history",
       "grade": "8",
       "descriptor": "Evaluate Reconstruction by citing one gain for freed African Americans and one rollback that followed",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.9.ww1-causes-ranked",
       "subDomain": "history",
       "grade": "9",
       "descriptor": "Rank four long-term causes of World War I with one piece of evidence for each ranking",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.9.industrial-workers-compare",
       "subDomain": "history",
       "grade": "9",
       "descriptor": "Compare industrialization's effects on workers in two countries using primary-source accounts",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.9.imperialism-two-views",
       "subDomain": "history",
       "grade": "9",
       "descriptor": "Explain how imperialism reshaped one African or Asian region, presenting colonizer and colonized perspectives",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.10.ww2-causes-links",
       "subDomain": "history",
       "grade": "10",
       "descriptor": "Connect the Treaty of Versailles, the Depression, and expansionism to the outbreak of World War II",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.10.holocaust-steps-evidence",
       "subDomain": "history",
       "grade": "10",
       "descriptor": "Trace how the Holocaust unfolded from propaganda and laws to genocide, citing documented evidence at each step",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.10.decolonization-paths",
       "subDomain": "history",
       "grade": "10",
       "descriptor": "Compare the independence paths of two nations (e.g. India and Ghana), including each movement's strategy",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.11.civil-rights-strategies",
       "subDomain": "history",
       "grade": "11",
       "descriptor": "Link three civil rights movement strategies (court cases, boycotts, marches) each to a specific outcome",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.11.depression-new-deal",
       "subDomain": "history",
       "grade": "11",
       "descriptor": "Evaluate one cause of the Great Depression and judge the evidence on two New Deal responses",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.11.cold-war-flashpoints",
       "subDomain": "history",
       "grade": "11",
       "descriptor": "Explain how two Cold War crises (e.g. Berlin blockade, Cuban missile crisis) escalated and how direct war was avoided",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.history.12.contested-question-argument",
@@ -910,7 +1000,9 @@
       "subDomain": "geography-in-social-studies",
       "grade": "5",
       "descriptor": "Map the New England, Middle, and Southern colonies and link each region's geography to its economy",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.geography-in-social-studies.5.migration-route-factors",
@@ -923,7 +1015,9 @@
       "subDomain": "geography-in-social-studies",
       "grade": "6",
       "descriptor": "Explain how river flooding supported farming in two ancient civilizations, using physical maps",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.geography-in-social-studies.6.trade-route-why-there",
@@ -948,21 +1042,27 @@
       "subDomain": "geography-in-social-studies",
       "grade": "8",
       "descriptor": "Map two US territorial acquisitions (Louisiana Purchase, Mexican Cession) and describe an effect on peoples already there",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.geography-in-social-studies.8.rails-redraw-map",
       "subDomain": "geography-in-social-studies",
       "grade": "8",
       "descriptor": "Compare before-and-after maps to explain how canals and railroads shifted where Americans lived and worked",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.geography-in-social-studies.9.border-change-maps",
       "subDomain": "geography-in-social-studies",
       "grade": "9",
       "descriptor": "Compare maps of Europe before and after World War I and explain one border change and one consequence",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.geography-in-social-studies.9.resource-geopolitics-case",
@@ -981,14 +1081,18 @@
       "subDomain": "geography-in-social-studies",
       "grade": "10",
       "descriptor": "Evaluate how colonial-era borders contribute to one modern conflict, using historical and current maps",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.geography-in-social-studies.11.redlining-lasting-patterns",
       "subDomain": "geography-in-social-studies",
       "grade": "11",
       "descriptor": "Compare a 1930s redlining map with present-day data for one US city and describe one lasting spatial pattern",
-      "flags": ["sme_accuracy_review"]
+      "flags": [
+        "sme_accuracy_review"
+      ]
     },
     {
       "id": "u.social-studies.aivo.geography-in-social-studies.11.gis-layers-policy",
@@ -1258,8 +1362,21 @@
   "gaps": [
     {
       "subDomain": "inquiry-and-sources",
-      "grades": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
-      "reason": "C3 inquiry indicators pending official retrieval"
+      "grades": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     }
   ]
 }

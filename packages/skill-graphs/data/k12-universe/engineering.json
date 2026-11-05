@@ -5,32 +5,33 @@
   "status": "proposed",
   "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
   "counts": {
-    "entries": 102,
+    "entries": 116,
     "descriptorPending": 0,
     "byGrade": {
       "1": 6,
       "2": 6,
-      "3": 9,
+      "3": 12,
       "4": 9,
       "5": 9,
-      "6": 9,
+      "6": 13,
       "7": 9,
       "8": 9,
-      "9": 6,
+      "9": 10,
       "10": 6,
       "11": 6,
       "12": 6,
       "PreK": 9,
-      "K": 3
+      "K": 6
     },
     "bySubDomain": {
-      "defining-problems": 3,
-      "developing-solutions": 3,
+      "defining-problems": 7,
+      "developing-solutions": 8,
       "structures": 42,
+      "testing-optimizing": 5,
       "simple-machines": 24,
       "circuits": 30
     },
-    "gapsWithReason": 52,
+    "gapsWithReason": 40,
     "cellsMissingReason": 0
   },
   "entries": [
@@ -143,6 +144,44 @@
       "status": "proposed"
     },
     {
+      "id": "u.engineering.ngss.k-2-ets1-1",
+      "subject": "engineering",
+      "subDomain": "defining-problems",
+      "grade": "K",
+      "source": {
+        "framework": "NGSS",
+        "code": "K-2-ETS1-1",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Ask questions, make observations, and gather information about a situation people want to change to define a simple problem that can be solved through the development of a new or improved object or tool.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft",
+        "descriptor_official_text"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.k-2-ets1-2",
+      "subject": "engineering",
+      "subDomain": "developing-solutions",
+      "grade": "K",
+      "source": {
+        "framework": "NGSS",
+        "code": "K-2-ETS1-2",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Develop a simple sketch, drawing, or physical model to illustrate how the shape of an object helps it function as needed to solve a given problem.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft",
+        "descriptor_official_text"
+      ],
+      "status": "proposed"
+    },
+    {
       "id": "u.engineering.aivo.structures.k.copy-structure-model",
       "subject": "engineering",
       "subDomain": "structures",
@@ -176,6 +215,25 @@
       },
       "descriptor": "Choose flat-sided blocks over rounded ones for a tower base and show the tower stands longer",
       "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.k-2-ets1-3",
+      "subject": "engineering",
+      "subDomain": "testing-optimizing",
+      "grade": "K",
+      "source": {
+        "framework": "NGSS",
+        "code": "K-2-ETS1-3",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Analyze data from tests of two objects designed to solve the same problem to compare the strengths and weaknesses of how each performs.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft",
+        "descriptor_official_text"
+      ],
       "status": "proposed"
     },
     {
@@ -359,6 +417,44 @@
       "status": "proposed"
     },
     {
+      "id": "u.engineering.ngss.3-5-ets1-1",
+      "subject": "engineering",
+      "subDomain": "defining-problems",
+      "grade": "3",
+      "source": {
+        "framework": "NGSS",
+        "code": "3-5-ETS1-1",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Define a simple design problem reflecting a need or a want that includes specified criteria for success and constraints on materials, time, or cost.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft",
+        "descriptor_official_text"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.3-5-ets1-2",
+      "subject": "engineering",
+      "subDomain": "developing-solutions",
+      "grade": "3",
+      "source": {
+        "framework": "NGSS",
+        "code": "3-5-ETS1-2",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Generate and compare multiple possible solutions to a problem based on how well each is likely to meet the criteria and constraints of the problem.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft",
+        "descriptor_official_text"
+      ],
+      "status": "proposed"
+    },
+    {
       "id": "u.engineering.aivo.simple-machines.3.label-six-machines",
       "subject": "engineering",
       "subDomain": "simple-machines",
@@ -428,6 +524,25 @@
       },
       "descriptor": "Build a craft-stick bridge spanning 30 centimeters that holds a 200-gram weight",
       "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.3-5-ets1-3",
+      "subject": "engineering",
+      "subDomain": "testing-optimizing",
+      "grade": "3",
+      "source": {
+        "framework": "NGSS",
+        "code": "3-5-ETS1-3",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Plan and carry out fair tests in which variables are controlled and failure points are considered to identify aspects of a model or prototype that can be improved.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft",
+        "descriptor_official_text"
+      ],
       "status": "proposed"
     },
     {
@@ -683,6 +798,44 @@
       "status": "proposed"
     },
     {
+      "id": "u.engineering.ngss.ms-ets1-1",
+      "subject": "engineering",
+      "subDomain": "defining-problems",
+      "grade": "6",
+      "source": {
+        "framework": "NGSS",
+        "code": "MS-ETS1-1",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Define the criteria and constraints of a design problem with sufficient precision to ensure a successful solution, taking into account relevant scientific principles and potential impacts on people and the natural environment that may limit possible solutions.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft",
+        "descriptor_official_text"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.ms-ets1-4",
+      "subject": "engineering",
+      "subDomain": "developing-solutions",
+      "grade": "6",
+      "source": {
+        "framework": "NGSS",
+        "code": "MS-ETS1-4",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Develop a model to generate data for iterative testing and modification of a proposed object, tool, or process such that an optimal design can be achieved.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft",
+        "descriptor_official_text"
+      ],
+      "status": "proposed"
+    },
+    {
       "id": "u.engineering.aivo.simple-machines.6.compare-ideal-actual",
       "subject": "engineering",
       "subDomain": "simple-machines",
@@ -752,6 +905,44 @@
       },
       "descriptor": "Find a model tower's balance point and predict how far it can tilt before tipping, then test",
       "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.ms-ets1-2",
+      "subject": "engineering",
+      "subDomain": "testing-optimizing",
+      "grade": "6",
+      "source": {
+        "framework": "NGSS",
+        "code": "MS-ETS1-2",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Evaluate competing design solutions using a systematic process to determine how well they meet the criteria and constraints of the problem.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft",
+        "descriptor_official_text"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.ms-ets1-3",
+      "subject": "engineering",
+      "subDomain": "testing-optimizing",
+      "grade": "6",
+      "source": {
+        "framework": "NGSS",
+        "code": "MS-ETS1-3",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Analyze data from tests to determine similarities and differences among several design solutions to identify the best characteristics of each that can be combined into a new solution to better meet the criteria for success.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft",
+        "descriptor_official_text"
+      ],
       "status": "proposed"
     },
     {
@@ -1007,6 +1198,63 @@
       "status": "proposed"
     },
     {
+      "id": "u.engineering.ngss.hs-ets1-1",
+      "subject": "engineering",
+      "subDomain": "defining-problems",
+      "grade": "9",
+      "source": {
+        "framework": "NGSS",
+        "code": "HS-ETS1-1",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Analyze a major global challenge to specify qualitative and quantitative criteria and constraints for solutions that account for societal needs and wants.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft",
+        "descriptor_official_text"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.hs-ets1-2",
+      "subject": "engineering",
+      "subDomain": "developing-solutions",
+      "grade": "9",
+      "source": {
+        "framework": "NGSS",
+        "code": "HS-ETS1-2",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Design a solution to a complex real-world problem by breaking it down into smaller, more manageable problems that can be solved through engineering.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft",
+        "descriptor_official_text"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.hs-ets1-4",
+      "subject": "engineering",
+      "subDomain": "developing-solutions",
+      "grade": "9",
+      "source": {
+        "framework": "NGSS",
+        "code": "HS-ETS1-4",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Use a computer simulation to model the impact of proposed solutions to a complex real-world problem with numerous criteria and constraints on interactions within and between systems relevant to the problem.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft",
+        "descriptor_official_text"
+      ],
+      "status": "proposed"
+    },
+    {
       "id": "u.engineering.aivo.structures.9.rank-tensile-strength",
       "subject": "engineering",
       "subDomain": "structures",
@@ -1040,6 +1288,25 @@
       },
       "descriptor": "Size and build a model roof truss for a given span, using a table or simple calculation",
       "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.hs-ets1-3",
+      "subject": "engineering",
+      "subDomain": "testing-optimizing",
+      "grade": "9",
+      "source": {
+        "framework": "NGSS",
+        "code": "HS-ETS1-3",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Evaluate a solution to a complex real-world problem based on prioritized criteria and trade-offs that account for a range of constraints, including cost, safety, reliability, and aesthetics, as well as possible social, cultural, and environmental impacts.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft",
+        "descriptor_official_text"
+      ],
       "status": "proposed"
     },
     {
@@ -1262,263 +1529,203 @@
   "gaps": [
     {
       "subDomain": "defining-problems",
-      "grade": "K",
-      "reason": "K-12 cells come from the NGSS ETS1.A / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
-    },
-    {
-      "subDomain": "defining-problems",
       "grade": "1",
-      "reason": "K-12 cells come from the NGSS ETS1.A / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "defining-problems",
       "grade": "2",
-      "reason": "K-12 cells come from the NGSS ETS1.A / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
-    },
-    {
-      "subDomain": "defining-problems",
-      "grade": "3",
-      "reason": "K-12 cells come from the NGSS ETS1.A / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "defining-problems",
       "grade": "4",
-      "reason": "K-12 cells come from the NGSS ETS1.A / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "defining-problems",
       "grade": "5",
-      "reason": "K-12 cells come from the NGSS ETS1.A / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
-    },
-    {
-      "subDomain": "defining-problems",
-      "grade": "6",
-      "reason": "K-12 cells come from the NGSS ETS1.A / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "defining-problems",
       "grade": "7",
-      "reason": "K-12 cells come from the NGSS ETS1.A / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "defining-problems",
       "grade": "8",
-      "reason": "K-12 cells come from the NGSS ETS1.A / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
-    },
-    {
-      "subDomain": "defining-problems",
-      "grade": "9",
-      "reason": "K-12 cells come from the NGSS ETS1.A / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "defining-problems",
       "grade": "10",
-      "reason": "K-12 cells come from the NGSS ETS1.A / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "defining-problems",
       "grade": "11",
-      "reason": "K-12 cells come from the NGSS ETS1.A / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "defining-problems",
       "grade": "12",
-      "reason": "K-12 cells come from the NGSS ETS1.A / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
-    },
-    {
-      "subDomain": "developing-solutions",
-      "grade": "K",
-      "reason": "K-12 cells come from the NGSS ETS1.B / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "developing-solutions",
       "grade": "1",
-      "reason": "K-12 cells come from the NGSS ETS1.B / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "developing-solutions",
       "grade": "2",
-      "reason": "K-12 cells come from the NGSS ETS1.B / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
-    },
-    {
-      "subDomain": "developing-solutions",
-      "grade": "3",
-      "reason": "K-12 cells come from the NGSS ETS1.B / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "developing-solutions",
       "grade": "4",
-      "reason": "K-12 cells come from the NGSS ETS1.B / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "developing-solutions",
       "grade": "5",
-      "reason": "K-12 cells come from the NGSS ETS1.B / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
-    },
-    {
-      "subDomain": "developing-solutions",
-      "grade": "6",
-      "reason": "K-12 cells come from the NGSS ETS1.B / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "developing-solutions",
       "grade": "7",
-      "reason": "K-12 cells come from the NGSS ETS1.B / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "developing-solutions",
       "grade": "8",
-      "reason": "K-12 cells come from the NGSS ETS1.B / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
-    },
-    {
-      "subDomain": "developing-solutions",
-      "grade": "9",
-      "reason": "K-12 cells come from the NGSS ETS1.B / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "developing-solutions",
       "grade": "10",
-      "reason": "K-12 cells come from the NGSS ETS1.B / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "developing-solutions",
       "grade": "11",
-      "reason": "K-12 cells come from the NGSS ETS1.B / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "developing-solutions",
       "grade": "12",
-      "reason": "K-12 cells come from the NGSS ETS1.B / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
-    },
-    {
-      "subDomain": "testing-optimizing",
-      "grade": "K",
-      "reason": "whole span comes from the NGSS ETS1.C / STEL 8 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "testing-optimizing",
       "grade": "1",
-      "reason": "whole span comes from the NGSS ETS1.C / STEL 8 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "testing-optimizing",
       "grade": "2",
-      "reason": "whole span comes from the NGSS ETS1.C / STEL 8 framework retrieval (sources/frameworks), not yet committed"
-    },
-    {
-      "subDomain": "testing-optimizing",
-      "grade": "3",
-      "reason": "whole span comes from the NGSS ETS1.C / STEL 8 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "testing-optimizing",
       "grade": "4",
-      "reason": "whole span comes from the NGSS ETS1.C / STEL 8 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "testing-optimizing",
       "grade": "5",
-      "reason": "whole span comes from the NGSS ETS1.C / STEL 8 framework retrieval (sources/frameworks), not yet committed"
-    },
-    {
-      "subDomain": "testing-optimizing",
-      "grade": "6",
-      "reason": "whole span comes from the NGSS ETS1.C / STEL 8 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "testing-optimizing",
       "grade": "7",
-      "reason": "whole span comes from the NGSS ETS1.C / STEL 8 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "testing-optimizing",
       "grade": "8",
-      "reason": "whole span comes from the NGSS ETS1.C / STEL 8 framework retrieval (sources/frameworks), not yet committed"
-    },
-    {
-      "subDomain": "testing-optimizing",
-      "grade": "9",
-      "reason": "whole span comes from the NGSS ETS1.C / STEL 8 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "testing-optimizing",
       "grade": "10",
-      "reason": "whole span comes from the NGSS ETS1.C / STEL 8 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "testing-optimizing",
       "grade": "11",
-      "reason": "whole span comes from the NGSS ETS1.C / STEL 8 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "testing-optimizing",
       "grade": "12",
-      "reason": "whole span comes from the NGSS ETS1.C / STEL 8 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "systems",
       "grade": "K",
-      "reason": "whole span comes from the STEL 2 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
     },
     {
       "subDomain": "systems",
       "grade": "1",
-      "reason": "whole span comes from the STEL 2 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
     },
     {
       "subDomain": "systems",
       "grade": "2",
-      "reason": "whole span comes from the STEL 2 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
     },
     {
       "subDomain": "systems",
       "grade": "3",
-      "reason": "whole span comes from the STEL 2 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
     },
     {
       "subDomain": "systems",
       "grade": "4",
-      "reason": "whole span comes from the STEL 2 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
     },
     {
       "subDomain": "systems",
       "grade": "5",
-      "reason": "whole span comes from the STEL 2 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
     },
     {
       "subDomain": "systems",
       "grade": "6",
-      "reason": "whole span comes from the STEL 2 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
     },
     {
       "subDomain": "systems",
       "grade": "7",
-      "reason": "whole span comes from the STEL 2 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
     },
     {
       "subDomain": "systems",
       "grade": "8",
-      "reason": "whole span comes from the STEL 2 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
     },
     {
       "subDomain": "systems",
       "grade": "9",
-      "reason": "whole span comes from the STEL 2 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
     },
     {
       "subDomain": "systems",
       "grade": "10",
-      "reason": "whole span comes from the STEL 2 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
     },
     {
       "subDomain": "systems",
       "grade": "11",
-      "reason": "whole span comes from the STEL 2 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
     },
     {
       "subDomain": "systems",
       "grade": "12",
-      "reason": "whole span comes from the STEL 2 framework retrieval (sources/frameworks), not yet committed"
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
     }
   ],
   "cellsMissingReason": []

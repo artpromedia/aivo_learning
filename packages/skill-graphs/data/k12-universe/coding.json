@@ -5,18 +5,24 @@
   "status": "proposed",
   "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
   "counts": {
-    "entries": 12,
+    "entries": 132,
     "descriptorPending": 0,
     "byGrade": {
-      "PreK": 12
+      "3": 21,
+      "6": 23,
+      "9": 30,
+      "11": 28,
+      "PreK": 12,
+      "K": 18
     },
     "bySubDomain": {
-      "algorithms-programming": 3,
-      "computing-systems": 3,
-      "data-analysis": 3,
-      "impacts-of-computing": 3
+      "algorithms-programming": 59,
+      "computing-systems": 17,
+      "data-analysis": 18,
+      "impacts-of-computing": 25,
+      "networks-internet": 13
     },
-    "gapsWithReason": 65,
+    "gapsWithReason": 40,
     "cellsMissingReason": 0
   },
   "entries": [
@@ -163,333 +169,2248 @@
       "descriptor": "Hand over or set down a shared tablet or toy when a turn-ending cue is given, such as a timer or picture card",
       "flags": [],
       "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1a-ap-08",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "K",
+      "source": {
+        "framework": "CSTA",
+        "code": "1A-AP-08",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Model daily processes by creating and following algorithms (step-by-step instructions) to complete tasks",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1a-ap-09",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "K",
+      "source": {
+        "framework": "CSTA",
+        "code": "1A-AP-09",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Model how programs store and manipulate data by using numbers or other symbols to represent information",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1a-ap-10",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "K",
+      "source": {
+        "framework": "CSTA",
+        "code": "1A-AP-10",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Develop programs with sequences and simple loops to express ideas or address a problem",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1a-ap-11",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "K",
+      "source": {
+        "framework": "CSTA",
+        "code": "1A-AP-11",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Decompose the steps needed to solve a problem into a precise sequence of instructions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1a-ap-12",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "K",
+      "source": {
+        "framework": "CSTA",
+        "code": "1A-AP-12",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Develop plans describing a program's sequence of events, goals, and expected outcomes",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1a-ap-13",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "K",
+      "source": {
+        "framework": "CSTA",
+        "code": "1A-AP-13",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Give attribution when using the ideas and creations of others while developing programs",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1a-ap-14",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "K",
+      "source": {
+        "framework": "CSTA",
+        "code": "1A-AP-14",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Debug errors in an algorithm or program that includes sequences and simple loops",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1a-ap-15",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "K",
+      "source": {
+        "framework": "CSTA",
+        "code": "1A-AP-15",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Describe, with correct terminology, steps taken and choices made during iterative program development",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1a-cs-01",
+      "subject": "coding",
+      "subDomain": "computing-systems",
+      "grade": "K",
+      "source": {
+        "framework": "CSTA",
+        "code": "1A-CS-01",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Select and operate appropriate software for varied tasks, recognizing that users have different technology needs and preferences",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1a-cs-02",
+      "subject": "coding",
+      "subDomain": "computing-systems",
+      "grade": "K",
+      "source": {
+        "framework": "CSTA",
+        "code": "1A-CS-02",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Use appropriate terminology to identify and describe the function of common hardware components",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1a-cs-03",
+      "subject": "coding",
+      "subDomain": "computing-systems",
+      "grade": "K",
+      "source": {
+        "framework": "CSTA",
+        "code": "1A-CS-03",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Describe basic hardware and software problems using accurate terminology",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1a-da-05",
+      "subject": "coding",
+      "subDomain": "data-analysis",
+      "grade": "K",
+      "source": {
+        "framework": "CSTA",
+        "code": "1A-DA-05",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Store, copy, search, retrieve, modify, and delete information on a computing device, defining stored information as data",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1a-da-06",
+      "subject": "coding",
+      "subDomain": "data-analysis",
+      "grade": "K",
+      "source": {
+        "framework": "CSTA",
+        "code": "1A-DA-06",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Collect and present the same data in various visual formats",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1a-da-07",
+      "subject": "coding",
+      "subDomain": "data-analysis",
+      "grade": "K",
+      "source": {
+        "framework": "CSTA",
+        "code": "1A-DA-07",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Identify and describe patterns in data visualizations such as charts or graphs to make predictions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1a-ic-16",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "K",
+      "source": {
+        "framework": "CSTA",
+        "code": "1A-IC-16",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Compare how people live and work before and after the adoption of new computing technology",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1a-ic-17",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "K",
+      "source": {
+        "framework": "CSTA",
+        "code": "1A-IC-17",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Work respectfully and responsibly with others online",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1a-ic-18",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "K",
+      "source": {
+        "framework": "CSTA",
+        "code": "1A-IC-18",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Keep login information private and log off of devices appropriately",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1a-ni-04",
+      "subject": "coding",
+      "subDomain": "networks-internet",
+      "grade": "K",
+      "source": {
+        "framework": "CSTA",
+        "code": "1A-NI-04",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Explain what passwords are and why we use them, and use strong passwords to protect devices and information",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-ap-08",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-AP-08",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Compare and refine multiple algorithms for the same task and determine which is most appropriate",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-ap-09",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-AP-09",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Create programs that use variables to store and modify data",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-ap-10",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-AP-10",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Create programs that include sequences, events, loops, and conditionals",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-ap-11",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-AP-11",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Decompose problems into smaller, manageable subproblems to facilitate program development",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-ap-12",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-AP-12",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Modify, remix, or incorporate portions of an existing program into one's own work to develop something new or add features",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-ap-13",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-AP-13",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Use an iterative process to plan program development, including others' perspectives and user preferences",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-ap-14",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-AP-14",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Observe intellectual property rights and give appropriate attribution when creating or remixing programs",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-ap-15",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-AP-15",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Test and debug a program or algorithm to ensure it runs as intended",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-ap-16",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-AP-16",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Take on varying roles, with teacher guidance, when collaborating with peers during program design, implementation, and review",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-ap-17",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-AP-17",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Describe choices made during program development using code comments, presentations, and demonstrations",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-cs-01",
+      "subject": "coding",
+      "subDomain": "computing-systems",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-CS-01",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Describe how internal and external parts of computing devices function to form a system",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-cs-02",
+      "subject": "coding",
+      "subDomain": "computing-systems",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-CS-02",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Model how computer hardware and software work together as a system to accomplish tasks",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-cs-03",
+      "subject": "coding",
+      "subDomain": "computing-systems",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-CS-03",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Determine potential solutions to simple hardware and software problems using common troubleshooting strategies",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-da-06",
+      "subject": "coding",
+      "subDomain": "data-analysis",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-DA-06",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Organize and present collected data visually to highlight relationships and support a claim",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-da-07",
+      "subject": "coding",
+      "subDomain": "data-analysis",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-DA-07",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Use data to highlight or propose cause-and-effect relationships, predict outcomes, or communicate an idea",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-ic-18",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-IC-18",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Discuss computing technologies that have changed the world and how they influence and are influenced by cultural practices",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-ic-19",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-IC-19",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Brainstorm ways to improve the accessibility and usability of technology products for diverse users",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-ic-20",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-IC-20",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Seek diverse perspectives to improve computational artifacts",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-ic-21",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-IC-21",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Use public domain or creative commons media and refrain from copying or using others' material without permission",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-ni-04",
+      "subject": "coding",
+      "subDomain": "networks-internet",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-NI-04",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Model how information is broken into packets, transmitted across networks and the Internet, and reassembled at the destination",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.1b-ni-05",
+      "subject": "coding",
+      "subDomain": "networks-internet",
+      "grade": "3",
+      "source": {
+        "framework": "CSTA",
+        "code": "1B-NI-05",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Discuss real-world cybersecurity problems and how personal information can be protected",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-ap-10",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-AP-10",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Use flowcharts and/or pseudocode to address complex problems as algorithms",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-ap-11",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-AP-11",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Create clearly named variables that represent different data types and perform operations on their values",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-ap-12",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-AP-12",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Design and iteratively develop programs combining control structures, including nested loops and compound conditionals",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-ap-13",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-AP-13",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Decompose problems and subproblems into parts to facilitate program design, implementation, and review",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-ap-14",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-AP-14",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Create procedures with parameters to organize code and make it easier to reuse",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-ap-15",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-AP-15",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Seek and incorporate feedback from team members and users to refine a solution that meets user needs",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-ap-16",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-AP-16",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Incorporate existing code, media, and libraries into original programs and give attribution",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-ap-17",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-AP-17",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Systematically test and refine programs using a range of test cases",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-ap-18",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-AP-18",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Distribute tasks and maintain a project timeline when collaboratively developing computational artifacts",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-ap-19",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-AP-19",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Document programs to make them easier to follow, test, and debug",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-cs-01",
+      "subject": "coding",
+      "subDomain": "computing-systems",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-CS-01",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Recommend improvements to computing device design based on analysis of how users interact with devices",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-cs-02",
+      "subject": "coding",
+      "subDomain": "computing-systems",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-CS-02",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Design projects that combine hardware and software components to collect and exchange data",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-cs-03",
+      "subject": "coding",
+      "subDomain": "computing-systems",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-CS-03",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Systematically identify and fix problems with computing devices and their components",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-da-07",
+      "subject": "coding",
+      "subDomain": "data-analysis",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-DA-07",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Represent data using multiple encoding schemes",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-da-08",
+      "subject": "coding",
+      "subDomain": "data-analysis",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-DA-08",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Collect data using computational tools and transform it to make it more useful and reliable",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-da-09",
+      "subject": "coding",
+      "subDomain": "data-analysis",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-DA-09",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Refine computational models based on the data they have generated",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-ic-20",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-IC-20",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Compare tradeoffs of computing technologies that affect people's everyday activities and career options",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-ic-21",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-IC-21",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Discuss issues of bias and accessibility in the design of existing technologies",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-ic-22",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-IC-22",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Collaborate with many contributors through strategies such as crowdsourcing or surveys when creating a computational artifact",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-ic-23",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-IC-23",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Describe tradeoffs between allowing information to be public and keeping information private and secure",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-ni-04",
+      "subject": "coding",
+      "subDomain": "networks-internet",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-NI-04",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Model the role of protocols in transmitting data across networks and the Internet",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-ni-05",
+      "subject": "coding",
+      "subDomain": "networks-internet",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-NI-05",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Explain how physical and digital security measures protect electronic information",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.2-ni-06",
+      "subject": "coding",
+      "subDomain": "networks-internet",
+      "grade": "6",
+      "source": {
+        "framework": "CSTA",
+        "code": "2-NI-06",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Apply multiple methods of encryption to model the secure transmission of information",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ap-13",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-AP-13",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Create prototypes that use algorithms to solve computational problems, leveraging prior knowledge and personal interests",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ap-14",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-AP-14",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Use lists to simplify solutions, generalizing computational problems instead of repeatedly using simple variables",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ap-15",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-AP-15",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Justify the selection of control structures given tradeoffs in implementation, readability, and performance, explaining benefits and drawbacks",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ap-16",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-AP-16",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Design and iteratively develop event-driven computational artifacts for practical intent, personal expression, or a societal issue",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ap-17",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-AP-17",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Decompose problems into smaller components through systematic analysis using constructs such as procedures, modules, and/or objects",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ap-18",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-AP-18",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Create artifacts using procedures within a program, combinations of data and procedures, or independent but interrelated programs",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ap-19",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-AP-19",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Systematically design and develop programs for broad audiences by incorporating feedback from users",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ap-20",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-AP-20",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Evaluate licenses that limit or restrict use of computational artifacts when using resources such as libraries",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ap-21",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-AP-21",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Evaluate and refine computational artifacts to make them more usable and accessible",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ap-22",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-AP-22",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Design and develop computational artifacts working in team roles using collaborative tools",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ap-23",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-AP-23",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Document design decisions using text, graphics, presentations, and/or demonstrations when developing complex programs",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-cs-01",
+      "subject": "coding",
+      "subDomain": "computing-systems",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-CS-01",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Explain how abstractions hide the underlying implementation details of computing systems embedded in everyday objects",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-cs-02",
+      "subject": "coding",
+      "subDomain": "computing-systems",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-CS-02",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Compare levels of abstraction and interactions between application software, system software, and hardware layers",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-cs-03",
+      "subject": "coding",
+      "subDomain": "computing-systems",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-CS-03",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Develop guidelines conveying systematic troubleshooting strategies that others can use to identify and fix errors",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-da-09",
+      "subject": "coding",
+      "subDomain": "data-analysis",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-DA-09",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Translate between different bit representations of real-world phenomena such as characters, numbers, and images",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-da-10",
+      "subject": "coding",
+      "subDomain": "data-analysis",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-DA-10",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Evaluate the tradeoffs in how data elements are organized and where data is stored",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-da-11",
+      "subject": "coding",
+      "subDomain": "data-analysis",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-DA-11",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Create interactive data visualizations using software tools to help others better understand real-world phenomena",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-da-12",
+      "subject": "coding",
+      "subDomain": "data-analysis",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-DA-12",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Create computational models representing relationships among data elements collected from a phenomenon or process",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ic-24",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-IC-24",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Evaluate the ways computing impacts personal, ethical, social, economic, and cultural practices",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ic-25",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-IC-25",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Test and refine computational artifacts to reduce bias and equity deficits",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ic-26",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-IC-26",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Demonstrate ways a given algorithm applies to problems across disciplines",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ic-27",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-IC-27",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Use collaboration tools and methods to increase connectivity of people in different cultures and career fields",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ic-28",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-IC-28",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Explain the beneficial and harmful effects that intellectual property laws can have on innovation",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ic-29",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-IC-29",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Explain privacy concerns related to data collection and generation through automated processes not evident to users",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ic-30",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-IC-30",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Evaluate the social and economic implications of privacy in the context of safety, law, or ethics",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ni-04",
+      "subject": "coding",
+      "subDomain": "networks-internet",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-NI-04",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Evaluate the scalability and reliability of networks by describing relationships between routers, switches, servers, topology, and addressing",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ni-05",
+      "subject": "coding",
+      "subDomain": "networks-internet",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-NI-05",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Give examples illustrating how sensitive data can be affected by malware and other attacks",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ni-06",
+      "subject": "coding",
+      "subDomain": "networks-internet",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-NI-06",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Recommend security measures for various scenarios based on efficiency, feasibility, and ethical impacts",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ni-07",
+      "subject": "coding",
+      "subDomain": "networks-internet",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-NI-07",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Compare security measures, considering tradeoffs between usability and security of a computing system",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3a-ni-08",
+      "subject": "coding",
+      "subDomain": "networks-internet",
+      "grade": "9",
+      "source": {
+        "framework": "CSTA",
+        "code": "3A-NI-08",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Explain tradeoffs when selecting and implementing cybersecurity recommendations",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ap-08",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-AP-08",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Describe how artificial intelligence drives many software and physical systems",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ap-09",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-AP-09",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Implement an artificial intelligence algorithm to play a game against a human opponent or solve a problem",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ap-10",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-AP-10",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Use and adapt classic algorithms to solve computational problems",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ap-11",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-AP-11",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Evaluate algorithms in terms of their efficiency, correctness, and clarity",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ap-12",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-AP-12",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Compare and contrast fundamental data structures and their uses",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ap-13",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-AP-13",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Illustrate the flow of execution of a recursive algorithm",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ap-14",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-AP-14",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Construct solutions to problems using student-created components such as procedures, modules, and/or objects",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ap-15",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-AP-15",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Analyze a large-scale computational problem and identify generalizable patterns that can be applied to a solution",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ap-16",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-AP-16",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Demonstrate code reuse by creating programming solutions using libraries and APIs",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ap-17",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-AP-17",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Plan and develop programs for broad audiences using a software life cycle process",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ap-18",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-AP-18",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Explain security issues that might lead to compromised computer programs",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ap-19",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-AP-19",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Develop programs for multiple computing platforms",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ap-20",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-AP-20",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Use version control systems, IDEs, and collaborative tools and practices (code documentation) in a group software project",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ap-21",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-AP-21",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Develop and use a series of test cases to verify that a program performs according to its design specifications",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ap-22",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-AP-22",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Modify an existing program to add functionality and discuss intended and unintended implications, such as breaking other functionality",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ap-23",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-AP-23",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Evaluate key qualities of a program through a process such as a code review",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ap-24",
+      "subject": "coding",
+      "subDomain": "algorithms-programming",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-AP-24",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Compare multiple programming languages and discuss how their features suit them to different types of problems",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-cs-01",
+      "subject": "coding",
+      "subDomain": "computing-systems",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-CS-01",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Categorize the roles of operating system software",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-cs-02",
+      "subject": "coding",
+      "subDomain": "computing-systems",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-CS-02",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Illustrate ways computing systems implement logic, input, and output through hardware components",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-da-05",
+      "subject": "coding",
+      "subDomain": "data-analysis",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-DA-05",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Use data analysis tools and techniques to identify patterns in data representing complex systems",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-da-06",
+      "subject": "coding",
+      "subDomain": "data-analysis",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-DA-06",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Select data collection tools and techniques to generate data sets that support a claim or communicate information",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-da-07",
+      "subject": "coding",
+      "subDomain": "data-analysis",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-DA-07",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Evaluate the ability of models and simulations to test and support the refinement of hypotheses",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ic-25",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-IC-25",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Evaluate computational artifacts to maximize beneficial effects and minimize harmful effects on society",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ic-26",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-IC-26",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Evaluate the impact of equity, access, and influence on the distribution of computing resources in a global society",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ic-27",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-IC-27",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Predict how computational innovations that have revolutionized aspects of our culture might evolve",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ic-28",
+      "subject": "coding",
+      "subDomain": "impacts-of-computing",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-IC-28",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Debate laws and regulations that impact the development and use of software",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ni-03",
+      "subject": "coding",
+      "subDomain": "networks-internet",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-NI-03",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Describe issues that impact network functionality, such as bandwidth, load, delay, and topology",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.coding.csta.3b-ni-04",
+      "subject": "coding",
+      "subDomain": "networks-internet",
+      "grade": "11",
+      "source": {
+        "framework": "CSTA",
+        "code": "3B-NI-04",
+        "url": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+        "retrievedAt": "2026-11-05T15:09:49Z"
+      },
+      "descriptor": "Compare ways software developers protect devices and information from unauthorized access",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
     }
   ],
   "gaps": [
     {
       "subDomain": "algorithms-programming",
-      "grade": "K",
-      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "algorithms-programming",
       "grade": "1",
-      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "algorithms-programming",
       "grade": "2",
-      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "algorithms-programming",
-      "grade": "3",
-      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "algorithms-programming",
       "grade": "4",
-      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "algorithms-programming",
       "grade": "5",
-      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "algorithms-programming",
-      "grade": "6",
-      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "algorithms-programming",
       "grade": "7",
-      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "algorithms-programming",
       "grade": "8",
-      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "algorithms-programming",
-      "grade": "9",
-      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "algorithms-programming",
       "grade": "10",
-      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "algorithms-programming",
-      "grade": "11",
-      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "algorithms-programming",
       "grade": "12",
-      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "computing-systems",
-      "grade": "K",
-      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "computing-systems",
       "grade": "1",
-      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "computing-systems",
       "grade": "2",
-      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "computing-systems",
-      "grade": "3",
-      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "computing-systems",
       "grade": "4",
-      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "computing-systems",
       "grade": "5",
-      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "computing-systems",
-      "grade": "6",
-      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "computing-systems",
       "grade": "7",
-      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "computing-systems",
       "grade": "8",
-      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "computing-systems",
-      "grade": "9",
-      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "computing-systems",
       "grade": "10",
-      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "computing-systems",
-      "grade": "11",
-      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "computing-systems",
       "grade": "12",
-      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "data-analysis",
-      "grade": "K",
-      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "data-analysis",
       "grade": "1",
-      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "data-analysis",
       "grade": "2",
-      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "data-analysis",
-      "grade": "3",
-      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "data-analysis",
       "grade": "4",
-      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "data-analysis",
       "grade": "5",
-      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "data-analysis",
-      "grade": "6",
-      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "data-analysis",
       "grade": "7",
-      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "data-analysis",
       "grade": "8",
-      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "data-analysis",
-      "grade": "9",
-      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "data-analysis",
       "grade": "10",
-      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "data-analysis",
-      "grade": "11",
-      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "data-analysis",
       "grade": "12",
-      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "networks-internet",
-      "grade": "K",
-      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "networks-internet",
       "grade": "1",
-      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "networks-internet",
       "grade": "2",
-      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
-    },
-    {
-      "subDomain": "networks-internet",
-      "grade": "3",
-      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "networks-internet",
       "grade": "4",
-      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "networks-internet",
       "grade": "5",
-      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
-    },
-    {
-      "subDomain": "networks-internet",
-      "grade": "6",
-      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "networks-internet",
       "grade": "7",
-      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "networks-internet",
       "grade": "8",
-      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
-    },
-    {
-      "subDomain": "networks-internet",
-      "grade": "9",
-      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "networks-internet",
       "grade": "10",
-      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
-    },
-    {
-      "subDomain": "networks-internet",
-      "grade": "11",
-      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "networks-internet",
       "grade": "12",
-      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
-    },
-    {
-      "subDomain": "impacts-of-computing",
-      "grade": "K",
-      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "impacts-of-computing",
       "grade": "1",
-      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "impacts-of-computing",
       "grade": "2",
-      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "impacts-of-computing",
-      "grade": "3",
-      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "impacts-of-computing",
       "grade": "4",
-      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "impacts-of-computing",
       "grade": "5",
-      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "impacts-of-computing",
-      "grade": "6",
-      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "impacts-of-computing",
       "grade": "7",
-      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "impacts-of-computing",
       "grade": "8",
-      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "impacts-of-computing",
-      "grade": "9",
-      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "impacts-of-computing",
       "grade": "10",
-      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
-    },
-    {
-      "subDomain": "impacts-of-computing",
-      "grade": "11",
-      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "impacts-of-computing",
       "grade": "12",
-      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     }
   ],
   "cellsMissingReason": []

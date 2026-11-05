@@ -78,28 +78,98 @@
   "gaps": [
     {
       "subDomain": "algorithms-programming",
-      "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
-      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "computing-systems",
-      "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
-      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "data-analysis",
-      "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
-      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "networks-internet",
-      "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
-      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "impacts-of-computing",
-      "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
-      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     }
   ]
 }

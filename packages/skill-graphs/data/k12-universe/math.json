@@ -5,7 +5,7 @@
   "status": "proposed",
   "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
   "counts": {
-    "entries": 357,
+    "entries": 549,
     "descriptorPending": 0,
     "byGrade": {
       "1": 24,
@@ -16,6 +16,7 @@
       "6": 47,
       "7": 43,
       "8": 36,
+      "9": 192,
       "11": 12,
       "12": 12,
       "PreK": 16,
@@ -34,10 +35,15 @@
       "statistics-probability-6-8": 26,
       "the-number-system": 28,
       "functions-8": 5,
+      "algebra-hs": 34,
+      "functions-hs": 45,
+      "geometry-hs": 45,
+      "number-quantity-hs": 32,
+      "statistics-probability-hs": 36,
       "ap-statistics": 12,
       "calculus": 12
     },
-    "gapsWithReason": 20,
+    "gapsWithReason": 15,
     "cellsMissingReason": 0
   },
   "entries": [
@@ -4672,6 +4678,3270 @@
       "status": "proposed"
     },
     {
+      "id": "u.math.ccss-m.hsa-apr-a-1",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-APR.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Understand polynomial closure and add, subtract and multiply polynomials",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-apr-b-2",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-APR.B.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Know and apply the Remainder Theorem",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-apr-b-3",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-APR.B.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Identify polynomial zeros from factorizations and sketch rough graphs",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-apr-c-4",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-APR.C.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Prove polynomial identities and use them to describe numerical relationships",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-apr-c-5",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-APR.C.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Know and apply the Binomial Theorem",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-apr-d-6",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-APR.D.6",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Rewrite simple rational expressions in quotient-plus-remainder form",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-apr-d-7",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-APR.D.7",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Understand closure of rational expressions and add, subtract, multiply and divide them",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-ced-a-1",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-CED.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Create and use one-variable equations and inequalities to solve problems",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-ced-a-2",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-CED.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Create and graph equations in two or more variables to represent relationships",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-ced-a-3",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-CED.A.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Represent constraints with equations and inequalities and judge solution viability",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-ced-a-4",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-CED.A.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Rearrange formulas to highlight a quantity of interest",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-rei-a-1",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-REI.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Justify each step of solving a simple equation and the solution method",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-rei-a-2",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-REI.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Solve simple rational and radical equations, noting extraneous solutions",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-rei-b-3",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-REI.B.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Solve one-variable linear equations and inequalities, including literal coefficients",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-rei-b-4",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-REI.B.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Solve quadratic equations in one variable",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-rei-b-4a",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-REI.B.4a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Complete the square to transform quadratics and derive the quadratic formula",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-rei-b-4b",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-REI.B.4b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Solve quadratics by inspection, square roots, completing the square, the formula or factoring, writing complex solutions as a +/- bi",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-rei-c-5",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-REI.C.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Prove that replacing one equation with a linear combination keeps the same solutions",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-rei-c-6",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-REI.C.6",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Solve systems of linear equations exactly and approximately",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-rei-c-7",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-REI.C.7",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Solve a linear-quadratic system in two variables algebraically and graphically",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-rei-c-8",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-REI.C.8",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Represent a system of linear equations as a single matrix equation",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-rei-c-9",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-REI.C.9",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Find and use matrix inverses to solve systems of linear equations",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-rei-d-10",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-REI.D.10",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Understand the graph of a two-variable equation as its solution set",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-rei-d-11",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-REI.D.11",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Explain and approximate solutions of f(x) = g(x) as intersection x-coordinates",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-rei-d-12",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-REI.D.12",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Graph linear inequalities and systems as half-planes and their intersections",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-sse-a-1",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-SSE.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Interpret expressions that represent a quantity in context",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-sse-a-1a",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-SSE.A.1a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Interpret parts of an expression such as terms, factors and coefficients",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-sse-a-1b",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-SSE.A.1b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Interpret complicated expressions by viewing parts as a single entity",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-sse-a-2",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-SSE.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use the structure of an expression to identify ways to rewrite it",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-sse-b-3",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-SSE.B.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Produce equivalent expression forms that reveal properties of the quantity represented",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-sse-b-3a",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-SSE.B.3a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Factor a quadratic expression to reveal the zeros of its function",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-sse-b-3b",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-SSE.B.3b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Complete the square to reveal a quadratic's maximum or minimum value",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-sse-b-3c",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-SSE.B.3c",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use exponent properties to transform exponential expressions",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsa-sse-b-4",
+      "subject": "math",
+      "subDomain": "algebra-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSA-SSE.B.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Derive and use the formula for the sum of a finite geometric series",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-bf-a-1",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-BF.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Write a function describing a relationship between two quantities",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-bf-a-1a",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-BF.A.1a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Determine explicit expressions, recursive processes or calculation steps from context",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-bf-a-1b",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-BF.A.1b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Combine standard function types using arithmetic operations",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-bf-a-1c",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-BF.A.1c",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Compose functions",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-bf-a-2",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-BF.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Write arithmetic and geometric sequences recursively and explicitly to model situations",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-bf-b-3",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-BF.B.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Identify graph effects of f(x)+k, kf(x), f(kx) and f(x+k), including even and odd functions",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-bf-b-4",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-BF.B.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Find inverse functions",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-bf-b-4a",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-BF.B.4a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Solve f(x) = c for a simple invertible function and write an expression for the inverse",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-bf-b-4b",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-BF.B.4b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Verify by composition that one function is the inverse of another",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-bf-b-4c",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-BF.B.4c",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Read values of an inverse function from a graph or table",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-bf-b-4d",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-BF.B.4d",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Produce an invertible function by restricting the domain",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-bf-b-5",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-BF.B.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use the inverse relationship between exponents and logarithms to solve problems",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-if-a-1",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-IF.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Understand a function assigns each domain element exactly one range element, using f(x) notation",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-if-a-2",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-IF.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use function notation and evaluate and interpret functions in context",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-if-a-3",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-IF.A.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Recognize sequences as functions on integer subsets, sometimes defined recursively",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-if-b-4",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-IF.B.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Interpret and sketch key features of function graphs modeling relationships",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-if-b-5",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-IF.B.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Relate a function's domain to its graph and the relationship it describes",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-if-b-6",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-IF.B.6",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Calculate, interpret and estimate average rates of change over an interval",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-if-c-7",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-IF.C.7",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Graph symbolically defined functions and show key features",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-if-c-7a",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-IF.C.7a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Graph linear and quadratic functions showing intercepts, maxima and minima",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-if-c-7b",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-IF.C.7b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Graph square root, cube root and piecewise-defined functions including step and absolute value",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-if-c-7c",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-IF.C.7c",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Graph polynomial functions showing zeros and end behavior",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-if-c-7d",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-IF.C.7d",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Graph rational functions showing zeros, asymptotes and end behavior",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-if-c-7e",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-IF.C.7e",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Graph exponential, logarithmic and trigonometric functions showing key features",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-if-c-8",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-IF.C.8",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Rewrite a function in equivalent forms to reveal different properties",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-if-c-8a",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-IF.C.8a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Factor and complete the square in quadratics to show zeros, extreme values and symmetry",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-if-c-8b",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-IF.C.8b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use exponent properties to interpret expressions for exponential functions",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-if-c-9",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-IF.C.9",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Compare properties of two functions represented in different ways",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-le-a-1",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-LE.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Distinguish situations modeled by linear versus exponential functions",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-le-a-1a",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-LE.A.1a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Prove linear growth by equal differences and exponential growth by equal factors",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-le-a-1b",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-LE.A.1b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Recognize situations with a constant rate of change per unit interval",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-le-a-1c",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-LE.A.1c",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Recognize situations with constant-percent growth or decay per unit interval",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-le-a-2",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-LE.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Construct linear and exponential functions from graphs, descriptions or input-output pairs",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-le-a-3",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-LE.A.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Observe that exponential growth eventually exceeds linear, quadratic or polynomial growth",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-le-a-4",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-LE.A.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Express solutions of ab^(ct) = d as logarithms and evaluate using technology",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-le-b-5",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-LE.B.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Interpret the parameters of a linear or exponential function in context",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-tf-a-1",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-TF.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Understand radian measure as subtended arc length on the unit circle",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-tf-a-2",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-TF.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Explain how the unit circle extends trigonometric functions to all real numbers",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-tf-a-3",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-TF.A.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use special triangles and unit-circle symmetry for exact trigonometric values",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-tf-a-4",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-TF.A.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use the unit circle to explain symmetry and periodicity of trigonometric functions",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-tf-b-5",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-TF.B.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Model periodic phenomena with trigonometric functions of given amplitude, frequency and midline",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-tf-b-6",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-TF.B.6",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Understand that restricting a trigonometric function's domain allows an inverse",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-tf-b-7",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-TF.B.7",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use inverse trigonometric functions to solve modeling equations and interpret solutions",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-tf-c-8",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-TF.C.8",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Prove and apply the Pythagorean identity for sine, cosine and tangent",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsf-tf-c-9",
+      "subject": "math",
+      "subDomain": "functions-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSF-TF.C.9",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Prove and use addition and subtraction formulas for sine, cosine and tangent",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-c-a-1",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-C.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Prove that all circles are similar",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-c-a-2",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-C.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Identify and describe relationships among inscribed angles, radii and chords",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-c-a-3",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-C.A.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Construct inscribed and circumscribed circles and prove inscribed-quadrilateral angle properties",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-c-a-4",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-C.A.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Construct a tangent line to a circle from an external point",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-c-b-5",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-C.B.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Derive arc-length proportionality, radian measure and the sector area formula",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-co-a-1",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-CO.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Know precise definitions of angle, circle, perpendicular and parallel lines, and segment",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-co-a-2",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-CO.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Represent and compare plane transformations as functions on points",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-co-a-3",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-CO.A.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Describe the rotations and reflections that carry a polygon onto itself",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-co-a-4",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-CO.A.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Develop definitions of rotations, reflections and translations",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-co-a-5",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-CO.A.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Draw transformed figures and specify transformation sequences between figures",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-co-b-6",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-CO.B.6",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use rigid motions to transform figures and decide congruence",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-co-b-7",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-CO.B.7",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Show triangle congruence as matching sides and angles under rigid motions",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-co-b-8",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-CO.B.8",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Explain the ASA, SAS and SSS criteria from the rigid-motion definition of congruence",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-co-c-10",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-CO.C.10",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Prove theorems about triangles",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-co-c-11",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-CO.C.11",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Prove theorems about parallelograms",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-co-c-9",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-CO.C.9",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Prove theorems about lines and angles",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-co-d-12",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-CO.D.12",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Make formal geometric constructions with a variety of tools and methods",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-co-d-13",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-CO.D.13",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Construct an equilateral triangle, square and regular hexagon inscribed in a circle",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-gmd-a-1",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-GMD.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Give informal arguments for circle, cylinder, pyramid and cone measurement formulas",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-gmd-a-2",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-GMD.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Argue sphere and other solid volume formulas using Cavalieri's principle",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-gmd-a-3",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-GMD.A.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use volume formulas for cylinders, pyramids, cones and spheres to solve problems",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-gmd-b-4",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-GMD.B.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Identify cross-sections of three-dimensional objects and solids of rotation",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-gpe-a-1",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-GPE.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Derive and use the equation of a circle via the Pythagorean Theorem and completing the square",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-gpe-a-2",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-GPE.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Derive the equation of a parabola given a focus and directrix",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-gpe-a-3",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-GPE.A.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Derive the equations of ellipses and hyperbolas given the foci",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-gpe-b-4",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-GPE.B.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use coordinates to prove simple geometric theorems algebraically",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-gpe-b-5",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-GPE.B.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Prove and use the slope criteria for parallel and perpendicular lines",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-gpe-b-6",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-GPE.B.6",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Find the point partitioning a directed segment in a given ratio",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-gpe-b-7",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-GPE.B.7",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Compute polygon perimeters and areas using coordinates and the distance formula",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-mg-a-1",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-MG.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Describe objects using geometric shapes, their measures and properties",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-mg-a-2",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-MG.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Apply area- and volume-based density concepts in modeling situations",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-mg-a-3",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-MG.A.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Apply geometric methods to solve design problems",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-srt-a-1",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-SRT.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Verify experimentally the properties of dilations given a center and scale factor",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-srt-a-1a",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-SRT.A.1a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Show a dilation maps lines to parallel lines, fixing lines through the center",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-srt-a-1b",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-SRT.A.1b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Show a dilation scales segment lengths by the scale factor",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-srt-a-2",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-SRT.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use similarity transformations to decide and explain similarity of figures",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-srt-a-3",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-SRT.A.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Establish the AA criterion for triangle similarity using similarity transformations",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-srt-b-4",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-SRT.B.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Prove theorems about triangles involving similarity",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-srt-b-5",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-SRT.B.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use congruence and similarity criteria for triangles to solve problems and prove relationships",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-srt-c-6",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-SRT.C.6",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Understand right-triangle side ratios define trigonometric ratios of acute angles",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-srt-c-7",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-SRT.C.7",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Explain and use the relationship between sine and cosine of complementary angles",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-srt-c-8",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-SRT.C.8",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use trigonometric ratios and the Pythagorean Theorem to solve right triangles",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-srt-d-10",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-SRT.D.10",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Prove the Laws of Sines and Cosines and use them to solve problems",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-srt-d-11",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-SRT.D.11",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Apply the Laws of Sines and Cosines to find unknown measurements in triangles",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsg-srt-d-9",
+      "subject": "math",
+      "subDomain": "geometry-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSG-SRT.D.9",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Derive the triangle area formula A = 1/2 ab sin(C)",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-cn-a-1",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-CN.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Know i^2 = -1 and write complex numbers in a + bi form",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-cn-a-2",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-CN.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Add, subtract and multiply complex numbers using i^2 = -1 and field properties",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-cn-a-3",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-CN.A.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Find complex conjugates and use them for moduli and quotients",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-cn-b-4",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-CN.B.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Represent complex numbers in rectangular and polar form on the complex plane",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-cn-b-5",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-CN.B.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Represent complex-number arithmetic geometrically on the complex plane",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-cn-b-6",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-CN.B.6",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Find distances and midpoints in the complex plane using moduli and averages",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-cn-c-7",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-CN.C.7",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Solve quadratics with real coefficients that have complex solutions",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-cn-c-8",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-CN.C.8",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Extend polynomial identities to the complex numbers",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-cn-c-9",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-CN.C.9",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Know the Fundamental Theorem of Algebra and verify it for quadratics",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-q-a-1",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-Q.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use and interpret units, scales and origins to guide multi-step problem solving",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-q-a-2",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-Q.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Define appropriate quantities for descriptive modeling",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-q-a-3",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-Q.A.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Choose a level of accuracy fitting measurement limitations",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-rn-a-1",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-RN.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Explain how rational exponents extend integer-exponent properties to define radical notation",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-rn-a-2",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-RN.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Rewrite radical and rational-exponent expressions using exponent properties",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-rn-b-3",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-RN.B.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Explain why sums and products of rational and irrational numbers are rational or irrational",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-vm-a-1",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-VM.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Recognize vectors as magnitude-and-direction quantities and use vector notation",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-vm-a-2",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-VM.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Find vector components by subtracting initial from terminal coordinates",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-vm-a-3",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-VM.A.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Solve velocity and other problems representable by vectors",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-vm-b-4",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-VM.B.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Add and subtract vectors",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-vm-b-4a",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-VM.B.4a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Add vectors end-to-end, component-wise and by the parallelogram rule",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-vm-b-4b",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-VM.B.4b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Determine the magnitude and direction of the sum of two vectors given in magnitude-direction form",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-vm-b-4c",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-VM.B.4c",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Understand and perform vector subtraction as adding the additive inverse",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-vm-b-5",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-VM.B.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Multiply a vector by a scalar",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-vm-b-5a",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-VM.B.5a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Represent and compute scalar multiplication graphically and component-wise",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-vm-b-5b",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-VM.B.5b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Compute the magnitude and direction of a scalar multiple of a vector",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-vm-c-10",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-VM.C.10",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Understand zero and identity matrices and link nonzero determinants to invertibility",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-vm-c-11",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-VM.C.11",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Multiply a vector by a matrix and work with matrices as vector transformations",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-vm-c-12",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-VM.C.12",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Work with 2x2 matrices as plane transformations, relating the determinant's absolute value to area",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-vm-c-6",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-VM.C.6",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use matrices to represent and manipulate data such as network payoffs",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-vm-c-7",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-VM.C.7",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Multiply matrices by scalars to produce new matrices",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-vm-c-8",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-VM.C.8",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Add, subtract and multiply matrices of appropriate dimensions",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hsn-vm-c-9",
+      "subject": "math",
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSN-VM.C.9",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Understand matrix multiplication is associative and distributive but not commutative",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-cp-a-1",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-CP.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Describe events as subsets, unions, intersections or complements of a sample space",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-cp-a-2",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-CP.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use the product characterization of probabilities to determine independence",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-cp-a-3",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-CP.A.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Understand conditional probability and interpret independence through it",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-cp-a-4",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-CP.A.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use two-way frequency tables to judge independence and approximate conditional probabilities",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-cp-a-5",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-CP.A.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Explain conditional probability and independence in everyday language and situations",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-cp-b-6",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-CP.B.6",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Find conditional probability as a fraction of outcomes and interpret it in the model",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-cp-b-7",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-CP.B.7",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Apply the Addition Rule and interpret the answer in terms of the model",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-cp-b-8",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-CP.B.8",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Apply the general Multiplication Rule and interpret the answer in terms of the model",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-cp-b-9",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-CP.B.9",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use permutations and combinations to compute probabilities of compound events",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-ic-a-1",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-IC.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Understand statistics as inference about population parameters from random samples",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-ic-a-2",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-IC.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Decide whether a model is consistent with results from a data-generating process",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-ic-b-3",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-IC.B.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Recognize purposes and differences among surveys, experiments and observational studies",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-ic-b-4",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-IC.B.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Estimate a population mean or proportion and develop a margin of error via simulation",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-ic-b-5",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-IC.B.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Compare two treatments from a randomized experiment, judging significance via simulation",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-ic-b-6",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-IC.B.6",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Evaluate reports based on data",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-id-a-1",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-ID.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Represent data with dot plots, histograms and box plots",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-id-a-2",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-ID.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Compare center and spread of data sets with statistics fitting the distribution shape",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-id-a-3",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-ID.A.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Interpret differences in shape, center and spread in context, accounting for outliers",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-id-a-4",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-ID.A.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Fit data to a normal distribution and estimate population percentages",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-id-b-5",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-ID.B.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Summarize and interpret categorical data in two-way frequency tables",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-id-b-6",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-ID.B.6",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Represent and describe two quantitative variables on a scatter plot",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-id-b-6a",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-ID.B.6a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Fit a function to data and use it to solve problems in context",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-id-b-6b",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-ID.B.6b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Assess the fit of a function informally by plotting and analyzing residuals",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-id-b-6c",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-ID.B.6c",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Fit a linear function to a scatter plot that suggests linear association",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-id-c-7",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-ID.C.7",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Interpret the slope and intercept of a linear model in context",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-id-c-8",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-ID.C.8",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Compute and interpret the correlation coefficient of a linear fit",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-id-c-9",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-ID.C.9",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Distinguish between correlation and causation",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-md-a-1",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-MD.A.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Define a random variable and graph its probability distribution",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-md-a-2",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-MD.A.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Calculate expected value as the mean of a probability distribution",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-md-a-3",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-MD.A.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Develop a theoretical probability distribution and find its expected value",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-md-a-4",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-MD.A.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Develop an empirical probability distribution and find its expected value",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-md-b-5",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-MD.B.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Weigh possible decision outcomes using probabilities and expected payoff values",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-md-b-5a",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-MD.B.5a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Find the expected payoff for a game of chance",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-md-b-5b",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-MD.B.5b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Evaluate and compare strategies on the basis of expected values",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-md-b-6",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-MD.B.6",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Use probabilities to make fair decisions",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.ccss-m.hss-md-b-7",
+      "subject": "math",
+      "subDomain": "statistics-probability-hs",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-M",
+        "code": "HSS-MD.B.7",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+        "retrievedAt": "2026-11-05T15:03:31Z"
+      },
+      "descriptor": "Analyze decisions and strategies using probability concepts",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
       "id": "u.math.aivo.ap-statistics.11.compare-with-boxplots",
       "subject": "math",
       "subDomain": "ap-statistics",
@@ -5011,103 +8281,78 @@
   "gaps": [
     {
       "subDomain": "number-quantity-hs",
-      "grade": "9",
-      "reason": "CCSS high-school codes pending official retrieval"
-    },
-    {
-      "subDomain": "number-quantity-hs",
       "grade": "10",
-      "reason": "CCSS high-school codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "number-quantity-hs",
       "grade": "11",
-      "reason": "CCSS high-school codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "number-quantity-hs",
       "grade": "12",
-      "reason": "CCSS high-school codes pending official retrieval"
-    },
-    {
-      "subDomain": "algebra-hs",
-      "grade": "9",
-      "reason": "CCSS high-school codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "algebra-hs",
       "grade": "10",
-      "reason": "CCSS high-school codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "algebra-hs",
       "grade": "11",
-      "reason": "CCSS high-school codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "algebra-hs",
       "grade": "12",
-      "reason": "CCSS high-school codes pending official retrieval"
-    },
-    {
-      "subDomain": "functions-hs",
-      "grade": "9",
-      "reason": "CCSS high-school codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "functions-hs",
       "grade": "10",
-      "reason": "CCSS high-school codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "functions-hs",
       "grade": "11",
-      "reason": "CCSS high-school codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "functions-hs",
       "grade": "12",
-      "reason": "CCSS high-school codes pending official retrieval"
-    },
-    {
-      "subDomain": "geometry-hs",
-      "grade": "9",
-      "reason": "CCSS high-school codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "geometry-hs",
       "grade": "10",
-      "reason": "CCSS high-school codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "geometry-hs",
       "grade": "11",
-      "reason": "CCSS high-school codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "geometry-hs",
       "grade": "12",
-      "reason": "CCSS high-school codes pending official retrieval"
-    },
-    {
-      "subDomain": "statistics-probability-hs",
-      "grade": "9",
-      "reason": "CCSS high-school codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "statistics-probability-hs",
       "grade": "10",
-      "reason": "CCSS high-school codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "statistics-probability-hs",
       "grade": "11",
-      "reason": "CCSS high-school codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "statistics-probability-hs",
       "grade": "12",
-      "reason": "CCSS high-school codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     }
   ],
   "cellsMissingReason": []

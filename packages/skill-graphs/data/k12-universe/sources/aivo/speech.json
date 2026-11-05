@@ -870,18 +870,33 @@
   "gaps": [
     {
       "subDomain": "receptive-language",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.2-3 codes and the 9-12 band is authored in a later pass"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "expressive-language",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.4-6 codes and the 9-12 band is authored in a later pass"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "pragmatics-social-communication",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.1 codes and the 9-12 band is authored in a later pass"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     }
   ]
 }

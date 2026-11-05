@@ -5,7 +5,7 @@
   "status": "proposed",
   "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
   "counts": {
-    "entries": 230,
+    "entries": 250,
     "descriptorPending": 0,
     "byGrade": {
       "1": 21,
@@ -16,9 +16,9 @@
       "6": 19,
       "7": 19,
       "8": 18,
-      "9": 8,
+      "9": 18,
       "10": 8,
-      "11": 8,
+      "11": 18,
       "12": 8,
       "PreK": 21,
       "K": 20
@@ -26,13 +26,13 @@
     "bySubDomain": {
       "aac": 37,
       "articulation-phonology": 33,
-      "expressive-language": 30,
+      "expressive-language": 36,
       "fluency": 33,
-      "pragmatics-social-communication": 44,
-      "receptive-language": 21,
+      "pragmatics-social-communication": 54,
+      "receptive-language": 25,
       "voice": 32
     },
-    "gapsWithReason": 12,
+    "gapsWithReason": 6,
     "cellsMissingReason": 0
   },
   "entries": [
@@ -2633,6 +2633,57 @@
       "status": "proposed"
     },
     {
+      "id": "u.speech.ccss-ela.sl-9-10-4",
+      "subject": "speech",
+      "subDomain": "expressive-language",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.9-10.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Present information, findings, and evidence clearly, concisely, and logically, with organization, development, substance, and style suited to purpose, audience, and task.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.ccss-ela.sl-9-10-5",
+      "subject": "speech",
+      "subDomain": "expressive-language",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.9-10.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Make strategic use of digital media in presentations to enhance understanding of findings, reasoning, and evidence and to add interest.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.ccss-ela.sl-9-10-6",
+      "subject": "speech",
+      "subDomain": "expressive-language",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.9-10.6",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Adapt speech to a variety of contexts and tasks, demonstrating command of formal English when indicated or appropriate.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
       "id": "u.speech.aivo.fluency.9.speak-in-debate",
       "subject": "speech",
       "subDomain": "fluency",
@@ -2654,6 +2705,125 @@
       },
       "descriptor": "Use voluntary easy stuttering on purpose in low-risk settings to lower fear",
       "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.ccss-ela.sl-9-10-1",
+      "subject": "speech",
+      "subDomain": "pragmatics-social-communication",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.9-10.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Initiate and participate effectively in a range of collaborative discussions on grades 9-10 topics, building on others' ideas and expressing their own clearly and persuasively.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.ccss-ela.sl-9-10-1a",
+      "subject": "speech",
+      "subDomain": "pragmatics-social-communication",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.9-10.1a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Come to discussions prepared and explicitly draw on researched evidence to stimulate a thoughtful, well-reasoned exchange of ideas.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.ccss-ela.sl-9-10-1b",
+      "subject": "speech",
+      "subDomain": "pragmatics-social-communication",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.9-10.1b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Work with peers to set rules for collegial discussion and decision-making, clear goals and deadlines, and individual roles.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.ccss-ela.sl-9-10-1c",
+      "subject": "speech",
+      "subDomain": "pragmatics-social-communication",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.9-10.1c",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Propel conversations with questions that connect the discussion to broader themes, actively include others, and clarify, verify, or challenge ideas and conclusions.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.ccss-ela.sl-9-10-1d",
+      "subject": "speech",
+      "subDomain": "pragmatics-social-communication",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.9-10.1d",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Respond thoughtfully to diverse perspectives, summarize points of agreement and disagreement, and qualify or justify views in light of evidence and reasoning.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.ccss-ela.sl-9-10-2",
+      "subject": "speech",
+      "subDomain": "receptive-language",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.9-10.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Integrate multiple sources of information presented in diverse media or formats, evaluating each source's credibility and accuracy.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.ccss-ela.sl-9-10-3",
+      "subject": "speech",
+      "subDomain": "receptive-language",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.9-10.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Evaluate a speaker's point of view, reasoning, and use of evidence and rhetoric, identifying fallacious reasoning or exaggerated or distorted evidence.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
       "status": "proposed"
     },
     {
@@ -2825,6 +2995,57 @@
       "status": "proposed"
     },
     {
+      "id": "u.speech.ccss-ela.sl-11-12-4",
+      "subject": "speech",
+      "subDomain": "expressive-language",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.11-12.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Present information and evidence with a clear, distinct perspective, addressing alternative or opposing views, with organization and style suited to purpose, audience, and formal or informal tasks.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.ccss-ela.sl-11-12-5",
+      "subject": "speech",
+      "subDomain": "expressive-language",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.11-12.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Make strategic use of digital media in presentations to enhance understanding of findings, reasoning, and evidence and to add interest.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.ccss-ela.sl-11-12-6",
+      "subject": "speech",
+      "subDomain": "expressive-language",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.11-12.6",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Adapt speech to a variety of contexts and tasks, demonstrating command of formal English when indicated or appropriate.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
       "id": "u.speech.aivo.fluency.11.interview-with-plan",
       "subject": "speech",
       "subDomain": "fluency",
@@ -2846,6 +3067,125 @@
       },
       "descriptor": "Build a weekly self-practice routine and track strategy use without reminders",
       "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.ccss-ela.sl-11-12-1",
+      "subject": "speech",
+      "subDomain": "pragmatics-social-communication",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.11-12.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Initiate and participate effectively in a range of collaborative discussions on grades 11-12 topics, building on others' ideas and expressing their own clearly and persuasively.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.ccss-ela.sl-11-12-1a",
+      "subject": "speech",
+      "subDomain": "pragmatics-social-communication",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.11-12.1a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Come to discussions prepared and explicitly draw on researched evidence to stimulate a thoughtful, well-reasoned exchange of ideas.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.ccss-ela.sl-11-12-1b",
+      "subject": "speech",
+      "subDomain": "pragmatics-social-communication",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.11-12.1b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Work with peers to promote civil, democratic discussion and decision-making, set clear goals and deadlines, and establish individual roles.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.ccss-ela.sl-11-12-1c",
+      "subject": "speech",
+      "subDomain": "pragmatics-social-communication",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.11-12.1c",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Propel conversations with questions that probe reasoning and evidence, ensure a hearing for a full range of positions, clarify or challenge ideas, and promote divergent, creative perspectives.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.ccss-ela.sl-11-12-1d",
+      "subject": "speech",
+      "subDomain": "pragmatics-social-communication",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.11-12.1d",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Respond thoughtfully to diverse perspectives, synthesize comments and evidence from all sides, resolve contradictions when possible, and determine what further research is needed.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.ccss-ela.sl-11-12-2",
+      "subject": "speech",
+      "subDomain": "receptive-language",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.11-12.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Integrate multiple information sources in diverse formats and media to make informed decisions and solve problems, evaluating credibility and accuracy and noting discrepancies.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.ccss-ela.sl-11-12-3",
+      "subject": "speech",
+      "subDomain": "receptive-language",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "SL.11-12.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Evaluate a speaker's point of view, reasoning, evidence, and rhetoric, assessing stance, premises, links among ideas, word choice, emphasis, and tone.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
       "status": "proposed"
     },
     {
@@ -2972,63 +3312,33 @@
   "gaps": [
     {
       "subDomain": "receptive-language",
-      "grade": "9",
-      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.2-3 codes and the 9-12 band is authored in a later pass"
-    },
-    {
-      "subDomain": "receptive-language",
       "grade": "10",
-      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.2-3 codes and the 9-12 band is authored in a later pass"
-    },
-    {
-      "subDomain": "receptive-language",
-      "grade": "11",
-      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.2-3 codes and the 9-12 band is authored in a later pass"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "receptive-language",
       "grade": "12",
-      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.2-3 codes and the 9-12 band is authored in a later pass"
-    },
-    {
-      "subDomain": "expressive-language",
-      "grade": "9",
-      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.4-6 codes and the 9-12 band is authored in a later pass"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "expressive-language",
       "grade": "10",
-      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.4-6 codes and the 9-12 band is authored in a later pass"
-    },
-    {
-      "subDomain": "expressive-language",
-      "grade": "11",
-      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.4-6 codes and the 9-12 band is authored in a later pass"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "expressive-language",
       "grade": "12",
-      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.4-6 codes and the 9-12 band is authored in a later pass"
-    },
-    {
-      "subDomain": "pragmatics-social-communication",
-      "grade": "9",
-      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.1 codes and the 9-12 band is authored in a later pass"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "pragmatics-social-communication",
       "grade": "10",
-      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.1 codes and the 9-12 band is authored in a later pass"
-    },
-    {
-      "subDomain": "pragmatics-social-communication",
-      "grade": "11",
-      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.1 codes and the 9-12 band is authored in a later pass"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "pragmatics-social-communication",
       "grade": "12",
-      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.1 codes and the 9-12 band is authored in a later pass"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     }
   ],
   "cellsMissingReason": []

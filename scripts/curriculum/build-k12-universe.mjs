@@ -225,6 +225,177 @@ function frameworkEntries(descriptors) {
   return entries;
 }
 
+/**
+ * Raw framework retrievals (universeEntries:false files) mapped into
+ * universe entries by REVIEWED code, not agent judgment. Band-level codes
+ * place at the band-start grade with flag "band_scope_sequence_pending"
+ * (HS CCSS: "hs_band_scope_sequence_pending"): per-grade placement within
+ * the band is the K12-2 scope-and-sequence decision, and the remaining
+ * in-span grades carry gap reasons saying exactly that.
+ */
+const BAND_START = {
+  "K-2": "K", "3-5": "3", "6-8": "6", "9-10": "9", "11-12": "11",
+  "9-12": "9", MS: "6", HS: "9",
+};
+
+const MATH_HS_SUBDOMAIN = {
+  "Number and Quantity": "number-quantity-hs",
+  Algebra: "algebra-hs",
+  Functions: "functions-hs",
+  Geometry: "geometry-hs",
+  "Statistics and Probability": "statistics-probability-hs",
+};
+
+const CSTA_SUBDOMAIN = {
+  "Algorithms and Programming": "algorithms-programming",
+  "Computing Systems": "computing-systems",
+  "Data and Analysis": "data-analysis",
+  "Networks and the Internet": "networks-internet",
+  "Impacts of Computing": "impacts-of-computing",
+};
+
+const C3_DISCIPLINE = {
+  Civ: "civics",
+  Eco: "economics",
+  Geo: "geography-in-social-studies",
+  His: "history",
+};
+
+/** The 14 NGSS ETS1 performance expectations, each mapped into the
+ * engineering subject's process sub-domain (soft, flagged for SME). */
+const ETS_ENGINEERING = {
+  "K-2-ETS1-1": "defining-problems",
+  "K-2-ETS1-2": "developing-solutions",
+  "K-2-ETS1-3": "testing-optimizing",
+  "3-5-ETS1-1": "defining-problems",
+  "3-5-ETS1-2": "developing-solutions",
+  "3-5-ETS1-3": "testing-optimizing",
+  "MS-ETS1-1": "defining-problems",
+  "MS-ETS1-2": "testing-optimizing",
+  "MS-ETS1-3": "testing-optimizing",
+  "MS-ETS1-4": "developing-solutions",
+  "HS-ETS1-1": "defining-problems",
+  "HS-ETS1-2": "developing-solutions",
+  "HS-ETS1-3": "testing-optimizing",
+  "HS-ETS1-4": "developing-solutions",
+};
+
+function ngssTargets(code) {
+  const match = code.match(/^(K-2|3-5|K|1|2|3|4|5|MS|HS)-(PS|LS|ESS|ETS)(\d)-\d+$/);
+  if (!match) return [];
+  const [, level, dci, dciNum] = match;
+  const banded = level in BAND_START;
+  const grade = banded ? BAND_START[level] : level;
+  const flags = banded ? ["band_scope_sequence_pending"] : [];
+  if (dci === "ETS") {
+    const engineering = ETS_ENGINEERING[code];
+    return [
+      { subject: "science", subDomain: "engineering-in-science", grade, flags },
+      ...(engineering
+        ? [{ subject: "engineering", subDomain: engineering, grade, flags: [...flags, "subdomain_mapping_soft"] }]
+        : []),
+    ];
+  }
+  if (level === "HS") {
+    const key = `${dci}${dciNum}`;
+    const sub =
+      key === "PS1" ? "chemistry"
+      : key.startsWith("PS") ? "physics"
+      : dci === "LS" ? "biology"
+      : key === "ESS3" ? "environmental-science"
+      : "earth-space-hs";
+    const soft = key === "PS1" || key.startsWith("PS") ? ["subdomain_mapping_soft"] : [];
+    return [{ subject: "science", subDomain: sub, grade, flags: [...flags, ...soft] }];
+  }
+  const sub = dci === "PS" ? "physical-science" : dci === "LS" ? "life-science" : "earth-space-science";
+  return [{ subject: "science", subDomain: sub, grade, flags }];
+}
+
+function elaHsTargets(code) {
+  const short = code.replace(/^CCSS\.ELA-Literacy\./, "");
+  const match = short.match(/^(RL|RI|W|SL|L)\.(9-10|11-12)\.(\d+)([a-z])?$/);
+  if (!match) return [];
+  const [, strand, band, numText] = match;
+  const num = Number(numText);
+  let target =
+    strand === "RI" && (num === 8 || num === 9)
+      ? { subject: "reading", subDomain: "argument-rhetoric" }
+      : elaTarget(strand, num);
+  if (!target) return [];
+  const flags = ["hs_band_scope_sequence_pending"];
+  if (target.soft) flags.push("subdomain_mapping_soft");
+  return [{ subject: target.subject, subDomain: target.subDomain, grade: BAND_START[band], flags, shortCode: short }];
+}
+
+function mappedFrameworkEntries(descriptors) {
+  const entries = [];
+  const push = (fw, doc, item, target, code) => {
+    const flags = [...(target.flags ?? [])];
+    const descriptor = (descriptors.get(code) ?? item.descriptor ?? "").trim();
+    if (!descriptor) flags.push("descriptor_pending");
+    else if (fw === "NGSS" && !descriptors.has(code)) flags.push("descriptor_official_text");
+    entries.push({
+      id: `u.${target.subject}.${slugifyCode(fw)}.${slugifyCode(code)}`,
+      subject: target.subject,
+      subDomain: target.subDomain,
+      grade: target.grade,
+      source: { framework: fw, code, url: doc.sourceUrl, retrievedAt: doc.retrievedAt },
+      descriptor,
+      flags,
+      status: "proposed",
+    });
+  };
+  const read = (key) => {
+    const path = join(FRAMEWORKS_DIR, `${key}.json`);
+    return existsSync(path) ? readJson(path) : null;
+  };
+
+  const mathHs = read("ccss-math-hs");
+  for (const item of mathHs?.items ?? []) {
+    const sub = MATH_HS_SUBDOMAIN[item.subDomain];
+    if (!sub) continue;
+    push("CCSS-M", mathHs, item,
+      { subject: "math", subDomain: sub, grade: "9", flags: ["hs_band_scope_sequence_pending"] }, item.code);
+  }
+
+  const elaHs = read("ccss-ela-hs");
+  for (const item of elaHs?.items ?? []) {
+    for (const target of elaHsTargets(item.code)) {
+      push("CCSS-ELA", elaHs, item, target, target.shortCode);
+    }
+  }
+
+  const ngss = read("ngss");
+  for (const item of ngss?.items ?? []) {
+    for (const target of ngssTargets(item.code)) push("NGSS", ngss, item, target, item.code);
+  }
+
+  const csta = read("csta");
+  for (const item of csta?.items ?? []) {
+    const sub = CSTA_SUBDOMAIN[item.subDomain];
+    if (!sub) continue;
+    push("CSTA", csta, item, {
+      subject: "coding", subDomain: sub, grade: BAND_START[item.gradeOrBand],
+      flags: ["band_scope_sequence_pending"],
+    }, item.code);
+  }
+
+  const c3 = read("c3");
+  for (const item of c3?.items ?? []) {
+    const match = item.code.match(/^D([1-4])(?:\.([A-Za-z]+))?\./);
+    if (!match) continue;
+    const [, dimension, discipline] = match;
+    const sub = dimension === "2" ? C3_DISCIPLINE[discipline] : "inquiry-and-sources";
+    if (!sub) continue;
+    push("C3", c3, item, {
+      subject: "social-studies", subDomain: sub, grade: BAND_START[item.gradeOrBand],
+      flags: ["band_scope_sequence_pending"],
+    }, item.code);
+  }
+
+  return entries;
+}
+
 /** Hand-authored Aivo-scope entries plus each subject's gap reasons. */
 function aivoSources() {
   const entries = [];
@@ -256,7 +427,12 @@ export function buildUniverse() {
   const vocab = readJson(VOCAB_PATH);
   const descriptors = loadDescriptors();
   const { entries: aivoEntries, gapsBySubject } = aivoSources();
-  const all = [...ccssEntries(descriptors), ...frameworkEntries(descriptors), ...aivoEntries];
+  const all = [
+    ...ccssEntries(descriptors),
+    ...frameworkEntries(descriptors),
+    ...mappedFrameworkEntries(descriptors),
+    ...aivoEntries,
+  ];
 
   const problems = [];
   const seen = new Set();

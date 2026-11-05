@@ -103,195 +103,268 @@
       "subDomain": "calculus",
       "grade": "11",
       "descriptor": "Estimate the limit of a function at a point from tables and graphs, including one-sided limits and limits that do not exist",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.calculus.11.classify-discontinuities",
       "subDomain": "calculus",
       "grade": "11",
       "descriptor": "Identify where a graphed function is continuous and classify discontinuities as removable, jump or infinite",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.calculus.11.derivative-as-limit",
       "subDomain": "calculus",
       "grade": "11",
       "descriptor": "Compute average rates of change over shrinking intervals and interpret the derivative as their limit at a point",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.calculus.11.basic-derivative-rules",
       "subDomain": "calculus",
       "grade": "11",
       "descriptor": "Differentiate polynomials and sine and cosine functions using the power, sum and constant-multiple rules",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.calculus.11.product-quotient-chain",
       "subDomain": "calculus",
       "grade": "11",
       "descriptor": "Apply the product, quotient and chain rules to differentiate combined and composite functions",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.calculus.11.tangent-line-equation",
       "subDomain": "calculus",
       "grade": "11",
       "descriptor": "Find the equation of the tangent line to a curve at a point using the derivative as the slope",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.calculus.12.first-derivative-test",
       "subDomain": "calculus",
       "grade": "12",
       "descriptor": "Find critical points and use the first derivative test to locate a function's local maxima and minima",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.calculus.12.solve-optimization",
       "subDomain": "calculus",
       "grade": "12",
       "descriptor": "Solve an optimization problem by modeling a situation with a function and using derivatives to find the best value",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.calculus.12.motion-derivatives",
       "subDomain": "calculus",
       "grade": "12",
       "descriptor": "Relate the position, velocity and acceleration of a moving object using first and second derivatives",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.calculus.12.riemann-sum-estimates",
       "subDomain": "calculus",
       "grade": "12",
       "descriptor": "Estimate the area under a curve with left, right and midpoint Riemann sums and compare the estimates",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.calculus.12.write-antiderivatives",
       "subDomain": "calculus",
       "grade": "12",
       "descriptor": "Write antiderivatives of polynomial, sine and cosine functions, including the constant of integration",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.calculus.12.evaluate-definite-integrals",
       "subDomain": "calculus",
       "grade": "12",
       "descriptor": "Evaluate definite integrals of polynomial functions with the Fundamental Theorem of Calculus and interpret the result",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.ap-statistics.11.describe-distributions",
       "subDomain": "ap-statistics",
       "grade": "11",
       "descriptor": "Describe the shape, center and spread of a quantitative distribution from a dotplot, histogram or boxplot, noting outliers",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.ap-statistics.11.compare-with-boxplots",
       "subDomain": "ap-statistics",
       "grade": "11",
       "descriptor": "Compare two groups' distributions using medians, interquartile ranges and side-by-side boxplots, in context",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.ap-statistics.11.fit-regression-line",
       "subDomain": "ap-statistics",
       "grade": "11",
       "descriptor": "Fit a least-squares regression line with technology and interpret its slope, intercept and correlation in context",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.ap-statistics.11.design-random-samples",
       "subDomain": "ap-statistics",
       "grade": "11",
       "descriptor": "Design a simple random sample or a randomized experiment and explain how randomization reduces bias",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.ap-statistics.11.conditional-probability",
       "subDomain": "ap-statistics",
       "grade": "11",
       "descriptor": "Compute conditional probabilities of events from two-way tables and tree diagrams",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.ap-statistics.11.discrete-random-variables",
       "subDomain": "ap-statistics",
       "grade": "11",
       "descriptor": "Calculate the mean and standard deviation of a discrete random variable and interpret them in context",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.ap-statistics.12.sampling-distributions-clt",
       "subDomain": "ap-statistics",
       "grade": "12",
       "descriptor": "Describe the sampling distribution of a sample proportion or mean and apply the Central Limit Theorem",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.ap-statistics.12.construct-confidence-intervals",
       "subDomain": "ap-statistics",
       "grade": "12",
       "descriptor": "Construct a confidence interval for a proportion or a mean, checking conditions and interpreting it in context",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.ap-statistics.12.run-significance-tests",
       "subDomain": "ap-statistics",
       "grade": "12",
       "descriptor": "Carry out a significance test for a proportion or a mean, stating hypotheses, the p-value and a conclusion in context",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.ap-statistics.12.two-sample-inference",
       "subDomain": "ap-statistics",
       "grade": "12",
       "descriptor": "Compare two proportions or two means with a two-sample interval or test and state a conclusion in context",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.ap-statistics.12.chi-square-association",
       "subDomain": "ap-statistics",
       "grade": "12",
       "descriptor": "Apply a chi-square test to a two-way table to decide whether two categorical variables are associated",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     },
     {
       "id": "u.math.aivo.ap-statistics.12.errors-and-power",
       "subDomain": "ap-statistics",
       "grade": "12",
       "descriptor": "Distinguish Type I and Type II errors and describe how sample size and significance level affect power",
-      "flags": ["proposed_exclusion_owner_pending"]
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ]
     }
   ],
   "gaps": [
     {
       "subDomain": "number-quantity-hs",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "CCSS high-school codes pending official retrieval"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "algebra-hs",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "CCSS high-school codes pending official retrieval"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "functions-hs",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "CCSS high-school codes pending official retrieval"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "geometry-hs",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "CCSS high-school codes pending official retrieval"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "statistics-probability-hs",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "CCSS high-school codes pending official retrieval"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     }
   ]
 }

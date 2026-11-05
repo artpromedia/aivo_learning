@@ -97,27 +97,47 @@
     {
       "subDomain": "phonological-awareness",
       "grade": "2",
-      "reason": "CCSS defines no grade-2 RF.2 standard (grade 2 has RF.2.3-4 only); the grade-2 phonological awareness extension is Aivo-scope, authored in a later pass"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "literature",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "informational-text",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "vocabulary",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "argument-rhetoric",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     }
   ]
 }

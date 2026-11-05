@@ -618,23 +618,79 @@
   "gaps": [
     {
       "subDomain": "defining-problems",
-      "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
-      "reason": "K-12 cells come from the NGSS ETS1.A / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "developing-solutions",
-      "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
-      "reason": "K-12 cells come from the NGSS ETS1.B / STEL 7 framework retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "testing-optimizing",
-      "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
-      "reason": "whole span comes from the NGSS ETS1.C / STEL 8 framework retrieval (sources/frameworks), not yet committed"
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "systems",
-      "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
-      "reason": "whole span comes from the STEL 2 framework retrieval (sources/frameworks), not yet committed"
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
     }
   ]
 }

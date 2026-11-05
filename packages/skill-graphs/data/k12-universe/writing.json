@@ -5,7 +5,7 @@
   "status": "proposed",
   "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
   "counts": {
-    "entries": 335,
+    "entries": 408,
     "descriptorPending": 0,
     "byGrade": {
       "1": 28,
@@ -16,19 +16,21 @@
       "6": 40,
       "7": 37,
       "8": 39,
+      "9": 37,
+      "11": 36,
       "PreK": 7,
       "K": 23
     },
     "bySubDomain": {
       "handwriting-transcription": 25,
-      "sentence-construction": 132,
-      "informative": 41,
-      "narrative": 38,
-      "opinion-argument": 36,
-      "research": 33,
-      "revision": 30
+      "sentence-construction": 149,
+      "informative": 55,
+      "narrative": 50,
+      "opinion-argument": 48,
+      "research": 43,
+      "revision": 38
     },
-    "gapsWithReason": 24,
+    "gapsWithReason": 12,
     "cellsMissingReason": 0
   },
   "entries": [
@@ -4677,128 +4679,1311 @@
       "descriptor": "Use active and passive voice and the conditional and subjunctive moods for effect, like stressing the actor or expressing uncertainty",
       "flags": [],
       "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-2",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Write informative/explanatory texts that convey complex ideas clearly and accurately through effective selection, organization, and analysis of content.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-2a",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.2a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Introduce a topic; organize complex ideas to show connections and distinctions; include formatting, graphics, and multimedia when they aid comprehension.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-2b",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.2b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Develop the topic with well-chosen, relevant, sufficient facts, extended definitions, concrete details, quotations, and examples suited to the audience.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-2c",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.2c",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Use appropriate, varied transitions to link major sections, create cohesion, and clarify relationships among complex ideas.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-2d",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.2d",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Use precise language and domain-specific vocabulary to manage the complexity of the topic.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-2e",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.2e",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Establish and maintain a formal style and objective tone, following the conventions of the discipline.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-2f",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.2f",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Provide a conclusion that supports the information or explanation presented, e.g., articulating implications or significance.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-3",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Write narratives developing real or imagined experiences with effective technique, well-chosen details, and well-structured event sequences.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-3a",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.3a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Engage the reader by setting out a problem, situation, or observation, establishing point(s) of view, and introducing a narrator and/or characters; progress smoothly.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-3b",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.3b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Use narrative techniques such as dialogue, pacing, description, reflection, and multiple plot lines to develop experiences, events, and characters.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-3c",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.3c",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Use a variety of techniques to sequence events so they build on one another into a coherent whole.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-3d",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.3d",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Use precise words, telling details, and sensory language to convey a vivid picture of experiences, events, setting, and characters.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-3e",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.3e",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Provide a conclusion that follows from and reflects on what is experienced, observed, or resolved in the narrative.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-1",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Write arguments analyzing substantive topics or texts, using valid reasoning and relevant, sufficient evidence.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-1a",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.1a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Introduce precise claims, distinguish them from alternate or opposing claims, and organize claims, counterclaims, reasons, and evidence clearly.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-1b",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.1b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Develop claims and counterclaims fairly with evidence, pointing out strengths and limitations of both while anticipating the audience's knowledge and concerns.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-1c",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.1c",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Use words, phrases, and clauses to link major sections, create cohesion, and clarify relationships among claims, reasons, evidence, and counterclaims.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-1d",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.1d",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Establish and maintain a formal style and objective tone, following the conventions of the discipline.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-1e",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.1e",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Provide a concluding statement or section that follows from and supports the argument.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-7",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.7",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Conduct short and sustained research projects to answer a question or solve a problem, adjusting the inquiry and synthesizing multiple sources.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-8",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.8",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Gather information from multiple authoritative sources using advanced searches, assess each source's usefulness, integrate selectively, avoid plagiarism, and cite in a standard format.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-9",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.9",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Draw evidence from literary or informational texts to support analysis, reflection, and research.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-9a",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.9a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Apply grades 9-10 Reading standards to literature when writing about it.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-9b",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.9b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Apply grades 9-10 Reading standards to literary nonfiction when writing about it.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-10",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.10",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Write routinely over extended and shorter time frames for a range of discipline-specific tasks, purposes, and audiences.",
+      "flags": [
+        "hs_band_scope_sequence_pending",
+        "subdomain_mapping_soft"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-4",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Produce clear, coherent writing with development, organization, and style appropriate to task, purpose, and audience.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-5",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Develop and strengthen writing by planning, revising, editing, rewriting, or trying a new approach, focused on what matters most for purpose and audience.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-9-10-6",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.9-10.6",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Use technology, including the Internet, to produce, publish, and update writing, exploiting technology's ability to link and display information flexibly.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.l-9-10-1",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.9-10.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Demonstrate command of the conventions of standard English grammar and usage when writing or speaking.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.l-9-10-1a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.9-10.1a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Use parallel structure.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.l-9-10-1b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.9-10.1b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Use various types of phrases and clauses to convey specific meanings and add variety and interest to writing or presentations.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.l-9-10-2",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.9-10.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Demonstrate command of the conventions of standard English capitalization, punctuation, and spelling when writing.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.l-9-10-2a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.9-10.2a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Use a semicolon, possibly with a conjunctive adverb, to link closely related independent clauses.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.l-9-10-2b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.9-10.2b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Use a colon to introduce a list or quotation.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.l-9-10-2c",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.9-10.2c",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Spell correctly.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.l-9-10-3",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.9-10.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Apply knowledge of how language functions in different contexts to make effective choices for meaning or style and to comprehend fully when reading or listening.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.l-9-10-3a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "9",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.9-10.3a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Write and edit work to conform to the guidelines of a style manual appropriate to the discipline and writing type.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-2",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Write informative/explanatory texts that convey complex ideas clearly and accurately through effective selection, organization, and analysis of content.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-2a",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.2a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Introduce a topic and organize ideas so each new element builds on what precedes it into a unified whole; include formatting, graphics, and multimedia when helpful.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-2b",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.2b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Develop the topic thoroughly with the most significant and relevant facts, extended definitions, concrete details, quotations, and examples for the audience.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-2c",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.2c",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Use appropriate, varied transitions and syntax to link major sections, create cohesion, and clarify relationships among complex ideas.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-2d",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.2d",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Use precise language, domain-specific vocabulary, and techniques such as metaphor, simile, and analogy to manage the topic's complexity.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-2e",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.2e",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Establish and maintain a formal style and objective tone, following the conventions of the discipline.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-2f",
+      "subject": "writing",
+      "subDomain": "informative",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.2f",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Provide a conclusion that supports the information or explanation presented, e.g., articulating implications or significance.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-3",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Write narratives developing real or imagined experiences with effective technique, well-chosen details, and well-structured event sequences.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-3a",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.3a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Engage the reader by setting out a problem, situation, or observation and its significance, establishing point(s) of view, and introducing a narrator and/or characters; progress smoothly.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-3b",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.3b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Use narrative techniques such as dialogue, pacing, description, reflection, and multiple plot lines to develop experiences, events, and characters.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-3c",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.3c",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Sequence events with varied techniques so they build on one another into a coherent whole and toward a particular tone and outcome.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-3d",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.3d",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Use precise words, telling details, and sensory language to convey a vivid picture of experiences, events, setting, and characters.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-3e",
+      "subject": "writing",
+      "subDomain": "narrative",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.3e",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Provide a conclusion that follows from and reflects on what is experienced, observed, or resolved in the narrative.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-1",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Write arguments analyzing substantive topics or texts, using valid reasoning and relevant, sufficient evidence.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-1a",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.1a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Introduce precise, knowledgeable claims, establish their significance, distinguish them from opposing claims, and logically sequence claims, counterclaims, reasons, and evidence.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-1b",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.1b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Develop claims and counterclaims fairly and thoroughly with the most relevant evidence, anticipating the audience's knowledge, concerns, values, and possible biases.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-1c",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.1c",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Use words, phrases, clauses, and varied syntax to link major sections, create cohesion, and clarify relationships among claims, reasons, evidence, and counterclaims.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-1d",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.1d",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Establish and maintain a formal style and objective tone, following the conventions of the discipline.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-1e",
+      "subject": "writing",
+      "subDomain": "opinion-argument",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.1e",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Provide a concluding statement or section that follows from and supports the argument.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-7",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.7",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Conduct short and sustained research projects to answer a question or solve a problem, adjusting the inquiry and synthesizing multiple sources.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-8",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.8",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Gather information from multiple authoritative sources, assess each source's strengths and limitations for the task, integrate selectively, avoid plagiarism and over-reliance on one source, and cite in a standard format.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-9",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.9",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Draw evidence from literary or informational texts to support analysis, reflection, and research.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-9a",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.9a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Apply grades 11-12 Reading standards to literature when writing about it.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-9b",
+      "subject": "writing",
+      "subDomain": "research",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.9b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Apply grades 11-12 Reading standards to literary nonfiction when writing about it.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-10",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.10",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Write routinely over extended and shorter time frames for a range of discipline-specific tasks, purposes, and audiences.",
+      "flags": [
+        "hs_band_scope_sequence_pending",
+        "subdomain_mapping_soft"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-4",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.4",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Produce clear, coherent writing with development, organization, and style appropriate to task, purpose, and audience.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-5",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.5",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Develop and strengthen writing by planning, revising, editing, rewriting, or trying a new approach, focused on what matters most for purpose and audience.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.w-11-12-6",
+      "subject": "writing",
+      "subDomain": "revision",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "W.11-12.6",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Use technology, including the Internet, to produce, publish, and update writing in response to ongoing feedback, including new arguments or information.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.l-11-12-1",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.11-12.1",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Demonstrate command of the conventions of standard English grammar and usage when writing or speaking.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.l-11-12-1a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.11-12.1a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Apply the understanding that usage is a matter of convention, can change over time, and is sometimes contested.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.l-11-12-1b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.11-12.1b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Resolve issues of complex or contested usage, consulting usage references as needed.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.l-11-12-2",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.11-12.2",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Demonstrate command of the conventions of standard English capitalization, punctuation, and spelling when writing.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.l-11-12-2a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.11-12.2a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Observe hyphenation conventions.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.l-11-12-2b",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.11-12.2b",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Spell correctly.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.l-11-12-3",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.11-12.3",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Apply knowledge of how language functions in different contexts to make effective choices for meaning or style and to comprehend fully when reading or listening.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.ccss-ela.l-11-12-3a",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "11",
+      "source": {
+        "framework": "CCSS-ELA",
+        "code": "L.11-12.3a",
+        "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+        "retrievedAt": "2026-11-05T15:03:50Z"
+      },
+      "descriptor": "Vary syntax for effect, consulting references as needed, and apply an understanding of syntax when studying complex texts.",
+      "flags": [
+        "hs_band_scope_sequence_pending"
+      ],
+      "status": "proposed"
     }
   ],
   "gaps": [
     {
       "subDomain": "opinion-argument",
-      "grade": "9",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
-    },
-    {
-      "subDomain": "opinion-argument",
       "grade": "10",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
-    },
-    {
-      "subDomain": "opinion-argument",
-      "grade": "11",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "opinion-argument",
       "grade": "12",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
-    },
-    {
-      "subDomain": "informative",
-      "grade": "9",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "informative",
       "grade": "10",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
-    },
-    {
-      "subDomain": "informative",
-      "grade": "11",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "informative",
       "grade": "12",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
-    },
-    {
-      "subDomain": "narrative",
-      "grade": "9",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "narrative",
       "grade": "10",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
-    },
-    {
-      "subDomain": "narrative",
-      "grade": "11",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "narrative",
       "grade": "12",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
-    },
-    {
-      "subDomain": "revision",
-      "grade": "9",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "revision",
       "grade": "10",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
-    },
-    {
-      "subDomain": "revision",
-      "grade": "11",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "revision",
       "grade": "12",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
-    },
-    {
-      "subDomain": "research",
-      "grade": "9",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "research",
       "grade": "10",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
-    },
-    {
-      "subDomain": "research",
-      "grade": "11",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "research",
       "grade": "12",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
-    },
-    {
-      "subDomain": "sentence-construction",
-      "grade": "9",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "sentence-construction",
       "grade": "10",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
-    },
-    {
-      "subDomain": "sentence-construction",
-      "grade": "11",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "sentence-construction",
       "grade": "12",
-      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     }
   ],
   "cellsMissingReason": []

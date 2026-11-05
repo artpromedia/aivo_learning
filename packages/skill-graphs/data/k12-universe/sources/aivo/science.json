@@ -300,48 +300,117 @@
   "gaps": [
     {
       "subDomain": "physical-science",
-      "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8"],
-      "reason": "K-8 cells come from the NGSS PS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "life-science",
-      "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8"],
-      "reason": "K-8 cells come from the NGSS LS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "earth-space-science",
-      "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8"],
-      "reason": "K-8 cells come from the NGSS ESS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "engineering-in-science",
-      "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
-      "reason": "whole span comes from the NGSS ETS1 framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "biology",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "whole span comes from the NGSS HS-LS framework retrieval (sources/frameworks), not yet committed"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "chemistry",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "whole span comes from the NGSS HS-PS1 framework retrieval (sources/frameworks), not yet committed; PEs spanning chemistry and physics will carry needs_review"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "physics",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "whole span comes from the NGSS HS-PS2-4 framework retrieval (sources/frameworks), not yet committed; PEs spanning chemistry and physics will carry needs_review"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "earth-space-hs",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "whole span comes from the NGSS HS-ESS1-2 framework retrieval (sources/frameworks), not yet committed"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "environmental-science",
-      "grades": ["9", "10", "11", "12"],
-      "reason": "whole span comes from the NGSS HS-ESS3 framework retrieval (sources/frameworks, with cross-tagged HS-LS2/LS4), not yet committed"
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     }
   ]
 }

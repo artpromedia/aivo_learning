@@ -5,33 +5,33 @@
   "status": "proposed",
   "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
   "counts": {
-    "entries": 200,
+    "entries": 483,
     "descriptorPending": 0,
     "byGrade": {
       "1": 14,
       "2": 14,
-      "3": 15,
+      "3": 87,
       "4": 15,
       "5": 14,
-      "6": 14,
+      "6": 87,
       "7": 14,
       "8": 14,
-      "9": 14,
+      "9": 89,
       "10": 14,
       "11": 14,
       "12": 14,
       "PreK": 13,
-      "K": 17
+      "K": 80
     },
     "bySubDomain": {
-      "civics": 42,
-      "economics": 42,
-      "geography-in-social-studies": 33,
-      "history": 42,
-      "inquiry-and-sources": 5,
+      "civics": 96,
+      "economics": 100,
+      "geography-in-social-studies": 81,
+      "history": 99,
+      "inquiry-and-sources": 71,
       "personal-finance": 36
     },
-    "gapsWithReason": 12,
+    "gapsWithReason": 9,
     "cellsMissingReason": 0
   },
   "entries": [
@@ -228,6 +228,210 @@
       "status": "proposed"
     },
     {
+      "id": "u.social-studies.c3.d2-civ-1-k-2",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.1.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe the roles and responsibilities of people in authority",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-10-k-2",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.10.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Compare one's own point of view with others' perspectives",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-11-k-2",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.11.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how people can work together to make classroom decisions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-12-k-2",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.12.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify and explain how rules work in public settings like classroom and school",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-14-k-2",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.14.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe how people have tried to improve their communities over time",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-2-k-2",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.2.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how everyone, not only official leaders, plays important community roles",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-3-k-2",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.3.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain why rules are needed and what purposes they serve in and out of school",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-5-k-2",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.5.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain what governments are and some functions they perform",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-6-k-2",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.6.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe how communities accomplish shared tasks, set responsibilities, and fill roles of authority",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-7-k-2",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.7.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Apply civic virtues when participating in school settings",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-8-k-2",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.8.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe democratic principles such as equality, fairness, and respect for legitimate authority and rules",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-9-k-2",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.9.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Follow agreed-upon discussion rules and respond attentively to others in group decision making",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
       "id": "u.social-studies.aivo.economics.k.count-tokens-to-buy",
       "subject": "social-studies",
       "subDomain": "economics",
@@ -261,6 +465,227 @@
       },
       "descriptor": "Sort picture cards of needs (food, water, home, clothes) and wants (toys, candy) onto two labeled boards",
       "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-1-k-2",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.1.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how scarcity forces decision making",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-10-k-2",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.10.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain why people save",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-12-k-2",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.12.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe examples of goods and services governments provide",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-13-k-2",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.13.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe examples of capital goods and human capital",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-14-k-2",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.14.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe why people in one country trade goods and services with people in others",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-15-k-2",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.15.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe products made abroad and sold at home, and products made at home and sold abroad",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-2-k-2",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.2.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify benefits and costs of various personal decisions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-3-k-2",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.3.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe the skills and knowledge needed to produce certain goods and services",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-4-k-2",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.4.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe goods and services produced in the local community versus other communities",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-5-k-2",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.5.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify prices of products in a local market",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-6-k-2",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.6.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how people earn income",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-7-k-2",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.7.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe examples of production costs",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-9-k-2",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.9.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe the role of banks in an economy",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
       "status": "proposed"
     },
     {
@@ -300,6 +725,210 @@
       "status": "proposed"
     },
     {
+      "id": "u.social-studies.c3.d2-geo-1-k-2",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.1.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Construct maps, graphs, and other representations of familiar places",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-10-k-2",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.10.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe changes in the physical and cultural characteristics of various world regions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-11-k-2",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.11.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how consuming products connects people to distant places",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-12-k-2",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.12.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify ways a catastrophic disaster may affect people living in a place",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-2-k-2",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.2.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use maps, graphs, and photographs to describe places and the relationships and interactions shaping them",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-3-k-2",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.3.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use maps, globes, and simple geographic models to identify cultural and environmental characteristics of places",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-4-k-2",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.4.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how weather, climate, and other environmental characteristics affect people's lives in a place or region",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-5-k-2",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.5.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe how human activities affect the cultural and environmental characteristics of places or regions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-6-k-2",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.6.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify some cultural and environmental characteristics of specific places",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-7-k-2",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.7.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain why and how people, goods, and ideas move from place to place",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-8-k-2",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.8.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Compare how people in different community types use local and distant environments to meet daily needs",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-9-k-2",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.9.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe connections between a place's physical environment and its economic activities",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
       "id": "u.social-studies.aivo.history.k.celebration-match",
       "subject": "social-studies",
       "subDomain": "history",
@@ -336,6 +965,193 @@
       "status": "proposed"
     },
     {
+      "id": "u.social-studies.c3.d2-his-1-k-2",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.1.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Create a chronological sequence of multiple events",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-10-k-2",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.10.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how historical sources can be used to study the past",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-11-k-2",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.11.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify a historical source's maker, date, and place of origin from information in the source itself",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-12-k-2",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.12.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Generate questions about a historical source in relation to a particular event or development",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-14-k-2",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.14.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Generate possible reasons for a past event or development",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-16-k-2",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.16.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Select which reasons are more likely than others to explain a historical event or development",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-2-k-2",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.2.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Compare life in the past to life today",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-3-k-2",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.3.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Generate questions about individuals and groups who shaped a significant historical change",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-4-k-2",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.4.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Compare perspectives of people in the past with those of people today",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-6-k-2",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.6.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Compare different accounts of the same historical event",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-9-k-2",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.9.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify different kinds of historical sources",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
       "id": "u.social-studies.aivo.inquiry-and-sources.k.look-and-tally",
       "subject": "social-studies",
       "subDomain": "inquiry-and-sources",
@@ -369,6 +1185,261 @@
       },
       "descriptor": "Pick a who, what, or where question card to ask about a mystery object or photo",
       "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-1-k-2",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D1.1.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain why a compelling question matters to the student personally",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-2-k-2",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D1.2.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify disciplinary ideas connected to a compelling question",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-3-k-2",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D1.3.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify facts and concepts connected to a supporting question",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-4-k-2",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D1.4.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Connect supporting questions to compelling questions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-5-k-2",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D1.5.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Determine which kinds of sources will help answer compelling and supporting questions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d3-1-k-2",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D3.1.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Gather relevant information from one or two sources, guided by their origin and structure",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d3-2-k-2",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D3.2.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate a source by distinguishing fact from opinion",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-1-k-2",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D4.1.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Construct an argument with reasons",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-2-k-2",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D4.2.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Construct explanations with correct sequence and relevant information",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-3-k-2",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D4.3.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Present a summary of an argument using print, oral, and digital technologies",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-4-k-2",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D4.4.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Ask and answer questions about arguments",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-5-k-2",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D4.5.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Ask and answer questions about explanations",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-6-k-2",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D4.6.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify and explain a range of local, regional, and global problems and some ways people are addressing them",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-7-k-2",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D4.7.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify ways to take action on local, regional, and global problems",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-8-k-2",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "K",
+      "source": {
+        "framework": "C3",
+        "code": "D4.8.K-2",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use listening, consensus-building, and voting procedures to decide on and take classroom action",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
       "status": "proposed"
     },
     {
@@ -770,6 +1841,244 @@
       "status": "proposed"
     },
     {
+      "id": "u.social-studies.c3.d2-civ-1-3-5",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.1.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Distinguish responsibilities and powers of government officials across levels, branches, times, and places",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-10-3-5",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.10.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify the beliefs, experiences, perspectives, and values behind their own and others' views on civic issues",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-11-3-5",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.11.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Compare decision-making procedures across classroom, school, government, and society",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-12-3-5",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.12.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how rules and laws change society and how people change rules and laws",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-13-3-5",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.13.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how policies are developed to address public problems",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-14-3-5",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.14.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Illustrate historical and contemporary means of changing society",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-2-3-5",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.2.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how democracy depends on responsible participation and what that implies for individuals",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-3-3-5",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.3.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Examine the origins and purposes of rules, laws, and key U.S. constitutional provisions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-4-3-5",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.4.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how groups make rules that create responsibilities and protect freedoms",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-5-3-5",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.5.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain the origins, functions, and structure of different government systems, including those of the U.S. and state constitutions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-6-3-5",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.6.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe how people benefit from and are challenged by working together through government, workplaces, organizations, and families",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-7-3-5",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.7.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Apply civic virtues and democratic principles in school settings",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-8-3-5",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.8.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify core civic virtues and democratic principles guiding government, society, and communities",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-9-3-5",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.9.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use deliberative processes when making group decisions or judgments",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
       "id": "u.social-studies.aivo.economics.3.price-up-or-down",
       "subject": "social-studies",
       "subDomain": "economics",
@@ -803,6 +2112,261 @@
       },
       "descriptor": "Explain why two groups trade after a specialization game, naming what each side makes best",
       "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-1-3-5",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.1.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Compare benefits and costs of individual choices",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-10-3-5",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.10.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain what interest rates are",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-11-3-5",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.11.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain the meaning of inflation, deflation, and unemployment",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-12-3-5",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.12.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how government pays for the goods and services it provides",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-13-3-5",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.13.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe how better capital goods and improved human capital raise productivity",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-14-3-5",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.14.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how trade increases economic interdependence among nations",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-15-3-5",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.15.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how growing economic interdependence affects different groups within participating nations",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-2-3-5",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.2.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify positive and negative incentives that influence people's decisions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-3-3-5",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.3.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify examples of human capital, physical capital, and natural resources used to produce goods and services",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-4-3-5",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.4.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain why individuals and businesses specialize and trade",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-5-3-5",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.5.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how money makes exchange easier",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-6-3-5",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.6.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how investing in human capital relates to productivity and future income",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-7-3-5",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.7.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how profits influence sellers in markets",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-8-3-5",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.8.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify examples of external benefits and costs",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-9-3-5",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.9.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe the role of other financial institutions in an economy",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
       "status": "proposed"
     },
     {
@@ -842,6 +2406,210 @@
       "status": "proposed"
     },
     {
+      "id": "u.social-studies.c3.d2-geo-1-3-5",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.1.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Construct maps and graphic representations of familiar and unfamiliar places",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-10-3-5",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.10.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain why environmental characteristics vary among world regions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-11-3-5",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.11.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe how spatial patterns of economic activity in a place change over time through interaction with nearby and distant places",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-12-3-5",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.12.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how natural and human-made catastrophes in one place affect people in other places",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-2-3-5",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.2.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use maps, satellite images, and photographs to relate the locations of places and regions to their environmental characteristics",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-3-3-5",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.3.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use maps of different scales to describe where cultural and environmental characteristics are located",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-4-3-5",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.4.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how culture shapes the way people modify and adapt to their environments",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-5-3-5",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.5.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how the cultural and environmental characteristics of places change over time",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-6-3-5",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.6.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe how environmental and cultural characteristics influence population distribution in places or regions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-7-3-5",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.7.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how cultural and environmental characteristics affect the distribution and movement of people, goods, and ideas",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-8-3-5",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.8.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how human settlement and movement relate to the location and use of natural resources",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-9-3-5",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.9.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze how catastrophic environmental and technological events affect human settlements and migration",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
       "id": "u.social-studies.aivo.history.3.cause-effect-chain",
       "subject": "social-studies",
       "subDomain": "history",
@@ -876,6 +2644,533 @@
       "descriptor": "Describe daily life of an Indigenous nation of their region before European contact and name one change after it",
       "flags": [
         "sme_accuracy_review"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-1-3-5",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.1.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Create and use a chronological sequence of related events to compare developments happening at the same time",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-10-3-5",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.10.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Compare information different historical sources provide about the past",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-11-3-5",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.11.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Infer a historical source's intended audience and purpose from information in the source itself",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-12-3-5",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.12.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Generate questions about multiple historical sources and their relationships to particular events and developments",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-13-3-5",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.13.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use a source's maker, date, origin, audience, and purpose to judge its usefulness for studying a topic",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-14-3-5",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.14.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain probable causes and effects of events and developments",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-16-3-5",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.16.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use evidence to develop a claim about the past",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-17-3-5",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.17.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Summarize the central claim in a secondary work of history",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-2-3-5",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.2.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Compare life in specific historical periods to life today",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-3-3-5",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.3.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Generate questions about individuals and groups who shaped significant historical changes and continuities",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-4-3-5",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.4.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain why individuals and groups in the same historical period held different perspectives",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-5-3-5",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.5.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain connections between historical contexts and people's perspectives at the time",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-6-3-5",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.6.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe how people's perspectives shaped the historical sources they created",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-9-3-5",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.9.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Summarize how different kinds of historical sources are used to explain past events",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-1-3-5",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D1.1.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain why compelling questions matter to other people such as peers and adults",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-2-3-5",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D1.2.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify disciplinary concepts tied to a compelling question that are open to differing interpretations",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-3-3-5",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D1.3.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify disciplinary concepts tied to a supporting question that are open to interpretation",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-4-3-5",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D1.4.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how supporting questions help answer compelling questions in an inquiry",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-5-3-5",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D1.5.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Determine helpful kinds of sources for the questions, considering people's differing opinions about how to answer them",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d3-1-3-5",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D3.1.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Gather relevant information from multiple sources, guided by origin, structure, and context",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d3-2-3-5",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D3.2.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use fact-versus-opinion distinctions to judge the credibility of multiple sources",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d3-3-3-5",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D3.3.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify evidence drawing information from multiple sources in response to compelling questions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d3-4-3-5",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D3.4.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use evidence to develop claims in response to compelling questions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-1-3-5",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D4.1.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Construct arguments using claims and evidence from multiple sources",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-2-3-5",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D4.2.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Construct explanations using reasoning, correct sequence, examples, and details with relevant information and data",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-3-3-5",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D4.3.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Present summaries of arguments and explanations to audiences outside the classroom using print, oral, and digital technologies",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-4-3-5",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D4.4.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Critique arguments",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-5-3-5",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D4.5.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Critique explanations",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-6-3-5",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D4.6.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use disciplinary concepts to explain challenges and opportunities people have faced in addressing local to global problems across times and places",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-7-3-5",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D4.7.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain strategies for working alone and together on local to global problems and predict the possible results of those actions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-8-3-5",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "3",
+      "source": {
+        "framework": "C3",
+        "code": "D4.8.3-5",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use a range of deliberative and democratic procedures to decide and act on civic problems in classroom and school",
+      "flags": [
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -1320,6 +3615,244 @@
       "status": "proposed"
     },
     {
+      "id": "u.social-studies.c3.d2-civ-1-6-8",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.1.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Distinguish the powers and responsibilities of citizens, parties, interest groups, and media in varied contexts",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-10-6-8",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.10.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how personal interests, civic virtues, and democratic principles bear on public issues and problems",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-11-6-8",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.11.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Differentiate decision-making procedures in classroom, school, civil society, and government by their intended civic purposes",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-12-6-8",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.12.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Assess actual and proposed rules and laws as ways to address public problems",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-13-6-8",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.13.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze the purposes, implementation, and consequences of public policies in multiple settings",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-14-6-8",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.14.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Compare historical and contemporary ways of changing societies and promoting the common good",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-2-6-8",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.2.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain specific citizen roles such as voter, juror, taxpayer, service member, petitioner, protester, and office-holder",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-3-6-8",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.3.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Examine the origins, purposes, and impact of constitutions, laws, treaties, and international agreements",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-4-6-8",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.4.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain the powers and limits of the three branches, public officials, and bureaucracies at different levels in the U.S. and other countries",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-5-6-8",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.5.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain origins, functions, and structure of government with reference to the U.S. Constitution, state constitutions, and other systems",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-6-6-8",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.6.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe how political, civil, and economic organizations shape people's lives",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-7-6-8",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.7.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Apply civic virtues and democratic principles in school and community settings",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-8-6-8",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.8.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze ideas and principles in U.S. founding documents and their influence on the social and political system",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-9-6-8",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.9.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Compare deliberative processes used by varied groups in varied settings",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
       "id": "u.social-studies.aivo.economics.6.economic-systems-sort",
       "subject": "social-studies",
       "subDomain": "economics",
@@ -1358,6 +3891,261 @@
       "status": "proposed"
     },
     {
+      "id": "u.social-studies.c3.d2-eco-1-6-8",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.1.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how economic decisions affect the well-being of individuals, businesses, and society",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-10-6-8",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.10.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how interest rate changes affect borrowing and investing",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-11-6-8",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.11.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use data to evaluate employment, unemployment, inflation, production, income, and growth in the economy",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-12-6-8",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.12.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how inflation, deflation, and unemployment affect different groups",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-13-6-8",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.13.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain why living standards rise as productivity improves",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-14-6-8",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.14.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain trade barriers and how they influence trade among nations",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-15-6-8",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.15.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain the benefits and costs of trade policies for individuals, businesses, and society",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-2-6-8",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.2.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate alternative solutions to current economic issues by their benefits and costs for groups and society",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-3-6-8",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.3.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain the roles of buyers and sellers in product, labor, and financial markets",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-4-6-8",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.4.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe how competition determines prices and wages in a market economy",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-5-6-8",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.5.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how money facilitates exchange by lowering transactional costs",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-6-6-8",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.6.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how supply and demand changes move prices and quantities of goods, services, labor, credit, and currencies",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-7-6-8",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.7.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze the role of innovation and entrepreneurship in a market economy",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-8-6-8",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.8.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how external benefits and costs influence market outcomes",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-9-6-8",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.9.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe the roles of corporations, non-profits, and labor unions in a market economy",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
       "id": "u.social-studies.aivo.geography-in-social-studies.6.flood-farming-civilizations",
       "subject": "social-studies",
       "subDomain": "geography-in-social-studies",
@@ -1381,6 +4169,210 @@
       },
       "descriptor": "Use climate, resource, and terrain maps to explain why one ancient trade route ran where it did",
       "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-1-6-8",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.1.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Construct maps that represent and explain spatial patterns of cultural and environmental characteristics",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-10-6-8",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.10.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze how cultural and environmental characteristics vary among world regions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-11-6-8",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.11.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how environmental characteristics and goods production shape the spatial patterns of world trade",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-12-6-8",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.12.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how global shifts in population distribution affect land use in particular places",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-2-6-8",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.2.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use maps, satellite images, and photographs to relate locations of places and regions to changes in their environmental characteristics",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-3-6-8",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.3.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use paper and electronic mapping and graphing techniques to represent and analyze spatial patterns of environmental and cultural characteristics",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-4-6-8",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.4.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how cultural patterns and economic decisions influence environments and daily life in nearby and distant places",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-5-6-8",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.5.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze the combinations of cultural and environmental characteristics that make places similar to and different from each other",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-6-6-8",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.6.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how physical and human characteristics of places and regions connect to human identities and cultures",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-7-6-8",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.7.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how transportation and communication changes influence connections among settlements and the spread of ideas and cultural practices",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-8-6-8",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.8.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze how human-environment relationships extend or contract spatial patterns of settlement and movement",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-9-6-8",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.9.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate how long-term human-induced environmental change influences spatial patterns of conflict and cooperation",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
       "status": "proposed"
     },
     {
@@ -1422,6 +4414,550 @@
       "descriptor": "Explain how farming surpluses led to cities, specialized jobs, and writing, using one ancient civilization as the example",
       "flags": [
         "sme_accuracy_review"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-1-6-8",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.1.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze connections among events and developments within broader historical contexts",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-10-6-8",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.10.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Detect possible gaps in the historical record using evidence from different kinds of historical sources",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-11-6-8",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.11.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use other sources to infer a plausible maker, date, origin, and audience for sources where this is not easily identified",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-12-6-8",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.12.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use questions about multiple sources to identify further areas of inquiry and additional sources",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-13-6-8",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.13.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate a source's relevancy and utility from information such as maker, date, origin, audience, and purpose",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-14-6-8",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.14.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain multiple causes and effects of past events and developments",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-15-6-8",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.15.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate the relative influence of various causes of past events and developments",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-16-6-8",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.16.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Organize applicable evidence into a coherent argument about the past",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-17-6-8",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.17.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Compare central arguments of secondary history works on related topics across media",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-2-6-8",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.2.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Classify series of historical events and developments as examples of change and/or continuity",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-3-6-8",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.3.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use questions about individuals and groups to analyze why they and their developments are seen as historically significant",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-4-6-8",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.4.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze multiple factors that shaped people's perspectives in different historical eras",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-5-6-8",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.5.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how and why people's perspectives have changed over time",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-6-6-8",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.6.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze how creators' perspectives influenced what information their historical sources contain",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-9-6-8",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.9.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Classify the kinds of historical sources used in a secondary interpretation",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-1-6-8",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D1.1.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how a question captures key ideas of the field",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-2-6-8",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D1.2.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain where experts agree on interpreting and applying disciplinary concepts linked to a compelling question",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-3-6-8",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D1.3.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain where experts agree on interpreting and applying disciplinary concepts linked to a supporting question",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-4-6-8",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D1.4.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how supporting and compelling questions reinforce each other",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-5-6-8",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D1.5.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Determine helpful kinds of sources for the questions, considering the multiple points of view the sources represent",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d3-1-6-8",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D3.1.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Gather relevant information from multiple sources, guided by origin, authority, structure, context, and corroborative value",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d3-2-6-8",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D3.2.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate a source's credibility by determining its relevance and intended use",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d3-3-6-8",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D3.3.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify evidence from multiple sources that supports claims, noting its limitations",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d3-4-6-8",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D3.4.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Develop claims and counterclaims while noting the strengths and limitations of both",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-1-6-8",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D4.1.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Construct arguments from claims and multi-source evidence while acknowledging the arguments' strengths and limitations",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-2-6-8",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D4.2.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Construct explanations with reasoning, sequence, examples, and data while acknowledging their strengths and weaknesses",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-3-6-8",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D4.3.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Present adapted arguments and explanations on topics of interest to outside audiences and venues using print, oral, and digital technologies",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-4-6-8",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D4.4.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Critique arguments for credibility",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-5-6-8",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D4.5.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Critique the structure of explanations",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-6-6-8",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D4.6.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use multiple disciplinary lenses to analyze how a problem manifests at local, regional, and global levels over time, with its causes and the challenges of addressing it",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-7-6-8",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D4.7.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Assess individual and collective capacity to act on local to global problems, weighing levers of power, strategies, and potential outcomes",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-8-6-8",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "6",
+      "source": {
+        "framework": "C3",
+        "code": "D4.8.6-8",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Apply deliberative and democratic procedures to decide and act in classroom, school, and out-of-school civic contexts",
+      "flags": [
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -1866,6 +5402,244 @@
       "status": "proposed"
     },
     {
+      "id": "u.social-studies.c3.d2-civ-1-9-12",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.1.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Distinguish powers and responsibilities of local, state, tribal, national, and international civic and political institutions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-10-9-12",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.10.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze the impact and proper role of personal interests and perspectives in applying civic virtues, democratic principles, and rights",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-11-9-12",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.11.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate governmental decision-making procedures at multiple levels by the civic purposes they achieve",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-12-9-12",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.12.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze how people use and challenge laws at all levels to address public issues",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-13-9-12",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.13.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate public policies by their intended and unintended outcomes and consequences",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-14-9-12",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.14.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze historical, contemporary, and emerging ways of changing societies, promoting the common good, and protecting rights",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-2-9-12",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.2.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze citizens' role in the U.S. political system using theories of democracy, participation trends, and models from other countries",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-3-9-12",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.3.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze how constitutions, laws, treaties, and international agreements maintain national and international order",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-4-9-12",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.4.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how the U.S. Constitution sets up a government whose powers, responsibilities, and limits have changed and remain contested",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-5-9-12",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.5.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate how effectively citizens and institutions address social and political problems at various levels",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-6-9-12",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.6.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Critique relationships among governments, civil societies, and economic markets",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-7-9-12",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.7.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Apply civic virtues and democratic principles when working with others",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-8-9-12",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.8.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate social and political systems across contexts, times, and places that promote civic virtues and enact democratic principles",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-civ-9-9-12",
+      "subject": "social-studies",
+      "subDomain": "civics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Civ.9.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use appropriate deliberative processes in multiple settings",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
       "id": "u.social-studies.aivo.economics.9.cost-benefit-decision",
       "subject": "social-studies",
       "subDomain": "economics",
@@ -1902,6 +5676,261 @@
       "status": "proposed"
     },
     {
+      "id": "u.social-studies.c3.d2-eco-1-9-12",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.1.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze how incentives shape choices that may yield policies with varied costs and benefits for different groups",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-10-9-12",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.10.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use current data to explain how changes in spending, production, and money supply affect economic conditions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-11-9-12",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.11.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use economic indicators to analyze the current and future state of the economy",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-12-9-12",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.12.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate choices of monetary and fiscal policy under varied economic conditions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-13-9-12",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.13.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain why technology advances and investment in capital goods and human capital increase growth and living standards",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-14-9-12",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.14.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze the role of comparative advantage in international trade",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-15-9-12",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.15.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how globalization trends and policies affect growth, labor, rights, the environment, and resource and income distribution",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-2-9-12",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.2.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use marginal benefits and costs to argue for or against a solution to an economic issue",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-3-9-12",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.3.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze how incentives shape what a market system produces and distributes",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-4-9-12",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.4.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate the extent of competition among sellers and buyers in specific markets",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-5-9-12",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.5.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe the consequences of competition in specific markets",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-6-9-12",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.6.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Generate possible explanations for government involvement in markets when inefficiencies exist",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-7-9-12",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.7.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use benefits and costs to judge how well government policies improve market outcomes",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-8-9-12",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.8.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe intended and unintended consequences of government policies meant to improve market outcomes",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-eco-9-9-12",
+      "subject": "social-studies",
+      "subDomain": "economics",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Eco.9.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Describe how institutions like property rights and the rule of law support a market economy",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
       "id": "u.social-studies.aivo.geography-in-social-studies.9.border-change-maps",
       "subject": "social-studies",
       "subDomain": "geography-in-social-studies",
@@ -1925,6 +5954,210 @@
       },
       "descriptor": "Evaluate how a resource (oil, water, rare minerals) shapes relations between two countries in one case study",
       "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-1-9-12",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.1.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use geospatial technologies to create maps displaying and explaining spatial patterns of cultural and environmental characteristics",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-10-9-12",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.10.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate how changes in a place's environmental and cultural characteristics influence spatial patterns of trade and land use",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-11-9-12",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.11.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate how economic globalization and growing use of scarce resources drive conflict and cooperation within and among countries",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-12-9-12",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.12.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate the consequences of human-made and natural catastrophes on global trade, politics, and migration",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-2-9-12",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.2.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use maps, satellite images, and photographs to relate locations of places and regions to their political, cultural, and economic dynamics",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-3-9-12",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.3.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use geographic data to analyze variation in spatial patterns of cultural and environmental characteristics at multiple scales",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-4-9-12",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.4.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze interactions within and between human and physical systems to explain their reciprocal influences",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-5-9-12",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.5.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate how political and economic decisions over time have shaped cultural and environmental characteristics of places and regions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-6-9-12",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.6.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate how human settlement activities impact the environmental and cultural characteristics of places and regions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-7-9-12",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.7.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze how historical events and the spatial diffusion of ideas, technologies, and practices have shaped migration and population distribution",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-8-9-12",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.8.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate how economic activities and political decisions affect spatial patterns in and among urban, suburban, and rural regions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-geo-9-9-12",
+      "subject": "social-studies",
+      "subDomain": "geography-in-social-studies",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.Geo.9.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate how long-term climate variability influences migration, settlement, resource use, and land use from local to global scales",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
       "status": "proposed"
     },
     {
@@ -1966,6 +6199,584 @@
       "descriptor": "Rank four long-term causes of World War I with one piece of evidence for each ranking",
       "flags": [
         "sme_accuracy_review"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-1-9-12",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.1.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate how events and developments were shaped by unique circumstances of time and place and broader historical contexts",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-10-9-12",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.10.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Detect possible limitations in varied historical evidence and differing secondary interpretations",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-11-9-12",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.11.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Critique a source's usefulness for a specific inquiry based on its maker, date, origin, audience, and purpose",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-12-9-12",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.12.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use questions about multiple sources to pursue further inquiry and investigate additional sources",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-13-9-12",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.13.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Critique the appropriateness of the historical sources used in a secondary interpretation",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-14-9-12",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.14.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze multiple, complex causes and effects of past events",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-15-9-12",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.15.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Distinguish long-term causes from triggering events when developing a historical argument",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-16-9-12",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.16.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Integrate evidence from multiple sources and interpretations into a reasoned argument about the past",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-17-9-12",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.17.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Critique central arguments of secondary history works on related topics across media for historical accuracy",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-2-9-12",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.2.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze change and continuity across historical eras",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-3-9-12",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.3.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use questions about individuals and groups to assess how the significance of their actions changes over time with historical context",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-4-9-12",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.4.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze complex, interacting factors that shaped people's perspectives in different historical eras",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-5-9-12",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.5.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze how historical contexts shaped and continue to shape people's perspectives",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-6-9-12",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.6.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze how the perspectives of history's writers shaped the history they produced",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-7-9-12",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.7.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how present-day perspectives shape interpretations of the past",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-8-9-12",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.8.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze how current interpretations of the past are limited by how well available sources represent perspectives of people at the time",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d2-his-9-9-12",
+      "subject": "social-studies",
+      "subDomain": "history",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D2.His.9.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Analyze the relationship between historical sources and the secondary interpretations built from them",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-1-9-12",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D1.1.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how a question reflects an enduring issue in the field",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-2-9-12",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D1.2.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain where experts agree and disagree on interpreting and applying disciplinary concepts linked to a compelling question",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-3-9-12",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D1.3.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain where experts agree and disagree on interpreting and applying disciplinary concepts linked to a supporting question",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-4-9-12",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D1.4.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Explain how supporting questions advance an inquiry and how source work generates new compelling and supporting questions",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d1-5-9-12",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D1.5.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Determine helpful kinds of sources for the questions, weighing points of view, source types available, and potential uses",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d3-1-9-12",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D3.1.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Gather relevant information from sources spanning a wide range of views, guided by origin, authority, structure, context, and corroborative value",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d3-2-9-12",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D3.2.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Evaluate a source's credibility by examining how experts value it",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d3-3-9-12",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D3.3.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Identify evidence drawn directly and substantively from multiple sources, detecting inconsistencies to revise or strengthen claims",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d3-4-9-12",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D3.4.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Refine claims and counterclaims for precision and significance while noting the strengths and limitations of both",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-1-9-12",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D4.1.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Construct arguments with precise, knowledgeable claims and multi-source evidence, acknowledging counterclaims and evidentiary weaknesses",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-2-9-12",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D4.2.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Construct explanations with sound reasoning, appropriate sequence, and pertinent data, acknowledging strengths and weaknesses relative to purpose",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-3-9-12",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D4.3.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Present adapted arguments and explanations with evocative ideas and perspectives to a range of outside audiences and venues using print, oral, and digital technologies",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-4-9-12",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D4.4.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Critique how claims and evidence are used in arguments, judging credibility",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-5-9-12",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D4.5.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Critique the reasoning, sequencing, and supporting details of explanations",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-6-9-12",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D4.6.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Use disciplinary and interdisciplinary lenses to understand the characteristics, causes, and contexts of local to global problems and the challenges of addressing them over time and place",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-7-9-12",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D4.7.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Assess options for individual and collective action on local to global problems through self-reflection, strategy identification, and complex causal reasoning",
+      "flags": [
+        "band_scope_sequence_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.social-studies.c3.d4-8-9-12",
+      "subject": "social-studies",
+      "subDomain": "inquiry-and-sources",
+      "grade": "9",
+      "source": {
+        "framework": "C3",
+        "code": "D4.8.9-12",
+        "url": "https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf",
+        "retrievedAt": "2026-11-05T15:34:56Z"
+      },
+      "descriptor": "Apply a range of deliberative and democratic strategies and procedures to decide and act in classroom, school, and out-of-school civic contexts",
+      "flags": [
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2544,62 +7355,47 @@
     {
       "subDomain": "inquiry-and-sources",
       "grade": "1",
-      "reason": "C3 inquiry indicators pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "inquiry-and-sources",
       "grade": "2",
-      "reason": "C3 inquiry indicators pending official retrieval"
-    },
-    {
-      "subDomain": "inquiry-and-sources",
-      "grade": "3",
-      "reason": "C3 inquiry indicators pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "inquiry-and-sources",
       "grade": "4",
-      "reason": "C3 inquiry indicators pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "inquiry-and-sources",
       "grade": "5",
-      "reason": "C3 inquiry indicators pending official retrieval"
-    },
-    {
-      "subDomain": "inquiry-and-sources",
-      "grade": "6",
-      "reason": "C3 inquiry indicators pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "inquiry-and-sources",
       "grade": "7",
-      "reason": "C3 inquiry indicators pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "inquiry-and-sources",
       "grade": "8",
-      "reason": "C3 inquiry indicators pending official retrieval"
-    },
-    {
-      "subDomain": "inquiry-and-sources",
-      "grade": "9",
-      "reason": "C3 inquiry indicators pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "inquiry-and-sources",
       "grade": "10",
-      "reason": "C3 inquiry indicators pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "inquiry-and-sources",
       "grade": "11",
-      "reason": "C3 inquiry indicators pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     },
     {
       "subDomain": "inquiry-and-sources",
       "grade": "12",
-      "reason": "C3 inquiry indicators pending official retrieval"
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
     }
   ],
   "cellsMissingReason": []
