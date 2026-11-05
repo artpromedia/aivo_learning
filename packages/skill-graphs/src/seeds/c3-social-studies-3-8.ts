@@ -35,6 +35,15 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "C3", code: "D1.1.3-5" }],
       prerequisites: [],
+      subDomain: "inquiry-and-sources",
+      universeRefs: ["u.social-studies.c3.d1-1-3-5"],
+      evidenceStatements: [
+        "Writes or dictates a focused question about how people live or work in a community",
+        "Tells or writes why classmates or adults would also want the question answered",
+      ],
+      // Graph-local entry point: the true prerequisite (D1.1.K-2's skill)
+      // lives in the attested c3-social-studies-k2 graph.
+      entryPoint: true,
     },
     {
       id: "c3.3.D2.His.1",
@@ -44,6 +53,15 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "C3", code: "D2.His.1.3-5" }],
       prerequisites: [],
+      subDomain: "history",
+      universeRefs: ["u.social-studies.c3.d2-his-1-3-5"],
+      evidenceStatements: [
+        "Orders pictures or notes of a community's changes in time order and marks one thing that stayed the same across them",
+        "Describes one change in the community and roughly when it happened",
+      ],
+      // Graph-local entry point: the true prerequisite (D2.His.1.K-2's
+      // skill) lives in the attested social-studies-k12-depth graph.
+      entryPoint: true,
     },
     {
       id: "c3.3.D2.Geo.2",
@@ -53,6 +71,15 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "C3", code: "D2.Geo.2.3-5" }],
       prerequisites: [],
+      subDomain: "geography-in-social-studies",
+      universeRefs: ["u.social-studies.c3.d2-geo-2-3-5"],
+      evidenceStatements: [
+        "Uses a map's key, scale markings, and compass directions to describe where a nearby place is",
+        "Answers location questions, such as what lies north of the park, from the map",
+      ],
+      // Graph-local entry point: the true prerequisite (D2.Geo.2.K-2's
+      // skill) lives in the attested social-studies-k12-depth graph.
+      entryPoint: true,
     },
     {
       id: "c3.3.D2.Civ.6",
@@ -62,6 +89,18 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "C3", code: "D2.Civ.6.3-5" }],
       prerequisites: [],
+      subDomain: "civics",
+      // Covers the organizational-roles side of the entry; the entry's
+      // benefits/challenges analysis is the draft remainder skill
+      // c3.3.D2.Civ.6.benefits-challenges in k12w1-social-studies-k-8.
+      universeRefs: ["u.social-studies.c3.d2-civ-6-3-5"],
+      evidenceStatements: [
+        "Names several community jobs and the shared need each one serves",
+        "Explains one way local leaders are chosen, such as by election or appointment",
+      ],
+      // Graph-local entry point: the true prerequisites (K-2 civics
+      // skills) live in the attested K-2 graphs.
+      entryPoint: true,
     },
 
     // ---- Grade 4: State / region history & geography ----
@@ -73,6 +112,12 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "C3", code: "D2.His.4.3-5" }],
       prerequisites: ["c3.3.D2.His.1"],
+      subDomain: "history",
+      universeRefs: ["u.social-studies.c3.d2-his-4-3-5"],
+      evidenceStatements: [
+        "Retells one event from two participants' viewpoints, keeping the facts the same",
+        "Explains one reason the two people experienced or remembered the event differently",
+      ],
     },
     {
       id: "c3.4.D2.Geo.6",
@@ -82,6 +127,15 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "C3", code: "D2.Geo.6.3-5" }],
       prerequisites: ["c3.3.D2.Geo.2"],
+      subDomain: "geography-in-social-studies",
+      // Covers the entry's environmental settlement reasons; the cultural
+      // pull factors are the draft remainder skill
+      // c3.3.D2.Geo.6.cultural-reasons in k12w1-social-studies-k-8.
+      universeRefs: ["u.social-studies.c3.d2-geo-6-3-5"],
+      evidenceStatements: [
+        "Explains why people settled near a river, coast, or mountain pass in a mapped example",
+        "Predicts which of two mapped sites more people would settle at and gives an environmental reason",
+      ],
     },
     {
       id: "c3.4.D2.Eco.1",
@@ -91,6 +145,15 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "C3", code: "D2.Eco.1.3-5" }],
       prerequisites: [],
+      subDomain: "economics",
+      universeRefs: ["u.social-studies.c3.d2-eco-1-3-5"],
+      evidenceStatements: [
+        "Lists one benefit and one cost for each of two options before picking one",
+        "Explains a decision by comparing what is gained with what is given up",
+      ],
+      // Graph-local entry point: the true prerequisite (D2.Eco.1.K-2's
+      // skill) lives in the attested social-studies-k12-depth graph.
+      entryPoint: true,
     },
 
     // ---- Grade 5: US history foundations ----
@@ -103,6 +166,12 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "5",
       frameworkRefs: [{ framework: "C3", code: "D2.His.1.3-5" }],
       prerequisites: ["c3.4.D2.His.2"],
+      subDomain: "history",
+      universeRefs: ["u.social-studies.c3.d2-his-1-3-5"],
+      evidenceStatements: [
+        "Places major early-American events in order on a timeline with era labels",
+        "Uses the finished timeline to tell which of two developments came first",
+      ],
     },
     {
       id: "c3.5.D2.Civ.2",
@@ -113,6 +182,12 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "5",
       frameworkRefs: [{ framework: "C3", code: "D2.Civ.2.3-5" }],
       prerequisites: ["c3.3.D2.Civ.6"],
+      subDomain: "civics",
+      universeRefs: ["u.social-studies.c3.d2-civ-2-3-5"],
+      evidenceStatements: [
+        "Names rights community members hold and responsibilities that go with them, with an everyday example of each",
+        "Matches scenarios to the right or the responsibility each one shows",
+      ],
     },
     {
       id: "c3.5.D3.Src.1",
@@ -122,6 +197,12 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "5",
       frameworkRefs: [{ framework: "C3", code: "D3.1.3-5" }],
       prerequisites: ["c3.3.D1.Q1"],
+      subDomain: "inquiry-and-sources",
+      universeRefs: ["u.social-studies.c3.d3-1-3-5"],
+      evidenceStatements: [
+        "Sorts provided sources into helps-my-question and does-not-help piles and explains one sorting decision",
+        "Points out who made a source and when, and tells how that affects whether to trust it for the question",
+      ],
     },
 
     // ---- Grade 6: Ancient & classical civilizations ----
@@ -134,6 +215,12 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "6",
       frameworkRefs: [{ framework: "C3", code: "D2.His.14.6-8" }],
       prerequisites: ["c3.5.D2.His.3"],
+      subDomain: "history",
+      universeRefs: ["u.social-studies.c3.d2-his-14-6-8"],
+      evidenceStatements: [
+        "Explains at least two causes behind an ancient society's rise or fall, citing the provided materials",
+        "Describes one effect that followed the change and who felt it",
+      ],
     },
     {
       id: "c3.6.D2.Geo.4",
@@ -166,6 +253,12 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "C3", code: "D2.His.14.6-8" }],
       prerequisites: ["c3.6.D2.His.2"],
+      subDomain: "history",
+      universeRefs: ["u.social-studies.c3.d2-his-14-6-8"],
+      evidenceStatements: [
+        "Identifies political, economic, and social causes of one major historical change, at least one of each",
+        "Explains which effects of the change followed from which causes, for two cause-effect pairs",
+      ],
     },
     {
       id: "c3.7.D2.Geo.9",
@@ -185,6 +278,15 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "C3", code: "D3.2.6-8" }],
       prerequisites: ["c3.5.D3.Src.1"],
+      subDomain: "inquiry-and-sources",
+      // Covers the entry's corroboration side; the relevance-and-
+      // intended-use credibility test is the draft skill c3.6.D3.Src.2
+      // in k12w1-social-studies-k-8.
+      universeRefs: ["u.social-studies.c3.d3-2-6-8"],
+      evidenceStatements: [
+        "Compares two or more sources on the same event and lists where they agree and where they differ",
+        "Uses a disagreement between the sources to say which point needs more checking before it is believed",
+      ],
     },
 
     // ---- Grade 8: US history (1763–present) ----
@@ -207,6 +309,12 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "8",
       frameworkRefs: [{ framework: "C3", code: "D2.Civ.4.6-8" }],
       prerequisites: ["c3.5.D2.Civ.2"],
+      subDomain: "civics",
+      universeRefs: ["u.social-studies.c3.d2-civ-4-6-8"],
+      evidenceStatements: [
+        "Explains one real example of each branch limiting another, such as a veto, an override, and judicial review",
+        "Names which branch is being checked and which is checking in provided scenarios",
+      ],
     },
     {
       id: "c3.8.D2.Eco.6",
@@ -217,6 +325,15 @@ export const c3SocialStudies3To8: SkillGraph = {
       gradeBand: "8",
       frameworkRefs: [{ framework: "C3", code: "D2.Eco.6.6-8" }],
       prerequisites: ["c3.6.D2.Eco.3"],
+      subDomain: "economics",
+      // Covers the entry's price-as-allocation-signal side; the
+      // supply-and-demand shift mechanics are the draft remainder skill
+      // c3.6.D2.Eco.6.supply-demand-shifts in k12w1-social-studies-k-8.
+      universeRefs: ["u.social-studies.c3.d2-eco-6-6-8"],
+      evidenceStatements: [
+        "Explains how a price change steers producers toward or away from making a good, using a provided case",
+        "Explains how prices and incentives decide who ends up with a scarce good in that case",
+      ],
     },
     {
       id: "c3.8.D4.Com.2",
