@@ -32,6 +32,8 @@ import {
   dedupeStandardCodes,
   deterministicMapping,
   effectiveValidated,
+  findGraphSkill,
+  graphsForSubject,
   isFragmentOf,
   objectiveStandardsForMatching,
   skillsForStandardCode,
@@ -97,6 +99,17 @@ test("grade-prefixed codes map only to skills of THEIR grade (the code's grade w
     const m = map([{ code, validated: false }], null);
     assert.ok(m, code);
     assert.ok(m!.skillRefs.every((r) => r.skillId.startsWith(`ccss-math.${code[0]}.`)), code);
+  }
+});
+
+test("draft skills never enter objective-mapping candidates but stored references still resolve", () => {
+  const draftSkillId = "ccss-math.4.OA.A.3.modeling";
+  assert.equal(findGraphSkill(draftSkillId)?.graph.status, "draft");
+  assert.ok(graphsForSubject("math").every((g) => g.status !== "draft"));
+  for (const subject of ["math", "other"]) {
+    const mapped = map([{ code: "4.OA.A.3", validated: false }], "4", subject);
+    assert.deepEqual(ids(mapped), ["ccss-math.4.OA.A.3"]);
+    assert.equal(mapped?.mappingStatus, "proposed");
   }
 });
 

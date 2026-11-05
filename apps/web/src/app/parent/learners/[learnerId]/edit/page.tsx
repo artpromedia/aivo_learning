@@ -104,6 +104,9 @@ export default function EditLearnerPage() {
         </div>
 
         <p className="mb-2 text-xs text-muted">{t(learner.data.needsDateOfBirth ? "dobMissing" : "dobKeep")}</p>
+        {learner.data.needsGradeConfirmation && (
+          <p data-testid="edit-grade-confirm-hint" className="mb-2 text-xs text-muted">{t("gradeConfirmHint")}</p>
+        )}
         <DobGradeFields
           idPrefix="edit"
           who={name.trim() || learner.data.firstName}

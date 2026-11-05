@@ -141,6 +141,18 @@ describe("submitLearnerCreate", () => {
     expect(submitted.unappliedCorrections).toEqual(["iep"]);
   });
 
+  it("writes a corrected country onto the adopted learner", async () => {
+    const pending: PendingLearnerCreate = { key: "pending-key-000001", body: { ...body, country: "US" } };
+    const edited = { ...body, country: "GB" };
+    const create: Create = async () => success("learner-from-pending");
+    const { update, updates } = recordingUpdate();
+
+    const submitted = await submitLearnerCreate(pending, edited, create, update);
+
+    expect(updates).toEqual([{ id: "learner-from-pending", input: { location: { country: "GB" } } }]);
+    expect(submitted.unappliedCorrections).toBeUndefined();
+  });
+
   it("does not write anything when the retried form is unchanged", async () => {
     const pending: PendingLearnerCreate = { key: "pending-key-000001", body };
     const create: Create = async () => success("learner-from-pending");

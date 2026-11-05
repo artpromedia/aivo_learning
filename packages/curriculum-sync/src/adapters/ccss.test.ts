@@ -64,6 +64,11 @@ describe("CCSS connector (vendored official fixtures)", () => {
     );
     const files = readdirSync(VENDORED).filter((f) => f.endsWith(".json")).sort();
     expect(files).toEqual([...pinnedFiles, ...K12_0_HS_REFERENCES].sort());
+    for (const pinned of CCSS_PINNED_SETS) {
+      const file = `${pinned.partKey.replace(/^(math|ela)-grade-0?/, "$1-grade-")}.json`;
+      expect(files).toContain(file);
+      expect(JSON.parse(readFileSync(path.join(VENDORED, file), "utf8")).data.id).toBe(pinned.setId);
+    }
   });
 
   it("parses every pinned set deterministically with verbatim official text", async () => {
