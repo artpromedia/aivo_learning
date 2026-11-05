@@ -107,9 +107,12 @@ screen's terms and guardian attestation as separate, versioned rows
 ## 4. Schema and migration
 
 - `learners.date_of_birth`: `timestamp` to `date`, converted with
-  `(date_of_birth AT TIME ZONE 'UTC')::date`. Values are written today by
-  `new Date("YYYY-MM-DD")`, which is UTC midnight, so this keeps the calendar
-  day. The backfill report lists rows whose stored time is not midnight UTC
+  `((date_of_birth AT TIME ZONE 'UTC') AT TIME ZONE 'UTC')::date`. Values are
+  written today by `new Date("YYYY-MM-DD")`, which is UTC midnight, so this
+  keeps the calendar day in any database session. (An earlier draft of this
+  note used `(date_of_birth AT TIME ZONE 'UTC')::date`; that depends on the
+  session time zone and turns 2018-06-15 into 2018-06-14 in a Los Angeles
+  session, which the migration's down/up test now covers.) The backfill report lists rows whose stored time is not midnight UTC
   for manual review, since those could shift by a day.
 - New columns: `grade_source` (the five values in the brief),
   `grade_school_year` (for example `2026-27`), `grade_rule_version`,
