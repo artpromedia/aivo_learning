@@ -5,7 +5,12 @@ import { acceptIdentityInvite } from "@/lib/auth/identity";
 
 let incoming = new Headers();
 vi.mock("next/headers", () => ({ headers: async () => incoming }));
-vi.mock("@/lib/auth/session", () => ({ getCurrentUser: async () => null, getSession: async () => null }));
+vi.mock("@/lib/auth/session", () => ({
+  getCurrentUser: async () => null,
+  getSession: async () => null,
+  // The BFF proxy resolves the session through the single validation path (SEC-1).
+  resolveSession: async () => ({ session: null, meta: null, impersonationEnded: false }),
+}));
 vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
 vi.mock("@/components/auth/AuthLanguageControl", () => ({ AuthLanguageControl: () => null }));
 vi.mock("@/components/invite/AcceptInviteClient", () => ({ AcceptInviteClient: () => null }));
