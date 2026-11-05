@@ -39,6 +39,16 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "CCSS-Math", code: "1.OA.A.1" }],
       prerequisites: [],
+      subDomain: "operations-algebraic-thinking",
+      universeRefs: ["u.math.ccss.1-oa-a-1"],
+      evidenceStatements: [
+        "Builds or draws a model for an add-to, take-from, put-together, take-apart, or compare story within 20 and shows the answer",
+        "Writes or selects an equation with a symbol for the unknown that matches a story problem, wherever the unknown sits",
+      ],
+      // Graph-local entry point: the true prerequisites live in the
+      // separate (attested) ccss-math-k graph, which this graph cannot
+      // reference (validateGraph rejects cross-graph prerequisites).
+      entryPoint: true,
     },
     {
       id: "ccss-math.1.NBT.B.2",
@@ -48,6 +58,17 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "CCSS-Math", code: "1.NBT.B.2" }],
       prerequisites: [],
+      subDomain: "place-value-base-ten",
+      // Covers 1.NBT.B.2a too: "a bundle of tens and some ones" cannot be
+      // taught without bundling ten ones into one ten, which is 2a.
+      universeRefs: ["u.math.ccss.1-nbt-b-2", "u.math.ccss.1-nbt-b-2a"],
+      evidenceStatements: [
+        "Builds a two-digit number with base-ten materials and points to or states how many tens and how many ones it holds",
+        "Bundles ten loose ones into one ten and shows that the bundle and the ten loose ones are the same amount",
+        "Matches a two-digit numeral to the base-ten model that shows its tens and ones",
+      ],
+      // Graph-local entry point (true prerequisites sit in ccss-math-k).
+      entryPoint: true,
     },
     {
       id: "ccss-math.1.NBT.C.4",
@@ -57,6 +78,15 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "CCSS-Math", code: "1.NBT.C.4" }],
       prerequisites: ["ccss-math.1.NBT.B.2"],
+      subDomain: "place-value-base-ten",
+      universeRefs: ["u.math.ccss.1-nbt-c-4"],
+      evidenceStatements: [
+        // Evidence stays within the attested description's scope (two-digit
+        // plus a multiple of ten); the entry's two-digit-plus-one-digit
+        // remainder is the draft skill ccss-math.1.NBT.C.4.regrouping.
+        "Builds a two-digit number and a multiple of ten with base-ten materials, joins the tens, and names the sum",
+        "Adds a two-digit number and a multiple of ten, then shows or tells which place changed and why",
+      ],
     },
     {
       id: "ccss-math.1.MD.B.3",
@@ -66,6 +96,15 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "CCSS-Math", code: "1.MD.B.3" }],
       prerequisites: [],
+      subDomain: "measurement-data",
+      universeRefs: ["u.math.ccss.1-md-b-3"],
+      evidenceStatements: [
+        "Reads an analog or digital clock showing an hour or half-hour time and says, signs, or selects the matching time",
+        "Writes a shown clock time to the hour or half-hour, or sets a clock to a named time",
+      ],
+      // Graph-local entry point: time-telling opens this graph's
+      // measurement-data strand (no in-graph predecessor exists).
+      entryPoint: true,
     },
     {
       id: "ccss-math.1.G.A.2",
@@ -75,6 +114,14 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "CCSS-Math", code: "1.G.A.2" }],
       prerequisites: [],
+      subDomain: "geometry-k5",
+      universeRefs: ["u.math.ccss.1-g-a-2"],
+      evidenceStatements: [
+        "Combines flat shapes or solid shapes to build a named composite shape, such as filling a hexagon with a trapezoid and triangles",
+        "Uses a composite shape just built as one piece of a new, larger shape",
+      ],
+      // Graph-local entry point (true prerequisites sit in ccss-math-k).
+      entryPoint: true,
     },
 
     // ---- Grade 2 ----

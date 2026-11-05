@@ -206,8 +206,16 @@ async function main() {
         ? { complete: true }
         : { complete: false, reason: `missing items: ${missing.slice(0, 6).join(", ")}${missing.length > 6 ? ` +${missing.length - 6} more` : ""}` };
 
+      // templateBindsSkill takes a ContractSkillRef ({id, title, gradeBand,
+      // standardCode}); the earlier {skillId, skillCode} shape crashed the
+      // moment any catalogue skill carried universeRefs (K12-2 pilot).
       const bound = templates.filter((t) =>
-        covering.some((skill) => ls.templateBindsSkill(t, { skillId: skill.id, skillCode: skill.id })));
+        covering.some((skill) => ls.templateBindsSkill(t, {
+          id: skill.id,
+          title: skill.label ?? "",
+          gradeBand: skill.gradeBand ?? "",
+          standardCode: skill.frameworkRefs?.[0]?.code ?? null,
+        })));
       layers.lesson = bound.length > 0
         ? { complete: true, templateIds: bound.map((t) => t.id) }
         : { complete: false, reason: "no authored template binds a covering skill" };

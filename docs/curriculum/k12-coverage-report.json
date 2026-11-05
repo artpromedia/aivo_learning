@@ -8404,16 +8404,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.cc.a.1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.cc.a.1#0:easier, ccss.math.k.cc.a.1#0:on_level, ccss.math.k.cc.a.1#0:harder, ccss.math.k.cc.a.1#1:easier, ccss.math.k.cc.a.1#1:on_level, ccss.math.k.cc.a.1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8430,16 +8432,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.cc.a.2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.cc.a.2#0:easier, ccss.math.k.cc.a.2#0:on_level, ccss.math.k.cc.a.2#0:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8456,16 +8460,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.cc.a.3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.cc.a.3#0:easier, ccss.math.k.cc.a.3#0:on_level, ccss.math.k.cc.a.3#0:harder, ccss.math.k.cc.a.3#1:easier, ccss.math.k.cc.a.3#1:on_level, ccss.math.k.cc.a.3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8482,16 +8488,19 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.cc.b.4",
+            "ccss.math.k.cc.b.4b"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.cc.b.4#0:easier, ccss.math.k.cc.b.4#0:on_level, ccss.math.k.cc.b.4#0:harder, ccss.math.k.cc.b.4#1:easier, ccss.math.k.cc.b.4#1:on_level, ccss.math.k.cc.b.4#1:harder +6 more"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8508,16 +8517,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.cc.b.4"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.cc.b.4#0:easier, ccss.math.k.cc.b.4#0:on_level, ccss.math.k.cc.b.4#0:harder, ccss.math.k.cc.b.4#1:easier, ccss.math.k.cc.b.4#1:on_level, ccss.math.k.cc.b.4#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8534,16 +8545,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.cc.b.4b"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.cc.b.4b#0:easier, ccss.math.k.cc.b.4b#0:on_level, ccss.math.k.cc.b.4b#0:harder, ccss.math.k.cc.b.4b#1:easier, ccss.math.k.cc.b.4b#1:on_level, ccss.math.k.cc.b.4b#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8560,16 +8573,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.cc.b.4c"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.cc.b.4c#0:easier, ccss.math.k.cc.b.4c#0:on_level, ccss.math.k.cc.b.4c#0:harder, ccss.math.k.cc.b.4c#1:easier, ccss.math.k.cc.b.4c#1:on_level, ccss.math.k.cc.b.4c#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8586,16 +8601,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.cc.b.5"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.cc.b.5#0:easier, ccss.math.k.cc.b.5#0:on_level, ccss.math.k.cc.b.5#0:harder, ccss.math.k.cc.b.5#1:easier, ccss.math.k.cc.b.5#1:on_level, ccss.math.k.cc.b.5#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8612,16 +8629,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.cc.c.6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.cc.c.6#0:easier, ccss.math.k.cc.c.6#0:on_level, ccss.math.k.cc.c.6#0:harder, ccss.math.k.cc.c.6#1:easier, ccss.math.k.cc.c.6#1:on_level, ccss.math.k.cc.c.6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8638,16 +8657,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.cc.c.7"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.cc.c.7#0:easier, ccss.math.k.cc.c.7#0:on_level, ccss.math.k.cc.c.7#0:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8664,16 +8685,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.g.a.1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.g.a.1#0:easier, ccss.math.k.g.a.1#0:on_level, ccss.math.k.g.a.1#0:harder, ccss.math.k.g.a.1#1:easier, ccss.math.k.g.a.1#1:on_level, ccss.math.k.g.a.1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8690,16 +8713,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.g.a.2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.g.a.2#0:easier, ccss.math.k.g.a.2#0:on_level, ccss.math.k.g.a.2#0:harder, ccss.math.k.g.a.2#1:easier, ccss.math.k.g.a.2#1:on_level, ccss.math.k.g.a.2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8716,16 +8741,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.g.a.3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.g.a.3#0:easier, ccss.math.k.g.a.3#0:on_level, ccss.math.k.g.a.3#0:harder, ccss.math.k.g.a.3#1:easier, ccss.math.k.g.a.3#1:on_level, ccss.math.k.g.a.3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8742,16 +8769,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.g.b.4"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.g.b.4#0:easier, ccss.math.k.g.b.4#0:on_level, ccss.math.k.g.b.4#0:harder, ccss.math.k.g.b.4#1:easier, ccss.math.k.g.b.4#1:on_level, ccss.math.k.g.b.4#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8768,16 +8797,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.g.b.5"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.g.b.5#0:easier, ccss.math.k.g.b.5#0:on_level, ccss.math.k.g.b.5#0:harder, ccss.math.k.g.b.5#1:easier, ccss.math.k.g.b.5#1:on_level, ccss.math.k.g.b.5#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8794,16 +8825,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.g.b.6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.g.b.6#0:easier, ccss.math.k.g.b.6#0:on_level, ccss.math.k.g.b.6#0:harder, ccss.math.k.g.b.6#1:easier, ccss.math.k.g.b.6#1:on_level, ccss.math.k.g.b.6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8820,16 +8853,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.md.a.1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.md.a.1#0:easier, ccss.math.k.md.a.1#0:on_level, ccss.math.k.md.a.1#0:harder, ccss.math.k.md.a.1#1:easier, ccss.math.k.md.a.1#1:on_level, ccss.math.k.md.a.1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8846,16 +8881,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.md.a.2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.md.a.2#0:easier, ccss.math.k.md.a.2#0:on_level, ccss.math.k.md.a.2#0:harder, ccss.math.k.md.a.2#1:easier, ccss.math.k.md.a.2#1:on_level, ccss.math.k.md.a.2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8872,16 +8909,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.md.b.3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.md.b.3#0:easier, ccss.math.k.md.b.3#0:on_level, ccss.math.k.md.b.3#0:harder, ccss.math.k.md.b.3#1:easier, ccss.math.k.md.b.3#1:on_level, ccss.math.k.md.b.3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8898,16 +8937,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.oa.a.1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.oa.a.1#0:easier, ccss.math.k.oa.a.1#0:on_level, ccss.math.k.oa.a.1#0:harder, ccss.math.k.oa.a.1#1:easier, ccss.math.k.oa.a.1#1:on_level, ccss.math.k.oa.a.1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8924,16 +8965,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.oa.a.2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.oa.a.2#0:easier, ccss.math.k.oa.a.2#0:on_level, ccss.math.k.oa.a.2#0:harder, ccss.math.k.oa.a.2#1:easier, ccss.math.k.oa.a.2#1:on_level, ccss.math.k.oa.a.2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8950,16 +8993,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.oa.a.3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.oa.a.3#0:easier, ccss.math.k.oa.a.3#0:on_level, ccss.math.k.oa.a.3#0:harder, ccss.math.k.oa.a.3#1:easier, ccss.math.k.oa.a.3#1:on_level, ccss.math.k.oa.a.3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -8976,16 +9021,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.oa.a.4"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.oa.a.4#0:easier, ccss.math.k.oa.a.4#0:on_level, ccss.math.k.oa.a.4#0:harder, ccss.math.k.oa.a.4#1:easier, ccss.math.k.oa.a.4#1:on_level, ccss.math.k.oa.a.4#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9002,16 +9049,20 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.oa.a.5"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.oa.a.5#0:easier, ccss.math.k.oa.a.5#0:on_level, ccss.math.k.oa.a.5#0:harder"
         },
         "lesson": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true,
+          "templateIds": [
+            "nova.stage-handoff.v1"
+          ]
         },
         "quality": {
           "complete": true
@@ -9028,16 +9079,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.k.nbt.a.1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.k.nbt.a.1#0:easier, ccss.math.k.nbt.a.1#0:on_level, ccss.math.k.nbt.a.1#0:harder, ccss.math.k.nbt.a.1#1:easier, ccss.math.k.nbt.a.1#1:on_level, ccss.math.k.nbt.a.1#1:harder +3 more"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9054,16 +9107,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.g.a.1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.g.a.1#0:easier, ccss.math.1.g.a.1#0:on_level, ccss.math.1.g.a.1#0:harder, ccss.math.1.g.a.1#1:easier, ccss.math.1.g.a.1#1:on_level, ccss.math.1.g.a.1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9080,16 +9135,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.g.a.2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.g.a.2#0:easier, ccss.math.1.g.a.2#0:on_level, ccss.math.1.g.a.2#0:harder, ccss.math.1.g.a.2#1:easier, ccss.math.1.g.a.2#1:on_level, ccss.math.1.g.a.2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9106,16 +9163,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.g.a.3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.g.a.3#0:easier, ccss.math.1.g.a.3#0:on_level, ccss.math.1.g.a.3#0:harder, ccss.math.1.g.a.3#1:easier, ccss.math.1.g.a.3#1:on_level, ccss.math.1.g.a.3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9132,16 +9191,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.md.a.1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.md.a.1#0:easier, ccss.math.1.md.a.1#0:on_level, ccss.math.1.md.a.1#0:harder, ccss.math.1.md.a.1#1:easier, ccss.math.1.md.a.1#1:on_level, ccss.math.1.md.a.1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9158,16 +9219,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.md.a.2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.md.a.2#0:easier, ccss.math.1.md.a.2#0:on_level, ccss.math.1.md.a.2#0:harder, ccss.math.1.md.a.2#1:easier, ccss.math.1.md.a.2#1:on_level, ccss.math.1.md.a.2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9184,16 +9247,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.md.b.3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.md.b.3#0:easier, ccss.math.1.md.b.3#0:on_level, ccss.math.1.md.b.3#0:harder, ccss.math.1.md.b.3#1:easier, ccss.math.1.md.b.3#1:on_level, ccss.math.1.md.b.3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9210,16 +9275,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.md.c.4"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.md.c.4#0:easier, ccss.math.1.md.c.4#0:on_level, ccss.math.1.md.c.4#0:harder, ccss.math.1.md.c.4#1:easier, ccss.math.1.md.c.4#1:on_level, ccss.math.1.md.c.4#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9236,16 +9303,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.oa.a.1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.oa.a.1#0:easier, ccss.math.1.oa.a.1#0:harder, ccss.math.1.oa.a.1#1:easier, ccss.math.1.oa.a.1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9262,16 +9331,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.oa.a.2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.oa.a.2#0:easier, ccss.math.1.oa.a.2#0:on_level, ccss.math.1.oa.a.2#0:harder, ccss.math.1.oa.a.2#1:easier, ccss.math.1.oa.a.2#1:on_level, ccss.math.1.oa.a.2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9288,16 +9359,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.oa.b.3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.oa.b.3#0:easier, ccss.math.1.oa.b.3#0:on_level, ccss.math.1.oa.b.3#0:harder, ccss.math.1.oa.b.3#1:easier, ccss.math.1.oa.b.3#1:on_level, ccss.math.1.oa.b.3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9314,16 +9387,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.oa.b.4"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.oa.b.4#0:easier, ccss.math.1.oa.b.4#0:on_level, ccss.math.1.oa.b.4#0:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9340,16 +9415,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.oa.c.5"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.oa.c.5#0:easier, ccss.math.1.oa.c.5#0:on_level, ccss.math.1.oa.c.5#0:harder, ccss.math.1.oa.c.5#1:easier, ccss.math.1.oa.c.5#1:on_level, ccss.math.1.oa.c.5#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9366,16 +9443,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.oa.c.6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.oa.c.6#0:easier, ccss.math.1.oa.c.6#0:on_level, ccss.math.1.oa.c.6#0:harder, ccss.math.1.oa.c.6#1:easier, ccss.math.1.oa.c.6#1:on_level, ccss.math.1.oa.c.6#1:harder +3 more"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9392,16 +9471,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.oa.d.7"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.oa.d.7#0:easier, ccss.math.1.oa.d.7#0:on_level, ccss.math.1.oa.d.7#0:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9418,16 +9499,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.oa.d.8"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.oa.d.8#0:easier, ccss.math.1.oa.d.8#0:on_level, ccss.math.1.oa.d.8#0:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9444,16 +9527,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.nbt.a.1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.nbt.a.1#0:easier, ccss.math.1.nbt.a.1#0:on_level, ccss.math.1.nbt.a.1#0:harder, ccss.math.1.nbt.a.1#1:easier, ccss.math.1.nbt.a.1#1:on_level, ccss.math.1.nbt.a.1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9470,16 +9555,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.nbt.b.2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.nbt.b.2#0:easier, ccss.math.1.nbt.b.2#0:harder, ccss.math.1.nbt.b.2#1:easier, ccss.math.1.nbt.b.2#1:harder, ccss.math.1.nbt.b.2#2:easier, ccss.math.1.nbt.b.2#2:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9496,16 +9583,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.nbt.b.2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.nbt.b.2#0:easier, ccss.math.1.nbt.b.2#0:harder, ccss.math.1.nbt.b.2#1:easier, ccss.math.1.nbt.b.2#1:harder, ccss.math.1.nbt.b.2#2:easier, ccss.math.1.nbt.b.2#2:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9522,16 +9611,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.nbt.b.2b"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.nbt.b.2b#0:easier, ccss.math.1.nbt.b.2b#0:on_level, ccss.math.1.nbt.b.2b#0:harder, ccss.math.1.nbt.b.2b#1:easier, ccss.math.1.nbt.b.2b#1:on_level, ccss.math.1.nbt.b.2b#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9548,16 +9639,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.nbt.b.2c"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.nbt.b.2c#0:easier, ccss.math.1.nbt.b.2c#0:on_level, ccss.math.1.nbt.b.2c#0:harder, ccss.math.1.nbt.b.2c#1:easier, ccss.math.1.nbt.b.2c#1:on_level, ccss.math.1.nbt.b.2c#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9574,16 +9667,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.nbt.b.3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.nbt.b.3#0:easier, ccss.math.1.nbt.b.3#0:on_level, ccss.math.1.nbt.b.3#0:harder, ccss.math.1.nbt.b.3#1:easier, ccss.math.1.nbt.b.3#1:on_level, ccss.math.1.nbt.b.3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9600,16 +9695,19 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.nbt.c.4",
+            "ccss.math.1.nbt.c.4.regrouping"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.nbt.c.4#0:easier, ccss.math.1.nbt.c.4#0:on_level, ccss.math.1.nbt.c.4#0:harder, ccss.math.1.nbt.c.4#1:easier, ccss.math.1.nbt.c.4#1:on_level, ccss.math.1.nbt.c.4#1:harder +6 more"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9626,16 +9724,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.nbt.c.5"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.nbt.c.5#0:easier, ccss.math.1.nbt.c.5#0:on_level, ccss.math.1.nbt.c.5#0:harder, ccss.math.1.nbt.c.5#1:easier, ccss.math.1.nbt.c.5#1:on_level, ccss.math.1.nbt.c.5#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -9652,16 +9752,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ccss.math.1.nbt.c.6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ccss.math.1.nbt.c.6#0:easier, ccss.math.1.nbt.c.6#0:on_level, ccss.math.1.nbt.c.6#0:harder, ccss.math.1.nbt.c.6#1:easier, ccss.math.1.nbt.c.6#1:on_level, ccss.math.1.nbt.c.6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true

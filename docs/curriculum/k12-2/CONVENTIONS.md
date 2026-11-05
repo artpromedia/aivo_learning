@@ -97,6 +97,31 @@ later chunks can reference earlier skills as prerequisites.
   "Given a fraction model split into b equal parts, names the unit
   fraction 1/b and builds a/b by counting a parts" is.
 
+## Lessons the pilot locked in (follow these; do not re-litigate)
+
+- **`entryPoint` is graph-scoped.** `validateGraph` rejects cross-graph
+  prerequisites, so a skill whose true prerequisite lives in another
+  (attested) graph carries `entryPoint: true` as a graph-local marker —
+  with a code comment saying so and a `graph_local_entry_point` note in
+  the SME sheet, never silently.
+- **Evidence stays within the attested description's scope.** When a
+  universe entry is broader than the existing skill's description,
+  complete the skill for what it honestly teaches, author a NEW draft
+  skill for the remainder (both list the entry in `universeRefs`), and
+  record a `scope_conflict` flag in the SME sheet. Variant ids append a
+  short suffix to the code id (e.g. `ccss-math.1.NBT.C.4.regrouping`) —
+  never an invented sub-letter.
+- **Manifest ids are normalized** (`ccss.math.k.cc.a.1`); seed files use
+  original spellings (`ccss-math.K.CC.A.1`). Join by normalizing, not by
+  string equality.
+- **Self-police descriptor copying.** The quality gate compares universe
+  descriptors to each other only; nothing mechanical compares a skill's
+  description to the entry's descriptor. Rewording is on the author:
+  structure and verbs must differ, not just a word swap.
+- **Fluency standards** are evidenced "from memory or an efficient
+  strategy, at the learner's own pace" — no timed pressure — and get an
+  SME flag confirming the framing.
+
 ## Neurodiversity and honesty rules (from the shared brief)
 
 - K and grade-1 skills: low-verbal and AAC-compatible descriptions

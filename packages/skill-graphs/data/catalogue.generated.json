@@ -3011,6 +3011,32 @@
       "source": "CCSS-ELA — Common Core State Standards for English Language Arts, Grades 9–12 (2010) (seed ccss-ela-9-12, original id ccss-ela.W.9-10.7)"
     },
     {
+      "id": "ccss.math.1.g.a.1",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "Sort shapes by what really defines them",
+      "summary": "I can tell which features make a shape what it is, and make shapes that have them.",
+      "prerequisites": [
+        "ccss.math.k.g.a.2",
+        "ccss.math.k.g.b.5"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.G.A.1"
+        }
+      ],
+      "subDomain": "geometry-k5",
+      "universeRefs": [
+        "u.math.ccss.1-g-a-1"
+      ],
+      "evidenceStatements": [
+        "Sorts shape cards by defining attributes such as the number of sides or being closed, not by color, size, or orientation",
+        "Builds or draws a shape that has a given set of defining attributes, such as a closed shape with exactly four sides"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.G.A.1)"
+    },
+    {
       "id": "ccss.math.1.g.a.2",
       "subject": "math",
       "gradeBand": "1",
@@ -3024,7 +3050,90 @@
         }
       ],
       "subDomain": "geometry-k5",
+      "universeRefs": [
+        "u.math.ccss.1-g-a-2"
+      ],
+      "evidenceStatements": [
+        "Combines flat shapes or solid shapes to build a named composite shape, such as filling a hexagon with a trapezoid and triangles",
+        "Uses a composite shape just built as one piece of a new, larger shape"
+      ],
+      "entryPoint": true,
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Grades 1–8 (2010) (seed ccss-math-1-8, original id ccss-math.1.G.A.2)"
+    },
+    {
+      "id": "ccss.math.1.g.a.3",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "Make halves and fourths of shapes",
+      "summary": "I can cut or fold a circle or rectangle into halves or fourths and use those words for the equal pieces.",
+      "prerequisites": [
+        "ccss.math.k.g.a.2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.G.A.3"
+        }
+      ],
+      "subDomain": "geometry-k5",
+      "universeRefs": [
+        "u.math.ccss.1-g-a-3"
+      ],
+      "evidenceStatements": [
+        "Folds, cuts, or draws lines to split a circle or rectangle into two or four equal shares and points to one half or one fourth when asked",
+        "Shows with two same-size shapes that cutting into four shares makes each share smaller than cutting into two"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.G.A.3)"
+    },
+    {
+      "id": "ccss.math.1.md.a.1",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "Order lengths and compare through a third object",
+      "summary": "I can put three things in order by length and use a helper object to compare two things.",
+      "prerequisites": [
+        "ccss.math.k.md.a.2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.MD.A.1"
+        }
+      ],
+      "subDomain": "measurement-data",
+      "universeRefs": [
+        "u.math.ccss.1-md-a-1"
+      ],
+      "evidenceStatements": [
+        "Arranges three objects from shortest to longest or longest to shortest",
+        "Decides which of two objects that cannot be placed side by side is longer by comparing each one to a third object, such as a string"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.MD.A.1)"
+    },
+    {
+      "id": "ccss.math.1.md.a.2",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "Measure length with repeated units",
+      "summary": "I can find how long something is by lining up same-size units from end to end.",
+      "prerequisites": [
+        "ccss.math.1.md.a.1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.MD.A.2"
+        }
+      ],
+      "subDomain": "measurement-data",
+      "universeRefs": [
+        "u.math.ccss.1-md-a-2"
+      ],
+      "evidenceStatements": [
+        "Lays copies of one same-size unit end to end along an object with no gaps or overlaps and counts or selects how many units long it is",
+        "Spots and fixes a measuring mistake such as a gap, an overlap, or mixed-size units"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.MD.A.2)"
     },
     {
       "id": "ccss.math.1.md.b.3",
@@ -3040,7 +3149,65 @@
         }
       ],
       "subDomain": "measurement-data",
+      "universeRefs": [
+        "u.math.ccss.1-md-b-3"
+      ],
+      "evidenceStatements": [
+        "Reads an analog or digital clock showing an hour or half-hour time and says, signs, or selects the matching time",
+        "Writes a shown clock time to the hour or half-hour, or sets a clock to a named time"
+      ],
+      "entryPoint": true,
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Grades 1–8 (2010) (seed ccss-math-1-8, original id ccss-math.1.MD.B.3)"
+    },
+    {
+      "id": "ccss.math.1.md.c.4",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "Ask and answer questions about sorted data",
+      "summary": "I can show data in up to three groups and answer questions about the counts.",
+      "prerequisites": [
+        "ccss.math.k.cc.b.4b"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.MD.C.4"
+        }
+      ],
+      "subDomain": "measurement-data",
+      "universeRefs": [
+        "u.math.ccss.1-md-c-4"
+      ],
+      "evidenceStatements": [
+        "Sorts or tallies a small data set into up to three categories and shows how many are in each",
+        "Answers or selects answers for questions about the total, each category's count, and how many more or fewer one category has than another"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.MD.C.4)"
+    },
+    {
+      "id": "ccss.math.1.nbt.a.1",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "Count, read, and write numbers to 120",
+      "summary": "I can keep counting up to 120 from any number, read the numerals, and write or build them.",
+      "prerequisites": [
+        "ccss.math.k.cc.b.4c"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.NBT.A.1"
+        }
+      ],
+      "subDomain": "place-value-base-ten",
+      "universeRefs": [
+        "u.math.ccss.1-nbt-a-1"
+      ],
+      "evidenceStatements": [
+        "Starting at any number under 120, continues the count forward at least ten more numbers aloud, by sign, or on an AAC device",
+        "Writes, builds, or selects numerals through 120 and matches a numeral to a counted group of objects"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.NBT.A.1)"
     },
     {
       "id": "ccss.math.1.nbt.b.2",
@@ -3056,7 +3223,93 @@
         }
       ],
       "subDomain": "place-value-base-ten",
+      "universeRefs": [
+        "u.math.ccss.1-nbt-b-2",
+        "u.math.ccss.1-nbt-b-2a"
+      ],
+      "evidenceStatements": [
+        "Builds a two-digit number with base-ten materials and points to or states how many tens and how many ones it holds",
+        "Bundles ten loose ones into one ten and shows that the bundle and the ten loose ones are the same amount",
+        "Matches a two-digit numeral to the base-ten model that shows its tens and ones"
+      ],
+      "entryPoint": true,
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Grades 1–8 (2010) (seed ccss-math-1-8, original id ccss-math.1.NBT.B.2)"
+    },
+    {
+      "id": "ccss.math.1.nbt.b.2b",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "Read teen numerals as one ten and extra ones",
+      "summary": "I can show what each digit of a teen number means: one ten and some leftover ones.",
+      "prerequisites": [
+        "ccss.math.1.nbt.a.1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.NBT.B.2b"
+        }
+      ],
+      "subDomain": "place-value-base-ten",
+      "universeRefs": [
+        "u.math.ccss.1-nbt-b-2b"
+      ],
+      "evidenceStatements": [
+        "Matches the digits of a teen numeral to a base-ten model, pointing to the 1 as one bundled ten and the other digit as the loose ones",
+        "Builds any number from 11 to 19 with one ten-rod and the right number of ones, without counting the ten out by ones"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.NBT.B.2b)"
+    },
+    {
+      "id": "ccss.math.1.nbt.b.2c",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "See decade numbers as whole tens",
+      "summary": "I can show that numbers like 30 and 70 are made only of tens, with nothing left over.",
+      "prerequisites": [
+        "ccss.math.1.nbt.a.1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.NBT.B.2c"
+        }
+      ],
+      "subDomain": "place-value-base-ten",
+      "universeRefs": [
+        "u.math.ccss.1-nbt-b-2c"
+      ],
+      "evidenceStatements": [
+        "Builds a named decade number from 10 to 90 out of ten-bundles only and states or selects how many tens it has",
+        "Matches a decade numeral to its base-ten model and shows that the 0 digit means zero loose ones"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.NBT.B.2c)"
+    },
+    {
+      "id": "ccss.math.1.nbt.b.3",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "Compare two-digit numbers",
+      "summary": "I can use tens and ones to decide which of two numbers is bigger and record it with >, =, or <.",
+      "prerequisites": [
+        "ccss.math.1.nbt.b.2b",
+        "ccss.math.1.nbt.b.2c"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.NBT.B.3"
+        }
+      ],
+      "subDomain": "place-value-base-ten",
+      "universeRefs": [
+        "u.math.ccss.1-nbt-b-3"
+      ],
+      "evidenceStatements": [
+        "Compares two two-digit numbers by looking at the tens digits first, then the ones when the tens match, with or without base-ten models",
+        "Writes or selects the correct symbol (>, =, or <) for a pair of two-digit numbers and shows the comparison with a model when asked"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.NBT.B.3)"
     },
     {
       "id": "ccss.math.1.nbt.c.4",
@@ -3074,7 +3327,89 @@
         }
       ],
       "subDomain": "place-value-base-ten",
+      "universeRefs": [
+        "u.math.ccss.1-nbt-c-4"
+      ],
+      "evidenceStatements": [
+        "Builds a two-digit number and a multiple of ten with base-ten materials, joins the tens, and names the sum",
+        "Adds a two-digit number and a multiple of ten, then shows or tells which place changed and why"
+      ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Grades 1–8 (2010) (seed ccss-math-1-8, original id ccss-math.1.NBT.C.4)"
+    },
+    {
+      "id": "ccss.math.1.nbt.c.4.regrouping",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "Add a one-digit number with regrouping",
+      "summary": "I can add a one-digit number to a two-digit number, trading ten ones for a new ten when I need to.",
+      "prerequisites": [
+        "ccss.math.1.nbt.b.2b"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.NBT.C.4"
+        }
+      ],
+      "subDomain": "place-value-base-ten",
+      "universeRefs": [
+        "u.math.ccss.1-nbt-c-4"
+      ],
+      "evidenceStatements": [
+        "Adds a two-digit and a one-digit number within 100 with base-ten models or drawings, trading ten ones for one ten when needed",
+        "Shows or explains why the tens digit changes when the ones add past ten"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.NBT.C.4.regrouping)"
+    },
+    {
+      "id": "ccss.math.1.nbt.c.5",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "Find 10 more and 10 less in your head",
+      "summary": "I can name the number that is 10 more or 10 less without counting every one.",
+      "prerequisites": [
+        "ccss.math.1.nbt.b.2c"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.NBT.C.5"
+        }
+      ],
+      "subDomain": "place-value-base-ten",
+      "universeRefs": [
+        "u.math.ccss.1-nbt-c-5"
+      ],
+      "evidenceStatements": [
+        "Given any two-digit number, names, signs, or selects the number that is 10 more and the number that is 10 less without counting by ones",
+        "Shows or tells that only the tens digit changed, using a model if helpful"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.NBT.C.5)"
+    },
+    {
+      "id": "ccss.math.1.nbt.c.6",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "Subtract tens from tens",
+      "summary": "I can take whole tens away from a decade number and show how it works.",
+      "prerequisites": [
+        "ccss.math.1.nbt.c.5"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.NBT.C.6"
+        }
+      ],
+      "subDomain": "place-value-base-ten",
+      "universeRefs": [
+        "u.math.ccss.1-nbt-c-6"
+      ],
+      "evidenceStatements": [
+        "Subtracts one multiple of 10 from another within 10 to 90 using ten-rods, drawings, or a hundred chart, and records the difference",
+        "Shows or tells the subtraction as removing whole tens, such as 70 - 30 being 7 tens take away 3 tens"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.NBT.C.6)"
     },
     {
       "id": "ccss.math.1.oa.a.1",
@@ -3090,7 +3425,191 @@
         }
       ],
       "subDomain": "operations-algebraic-thinking",
+      "universeRefs": [
+        "u.math.ccss.1-oa-a-1"
+      ],
+      "evidenceStatements": [
+        "Builds or draws a model for an add-to, take-from, put-together, take-apart, or compare story within 20 and shows the answer",
+        "Writes or selects an equation with a symbol for the unknown that matches a story problem, wherever the unknown sits"
+      ],
+      "entryPoint": true,
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Grades 1–8 (2010) (seed ccss-math-1-8, original id ccss-math.1.OA.A.1)"
+    },
+    {
+      "id": "ccss.math.1.oa.a.2",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "Solve stories with three addends",
+      "summary": "I can solve a story about three groups joining together, with totals up to 20.",
+      "prerequisites": [
+        "ccss.math.1.oa.b.3",
+        "ccss.math.1.oa.c.6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.OA.A.2"
+        }
+      ],
+      "subDomain": "operations-algebraic-thinking",
+      "universeRefs": [
+        "u.math.ccss.1-oa-a-2"
+      ],
+      "evidenceStatements": [
+        "Models a story with three addends using objects or a drawing and writes or selects an equation with a symbol for the unknown total",
+        "Chooses which two of the three addends to combine first and finds the total within 20"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.OA.A.2)"
+    },
+    {
+      "id": "ccss.math.1.oa.b.3",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "Swap and group addends to add",
+      "summary": "I can switch or group the numbers I am adding to make the problem easier.",
+      "prerequisites": [
+        "ccss.math.1.oa.c.5"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.OA.B.3"
+        }
+      ],
+      "subDomain": "operations-algebraic-thinking",
+      "universeRefs": [
+        "u.math.ccss.1-oa-b-3"
+      ],
+      "evidenceStatements": [
+        "Shows with objects or a drawing that two addends give the same total in either order, then uses the easier order to solve",
+        "Groups three addends so two of them make a ten first, such as combining 6 and 4 before adding 2"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.OA.B.3)"
+    },
+    {
+      "id": "ccss.math.1.oa.b.4",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "Subtract by finding the missing addend",
+      "summary": "I can turn a take-away problem into a what-do-I-add question.",
+      "prerequisites": [
+        "ccss.math.k.oa.a.4"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.OA.B.4"
+        }
+      ],
+      "subDomain": "operations-algebraic-thinking",
+      "universeRefs": [
+        "u.math.ccss.1-oa-b-4"
+      ],
+      "evidenceStatements": [
+        "Restates a subtraction such as 10 - 8 as a missing-addend question (8 plus what makes 10?) and shows the answer with counters or a drawing"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.OA.B.4)"
+    },
+    {
+      "id": "ccss.math.1.oa.c.5",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "Count on and count back to solve",
+      "summary": "I can count on or count back to add or subtract a small number.",
+      "prerequisites": [
+        "ccss.math.k.cc.b.4c"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.OA.C.5"
+        }
+      ],
+      "subDomain": "operations-algebraic-thinking",
+      "universeRefs": [
+        "u.math.ccss.1-oa-c-5"
+      ],
+      "evidenceStatements": [
+        "Adds 1, 2, or 3 to a number within 20 by counting on from the larger addend, showing each step with fingers, objects, or a number line",
+        "Subtracts 1, 2, or 3 by counting back, showing each step on objects or a number line"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.OA.C.5)"
+    },
+    {
+      "id": "ccss.math.1.oa.c.6",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "Add and subtract within 20 with strategies",
+      "summary": "I can use making ten and facts I already know to add and subtract up to 20.",
+      "prerequisites": [
+        "ccss.math.1.oa.c.5",
+        "ccss.math.k.oa.a.4"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.OA.C.6"
+        }
+      ],
+      "subDomain": "operations-algebraic-thinking",
+      "universeRefs": [
+        "u.math.ccss.1-oa-c-6"
+      ],
+      "evidenceStatements": [
+        "Solves an addition within 20 by making a ten first and shows the steps on a ten frame or drawing, such as 8 + 6 as 8 + 2 + 4",
+        "Uses a known fact to solve a related one, such as using 6 + 6 to find 6 + 7 or 13 - 4 from 9 + 4",
+        "Gives, shows, or selects sums and differences within 10 from memory or an efficient strategy, at the learner's own pace"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.OA.C.6)"
+    },
+    {
+      "id": "ccss.math.1.oa.d.7",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "Know what the equal sign means",
+      "summary": "I can tell when the two sides of an equation show the same amount.",
+      "prerequisites": [
+        "ccss.math.1.oa.c.6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.OA.D.7"
+        }
+      ],
+      "subDomain": "operations-algebraic-thinking",
+      "universeRefs": [
+        "u.math.ccss.1-oa-d-7"
+      ],
+      "evidenceStatements": [
+        "Sorts equations such as 6 = 6, 7 = 8 - 1, and 5 + 2 = 2 + 5 into true and false groups and shows why with objects or a drawing"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.OA.D.7)"
+    },
+    {
+      "id": "ccss.math.1.oa.d.8",
+      "subject": "math",
+      "gradeBand": "1",
+      "label": "Find the missing number in an equation",
+      "summary": "I can find the number that makes an addition or subtraction equation true.",
+      "prerequisites": [
+        "ccss.math.1.oa.b.4",
+        "ccss.math.1.oa.d.7"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "1.OA.D.8"
+        }
+      ],
+      "subDomain": "operations-algebraic-thinking",
+      "universeRefs": [
+        "u.math.ccss.1-oa-d-8"
+      ],
+      "evidenceStatements": [
+        "Given an equation with one missing whole number in any position, such as 8 + ? = 11 or ? - 3 = 6, builds or selects the number that makes it true"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.OA.D.8)"
     },
     {
       "id": "ccss.math.2.g.a.1",
@@ -3840,6 +4359,14 @@
         }
       ],
       "subDomain": "counting-cardinality",
+      "universeRefs": [
+        "u.math.ccss.k-cc-a-1"
+      ],
+      "evidenceStatements": [
+        "Counts forward to 100 by ones aloud, by sign, or on an AAC device, keeping the standard order with no numbers skipped",
+        "Counts to 100 by tens, landing on each decade number (10, 20, 30, ...) in order"
+      ],
+      "entryPoint": true,
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Kindergarten (2010) (seed ccss-math-k, original id ccss-math.K.CC.A.1)"
     },
     {
@@ -3858,6 +4385,12 @@
         }
       ],
       "subDomain": "counting-cardinality",
+      "universeRefs": [
+        "u.math.ccss.k-cc-a-2"
+      ],
+      "evidenceStatements": [
+        "Given a starting number under 100 spoken or shown, continues counting forward by ones for at least the next five numbers without restarting at 1"
+      ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Kindergarten (2010) (seed ccss-math-k, original id ccss-math.K.CC.A.2)"
     },
     {
@@ -3876,6 +4409,13 @@
         }
       ],
       "subDomain": "counting-cardinality",
+      "universeRefs": [
+        "u.math.ccss.k-cc-a-3"
+      ],
+      "evidenceStatements": [
+        "Writes or selects the numeral for any quantity from 0 to 20 shown as a group of objects, using 0 for an empty group",
+        "Builds or points to a group of objects that matches a written numeral from 0 to 20"
+      ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Kindergarten (2010) (seed ccss-math-k, original id ccss-math.K.CC.A.3)"
     },
     {
@@ -3894,7 +4434,65 @@
         }
       ],
       "subDomain": "counting-cardinality",
+      "universeRefs": [
+        "u.math.ccss.k-cc-b-4",
+        "u.math.ccss.k-cc-b-4a"
+      ],
+      "evidenceStatements": [
+        "While counting up to 10 objects laid in a row, touches or moves exactly one object for each number name, skipping none and repeating none",
+        "Says, signs, or selects the number names in standard order while pairing each name with one object"
+      ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Kindergarten (2010) (seed ccss-math-k, original id ccss-math.K.CC.B.4)"
+    },
+    {
+      "id": "ccss.math.k.cc.b.4b",
+      "subject": "math",
+      "gradeBand": "K",
+      "label": "The last number counted tells how many",
+      "summary": "I can count a group and show that the last number counted tells how many there are.",
+      "prerequisites": [],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "K.CC.B.4b"
+        }
+      ],
+      "subDomain": "counting-cardinality",
+      "universeRefs": [
+        "u.math.ccss.k-cc-b-4",
+        "u.math.ccss.k-cc-b-4b"
+      ],
+      "evidenceStatements": [
+        "After counting a group of up to 10 objects, answers 'how many?' with the last number name used, without recounting",
+        "Shows that the count stays the same when the same objects are spread out or rearranged and counted again"
+      ],
+      "entryPoint": true,
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.K.CC.B.4b)"
+    },
+    {
+      "id": "ccss.math.k.cc.b.4c",
+      "subject": "math",
+      "gradeBand": "K",
+      "label": "The next number means one more",
+      "summary": "I can show that the next counting number means one more thing was added.",
+      "prerequisites": [
+        "ccss.math.k.cc.b.4b"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "K.CC.B.4c"
+        }
+      ],
+      "subDomain": "counting-cardinality",
+      "universeRefs": [
+        "u.math.ccss.k-cc-b-4c"
+      ],
+      "evidenceStatements": [
+        "Given a counted group, adds one object and names or selects the new total without recounting from 1",
+        "Builds a row or tower for a number, then shows the number that is one larger by adding exactly one more piece"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.K.CC.B.4c)"
     },
     {
       "id": "ccss.math.k.cc.b.5",
@@ -3912,6 +4510,13 @@
         }
       ],
       "subDomain": "counting-cardinality",
+      "universeRefs": [
+        "u.math.ccss.k-cc-b-5"
+      ],
+      "evidenceStatements": [
+        "Counts a group of up to 20 objects arranged in a line, array, or circle, or up to 10 scattered objects, and shows how many",
+        "When asked for a number from 1 to 20, counts out exactly that many objects from a larger collection"
+      ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Kindergarten (2010) (seed ccss-math-k, original id ccss-math.K.CC.B.5)"
     },
     {
@@ -3930,6 +4535,13 @@
         }
       ],
       "subDomain": "counting-cardinality",
+      "universeRefs": [
+        "u.math.ccss.k-cc-c-6"
+      ],
+      "evidenceStatements": [
+        "Given two groups of up to 10 objects, points to or names the group with more and the group with fewer, or shows the groups are equal",
+        "Checks a more/fewer answer by matching objects one-to-one or by counting both groups"
+      ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Kindergarten (2010) (seed ccss-math-k, original id ccss-math.K.CC.C.6)"
     },
     {
@@ -3949,6 +4561,12 @@
         }
       ],
       "subDomain": "counting-cardinality",
+      "universeRefs": [
+        "u.math.ccss.k-cc-c-7"
+      ],
+      "evidenceStatements": [
+        "Given two written numerals between 1 and 10, points to or names which is greater and which is less"
+      ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Kindergarten (2010) (seed ccss-math-k, original id ccss-math.K.CC.C.7)"
     },
     {
@@ -3965,7 +4583,64 @@
         }
       ],
       "subDomain": "geometry-k5",
+      "universeRefs": [
+        "u.math.ccss.k-g-a-1"
+      ],
+      "evidenceStatements": [
+        "Points to or names squares, circles, triangles, rectangles, hexagons, cubes, cones, cylinders, and spheres found in the room or in pictures",
+        "Shows or tells where a named object is using a position word such as above, below, beside, in front of, behind, or next to"
+      ],
+      "entryPoint": true,
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Kindergarten (2010) (seed ccss-math-k, original id ccss-math.K.G.A.1)"
+    },
+    {
+      "id": "ccss.math.k.g.a.2",
+      "subject": "math",
+      "gradeBand": "K",
+      "label": "Name shapes in any size or position",
+      "summary": "I can name a shape even when it is big, small, turned, or flipped.",
+      "prerequisites": [],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "K.G.A.2"
+        }
+      ],
+      "subDomain": "geometry-k5",
+      "universeRefs": [
+        "u.math.ccss.k-g-a-2"
+      ],
+      "evidenceStatements": [
+        "Points to or names a shape shown rotated or in an unusual size, such as a triangle balancing on its tip",
+        "Finds every example of a named shape in a mixed set where sizes and orientations vary"
+      ],
+      "entryPoint": true,
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.K.G.A.2)"
+    },
+    {
+      "id": "ccss.math.k.g.a.3",
+      "subject": "math",
+      "gradeBand": "K",
+      "label": "Tell flat shapes from solid shapes",
+      "summary": "I can show which shapes are flat and which are solid.",
+      "prerequisites": [
+        "ccss.math.k.g.a.2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "K.G.A.3"
+        }
+      ],
+      "subDomain": "geometry-k5",
+      "universeRefs": [
+        "u.math.ccss.k-g-a-3"
+      ],
+      "evidenceStatements": [
+        "Sorts a mixed set of shape cards and blocks into a flat (two-dimensional) group and a solid (three-dimensional) group",
+        "Points to a flat shape and to a solid shape when each kind is asked for"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.K.G.A.3)"
     },
     {
       "id": "ccss.math.k.g.b.4",
@@ -3983,7 +4658,39 @@
         }
       ],
       "subDomain": "geometry-k5",
+      "universeRefs": [
+        "u.math.ccss.k-g-b-4"
+      ],
+      "evidenceStatements": [
+        "Given two flat or solid shapes in different sizes or orientations, shows or tells one way they are alike and one way they differ, using informal words for sides, corners, and faces",
+        "Points to the sides, the corners, or the equal-length parts of a shape when asked"
+      ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Kindergarten (2010) (seed ccss-math-k, original id ccss-math.K.G.B.4)"
+    },
+    {
+      "id": "ccss.math.k.g.b.5",
+      "subject": "math",
+      "gradeBand": "K",
+      "label": "Build and draw shapes",
+      "summary": "I can make shapes out of materials and draw them myself.",
+      "prerequisites": [
+        "ccss.math.k.g.a.2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "K.G.B.5"
+        }
+      ],
+      "subDomain": "geometry-k5",
+      "universeRefs": [
+        "u.math.ccss.k-g-b-5"
+      ],
+      "evidenceStatements": [
+        "Builds a named shape from materials such as sticks, straws, or clay balls, with the right number of sides or faces",
+        "Draws a recognizable named shape, such as a triangle with three straight sides that meet"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.K.G.B.5)"
     },
     {
       "id": "ccss.math.k.g.b.6",
@@ -4001,6 +4708,13 @@
         }
       ],
       "subDomain": "geometry-k5",
+      "universeRefs": [
+        "u.math.ccss.k-g-b-6"
+      ],
+      "evidenceStatements": [
+        "Joins pattern blocks or cut-out shapes to fill the outline of a larger target shape with no gaps",
+        "Combines two simple shapes, such as two triangles, to make a named new shape and shows the result"
+      ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Kindergarten (2010) (seed ccss-math-k, original id ccss-math.K.G.B.6)"
     },
     {
@@ -4017,7 +4731,39 @@
         }
       ],
       "subDomain": "measurement-data",
+      "universeRefs": [
+        "u.math.ccss.k-md-a-1"
+      ],
+      "evidenceStatements": [
+        "Points to or names something about a shown object that can be measured, such as how long or how heavy it is",
+        "Names or selects two different measurable attributes of a single object"
+      ],
+      "entryPoint": true,
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Kindergarten (2010) (seed ccss-math-k, original id ccss-math.K.MD.A.1)"
+    },
+    {
+      "id": "ccss.math.k.md.a.2",
+      "subject": "math",
+      "gradeBand": "K",
+      "label": "Compare two objects directly",
+      "summary": "I can put two objects side by side and show which one has more of something, like being longer.",
+      "prerequisites": [],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "K.MD.A.2"
+        }
+      ],
+      "subDomain": "measurement-data",
+      "universeRefs": [
+        "u.math.ccss.k-md-a-2"
+      ],
+      "evidenceStatements": [
+        "Places two objects side by side with their ends lined up and points to the longer one and the shorter one",
+        "Compares two objects on another shared attribute, such as heavier and lighter with hands or a balance, and shows which has more of it"
+      ],
+      "entryPoint": true,
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.K.MD.A.2)"
     },
     {
       "id": "ccss.math.k.md.b.3",
@@ -4036,6 +4782,13 @@
         }
       ],
       "subDomain": "measurement-data",
+      "universeRefs": [
+        "u.math.ccss.k-md-b-3"
+      ],
+      "evidenceStatements": [
+        "Sorts a mixed collection into given categories and counts how many objects are in each category, with up to 10 per category",
+        "Points to or names the category with the most objects and the one with the fewest after sorting"
+      ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Kindergarten (2010) (seed ccss-math-k, original id ccss-math.K.MD.B.3)"
     },
     {
@@ -4055,6 +4808,14 @@
         }
       ],
       "subDomain": "place-value-base-ten",
+      "universeRefs": [
+        "u.math.ccss.k-nbt-a-1"
+      ],
+      "evidenceStatements": [
+        "Builds any number from 11 to 19 with a group of ten ones and some extra ones, using counters or a ten frame",
+        "Records a teen-number decomposition with a drawing or an equation such as 16 = 10 + 6",
+        "Points to which part of a built teen number is the ten and which part is the extra ones"
+      ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Kindergarten (2010) (seed ccss-math-k, original id ccss-math.K.NBT.A.1)"
     },
     {
@@ -4073,6 +4834,13 @@
         }
       ],
       "subDomain": "operations-algebraic-thinking",
+      "universeRefs": [
+        "u.math.ccss.k-oa-a-1"
+      ],
+      "evidenceStatements": [
+        "Acts out or builds an addition or subtraction situation within 10 using objects, fingers, drawings, or sounds",
+        "Matches an expression such as 3 + 2 or 5 - 1 to the objects or picture that shows it"
+      ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Kindergarten (2010) (seed ccss-math-k, original id ccss-math.K.OA.A.1)"
     },
     {
@@ -4091,7 +4859,64 @@
         }
       ],
       "subDomain": "operations-algebraic-thinking",
+      "universeRefs": [
+        "u.math.ccss.k-oa-a-2"
+      ],
+      "evidenceStatements": [
+        "Solves an add-to or take-from story problem within 10 by building or drawing it and showing the answer",
+        "Solves a put-together or take-apart story problem within 10 with objects or a drawing, and writes or selects a matching equation"
+      ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Kindergarten (2010) (seed ccss-math-k, original id ccss-math.K.OA.A.2)"
+    },
+    {
+      "id": "ccss.math.k.oa.a.3",
+      "subject": "math",
+      "gradeBand": "K",
+      "label": "Break a number into two parts",
+      "summary": "I can take a group of up to 10 things and show different pairs of smaller groups that make it.",
+      "prerequisites": [
+        "ccss.math.k.cc.b.4b"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "K.OA.A.3"
+        }
+      ],
+      "subDomain": "operations-algebraic-thinking",
+      "universeRefs": [
+        "u.math.ccss.k-oa-a-3"
+      ],
+      "evidenceStatements": [
+        "Splits a set of up to 10 objects into two parts in at least two different ways, such as 7 as 5 and 2 and as 4 and 3",
+        "Records a chosen split with a drawing or an equation such as 7 = 5 + 2"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.K.OA.A.3)"
+    },
+    {
+      "id": "ccss.math.k.oa.a.4",
+      "subject": "math",
+      "gradeBand": "K",
+      "label": "Make ten from any start number",
+      "summary": "I can find how many more make 10 when I start with any number from 1 to 9.",
+      "prerequisites": [
+        "ccss.math.k.oa.a.3"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "K.OA.A.4"
+        }
+      ],
+      "subDomain": "operations-algebraic-thinking",
+      "universeRefs": [
+        "u.math.ccss.k-oa-a-4"
+      ],
+      "evidenceStatements": [
+        "Given 1 to 9 counters on a ten frame, fills the empty spaces and names or selects how many more were needed to make 10",
+        "Records a make-ten pair with objects, a drawing, or an equation such as 6 + 4 = 10"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.K.OA.A.4)"
     },
     {
       "id": "ccss.math.k.oa.a.5",
@@ -4109,6 +4934,12 @@
         }
       ],
       "subDomain": "operations-algebraic-thinking",
+      "universeRefs": [
+        "u.math.ccss.k-oa-a-5"
+      ],
+      "evidenceStatements": [
+        "Gives, shows, or selects the answer to any addition or subtraction fact within 5 from memory or a known pairing, without counting out all the objects, at the learner's own pace"
+      ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Kindergarten (2010) (seed ccss-math-k, original id ccss-math.K.OA.A.5)"
     },
     {
@@ -8971,11 +9802,30 @@
       "scope": "aivo_global",
       "districtIds": [],
       "skillIds": [
+        "ccss.math.1.g.a.1",
         "ccss.math.1.g.a.2",
+        "ccss.math.1.g.a.3",
+        "ccss.math.1.md.a.1",
+        "ccss.math.1.md.a.2",
         "ccss.math.1.md.b.3",
+        "ccss.math.1.md.c.4",
+        "ccss.math.1.nbt.a.1",
         "ccss.math.1.nbt.b.2",
+        "ccss.math.1.nbt.b.2b",
+        "ccss.math.1.nbt.b.2c",
+        "ccss.math.1.nbt.b.3",
         "ccss.math.1.nbt.c.4",
+        "ccss.math.1.nbt.c.4.regrouping",
+        "ccss.math.1.nbt.c.5",
+        "ccss.math.1.nbt.c.6",
         "ccss.math.1.oa.a.1",
+        "ccss.math.1.oa.a.2",
+        "ccss.math.1.oa.b.3",
+        "ccss.math.1.oa.b.4",
+        "ccss.math.1.oa.c.5",
+        "ccss.math.1.oa.c.6",
+        "ccss.math.1.oa.d.7",
+        "ccss.math.1.oa.d.8",
         "ccss.math.2.g.a.1",
         "ccss.math.2.md.a.1",
         "ccss.math.2.nbt.a.1",
@@ -9022,17 +9872,25 @@
         "ccss.math.k.cc.a.2",
         "ccss.math.k.cc.a.3",
         "ccss.math.k.cc.b.4",
+        "ccss.math.k.cc.b.4b",
+        "ccss.math.k.cc.b.4c",
         "ccss.math.k.cc.b.5",
         "ccss.math.k.cc.c.6",
         "ccss.math.k.cc.c.7",
         "ccss.math.k.g.a.1",
+        "ccss.math.k.g.a.2",
+        "ccss.math.k.g.a.3",
         "ccss.math.k.g.b.4",
+        "ccss.math.k.g.b.5",
         "ccss.math.k.g.b.6",
         "ccss.math.k.md.a.1",
+        "ccss.math.k.md.a.2",
         "ccss.math.k.md.b.3",
         "ccss.math.k.nbt.a.1",
         "ccss.math.k.oa.a.1",
         "ccss.math.k.oa.a.2",
+        "ccss.math.k.oa.a.3",
+        "ccss.math.k.oa.a.4",
         "ccss.math.k.oa.a.5",
         "prek.math.notice-quantity"
       ],

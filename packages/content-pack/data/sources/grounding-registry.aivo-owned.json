@@ -306,7 +306,7 @@
         {
           "path": "aivo-owned/math-k-2.jsonl",
           "gradeBand": "K-2",
-          "sha256": "3a4b612808128a9cfe994df06c8066bef8cd5976d05904a56f0386b1b45dbf8f"
+          "sha256": "05287434cefaf2b1789eba5d5bf63b8bae6b838d4e053b09e47f7a62ef4ed386"
         },
         {
           "path": "aivo-owned/math-3-5.jsonl",

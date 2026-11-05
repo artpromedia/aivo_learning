@@ -110,6 +110,8 @@ export { musicK12Depth } from "./seeds/music-k12-depth.js";
 export { peHealthK12Depth } from "./seeds/pe-health-k12-depth.js";
 export { stemEngineeringK12Depth } from "./seeds/stem-engineering-k12-depth.js";
 export { creativeArtsK12Depth } from "./seeds/creative-arts-k12-depth.js";
+// K12-2 Wave 1: draft universe-expansion graphs (one per subject, K-8).
+export { k12w1MathK8 } from "./seeds/k12w1-math-k-8.js";
 
 import { ccssMathKindergarten } from "./seeds/ccss-math-k.js";
 import { ccssMath1To8 } from "./seeds/ccss-math-1-8.js";
@@ -181,6 +183,7 @@ import { musicK12Depth } from "./seeds/music-k12-depth.js";
 import { peHealthK12Depth } from "./seeds/pe-health-k12-depth.js";
 import { stemEngineeringK12Depth } from "./seeds/stem-engineering-k12-depth.js";
 import { creativeArtsK12Depth } from "./seeds/creative-arts-k12-depth.js";
+import { k12w1MathK8 } from "./seeds/k12w1-math-k-8.js";
 
 /** All seed graphs that ship with this package, in registration order. */
 export const SEED_GRAPHS: readonly SkillGraph[] = [
@@ -250,6 +253,8 @@ export const SEED_GRAPHS: readonly SkillGraph[] = [
   peHealthK12Depth,
   stemEngineeringK12Depth,
   creativeArtsK12Depth,
+  // K12-2 Wave 1: draft universe-expansion graphs.
+  k12w1MathK8,
 ];
 
 /** Look up a seed graph by id. Returns `undefined` if not found. */

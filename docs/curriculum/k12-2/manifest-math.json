@@ -5,9 +5,9 @@
   "gradeScope": "K-8",
   "summary": {
     "entries": 317,
-    "withExistingSkill": 44,
-    "withParentStandardSkill": 32,
-    "needingNewSkill": 241
+    "withExistingSkill": 70,
+    "withParentStandardSkill": 28,
+    "needingNewSkill": 219
   },
   "entries": [
     {
@@ -17,7 +17,9 @@
       "descriptor": "Tell defining attributes, like a triangle being closed and three-sided, from non-defining ones, and build or draw shapes with them.",
       "framework": "CCSS-M",
       "code": "1.G.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.1.g.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.1-g-a-2",
@@ -37,7 +39,9 @@
       "descriptor": "Split circles and rectangles into two or four equal shares, name them halves and fourths, and see that more shares means smaller shares.",
       "framework": "CCSS-M",
       "code": "1.G.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.1.g.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.1-md-a-1",
@@ -46,7 +50,9 @@
       "descriptor": "Put three objects in order by length, and compare the lengths of two objects indirectly using a third object.",
       "framework": "CCSS-M",
       "code": "1.MD.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.1.md.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.1-md-a-2",
@@ -55,7 +61,9 @@
       "descriptor": "Measure an object's length by laying same-size units end to end with no gaps or overlaps and counting how many whole units fit.",
       "framework": "CCSS-M",
       "code": "1.MD.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.1.md.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.1-md-b-3",
@@ -75,7 +83,9 @@
       "descriptor": "Organize data with up to three categories and answer questions about the total, each category's count, and how categories differ.",
       "framework": "CCSS-M",
       "code": "1.MD.C.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.1.md.c.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.1-nbt-a-1",
@@ -84,7 +94,9 @@
       "descriptor": "Count to 120 starting from any number below 120, reading and writing numerals and matching numerals to counts of objects.",
       "framework": "CCSS-M",
       "code": "1.NBT.A.1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.1.nbt.a.1"
+      ]
     },
     {
       "entryId": "u.math.ccss.1-nbt-b-2",
@@ -116,9 +128,8 @@
       "descriptor": "Break the numbers 11 to 19 into one ten plus one to nine extra ones.",
       "framework": "CCSS-M",
       "code": "1.NBT.B.2b",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.1.nbt.b.2"
+      "existingSkillIds": [
+        "ccss.math.1.nbt.b.2b"
       ]
     },
     {
@@ -128,9 +139,8 @@
       "descriptor": "Show that 10, 20, 30, 40, 50, 60, 70, 80, and 90 mean one to nine tens and zero ones.",
       "framework": "CCSS-M",
       "code": "1.NBT.B.2c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.1.nbt.b.2"
+      "existingSkillIds": [
+        "ccss.math.1.nbt.b.2c"
       ]
     },
     {
@@ -140,7 +150,9 @@
       "descriptor": "Compare two two-digit numbers by the meaning of their tens and ones digits, recording the result with >, =, or <.",
       "framework": "CCSS-M",
       "code": "1.NBT.B.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.1.nbt.b.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.1-nbt-c-4",
@@ -150,7 +162,8 @@
       "framework": "CCSS-M",
       "code": "1.NBT.C.4",
       "existingSkillIds": [
-        "ccss.math.1.nbt.c.4"
+        "ccss.math.1.nbt.c.4",
+        "ccss.math.1.nbt.c.4.regrouping"
       ]
     },
     {
@@ -160,7 +173,9 @@
       "descriptor": "Find 10 more or 10 less than a two-digit number in your head, without counting, and explain the thinking.",
       "framework": "CCSS-M",
       "code": "1.NBT.C.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.1.nbt.c.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.1-nbt-c-6",
@@ -169,7 +184,9 @@
       "descriptor": "Subtract one multiple of 10 from another within 10 to 90 using models and place-value strategies, and explain the reasoning.",
       "framework": "CCSS-M",
       "code": "1.NBT.C.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.1.nbt.c.6"
+      ]
     },
     {
       "entryId": "u.math.ccss.1-oa-a-1",
@@ -189,7 +206,9 @@
       "descriptor": "Solve story problems adding three whole numbers whose total is 20 or less, using objects, drawings, or equations with an unknown symbol.",
       "framework": "CCSS-M",
       "code": "1.OA.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.1.oa.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.1-oa-b-3",
@@ -198,7 +217,9 @@
       "descriptor": "Use properties of operations, like switching the order of addends, as strategies for adding and subtracting.",
       "framework": "CCSS-M",
       "code": "1.OA.B.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.1.oa.b.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.1-oa-b-4",
@@ -207,7 +228,9 @@
       "descriptor": "Solve a subtraction problem by finding the missing addend, such as 10 - 8 by asking what adds to 8 to make 10.",
       "framework": "CCSS-M",
       "code": "1.OA.B.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.1.oa.b.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.1-oa-c-5",
@@ -216,7 +239,9 @@
       "descriptor": "Connect counting to adding and subtracting, such as counting on 2 to add 2.",
       "framework": "CCSS-M",
       "code": "1.OA.C.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.1.oa.c.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.1-oa-c-6",
@@ -225,7 +250,9 @@
       "descriptor": "Add and subtract within 20 using strategies like making ten and related facts, working quickly and accurately within 10.",
       "framework": "CCSS-M",
       "code": "1.OA.C.6",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.1.oa.c.6"
+      ]
     },
     {
       "entryId": "u.math.ccss.1-oa-d-7",
@@ -234,7 +261,9 @@
       "descriptor": "Explain what the equal sign means, and decide whether addition and subtraction equations are true or false.",
       "framework": "CCSS-M",
       "code": "1.OA.D.7",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.1.oa.d.7"
+      ]
     },
     {
       "entryId": "u.math.ccss.1-oa-d-8",
@@ -243,7 +272,9 @@
       "descriptor": "Find the missing whole number in an addition or subtraction equation relating three whole numbers.",
       "framework": "CCSS-M",
       "code": "1.OA.D.8",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.1.oa.d.8"
+      ]
     },
     {
       "entryId": "u.math.ccss.2-g-a-1",
@@ -2844,9 +2875,8 @@
       "descriptor": "Show that the last number said while counting tells how many objects there are, no matter how they are arranged or ordered.",
       "framework": "CCSS-M",
       "code": "K.CC.B.4b",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.k.cc.b.4"
+      "existingSkillIds": [
+        "ccss.math.k.cc.b.4b"
       ]
     },
     {
@@ -2856,9 +2886,8 @@
       "descriptor": "Show that each next number name means a quantity that is one larger.",
       "framework": "CCSS-M",
       "code": "K.CC.B.4c",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.k.cc.b.4"
+      "existingSkillIds": [
+        "ccss.math.k.cc.b.4c"
       ]
     },
     {
@@ -2912,7 +2941,9 @@
       "descriptor": "Name shapes correctly even when they are turned differently or shown in different sizes.",
       "framework": "CCSS-M",
       "code": "K.G.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.k.g.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.k-g-a-3",
@@ -2921,7 +2952,9 @@
       "descriptor": "Sort shapes by telling which are flat (two-dimensional) and which are solid (three-dimensional).",
       "framework": "CCSS-M",
       "code": "K.G.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.k.g.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.k-g-b-4",
@@ -2941,7 +2974,9 @@
       "descriptor": "Build shapes in the world from materials like sticks and clay balls, and draw shapes.",
       "framework": "CCSS-M",
       "code": "K.G.B.5",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.k.g.b.5"
+      ]
     },
     {
       "entryId": "u.math.ccss.k-g-b-6",
@@ -2972,7 +3007,9 @@
       "descriptor": "Compare two objects directly on a shared measurable attribute, say which has more or less of it, and describe the difference.",
       "framework": "CCSS-M",
       "code": "K.MD.A.2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.k.md.a.2"
+      ]
     },
     {
       "entryId": "u.math.ccss.k-md-b-3",
@@ -3025,7 +3062,9 @@
       "descriptor": "Break apart numbers up to 10 into two parts in more than one way, recording each way with a drawing or equation like 5 = 2 + 3.",
       "framework": "CCSS-M",
       "code": "K.OA.A.3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.k.oa.a.3"
+      ]
     },
     {
       "entryId": "u.math.ccss.k-oa-a-4",
@@ -3034,7 +3073,9 @@
       "descriptor": "Find the partner that makes 10 when added to any number from 1 to 9, recording the answer with a drawing or equation.",
       "framework": "CCSS-M",
       "code": "K.OA.A.4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ccss.math.k.oa.a.4"
+      ]
     },
     {
       "entryId": "u.math.ccss.k-oa-a-5",

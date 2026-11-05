@@ -58,8 +58,11 @@ def test_matrix_counts_are_derived_and_honest(tmp_path):
     # BX10: +18 CCSS proxy packs (same skills, honest standards role).
     assert summary["contentPacks"] == 62
     # K12-0: +62 planner skills that were seeded but never exported until
-    # the catalogue staleness fix (1538 -> 1600).
-    assert summary["uniqueSkills"] == 1600
+    # the catalogue staleness fix (1538 -> 1600). K12-2 pilot: +1 — the
+    # expansion graph's new skills share ids with the CCSS import's
+    # standards/components except ccss.math.1.nbt.c.4.regrouping, the
+    # scope-remainder draft skill (1600 -> 1601).
+    assert summary["uniqueSkills"] == 1601
 
     # Nothing may claim production_qualified: no task-quality evidence exists.
     assert summary["cellsByStatus"]["production_qualified"] == 0

@@ -13731,6 +13731,20 @@
       "source": "CCSS.Math.Content.1.NBT.C.4"
     },
     {
+      "id": "ccss.math.1.nbt.c.4.regrouping",
+      "subject": "math",
+      "gradeBand": "1",
+      "normalizedGradeBands": [
+        "1"
+      ],
+      "label": "Add a one-digit number with regrouping",
+      "summary": "I can add a one-digit number to a two-digit number, trading ten ones for a new ten when I need to.",
+      "prerequisites": [
+        "ccss.math.1.nbt.b.2b"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.1.NBT.C.4.regrouping)"
+    },
+    {
       "id": "ccss.math.1.nbt.c.5",
       "subject": "math",
       "gradeBand": "1",
@@ -23288,11 +23302,30 @@
       "scope": "aivo_global",
       "districtIds": [],
       "skillIds": [
+        "ccss.math.1.g.a.1",
         "ccss.math.1.g.a.2",
+        "ccss.math.1.g.a.3",
+        "ccss.math.1.md.a.1",
+        "ccss.math.1.md.a.2",
         "ccss.math.1.md.b.3",
+        "ccss.math.1.md.c.4",
+        "ccss.math.1.nbt.a.1",
         "ccss.math.1.nbt.b.2",
+        "ccss.math.1.nbt.b.2b",
+        "ccss.math.1.nbt.b.2c",
+        "ccss.math.1.nbt.b.3",
         "ccss.math.1.nbt.c.4",
+        "ccss.math.1.nbt.c.4.regrouping",
+        "ccss.math.1.nbt.c.5",
+        "ccss.math.1.nbt.c.6",
         "ccss.math.1.oa.a.1",
+        "ccss.math.1.oa.a.2",
+        "ccss.math.1.oa.b.3",
+        "ccss.math.1.oa.b.4",
+        "ccss.math.1.oa.c.5",
+        "ccss.math.1.oa.c.6",
+        "ccss.math.1.oa.d.7",
+        "ccss.math.1.oa.d.8",
         "ccss.math.2.g.a.1",
         "ccss.math.2.md.a.1",
         "ccss.math.2.nbt.a.1",
@@ -23339,17 +23372,25 @@
         "ccss.math.k.cc.a.2",
         "ccss.math.k.cc.a.3",
         "ccss.math.k.cc.b.4",
+        "ccss.math.k.cc.b.4b",
+        "ccss.math.k.cc.b.4c",
         "ccss.math.k.cc.b.5",
         "ccss.math.k.cc.c.6",
         "ccss.math.k.cc.c.7",
         "ccss.math.k.g.a.1",
+        "ccss.math.k.g.a.2",
+        "ccss.math.k.g.a.3",
         "ccss.math.k.g.b.4",
+        "ccss.math.k.g.b.5",
         "ccss.math.k.g.b.6",
         "ccss.math.k.md.a.1",
+        "ccss.math.k.md.a.2",
         "ccss.math.k.md.b.3",
         "ccss.math.k.nbt.a.1",
         "ccss.math.k.oa.a.1",
         "ccss.math.k.oa.a.2",
+        "ccss.math.k.oa.a.3",
+        "ccss.math.k.oa.a.4",
         "ccss.math.k.oa.a.5",
         "prek.math.notice-quantity"
       ],
@@ -28708,5 +28749,5 @@
       "frameworkCode": "US-CCSS"
     }
   ],
-  "curriculumVersion": "cv-71ee4c2d104d819c"
+  "curriculumVersion": "cv-f952399b8e39874c"
 }
