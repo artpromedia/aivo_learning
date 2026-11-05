@@ -13,7 +13,7 @@ import { resolveEdFiSedmCapabilities } from "../connectors/edfi_sedm/capabilitie
 import { runEdFiSedmExport } from "../connectors/edfi_sedm/adapter.js";
 import {
   createHttpEdFiSedmSourceClient,
-  mintEdFiSedmServiceToken,
+  edfiSedmServiceHeaders,
 } from "../connectors/edfi_sedm/source-client.js";
 import { ADAPTER_IDENTITY, EDFI_DATA_STANDARD_VERSION, MAPPING_VERSION } from "../connectors/edfi_sedm/types.js";
 import { getEdFiSedmCapabilitiesSchema, postEdFiSedmExportSchema } from "./edfi-sedm-schemas.js";
@@ -86,7 +86,7 @@ export function registerEdFiSedmRoutes(app: FastifyInstance, db: any): void {
 
       const sourceClient = createHttpEdFiSedmSourceClient({
         baseUrl: iepSvcUrl,
-        getAuthToken: mintEdFiSedmServiceToken,
+        getAuthHeaders: edfiSedmServiceHeaders,
       });
 
       const result = await runEdFiSedmExport({
