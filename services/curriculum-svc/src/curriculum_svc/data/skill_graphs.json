@@ -1522,6 +1522,1702 @@
       "source": "ACTFL — ACTFL World-Readiness Standards, novice learner progression (seed actfl-world-languages-k-5, original id actfl.world-languages.K.communication)"
     },
     {
+      "id": "aivo.sel.1.choose-strength-card",
+      "subject": "social",
+      "gradeBand": "1",
+      "normalizedGradeBands": [
+        "1"
+      ],
+      "label": "Find one of my strengths",
+      "summary": "I can pick a card that shows something I am good at and share one time I did it.",
+      "prerequisites": [
+        "aivo.sel.k.show-likes-dislikes"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.choose-strength-card)"
+    },
+    {
+      "id": "aivo.sel.1.daily-goal-card",
+      "subject": "social",
+      "gradeBand": "1",
+      "normalizedGradeBands": [
+        "1"
+      ],
+      "label": "Pick a goal for today",
+      "summary": "I can choose one small goal in the morning and check at the end of the day if I did it.",
+      "prerequisites": [
+        "aivo.sel.k.stay-with-choice"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.daily-goal-card)"
+    },
+    {
+      "id": "aivo.sel.1.decode-common-gestures",
+      "subject": "social",
+      "gradeBand": "1",
+      "normalizedGradeBands": [
+        "1"
+      ],
+      "label": "Read common gestures",
+      "summary": "I can tell what a wave, a thumbs-up, or a 'stop' hand usually means.",
+      "prerequisites": [],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.decode-common-gestures)"
+    },
+    {
+      "id": "aivo.sel.1.explain-class-rule",
+      "subject": "social",
+      "gradeBand": "1",
+      "normalizedGradeBands": [
+        "1"
+      ],
+      "label": "Tell why a class rule helps",
+      "summary": "I can pick a class rule and tell or show what it keeps safe or fair.",
+      "prerequisites": [],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.explain-class-rule)"
+    },
+    {
+      "id": "aivo.sel.1.invite-lone-peer",
+      "subject": "social",
+      "gradeBand": "1",
+      "normalizedGradeBands": [
+        "1"
+      ],
+      "label": "Invite someone to join",
+      "summary": "I can notice a classmate sitting alone and ask them to come join us.",
+      "prerequisites": [
+        "aivo.sel.k.ask-to-join-play"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.invite-lone-peer)"
+    },
+    {
+      "id": "aivo.sel.1.name-problem-first",
+      "subject": "social",
+      "gradeBand": "1",
+      "normalizedGradeBands": [
+        "1"
+      ],
+      "label": "Name the problem first",
+      "summary": "I can tell or show what went wrong before I pick a way to fix it.",
+      "prerequisites": [
+        "aivo.sel.k.pick-a-pictured-fix"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.name-problem-first)"
+    },
+    {
+      "id": "aivo.sel.1.predict-character-feeling",
+      "subject": "social",
+      "gradeBand": "1",
+      "normalizedGradeBands": [
+        "1"
+      ],
+      "label": "Guess a character's feeling",
+      "summary": "I can stop in a story and show the feeling the character will have next.",
+      "prerequisites": [
+        "aivo.sel.k.sort-situation-feelings"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.predict-character-feeling)"
+    },
+    {
+      "id": "aivo.sel.1.predict-two-outcomes",
+      "subject": "social",
+      "gradeBand": "1",
+      "normalizedGradeBands": [
+        "1"
+      ],
+      "label": "Guess what happens next",
+      "summary": "I can look at two choices in a story and show what each one would make happen.",
+      "prerequisites": [
+        "aivo.sel.1.name-problem-first"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.predict-two-outcomes)"
+    },
+    {
+      "id": "aivo.sel.1.split-partner-task",
+      "subject": "social",
+      "gradeBand": "1",
+      "normalizedGradeBands": [
+        "1"
+      ],
+      "label": "Split a job with a partner",
+      "summary": "I can share out the steps of a job so my partner and I each do a part.",
+      "prerequisites": [],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.split-partner-task)"
+    },
+    {
+      "id": "aivo.sel.1.spot-peer-wants",
+      "subject": "social",
+      "gradeBand": "1",
+      "normalizedGradeBands": [
+        "1"
+      ],
+      "label": "See what a friend needs",
+      "summary": "I can watch what a classmate is doing and bring the help that fits.",
+      "prerequisites": [
+        "aivo.sel.k.choose-helping-action"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.spot-peer-wants)"
+    },
+    {
+      "id": "aivo.sel.1.ten-minute-work-block",
+      "subject": "social",
+      "gradeBand": "1",
+      "normalizedGradeBands": [
+        "1"
+      ],
+      "label": "Work for ten minutes with a break",
+      "summary": "I can keep working on one task while the visual timer runs, with one planned break to move.",
+      "prerequisites": [
+        "aivo.sel.k.ask-break-with-card",
+        "aivo.sel.k.switch-on-signal"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.ten-minute-work-block)"
+    },
+    {
+      "id": "aivo.sel.1.wider-feeling-words",
+      "subject": "social",
+      "gradeBand": "1",
+      "normalizedGradeBands": [
+        "1"
+      ],
+      "label": "Use more feeling words",
+      "summary": "I can show feelings like proud, worried, frustrated, and calm, not just happy, sad, and mad.",
+      "prerequisites": [],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.wider-feeling-words)"
+    },
+    {
+      "id": "aivo.sel.1.words-not-grabbing",
+      "subject": "social",
+      "gradeBand": "1",
+      "normalizedGradeBands": [
+        "1"
+      ],
+      "label": "Use my words, not my hands",
+      "summary": "I can say or show 'stop', 'my turn', or 'help please' when something is not working.",
+      "prerequisites": [
+        "aivo.sel.k.ask-to-join-play"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.words-not-grabbing)"
+    },
+    {
+      "id": "aivo.sel.2.accident-or-on-purpose",
+      "subject": "social",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "label": "Accident or on purpose?",
+      "summary": "I can sort what happened as an accident or done on purpose, then pick a fair next step.",
+      "prerequisites": [
+        "aivo.sel.1.name-problem-first"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.accident-or-on-purpose)"
+    },
+    {
+      "id": "aivo.sel.2.carry-group-role",
+      "subject": "social",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "label": "Do my job in the group",
+      "summary": "I can hold my group job from the start of a game to its end.",
+      "prerequisites": [
+        "aivo.sel.1.split-partner-task"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.carry-group-role)"
+    },
+    {
+      "id": "aivo.sel.2.feeling-when-frame",
+      "subject": "social",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "label": "Tell my feeling and its reason",
+      "summary": "I can connect a feeling word to the moment that brought it.",
+      "prerequisites": [
+        "aivo.sel.1.wider-feeling-words"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.feeling-when-frame)"
+    },
+    {
+      "id": "aivo.sel.2.match-helpers-problems",
+      "subject": "social",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "label": "Know who helps with what",
+      "summary": "I can match a problem to the school adult whose job is to help with it.",
+      "prerequisites": [
+        "aivo.sel.2.size-the-problem"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.match-helpers-problems)"
+    },
+    {
+      "id": "aivo.sel.2.match-strategy-to-size",
+      "subject": "social",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "label": "Match the strategy to the feeling",
+      "summary": "I can pick a small strategy for a small feeling and a bigger one for a big feeling.",
+      "prerequisites": [
+        "aivo.sel.2.rate-feeling-size"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.match-strategy-to-size)"
+    },
+    {
+      "id": "aivo.sel.2.rate-feeling-size",
+      "subject": "social",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "label": "Rate how big a feeling is",
+      "summary": "I can point to the spot on a feelings thermometer that matches how strong my feeling is.",
+      "prerequisites": [
+        "aivo.sel.1.wider-feeling-words"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.rate-feeling-size)"
+    },
+    {
+      "id": "aivo.sel.2.retell-other-view",
+      "subject": "social",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "label": "Tell it from the other side",
+      "summary": "I can retell what happened the way the other child saw it.",
+      "prerequisites": [
+        "aivo.sel.1.predict-character-feeling"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.retell-other-view)"
+    },
+    {
+      "id": "aivo.sel.2.return-after-break",
+      "subject": "social",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "label": "Come back after my break",
+      "summary": "I can finish my break and go back to the same work without being asked twice.",
+      "prerequisites": [
+        "aivo.sel.1.ten-minute-work-block"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.return-after-break)"
+    },
+    {
+      "id": "aivo.sel.2.same-event-different-feelings",
+      "subject": "social",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "label": "One event, two feelings",
+      "summary": "I can show how one event can bring different feelings to different people.",
+      "prerequisites": [
+        "aivo.sel.1.predict-character-feeling"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.same-event-different-feelings)"
+    },
+    {
+      "id": "aivo.sel.2.size-the-problem",
+      "subject": "social",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "label": "How big is the problem?",
+      "summary": "I can tell which problems I can fix myself and which ones need a grown-up.",
+      "prerequisites": [
+        "aivo.sel.1.name-problem-first"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.size-the-problem)"
+    },
+    {
+      "id": "aivo.sel.2.specific-compliment",
+      "subject": "social",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "label": "Give a real compliment",
+      "summary": "I can thank or praise a classmate for the exact thing they did.",
+      "prerequisites": [
+        "aivo.sel.1.invite-lone-peer"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.specific-compliment)"
+    },
+    {
+      "id": "aivo.sel.2.strengths-chart",
+      "subject": "social",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "label": "Chart my strengths and my next step",
+      "summary": "I can show two things I do well and one thing I am still practicing.",
+      "prerequisites": [
+        "aivo.sel.1.choose-strength-card"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.strengths-chart)"
+    },
+    {
+      "id": "aivo.sel.2.week-goal-steps",
+      "subject": "social",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "label": "Break a week goal into steps",
+      "summary": "I can split my weekly goal into small steps and check each step off as I finish.",
+      "prerequisites": [
+        "aivo.sel.1.daily-goal-card"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.week-goal-steps)"
+    },
+    {
+      "id": "aivo.sel.3.agreed-listening-signal",
+      "subject": "social",
+      "gradeBand": "3",
+      "normalizedGradeBands": [
+        "3"
+      ],
+      "label": "Show I am listening",
+      "summary": "I can use our agreed signal while a partner talks and repeat back one thing they said.",
+      "prerequisites": [
+        "aivo.sel.2.carry-group-role"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.agreed-listening-signal)"
+    },
+    {
+      "id": "aivo.sel.3.apologize-and-repair",
+      "subject": "social",
+      "gradeBand": "3",
+      "normalizedGradeBands": [
+        "3"
+      ],
+      "label": "Apologize and make it right",
+      "summary": "I can say sorry for the exact thing I did and offer one way to make it better.",
+      "prerequisites": [
+        "aivo.sel.2.specific-compliment"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.apologize-and-repair)"
+    },
+    {
+      "id": "aivo.sel.3.compare-setting-rules",
+      "subject": "social",
+      "gradeBand": "3",
+      "normalizedGradeBands": [
+        "3"
+      ],
+      "label": "Different places, different rules",
+      "summary": "I can tell how what's okay in one school place is different in another.",
+      "prerequisites": [
+        "aivo.sel.1.explain-class-rule"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.compare-setting-rules)"
+    },
+    {
+      "id": "aivo.sel.3.disagree-with-idea",
+      "subject": "social",
+      "gradeBand": "3",
+      "normalizedGradeBands": [
+        "3"
+      ],
+      "label": "Disagree with the idea, not the person",
+      "summary": "I can use a sentence frame to push back on an idea while staying kind to its owner.",
+      "prerequisites": [
+        "aivo.sel.2.carry-group-role"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.disagree-with-idea)"
+    },
+    {
+      "id": "aivo.sel.3.feeling-clue-checklist",
+      "subject": "social",
+      "gradeBand": "3",
+      "normalizedGradeBands": [
+        "3"
+      ],
+      "label": "Use clues, then check",
+      "summary": "I can gather face, body, tone, and situation clues about someone's feeling and ask them if my guess fits.",
+      "prerequisites": [
+        "aivo.sel.2.same-event-different-feelings"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.feeling-clue-checklist)"
+    },
+    {
+      "id": "aivo.sel.3.focus-tool-fifteen",
+      "subject": "social",
+      "gradeBand": "3",
+      "normalizedGradeBands": [
+        "3"
+      ],
+      "label": "Pick a focus tool and use it",
+      "summary": "I can choose a tool that blocks distractions and finish my work block with it.",
+      "prerequisites": [
+        "aivo.sel.2.return-after-break"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.focus-tool-fifteen)"
+    },
+    {
+      "id": "aivo.sel.3.name-personal-triggers",
+      "subject": "social",
+      "gradeBand": "3",
+      "normalizedGradeBands": [
+        "3"
+      ],
+      "label": "Know my triggers",
+      "summary": "I can mark two situations that often start a big feeling for me.",
+      "prerequisites": [
+        "aivo.sel.2.feeling-when-frame"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.name-personal-triggers)"
+    },
+    {
+      "id": "aivo.sel.3.own-up-and-repair",
+      "subject": "social",
+      "gradeBand": "3",
+      "normalizedGradeBands": [
+        "3"
+      ],
+      "label": "Own my mistake",
+      "summary": "I can admit a mistake was mine and choose my own way to make up for it.",
+      "prerequisites": [
+        "aivo.sel.2.accident-or-on-purpose"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.own-up-and-repair)"
+    },
+    {
+      "id": "aivo.sel.3.pros-cons-t-chart",
+      "subject": "social",
+      "gradeBand": "3",
+      "normalizedGradeBands": [
+        "3"
+      ],
+      "label": "Weigh a choice on a T-chart",
+      "summary": "I can fill both sides of a T-chart for a real choice and go with the stronger side.",
+      "prerequisites": [
+        "aivo.sel.1.predict-two-outcomes"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.pros-cons-t-chart)"
+    },
+    {
+      "id": "aivo.sel.3.split-assignment-dates",
+      "subject": "social",
+      "gradeBand": "3",
+      "normalizedGradeBands": [
+        "3"
+      ],
+      "label": "Plan a multi-day assignment",
+      "summary": "I can break a big assignment into steps and give each step its own day.",
+      "prerequisites": [
+        "aivo.sel.2.week-goal-steps"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.split-assignment-dates)"
+    },
+    {
+      "id": "aivo.sel.3.state-both-sides",
+      "subject": "social",
+      "gradeBand": "3",
+      "normalizedGradeBands": [
+        "3"
+      ],
+      "label": "Say what each side wants",
+      "summary": "I can name what both people in a disagreement are hoping for.",
+      "prerequisites": [
+        "aivo.sel.2.retell-other-view"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.state-both-sides)"
+    },
+    {
+      "id": "aivo.sel.3.try-strategy-first",
+      "subject": "social",
+      "gradeBand": "3",
+      "normalizedGradeBands": [
+        "3"
+      ],
+      "label": "Try my strategy first",
+      "summary": "I can use one of my own calm-down tools before I call an adult, then share how it went.",
+      "prerequisites": [
+        "aivo.sel.2.match-strategy-to-size"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.try-strategy-first)"
+    },
+    {
+      "id": "aivo.sel.3.two-feelings-at-once",
+      "subject": "social",
+      "gradeBand": "3",
+      "normalizedGradeBands": [
+        "3"
+      ],
+      "label": "Feel two things at once",
+      "summary": "I can spot when one event gives me two feelings together, like excited and nervous.",
+      "prerequisites": [
+        "aivo.sel.2.feeling-when-frame"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.two-feelings-at-once)"
+    },
+    {
+      "id": "aivo.sel.3.two-solutions-first",
+      "subject": "social",
+      "gradeBand": "3",
+      "normalizedGradeBands": [
+        "3"
+      ],
+      "label": "Think of two ways first",
+      "summary": "I can list two different ways to solve a problem before choosing one.",
+      "prerequisites": [
+        "aivo.sel.2.size-the-problem"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.two-solutions-first)"
+    },
+    {
+      "id": "aivo.sel.4.adapt-game-rules",
+      "subject": "social",
+      "gradeBand": "4",
+      "normalizedGradeBands": [
+        "4"
+      ],
+      "label": "Change the rules so everyone plays",
+      "summary": "I can adjust how a game works so a classmate who plays differently gets a full part.",
+      "prerequisites": [
+        "aivo.sel.2.carry-group-role"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.adapt-game-rules)"
+    },
+    {
+      "id": "aivo.sel.4.block-report-tell",
+      "subject": "social",
+      "gradeBand": "4",
+      "normalizedGradeBands": [
+        "4"
+      ],
+      "label": "Pick the right online response",
+      "summary": "I can match an unkind or unsafe online moment to the response that fits it.",
+      "prerequisites": [
+        "aivo.sel.2.size-the-problem"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.block-report-tell)"
+    },
+    {
+      "id": "aivo.sel.4.build-calm-kit",
+      "subject": "social",
+      "gradeBand": "4",
+      "normalizedGradeBands": [
+        "4"
+      ],
+      "label": "Build my calm kit",
+      "summary": "I can put together my own kit of calming tools and say which moment each one is for.",
+      "prerequisites": [
+        "aivo.sel.3.try-strategy-first"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.build-calm-kit)"
+    },
+    {
+      "id": "aivo.sel.4.check-effects-on-others",
+      "subject": "social",
+      "gradeBand": "4",
+      "normalizedGradeBands": [
+        "4"
+      ],
+      "label": "Check who else it touches",
+      "summary": "I can list who else my choice would affect and how, before I act.",
+      "prerequisites": [
+        "aivo.sel.3.pros-cons-t-chart"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.check-effects-on-others)"
+    },
+    {
+      "id": "aivo.sel.4.exact-feeling-words",
+      "subject": "social",
+      "gradeBand": "4",
+      "normalizedGradeBands": [
+        "4"
+      ],
+      "label": "Pick the exact feeling word",
+      "summary": "I can trade 'mad' or 'sad' for the word that fits best, like annoyed, disappointed, or relieved.",
+      "prerequisites": [
+        "aivo.sel.3.two-feelings-at-once"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.exact-feeling-words)"
+    },
+    {
+      "id": "aivo.sel.4.find-hidden-expectations",
+      "subject": "social",
+      "gradeBand": "4",
+      "normalizedGradeBands": [
+        "4"
+      ],
+      "label": "Find the unwritten rule",
+      "summary": "I can figure out a rule nobody said out loud by watching and asking one good question.",
+      "prerequisites": [
+        "aivo.sel.3.compare-setting-rules"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.find-hidden-expectations)"
+    },
+    {
+      "id": "aivo.sel.4.friendship-checkin",
+      "subject": "social",
+      "gradeBand": "4",
+      "normalizedGradeBands": [
+        "4"
+      ],
+      "label": "Check in after a falling-out",
+      "summary": "I can go back to a friend after an argument and name one change for next time.",
+      "prerequisites": [
+        "aivo.sel.3.apologize-and-repair"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.friendship-checkin)"
+    },
+    {
+      "id": "aivo.sel.4.midpoint-goal-check",
+      "subject": "social",
+      "gradeBand": "4",
+      "normalizedGradeBands": [
+        "4"
+      ],
+      "label": "Check my goal halfway",
+      "summary": "I can stop at the middle of a goal, see how it is going, and fix one step that is not working.",
+      "prerequisites": [
+        "aivo.sel.3.split-assignment-dates"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.midpoint-goal-check)"
+    },
+    {
+      "id": "aivo.sel.4.name-feeling-response",
+      "subject": "social",
+      "gradeBand": "4",
+      "normalizedGradeBands": [
+        "4"
+      ],
+      "label": "Answer a feeling with care",
+      "summary": "I can reply to a classmate's feeling by naming it back without calling it wrong.",
+      "prerequisites": [
+        "aivo.sel.3.feeling-clue-checklist"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.name-feeling-response)"
+    },
+    {
+      "id": "aivo.sel.4.name-learning-needs",
+      "subject": "social",
+      "gradeBand": "4",
+      "normalizedGradeBands": [
+        "4"
+      ],
+      "label": "Know what helps me learn",
+      "summary": "I can name one support that keeps me focused or calm and the moments I need it.",
+      "prerequisites": [
+        "aivo.sel.3.name-personal-triggers"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.name-learning-needs)"
+    },
+    {
+      "id": "aivo.sel.4.negotiate-and-rotate",
+      "subject": "social",
+      "gradeBand": "4",
+      "normalizedGradeBands": [
+        "4"
+      ],
+      "label": "Trade roles fairly",
+      "summary": "I can work out who takes each group role this round and swap them next round.",
+      "prerequisites": [
+        "aivo.sel.2.carry-group-role",
+        "aivo.sel.3.disagree-with-idea"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.negotiate-and-rotate)"
+    },
+    {
+      "id": "aivo.sel.4.pressure-decision-steps",
+      "subject": "social",
+      "gradeBand": "4",
+      "normalizedGradeBands": [
+        "4"
+      ],
+      "label": "Decide under peer pressure",
+      "summary": "I can run the decision steps in a pressure moment and pick my way out.",
+      "prerequisites": [
+        "aivo.sel.3.two-solutions-first"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.pressure-decision-steps)"
+    },
+    {
+      "id": "aivo.sel.4.spot-exclusion",
+      "subject": "social",
+      "gradeBand": "4",
+      "normalizedGradeBands": [
+        "4"
+      ],
+      "label": "Notice who is left out",
+      "summary": "I can point out the person a group is leaving out and tell how that likely lands for them.",
+      "prerequisites": [
+        "aivo.sel.3.state-both-sides"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.spot-exclusion)"
+    },
+    {
+      "id": "aivo.sel.4.think-feel-do-triangle",
+      "subject": "social",
+      "gradeBand": "4",
+      "normalizedGradeBands": [
+        "4"
+      ],
+      "label": "Connect thought, feeling, action",
+      "summary": "I can show how one of my thoughts led to a feeling and then to what I did.",
+      "prerequisites": [
+        "aivo.sel.2.feeling-when-frame"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.think-feel-do-triangle)"
+    },
+    {
+      "id": "aivo.sel.5.compare-without-ranking",
+      "subject": "social",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "label": "Two ways, both okay",
+      "summary": "I can describe two ways families do the same thing and talk about both with respect.",
+      "prerequisites": [
+        "aivo.sel.3.compare-setting-rules"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.compare-without-ranking)"
+    },
+    {
+      "id": "aivo.sel.5.fairness-check",
+      "subject": "social",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "label": "Run a fairness check",
+      "summary": "I can mark who gains and who pays for a group decision and say whether that split is fair.",
+      "prerequisites": [
+        "aivo.sel.4.check-effects-on-others"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.fairness-check)"
+    },
+    {
+      "id": "aivo.sel.5.if-then-trigger-plan",
+      "subject": "social",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "label": "Make an if-then plan",
+      "summary": "I can turn one of my triggers into an if-then plan and run the plan when the moment comes.",
+      "prerequisites": [
+        "aivo.sel.3.name-personal-triggers",
+        "aivo.sel.4.build-calm-kit"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.if-then-trigger-plan)"
+    },
+    {
+      "id": "aivo.sel.5.intent-vs-impact",
+      "subject": "social",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "label": "Meant it vs. how it landed",
+      "summary": "I can label what a person was trying to do and, separately, how it felt to the other person.",
+      "prerequisites": [
+        "aivo.sel.3.state-both-sides"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.intent-vs-impact)"
+    },
+    {
+      "id": "aivo.sel.5.keep-change-feedback",
+      "subject": "social",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "label": "Give and take feedback",
+      "summary": "I can offer a keep-and-change note on a classmate's work and hear one about mine without fighting it.",
+      "prerequisites": [
+        "aivo.sel.2.specific-compliment",
+        "aivo.sel.3.disagree-with-idea"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.keep-change-feedback)"
+    },
+    {
+      "id": "aivo.sel.5.measurable-goal-track",
+      "subject": "social",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "label": "Set a goal I can measure",
+      "summary": "I can give a goal a clear finish line and chart my progress toward it over two weeks.",
+      "prerequisites": [
+        "aivo.sel.4.midpoint-goal-check"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.measurable-goal-track)"
+    },
+    {
+      "id": "aivo.sel.5.pre-test-routine",
+      "subject": "social",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "label": "Use my pre-test routine",
+      "summary": "I can run my chosen steady-down steps right before a test or performance.",
+      "prerequisites": [
+        "aivo.sel.4.build-calm-kit"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.pre-test-routine)"
+    },
+    {
+      "id": "aivo.sel.5.review-past-decision",
+      "subject": "social",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "label": "Look back at a decision",
+      "summary": "I can study a choice I already made and pull out one lesson for next time.",
+      "prerequisites": [
+        "aivo.sel.3.pros-cons-t-chart"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.review-past-decision)"
+    },
+    {
+      "id": "aivo.sel.5.run-group-project",
+      "subject": "social",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "label": "Run a group project",
+      "summary": "I can help plan a group project, hold my part of the task list, and join both check-ins.",
+      "prerequisites": [
+        "aivo.sel.4.midpoint-goal-check",
+        "aivo.sel.4.negotiate-and-rotate"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.run-group-project)"
+    },
+    {
+      "id": "aivo.sel.5.score-options-criteria",
+      "subject": "social",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "label": "Score options against my criteria",
+      "summary": "I can set up my own yardsticks for a choice, grade each option on them, and take the top one.",
+      "prerequisites": [
+        "aivo.sel.3.pros-cons-t-chart"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.score-options-criteria)"
+    },
+    {
+      "id": "aivo.sel.5.sort-self-talk",
+      "subject": "social",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "label": "Sort and fix my self-talk",
+      "summary": "I can tell helpful self-talk from unhelpful and reword one unhelpful line of mine.",
+      "prerequisites": [
+        "aivo.sel.4.think-feel-do-triangle"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.sort-self-talk)"
+    },
+    {
+      "id": "aivo.sel.5.spot-unfair-generalization",
+      "subject": "social",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "label": "Spot an unfair 'everyone'",
+      "summary": "I can catch a claim that paints a whole group one way and name who it leaves out.",
+      "prerequisites": [
+        "aivo.sel.4.spot-exclusion"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.spot-unfair-generalization)"
+    },
+    {
+      "id": "aivo.sel.5.stand-up-safely",
+      "subject": "social",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "label": "Stand up for a classmate safely",
+      "summary": "I can back up a teased classmate with a safe line, or bring an adult when that is the safer move.",
+      "prerequisites": [
+        "aivo.sel.4.spot-exclusion"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.stand-up-safely)"
+    },
+    {
+      "id": "aivo.sel.5.strengths-profile-page",
+      "subject": "social",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "label": "Make my strengths page",
+      "summary": "I can create one page about what I do well, what I love, and what helps me, ready for a new teacher.",
+      "prerequisites": [
+        "aivo.sel.2.strengths-chart",
+        "aivo.sel.4.name-learning-needs"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.strengths-profile-page)"
+    },
+    {
+      "id": "aivo.sel.5.week-feelings-log",
+      "subject": "social",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "label": "Find a pattern in my feelings",
+      "summary": "I can keep a week of feeling notes and spot one time, place, or person they connect to.",
+      "prerequisites": [
+        "aivo.sel.3.name-personal-triggers"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.week-feelings-log)"
+    },
+    {
+      "id": "aivo.sel.6.check-before-sharing",
+      "subject": "social",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "Check it before you share it",
+      "summary": "I can run a quick source test on a claim before I pass it on or act on it.",
+      "prerequisites": [
+        "aivo.sel.4.block-report-tell"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.check-before-sharing)"
+    },
+    {
+      "id": "aivo.sel.6.choose-personal-values",
+      "subject": "social",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "Pick my values",
+      "summary": "I can pull the three values that matter most to me from a deck and link one to a choice I made.",
+      "prerequisites": [
+        "aivo.sel.5.strengths-profile-page"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.choose-personal-values)"
+    },
+    {
+      "id": "aivo.sel.6.cool-down-group-chat",
+      "subject": "social",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "Cool down a group chat",
+      "summary": "I can steer a heating-up group chat back down by pausing, checking what was meant, or taking it off text.",
+      "prerequisites": [
+        "aivo.sel.5.intent-vs-impact"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.cool-down-group-chat)"
+    },
+    {
+      "id": "aivo.sel.6.four-part-stress-story",
+      "subject": "social",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "Break down a stress moment",
+      "summary": "I can take apart one stressful moment into what happened, what my body did, what I thought, and what I did.",
+      "prerequisites": [
+        "aivo.sel.4.think-feel-do-triangle"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.four-part-stress-story)"
+    },
+    {
+      "id": "aivo.sel.6.group-decision-method",
+      "subject": "social",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "Decide it as a group",
+      "summary": "I can help my group pick a deciding method, use it, and live with what it returns.",
+      "prerequisites": [
+        "aivo.sel.5.score-options-criteria"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.group-decision-method)"
+    },
+    {
+      "id": "aivo.sel.6.identity-profile",
+      "subject": "social",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "Map my identity",
+      "summary": "I can put together a picture of who I am — interests, background, how I communicate — and choose who sees it.",
+      "prerequisites": [
+        "aivo.sel.5.strengths-profile-page"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.identity-profile)"
+    },
+    {
+      "id": "aivo.sel.6.list-group-norms",
+      "subject": "social",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "Spot a group's unwritten rules",
+      "summary": "I can watch a new group once and write down the rules nobody announced.",
+      "prerequisites": [
+        "aivo.sel.4.find-hidden-expectations"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.list-group-norms)"
+    },
+    {
+      "id": "aivo.sel.6.name-pressure-moves",
+      "subject": "social",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "Name the pressure moves",
+      "summary": "I can call out the exact tactics a scene uses to push someone into something.",
+      "prerequisites": [
+        "aivo.sel.4.pressure-decision-steps"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.name-pressure-moves)"
+    },
+    {
+      "id": "aivo.sel.6.openers-and-followups",
+      "subject": "social",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "Start and keep a conversation",
+      "summary": "I can open a chat with someone new and keep it alive with follow-up questions.",
+      "prerequisites": [
+        "aivo.sel.3.agreed-listening-signal"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.openers-and-followups)"
+    },
+    {
+      "id": "aivo.sel.6.plan-exit-moves",
+      "subject": "social",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "Plan my exits ahead",
+      "summary": "I can get my exit lines and moves ready before a risky offer ever shows up.",
+      "prerequisites": [
+        "aivo.sel.4.pressure-decision-steps"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.plan-exit-moves)"
+    },
+    {
+      "id": "aivo.sel.6.plan-week-downtime",
+      "subject": "social",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "Plan the week, protect downtime",
+      "summary": "I can lay out my week's homework on a calendar and keep one recovery block safe every day.",
+      "prerequisites": [
+        "aivo.sel.3.split-assignment-dates"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.plan-week-downtime)"
+    },
+    {
+      "id": "aivo.sel.6.rate-stress-technique",
+      "subject": "social",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "Test a stress technique",
+      "summary": "I can use a chosen technique before something stressful and score how much it helped.",
+      "prerequisites": [
+        "aivo.sel.5.pre-test-routine"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.rate-stress-technique)"
+    },
+    {
+      "id": "aivo.sel.6.refuse-and-stay-friends",
+      "subject": "social",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "Say no and keep the friend",
+      "summary": "I can turn a friend down with a reason and offer something else instead.",
+      "prerequisites": [
+        "aivo.sel.4.friendship-checkin"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.refuse-and-stay-friends)"
+    },
+    {
+      "id": "aivo.sel.6.self-requested-break",
+      "subject": "social",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "Take my break on my signal",
+      "summary": "I can signal for my own regulation break, take it, and come back ready.",
+      "prerequisites": [
+        "aivo.sel.3.try-strategy-first"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.self-requested-break)"
+    },
+    {
+      "id": "aivo.sel.6.three-viewpoint-analysis",
+      "subject": "social",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "See it from three sides",
+      "summary": "I can walk one situation through the eyes of both people in it and someone who watched.",
+      "prerequisites": [
+        "aivo.sel.3.state-both-sides",
+        "aivo.sel.5.intent-vs-impact"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.three-viewpoint-analysis)"
+    },
+    {
+      "id": "aivo.sel.7.counter-procrastination",
+      "subject": "social",
+      "gradeBand": "7",
+      "normalizedGradeBands": [
+        "7"
+      ],
+      "label": "Beat my procrastination pattern",
+      "summary": "I can spot the way I usually stall and break it with a tiny starter step.",
+      "prerequisites": [
+        "aivo.sel.5.if-then-trigger-plan"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.counter-procrastination)"
+    },
+    {
+      "id": "aivo.sel.7.exit-and-return",
+      "subject": "social",
+      "gradeBand": "7",
+      "normalizedGradeBands": [
+        "7"
+      ],
+      "label": "Step out, come back steady",
+      "summary": "I can leave a boiling moment with my planned line and rejoin it once I am level again.",
+      "prerequisites": [
+        "aivo.sel.6.self-requested-break"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.exit-and-return)"
+    },
+    {
+      "id": "aivo.sel.7.feeling-shaped-decision",
+      "subject": "social",
+      "gradeBand": "7",
+      "normalizedGradeBands": [
+        "7"
+      ],
+      "label": "How a feeling steered me",
+      "summary": "I can trace one of my choices back to the feeling behind it and imagine the no-feeling version.",
+      "prerequisites": [
+        "aivo.sel.6.four-part-stress-story"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.feeling-shaped-decision)"
+    },
+    {
+      "id": "aivo.sel.7.include-communication-styles",
+      "subject": "social",
+      "gradeBand": "7",
+      "normalizedGradeBands": [
+        "7"
+      ],
+      "label": "Include every communication style",
+      "summary": "I can describe the different ways classmates communicate and plan a group setup that works for each.",
+      "prerequisites": [
+        "aivo.sel.4.adapt-game-rules"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.include-communication-styles)"
+    },
+    {
+      "id": "aivo.sel.7.keep-distant-friendship",
+      "subject": "social",
+      "gradeBand": "7",
+      "normalizedGradeBands": [
+        "7"
+      ],
+      "label": "Keep a friendship across distance",
+      "summary": "I can hold onto a friendship after a big change by planning how we stay in touch.",
+      "prerequisites": [
+        "aivo.sel.4.friendship-checkin"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.keep-distant-friendship)"
+    },
+    {
+      "id": "aivo.sel.7.loyalty-versus-rules",
+      "subject": "social",
+      "gradeBand": "7",
+      "normalizedGradeBands": [
+        "7"
+      ],
+      "label": "Friend or rule? Decide and defend",
+      "summary": "I can work through a clash between loyalty and the rules and stand behind my call.",
+      "prerequisites": [
+        "aivo.sel.5.fairness-check"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.loyalty-versus-rules)"
+    },
+    {
+      "id": "aivo.sel.7.mediate-peer-dispute",
+      "subject": "social",
+      "gradeBand": "7",
+      "normalizedGradeBands": [
+        "7"
+      ],
+      "label": "Mediate between two classmates",
+      "summary": "I can walk two classmates through the mediation steps without taking a side.",
+      "prerequisites": [
+        "aivo.sel.6.three-viewpoint-analysis"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.mediate-peer-dispute)"
+    },
+    {
+      "id": "aivo.sel.7.pick-the-channel",
+      "subject": "social",
+      "gradeBand": "7",
+      "normalizedGradeBands": [
+        "7"
+      ],
+      "label": "Pick the channel for hard talks",
+      "summary": "I can match a tough conversation to the channel it deserves and plan my opening line.",
+      "prerequisites": [
+        "aivo.sel.6.cool-down-group-chat"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.pick-the-channel)"
+    },
+    {
+      "id": "aivo.sel.7.rank-top-stressors",
+      "subject": "social",
+      "gradeBand": "7",
+      "normalizedGradeBands": [
+        "7"
+      ],
+      "label": "Rank my stressors",
+      "summary": "I can order my logged stressors by weight and separate the ones I can change from the ones I can't.",
+      "prerequisites": [
+        "aivo.sel.5.week-feelings-log"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.rank-top-stressors)"
+    },
+    {
+      "id": "aivo.sel.7.rewrite-fixed-statement",
+      "subject": "social",
+      "gradeBand": "7",
+      "normalizedGradeBands": [
+        "7"
+      ],
+      "label": "Rewrite 'I'm just bad at it'",
+      "summary": "I can turn a stuck claim about my ability into a precise statement backed by evidence.",
+      "prerequisites": [
+        "aivo.sel.5.sort-self-talk"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.rewrite-fixed-statement)"
+    },
+    {
+      "id": "aivo.sel.7.short-vs-long-term",
+      "subject": "social",
+      "gradeBand": "7",
+      "normalizedGradeBands": [
+        "7"
+      ],
+      "label": "Short-term vs long-term",
+      "summary": "I can split a choice's payoffs into now and later, then defend which side should win.",
+      "prerequisites": [
+        "aivo.sel.5.score-options-criteria"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.short-vs-long-term)"
+    },
+    {
+      "id": "aivo.sel.7.spot-skew-and-delay",
+      "subject": "social",
+      "gradeBand": "7",
+      "normalizedGradeBands": [
+        "7"
+      ],
+      "label": "Catch the skew, buy time",
+      "summary": "I can notice when rush, mood, or the group is bending my judgment and slow the decision down.",
+      "prerequisites": [
+        "aivo.sel.6.name-pressure-moves"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.spot-skew-and-delay)"
+    },
+    {
+      "id": "aivo.sel.7.steelman-restate",
+      "subject": "social",
+      "gradeBand": "7",
+      "normalizedGradeBands": [
+        "7"
+      ],
+      "label": "Restate the other side fairly",
+      "summary": "I can repeat back an opinion I reject so well that its owner would sign off on my version.",
+      "prerequisites": [
+        "aivo.sel.6.three-viewpoint-analysis"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.steelman-restate)"
+    },
+    {
+      "id": "aivo.sel.7.two-tone-rewrite",
+      "subject": "social",
+      "gradeBand": "7",
+      "normalizedGradeBands": [
+        "7"
+      ],
+      "label": "Same message, two tones",
+      "summary": "I can write one message two ways and call how each version will land.",
+      "prerequisites": [
+        "aivo.sel.5.intent-vs-impact"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.two-tone-rewrite)"
+    },
+    {
+      "id": "aivo.sel.8.bystander-four-d",
+      "subject": "social",
+      "gradeBand": "8",
+      "normalizedGradeBands": [
+        "8"
+      ],
+      "label": "Choose a bystander move",
+      "summary": "I can pick the four-D move that fits each scenario where someone is being targeted.",
+      "prerequisites": [
+        "aivo.sel.5.stand-up-safely"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.bystander-four-d)"
+    },
+    {
+      "id": "aivo.sel.8.commitment-audit",
+      "subject": "social",
+      "gradeBand": "8",
+      "normalizedGradeBands": [
+        "8"
+      ],
+      "label": "Audit my commitments",
+      "summary": "I can weigh a full week of obligations and cut or move one so sleep survives.",
+      "prerequisites": [
+        "aivo.sel.6.plan-week-downtime"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.commitment-audit)"
+    },
+    {
+      "id": "aivo.sel.8.compare-feedback-selfview",
+      "subject": "social",
+      "gradeBand": "8",
+      "normalizedGradeBands": [
+        "8"
+      ],
+      "label": "Feedback vs. how I see myself",
+      "summary": "I can line up what others told me against my own picture of me and mark where they meet and where they split.",
+      "prerequisites": [
+        "aivo.sel.5.keep-change-feedback",
+        "aivo.sel.7.rewrite-fixed-statement"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.compare-feedback-selfview)"
+    },
+    {
+      "id": "aivo.sel.8.counter-a-stereotype",
+      "subject": "social",
+      "gradeBand": "8",
+      "normalizedGradeBands": [
+        "8"
+      ],
+      "label": "Counter a stereotype",
+      "summary": "I can name the bias running through a scenario and one concrete move that pushes back on it.",
+      "prerequisites": [
+        "aivo.sel.5.spot-unfair-generalization"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.counter-a-stereotype)"
+    },
+    {
+      "id": "aivo.sel.8.data-driven-course-choice",
+      "subject": "social",
+      "gradeBand": "8",
+      "normalizedGradeBands": [
+        "8"
+      ],
+      "label": "Pick courses with real data",
+      "summary": "I can build next year's course plan from my goals, the workload, the prerequisites, and the downtime I need.",
+      "prerequisites": [
+        "aivo.sel.6.plan-week-downtime",
+        "aivo.sel.7.short-vs-long-term"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.data-driven-course-choice)"
+    },
+    {
+      "id": "aivo.sel.8.digital-footprint-audit",
+      "subject": "social",
+      "gradeBand": "8",
+      "normalizedGradeBands": [
+        "8"
+      ],
+      "label": "Audit my digital footprint",
+      "summary": "I can review what the internet shows about me and clean up what a future employer shouldn't meet.",
+      "prerequisites": [
+        "aivo.sel.6.check-before-sharing"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.digital-footprint-audit)"
+    },
+    {
+      "id": "aivo.sel.8.find-missing-voices",
+      "subject": "social",
+      "gradeBand": "8",
+      "normalizedGradeBands": [
+        "8"
+      ],
+      "label": "Find the missing voices",
+      "summary": "I can scan a decision and point at the people it forgot to ask, with what asking them would change.",
+      "prerequisites": [
+        "aivo.sel.6.three-viewpoint-analysis"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.find-missing-voices)"
+    },
+    {
+      "id": "aivo.sel.8.high-pressure-plan",
+      "subject": "social",
+      "gradeBand": "8",
+      "normalizedGradeBands": [
+        "8"
+      ],
+      "label": "Plan for the big moment",
+      "summary": "I can build and rehearse my routine for a high-stakes day and run it when the day comes.",
+      "prerequisites": [
+        "aivo.sel.6.rate-stress-technique"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.high-pressure-plan)"
+    },
+    {
+      "id": "aivo.sel.8.learning-sensory-profile",
+      "subject": "social",
+      "gradeBand": "8",
+      "normalizedGradeBands": [
+        "8"
+      ],
+      "label": "Know my learning profile",
+      "summary": "I can lay out how I learn and process input, and which support I will ask for in each class.",
+      "prerequisites": [
+        "aivo.sel.4.name-learning-needs",
+        "aivo.sel.6.identity-profile"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.learning-sensory-profile)"
+    },
+    {
+      "id": "aivo.sel.8.media-mood-tracking",
+      "subject": "social",
+      "gradeBand": "8",
+      "normalizedGradeBands": [
+        "8"
+      ],
+      "label": "Track media vs. my mood",
+      "summary": "I can collect a week of before-and-after mood ratings around my scrolling and read what they say.",
+      "prerequisites": [
+        "aivo.sel.5.week-feelings-log"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.media-mood-tracking)"
+    },
+    {
+      "id": "aivo.sel.8.pause-before-sending",
+      "subject": "social",
+      "gradeBand": "8",
+      "normalizedGradeBands": [
+        "8"
+      ],
+      "label": "Draft it, park it, then decide",
+      "summary": "I can hold a hot reply in drafts for my agreed wait, then choose to send, soften, or scrap it.",
+      "prerequisites": [
+        "aivo.sel.7.exit-and-return"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.pause-before-sending)"
+    },
+    {
+      "id": "aivo.sel.8.raise-missed-work",
+      "subject": "social",
+      "gradeBand": "8",
+      "normalizedGradeBands": [
+        "8"
+      ],
+      "label": "Raise it with the teammate first",
+      "summary": "I can bring a dropped task straight to the teammate kindly before taking it anywhere else.",
+      "prerequisites": [
+        "aivo.sel.5.keep-change-feedback",
+        "aivo.sel.7.pick-the-channel"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.raise-missed-work)"
+    },
+    {
+      "id": "aivo.sel.8.read-group-signals",
+      "subject": "social",
+      "gradeBand": "8",
+      "normalizedGradeBands": [
+        "8"
+      ],
+      "label": "Read the room, adjust once",
+      "summary": "I can track a group's observable signals while I present and change one thing in response.",
+      "prerequisites": [
+        "aivo.sel.3.feeling-clue-checklist",
+        "aivo.sel.7.two-tone-rewrite"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.read-group-signals)"
+    },
+    {
+      "id": "aivo.sel.8.sort-relationship-patterns",
+      "subject": "social",
+      "gradeBand": "8",
+      "normalizedGradeBands": [
+        "8"
+      ],
+      "label": "Healthy or unhealthy pattern?",
+      "summary": "I can sort scenario relationships by their patterns and point at the exact controlling moves.",
+      "prerequisites": [
+        "aivo.sel.6.name-pressure-moves"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.sort-relationship-patterns)"
+    },
+    {
+      "id": "aivo.sel.8.state-and-honor-boundaries",
+      "subject": "social",
+      "gradeBand": "8",
+      "normalizedGradeBands": [
+        "8"
+      ],
+      "label": "Set and respect boundaries",
+      "summary": "I can voice a boundary of mine, keep it standing, and step back the moment someone sets theirs.",
+      "prerequisites": [
+        "aivo.sel.6.refuse-and-stay-friends"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.state-and-honor-boundaries)"
+    },
+    {
+      "id": "aivo.sel.k.ask-break-with-card",
+      "subject": "social",
+      "gradeBand": "K",
+      "normalizedGradeBands": [
+        "K"
+      ],
+      "label": "Ask for a break with my card",
+      "summary": "I can hand my break card or press my break button when I need to stop for a bit.",
+      "prerequisites": [],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.k.ask-break-with-card)"
+    },
+    {
+      "id": "aivo.sel.k.ask-to-join-play",
+      "subject": "social",
+      "gradeBand": "K",
+      "normalizedGradeBands": [
+        "K"
+      ],
+      "label": "Ask to join a game",
+      "summary": "I can show a group I want to play, with my words, my sign, my card, or a toy I bring.",
+      "prerequisites": [],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.k.ask-to-join-play)"
+    },
+    {
+      "id": "aivo.sel.k.choose-helping-action",
+      "subject": "social",
+      "gradeBand": "K",
+      "normalizedGradeBands": [
+        "K"
+      ],
+      "label": "Pick a way to help",
+      "summary": "I can pick the helping card that fits what a child in a picture needs.",
+      "prerequisites": [],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.k.choose-helping-action)"
+    },
+    {
+      "id": "aivo.sel.k.pick-a-pictured-fix",
+      "subject": "social",
+      "gradeBand": "K",
+      "normalizedGradeBands": [
+        "K"
+      ],
+      "label": "Pick a fix for a small problem",
+      "summary": "I can look at two picture fixes and point to the one I will try.",
+      "prerequisites": [],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.k.pick-a-pictured-fix)"
+    },
+    {
+      "id": "aivo.sel.k.same-different-sort",
+      "subject": "social",
+      "gradeBand": "K",
+      "normalizedGradeBands": [
+        "K"
+      ],
+      "label": "Find same and different with a partner",
+      "summary": "I can work with a partner to find which likes we share and which are different.",
+      "prerequisites": [
+        "aivo.sel.k.show-likes-dislikes"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.k.same-different-sort)"
+    },
+    {
+      "id": "aivo.sel.k.show-likes-dislikes",
+      "subject": "social",
+      "gradeBand": "K",
+      "normalizedGradeBands": [
+        "K"
+      ],
+      "label": "Show what I like",
+      "summary": "I can use thumbs-up and thumbs-down spots to show things I like and things I do not.",
+      "prerequisites": [],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.k.show-likes-dislikes)"
+    },
+    {
+      "id": "aivo.sel.k.sort-situation-feelings",
+      "subject": "social",
+      "gradeBand": "K",
+      "normalizedGradeBands": [
+        "K"
+      ],
+      "label": "Match situations to feelings",
+      "summary": "I can put a picture of something that happens with the feeling face it goes with.",
+      "prerequisites": [],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.k.sort-situation-feelings)"
+    },
+    {
+      "id": "aivo.sel.k.stay-with-choice",
+      "subject": "social",
+      "gradeBand": "K",
+      "normalizedGradeBands": [
+        "K"
+      ],
+      "label": "Stick with my choice",
+      "summary": "I can choose an activity and keep going with it until the timer is done.",
+      "prerequisites": [],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.k.stay-with-choice)"
+    },
+    {
+      "id": "aivo.sel.k.switch-on-signal",
+      "subject": "social",
+      "gradeBand": "K",
+      "normalizedGradeBands": [
+        "K"
+      ],
+      "label": "Switch when the signal comes",
+      "summary": "I can stop my activity and start cleaning up when I see or hear the signal.",
+      "prerequisites": [],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.k.switch-on-signal)"
+    },
+    {
       "id": "asha.early.aac.request",
       "subject": "speech",
       "gradeBand": "PRE_K",
@@ -23663,6 +25359,128 @@
       "scope": "aivo_global",
       "districtIds": [],
       "skillIds": [
+        "aivo.sel.1.choose-strength-card",
+        "aivo.sel.1.daily-goal-card",
+        "aivo.sel.1.decode-common-gestures",
+        "aivo.sel.1.explain-class-rule",
+        "aivo.sel.1.invite-lone-peer",
+        "aivo.sel.1.name-problem-first",
+        "aivo.sel.1.predict-character-feeling",
+        "aivo.sel.1.predict-two-outcomes",
+        "aivo.sel.1.split-partner-task",
+        "aivo.sel.1.spot-peer-wants",
+        "aivo.sel.1.ten-minute-work-block",
+        "aivo.sel.1.wider-feeling-words",
+        "aivo.sel.1.words-not-grabbing",
+        "aivo.sel.2.accident-or-on-purpose",
+        "aivo.sel.2.carry-group-role",
+        "aivo.sel.2.feeling-when-frame",
+        "aivo.sel.2.match-helpers-problems",
+        "aivo.sel.2.match-strategy-to-size",
+        "aivo.sel.2.rate-feeling-size",
+        "aivo.sel.2.retell-other-view",
+        "aivo.sel.2.return-after-break",
+        "aivo.sel.2.same-event-different-feelings",
+        "aivo.sel.2.size-the-problem",
+        "aivo.sel.2.specific-compliment",
+        "aivo.sel.2.strengths-chart",
+        "aivo.sel.2.week-goal-steps",
+        "aivo.sel.3.agreed-listening-signal",
+        "aivo.sel.3.apologize-and-repair",
+        "aivo.sel.3.compare-setting-rules",
+        "aivo.sel.3.disagree-with-idea",
+        "aivo.sel.3.feeling-clue-checklist",
+        "aivo.sel.3.focus-tool-fifteen",
+        "aivo.sel.3.name-personal-triggers",
+        "aivo.sel.3.own-up-and-repair",
+        "aivo.sel.3.pros-cons-t-chart",
+        "aivo.sel.3.split-assignment-dates",
+        "aivo.sel.3.state-both-sides",
+        "aivo.sel.3.try-strategy-first",
+        "aivo.sel.3.two-feelings-at-once",
+        "aivo.sel.3.two-solutions-first",
+        "aivo.sel.4.adapt-game-rules",
+        "aivo.sel.4.block-report-tell",
+        "aivo.sel.4.build-calm-kit",
+        "aivo.sel.4.check-effects-on-others",
+        "aivo.sel.4.exact-feeling-words",
+        "aivo.sel.4.find-hidden-expectations",
+        "aivo.sel.4.friendship-checkin",
+        "aivo.sel.4.midpoint-goal-check",
+        "aivo.sel.4.name-feeling-response",
+        "aivo.sel.4.name-learning-needs",
+        "aivo.sel.4.negotiate-and-rotate",
+        "aivo.sel.4.pressure-decision-steps",
+        "aivo.sel.4.spot-exclusion",
+        "aivo.sel.4.think-feel-do-triangle",
+        "aivo.sel.5.compare-without-ranking",
+        "aivo.sel.5.fairness-check",
+        "aivo.sel.5.if-then-trigger-plan",
+        "aivo.sel.5.intent-vs-impact",
+        "aivo.sel.5.keep-change-feedback",
+        "aivo.sel.5.measurable-goal-track",
+        "aivo.sel.5.pre-test-routine",
+        "aivo.sel.5.review-past-decision",
+        "aivo.sel.5.run-group-project",
+        "aivo.sel.5.score-options-criteria",
+        "aivo.sel.5.sort-self-talk",
+        "aivo.sel.5.spot-unfair-generalization",
+        "aivo.sel.5.stand-up-safely",
+        "aivo.sel.5.strengths-profile-page",
+        "aivo.sel.5.week-feelings-log",
+        "aivo.sel.6.check-before-sharing",
+        "aivo.sel.6.choose-personal-values",
+        "aivo.sel.6.cool-down-group-chat",
+        "aivo.sel.6.four-part-stress-story",
+        "aivo.sel.6.group-decision-method",
+        "aivo.sel.6.identity-profile",
+        "aivo.sel.6.list-group-norms",
+        "aivo.sel.6.name-pressure-moves",
+        "aivo.sel.6.openers-and-followups",
+        "aivo.sel.6.plan-exit-moves",
+        "aivo.sel.6.plan-week-downtime",
+        "aivo.sel.6.rate-stress-technique",
+        "aivo.sel.6.refuse-and-stay-friends",
+        "aivo.sel.6.self-requested-break",
+        "aivo.sel.6.three-viewpoint-analysis",
+        "aivo.sel.7.counter-procrastination",
+        "aivo.sel.7.exit-and-return",
+        "aivo.sel.7.feeling-shaped-decision",
+        "aivo.sel.7.include-communication-styles",
+        "aivo.sel.7.keep-distant-friendship",
+        "aivo.sel.7.loyalty-versus-rules",
+        "aivo.sel.7.mediate-peer-dispute",
+        "aivo.sel.7.pick-the-channel",
+        "aivo.sel.7.rank-top-stressors",
+        "aivo.sel.7.rewrite-fixed-statement",
+        "aivo.sel.7.short-vs-long-term",
+        "aivo.sel.7.spot-skew-and-delay",
+        "aivo.sel.7.steelman-restate",
+        "aivo.sel.7.two-tone-rewrite",
+        "aivo.sel.8.bystander-four-d",
+        "aivo.sel.8.commitment-audit",
+        "aivo.sel.8.compare-feedback-selfview",
+        "aivo.sel.8.counter-a-stereotype",
+        "aivo.sel.8.data-driven-course-choice",
+        "aivo.sel.8.digital-footprint-audit",
+        "aivo.sel.8.find-missing-voices",
+        "aivo.sel.8.high-pressure-plan",
+        "aivo.sel.8.learning-sensory-profile",
+        "aivo.sel.8.media-mood-tracking",
+        "aivo.sel.8.pause-before-sending",
+        "aivo.sel.8.raise-missed-work",
+        "aivo.sel.8.read-group-signals",
+        "aivo.sel.8.sort-relationship-patterns",
+        "aivo.sel.8.state-and-honor-boundaries",
+        "aivo.sel.k.ask-break-with-card",
+        "aivo.sel.k.ask-to-join-play",
+        "aivo.sel.k.choose-helping-action",
+        "aivo.sel.k.pick-a-pictured-fix",
+        "aivo.sel.k.same-different-sort",
+        "aivo.sel.k.show-likes-dislikes",
+        "aivo.sel.k.sort-situation-feelings",
+        "aivo.sel.k.stay-with-choice",
+        "aivo.sel.k.switch-on-signal",
         "casel.g1.self_awareness.body_clues",
         "casel.g1.self_management.calm_choice",
         "casel.g1.social_awareness.friend_feelings",
@@ -28749,5 +30567,5 @@
       "frameworkCode": "US-CCSS"
     }
   ],
-  "curriculumVersion": "cv-f952399b8e39874c"
+  "curriculumVersion": "cv-5acbfc0ae6a966ca"
 }

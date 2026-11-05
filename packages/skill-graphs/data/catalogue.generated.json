@@ -455,6 +455,2446 @@
       "source": "ACTFL — ACTFL World-Readiness Standards, novice learner progression (seed actfl-world-languages-k-5, original id actfl.world-languages.K.communication)"
     },
     {
+      "id": "aivo.sel.1.choose-strength-card",
+      "subject": "social",
+      "gradeBand": "1",
+      "label": "Find one of my strengths",
+      "summary": "I can pick a card that shows something I am good at and share one time I did it.",
+      "prerequisites": [
+        "aivo.sel.k.show-likes-dislikes"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.1.choose-strength-card"
+      ],
+      "evidenceStatements": [
+        "Chooses a strength card (building, drawing, remembering, helping) that fits and shows or tells one example of using it",
+        "Points to the matching work sample, photo, or drawing that shows the strength in action"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.choose-strength-card)"
+    },
+    {
+      "id": "aivo.sel.1.daily-goal-card",
+      "subject": "social",
+      "gradeBand": "1",
+      "label": "Pick a goal for today",
+      "summary": "I can choose one small goal in the morning and check at the end of the day if I did it.",
+      "prerequisites": [
+        "aivo.sel.k.stay-with-choice"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.1.daily-goal-card"
+      ],
+      "evidenceStatements": [
+        "Selects one goal from a picture or word menu at the start of the day",
+        "At day's end, marks done or not-done for the goal and shows what was done"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.daily-goal-card)"
+    },
+    {
+      "id": "aivo.sel.1.decode-common-gestures",
+      "subject": "social",
+      "gradeBand": "1",
+      "label": "Read common gestures",
+      "summary": "I can tell what a wave, a thumbs-up, or a 'stop' hand usually means.",
+      "prerequisites": [],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.1.decode-common-gestures"
+      ],
+      "evidenceStatements": [
+        "Matches gesture pictures or short clips (wave, thumbs-up, stop hand) to meaning cards",
+        "Responds to a partner's gesture in role-play with an action that fits it"
+      ],
+      "entryPoint": true,
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.decode-common-gestures)"
+    },
+    {
+      "id": "aivo.sel.1.explain-class-rule",
+      "subject": "social",
+      "gradeBand": "1",
+      "label": "Tell why a class rule helps",
+      "summary": "I can pick a class rule and tell or show what it keeps safe or fair.",
+      "prerequisites": [],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.1.explain-class-rule"
+      ],
+      "evidenceStatements": [
+        "Chooses one class agreement and tells, signs, or selects what could go wrong without it",
+        "Places rule cards under a 'keeps us safe' or 'makes it fair' label and shows one example"
+      ],
+      "entryPoint": true,
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.explain-class-rule)"
+    },
+    {
+      "id": "aivo.sel.1.invite-lone-peer",
+      "subject": "social",
+      "gradeBand": "1",
+      "label": "Invite someone to join",
+      "summary": "I can notice a classmate sitting alone and ask them to come join us.",
+      "prerequisites": [
+        "aivo.sel.k.ask-to-join-play"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.1.invite-lone-peer"
+      ],
+      "evidenceStatements": [
+        "In a scenario or role-play, notices the child who is alone and offers an invitation with words, a wave-over gesture, or a symbol card",
+        "Selects the inviting move from choices when shown a playground picture with a lone peer"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.invite-lone-peer)"
+    },
+    {
+      "id": "aivo.sel.1.name-problem-first",
+      "subject": "social",
+      "gradeBand": "1",
+      "label": "Name the problem first",
+      "summary": "I can tell or show what went wrong before I pick a way to fix it.",
+      "prerequisites": [
+        "aivo.sel.k.pick-a-pictured-fix"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.1.name-problem-first"
+      ],
+      "evidenceStatements": [
+        "Given a problem scenario, states, points to, or selects the problem picture before choosing from the fix options",
+        "Sorts problem cards and fix cards into the right piles for two scenarios"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.name-problem-first)"
+    },
+    {
+      "id": "aivo.sel.1.predict-character-feeling",
+      "subject": "social",
+      "gradeBand": "1",
+      "label": "Guess a character's feeling",
+      "summary": "I can stop in a story and show the feeling the character will have next.",
+      "prerequisites": [
+        "aivo.sel.k.sort-situation-feelings"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.1.predict-character-feeling"
+      ],
+      "evidenceStatements": [
+        "Before the page turn, names or selects the feeling the character will likely have after the event",
+        "Points to the story clue that supports the prediction"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.predict-character-feeling)"
+    },
+    {
+      "id": "aivo.sel.1.predict-two-outcomes",
+      "subject": "social",
+      "gradeBand": "1",
+      "label": "Guess what happens next",
+      "summary": "I can look at two choices in a story and show what each one would make happen.",
+      "prerequisites": [
+        "aivo.sel.1.name-problem-first"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.1.predict-two-outcomes"
+      ],
+      "evidenceStatements": [
+        "For a story character facing two choices, tells, signs, or points to what would happen next for each one",
+        "Matches an outcome picture to each choice card"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.predict-two-outcomes)"
+    },
+    {
+      "id": "aivo.sel.1.split-partner-task",
+      "subject": "social",
+      "gradeBand": "1",
+      "label": "Split a job with a partner",
+      "summary": "I can share out the steps of a job so my partner and I each do a part.",
+      "prerequisites": [],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.1.split-partner-task"
+      ],
+      "evidenceStatements": [
+        "With a partner, points to or says who does each step on a two-step task card, then completes own step",
+        "Finishes the shared task with each partner having done at least one step"
+      ],
+      "entryPoint": true,
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.split-partner-task)"
+    },
+    {
+      "id": "aivo.sel.1.spot-peer-wants",
+      "subject": "social",
+      "gradeBand": "1",
+      "label": "See what a friend needs",
+      "summary": "I can watch what a classmate is doing and bring the help that fits.",
+      "prerequisites": [
+        "aivo.sel.k.choose-helping-action"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.1.spot-peer-wants"
+      ],
+      "evidenceStatements": [
+        "In role-play, watches a peer reaching, searching, or waiting and offers the fitting help (hands the item, makes space)",
+        "Matches pictured peer actions (reaching, waiting, searching) to what the peer wants"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.spot-peer-wants)"
+    },
+    {
+      "id": "aivo.sel.1.ten-minute-work-block",
+      "subject": "social",
+      "gradeBand": "1",
+      "label": "Work for ten minutes with a break",
+      "summary": "I can keep working on one task while the visual timer runs, with one planned break to move.",
+      "prerequisites": [
+        "aivo.sel.k.ask-break-with-card",
+        "aivo.sel.k.switch-on-signal"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.1.ten-minute-work-block"
+      ],
+      "evidenceStatements": [
+        "Stays with one task for a ten-minute block shown on a visual timer, taking the one planned movement break and coming back after it",
+        "Starts the planned break at the agreed point instead of leaving the task at another time"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.ten-minute-work-block)"
+    },
+    {
+      "id": "aivo.sel.1.wider-feeling-words",
+      "subject": "social",
+      "gradeBand": "1",
+      "label": "Use more feeling words",
+      "summary": "I can show feelings like proud, worried, frustrated, and calm, not just happy, sad, and mad.",
+      "prerequisites": [],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.1.wider-feeling-words"
+      ],
+      "evidenceStatements": [
+        "At daily check-in, names, signs, or selects a more exact feeling word (frustrated, worried, proud, calm) that fits",
+        "Matches the new feeling words or symbols to picture scenarios"
+      ],
+      "entryPoint": true,
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.wider-feeling-words)"
+    },
+    {
+      "id": "aivo.sel.1.words-not-grabbing",
+      "subject": "social",
+      "gradeBand": "1",
+      "label": "Use my words, not my hands",
+      "summary": "I can say or show 'stop', 'my turn', or 'help please' when something is not working.",
+      "prerequisites": [
+        "aivo.sel.k.ask-to-join-play"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.1.words-not-grabbing"
+      ],
+      "evidenceStatements": [
+        "In a conflict role-play (a classmate takes a marker), says, signs, or presses 'stop' or 'my turn' instead of grabbing or pushing",
+        "Picks the taught word or symbol card that fits each pictured conflict"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.1.words-not-grabbing)"
+    },
+    {
+      "id": "aivo.sel.2.accident-or-on-purpose",
+      "subject": "social",
+      "gradeBand": "2",
+      "label": "Accident or on purpose?",
+      "summary": "I can sort what happened as an accident or done on purpose, then pick a fair next step.",
+      "prerequisites": [
+        "aivo.sel.1.name-problem-first"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.2.accident-or-on-purpose"
+      ],
+      "evidenceStatements": [
+        "Sorts scenario cards into accident and on-purpose piles using the clues shown",
+        "Picks a fair response card for each pile, such as 'it's okay, let's fix it' for an accident and 'say stop or get help' for on purpose"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.accident-or-on-purpose)"
+    },
+    {
+      "id": "aivo.sel.2.carry-group-role",
+      "subject": "social",
+      "gradeBand": "2",
+      "label": "Do my job in the group",
+      "summary": "I can hold my group job from the start of a game to its end.",
+      "prerequisites": [
+        "aivo.sel.1.split-partner-task"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.2.carry-group-role"
+      ],
+      "evidenceStatements": [
+        "Carries an assigned role (leader, timekeeper, materials) through a whole group game, using a role card as a reminder",
+        "Names or points to what each role does when roles are handed out"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.carry-group-role)"
+    },
+    {
+      "id": "aivo.sel.2.feeling-when-frame",
+      "subject": "social",
+      "gradeBand": "2",
+      "label": "Tell my feeling and its reason",
+      "summary": "I can connect a feeling word to the moment that brought it.",
+      "prerequisites": [
+        "aivo.sel.1.wider-feeling-words"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.2.feeling-when-frame"
+      ],
+      "evidenceStatements": [
+        "Completes 'I felt ___ when ___' about a neutral school moment (recess, a finished project) by speaking, writing, or building it with symbols",
+        "Matches feeling words to the events that brought them in example sentences"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.feeling-when-frame)"
+    },
+    {
+      "id": "aivo.sel.2.match-helpers-problems",
+      "subject": "social",
+      "gradeBand": "2",
+      "label": "Know who helps with what",
+      "summary": "I can match a problem to the school adult whose job is to help with it.",
+      "prerequisites": [
+        "aivo.sel.2.size-the-problem"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.2.match-helpers-problems"
+      ],
+      "evidenceStatements": [
+        "Matches helper cards (nurse, counselor, teacher, office staff) to pictures of the problems each one helps with",
+        "Given a new problem scenario, points to or names the adult to go to first"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.match-helpers-problems)"
+    },
+    {
+      "id": "aivo.sel.2.match-strategy-to-size",
+      "subject": "social",
+      "gradeBand": "2",
+      "label": "Match the strategy to the feeling",
+      "summary": "I can pick a small strategy for a small feeling and a bigger one for a big feeling.",
+      "prerequisites": [
+        "aivo.sel.2.rate-feeling-size"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.2.match-strategy-to-size"
+      ],
+      "evidenceStatements": [
+        "Given a rated feeling size, selects a strategy card that fits it and tells or shows why",
+        "Matches strategy cards (breathe in place, take a break away) to levels on a feelings thermometer"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.match-strategy-to-size)"
+    },
+    {
+      "id": "aivo.sel.2.rate-feeling-size",
+      "subject": "social",
+      "gradeBand": "2",
+      "label": "Rate how big a feeling is",
+      "summary": "I can point to the spot on a feelings thermometer that matches how strong my feeling is.",
+      "prerequisites": [
+        "aivo.sel.1.wider-feeling-words"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.2.rate-feeling-size"
+      ],
+      "evidenceStatements": [
+        "At real check-ins, marks or points to small, medium, or big on a feelings scale for own current feeling",
+        "Rates the likely feeling size for pictured scenarios and shows one difference between a small and a big version of the same feeling"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.rate-feeling-size)"
+    },
+    {
+      "id": "aivo.sel.2.retell-other-view",
+      "subject": "social",
+      "gradeBand": "2",
+      "label": "Tell it from the other side",
+      "summary": "I can retell what happened the way the other child saw it.",
+      "prerequisites": [
+        "aivo.sel.1.predict-character-feeling"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.2.retell-other-view"
+      ],
+      "evidenceStatements": [
+        "After hearing a two-child playground disagreement story, retells or acts out the event from the other child's side",
+        "Selects the statement that shows what the other child wanted"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.retell-other-view)"
+    },
+    {
+      "id": "aivo.sel.2.return-after-break",
+      "subject": "social",
+      "gradeBand": "2",
+      "label": "Come back after my break",
+      "summary": "I can finish my break and go back to the same work without being asked twice.",
+      "prerequisites": [
+        "aivo.sel.1.ten-minute-work-block"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.2.return-after-break"
+      ],
+      "evidenceStatements": [
+        "After a planned short break, returns to the same task with at most one reminder",
+        "Shows or tells the break plan (what kind of break, how long, what comes after) before taking it"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.return-after-break)"
+    },
+    {
+      "id": "aivo.sel.2.same-event-different-feelings",
+      "subject": "social",
+      "gradeBand": "2",
+      "label": "One event, two feelings",
+      "summary": "I can show how one event can bring different feelings to different people.",
+      "prerequisites": [
+        "aivo.sel.1.predict-character-feeling"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.2.same-event-different-feelings"
+      ],
+      "evidenceStatements": [
+        "For an event card (surprise party, loud assembly), places a different feeling face for each of two characters and tells or shows why",
+        "Names or selects one reason the same event feels different to each person"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.same-event-different-feelings)"
+    },
+    {
+      "id": "aivo.sel.2.size-the-problem",
+      "subject": "social",
+      "gradeBand": "2",
+      "label": "How big is the problem?",
+      "summary": "I can tell which problems I can fix myself and which ones need a grown-up.",
+      "prerequisites": [
+        "aivo.sel.1.name-problem-first"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.2.size-the-problem"
+      ],
+      "evidenceStatements": [
+        "Places problem pictures on a small-medium-big problem scale",
+        "For each placed problem, points to 'I can handle it' or 'adult help' and names one fix for a small one"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.size-the-problem)"
+    },
+    {
+      "id": "aivo.sel.2.specific-compliment",
+      "subject": "social",
+      "gradeBand": "2",
+      "label": "Give a real compliment",
+      "summary": "I can thank or praise a classmate for the exact thing they did.",
+      "prerequisites": [
+        "aivo.sel.1.invite-lone-peer"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.2.specific-compliment"
+      ],
+      "evidenceStatements": [
+        "Gives a compliment or thank-you that names the classmate's specific action, by speech, writing, or a symbol sentence strip",
+        "Sorts compliment examples into 'names the action' and 'too general' piles"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.specific-compliment)"
+    },
+    {
+      "id": "aivo.sel.2.strengths-chart",
+      "subject": "social",
+      "gradeBand": "2",
+      "label": "Chart my strengths and my next step",
+      "summary": "I can show two things I do well and one thing I am still practicing.",
+      "prerequisites": [
+        "aivo.sel.1.choose-strength-card"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.2.strengths-chart"
+      ],
+      "evidenceStatements": [
+        "Fills a chart with two strengths and one still-learning item by writing, drawing, or placing cards",
+        "Gives or points to an example for one listed strength"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.strengths-chart)"
+    },
+    {
+      "id": "aivo.sel.2.week-goal-steps",
+      "subject": "social",
+      "gradeBand": "2",
+      "label": "Break a week goal into steps",
+      "summary": "I can split my weekly goal into small steps and check each step off as I finish.",
+      "prerequisites": [
+        "aivo.sel.1.daily-goal-card"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.2.week-goal-steps"
+      ],
+      "evidenceStatements": [
+        "Picks a one-week goal and splits it into two or three steps on a chart",
+        "Ticks off each finished step across the week and shows the completed chart"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.2.week-goal-steps)"
+    },
+    {
+      "id": "aivo.sel.3.agreed-listening-signal",
+      "subject": "social",
+      "gradeBand": "3",
+      "label": "Show I am listening",
+      "summary": "I can use our agreed signal while a partner talks and repeat back one thing they said.",
+      "prerequisites": [
+        "aivo.sel.2.carry-group-role"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.3.agreed-listening-signal"
+      ],
+      "evidenceStatements": [
+        "During partner talk, uses the agreed listening signal (orienting the body, nodding, or placing a listening card)",
+        "After the partner finishes, says, signs, or selects one thing the partner said"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.agreed-listening-signal)"
+    },
+    {
+      "id": "aivo.sel.3.apologize-and-repair",
+      "subject": "social",
+      "gradeBand": "3",
+      "label": "Apologize and make it right",
+      "summary": "I can say sorry for the exact thing I did and offer one way to make it better.",
+      "prerequisites": [
+        "aivo.sel.2.specific-compliment"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.3.apologize-and-repair"
+      ],
+      "evidenceStatements": [
+        "In a scenario or real moment, gives an apology that names the specific action, by speech, writing, or symbol strip",
+        "Offers a repair that fits the harm (fix it, redo it, help out) and follows through or shows the step"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.apologize-and-repair)"
+    },
+    {
+      "id": "aivo.sel.3.compare-setting-rules",
+      "subject": "social",
+      "gradeBand": "3",
+      "label": "Different places, different rules",
+      "summary": "I can tell how what's okay in one school place is different in another.",
+      "prerequisites": [
+        "aivo.sel.1.explain-class-rule"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.3.compare-setting-rules"
+      ],
+      "evidenceStatements": [
+        "For two school settings (library, gym), names or selects one behavior that is expected in one and not the other",
+        "Sorts behavior cards under the setting where each one fits"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.compare-setting-rules)"
+    },
+    {
+      "id": "aivo.sel.3.disagree-with-idea",
+      "subject": "social",
+      "gradeBand": "3",
+      "label": "Disagree with the idea, not the person",
+      "summary": "I can use a sentence frame to push back on an idea while staying kind to its owner.",
+      "prerequisites": [
+        "aivo.sel.2.carry-group-role"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.3.disagree-with-idea"
+      ],
+      "evidenceStatements": [
+        "During group work, uses a frame ('I see it differently because…') to disagree with an idea without blame or name-calling",
+        "Sorts example statements into 'about the idea' and 'about the person' piles"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.disagree-with-idea)"
+    },
+    {
+      "id": "aivo.sel.3.feeling-clue-checklist",
+      "subject": "social",
+      "gradeBand": "3",
+      "label": "Use clues, then check",
+      "summary": "I can gather face, body, tone, and situation clues about someone's feeling and ask them if my guess fits.",
+      "prerequisites": [
+        "aivo.sel.2.same-event-different-feelings"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.3.feeling-clue-checklist"
+      ],
+      "evidenceStatements": [
+        "Fills a clue checklist (face, body, tone, situation) for a pictured or role-played person and makes a best guess at the feeling",
+        "Checks the guess by asking the person or selecting the asking move, and revises it if the answer differs"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.feeling-clue-checklist)"
+    },
+    {
+      "id": "aivo.sel.3.focus-tool-fifteen",
+      "subject": "social",
+      "gradeBand": "3",
+      "label": "Pick a focus tool and use it",
+      "summary": "I can choose a tool that blocks distractions and finish my work block with it.",
+      "prerequisites": [
+        "aivo.sel.2.return-after-break"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.3.focus-tool-fifteen"
+      ],
+      "evidenceStatements": [
+        "Chooses a focus tool (desk screen, headphones, seat change) before starting and uses it through a fifteen-minute work block in a busy room",
+        "Finishes the block's task and tells or shows whether the tool helped"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.focus-tool-fifteen)"
+    },
+    {
+      "id": "aivo.sel.3.name-personal-triggers",
+      "subject": "social",
+      "gradeBand": "3",
+      "label": "Know my triggers",
+      "summary": "I can mark two situations that often start a big feeling for me.",
+      "prerequisites": [
+        "aivo.sel.2.feeling-when-frame"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.3.name-personal-triggers"
+      ],
+      "evidenceStatements": [
+        "On a trigger checklist of everyday situations (loud rooms, schedule changes, losing a game), marks two that often start a big feeling for them",
+        "Matches each marked trigger to the feeling it usually brings"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.name-personal-triggers)"
+    },
+    {
+      "id": "aivo.sel.3.own-up-and-repair",
+      "subject": "social",
+      "gradeBand": "3",
+      "label": "Own my mistake",
+      "summary": "I can admit a mistake was mine and choose my own way to make up for it.",
+      "prerequisites": [
+        "aivo.sel.2.accident-or-on-purpose"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.3.own-up-and-repair"
+      ],
+      "evidenceStatements": [
+        "In a scenario where own action caused a problem, states or signals that it was their doing, without shifting blame",
+        "Picks a repair action without being offered a list, and carries it out or shows the plan"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.own-up-and-repair)"
+    },
+    {
+      "id": "aivo.sel.3.pros-cons-t-chart",
+      "subject": "social",
+      "gradeBand": "3",
+      "label": "Weigh a choice on a T-chart",
+      "summary": "I can fill both sides of a T-chart for a real choice and go with the stronger side.",
+      "prerequisites": [
+        "aivo.sel.1.predict-two-outcomes"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.3.pros-cons-t-chart"
+      ],
+      "evidenceStatements": [
+        "For a real school choice (which club, which book), writes, draws, or places at least two pros and two cons on a T-chart",
+        "Picks the option whose side is stronger and gives or points to one reason from the chart"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.pros-cons-t-chart)"
+    },
+    {
+      "id": "aivo.sel.3.split-assignment-dates",
+      "subject": "social",
+      "gradeBand": "3",
+      "label": "Plan a multi-day assignment",
+      "summary": "I can break a big assignment into steps and give each step its own day.",
+      "prerequisites": [
+        "aivo.sel.2.week-goal-steps"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.3.split-assignment-dates"
+      ],
+      "evidenceStatements": [
+        "Splits a multi-day assignment into at least three steps and writes or places a date beside each one",
+        "Checks steps off on their dates, or moves a missed step to a new date"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.split-assignment-dates)"
+    },
+    {
+      "id": "aivo.sel.3.state-both-sides",
+      "subject": "social",
+      "gradeBand": "3",
+      "label": "Say what each side wants",
+      "summary": "I can name what both people in a disagreement are hoping for.",
+      "prerequisites": [
+        "aivo.sel.2.retell-other-view"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.3.state-both-sides"
+      ],
+      "evidenceStatements": [
+        "After a story disagreement, states, writes, or builds one sentence for what each side wants",
+        "Points to the story detail that shows each side's want"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.state-both-sides)"
+    },
+    {
+      "id": "aivo.sel.3.try-strategy-first",
+      "subject": "social",
+      "gradeBand": "3",
+      "label": "Try my strategy first",
+      "summary": "I can use one of my own calm-down tools before I call an adult, then share how it went.",
+      "prerequisites": [
+        "aivo.sel.2.match-strategy-to-size"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.3.try-strategy-first"
+      ],
+      "evidenceStatements": [
+        "When upset, uses one self-chosen regulation strategy before seeking adult help, with the adult as backup",
+        "Reports with words, a card, or a scale whether the strategy worked"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.try-strategy-first)"
+    },
+    {
+      "id": "aivo.sel.3.two-feelings-at-once",
+      "subject": "social",
+      "gradeBand": "3",
+      "label": "Feel two things at once",
+      "summary": "I can spot when one event gives me two feelings together, like excited and nervous.",
+      "prerequisites": [
+        "aivo.sel.2.feeling-when-frame"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.3.two-feelings-at-once"
+      ],
+      "evidenceStatements": [
+        "For an event like a class trip, names, signs, or selects two feelings happening at the same time",
+        "Places two feeling cards on one scenario card and shows a clue for each"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.two-feelings-at-once)"
+    },
+    {
+      "id": "aivo.sel.3.two-solutions-first",
+      "subject": "social",
+      "gradeBand": "3",
+      "label": "Think of two ways first",
+      "summary": "I can list two different ways to solve a problem before choosing one.",
+      "prerequisites": [
+        "aivo.sel.2.size-the-problem"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.3.two-solutions-first"
+      ],
+      "evidenceStatements": [
+        "Given a problem scenario, produces two different solutions by saying, writing, or assembling solution cards before choosing",
+        "Marks which solution was picked and shows one reason it beat the other"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.3.two-solutions-first)"
+    },
+    {
+      "id": "aivo.sel.4.adapt-game-rules",
+      "subject": "social",
+      "gradeBand": "4",
+      "label": "Change the rules so everyone plays",
+      "summary": "I can adjust how a game works so a classmate who plays differently gets a full part.",
+      "prerequisites": [
+        "aivo.sel.2.carry-group-role"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.4.adapt-game-rules"
+      ],
+      "evidenceStatements": [
+        "In a scenario, picks or proposes one rule change that lets a classmate who moves or communicates differently take a full part in the game",
+        "Explains or shows how the changed rule keeps the game working for everyone"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.adapt-game-rules)"
+    },
+    {
+      "id": "aivo.sel.4.block-report-tell",
+      "subject": "social",
+      "gradeBand": "4",
+      "label": "Pick the right online response",
+      "summary": "I can match an unkind or unsafe online moment to the response that fits it.",
+      "prerequisites": [
+        "aivo.sel.2.size-the-problem"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.4.block-report-tell"
+      ],
+      "evidenceStatements": [
+        "For each synthetic online scenario (mean message, stranger request), selects block, report, save, or tell-an-adult and shows why it fits",
+        "Sorts the scenarios into 'handle with one tap' and 'needs an adult' groups"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.block-report-tell)"
+    },
+    {
+      "id": "aivo.sel.4.build-calm-kit",
+      "subject": "social",
+      "gradeBand": "4",
+      "label": "Build my calm kit",
+      "summary": "I can put together my own kit of calming tools and say which moment each one is for.",
+      "prerequisites": [
+        "aivo.sel.3.try-strategy-first"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.4.build-calm-kit"
+      ],
+      "evidenceStatements": [
+        "Assembles a personal calm kit (sensory tools, break card, playlist) from options",
+        "For each item, tells, writes, or points to the kind of moment it helps with"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.build-calm-kit)"
+    },
+    {
+      "id": "aivo.sel.4.check-effects-on-others",
+      "subject": "social",
+      "gradeBand": "4",
+      "label": "Check who else it touches",
+      "summary": "I can list who else my choice would affect and how, before I act.",
+      "prerequisites": [
+        "aivo.sel.3.pros-cons-t-chart"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.4.check-effects-on-others"
+      ],
+      "evidenceStatements": [
+        "Before deciding in a scenario, names or marks at least two other people the choice would touch and how",
+        "Revises a draft choice when its effect on someone else is shown to be unfair"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.check-effects-on-others)"
+    },
+    {
+      "id": "aivo.sel.4.exact-feeling-words",
+      "subject": "social",
+      "gradeBand": "4",
+      "label": "Pick the exact feeling word",
+      "summary": "I can trade 'mad' or 'sad' for the word that fits best, like annoyed, disappointed, or relieved.",
+      "prerequisites": [
+        "aivo.sel.3.two-feelings-at-once"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.4.exact-feeling-words"
+      ],
+      "evidenceStatements": [
+        "Replaces a basic feeling word with a more exact one (annoyed, disappointed, relieved) when retelling a neutral event",
+        "Sorts exact feeling words under their basic families and picks the best fit for scenarios"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.exact-feeling-words)"
+    },
+    {
+      "id": "aivo.sel.4.find-hidden-expectations",
+      "subject": "social",
+      "gradeBand": "4",
+      "label": "Find the unwritten rule",
+      "summary": "I can figure out a rule nobody said out loud by watching and asking one good question.",
+      "prerequisites": [
+        "aivo.sel.3.compare-setting-rules"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.4.find-hidden-expectations"
+      ],
+      "evidenceStatements": [
+        "In a scenario about a new setting, names or selects the unstated expectation after watching what others do",
+        "Asks or selects one clarifying question to confirm it"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.find-hidden-expectations)"
+    },
+    {
+      "id": "aivo.sel.4.friendship-checkin",
+      "subject": "social",
+      "gradeBand": "4",
+      "label": "Check in after a falling-out",
+      "summary": "I can go back to a friend after an argument and name one change for next time.",
+      "prerequisites": [
+        "aivo.sel.3.apologize-and-repair"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.4.friendship-checkin"
+      ],
+      "evidenceStatements": [
+        "In a role-play after a falling-out, opens a check-in ('are we okay?') by speech, message, or symbol strip",
+        "Names or selects one thing to do differently the next time"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.friendship-checkin)"
+    },
+    {
+      "id": "aivo.sel.4.midpoint-goal-check",
+      "subject": "social",
+      "gradeBand": "4",
+      "label": "Check my goal halfway",
+      "summary": "I can stop at the middle of a goal, see how it is going, and fix one step that is not working.",
+      "prerequisites": [
+        "aivo.sel.3.split-assignment-dates"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.4.midpoint-goal-check"
+      ],
+      "evidenceStatements": [
+        "At a goal's midpoint, marks each step as on-track or stuck",
+        "Changes one stuck step (new time, smaller piece, added support) and continues with the revised plan"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.midpoint-goal-check)"
+    },
+    {
+      "id": "aivo.sel.4.name-feeling-response",
+      "subject": "social",
+      "gradeBand": "4",
+      "label": "Answer a feeling with care",
+      "summary": "I can reply to a classmate's feeling by naming it back without calling it wrong.",
+      "prerequisites": [
+        "aivo.sel.3.feeling-clue-checklist"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.4.name-feeling-response"
+      ],
+      "evidenceStatements": [
+        "When a peer states a feeling in a role-play, replies with a statement that names the feeling ('that sounds frustrating') by speech, writing, or symbol strip",
+        "Sorts response examples into 'names without judging' and 'dismisses or judges' piles"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.name-feeling-response)"
+    },
+    {
+      "id": "aivo.sel.4.name-learning-needs",
+      "subject": "social",
+      "gradeBand": "4",
+      "label": "Know what helps me learn",
+      "summary": "I can name one support that keeps me focused or calm and the moments I need it.",
+      "prerequisites": [
+        "aivo.sel.3.name-personal-triggers"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.4.name-learning-needs"
+      ],
+      "evidenceStatements": [
+        "Names, writes, or selects one support (movement break, quiet corner, fidget) that helps them learn or stay regulated",
+        "Tells or shows when they use it (which class, which moments)"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.name-learning-needs)"
+    },
+    {
+      "id": "aivo.sel.4.negotiate-and-rotate",
+      "subject": "social",
+      "gradeBand": "4",
+      "label": "Trade roles fairly",
+      "summary": "I can work out who takes each group role this round and swap them next round.",
+      "prerequisites": [
+        "aivo.sel.2.carry-group-role",
+        "aivo.sel.3.disagree-with-idea"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.4.negotiate-and-rotate"
+      ],
+      "evidenceStatements": [
+        "In a group task, states or signals a role preference, hears others' preferences, and agrees on a split",
+        "Uses a rotation chart so each member gets a different role the next round"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.negotiate-and-rotate)"
+    },
+    {
+      "id": "aivo.sel.4.pressure-decision-steps",
+      "subject": "social",
+      "gradeBand": "4",
+      "label": "Decide under peer pressure",
+      "summary": "I can run the decision steps in a pressure moment and pick my way out.",
+      "prerequisites": [
+        "aivo.sel.3.two-solutions-first"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.4.pressure-decision-steps"
+      ],
+      "evidenceStatements": [
+        "Walks a peer-pressure scenario through the decision steps (stop, options, outcomes, choose)",
+        "Selects or says a refusal or exit line that fits the scenario and keeps the learner safe"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.pressure-decision-steps)"
+    },
+    {
+      "id": "aivo.sel.4.spot-exclusion",
+      "subject": "social",
+      "gradeBand": "4",
+      "label": "Notice who is left out",
+      "summary": "I can point out the person a group is leaving out and tell how that likely lands for them.",
+      "prerequisites": [
+        "aivo.sel.3.state-both-sides"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.4.spot-exclusion"
+      ],
+      "evidenceStatements": [
+        "In a scenario, identifies who is being left out and the move that excluded them",
+        "Describes or selects how the exclusion likely feels to that person"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.spot-exclusion)"
+    },
+    {
+      "id": "aivo.sel.4.think-feel-do-triangle",
+      "subject": "social",
+      "gradeBand": "4",
+      "label": "Connect thought, feeling, action",
+      "summary": "I can show how one of my thoughts led to a feeling and then to what I did.",
+      "prerequisites": [
+        "aivo.sel.2.feeling-when-frame"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.4.think-feel-do-triangle"
+      ],
+      "evidenceStatements": [
+        "Places one own neutral example (missed bus, won a game) onto a think-feel-do triangle with a thought, a feeling, and an action",
+        "Shows how changing the thought could change the feeling or the action in the same example"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.4.think-feel-do-triangle)"
+    },
+    {
+      "id": "aivo.sel.5.compare-without-ranking",
+      "subject": "social",
+      "gradeBand": "5",
+      "label": "Two ways, both okay",
+      "summary": "I can describe two ways families do the same thing and talk about both with respect.",
+      "prerequisites": [
+        "aivo.sel.3.compare-setting-rules"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.5.compare-without-ranking"
+      ],
+      "evidenceStatements": [
+        "Describes two different ways of doing the same everyday thing (greetings, meals, celebrations) from synthetic scenario cards",
+        "Keeps the description rank-free, and flags or fixes a statement that calls one way better"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.compare-without-ranking)"
+    },
+    {
+      "id": "aivo.sel.5.fairness-check",
+      "subject": "social",
+      "gradeBand": "5",
+      "label": "Run a fairness check",
+      "summary": "I can mark who gains and who pays for a group decision and say whether that split is fair.",
+      "prerequisites": [
+        "aivo.sel.4.check-effects-on-others"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.5.fairness-check"
+      ],
+      "evidenceStatements": [
+        "For a group decision scenario, lists or marks who benefits and who carries the cost",
+        "States or selects whether the split is fair and proposes one change when it is not"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.fairness-check)"
+    },
+    {
+      "id": "aivo.sel.5.if-then-trigger-plan",
+      "subject": "social",
+      "gradeBand": "5",
+      "label": "Make an if-then plan",
+      "summary": "I can turn one of my triggers into an if-then plan and run the plan when the moment comes.",
+      "prerequisites": [
+        "aivo.sel.3.name-personal-triggers",
+        "aivo.sel.4.build-calm-kit"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.5.if-then-trigger-plan"
+      ],
+      "evidenceStatements": [
+        "Writes or builds an if-then plan for one known trigger (if the cafeteria is loud, then I sit at the end or use earplugs)",
+        "Uses the plan once in a real or rehearsed moment and marks whether it helped"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.if-then-trigger-plan)"
+    },
+    {
+      "id": "aivo.sel.5.intent-vs-impact",
+      "subject": "social",
+      "gradeBand": "5",
+      "label": "Meant it vs. how it landed",
+      "summary": "I can label what a person was trying to do and, separately, how it felt to the other person.",
+      "prerequisites": [
+        "aivo.sel.3.state-both-sides"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.5.intent-vs-impact"
+      ],
+      "evidenceStatements": [
+        "In a scenario, labels the actor's intent and the impact on the other person as two separate things",
+        "Selects a next move that takes care of the impact even when the intent was good"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.intent-vs-impact)"
+    },
+    {
+      "id": "aivo.sel.5.keep-change-feedback",
+      "subject": "social",
+      "gradeBand": "5",
+      "label": "Give and take feedback",
+      "summary": "I can offer a keep-and-change note on a classmate's work and hear one about mine without fighting it.",
+      "prerequisites": [
+        "aivo.sel.2.specific-compliment",
+        "aivo.sel.3.disagree-with-idea"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.5.keep-change-feedback"
+      ],
+      "evidenceStatements": [
+        "Gives feedback on a partner's work using the frame: one thing to keep, one thing to change, tied to the work itself",
+        "Receives feedback and responds with a clarifying question or a thank-you instead of arguing it down"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.keep-change-feedback)"
+    },
+    {
+      "id": "aivo.sel.5.measurable-goal-track",
+      "subject": "social",
+      "gradeBand": "5",
+      "label": "Set a goal I can measure",
+      "summary": "I can give a goal a clear finish line and chart my progress toward it over two weeks.",
+      "prerequisites": [
+        "aivo.sel.4.midpoint-goal-check"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.5.measurable-goal-track"
+      ],
+      "evidenceStatements": [
+        "States a goal with a measurable finish line (read three chapters, learn eight signs) and a way to count progress",
+        "Updates a simple tracker for two weeks and shows where progress stands at the end"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.measurable-goal-track)"
+    },
+    {
+      "id": "aivo.sel.5.pre-test-routine",
+      "subject": "social",
+      "gradeBand": "5",
+      "label": "Use my pre-test routine",
+      "summary": "I can run my chosen steady-down steps right before a test or performance.",
+      "prerequisites": [
+        "aivo.sel.4.build-calm-kit"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.5.pre-test-routine"
+      ],
+      "evidenceStatements": [
+        "Chooses a short routine (paced breathing, stretch, positive script) ahead of a test or performance",
+        "Runs the routine right before the event, shown by a checklist, observation, or self-report"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.pre-test-routine)"
+    },
+    {
+      "id": "aivo.sel.5.review-past-decision",
+      "subject": "social",
+      "gradeBand": "5",
+      "label": "Look back at a decision",
+      "summary": "I can study a choice I already made and pull out one lesson for next time.",
+      "prerequisites": [
+        "aivo.sel.3.pros-cons-t-chart"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.5.review-past-decision"
+      ],
+      "evidenceStatements": [
+        "For a recent own decision on a neutral topic (a project topic, a club), records what worked and what did not, by writing, voice, or symbols",
+        "Names or selects one thing to change in a similar future decision"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.review-past-decision)"
+    },
+    {
+      "id": "aivo.sel.5.run-group-project",
+      "subject": "social",
+      "gradeBand": "5",
+      "label": "Run a group project",
+      "summary": "I can help plan a group project, hold my part of the task list, and join both check-ins.",
+      "prerequisites": [
+        "aivo.sel.4.midpoint-goal-check",
+        "aivo.sel.4.negotiate-and-rotate"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.5.run-group-project"
+      ],
+      "evidenceStatements": [
+        "With a group, builds a shared task list where every member owns at least one task",
+        "Takes part in two mid-project check-ins, reporting own task status and adjusting the plan"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.run-group-project)"
+    },
+    {
+      "id": "aivo.sel.5.score-options-criteria",
+      "subject": "social",
+      "gradeBand": "5",
+      "label": "Score options against my criteria",
+      "summary": "I can set up my own yardsticks for a choice, grade each option on them, and take the top one.",
+      "prerequisites": [
+        "aivo.sel.3.pros-cons-t-chart"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.5.score-options-criteria"
+      ],
+      "evidenceStatements": [
+        "Chooses two or three criteria for a real choice (clubs, electives) and scores each option against them on a simple grid",
+        "Picks the option with the top score and shows the grid as the reason"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.score-options-criteria)"
+    },
+    {
+      "id": "aivo.sel.5.sort-self-talk",
+      "subject": "social",
+      "gradeBand": "5",
+      "label": "Sort and fix my self-talk",
+      "summary": "I can tell helpful self-talk from unhelpful and reword one unhelpful line of mine.",
+      "prerequisites": [
+        "aivo.sel.4.think-feel-do-triangle"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.5.sort-self-talk"
+      ],
+      "evidenceStatements": [
+        "Sorts given self-talk statements into helpful and unhelpful piles",
+        "Rewrites or rebuilds one own unhelpful statement from the week into a helpful, accurate one"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.sort-self-talk)"
+    },
+    {
+      "id": "aivo.sel.5.spot-unfair-generalization",
+      "subject": "social",
+      "gradeBand": "5",
+      "label": "Spot an unfair 'everyone'",
+      "summary": "I can catch a claim that paints a whole group one way and name who it leaves out.",
+      "prerequisites": [
+        "aivo.sel.4.spot-exclusion"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.5.spot-unfair-generalization"
+      ],
+      "evidenceStatements": [
+        "In a story or ad, points out the statement that paints a whole group one way",
+        "Names or selects a person the generalization leaves out or gets wrong"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.spot-unfair-generalization)"
+    },
+    {
+      "id": "aivo.sel.5.stand-up-safely",
+      "subject": "social",
+      "gradeBand": "5",
+      "label": "Stand up for a classmate safely",
+      "summary": "I can back up a teased classmate with a safe line, or bring an adult when that is the safer move.",
+      "prerequisites": [
+        "aivo.sel.4.spot-exclusion"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.5.stand-up-safely"
+      ],
+      "evidenceStatements": [
+        "In a teasing scenario, chooses between a safe stand-up script and getting an adult, matching the choice to the scenario's risk",
+        "Delivers the chosen script or the adult report in role-play, by speech, writing, or AAC"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.stand-up-safely)"
+    },
+    {
+      "id": "aivo.sel.5.strengths-profile-page",
+      "subject": "social",
+      "gradeBand": "5",
+      "label": "Make my strengths page",
+      "summary": "I can create one page about what I do well, what I love, and what helps me, ready for a new teacher.",
+      "prerequisites": [
+        "aivo.sel.2.strengths-chart",
+        "aivo.sel.4.name-learning-needs"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.5.strengths-profile-page"
+      ],
+      "evidenceStatements": [
+        "Builds a one-page profile with at least two strengths, two interests, and one support that helps them learn",
+        "Presents or hands the page to an adult in a role-play and answers or selects one follow-up question"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.strengths-profile-page)"
+    },
+    {
+      "id": "aivo.sel.5.week-feelings-log",
+      "subject": "social",
+      "gradeBand": "5",
+      "label": "Find a pattern in my feelings",
+      "summary": "I can keep a week of feeling notes and spot one time, place, or person they connect to.",
+      "prerequisites": [
+        "aivo.sel.3.name-personal-triggers"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.5.week-feelings-log"
+      ],
+      "evidenceStatements": [
+        "Logs own feelings for a week using words, emoji, or symbols at set check-ins",
+        "Points out one pattern in the log (a recurring time, place, or activity) and shows the entries behind it"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.5.week-feelings-log)"
+    },
+    {
+      "id": "aivo.sel.6.check-before-sharing",
+      "subject": "social",
+      "gradeBand": "6",
+      "label": "Check it before you share it",
+      "summary": "I can run a quick source test on a claim before I pass it on or act on it.",
+      "prerequisites": [
+        "aivo.sel.4.block-report-tell"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.6.check-before-sharing"
+      ],
+      "evidenceStatements": [
+        "Applies a two-question source test (who says it? how do they know?) to a synthetic claim before sharing it",
+        "Sorts claims into share, check more, and don't share groups, with the test's answers as reasons"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.check-before-sharing)"
+    },
+    {
+      "id": "aivo.sel.6.choose-personal-values",
+      "subject": "social",
+      "gradeBand": "6",
+      "label": "Pick my values",
+      "summary": "I can pull the three values that matter most to me from a deck and link one to a choice I made.",
+      "prerequisites": [
+        "aivo.sel.5.strengths-profile-page"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.6.choose-personal-values"
+      ],
+      "evidenceStatements": [
+        "Chooses three values from a values deck and tells or shows what each one means in own words or symbols",
+        "Describes one real, neutral choice that matched one chosen value"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.choose-personal-values)"
+    },
+    {
+      "id": "aivo.sel.6.cool-down-group-chat",
+      "subject": "social",
+      "gradeBand": "6",
+      "label": "Cool down a group chat",
+      "summary": "I can steer a heating-up group chat back down by pausing, checking what was meant, or taking it off text.",
+      "prerequisites": [
+        "aivo.sel.5.intent-vs-impact"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.6.cool-down-group-chat"
+      ],
+      "evidenceStatements": [
+        "In a synthetic group-chat transcript, picks the cool-down move (pause, ask what was meant, move to voice or in person) that fits the moment",
+        "Writes or selects a message that checks meaning instead of escalating"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.cool-down-group-chat)"
+    },
+    {
+      "id": "aivo.sel.6.four-part-stress-story",
+      "subject": "social",
+      "gradeBand": "6",
+      "label": "Break down a stress moment",
+      "summary": "I can take apart one stressful moment into what happened, what my body did, what I thought, and what I did.",
+      "prerequisites": [
+        "aivo.sel.4.think-feel-do-triangle"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.6.four-part-stress-story"
+      ],
+      "evidenceStatements": [
+        "Maps one recent, learner-chosen stress moment onto the four parts (situation, body signals, thought, action) by writing, telling, or arranging cards",
+        "Points to the part where a different move was possible"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.four-part-stress-story)"
+    },
+    {
+      "id": "aivo.sel.6.group-decision-method",
+      "subject": "social",
+      "gradeBand": "6",
+      "label": "Decide it as a group",
+      "summary": "I can help my group pick a deciding method, use it, and live with what it returns.",
+      "prerequisites": [
+        "aivo.sel.5.score-options-criteria"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.6.group-decision-method"
+      ],
+      "evidenceStatements": [
+        "With a group, agrees on a decision method (vote, consensus, criteria) before deciding and follows it",
+        "Accepts the result without re-opening it, or raises a concern through the agreed channel"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.group-decision-method)"
+    },
+    {
+      "id": "aivo.sel.6.identity-profile",
+      "subject": "social",
+      "gradeBand": "6",
+      "label": "Map my identity",
+      "summary": "I can put together a picture of who I am — interests, background, how I communicate — and choose who sees it.",
+      "prerequisites": [
+        "aivo.sel.5.strengths-profile-page"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.6.identity-profile"
+      ],
+      "evidenceStatements": [
+        "Builds a profile covering interests, background, and communication style in a chosen format (page, slides, symbols)",
+        "Marks which parts to share with whom, and shares only those"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.identity-profile)"
+    },
+    {
+      "id": "aivo.sel.6.list-group-norms",
+      "subject": "social",
+      "gradeBand": "6",
+      "label": "Spot a group's unwritten rules",
+      "summary": "I can watch a new group once and write down the rules nobody announced.",
+      "prerequisites": [
+        "aivo.sel.4.find-hidden-expectations"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.6.list-group-norms"
+      ],
+      "evidenceStatements": [
+        "After observing one session of a synthetic group (team, club, group chat), lists at least three unwritten norms",
+        "Marks which norm would be easiest for a newcomer to miss, and why"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.list-group-norms)"
+    },
+    {
+      "id": "aivo.sel.6.name-pressure-moves",
+      "subject": "social",
+      "gradeBand": "6",
+      "label": "Name the pressure moves",
+      "summary": "I can call out the exact tactics a scene uses to push someone into something.",
+      "prerequisites": [
+        "aivo.sel.4.pressure-decision-steps"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.6.name-pressure-moves"
+      ],
+      "evidenceStatements": [
+        "In a scripted peer-pressure scene, labels each pressure move used (teasing, counting down, 'everyone does it', guilt)",
+        "Matches each labeled move to a counter from a provided set"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.name-pressure-moves)"
+    },
+    {
+      "id": "aivo.sel.6.openers-and-followups",
+      "subject": "social",
+      "gradeBand": "6",
+      "label": "Start and keep a conversation",
+      "summary": "I can open a chat with someone new and keep it alive with follow-up questions.",
+      "prerequisites": [
+        "aivo.sel.3.agreed-listening-signal"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.6.openers-and-followups"
+      ],
+      "evidenceStatements": [
+        "In role-play with a new partner, uses a taught opener and at least two follow-up questions tied to the partner's answers, by speech, typing, or AAC",
+        "Picks the follow-up that connects to what the partner just said from several options"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.openers-and-followups)"
+    },
+    {
+      "id": "aivo.sel.6.plan-exit-moves",
+      "subject": "social",
+      "gradeBand": "6",
+      "label": "Plan my exits ahead",
+      "summary": "I can get my exit lines and moves ready before a risky offer ever shows up.",
+      "prerequisites": [
+        "aivo.sel.4.pressure-decision-steps"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.6.plan-exit-moves"
+      ],
+      "evidenceStatements": [
+        "Prepares an exit line and a backup move for each of several risky-offer scenarios (a dare, vaping, shoplifting)",
+        "Rehearses one exit in role-play, delivering the line or signal and leaving the scene"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.plan-exit-moves)"
+    },
+    {
+      "id": "aivo.sel.6.plan-week-downtime",
+      "subject": "social",
+      "gradeBand": "6",
+      "label": "Plan the week, protect downtime",
+      "summary": "I can lay out my week's homework on a calendar and keep one recovery block safe every day.",
+      "prerequisites": [
+        "aivo.sel.3.split-assignment-dates"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.6.plan-week-downtime"
+      ],
+      "evidenceStatements": [
+        "Places the week's homework onto a calendar with a daily downtime or recovery block marked and kept",
+        "Adjusts the plan when something new lands, without deleting every downtime block"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.plan-week-downtime)"
+    },
+    {
+      "id": "aivo.sel.6.rate-stress-technique",
+      "subject": "social",
+      "gradeBand": "6",
+      "label": "Test a stress technique",
+      "summary": "I can use a chosen technique before something stressful and score how much it helped.",
+      "prerequisites": [
+        "aivo.sel.5.pre-test-routine"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.6.rate-stress-technique"
+      ],
+      "evidenceStatements": [
+        "Applies one chosen technique (paced breathing, walk, music) before a known stressor",
+        "Rates the effect on a simple before/after scale and keeps or swaps the technique based on the rating"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.rate-stress-technique)"
+    },
+    {
+      "id": "aivo.sel.6.refuse-and-stay-friends",
+      "subject": "social",
+      "gradeBand": "6",
+      "label": "Say no and keep the friend",
+      "summary": "I can turn a friend down with a reason and offer something else instead.",
+      "prerequisites": [
+        "aivo.sel.4.friendship-checkin"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.6.refuse-and-stay-friends"
+      ],
+      "evidenceStatements": [
+        "In role-play, declines a friend's request with a reason and an alternative ('I can't today — want to at lunch?')",
+        "Sorts refusal examples into 'keeps the friendship' and 'damages it' piles"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.refuse-and-stay-friends)"
+    },
+    {
+      "id": "aivo.sel.6.self-requested-break",
+      "subject": "social",
+      "gradeBand": "6",
+      "label": "Take my break on my signal",
+      "summary": "I can signal for my own regulation break, take it, and come back ready.",
+      "prerequisites": [
+        "aivo.sel.3.try-strategy-first"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.6.self-requested-break"
+      ],
+      "evidenceStatements": [
+        "Uses the signal agreed with the teacher to start a regulation break without a prompt",
+        "Returns within the agreed window and rejoins the task"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.self-requested-break)"
+    },
+    {
+      "id": "aivo.sel.6.three-viewpoint-analysis",
+      "subject": "social",
+      "gradeBand": "6",
+      "label": "See it from three sides",
+      "summary": "I can walk one situation through the eyes of both people in it and someone who watched.",
+      "prerequisites": [
+        "aivo.sel.3.state-both-sides",
+        "aivo.sel.5.intent-vs-impact"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.6.three-viewpoint-analysis"
+      ],
+      "evidenceStatements": [
+        "For one synthetic situation, describes what each of the two participants and a bystander saw, wanted, and felt",
+        "Points out one detail that only the bystander's view reveals"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.6.three-viewpoint-analysis)"
+    },
+    {
+      "id": "aivo.sel.7.counter-procrastination",
+      "subject": "social",
+      "gradeBand": "7",
+      "label": "Beat my procrastination pattern",
+      "summary": "I can spot the way I usually stall and break it with a tiny starter step.",
+      "prerequisites": [
+        "aivo.sel.5.if-then-trigger-plan"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.7.counter-procrastination"
+      ],
+      "evidenceStatements": [
+        "Describes own usual stall pattern (which tasks, which moment) from a week of notes",
+        "Uses a five-minute starter or a short self-chosen work sprint to begin a stalled task, at the learner's own pace, and records whether the task got moving"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.counter-procrastination)"
+    },
+    {
+      "id": "aivo.sel.7.exit-and-return",
+      "subject": "social",
+      "gradeBand": "7",
+      "label": "Step out, come back steady",
+      "summary": "I can leave a boiling moment with my planned line and rejoin it once I am level again.",
+      "prerequisites": [
+        "aivo.sel.6.self-requested-break"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.7.exit-and-return"
+      ],
+      "evidenceStatements": [
+        "In role-play of a heated moment, uses a chosen exit line or signal to step away",
+        "Returns once regulated and restarts the conversation or task, shown by observation or self-report"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.exit-and-return)"
+    },
+    {
+      "id": "aivo.sel.7.feeling-shaped-decision",
+      "subject": "social",
+      "gradeBand": "7",
+      "label": "How a feeling steered me",
+      "summary": "I can trace one of my choices back to the feeling behind it and imagine the no-feeling version.",
+      "prerequisites": [
+        "aivo.sel.6.four-part-stress-story"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.7.feeling-shaped-decision"
+      ],
+      "evidenceStatements": [
+        "For one own neutral decision, names the feeling in play and how it pushed the choice",
+        "Describes or selects how the decision might have gone without that feeling"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.feeling-shaped-decision)"
+    },
+    {
+      "id": "aivo.sel.7.include-communication-styles",
+      "subject": "social",
+      "gradeBand": "7",
+      "label": "Include every communication style",
+      "summary": "I can describe the different ways classmates communicate and plan a group setup that works for each.",
+      "prerequisites": [
+        "aivo.sel.4.adapt-game-rules"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.7.include-communication-styles"
+      ],
+      "evidenceStatements": [
+        "Describes several communication styles (speech, writing, AAC, signing) without ranking them",
+        "For a group task, names one concrete include move per style (wait time, written channel, device access)"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.include-communication-styles)"
+    },
+    {
+      "id": "aivo.sel.7.keep-distant-friendship",
+      "subject": "social",
+      "gradeBand": "7",
+      "label": "Keep a friendship across distance",
+      "summary": "I can hold onto a friendship after a big change by planning how we stay in touch.",
+      "prerequisites": [
+        "aivo.sel.4.friendship-checkin"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.7.keep-distant-friendship"
+      ],
+      "evidenceStatements": [
+        "For a scenario friendship split by a change (new school, new team), drafts a contact plan with a channel and a rhythm",
+        "Role-plays or drafts the first check-in message after the change"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.keep-distant-friendship)"
+    },
+    {
+      "id": "aivo.sel.7.loyalty-versus-rules",
+      "subject": "social",
+      "gradeBand": "7",
+      "label": "Friend or rule? Decide and defend",
+      "summary": "I can work through a clash between loyalty and the rules and stand behind my call.",
+      "prerequisites": [
+        "aivo.sel.5.fairness-check"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.7.loyalty-versus-rules"
+      ],
+      "evidenceStatements": [
+        "For a synthetic dilemma (a friend cheating, a leaked secret), states a decision and the values or outcomes behind it",
+        "Answers one challenge to the decision with a reason rather than a restatement"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.loyalty-versus-rules)"
+    },
+    {
+      "id": "aivo.sel.7.mediate-peer-dispute",
+      "subject": "social",
+      "gradeBand": "7",
+      "label": "Mediate between two classmates",
+      "summary": "I can walk two classmates through the mediation steps without taking a side.",
+      "prerequisites": [
+        "aivo.sel.6.three-viewpoint-analysis"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.7.mediate-peer-dispute"
+      ],
+      "evidenceStatements": [
+        "In role-play, runs the mediation steps: each side speaks, the mediator restates, options are generated, both agree",
+        "Restates each side's position to that side's satisfaction before moving to options"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.mediate-peer-dispute)"
+    },
+    {
+      "id": "aivo.sel.7.pick-the-channel",
+      "subject": "social",
+      "gradeBand": "7",
+      "label": "Pick the channel for hard talks",
+      "summary": "I can match a tough conversation to the channel it deserves and plan my opening line.",
+      "prerequisites": [
+        "aivo.sel.6.cool-down-group-chat"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.7.pick-the-channel"
+      ],
+      "evidenceStatements": [
+        "For several synthetic hard-conversation scenarios, picks a channel (face-to-face, call, text) and defends the pick",
+        "Writes or selects a planned opening line for the chosen channel"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.pick-the-channel)"
+    },
+    {
+      "id": "aivo.sel.7.rank-top-stressors",
+      "subject": "social",
+      "gradeBand": "7",
+      "label": "Rank my stressors",
+      "summary": "I can order my logged stressors by weight and separate the ones I can change from the ones I can't.",
+      "prerequisites": [
+        "aivo.sel.5.week-feelings-log"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.7.rank-top-stressors"
+      ],
+      "evidenceStatements": [
+        "From a two-week log, ranks own top stressors by frequency or weight",
+        "Marks each one as changeable or not-changeable and names one action for a changeable one"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.rank-top-stressors)"
+    },
+    {
+      "id": "aivo.sel.7.rewrite-fixed-statement",
+      "subject": "social",
+      "gradeBand": "7",
+      "label": "Rewrite 'I'm just bad at it'",
+      "summary": "I can turn a stuck claim about my ability into a precise statement backed by evidence.",
+      "prerequisites": [
+        "aivo.sel.5.sort-self-talk"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.7.rewrite-fixed-statement"
+      ],
+      "evidenceStatements": [
+        "Rewrites a fixed ability statement ('I'm bad at math') into a specific, evidence-based one ('fractions took me longer last unit; word problems went fine')",
+        "Attaches one piece of real evidence (a graded task, a log entry) to the rewritten statement"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.rewrite-fixed-statement)"
+    },
+    {
+      "id": "aivo.sel.7.short-vs-long-term",
+      "subject": "social",
+      "gradeBand": "7",
+      "label": "Short-term vs long-term",
+      "summary": "I can split a choice's payoffs into now and later, then defend which side should win.",
+      "prerequisites": [
+        "aivo.sel.5.score-options-criteria"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.7.short-vs-long-term"
+      ],
+      "evidenceStatements": [
+        "For a realistic dilemma, fills a now/later grid with at least two consequences on each side",
+        "States the final choice and which later consequence outweighed which immediate one"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.short-vs-long-term)"
+    },
+    {
+      "id": "aivo.sel.7.spot-skew-and-delay",
+      "subject": "social",
+      "gradeBand": "7",
+      "label": "Catch the skew, buy time",
+      "summary": "I can notice when rush, mood, or the group is bending my judgment and slow the decision down.",
+      "prerequisites": [
+        "aivo.sel.6.name-pressure-moves"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.7.spot-skew-and-delay"
+      ],
+      "evidenceStatements": [
+        "In scenarios, names the skewing force (urgency, strong mood, group pressure) acting on the decider",
+        "Applies a delay tactic (sleep on it, step away, set a check-back time) and shows the revised decision point"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.spot-skew-and-delay)"
+    },
+    {
+      "id": "aivo.sel.7.steelman-restate",
+      "subject": "social",
+      "gradeBand": "7",
+      "label": "Restate the other side fairly",
+      "summary": "I can repeat back an opinion I reject so well that its owner would sign off on my version.",
+      "prerequisites": [
+        "aivo.sel.6.three-viewpoint-analysis"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.7.steelman-restate"
+      ],
+      "evidenceStatements": [
+        "Restates a disagreed-with opinion until the holder (or a rubric) confirms the restatement is accurate",
+        "Keeps the restatement free of loaded words or straw-man edits"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.steelman-restate)"
+    },
+    {
+      "id": "aivo.sel.7.two-tone-rewrite",
+      "subject": "social",
+      "gradeBand": "7",
+      "label": "Same message, two tones",
+      "summary": "I can write one message two ways and call how each version will land.",
+      "prerequisites": [
+        "aivo.sel.5.intent-vs-impact"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.7.two-tone-rewrite"
+      ],
+      "evidenceStatements": [
+        "Rewrites one message in two tones (blunt and considerate)",
+        "Predicts each version's landing on the reader and names the wording that makes the difference"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.7.two-tone-rewrite)"
+    },
+    {
+      "id": "aivo.sel.8.bystander-four-d",
+      "subject": "social",
+      "gradeBand": "8",
+      "label": "Choose a bystander move",
+      "summary": "I can pick the four-D move that fits each scenario where someone is being targeted.",
+      "prerequisites": [
+        "aivo.sel.5.stand-up-safely"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.8.bystander-four-d"
+      ],
+      "evidenceStatements": [
+        "For each synthetic harassment scenario, selects direct, distract, delegate, or delay and matches it to the scenario's safety level",
+        "Role-plays or scripts one chosen move end to end"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.bystander-four-d)"
+    },
+    {
+      "id": "aivo.sel.8.commitment-audit",
+      "subject": "social",
+      "gradeBand": "8",
+      "label": "Audit my commitments",
+      "summary": "I can weigh a full week of obligations and cut or move one so sleep survives.",
+      "prerequisites": [
+        "aivo.sel.6.plan-week-downtime"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.8.commitment-audit"
+      ],
+      "evidenceStatements": [
+        "Maps one real or synthetic week of commitments against needed sleep",
+        "Drops, shrinks, or reschedules at least one commitment and shows the protected sleep window"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.commitment-audit)"
+    },
+    {
+      "id": "aivo.sel.8.compare-feedback-selfview",
+      "subject": "social",
+      "gradeBand": "8",
+      "label": "Feedback vs. how I see myself",
+      "summary": "I can line up what others told me against my own picture of me and mark where they meet and where they split.",
+      "prerequisites": [
+        "aivo.sel.5.keep-change-feedback",
+        "aivo.sel.7.rewrite-fixed-statement"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.8.compare-feedback-selfview"
+      ],
+      "evidenceStatements": [
+        "Places received feedback items (from a synthetic or real set) next to own self-ratings on the same traits",
+        "Names one match and one surprise, and what the surprise suggests to try or check"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.compare-feedback-selfview)"
+    },
+    {
+      "id": "aivo.sel.8.counter-a-stereotype",
+      "subject": "social",
+      "gradeBand": "8",
+      "label": "Counter a stereotype",
+      "summary": "I can name the bias running through a scenario and one concrete move that pushes back on it.",
+      "prerequisites": [
+        "aivo.sel.5.spot-unfair-generalization"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.8.counter-a-stereotype"
+      ],
+      "evidenceStatements": [
+        "In a synthetic school scenario, identifies the stereotype or bias at work and who it costs",
+        "Describes or selects one counter-move (speaking up, widening the example set, changing who gets asked)"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.counter-a-stereotype)"
+    },
+    {
+      "id": "aivo.sel.8.data-driven-course-choice",
+      "subject": "social",
+      "gradeBand": "8",
+      "label": "Pick courses with real data",
+      "summary": "I can build next year's course plan from my goals, the workload, the prerequisites, and the downtime I need.",
+      "prerequisites": [
+        "aivo.sel.6.plan-week-downtime",
+        "aivo.sel.7.short-vs-long-term"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.8.data-driven-course-choice"
+      ],
+      "evidenceStatements": [
+        "Builds a course plan that cites goals, workload estimates, prerequisites, and protected recovery time",
+        "Defends one trade-off in the plan (a dropped elective, a lighter term) with the data behind it"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.data-driven-course-choice)"
+    },
+    {
+      "id": "aivo.sel.8.digital-footprint-audit",
+      "subject": "social",
+      "gradeBand": "8",
+      "label": "Audit my digital footprint",
+      "summary": "I can review what the internet shows about me and clean up what a future employer shouldn't meet.",
+      "prerequisites": [
+        "aivo.sel.6.check-before-sharing"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.8.digital-footprint-audit"
+      ],
+      "evidenceStatements": [
+        "Runs an audit of own accounts or a synthetic profile set against a who-could-read-this checklist",
+        "Marks posts to keep, adjust, or remove, and names the future reader each removal protects against"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.digital-footprint-audit)"
+    },
+    {
+      "id": "aivo.sel.8.find-missing-voices",
+      "subject": "social",
+      "gradeBand": "8",
+      "label": "Find the missing voices",
+      "summary": "I can scan a decision and point at the people it forgot to ask, with what asking them would change.",
+      "prerequisites": [
+        "aivo.sel.6.three-viewpoint-analysis"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.8.find-missing-voices"
+      ],
+      "evidenceStatements": [
+        "For a class or school decision scenario, lists who was consulted and who was not",
+        "Names what one missing voice might add or change in the outcome"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.find-missing-voices)"
+    },
+    {
+      "id": "aivo.sel.8.high-pressure-plan",
+      "subject": "social",
+      "gradeBand": "8",
+      "label": "Plan for the big moment",
+      "summary": "I can build and rehearse my routine for a high-stakes day and run it when the day comes.",
+      "prerequisites": [
+        "aivo.sel.6.rate-stress-technique"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.8.high-pressure-plan"
+      ],
+      "evidenceStatements": [
+        "Builds a plan for a chosen high-pressure moment (arrival time, routine, first move, reset step)",
+        "Rehearses it at least once and reports or shows how it ran on the day"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.high-pressure-plan)"
+    },
+    {
+      "id": "aivo.sel.8.learning-sensory-profile",
+      "subject": "social",
+      "gradeBand": "8",
+      "label": "Know my learning profile",
+      "summary": "I can lay out how I learn and process input, and which support I will ask for in each class.",
+      "prerequisites": [
+        "aivo.sel.4.name-learning-needs",
+        "aivo.sel.6.identity-profile"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.8.learning-sensory-profile"
+      ],
+      "evidenceStatements": [
+        "Builds a learning-and-sensory profile (what helps, what overloads, preferred ways to take in and show work)",
+        "Lists the tool or support to request per class and rehearses one request by speech, writing, or AAC"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.learning-sensory-profile)"
+    },
+    {
+      "id": "aivo.sel.8.media-mood-tracking",
+      "subject": "social",
+      "gradeBand": "8",
+      "label": "Track media vs. my mood",
+      "summary": "I can collect a week of before-and-after mood ratings around my scrolling and read what they say.",
+      "prerequisites": [
+        "aivo.sel.5.week-feelings-log"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.8.media-mood-tracking"
+      ],
+      "evidenceStatements": [
+        "Records before-and-after mood ratings around social media sessions for one week",
+        "States one pattern the ratings show and one change worth testing"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.media-mood-tracking)"
+    },
+    {
+      "id": "aivo.sel.8.pause-before-sending",
+      "subject": "social",
+      "gradeBand": "8",
+      "label": "Draft it, park it, then decide",
+      "summary": "I can hold a hot reply in drafts for my agreed wait, then choose to send, soften, or scrap it.",
+      "prerequisites": [
+        "aivo.sel.7.exit-and-return"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.8.pause-before-sending"
+      ],
+      "evidenceStatements": [
+        "For a provoking synthetic message, drafts a reply, waits the agreed time, then sends, edits, or deletes it",
+        "Compares the first draft with the final action and names what the pause changed"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.pause-before-sending)"
+    },
+    {
+      "id": "aivo.sel.8.raise-missed-work",
+      "subject": "social",
+      "gradeBand": "8",
+      "label": "Raise it with the teammate first",
+      "summary": "I can bring a dropped task straight to the teammate kindly before taking it anywhere else.",
+      "prerequisites": [
+        "aivo.sel.5.keep-change-feedback",
+        "aivo.sel.7.pick-the-channel"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.8.raise-missed-work"
+      ],
+      "evidenceStatements": [
+        "In role-play, raises a teammate's missed work with them directly, using the team's agreed norm and respectful wording",
+        "Escalates only after the direct conversation, and shows the step order"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.raise-missed-work)"
+    },
+    {
+      "id": "aivo.sel.8.read-group-signals",
+      "subject": "social",
+      "gradeBand": "8",
+      "label": "Read the room, adjust once",
+      "summary": "I can track a group's observable signals while I present and change one thing in response.",
+      "prerequisites": [
+        "aivo.sel.3.feeling-clue-checklist",
+        "aivo.sel.7.two-tone-rewrite"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.8.read-group-signals"
+      ],
+      "evidenceStatements": [
+        "While presenting (live or recorded role-play), follows an observable-signals checklist (leaning in, looking away, questions, fidgeting)",
+        "Makes one mid-course adjustment (slow down, add an example, invite a question) tied to a checklist signal"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.read-group-signals)"
+    },
+    {
+      "id": "aivo.sel.8.sort-relationship-patterns",
+      "subject": "social",
+      "gradeBand": "8",
+      "label": "Healthy or unhealthy pattern?",
+      "summary": "I can sort scenario relationships by their patterns and point at the exact controlling moves.",
+      "prerequisites": [
+        "aivo.sel.6.name-pressure-moves"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.8.sort-relationship-patterns"
+      ],
+      "evidenceStatements": [
+        "Sorts synthetic relationship scenarios into healthy and unhealthy",
+        "Highlights the control or pressure behavior (checking messages, isolating, guilt trips) that drove each unhealthy call"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.sort-relationship-patterns)"
+    },
+    {
+      "id": "aivo.sel.8.state-and-honor-boundaries",
+      "subject": "social",
+      "gradeBand": "8",
+      "label": "Set and respect boundaries",
+      "summary": "I can voice a boundary of mine, keep it standing, and step back the moment someone sets theirs.",
+      "prerequisites": [
+        "aivo.sel.6.refuse-and-stay-friends"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.8.state-and-honor-boundaries"
+      ],
+      "evidenceStatements": [
+        "In role-play, states a personal boundary clearly (speech, writing, or AAC) and restates it once when tested",
+        "When a partner states a boundary, backs off without arguing or repeated asking"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.8.state-and-honor-boundaries)"
+    },
+    {
+      "id": "aivo.sel.k.ask-break-with-card",
+      "subject": "social",
+      "gradeBand": "K",
+      "label": "Ask for a break with my card",
+      "summary": "I can hand my break card or press my break button when I need to stop for a bit.",
+      "prerequisites": [],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.k.ask-break-with-card"
+      ],
+      "evidenceStatements": [
+        "When an activity feels too hard or too loud, hands a break card or presses a break symbol before walking away",
+        "Comes back to the activity when the break ends, with adult support as needed"
+      ],
+      "entryPoint": true,
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.k.ask-break-with-card)"
+    },
+    {
+      "id": "aivo.sel.k.ask-to-join-play",
+      "subject": "social",
+      "gradeBand": "K",
+      "label": "Ask to join a game",
+      "summary": "I can show a group I want to play, with my words, my sign, my card, or a toy I bring.",
+      "prerequisites": [],
+      "frameworkRefs": [],
+      "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.k.ask-to-join-play"
+      ],
+      "evidenceStatements": [
+        "In a play scenario or role-play, asks to join using speech, sign, an AAC symbol, or by holding out a prop, then waits for the group's answer",
+        "Picks the asking move (words, symbol card, or offered prop) that fits the game shown in a picture scenario"
+      ],
+      "entryPoint": true,
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.k.ask-to-join-play)"
+    },
+    {
+      "id": "aivo.sel.k.choose-helping-action",
+      "subject": "social",
+      "gradeBand": "K",
+      "label": "Pick a way to help",
+      "summary": "I can pick the helping card that fits what a child in a picture needs.",
+      "prerequisites": [],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.k.choose-helping-action"
+      ],
+      "evidenceStatements": [
+        "Shown a picture of a child who needs help (fell down, dropped crayons), selects the helping-action card that fits (get a bandage, help pick up, get the teacher)",
+        "Acts out or points to the chosen help in a role-play with a puppet or partner"
+      ],
+      "entryPoint": true,
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.k.choose-helping-action)"
+    },
+    {
+      "id": "aivo.sel.k.pick-a-pictured-fix",
+      "subject": "social",
+      "gradeBand": "K",
+      "label": "Pick a fix for a small problem",
+      "summary": "I can look at two picture fixes and point to the one I will try.",
+      "prerequisites": [],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.k.pick-a-pictured-fix"
+      ],
+      "evidenceStatements": [
+        "Shown a small-problem picture (a ripped paper, a dried-out marker) with two fix cards, points to or names one fix and tries it",
+        "Matches a fix card to a new small-problem picture of the same kind"
+      ],
+      "entryPoint": true,
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.k.pick-a-pictured-fix)"
+    },
+    {
+      "id": "aivo.sel.k.same-different-sort",
+      "subject": "social",
+      "gradeBand": "K",
+      "label": "Find same and different with a partner",
+      "summary": "I can work with a partner to find which likes we share and which are different.",
+      "prerequisites": [
+        "aivo.sel.k.show-likes-dislikes"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.k.same-different-sort"
+      ],
+      "evidenceStatements": [
+        "With a partner, sorts both children's like-and-dislike cards into a same pile and a different pile",
+        "Points to or names one like that is the same for both partners and one that is different"
+      ],
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.k.same-different-sort)"
+    },
+    {
+      "id": "aivo.sel.k.show-likes-dislikes",
+      "subject": "social",
+      "gradeBand": "K",
+      "label": "Show what I like",
+      "summary": "I can use thumbs-up and thumbs-down spots to show things I like and things I do not.",
+      "prerequisites": [],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.k.show-likes-dislikes"
+      ],
+      "evidenceStatements": [
+        "Sorts familiar activity cards under a thumbs-up or thumbs-down spot to show own likes and dislikes",
+        "Picks a liked activity from a choice board when offered free-choice time"
+      ],
+      "entryPoint": true,
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.k.show-likes-dislikes)"
+    },
+    {
+      "id": "aivo.sel.k.sort-situation-feelings",
+      "subject": "social",
+      "gradeBand": "K",
+      "label": "Match situations to feelings",
+      "summary": "I can put a picture of something that happens with the feeling face it goes with.",
+      "prerequisites": [],
+      "frameworkRefs": [],
+      "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.k.sort-situation-feelings"
+      ],
+      "evidenceStatements": [
+        "Places situation cards (lost toy, birthday, loud noise) under the feeling face that usually goes with each one",
+        "Picks the matching feeling symbol when a familiar situation is acted out or described"
+      ],
+      "entryPoint": true,
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.k.sort-situation-feelings)"
+    },
+    {
+      "id": "aivo.sel.k.stay-with-choice",
+      "subject": "social",
+      "gradeBand": "K",
+      "label": "Stick with my choice",
+      "summary": "I can choose an activity and keep going with it until the timer is done.",
+      "prerequisites": [],
+      "frameworkRefs": [],
+      "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.k.stay-with-choice"
+      ],
+      "evidenceStatements": [
+        "Picks a center or activity from a choice board and stays with it until the visual timer ends, with adult support as needed",
+        "Shows or tells the chosen activity when asked mid-session, without switching centers"
+      ],
+      "entryPoint": true,
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.k.stay-with-choice)"
+    },
+    {
+      "id": "aivo.sel.k.switch-on-signal",
+      "subject": "social",
+      "gradeBand": "K",
+      "label": "Switch when the signal comes",
+      "summary": "I can stop my activity and start cleaning up when I see or hear the signal.",
+      "prerequisites": [],
+      "frameworkRefs": [],
+      "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.k.switch-on-signal"
+      ],
+      "evidenceStatements": [
+        "Stops the current activity at the clean-up signal and begins putting materials away while the visual timer runs",
+        "Moves to the next activity area after cleanup with no more than one reminder"
+      ],
+      "entryPoint": true,
+      "source": "CASEL — K12-2 Wave 1 — authored against data/k12-universe/social.json (seed k12w1-sel-k-8, original id aivo.sel.k.switch-on-signal)"
+    },
+    {
       "id": "asha.early.aac.request",
       "subject": "speech",
       "gradeBand": "PRE_K",
@@ -1850,6 +4290,14 @@
         }
       ],
       "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.1.body-outline-feelings"
+      ],
+      "evidenceStatements": [
+        "Marks or places stickers on a body outline to show where a named feeling shows up (tight fists, fast heart, wiggly legs)",
+        "Matches a body clue that is named or shown to the feeling word it signals"
+      ],
+      "entryPoint": true,
       "source": "CASEL — CASEL Framework for Social and Emotional Learning (2020) — five core competencies (seed sel-k12-depth, original id casel.g1.self_awareness.body_clues)"
     },
     {
@@ -1868,6 +4316,13 @@
         }
       ],
       "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.1.three-step-calming"
+      ],
+      "evidenceStatements": [
+        "When upset, follows the posted notice-breathe-choose visual and completes all three steps",
+        "Points to or names the strategy picked at the 'choose' step and tries it"
+      ],
       "source": "CASEL — CASEL Framework for Social and Emotional Learning (2020) — five core competencies (seed sel-k12-depth, original id casel.g1.self_management.calm_choice)"
     },
     {
@@ -1904,6 +4359,13 @@
         }
       ],
       "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.2.stop-think-choose"
+      ],
+      "evidenceStatements": [
+        "When a small problem comes up, runs the stop-think-choose routine from the visual card, pausing before acting",
+        "Tells or shows what could happen next for an option before picking it"
+      ],
       "source": "CASEL — CASEL Framework for Social and Emotional Learning (2020) — five core competencies (seed sel-k12-depth, original id casel.g2.decision.stop_think)"
     },
     {
@@ -1923,6 +4385,13 @@
         }
       ],
       "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.2.dispute-script"
+      ],
+      "evidenceStatements": [
+        "In a small dispute, works through the taught script: states the problem, listens to the other side, and picks a fix together",
+        "Uses calm, clear words or symbol supports through the whole script instead of grabbing, yelling, or walking away"
+      ],
       "source": "CASEL — CASEL Framework for Social and Emotional Learning (2020) — five core competencies (seed sel-k12-depth, original id casel.g2.relationship.kind_words)"
     },
     {
@@ -1942,6 +4411,13 @@
         }
       ],
       "subDomain": "responsible-decision-making",
+      "universeRefs": [
+        "u.social.aivo.responsible-decision-making.k.sort-safe-not-safe"
+      ],
+      "evidenceStatements": [
+        "Sorts picture cards into safe and not-safe piles",
+        "Takes a not-safe card to an adult, or points to the adult who should see it"
+      ],
       "source": "CASEL — CASEL Framework — 5 SEL Competencies (2020) (seed casel-sel-k2, original id casel.k2.decision.safe)"
     },
     {
@@ -1960,6 +4436,14 @@
         }
       ],
       "subDomain": "relationship-skills",
+      "universeRefs": [
+        "u.social.aivo.relationship-skills.k.follow-turn-cards",
+        "u.social.aivo.relationship-skills.k.share-with-timer"
+      ],
+      "evidenceStatements": [
+        "Takes own turn and waits through others' turns in a small-group game, following the visual turn-order cards",
+        "Shares or trades a wanted material during a joint activity, using a sand timer when both children want the same item"
+      ],
       "source": "CASEL — CASEL Framework — 5 SEL Competencies (2020) (seed casel-sel-k2, original id casel.k2.relationship.share)"
     },
     {
@@ -1976,6 +4460,14 @@
         }
       ],
       "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.k.five-feeling-checkin"
+      ],
+      "evidenceStatements": [
+        "At daily check-in, chooses among five feeling symbols (happy, sad, mad, scared, excited) to show own current feeling",
+        "Names, signs, or points to the feeling word that matches own face in a mirror or photo during a feelings game"
+      ],
+      "entryPoint": true,
       "source": "CASEL — CASEL Framework — 5 SEL Competencies (2020) (seed casel-sel-k2, original id casel.k2.self_awareness.feelings)"
     },
     {
@@ -1994,6 +4486,13 @@
         }
       ],
       "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.k.pick-from-calm-menu"
+      ],
+      "evidenceStatements": [
+        "When a feeling gets big, picks one calming step from a visual menu (breaths, water, squeeze, quiet corner) and does it, with an adult reminder as needed",
+        "Matches calm-down picture cards to moments when each one would help"
+      ],
       "source": "CASEL — CASEL Framework — 5 SEL Competencies (2020) (seed casel-sel-k2, original id casel.k2.self_management.calm)"
     },
     {
@@ -2012,6 +4511,13 @@
         }
       ],
       "subDomain": "social-awareness",
+      "universeRefs": [
+        "u.social.aivo.social-awareness.k.match-classmate-feeling"
+      ],
+      "evidenceStatements": [
+        "During a circle-time feelings game, matches a feeling card to a classmate's real face or body",
+        "Points to the feeling face that fits a character after watching a short acted scene"
+      ],
       "source": "CASEL — CASEL Framework — 5 SEL Competencies (2020) (seed casel-sel-k2, original id casel.k2.social_awareness.perspective)"
     },
     {
@@ -2133,6 +4639,14 @@
         }
       ],
       "subDomain": "self-awareness",
+      "universeRefs": [
+        "u.social.aivo.self-awareness.3.early-warning-signals"
+      ],
+      "evidenceStatements": [
+        "Lists, points to, or selects two body signals that show up early as a feeling starts to grow",
+        "Names the feeling each early signal usually points to, before the feeling gets big"
+      ],
+      "entryPoint": true,
       "source": "CASEL — CASEL Framework for Social and Emotional Learning (2020) (seed casel-sel-3-12, original id casel.sa.feelings.3)"
     },
     {
@@ -2187,6 +4701,13 @@
         }
       ],
       "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.4.coping-script-pause"
+      ],
+      "evidenceStatements": [
+        "During a frustrating task, says or displays a coping script such as 'I can pause and come back' and follows it",
+        "Picks the coping strategy that fits the moment and shows it worked by returning to the task"
+      ],
       "source": "CASEL — CASEL Framework for Social and Emotional Learning (2020) (seed casel-sel-3-12, original id casel.sm.cope.4)"
     },
     {
@@ -2205,6 +4726,13 @@
         }
       ],
       "subDomain": "self-management",
+      "universeRefs": [
+        "u.social.aivo.self-management.7.two-week-habit-data"
+      ],
+      "evidenceStatements": [
+        "Tracks one chosen habit for two weeks with a simple count or checklist",
+        "Reads the tracked numbers at the end of each week and keeps or adjusts one step of the plan"
+      ],
       "source": "CASEL — CASEL Framework for Social and Emotional Learning (2020) (seed casel-sel-3-12, original id casel.sm.goals.7)"
     },
     {
@@ -10088,6 +12616,128 @@
       "scope": "aivo_global",
       "districtIds": [],
       "skillIds": [
+        "aivo.sel.1.choose-strength-card",
+        "aivo.sel.1.daily-goal-card",
+        "aivo.sel.1.decode-common-gestures",
+        "aivo.sel.1.explain-class-rule",
+        "aivo.sel.1.invite-lone-peer",
+        "aivo.sel.1.name-problem-first",
+        "aivo.sel.1.predict-character-feeling",
+        "aivo.sel.1.predict-two-outcomes",
+        "aivo.sel.1.split-partner-task",
+        "aivo.sel.1.spot-peer-wants",
+        "aivo.sel.1.ten-minute-work-block",
+        "aivo.sel.1.wider-feeling-words",
+        "aivo.sel.1.words-not-grabbing",
+        "aivo.sel.2.accident-or-on-purpose",
+        "aivo.sel.2.carry-group-role",
+        "aivo.sel.2.feeling-when-frame",
+        "aivo.sel.2.match-helpers-problems",
+        "aivo.sel.2.match-strategy-to-size",
+        "aivo.sel.2.rate-feeling-size",
+        "aivo.sel.2.retell-other-view",
+        "aivo.sel.2.return-after-break",
+        "aivo.sel.2.same-event-different-feelings",
+        "aivo.sel.2.size-the-problem",
+        "aivo.sel.2.specific-compliment",
+        "aivo.sel.2.strengths-chart",
+        "aivo.sel.2.week-goal-steps",
+        "aivo.sel.3.agreed-listening-signal",
+        "aivo.sel.3.apologize-and-repair",
+        "aivo.sel.3.compare-setting-rules",
+        "aivo.sel.3.disagree-with-idea",
+        "aivo.sel.3.feeling-clue-checklist",
+        "aivo.sel.3.focus-tool-fifteen",
+        "aivo.sel.3.name-personal-triggers",
+        "aivo.sel.3.own-up-and-repair",
+        "aivo.sel.3.pros-cons-t-chart",
+        "aivo.sel.3.split-assignment-dates",
+        "aivo.sel.3.state-both-sides",
+        "aivo.sel.3.try-strategy-first",
+        "aivo.sel.3.two-feelings-at-once",
+        "aivo.sel.3.two-solutions-first",
+        "aivo.sel.4.adapt-game-rules",
+        "aivo.sel.4.block-report-tell",
+        "aivo.sel.4.build-calm-kit",
+        "aivo.sel.4.check-effects-on-others",
+        "aivo.sel.4.exact-feeling-words",
+        "aivo.sel.4.find-hidden-expectations",
+        "aivo.sel.4.friendship-checkin",
+        "aivo.sel.4.midpoint-goal-check",
+        "aivo.sel.4.name-feeling-response",
+        "aivo.sel.4.name-learning-needs",
+        "aivo.sel.4.negotiate-and-rotate",
+        "aivo.sel.4.pressure-decision-steps",
+        "aivo.sel.4.spot-exclusion",
+        "aivo.sel.4.think-feel-do-triangle",
+        "aivo.sel.5.compare-without-ranking",
+        "aivo.sel.5.fairness-check",
+        "aivo.sel.5.if-then-trigger-plan",
+        "aivo.sel.5.intent-vs-impact",
+        "aivo.sel.5.keep-change-feedback",
+        "aivo.sel.5.measurable-goal-track",
+        "aivo.sel.5.pre-test-routine",
+        "aivo.sel.5.review-past-decision",
+        "aivo.sel.5.run-group-project",
+        "aivo.sel.5.score-options-criteria",
+        "aivo.sel.5.sort-self-talk",
+        "aivo.sel.5.spot-unfair-generalization",
+        "aivo.sel.5.stand-up-safely",
+        "aivo.sel.5.strengths-profile-page",
+        "aivo.sel.5.week-feelings-log",
+        "aivo.sel.6.check-before-sharing",
+        "aivo.sel.6.choose-personal-values",
+        "aivo.sel.6.cool-down-group-chat",
+        "aivo.sel.6.four-part-stress-story",
+        "aivo.sel.6.group-decision-method",
+        "aivo.sel.6.identity-profile",
+        "aivo.sel.6.list-group-norms",
+        "aivo.sel.6.name-pressure-moves",
+        "aivo.sel.6.openers-and-followups",
+        "aivo.sel.6.plan-exit-moves",
+        "aivo.sel.6.plan-week-downtime",
+        "aivo.sel.6.rate-stress-technique",
+        "aivo.sel.6.refuse-and-stay-friends",
+        "aivo.sel.6.self-requested-break",
+        "aivo.sel.6.three-viewpoint-analysis",
+        "aivo.sel.7.counter-procrastination",
+        "aivo.sel.7.exit-and-return",
+        "aivo.sel.7.feeling-shaped-decision",
+        "aivo.sel.7.include-communication-styles",
+        "aivo.sel.7.keep-distant-friendship",
+        "aivo.sel.7.loyalty-versus-rules",
+        "aivo.sel.7.mediate-peer-dispute",
+        "aivo.sel.7.pick-the-channel",
+        "aivo.sel.7.rank-top-stressors",
+        "aivo.sel.7.rewrite-fixed-statement",
+        "aivo.sel.7.short-vs-long-term",
+        "aivo.sel.7.spot-skew-and-delay",
+        "aivo.sel.7.steelman-restate",
+        "aivo.sel.7.two-tone-rewrite",
+        "aivo.sel.8.bystander-four-d",
+        "aivo.sel.8.commitment-audit",
+        "aivo.sel.8.compare-feedback-selfview",
+        "aivo.sel.8.counter-a-stereotype",
+        "aivo.sel.8.data-driven-course-choice",
+        "aivo.sel.8.digital-footprint-audit",
+        "aivo.sel.8.find-missing-voices",
+        "aivo.sel.8.high-pressure-plan",
+        "aivo.sel.8.learning-sensory-profile",
+        "aivo.sel.8.media-mood-tracking",
+        "aivo.sel.8.pause-before-sending",
+        "aivo.sel.8.raise-missed-work",
+        "aivo.sel.8.read-group-signals",
+        "aivo.sel.8.sort-relationship-patterns",
+        "aivo.sel.8.state-and-honor-boundaries",
+        "aivo.sel.k.ask-break-with-card",
+        "aivo.sel.k.ask-to-join-play",
+        "aivo.sel.k.choose-helping-action",
+        "aivo.sel.k.pick-a-pictured-fix",
+        "aivo.sel.k.same-different-sort",
+        "aivo.sel.k.show-likes-dislikes",
+        "aivo.sel.k.sort-situation-feelings",
+        "aivo.sel.k.stay-with-choice",
+        "aivo.sel.k.switch-on-signal",
         "casel.g1.self_awareness.body_clues",
         "casel.g1.self_management.calm_choice",
         "casel.g1.social_awareness.friend_feelings",

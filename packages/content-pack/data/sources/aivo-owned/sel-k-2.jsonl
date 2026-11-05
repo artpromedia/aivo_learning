@@ -1,3 +1,38 @@
+{"passage":"Find one of my strengths: I can pick a card that shows something I am good at and share one time I did it.","aliases":["aivo.sel.1.choose-strength-card"]}
+{"passage":"Pick a goal for today: I can choose one small goal in the morning and check at the end of the day if I did it.","aliases":["aivo.sel.1.daily-goal-card"]}
+{"passage":"Read common gestures: I can tell what a wave, a thumbs-up, or a 'stop' hand usually means.","aliases":["aivo.sel.1.decode-common-gestures"]}
+{"passage":"Tell why a class rule helps: I can pick a class rule and tell or show what it keeps safe or fair.","aliases":["aivo.sel.1.explain-class-rule"]}
+{"passage":"Invite someone to join: I can notice a classmate sitting alone and ask them to come join us.","aliases":["aivo.sel.1.invite-lone-peer"]}
+{"passage":"Name the problem first: I can tell or show what went wrong before I pick a way to fix it.","aliases":["aivo.sel.1.name-problem-first"]}
+{"passage":"Guess a character's feeling: I can stop in a story and show the feeling the character will have next.","aliases":["aivo.sel.1.predict-character-feeling"]}
+{"passage":"Guess what happens next: I can look at two choices in a story and show what each one would make happen.","aliases":["aivo.sel.1.predict-two-outcomes"]}
+{"passage":"Split a job with a partner: I can share out the steps of a job so my partner and I each do a part.","aliases":["aivo.sel.1.split-partner-task"]}
+{"passage":"See what a friend needs: I can watch what a classmate is doing and bring the help that fits.","aliases":["aivo.sel.1.spot-peer-wants"]}
+{"passage":"Work for ten minutes with a break: I can keep working on one task while the visual timer runs, with one planned break to move.","aliases":["aivo.sel.1.ten-minute-work-block"]}
+{"passage":"Use more feeling words: I can show feelings like proud, worried, frustrated, and calm, not just happy, sad, and mad.","aliases":["aivo.sel.1.wider-feeling-words"]}
+{"passage":"Use my words, not my hands: I can say or show 'stop', 'my turn', or 'help please' when something is not working.","aliases":["aivo.sel.1.words-not-grabbing"]}
+{"passage":"Accident or on purpose?: I can sort what happened as an accident or done on purpose, then pick a fair next step.","aliases":["aivo.sel.2.accident-or-on-purpose"]}
+{"passage":"Do my job in the group: I can hold my group job from the start of a game to its end.","aliases":["aivo.sel.2.carry-group-role"]}
+{"passage":"Tell my feeling and its reason: I can connect a feeling word to the moment that brought it.","aliases":["aivo.sel.2.feeling-when-frame"]}
+{"passage":"Know who helps with what: I can match a problem to the school adult whose job is to help with it.","aliases":["aivo.sel.2.match-helpers-problems"]}
+{"passage":"Match the strategy to the feeling: I can pick a small strategy for a small feeling and a bigger one for a big feeling.","aliases":["aivo.sel.2.match-strategy-to-size"]}
+{"passage":"Rate how big a feeling is: I can point to the spot on a feelings thermometer that matches how strong my feeling is.","aliases":["aivo.sel.2.rate-feeling-size"]}
+{"passage":"Tell it from the other side: I can retell what happened the way the other child saw it.","aliases":["aivo.sel.2.retell-other-view"]}
+{"passage":"Come back after my break: I can finish my break and go back to the same work without being asked twice.","aliases":["aivo.sel.2.return-after-break"]}
+{"passage":"One event, two feelings: I can show how one event can bring different feelings to different people.","aliases":["aivo.sel.2.same-event-different-feelings"]}
+{"passage":"How big is the problem?: I can tell which problems I can fix myself and which ones need a grown-up.","aliases":["aivo.sel.2.size-the-problem"]}
+{"passage":"Give a real compliment: I can thank or praise a classmate for the exact thing they did.","aliases":["aivo.sel.2.specific-compliment"]}
+{"passage":"Chart my strengths and my next step: I can show two things I do well and one thing I am still practicing.","aliases":["aivo.sel.2.strengths-chart"]}
+{"passage":"Break a week goal into steps: I can split my weekly goal into small steps and check each step off as I finish.","aliases":["aivo.sel.2.week-goal-steps"]}
+{"passage":"Ask for a break with my card: I can hand my break card or press my break button when I need to stop for a bit.","aliases":["aivo.sel.k.ask-break-with-card"]}
+{"passage":"Ask to join a game: I can show a group I want to play, with my words, my sign, my card, or a toy I bring.","aliases":["aivo.sel.k.ask-to-join-play"]}
+{"passage":"Pick a way to help: I can pick the helping card that fits what a child in a picture needs.","aliases":["aivo.sel.k.choose-helping-action"]}
+{"passage":"Pick a fix for a small problem: I can look at two picture fixes and point to the one I will try.","aliases":["aivo.sel.k.pick-a-pictured-fix"]}
+{"passage":"Find same and different with a partner: I can work with a partner to find which likes we share and which are different.","aliases":["aivo.sel.k.same-different-sort"]}
+{"passage":"Show what I like: I can use thumbs-up and thumbs-down spots to show things I like and things I do not.","aliases":["aivo.sel.k.show-likes-dislikes"]}
+{"passage":"Match situations to feelings: I can put a picture of something that happens with the feeling face it goes with.","aliases":["aivo.sel.k.sort-situation-feelings"]}
+{"passage":"Stick with my choice: I can choose an activity and keep going with it until the timer is done.","aliases":["aivo.sel.k.stay-with-choice"]}
+{"passage":"Switch when the signal comes: I can stop my activity and start cleaning up when I see or hear the signal.","aliases":["aivo.sel.k.switch-on-signal"]}
 {"passage":"Notice body clues for feelings: I can notice what my body does (fast heartbeat, tight fists, fluttery tummy) and match it to a feeling word.","aliases":["casel.g1.self_awareness.body_clues"]}
 {"passage":"Pick a calm-down strategy that fits: I can choose a strategy that fits the moment — deep breaths, counting, or asking for a break — when a feeling gets big.","aliases":["casel.g1.self_management.calm_choice"]}
 {"passage":"Listen for a friend's feelings: I can listen to a friend's words and voice and tell how they are feeling, even when they don't say the feeling word.","aliases":["casel.g1.social_awareness.friend_feelings"]}

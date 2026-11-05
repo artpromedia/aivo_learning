@@ -61,8 +61,10 @@ def test_matrix_counts_are_derived_and_honest(tmp_path):
     # the catalogue staleness fix (1538 -> 1600). K12-2 pilot: +1 — the
     # expansion graph's new skills share ids with the CCSS import's
     # standards/components except ccss.math.1.nbt.c.4.regrouping, the
-    # scope-remainder draft skill (1600 -> 1601).
-    assert summary["uniqueSkills"] == 1601
+    # scope-remainder draft skill (1600 -> 1601). K12-2 SEL slice: +122
+    # aivo.sel.* draft skills, the first subject with no framework id
+    # space to merge into (1601 -> 1723).
+    assert summary["uniqueSkills"] == 1723
 
     # Nothing may claim production_qualified: no task-quality evidence exists.
     assert summary["cellsByStatus"]["production_qualified"] == 0

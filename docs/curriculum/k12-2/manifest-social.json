@@ -18,7 +18,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g1.social_awareness.friend_feelings"
+        "aivo.sel.1.invite-lone-peer",
+        "aivo.sel.1.choose-strength-card",
+        "aivo.sel.1.wider-feeling-words"
       ]
     },
     {
@@ -29,8 +31,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g1.self_management.calm_choice",
-        "casel.g1.social_awareness.friend_feelings"
+        "aivo.sel.1.split-partner-task",
+        "aivo.sel.1.ten-minute-work-block",
+        "aivo.sel.1.daily-goal-card"
       ]
     },
     {
@@ -41,7 +44,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g1.social_awareness.friend_feelings"
+        "aivo.sel.1.words-not-grabbing",
+        "aivo.sel.1.wider-feeling-words",
+        "aivo.sel.1.decode-common-gestures"
       ]
     },
     {
@@ -52,6 +57,7 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
+        "aivo.sel.2.carry-group-role",
         "casel.g2.relationship.kind_words"
       ]
     },
@@ -64,7 +70,8 @@
       "existingSkillIds": [],
       "candidates": [
         "casel.g2.relationship.kind_words",
-        "casel.g2.decision.stop_think"
+        "aivo.sel.2.match-helpers-problems",
+        "aivo.sel.2.match-strategy-to-size"
       ]
     },
     {
@@ -75,6 +82,7 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
+        "aivo.sel.2.specific-compliment",
         "casel.g2.relationship.kind_words"
       ]
     },
@@ -86,7 +94,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.feelings.3"
+        "aivo.sel.3.agreed-listening-signal",
+        "aivo.sel.3.apologize-and-repair",
+        "aivo.sel.3.disagree-with-idea"
       ]
     },
     {
@@ -97,7 +107,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.feelings.3"
+        "aivo.sel.3.apologize-and-repair",
+        "aivo.sel.3.own-up-and-repair",
+        "aivo.sel.3.pros-cons-t-chart"
       ]
     },
     {
@@ -106,7 +118,12 @@
       "subDomain": "relationship-skills",
       "descriptor": "Disagree with an idea, not the person, using a sentence frame during group work",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.3.disagree-with-idea",
+        "aivo.sel.3.focus-tool-fifteen",
+        "aivo.sel.3.pros-cons-t-chart"
+      ]
     },
     {
       "entryId": "u.social.aivo.relationship-skills.4.adapt-game-rules",
@@ -116,8 +133,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.communicate.4",
-        "casel.sm.cope.4"
+        "aivo.sel.4.adapt-game-rules",
+        "aivo.sel.4.check-effects-on-others",
+        "aivo.sel.4.friendship-checkin"
       ]
     },
     {
@@ -128,7 +146,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.communicate.4"
+        "aivo.sel.4.friendship-checkin",
+        "aivo.sel.4.find-hidden-expectations",
+        "aivo.sel.4.midpoint-goal-check"
       ]
     },
     {
@@ -139,7 +159,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.communicate.4"
+        "aivo.sel.4.negotiate-and-rotate",
+        "aivo.sel.4.spot-exclusion",
+        "aivo.sel.4.adapt-game-rules"
       ]
     },
     {
@@ -150,8 +172,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rdm.choices.5",
-        "casel.soa.empathy.5"
+        "aivo.sel.5.keep-change-feedback",
+        "aivo.sel.5.compare-without-ranking",
+        "aivo.sel.5.score-options-criteria"
       ]
     },
     {
@@ -162,8 +185,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rdm.choices.5",
-        "casel.soa.empathy.5"
+        "aivo.sel.5.run-group-project",
+        "aivo.sel.5.compare-without-ranking",
+        "aivo.sel.5.fairness-check"
       ]
     },
     {
@@ -174,8 +198,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rdm.choices.5",
-        "casel.soa.empathy.5"
+        "aivo.sel.5.stand-up-safely",
+        "aivo.sel.5.compare-without-ranking",
+        "aivo.sel.5.score-options-criteria"
       ]
     },
     {
@@ -186,7 +211,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.strengths.6"
+        "aivo.sel.6.cool-down-group-chat",
+        "aivo.sel.6.four-part-stress-story",
+        "aivo.sel.6.group-decision-method"
       ]
     },
     {
@@ -197,7 +224,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.strengths.6"
+        "aivo.sel.6.openers-and-followups",
+        "aivo.sel.6.group-decision-method",
+        "aivo.sel.6.list-group-norms"
       ]
     },
     {
@@ -208,7 +237,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.strengths.6"
+        "aivo.sel.6.refuse-and-stay-friends",
+        "aivo.sel.6.list-group-norms",
+        "aivo.sel.6.choose-personal-values"
       ]
     },
     {
@@ -217,7 +248,12 @@
       "subDomain": "relationship-skills",
       "descriptor": "Keep a friendship going across a change (new school, new team) with planned, regular contact",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.7.keep-distant-friendship",
+        "aivo.sel.7.exit-and-return",
+        "aivo.sel.7.counter-procrastination"
+      ]
     },
     {
       "entryId": "u.social.aivo.relationship-skills.7.mediate-peer-dispute",
@@ -227,7 +263,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sm.goals.7"
+        "aivo.sel.7.mediate-peer-dispute",
+        "aivo.sel.7.steelman-restate",
+        "aivo.sel.7.include-communication-styles"
       ]
     },
     {
@@ -238,8 +276,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.conflict.7",
-        "casel.sm.goals.7"
+        "aivo.sel.7.pick-the-channel",
+        "aivo.sel.7.exit-and-return",
+        "aivo.sel.7.counter-procrastination"
       ]
     },
     {
@@ -248,7 +287,12 @@
       "subDomain": "relationship-skills",
       "descriptor": "Raise a teammate's missed work with them respectfully before escalating, using an agreed team norm",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.8.raise-missed-work",
+        "aivo.sel.8.find-missing-voices",
+        "aivo.sel.8.data-driven-course-choice"
+      ]
     },
     {
       "entryId": "u.social.aivo.relationship-skills.8.sort-relationship-patterns",
@@ -258,7 +302,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.soa.diversity.8"
+        "aivo.sel.8.sort-relationship-patterns",
+        "aivo.sel.8.counter-a-stereotype",
+        "aivo.sel.8.bystander-four-d"
       ]
     },
     {
@@ -269,7 +315,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.soa.diversity.8"
+        "aivo.sel.8.state-and-honor-boundaries",
+        "aivo.sel.8.counter-a-stereotype",
+        "aivo.sel.8.commitment-audit"
       ]
     },
     {
@@ -280,8 +328,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.k2.relationship.share",
-        "casel.k2.self_awareness.feelings"
+        "aivo.sel.k.ask-to-join-play",
+        "aivo.sel.k.ask-break-with-card",
+        "aivo.sel.k.sort-situation-feelings"
       ]
     },
     {
@@ -292,8 +341,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.k2.relationship.share",
-        "casel.k2.self_management.calm"
+        "aivo.sel.k.ask-to-join-play",
+        "aivo.sel.k.pick-a-pictured-fix",
+        "casel.k2.relationship.share"
       ]
     },
     {
@@ -304,9 +354,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.k2.relationship.share",
-        "casel.k2.self_awareness.feelings",
-        "casel.k2.self_management.calm"
+        "aivo.sel.k.stay-with-choice",
+        "aivo.sel.k.switch-on-signal",
+        "aivo.sel.k.same-different-sort"
       ]
     },
     {
@@ -317,7 +367,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g1.social_awareness.friend_feelings"
+        "aivo.sel.1.explain-class-rule",
+        "aivo.sel.1.choose-strength-card",
+        "aivo.sel.1.daily-goal-card"
       ]
     },
     {
@@ -328,9 +380,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g1.social_awareness.friend_feelings",
-        "casel.g1.self_awareness.body_clues",
-        "casel.g1.self_management.calm_choice"
+        "aivo.sel.1.name-problem-first",
+        "aivo.sel.1.words-not-grabbing",
+        "casel.g1.social_awareness.friend_feelings"
       ]
     },
     {
@@ -341,9 +393,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g1.self_awareness.body_clues",
-        "casel.g1.self_management.calm_choice",
-        "casel.g1.social_awareness.friend_feelings"
+        "aivo.sel.1.predict-two-outcomes",
+        "aivo.sel.1.predict-character-feeling",
+        "casel.g1.self_awareness.body_clues"
       ]
     },
     {
@@ -354,7 +406,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g2.decision.stop_think"
+        "aivo.sel.2.accident-or-on-purpose",
+        "casel.g2.decision.stop_think",
+        "aivo.sel.2.feeling-when-frame"
       ]
     },
     {
@@ -365,8 +419,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g2.decision.stop_think",
-        "casel.g2.relationship.kind_words"
+        "aivo.sel.2.size-the-problem",
+        "aivo.sel.2.feeling-when-frame",
+        "aivo.sel.2.match-helpers-problems"
       ]
     },
     {
@@ -378,7 +433,8 @@
       "existingSkillIds": [],
       "candidates": [
         "casel.g2.decision.stop_think",
-        "casel.g2.relationship.kind_words"
+        "casel.g2.relationship.kind_words",
+        "aivo.sel.2.carry-group-role"
       ]
     },
     {
@@ -389,7 +445,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.feelings.3"
+        "aivo.sel.3.own-up-and-repair",
+        "aivo.sel.3.agreed-listening-signal",
+        "aivo.sel.3.apologize-and-repair"
       ]
     },
     {
@@ -400,7 +458,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.feelings.3"
+        "aivo.sel.3.pros-cons-t-chart",
+        "aivo.sel.3.focus-tool-fifteen",
+        "aivo.sel.3.apologize-and-repair"
       ]
     },
     {
@@ -411,7 +471,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.feelings.3"
+        "aivo.sel.3.two-solutions-first",
+        "aivo.sel.3.compare-setting-rules",
+        "aivo.sel.3.try-strategy-first"
       ]
     },
     {
@@ -420,7 +482,12 @@
       "subDomain": "responsible-decision-making",
       "descriptor": "Choose the right response to an unkind or unsafe online act in a scenario: block, report, save, or tell",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.4.block-report-tell",
+        "aivo.sel.4.pressure-decision-steps",
+        "aivo.sel.4.spot-exclusion"
+      ]
     },
     {
       "entryId": "u.social.aivo.responsible-decision-making.4.check-effects-on-others",
@@ -430,8 +497,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.communicate.4",
-        "casel.sm.cope.4"
+        "aivo.sel.4.midpoint-goal-check",
+        "aivo.sel.4.check-effects-on-others",
+        "aivo.sel.4.friendship-checkin"
       ]
     },
     {
@@ -442,7 +510,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.communicate.4"
+        "aivo.sel.4.pressure-decision-steps",
+        "aivo.sel.4.find-hidden-expectations",
+        "aivo.sel.4.midpoint-goal-check"
       ]
     },
     {
@@ -453,8 +523,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.soa.empathy.5",
-        "casel.rdm.choices.5"
+        "aivo.sel.5.fairness-check",
+        "aivo.sel.5.review-past-decision",
+        "aivo.sel.5.run-group-project"
       ]
     },
     {
@@ -465,8 +536,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rdm.choices.5",
-        "casel.soa.empathy.5"
+        "aivo.sel.5.review-past-decision",
+        "aivo.sel.5.fairness-check",
+        "aivo.sel.5.intent-vs-impact"
       ]
     },
     {
@@ -477,8 +549,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rdm.choices.5",
-        "casel.soa.empathy.5"
+        "aivo.sel.5.score-options-criteria",
+        "aivo.sel.5.compare-without-ranking",
+        "aivo.sel.5.fairness-check"
       ]
     },
     {
@@ -487,7 +560,12 @@
       "subDomain": "responsible-decision-making",
       "descriptor": "Check a claim's source before sharing or acting on it, using a two-question source test",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.6.check-before-sharing",
+        "aivo.sel.6.rate-stress-technique",
+        "aivo.sel.6.plan-exit-moves"
+      ]
     },
     {
       "entryId": "u.social.aivo.responsible-decision-making.6.group-decision-method",
@@ -497,7 +575,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.strengths.6"
+        "aivo.sel.6.group-decision-method",
+        "aivo.sel.6.choose-personal-values",
+        "aivo.sel.6.list-group-norms"
       ]
     },
     {
@@ -508,7 +588,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.strengths.6"
+        "aivo.sel.6.plan-exit-moves",
+        "aivo.sel.6.plan-week-downtime",
+        "aivo.sel.6.rate-stress-technique"
       ]
     },
     {
@@ -519,8 +601,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.conflict.7",
-        "casel.sm.goals.7"
+        "aivo.sel.7.loyalty-versus-rules",
+        "aivo.sel.7.spot-skew-and-delay",
+        "aivo.sel.7.counter-procrastination"
       ]
     },
     {
@@ -531,8 +614,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.conflict.7",
-        "casel.sm.goals.7"
+        "aivo.sel.7.short-vs-long-term",
+        "aivo.sel.7.spot-skew-and-delay",
+        "aivo.sel.7.counter-procrastination"
       ]
     },
     {
@@ -543,8 +627,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.conflict.7",
-        "casel.sm.goals.7"
+        "aivo.sel.7.spot-skew-and-delay",
+        "aivo.sel.7.feeling-shaped-decision",
+        "aivo.sel.7.include-communication-styles"
       ]
     },
     {
@@ -553,7 +638,12 @@
       "subDomain": "responsible-decision-making",
       "descriptor": "Choose a bystander move (direct, distract, delegate, delay) for each of several harassment scenarios",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.8.bystander-four-d",
+        "aivo.sel.8.learning-sensory-profile",
+        "aivo.sel.8.pause-before-sending"
+      ]
     },
     {
       "entryId": "u.social.aivo.responsible-decision-making.8.data-driven-course-choice",
@@ -563,7 +653,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.soa.diversity.8"
+        "aivo.sel.8.data-driven-course-choice",
+        "aivo.sel.8.find-missing-voices",
+        "aivo.sel.8.bystander-four-d"
       ]
     },
     {
@@ -574,7 +666,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.soa.diversity.8"
+        "aivo.sel.8.digital-footprint-audit",
+        "aivo.sel.8.read-group-signals",
+        "aivo.sel.8.commitment-audit"
       ]
     },
     {
@@ -585,8 +679,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
+        "aivo.sel.k.pick-a-pictured-fix",
         "casel.k2.self_management.calm",
-        "casel.k2.decision.safe"
+        "aivo.sel.k.ask-break-with-card"
       ]
     },
     {
@@ -597,9 +692,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.k2.decision.safe",
-        "casel.k2.relationship.share",
-        "casel.k2.social_awareness.perspective"
+        "aivo.sel.k.show-likes-dislikes",
+        "aivo.sel.k.ask-to-join-play",
+        "aivo.sel.k.choose-helping-action"
       ]
     },
     {
@@ -610,9 +705,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
+        "aivo.sel.k.stay-with-choice",
         "casel.k2.decision.safe",
-        "casel.k2.relationship.share",
-        "casel.k2.self_management.calm"
+        "aivo.sel.k.choose-helping-action"
       ]
     },
     {
@@ -624,8 +719,8 @@
       "existingSkillIds": [],
       "candidates": [
         "casel.g1.self_awareness.body_clues",
-        "casel.g1.self_management.calm_choice",
-        "casel.g1.social_awareness.friend_feelings"
+        "aivo.sel.1.choose-strength-card",
+        "aivo.sel.1.predict-character-feeling"
       ]
     },
     {
@@ -636,9 +731,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g1.self_management.calm_choice",
-        "casel.g1.self_awareness.body_clues",
-        "casel.g1.social_awareness.friend_feelings"
+        "aivo.sel.1.choose-strength-card",
+        "aivo.sel.1.daily-goal-card",
+        "aivo.sel.1.predict-two-outcomes"
       ]
     },
     {
@@ -649,9 +744,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
+        "aivo.sel.1.wider-feeling-words",
         "casel.g1.self_management.calm_choice",
-        "casel.g1.social_awareness.friend_feelings",
-        "casel.g1.self_awareness.body_clues"
+        "casel.g1.social_awareness.friend_feelings"
       ]
     },
     {
@@ -662,7 +757,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g2.decision.stop_think"
+        "aivo.sel.2.specific-compliment",
+        "casel.g2.decision.stop_think",
+        "aivo.sel.2.carry-group-role"
       ]
     },
     {
@@ -673,8 +770,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g2.decision.stop_think",
-        "casel.g2.relationship.kind_words"
+        "aivo.sel.2.rate-feeling-size",
+        "aivo.sel.2.match-strategy-to-size",
+        "aivo.sel.2.feeling-when-frame"
       ]
     },
     {
@@ -685,8 +783,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g2.decision.stop_think",
-        "casel.g2.relationship.kind_words"
+        "aivo.sel.2.strengths-chart",
+        "aivo.sel.2.match-strategy-to-size",
+        "aivo.sel.2.same-event-different-feelings"
       ]
     },
     {
@@ -697,7 +796,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.feelings.3"
+        "aivo.sel.3.name-personal-triggers",
+        "aivo.sel.3.feeling-clue-checklist",
+        "aivo.sel.3.two-solutions-first"
       ]
     },
     {
@@ -708,7 +809,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.feelings.3"
+        "aivo.sel.3.name-personal-triggers",
+        "aivo.sel.3.feeling-clue-checklist",
+        "aivo.sel.3.state-both-sides"
       ]
     },
     {
@@ -719,7 +822,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.feelings.3"
+        "aivo.sel.3.two-feelings-at-once",
+        "aivo.sel.3.apologize-and-repair",
+        "aivo.sel.3.pros-cons-t-chart"
       ]
     },
     {
@@ -730,7 +835,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sm.cope.4"
+        "aivo.sel.4.exact-feeling-words",
+        "aivo.sel.4.build-calm-kit",
+        "aivo.sel.4.friendship-checkin"
       ]
     },
     {
@@ -741,8 +848,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sm.cope.4",
-        "casel.rs.communicate.4"
+        "aivo.sel.4.name-learning-needs",
+        "aivo.sel.4.friendship-checkin",
+        "aivo.sel.4.midpoint-goal-check"
       ]
     },
     {
@@ -753,7 +861,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.communicate.4"
+        "aivo.sel.4.think-feel-do-triangle",
+        "aivo.sel.4.midpoint-goal-check",
+        "aivo.sel.4.build-calm-kit"
       ]
     },
     {
@@ -764,8 +874,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.soa.empathy.5",
-        "casel.rdm.choices.5"
+        "aivo.sel.5.sort-self-talk",
+        "aivo.sel.5.if-then-trigger-plan",
+        "aivo.sel.5.score-options-criteria"
       ]
     },
     {
@@ -776,8 +887,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.soa.empathy.5",
-        "casel.rdm.choices.5"
+        "aivo.sel.5.strengths-profile-page",
+        "aivo.sel.5.sort-self-talk",
+        "aivo.sel.5.compare-without-ranking"
       ]
     },
     {
@@ -788,8 +900,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.soa.empathy.5",
-        "casel.rdm.choices.5"
+        "aivo.sel.5.week-feelings-log",
+        "aivo.sel.5.review-past-decision",
+        "casel.soa.empathy.5"
       ]
     },
     {
@@ -800,7 +913,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.strengths.6"
+        "aivo.sel.6.choose-personal-values",
+        "aivo.sel.6.three-viewpoint-analysis",
+        "aivo.sel.6.four-part-stress-story"
       ]
     },
     {
@@ -811,7 +926,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.strengths.6"
+        "aivo.sel.6.four-part-stress-story",
+        "aivo.sel.6.three-viewpoint-analysis",
+        "aivo.sel.6.choose-personal-values"
       ]
     },
     {
@@ -820,7 +937,12 @@
       "subDomain": "self-awareness",
       "descriptor": "Describe parts of their identity (interests, culture, communication style) in a profile they decide how to share",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.6.identity-profile",
+        "aivo.sel.6.check-before-sharing",
+        "aivo.sel.6.group-decision-method"
+      ]
     },
     {
       "entryId": "u.social.aivo.self-awareness.7.feeling-shaped-decision",
@@ -830,8 +952,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.conflict.7",
-        "casel.sm.goals.7"
+        "aivo.sel.7.feeling-shaped-decision",
+        "aivo.sel.7.spot-skew-and-delay",
+        "aivo.sel.7.two-tone-rewrite"
       ]
     },
     {
@@ -842,8 +965,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.conflict.7",
-        "casel.sm.goals.7"
+        "aivo.sel.7.rank-top-stressors",
+        "aivo.sel.7.short-vs-long-term",
+        "aivo.sel.7.two-tone-rewrite"
       ]
     },
     {
@@ -854,7 +978,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sm.goals.7"
+        "aivo.sel.7.rewrite-fixed-statement",
+        "aivo.sel.7.feeling-shaped-decision",
+        "aivo.sel.7.short-vs-long-term"
       ]
     },
     {
@@ -865,7 +991,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.soa.diversity.8"
+        "aivo.sel.8.compare-feedback-selfview",
+        "aivo.sel.8.counter-a-stereotype",
+        "aivo.sel.8.commitment-audit"
       ]
     },
     {
@@ -876,7 +1004,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.soa.diversity.8"
+        "aivo.sel.8.learning-sensory-profile",
+        "aivo.sel.8.compare-feedback-selfview",
+        "aivo.sel.8.sort-relationship-patterns"
       ]
     },
     {
@@ -887,7 +1017,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.soa.diversity.8"
+        "aivo.sel.8.media-mood-tracking",
+        "aivo.sel.8.commitment-audit",
+        "aivo.sel.8.read-group-signals"
       ]
     },
     {
@@ -898,9 +1030,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.k2.decision.safe",
-        "casel.k2.relationship.share",
-        "casel.k2.social_awareness.perspective"
+        "aivo.sel.k.show-likes-dislikes",
+        "aivo.sel.k.stay-with-choice",
+        "casel.k2.decision.safe"
       ]
     },
     {
@@ -911,9 +1043,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.k2.decision.safe",
-        "casel.k2.relationship.share",
-        "casel.k2.self_management.calm"
+        "aivo.sel.k.show-likes-dislikes",
+        "aivo.sel.k.same-different-sort",
+        "aivo.sel.k.stay-with-choice"
       ]
     },
     {
@@ -924,7 +1056,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.k2.social_awareness.perspective"
+        "aivo.sel.k.sort-situation-feelings",
+        "aivo.sel.k.pick-a-pictured-fix",
+        "aivo.sel.k.choose-helping-action"
       ]
     },
     {
@@ -935,9 +1069,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
+        "aivo.sel.1.daily-goal-card",
         "casel.g1.social_awareness.friend_feelings",
-        "casel.g1.self_awareness.body_clues",
-        "casel.g1.self_management.calm_choice"
+        "aivo.sel.1.choose-strength-card"
       ]
     },
     {
@@ -948,9 +1082,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g1.self_management.calm_choice",
-        "casel.g1.self_awareness.body_clues",
-        "casel.g1.social_awareness.friend_feelings"
+        "aivo.sel.1.ten-minute-work-block",
+        "aivo.sel.1.daily-goal-card",
+        "casel.g1.self_management.calm_choice"
       ]
     },
     {
@@ -962,8 +1096,8 @@
       "existingSkillIds": [],
       "candidates": [
         "casel.g1.self_management.calm_choice",
-        "casel.g1.self_awareness.body_clues",
-        "casel.g1.social_awareness.friend_feelings"
+        "aivo.sel.1.daily-goal-card",
+        "aivo.sel.1.invite-lone-peer"
       ]
     },
     {
@@ -974,8 +1108,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g2.relationship.kind_words",
-        "casel.g2.decision.stop_think"
+        "aivo.sel.2.match-strategy-to-size",
+        "aivo.sel.2.rate-feeling-size",
+        "aivo.sel.2.feeling-when-frame"
       ]
     },
     {
@@ -986,8 +1121,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g2.decision.stop_think",
-        "casel.g2.relationship.kind_words"
+        "aivo.sel.2.return-after-break",
+        "aivo.sel.2.match-helpers-problems",
+        "aivo.sel.2.match-strategy-to-size"
       ]
     },
     {
@@ -998,7 +1134,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g2.decision.stop_think"
+        "aivo.sel.2.week-goal-steps",
+        "aivo.sel.2.strengths-chart",
+        "aivo.sel.2.match-strategy-to-size"
       ]
     },
     {
@@ -1007,7 +1145,12 @@
       "subDomain": "self-management",
       "descriptor": "Use a chosen focus tool (desk screen, headphones, seat change) to finish fifteen minutes of work in a busy room",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.3.focus-tool-fifteen",
+        "aivo.sel.3.agreed-listening-signal",
+        "aivo.sel.3.disagree-with-idea"
+      ]
     },
     {
       "entryId": "u.social.aivo.self-management.3.split-assignment-dates",
@@ -1015,7 +1158,12 @@
       "subDomain": "self-management",
       "descriptor": "Split a multi-day assignment into steps with a date written next to each step",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.3.split-assignment-dates",
+        "aivo.sel.3.disagree-with-idea",
+        "aivo.sel.3.focus-tool-fifteen"
+      ]
     },
     {
       "entryId": "u.social.aivo.self-management.3.try-strategy-first",
@@ -1023,7 +1171,12 @@
       "subDomain": "self-management",
       "descriptor": "Try a self-chosen regulation strategy before asking an adult, then report whether it worked",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.3.try-strategy-first",
+        "aivo.sel.3.feeling-clue-checklist",
+        "aivo.sel.3.two-solutions-first"
+      ]
     },
     {
       "entryId": "u.social.aivo.self-management.4.build-calm-kit",
@@ -1033,8 +1186,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sm.cope.4",
-        "casel.rs.communicate.4"
+        "aivo.sel.4.build-calm-kit",
+        "aivo.sel.4.name-learning-needs",
+        "aivo.sel.4.negotiate-and-rotate"
       ]
     },
     {
@@ -1045,8 +1199,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.communicate.4",
-        "casel.sm.cope.4"
+        "aivo.sel.4.build-calm-kit",
+        "aivo.sel.4.check-effects-on-others",
+        "aivo.sel.4.friendship-checkin"
       ]
     },
     {
@@ -1057,7 +1212,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.communicate.4"
+        "aivo.sel.4.midpoint-goal-check",
+        "aivo.sel.4.friendship-checkin",
+        "aivo.sel.4.name-learning-needs"
       ]
     },
     {
@@ -1068,8 +1225,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.soa.empathy.5",
-        "casel.rdm.choices.5"
+        "aivo.sel.5.if-then-trigger-plan",
+        "aivo.sel.5.run-group-project",
+        "aivo.sel.5.score-options-criteria"
       ]
     },
     {
@@ -1080,8 +1238,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.soa.empathy.5",
-        "casel.rdm.choices.5"
+        "aivo.sel.5.measurable-goal-track",
+        "aivo.sel.5.compare-without-ranking",
+        "aivo.sel.5.score-options-criteria"
       ]
     },
     {
@@ -1092,7 +1251,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rdm.choices.5"
+        "aivo.sel.5.pre-test-routine",
+        "aivo.sel.5.fairness-check",
+        "aivo.sel.5.if-then-trigger-plan"
       ]
     },
     {
@@ -1101,7 +1262,12 @@
       "subDomain": "self-management",
       "descriptor": "Plan homework across a week on a calendar, protecting one daily downtime or recovery block",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.6.plan-week-downtime",
+        "aivo.sel.6.choose-personal-values",
+        "aivo.sel.6.four-part-stress-story"
+      ]
     },
     {
       "entryId": "u.social.aivo.self-management.6.rate-stress-technique",
@@ -1111,7 +1277,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.strengths.6"
+        "aivo.sel.6.rate-stress-technique",
+        "aivo.sel.6.four-part-stress-story",
+        "aivo.sel.6.three-viewpoint-analysis"
       ]
     },
     {
@@ -1122,7 +1290,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.strengths.6"
+        "aivo.sel.6.self-requested-break",
+        "aivo.sel.6.choose-personal-values",
+        "aivo.sel.6.refuse-and-stay-friends"
       ]
     },
     {
@@ -1133,8 +1303,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.conflict.7",
-        "casel.sm.goals.7"
+        "aivo.sel.7.counter-procrastination",
+        "aivo.sel.7.exit-and-return",
+        "aivo.sel.7.feeling-shaped-decision"
       ]
     },
     {
@@ -1143,7 +1314,12 @@
       "subDomain": "self-management",
       "descriptor": "Step out of a heated moment using a chosen exit line or signal, then return once regulated",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.7.exit-and-return",
+        "aivo.sel.7.counter-procrastination",
+        "aivo.sel.7.pick-the-channel"
+      ]
     },
     {
       "entryId": "u.social.aivo.self-management.7.two-week-habit-data",
@@ -1153,8 +1329,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sm.goals.7",
-        "casel.rs.conflict.7"
+        "aivo.sel.7.include-communication-styles",
+        "aivo.sel.7.pick-the-channel",
+        "aivo.sel.7.counter-procrastination"
       ]
     },
     {
@@ -1163,7 +1340,12 @@
       "subDomain": "self-management",
       "descriptor": "Audit one week of commitments, then drop, shrink, or reschedule at least one to protect sleep",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.8.commitment-audit",
+        "aivo.sel.8.counter-a-stereotype",
+        "aivo.sel.8.digital-footprint-audit"
+      ]
     },
     {
       "entryId": "u.social.aivo.self-management.8.high-pressure-plan",
@@ -1173,7 +1355,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.soa.diversity.8"
+        "aivo.sel.8.high-pressure-plan",
+        "aivo.sel.8.data-driven-course-choice",
+        "aivo.sel.8.state-and-honor-boundaries"
       ]
     },
     {
@@ -1182,7 +1366,12 @@
       "subDomain": "self-management",
       "descriptor": "Pause before replying to a provoking message: draft it, wait an agreed time, then send, edit, or delete",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.8.pause-before-sending",
+        "aivo.sel.8.media-mood-tracking",
+        "aivo.sel.8.raise-missed-work"
+      ]
     },
     {
       "entryId": "u.social.aivo.self-management.k.ask-break-with-card",
@@ -1192,7 +1381,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.k2.self_management.calm"
+        "aivo.sel.k.ask-break-with-card",
+        "aivo.sel.k.ask-to-join-play",
+        "aivo.sel.k.choose-helping-action"
       ]
     },
     {
@@ -1203,9 +1394,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.k2.decision.safe",
-        "casel.k2.relationship.share",
-        "casel.k2.self_management.calm"
+        "aivo.sel.k.pick-a-pictured-fix",
+        "aivo.sel.k.same-different-sort",
+        "aivo.sel.k.stay-with-choice"
       ]
     },
     {
@@ -1216,9 +1407,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.k2.decision.safe",
-        "casel.k2.relationship.share",
-        "casel.k2.self_management.calm"
+        "aivo.sel.k.switch-on-signal",
+        "aivo.sel.k.stay-with-choice",
+        "aivo.sel.k.ask-break-with-card"
       ]
     },
     {
@@ -1229,9 +1420,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g1.self_awareness.body_clues",
-        "casel.g1.social_awareness.friend_feelings",
-        "casel.g1.self_management.calm_choice"
+        "aivo.sel.1.decode-common-gestures",
+        "aivo.sel.1.predict-character-feeling",
+        "aivo.sel.1.spot-peer-wants"
       ]
     },
     {
@@ -1242,8 +1433,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g1.social_awareness.friend_feelings",
-        "casel.g1.self_management.calm_choice"
+        "aivo.sel.1.predict-character-feeling",
+        "aivo.sel.1.name-problem-first",
+        "casel.g1.social_awareness.friend_feelings"
       ]
     },
     {
@@ -1254,9 +1446,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g1.self_awareness.body_clues",
-        "casel.g1.social_awareness.friend_feelings",
-        "casel.g1.self_management.calm_choice"
+        "aivo.sel.1.spot-peer-wants",
+        "aivo.sel.1.daily-goal-card",
+        "aivo.sel.1.explain-class-rule"
       ]
     },
     {
@@ -1267,8 +1459,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g2.relationship.kind_words",
-        "casel.g2.decision.stop_think"
+        "aivo.sel.2.match-helpers-problems",
+        "aivo.sel.2.match-strategy-to-size",
+        "aivo.sel.2.size-the-problem"
       ]
     },
     {
@@ -1279,7 +1472,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g2.decision.stop_think"
+        "aivo.sel.2.retell-other-view",
+        "aivo.sel.2.carry-group-role",
+        "aivo.sel.2.rate-feeling-size"
       ]
     },
     {
@@ -1290,8 +1485,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.g2.decision.stop_think",
-        "casel.g2.relationship.kind_words"
+        "aivo.sel.2.match-strategy-to-size",
+        "aivo.sel.2.return-after-break",
+        "aivo.sel.2.same-event-different-feelings"
       ]
     },
     {
@@ -1302,6 +1498,8 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
+        "aivo.sel.3.compare-setting-rules",
+        "aivo.sel.3.two-feelings-at-once",
         "casel.sa.feelings.3"
       ]
     },
@@ -1313,7 +1511,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.feelings.3"
+        "aivo.sel.3.feeling-clue-checklist",
+        "aivo.sel.3.try-strategy-first",
+        "aivo.sel.3.agreed-listening-signal"
       ]
     },
     {
@@ -1324,7 +1524,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.sa.feelings.3"
+        "aivo.sel.3.state-both-sides",
+        "aivo.sel.3.compare-setting-rules",
+        "aivo.sel.3.two-solutions-first"
       ]
     },
     {
@@ -1335,7 +1537,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.communicate.4"
+        "aivo.sel.4.find-hidden-expectations",
+        "aivo.sel.4.friendship-checkin",
+        "aivo.sel.4.name-learning-needs"
       ]
     },
     {
@@ -1344,7 +1548,12 @@
       "subDomain": "social-awareness",
       "descriptor": "Respond to a peer's stated feeling with a fitting statement that names the feeling without judging it",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.4.exact-feeling-words",
+        "aivo.sel.4.name-feeling-response",
+        "aivo.sel.4.block-report-tell"
+      ]
     },
     {
       "entryId": "u.social.aivo.social-awareness.4.spot-exclusion",
@@ -1354,7 +1563,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.communicate.4"
+        "aivo.sel.4.spot-exclusion",
+        "aivo.sel.4.negotiate-and-rotate",
+        "aivo.sel.4.adapt-game-rules"
       ]
     },
     {
@@ -1363,7 +1574,12 @@
       "subDomain": "social-awareness",
       "descriptor": "Describe two different family or cultural ways of doing the same thing (greetings, meals) without ranking them",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.5.compare-without-ranking",
+        "aivo.sel.5.score-options-criteria",
+        "aivo.sel.5.if-then-trigger-plan"
+      ]
     },
     {
       "entryId": "u.social.aivo.social-awareness.5.intent-vs-impact",
@@ -1373,8 +1589,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.soa.empathy.5",
-        "casel.rdm.choices.5"
+        "aivo.sel.5.intent-vs-impact",
+        "aivo.sel.5.compare-without-ranking",
+        "aivo.sel.5.if-then-trigger-plan"
       ]
     },
     {
@@ -1385,8 +1602,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rdm.choices.5",
-        "casel.soa.empathy.5"
+        "aivo.sel.5.spot-unfair-generalization",
+        "aivo.sel.5.fairness-check",
+        "aivo.sel.5.compare-without-ranking"
       ]
     },
     {
@@ -1395,7 +1613,12 @@
       "subDomain": "social-awareness",
       "descriptor": "List the unwritten norms of a new group (team, club, group chat) after observing one session",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.6.list-group-norms",
+        "aivo.sel.6.choose-personal-values",
+        "aivo.sel.6.cool-down-group-chat"
+      ]
     },
     {
       "entryId": "u.social.aivo.social-awareness.6.name-pressure-moves",
@@ -1403,7 +1626,12 @@
       "subDomain": "social-awareness",
       "descriptor": "Point out the pressure moves (teasing, counting down, 'everyone does it') used in a peer-pressure scene",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.6.name-pressure-moves",
+        "aivo.sel.6.list-group-norms",
+        "aivo.sel.6.plan-week-downtime"
+      ]
     },
     {
       "entryId": "u.social.aivo.social-awareness.6.three-viewpoint-analysis",
@@ -1411,7 +1639,12 @@
       "subDomain": "social-awareness",
       "descriptor": "Analyze one social situation from three viewpoints, including a bystander who saw it happen",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.6.three-viewpoint-analysis",
+        "aivo.sel.6.choose-personal-values",
+        "aivo.sel.6.four-part-stress-story"
+      ]
     },
     {
       "entryId": "u.social.aivo.social-awareness.7.include-communication-styles",
@@ -1421,8 +1654,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.conflict.7",
-        "casel.sm.goals.7"
+        "aivo.sel.7.include-communication-styles",
+        "aivo.sel.7.two-tone-rewrite",
+        "aivo.sel.7.feeling-shaped-decision"
       ]
     },
     {
@@ -1431,7 +1665,12 @@
       "subDomain": "social-awareness",
       "descriptor": "Restate an opinion they disagree with accurately enough that its holder would accept the restatement",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.7.steelman-restate",
+        "aivo.sel.7.counter-procrastination",
+        "aivo.sel.7.include-communication-styles"
+      ]
     },
     {
       "entryId": "u.social.aivo.social-awareness.7.two-tone-rewrite",
@@ -1441,8 +1680,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.rs.conflict.7",
-        "casel.sm.goals.7"
+        "aivo.sel.7.two-tone-rewrite",
+        "aivo.sel.7.feeling-shaped-decision",
+        "aivo.sel.7.counter-procrastination"
       ]
     },
     {
@@ -1453,7 +1693,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.soa.diversity.8"
+        "aivo.sel.8.counter-a-stereotype",
+        "aivo.sel.8.bystander-four-d",
+        "aivo.sel.8.commitment-audit"
       ]
     },
     {
@@ -1464,7 +1706,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.soa.diversity.8"
+        "aivo.sel.8.find-missing-voices",
+        "aivo.sel.8.media-mood-tracking",
+        "aivo.sel.8.compare-feedback-selfview"
       ]
     },
     {
@@ -1473,7 +1717,12 @@
       "subDomain": "social-awareness",
       "descriptor": "Read a group's reactions during a presentation using an observable-signals checklist, then adjust one thing",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.sel.8.read-group-signals",
+        "aivo.sel.8.commitment-audit",
+        "aivo.sel.8.counter-a-stereotype"
+      ]
     },
     {
       "entryId": "u.social.aivo.social-awareness.k.choose-helping-action",
@@ -1483,8 +1732,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.k2.decision.safe",
-        "casel.k2.relationship.share"
+        "aivo.sel.k.choose-helping-action",
+        "aivo.sel.k.pick-a-pictured-fix",
+        "aivo.sel.k.ask-break-with-card"
       ]
     },
     {
@@ -1495,9 +1745,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.k2.relationship.share",
-        "casel.k2.self_awareness.feelings",
-        "casel.k2.self_management.calm"
+        "aivo.sel.k.sort-situation-feelings",
+        "aivo.sel.k.ask-to-join-play",
+        "aivo.sel.k.ask-break-with-card"
       ]
     },
     {
@@ -1508,9 +1758,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "casel.k2.relationship.share",
-        "casel.k2.social_awareness.perspective",
-        "casel.k2.decision.safe"
+        "aivo.sel.k.same-different-sort",
+        "aivo.sel.k.pick-a-pictured-fix",
+        "aivo.sel.k.stay-with-choice"
       ]
     }
   ]

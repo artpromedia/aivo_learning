@@ -62924,16 +62924,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.k.ask-to-join-play"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.k.ask-to-join-play#0:easier, aivo.sel.k.ask-to-join-play#0:on_level, aivo.sel.k.ask-to-join-play#0:harder, aivo.sel.k.ask-to-join-play#1:easier, aivo.sel.k.ask-to-join-play#1:on_level, aivo.sel.k.ask-to-join-play#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -62950,16 +62952,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "casel.k2.relationship.share"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: casel.k2.relationship.share#0:easier, casel.k2.relationship.share#0:harder, casel.k2.relationship.share#1:easier, casel.k2.relationship.share#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -62976,16 +62980,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "casel.k2.relationship.share"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: casel.k2.relationship.share#0:easier, casel.k2.relationship.share#0:harder, casel.k2.relationship.share#1:easier, casel.k2.relationship.share#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63002,16 +63008,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.k.pick-a-pictured-fix"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.k.pick-a-pictured-fix#0:easier, aivo.sel.k.pick-a-pictured-fix#0:on_level, aivo.sel.k.pick-a-pictured-fix#0:harder, aivo.sel.k.pick-a-pictured-fix#1:easier, aivo.sel.k.pick-a-pictured-fix#1:on_level, aivo.sel.k.pick-a-pictured-fix#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63028,16 +63036,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "casel.k2.decision.safe"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: casel.k2.decision.safe#0:easier, casel.k2.decision.safe#0:on_level, casel.k2.decision.safe#0:harder, casel.k2.decision.safe#1:easier, casel.k2.decision.safe#1:on_level, casel.k2.decision.safe#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63054,16 +63064,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.k.stay-with-choice"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.k.stay-with-choice#0:easier, aivo.sel.k.stay-with-choice#0:on_level, aivo.sel.k.stay-with-choice#0:harder, aivo.sel.k.stay-with-choice#1:easier, aivo.sel.k.stay-with-choice#1:on_level, aivo.sel.k.stay-with-choice#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63080,16 +63092,21 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "casel.k2.self_awareness.feelings"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: casel.k2.self_awareness.feelings#0:easier, casel.k2.self_awareness.feelings#0:harder, casel.k2.self_awareness.feelings#1:easier, casel.k2.self_awareness.feelings#1:harder"
         },
         "lesson": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true,
+          "templateIds": [
+            "harmony.stage-handoff.v1",
+            "harmony.all-tutors.v1"
+          ]
         },
         "quality": {
           "complete": true
@@ -63106,16 +63123,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.k.show-likes-dislikes"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.k.show-likes-dislikes#0:easier, aivo.sel.k.show-likes-dislikes#0:on_level, aivo.sel.k.show-likes-dislikes#0:harder, aivo.sel.k.show-likes-dislikes#1:easier, aivo.sel.k.show-likes-dislikes#1:on_level, aivo.sel.k.show-likes-dislikes#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63132,16 +63151,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.k.sort-situation-feelings"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.k.sort-situation-feelings#0:easier, aivo.sel.k.sort-situation-feelings#0:on_level, aivo.sel.k.sort-situation-feelings#0:harder, aivo.sel.k.sort-situation-feelings#1:easier, aivo.sel.k.sort-situation-feelings#1:on_level, aivo.sel.k.sort-situation-feelings#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63158,16 +63179,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.k.ask-break-with-card"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.k.ask-break-with-card#0:easier, aivo.sel.k.ask-break-with-card#0:on_level, aivo.sel.k.ask-break-with-card#0:harder, aivo.sel.k.ask-break-with-card#1:easier, aivo.sel.k.ask-break-with-card#1:on_level, aivo.sel.k.ask-break-with-card#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63184,16 +63207,20 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "casel.k2.self_management.calm"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: casel.k2.self_management.calm#0:easier, casel.k2.self_management.calm#0:harder, casel.k2.self_management.calm#1:easier, casel.k2.self_management.calm#1:harder"
         },
         "lesson": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true,
+          "templateIds": [
+            "harmony.big-feelings-small-steps.v1"
+          ]
         },
         "quality": {
           "complete": true
@@ -63210,16 +63237,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.k.switch-on-signal"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.k.switch-on-signal#0:easier, aivo.sel.k.switch-on-signal#0:on_level, aivo.sel.k.switch-on-signal#0:harder, aivo.sel.k.switch-on-signal#1:easier, aivo.sel.k.switch-on-signal#1:on_level, aivo.sel.k.switch-on-signal#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63236,16 +63265,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.k.choose-helping-action"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.k.choose-helping-action#0:easier, aivo.sel.k.choose-helping-action#0:on_level, aivo.sel.k.choose-helping-action#0:harder, aivo.sel.k.choose-helping-action#1:easier, aivo.sel.k.choose-helping-action#1:on_level, aivo.sel.k.choose-helping-action#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63262,16 +63293,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "casel.k2.social_awareness.perspective"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: casel.k2.social_awareness.perspective#0:easier, casel.k2.social_awareness.perspective#0:on_level, casel.k2.social_awareness.perspective#0:harder, casel.k2.social_awareness.perspective#1:easier, casel.k2.social_awareness.perspective#1:on_level, casel.k2.social_awareness.perspective#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63288,16 +63321,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.k.same-different-sort"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.k.same-different-sort#0:easier, aivo.sel.k.same-different-sort#0:on_level, aivo.sel.k.same-different-sort#0:harder, aivo.sel.k.same-different-sort#1:easier, aivo.sel.k.same-different-sort#1:on_level, aivo.sel.k.same-different-sort#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63314,16 +63349,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.1.invite-lone-peer"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.1.invite-lone-peer#0:easier, aivo.sel.1.invite-lone-peer#0:on_level, aivo.sel.1.invite-lone-peer#0:harder, aivo.sel.1.invite-lone-peer#1:easier, aivo.sel.1.invite-lone-peer#1:on_level, aivo.sel.1.invite-lone-peer#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63340,16 +63377,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.1.split-partner-task"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.1.split-partner-task#0:easier, aivo.sel.1.split-partner-task#0:on_level, aivo.sel.1.split-partner-task#0:harder, aivo.sel.1.split-partner-task#1:easier, aivo.sel.1.split-partner-task#1:on_level, aivo.sel.1.split-partner-task#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63366,16 +63405,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.1.words-not-grabbing"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.1.words-not-grabbing#0:easier, aivo.sel.1.words-not-grabbing#0:on_level, aivo.sel.1.words-not-grabbing#0:harder, aivo.sel.1.words-not-grabbing#1:easier, aivo.sel.1.words-not-grabbing#1:on_level, aivo.sel.1.words-not-grabbing#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63392,16 +63433,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.1.explain-class-rule"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.1.explain-class-rule#0:easier, aivo.sel.1.explain-class-rule#0:on_level, aivo.sel.1.explain-class-rule#0:harder, aivo.sel.1.explain-class-rule#1:easier, aivo.sel.1.explain-class-rule#1:on_level, aivo.sel.1.explain-class-rule#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63418,16 +63461,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.1.name-problem-first"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.1.name-problem-first#0:easier, aivo.sel.1.name-problem-first#0:on_level, aivo.sel.1.name-problem-first#0:harder, aivo.sel.1.name-problem-first#1:easier, aivo.sel.1.name-problem-first#1:on_level, aivo.sel.1.name-problem-first#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63444,16 +63489,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.1.predict-two-outcomes"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.1.predict-two-outcomes#0:easier, aivo.sel.1.predict-two-outcomes#0:on_level, aivo.sel.1.predict-two-outcomes#0:harder, aivo.sel.1.predict-two-outcomes#1:easier, aivo.sel.1.predict-two-outcomes#1:on_level, aivo.sel.1.predict-two-outcomes#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63470,16 +63517,20 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "casel.g1.self_awareness.body_clues"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: casel.g1.self_awareness.body_clues#0:easier, casel.g1.self_awareness.body_clues#0:harder, casel.g1.self_awareness.body_clues#1:easier, casel.g1.self_awareness.body_clues#1:harder"
         },
         "lesson": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true,
+          "templateIds": [
+            "harmony.all-tutors.v1"
+          ]
         },
         "quality": {
           "complete": true
@@ -63496,16 +63547,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.1.choose-strength-card"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.1.choose-strength-card#0:easier, aivo.sel.1.choose-strength-card#0:on_level, aivo.sel.1.choose-strength-card#0:harder, aivo.sel.1.choose-strength-card#1:easier, aivo.sel.1.choose-strength-card#1:on_level, aivo.sel.1.choose-strength-card#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63522,16 +63575,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.1.wider-feeling-words"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.1.wider-feeling-words#0:easier, aivo.sel.1.wider-feeling-words#0:on_level, aivo.sel.1.wider-feeling-words#0:harder, aivo.sel.1.wider-feeling-words#1:easier, aivo.sel.1.wider-feeling-words#1:on_level, aivo.sel.1.wider-feeling-words#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63548,16 +63603,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.1.daily-goal-card"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.1.daily-goal-card#0:easier, aivo.sel.1.daily-goal-card#0:on_level, aivo.sel.1.daily-goal-card#0:harder, aivo.sel.1.daily-goal-card#1:easier, aivo.sel.1.daily-goal-card#1:on_level, aivo.sel.1.daily-goal-card#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63574,16 +63631,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.1.ten-minute-work-block"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.1.ten-minute-work-block#0:easier, aivo.sel.1.ten-minute-work-block#0:on_level, aivo.sel.1.ten-minute-work-block#0:harder, aivo.sel.1.ten-minute-work-block#1:easier, aivo.sel.1.ten-minute-work-block#1:on_level, aivo.sel.1.ten-minute-work-block#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63600,16 +63659,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "casel.g1.self_management.calm_choice"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: casel.g1.self_management.calm_choice#0:easier, casel.g1.self_management.calm_choice#0:harder, casel.g1.self_management.calm_choice#1:easier, casel.g1.self_management.calm_choice#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63626,16 +63687,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.1.decode-common-gestures"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.1.decode-common-gestures#0:easier, aivo.sel.1.decode-common-gestures#0:on_level, aivo.sel.1.decode-common-gestures#0:harder, aivo.sel.1.decode-common-gestures#1:easier, aivo.sel.1.decode-common-gestures#1:on_level, aivo.sel.1.decode-common-gestures#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63652,16 +63715,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.1.predict-character-feeling"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.1.predict-character-feeling#0:easier, aivo.sel.1.predict-character-feeling#0:on_level, aivo.sel.1.predict-character-feeling#0:harder, aivo.sel.1.predict-character-feeling#1:easier, aivo.sel.1.predict-character-feeling#1:on_level, aivo.sel.1.predict-character-feeling#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63678,16 +63743,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.1.spot-peer-wants"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.1.spot-peer-wants#0:easier, aivo.sel.1.spot-peer-wants#0:on_level, aivo.sel.1.spot-peer-wants#0:harder, aivo.sel.1.spot-peer-wants#1:easier, aivo.sel.1.spot-peer-wants#1:on_level, aivo.sel.1.spot-peer-wants#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63704,16 +63771,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.2.carry-group-role"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.2.carry-group-role#0:easier, aivo.sel.2.carry-group-role#0:on_level, aivo.sel.2.carry-group-role#0:harder, aivo.sel.2.carry-group-role#1:easier, aivo.sel.2.carry-group-role#1:on_level, aivo.sel.2.carry-group-role#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63730,16 +63799,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "casel.g2.relationship.kind_words"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: casel.g2.relationship.kind_words#0:easier, casel.g2.relationship.kind_words#0:harder, casel.g2.relationship.kind_words#1:easier, casel.g2.relationship.kind_words#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63756,16 +63827,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.2.specific-compliment"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.2.specific-compliment#0:easier, aivo.sel.2.specific-compliment#0:on_level, aivo.sel.2.specific-compliment#0:harder, aivo.sel.2.specific-compliment#1:easier, aivo.sel.2.specific-compliment#1:on_level, aivo.sel.2.specific-compliment#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63782,16 +63855,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.2.accident-or-on-purpose"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.2.accident-or-on-purpose#0:easier, aivo.sel.2.accident-or-on-purpose#0:on_level, aivo.sel.2.accident-or-on-purpose#0:harder, aivo.sel.2.accident-or-on-purpose#1:easier, aivo.sel.2.accident-or-on-purpose#1:on_level, aivo.sel.2.accident-or-on-purpose#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63808,16 +63883,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.2.size-the-problem"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.2.size-the-problem#0:easier, aivo.sel.2.size-the-problem#0:on_level, aivo.sel.2.size-the-problem#0:harder, aivo.sel.2.size-the-problem#1:easier, aivo.sel.2.size-the-problem#1:on_level, aivo.sel.2.size-the-problem#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63834,16 +63911,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "casel.g2.decision.stop_think"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: casel.g2.decision.stop_think#0:easier, casel.g2.decision.stop_think#0:on_level, casel.g2.decision.stop_think#0:harder, casel.g2.decision.stop_think#1:easier, casel.g2.decision.stop_think#1:on_level, casel.g2.decision.stop_think#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63860,16 +63939,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.2.feeling-when-frame"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.2.feeling-when-frame#0:easier, aivo.sel.2.feeling-when-frame#0:on_level, aivo.sel.2.feeling-when-frame#0:harder, aivo.sel.2.feeling-when-frame#1:easier, aivo.sel.2.feeling-when-frame#1:on_level, aivo.sel.2.feeling-when-frame#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63886,16 +63967,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.2.rate-feeling-size"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.2.rate-feeling-size#0:easier, aivo.sel.2.rate-feeling-size#0:on_level, aivo.sel.2.rate-feeling-size#0:harder, aivo.sel.2.rate-feeling-size#1:easier, aivo.sel.2.rate-feeling-size#1:on_level, aivo.sel.2.rate-feeling-size#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63912,16 +63995,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.2.strengths-chart"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.2.strengths-chart#0:easier, aivo.sel.2.strengths-chart#0:on_level, aivo.sel.2.strengths-chart#0:harder, aivo.sel.2.strengths-chart#1:easier, aivo.sel.2.strengths-chart#1:on_level, aivo.sel.2.strengths-chart#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63938,16 +64023,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.2.match-strategy-to-size"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.2.match-strategy-to-size#0:easier, aivo.sel.2.match-strategy-to-size#0:on_level, aivo.sel.2.match-strategy-to-size#0:harder, aivo.sel.2.match-strategy-to-size#1:easier, aivo.sel.2.match-strategy-to-size#1:on_level, aivo.sel.2.match-strategy-to-size#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63964,16 +64051,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.2.return-after-break"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.2.return-after-break#0:easier, aivo.sel.2.return-after-break#0:on_level, aivo.sel.2.return-after-break#0:harder, aivo.sel.2.return-after-break#1:easier, aivo.sel.2.return-after-break#1:on_level, aivo.sel.2.return-after-break#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -63990,16 +64079,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.2.week-goal-steps"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.2.week-goal-steps#0:easier, aivo.sel.2.week-goal-steps#0:on_level, aivo.sel.2.week-goal-steps#0:harder, aivo.sel.2.week-goal-steps#1:easier, aivo.sel.2.week-goal-steps#1:on_level, aivo.sel.2.week-goal-steps#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64016,16 +64107,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.2.match-helpers-problems"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.2.match-helpers-problems#0:easier, aivo.sel.2.match-helpers-problems#0:on_level, aivo.sel.2.match-helpers-problems#0:harder, aivo.sel.2.match-helpers-problems#1:easier, aivo.sel.2.match-helpers-problems#1:on_level, aivo.sel.2.match-helpers-problems#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64042,16 +64135,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.2.retell-other-view"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.2.retell-other-view#0:easier, aivo.sel.2.retell-other-view#0:on_level, aivo.sel.2.retell-other-view#0:harder, aivo.sel.2.retell-other-view#1:easier, aivo.sel.2.retell-other-view#1:on_level, aivo.sel.2.retell-other-view#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64068,16 +64163,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.2.same-event-different-feelings"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.2.same-event-different-feelings#0:easier, aivo.sel.2.same-event-different-feelings#0:on_level, aivo.sel.2.same-event-different-feelings#0:harder, aivo.sel.2.same-event-different-feelings#1:easier, aivo.sel.2.same-event-different-feelings#1:on_level, aivo.sel.2.same-event-different-feelings#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64094,16 +64191,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.3.agreed-listening-signal"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.3.agreed-listening-signal#0:easier, aivo.sel.3.agreed-listening-signal#0:on_level, aivo.sel.3.agreed-listening-signal#0:harder, aivo.sel.3.agreed-listening-signal#1:easier, aivo.sel.3.agreed-listening-signal#1:on_level, aivo.sel.3.agreed-listening-signal#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64120,16 +64219,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.3.apologize-and-repair"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.3.apologize-and-repair#0:easier, aivo.sel.3.apologize-and-repair#0:on_level, aivo.sel.3.apologize-and-repair#0:harder, aivo.sel.3.apologize-and-repair#1:easier, aivo.sel.3.apologize-and-repair#1:on_level, aivo.sel.3.apologize-and-repair#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64146,16 +64247,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.3.disagree-with-idea"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.3.disagree-with-idea#0:easier, aivo.sel.3.disagree-with-idea#0:on_level, aivo.sel.3.disagree-with-idea#0:harder, aivo.sel.3.disagree-with-idea#1:easier, aivo.sel.3.disagree-with-idea#1:on_level, aivo.sel.3.disagree-with-idea#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64172,16 +64275,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.3.own-up-and-repair"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.3.own-up-and-repair#0:easier, aivo.sel.3.own-up-and-repair#0:on_level, aivo.sel.3.own-up-and-repair#0:harder, aivo.sel.3.own-up-and-repair#1:easier, aivo.sel.3.own-up-and-repair#1:on_level, aivo.sel.3.own-up-and-repair#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64198,16 +64303,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.3.pros-cons-t-chart"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.3.pros-cons-t-chart#0:easier, aivo.sel.3.pros-cons-t-chart#0:on_level, aivo.sel.3.pros-cons-t-chart#0:harder, aivo.sel.3.pros-cons-t-chart#1:easier, aivo.sel.3.pros-cons-t-chart#1:on_level, aivo.sel.3.pros-cons-t-chart#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64224,16 +64331,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.3.two-solutions-first"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.3.two-solutions-first#0:easier, aivo.sel.3.two-solutions-first#0:on_level, aivo.sel.3.two-solutions-first#0:harder, aivo.sel.3.two-solutions-first#1:easier, aivo.sel.3.two-solutions-first#1:on_level, aivo.sel.3.two-solutions-first#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64250,16 +64359,21 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "casel.sa.feelings.3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: casel.sa.feelings.3#0:easier, casel.sa.feelings.3#0:on_level, casel.sa.feelings.3#0:harder, casel.sa.feelings.3#1:easier, casel.sa.feelings.3#1:on_level, casel.sa.feelings.3#1:harder"
         },
         "lesson": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true,
+          "templateIds": [
+            "harmony.how-are-you-feeling.v1",
+            "harmony.all-tutors.v1"
+          ]
         },
         "quality": {
           "complete": true
@@ -64276,16 +64390,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.3.name-personal-triggers"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.3.name-personal-triggers#0:easier, aivo.sel.3.name-personal-triggers#0:on_level, aivo.sel.3.name-personal-triggers#0:harder, aivo.sel.3.name-personal-triggers#1:easier, aivo.sel.3.name-personal-triggers#1:on_level, aivo.sel.3.name-personal-triggers#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64302,16 +64418,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.3.two-feelings-at-once"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.3.two-feelings-at-once#0:easier, aivo.sel.3.two-feelings-at-once#0:on_level, aivo.sel.3.two-feelings-at-once#0:harder, aivo.sel.3.two-feelings-at-once#1:easier, aivo.sel.3.two-feelings-at-once#1:on_level, aivo.sel.3.two-feelings-at-once#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64328,16 +64446,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.3.focus-tool-fifteen"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.3.focus-tool-fifteen#0:easier, aivo.sel.3.focus-tool-fifteen#0:on_level, aivo.sel.3.focus-tool-fifteen#0:harder, aivo.sel.3.focus-tool-fifteen#1:easier, aivo.sel.3.focus-tool-fifteen#1:on_level, aivo.sel.3.focus-tool-fifteen#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64354,16 +64474,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.3.split-assignment-dates"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.3.split-assignment-dates#0:easier, aivo.sel.3.split-assignment-dates#0:on_level, aivo.sel.3.split-assignment-dates#0:harder, aivo.sel.3.split-assignment-dates#1:easier, aivo.sel.3.split-assignment-dates#1:on_level, aivo.sel.3.split-assignment-dates#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64380,16 +64502,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.3.try-strategy-first"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.3.try-strategy-first#0:easier, aivo.sel.3.try-strategy-first#0:on_level, aivo.sel.3.try-strategy-first#0:harder, aivo.sel.3.try-strategy-first#1:easier, aivo.sel.3.try-strategy-first#1:on_level, aivo.sel.3.try-strategy-first#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64406,16 +64530,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.3.compare-setting-rules"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.3.compare-setting-rules#0:easier, aivo.sel.3.compare-setting-rules#0:on_level, aivo.sel.3.compare-setting-rules#0:harder, aivo.sel.3.compare-setting-rules#1:easier, aivo.sel.3.compare-setting-rules#1:on_level, aivo.sel.3.compare-setting-rules#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64432,16 +64558,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.3.feeling-clue-checklist"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.3.feeling-clue-checklist#0:easier, aivo.sel.3.feeling-clue-checklist#0:on_level, aivo.sel.3.feeling-clue-checklist#0:harder, aivo.sel.3.feeling-clue-checklist#1:easier, aivo.sel.3.feeling-clue-checklist#1:on_level, aivo.sel.3.feeling-clue-checklist#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64458,16 +64586,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.3.state-both-sides"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.3.state-both-sides#0:easier, aivo.sel.3.state-both-sides#0:on_level, aivo.sel.3.state-both-sides#0:harder, aivo.sel.3.state-both-sides#1:easier, aivo.sel.3.state-both-sides#1:on_level, aivo.sel.3.state-both-sides#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64484,16 +64614,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.4.adapt-game-rules"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.4.adapt-game-rules#0:easier, aivo.sel.4.adapt-game-rules#0:on_level, aivo.sel.4.adapt-game-rules#0:harder, aivo.sel.4.adapt-game-rules#1:easier, aivo.sel.4.adapt-game-rules#1:on_level, aivo.sel.4.adapt-game-rules#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64510,16 +64642,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.4.friendship-checkin"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.4.friendship-checkin#0:easier, aivo.sel.4.friendship-checkin#0:on_level, aivo.sel.4.friendship-checkin#0:harder, aivo.sel.4.friendship-checkin#1:easier, aivo.sel.4.friendship-checkin#1:on_level, aivo.sel.4.friendship-checkin#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64536,16 +64670,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.4.negotiate-and-rotate"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.4.negotiate-and-rotate#0:easier, aivo.sel.4.negotiate-and-rotate#0:on_level, aivo.sel.4.negotiate-and-rotate#0:harder, aivo.sel.4.negotiate-and-rotate#1:easier, aivo.sel.4.negotiate-and-rotate#1:on_level, aivo.sel.4.negotiate-and-rotate#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64562,16 +64698,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.4.block-report-tell"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.4.block-report-tell#0:easier, aivo.sel.4.block-report-tell#0:on_level, aivo.sel.4.block-report-tell#0:harder, aivo.sel.4.block-report-tell#1:easier, aivo.sel.4.block-report-tell#1:on_level, aivo.sel.4.block-report-tell#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64588,16 +64726,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.4.check-effects-on-others"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.4.check-effects-on-others#0:easier, aivo.sel.4.check-effects-on-others#0:on_level, aivo.sel.4.check-effects-on-others#0:harder, aivo.sel.4.check-effects-on-others#1:easier, aivo.sel.4.check-effects-on-others#1:on_level, aivo.sel.4.check-effects-on-others#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64614,16 +64754,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.4.pressure-decision-steps"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.4.pressure-decision-steps#0:easier, aivo.sel.4.pressure-decision-steps#0:on_level, aivo.sel.4.pressure-decision-steps#0:harder, aivo.sel.4.pressure-decision-steps#1:easier, aivo.sel.4.pressure-decision-steps#1:on_level, aivo.sel.4.pressure-decision-steps#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64640,16 +64782,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.4.exact-feeling-words"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.4.exact-feeling-words#0:easier, aivo.sel.4.exact-feeling-words#0:on_level, aivo.sel.4.exact-feeling-words#0:harder, aivo.sel.4.exact-feeling-words#1:easier, aivo.sel.4.exact-feeling-words#1:on_level, aivo.sel.4.exact-feeling-words#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64666,16 +64810,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.4.name-learning-needs"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.4.name-learning-needs#0:easier, aivo.sel.4.name-learning-needs#0:on_level, aivo.sel.4.name-learning-needs#0:harder, aivo.sel.4.name-learning-needs#1:easier, aivo.sel.4.name-learning-needs#1:on_level, aivo.sel.4.name-learning-needs#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64692,16 +64838,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.4.think-feel-do-triangle"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.4.think-feel-do-triangle#0:easier, aivo.sel.4.think-feel-do-triangle#0:on_level, aivo.sel.4.think-feel-do-triangle#0:harder, aivo.sel.4.think-feel-do-triangle#1:easier, aivo.sel.4.think-feel-do-triangle#1:on_level, aivo.sel.4.think-feel-do-triangle#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64718,16 +64866,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.4.build-calm-kit"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.4.build-calm-kit#0:easier, aivo.sel.4.build-calm-kit#0:on_level, aivo.sel.4.build-calm-kit#0:harder, aivo.sel.4.build-calm-kit#1:easier, aivo.sel.4.build-calm-kit#1:on_level, aivo.sel.4.build-calm-kit#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64744,16 +64894,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "casel.sm.cope.4"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: casel.sm.cope.4#0:easier, casel.sm.cope.4#0:on_level, casel.sm.cope.4#0:harder, casel.sm.cope.4#1:easier, casel.sm.cope.4#1:on_level, casel.sm.cope.4#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64770,16 +64922,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.4.midpoint-goal-check"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.4.midpoint-goal-check#0:easier, aivo.sel.4.midpoint-goal-check#0:on_level, aivo.sel.4.midpoint-goal-check#0:harder, aivo.sel.4.midpoint-goal-check#1:easier, aivo.sel.4.midpoint-goal-check#1:on_level, aivo.sel.4.midpoint-goal-check#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64796,16 +64950,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.4.find-hidden-expectations"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.4.find-hidden-expectations#0:easier, aivo.sel.4.find-hidden-expectations#0:on_level, aivo.sel.4.find-hidden-expectations#0:harder, aivo.sel.4.find-hidden-expectations#1:easier, aivo.sel.4.find-hidden-expectations#1:on_level, aivo.sel.4.find-hidden-expectations#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64822,16 +64978,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.4.name-feeling-response"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.4.name-feeling-response#0:easier, aivo.sel.4.name-feeling-response#0:on_level, aivo.sel.4.name-feeling-response#0:harder, aivo.sel.4.name-feeling-response#1:easier, aivo.sel.4.name-feeling-response#1:on_level, aivo.sel.4.name-feeling-response#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64848,16 +65006,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.4.spot-exclusion"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.4.spot-exclusion#0:easier, aivo.sel.4.spot-exclusion#0:on_level, aivo.sel.4.spot-exclusion#0:harder, aivo.sel.4.spot-exclusion#1:easier, aivo.sel.4.spot-exclusion#1:on_level, aivo.sel.4.spot-exclusion#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64874,16 +65034,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.5.keep-change-feedback"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.5.keep-change-feedback#0:easier, aivo.sel.5.keep-change-feedback#0:on_level, aivo.sel.5.keep-change-feedback#0:harder, aivo.sel.5.keep-change-feedback#1:easier, aivo.sel.5.keep-change-feedback#1:on_level, aivo.sel.5.keep-change-feedback#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64900,16 +65062,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.5.run-group-project"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.5.run-group-project#0:easier, aivo.sel.5.run-group-project#0:on_level, aivo.sel.5.run-group-project#0:harder, aivo.sel.5.run-group-project#1:easier, aivo.sel.5.run-group-project#1:on_level, aivo.sel.5.run-group-project#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64926,16 +65090,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.5.stand-up-safely"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.5.stand-up-safely#0:easier, aivo.sel.5.stand-up-safely#0:on_level, aivo.sel.5.stand-up-safely#0:harder, aivo.sel.5.stand-up-safely#1:easier, aivo.sel.5.stand-up-safely#1:on_level, aivo.sel.5.stand-up-safely#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64952,16 +65118,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.5.fairness-check"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.5.fairness-check#0:easier, aivo.sel.5.fairness-check#0:on_level, aivo.sel.5.fairness-check#0:harder, aivo.sel.5.fairness-check#1:easier, aivo.sel.5.fairness-check#1:on_level, aivo.sel.5.fairness-check#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -64978,16 +65146,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.5.review-past-decision"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.5.review-past-decision#0:easier, aivo.sel.5.review-past-decision#0:on_level, aivo.sel.5.review-past-decision#0:harder, aivo.sel.5.review-past-decision#1:easier, aivo.sel.5.review-past-decision#1:on_level, aivo.sel.5.review-past-decision#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65004,16 +65174,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.5.score-options-criteria"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.5.score-options-criteria#0:easier, aivo.sel.5.score-options-criteria#0:on_level, aivo.sel.5.score-options-criteria#0:harder, aivo.sel.5.score-options-criteria#1:easier, aivo.sel.5.score-options-criteria#1:on_level, aivo.sel.5.score-options-criteria#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65030,16 +65202,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.5.sort-self-talk"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.5.sort-self-talk#0:easier, aivo.sel.5.sort-self-talk#0:on_level, aivo.sel.5.sort-self-talk#0:harder, aivo.sel.5.sort-self-talk#1:easier, aivo.sel.5.sort-self-talk#1:on_level, aivo.sel.5.sort-self-talk#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65056,16 +65230,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.5.strengths-profile-page"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.5.strengths-profile-page#0:easier, aivo.sel.5.strengths-profile-page#0:on_level, aivo.sel.5.strengths-profile-page#0:harder, aivo.sel.5.strengths-profile-page#1:easier, aivo.sel.5.strengths-profile-page#1:on_level, aivo.sel.5.strengths-profile-page#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65082,16 +65258,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.5.week-feelings-log"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.5.week-feelings-log#0:easier, aivo.sel.5.week-feelings-log#0:on_level, aivo.sel.5.week-feelings-log#0:harder, aivo.sel.5.week-feelings-log#1:easier, aivo.sel.5.week-feelings-log#1:on_level, aivo.sel.5.week-feelings-log#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65108,16 +65286,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.5.if-then-trigger-plan"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.5.if-then-trigger-plan#0:easier, aivo.sel.5.if-then-trigger-plan#0:on_level, aivo.sel.5.if-then-trigger-plan#0:harder, aivo.sel.5.if-then-trigger-plan#1:easier, aivo.sel.5.if-then-trigger-plan#1:on_level, aivo.sel.5.if-then-trigger-plan#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65134,16 +65314,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.5.measurable-goal-track"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.5.measurable-goal-track#0:easier, aivo.sel.5.measurable-goal-track#0:on_level, aivo.sel.5.measurable-goal-track#0:harder, aivo.sel.5.measurable-goal-track#1:easier, aivo.sel.5.measurable-goal-track#1:on_level, aivo.sel.5.measurable-goal-track#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65160,16 +65342,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.5.pre-test-routine"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.5.pre-test-routine#0:easier, aivo.sel.5.pre-test-routine#0:on_level, aivo.sel.5.pre-test-routine#0:harder, aivo.sel.5.pre-test-routine#1:easier, aivo.sel.5.pre-test-routine#1:on_level, aivo.sel.5.pre-test-routine#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65186,16 +65370,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.5.compare-without-ranking"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.5.compare-without-ranking#0:easier, aivo.sel.5.compare-without-ranking#0:on_level, aivo.sel.5.compare-without-ranking#0:harder, aivo.sel.5.compare-without-ranking#1:easier, aivo.sel.5.compare-without-ranking#1:on_level, aivo.sel.5.compare-without-ranking#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65212,16 +65398,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.5.intent-vs-impact"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.5.intent-vs-impact#0:easier, aivo.sel.5.intent-vs-impact#0:on_level, aivo.sel.5.intent-vs-impact#0:harder, aivo.sel.5.intent-vs-impact#1:easier, aivo.sel.5.intent-vs-impact#1:on_level, aivo.sel.5.intent-vs-impact#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65238,16 +65426,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.5.spot-unfair-generalization"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.5.spot-unfair-generalization#0:easier, aivo.sel.5.spot-unfair-generalization#0:on_level, aivo.sel.5.spot-unfair-generalization#0:harder, aivo.sel.5.spot-unfair-generalization#1:easier, aivo.sel.5.spot-unfair-generalization#1:on_level, aivo.sel.5.spot-unfair-generalization#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65264,16 +65454,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.6.cool-down-group-chat"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.6.cool-down-group-chat#0:easier, aivo.sel.6.cool-down-group-chat#0:on_level, aivo.sel.6.cool-down-group-chat#0:harder, aivo.sel.6.cool-down-group-chat#1:easier, aivo.sel.6.cool-down-group-chat#1:on_level, aivo.sel.6.cool-down-group-chat#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65290,16 +65482,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.6.openers-and-followups"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.6.openers-and-followups#0:easier, aivo.sel.6.openers-and-followups#0:on_level, aivo.sel.6.openers-and-followups#0:harder, aivo.sel.6.openers-and-followups#1:easier, aivo.sel.6.openers-and-followups#1:on_level, aivo.sel.6.openers-and-followups#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65316,16 +65510,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.6.refuse-and-stay-friends"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.6.refuse-and-stay-friends#0:easier, aivo.sel.6.refuse-and-stay-friends#0:on_level, aivo.sel.6.refuse-and-stay-friends#0:harder, aivo.sel.6.refuse-and-stay-friends#1:easier, aivo.sel.6.refuse-and-stay-friends#1:on_level, aivo.sel.6.refuse-and-stay-friends#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65342,16 +65538,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.6.check-before-sharing"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.6.check-before-sharing#0:easier, aivo.sel.6.check-before-sharing#0:on_level, aivo.sel.6.check-before-sharing#0:harder, aivo.sel.6.check-before-sharing#1:easier, aivo.sel.6.check-before-sharing#1:on_level, aivo.sel.6.check-before-sharing#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65368,16 +65566,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.6.group-decision-method"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.6.group-decision-method#0:easier, aivo.sel.6.group-decision-method#0:on_level, aivo.sel.6.group-decision-method#0:harder, aivo.sel.6.group-decision-method#1:easier, aivo.sel.6.group-decision-method#1:on_level, aivo.sel.6.group-decision-method#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65394,16 +65594,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.6.plan-exit-moves"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.6.plan-exit-moves#0:easier, aivo.sel.6.plan-exit-moves#0:on_level, aivo.sel.6.plan-exit-moves#0:harder, aivo.sel.6.plan-exit-moves#1:easier, aivo.sel.6.plan-exit-moves#1:on_level, aivo.sel.6.plan-exit-moves#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65420,16 +65622,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.6.choose-personal-values"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.6.choose-personal-values#0:easier, aivo.sel.6.choose-personal-values#0:on_level, aivo.sel.6.choose-personal-values#0:harder, aivo.sel.6.choose-personal-values#1:easier, aivo.sel.6.choose-personal-values#1:on_level, aivo.sel.6.choose-personal-values#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65446,16 +65650,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.6.four-part-stress-story"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.6.four-part-stress-story#0:easier, aivo.sel.6.four-part-stress-story#0:on_level, aivo.sel.6.four-part-stress-story#0:harder, aivo.sel.6.four-part-stress-story#1:easier, aivo.sel.6.four-part-stress-story#1:on_level, aivo.sel.6.four-part-stress-story#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65472,16 +65678,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.6.identity-profile"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.6.identity-profile#0:easier, aivo.sel.6.identity-profile#0:on_level, aivo.sel.6.identity-profile#0:harder, aivo.sel.6.identity-profile#1:easier, aivo.sel.6.identity-profile#1:on_level, aivo.sel.6.identity-profile#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65498,16 +65706,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.6.plan-week-downtime"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.6.plan-week-downtime#0:easier, aivo.sel.6.plan-week-downtime#0:on_level, aivo.sel.6.plan-week-downtime#0:harder, aivo.sel.6.plan-week-downtime#1:easier, aivo.sel.6.plan-week-downtime#1:on_level, aivo.sel.6.plan-week-downtime#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65524,16 +65734,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.6.rate-stress-technique"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.6.rate-stress-technique#0:easier, aivo.sel.6.rate-stress-technique#0:on_level, aivo.sel.6.rate-stress-technique#0:harder, aivo.sel.6.rate-stress-technique#1:easier, aivo.sel.6.rate-stress-technique#1:on_level, aivo.sel.6.rate-stress-technique#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65550,16 +65762,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.6.self-requested-break"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.6.self-requested-break#0:easier, aivo.sel.6.self-requested-break#0:on_level, aivo.sel.6.self-requested-break#0:harder, aivo.sel.6.self-requested-break#1:easier, aivo.sel.6.self-requested-break#1:on_level, aivo.sel.6.self-requested-break#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65576,16 +65790,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.6.list-group-norms"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.6.list-group-norms#0:easier, aivo.sel.6.list-group-norms#0:on_level, aivo.sel.6.list-group-norms#0:harder, aivo.sel.6.list-group-norms#1:easier, aivo.sel.6.list-group-norms#1:on_level, aivo.sel.6.list-group-norms#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65602,16 +65818,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.6.name-pressure-moves"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.6.name-pressure-moves#0:easier, aivo.sel.6.name-pressure-moves#0:on_level, aivo.sel.6.name-pressure-moves#0:harder, aivo.sel.6.name-pressure-moves#1:easier, aivo.sel.6.name-pressure-moves#1:on_level, aivo.sel.6.name-pressure-moves#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65628,16 +65846,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.6.three-viewpoint-analysis"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.6.three-viewpoint-analysis#0:easier, aivo.sel.6.three-viewpoint-analysis#0:on_level, aivo.sel.6.three-viewpoint-analysis#0:harder, aivo.sel.6.three-viewpoint-analysis#1:easier, aivo.sel.6.three-viewpoint-analysis#1:on_level, aivo.sel.6.three-viewpoint-analysis#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65654,16 +65874,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.7.keep-distant-friendship"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.7.keep-distant-friendship#0:easier, aivo.sel.7.keep-distant-friendship#0:on_level, aivo.sel.7.keep-distant-friendship#0:harder, aivo.sel.7.keep-distant-friendship#1:easier, aivo.sel.7.keep-distant-friendship#1:on_level, aivo.sel.7.keep-distant-friendship#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65680,16 +65902,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.7.mediate-peer-dispute"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.7.mediate-peer-dispute#0:easier, aivo.sel.7.mediate-peer-dispute#0:on_level, aivo.sel.7.mediate-peer-dispute#0:harder, aivo.sel.7.mediate-peer-dispute#1:easier, aivo.sel.7.mediate-peer-dispute#1:on_level, aivo.sel.7.mediate-peer-dispute#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65706,16 +65930,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.7.pick-the-channel"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.7.pick-the-channel#0:easier, aivo.sel.7.pick-the-channel#0:on_level, aivo.sel.7.pick-the-channel#0:harder, aivo.sel.7.pick-the-channel#1:easier, aivo.sel.7.pick-the-channel#1:on_level, aivo.sel.7.pick-the-channel#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65732,16 +65958,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.7.loyalty-versus-rules"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.7.loyalty-versus-rules#0:easier, aivo.sel.7.loyalty-versus-rules#0:on_level, aivo.sel.7.loyalty-versus-rules#0:harder, aivo.sel.7.loyalty-versus-rules#1:easier, aivo.sel.7.loyalty-versus-rules#1:on_level, aivo.sel.7.loyalty-versus-rules#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65758,16 +65986,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.7.short-vs-long-term"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.7.short-vs-long-term#0:easier, aivo.sel.7.short-vs-long-term#0:on_level, aivo.sel.7.short-vs-long-term#0:harder, aivo.sel.7.short-vs-long-term#1:easier, aivo.sel.7.short-vs-long-term#1:on_level, aivo.sel.7.short-vs-long-term#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65784,16 +66014,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.7.spot-skew-and-delay"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.7.spot-skew-and-delay#0:easier, aivo.sel.7.spot-skew-and-delay#0:on_level, aivo.sel.7.spot-skew-and-delay#0:harder, aivo.sel.7.spot-skew-and-delay#1:easier, aivo.sel.7.spot-skew-and-delay#1:on_level, aivo.sel.7.spot-skew-and-delay#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65810,16 +66042,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.7.feeling-shaped-decision"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.7.feeling-shaped-decision#0:easier, aivo.sel.7.feeling-shaped-decision#0:on_level, aivo.sel.7.feeling-shaped-decision#0:harder, aivo.sel.7.feeling-shaped-decision#1:easier, aivo.sel.7.feeling-shaped-decision#1:on_level, aivo.sel.7.feeling-shaped-decision#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65836,16 +66070,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.7.rank-top-stressors"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.7.rank-top-stressors#0:easier, aivo.sel.7.rank-top-stressors#0:on_level, aivo.sel.7.rank-top-stressors#0:harder, aivo.sel.7.rank-top-stressors#1:easier, aivo.sel.7.rank-top-stressors#1:on_level, aivo.sel.7.rank-top-stressors#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65862,16 +66098,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.7.rewrite-fixed-statement"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.7.rewrite-fixed-statement#0:easier, aivo.sel.7.rewrite-fixed-statement#0:on_level, aivo.sel.7.rewrite-fixed-statement#0:harder, aivo.sel.7.rewrite-fixed-statement#1:easier, aivo.sel.7.rewrite-fixed-statement#1:on_level, aivo.sel.7.rewrite-fixed-statement#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65888,16 +66126,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.7.counter-procrastination"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.7.counter-procrastination#0:easier, aivo.sel.7.counter-procrastination#0:on_level, aivo.sel.7.counter-procrastination#0:harder, aivo.sel.7.counter-procrastination#1:easier, aivo.sel.7.counter-procrastination#1:on_level, aivo.sel.7.counter-procrastination#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65914,16 +66154,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.7.exit-and-return"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.7.exit-and-return#0:easier, aivo.sel.7.exit-and-return#0:on_level, aivo.sel.7.exit-and-return#0:harder, aivo.sel.7.exit-and-return#1:easier, aivo.sel.7.exit-and-return#1:on_level, aivo.sel.7.exit-and-return#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65940,16 +66182,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "casel.sm.goals.7"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: casel.sm.goals.7#0:easier, casel.sm.goals.7#0:on_level, casel.sm.goals.7#0:harder, casel.sm.goals.7#1:easier, casel.sm.goals.7#1:on_level, casel.sm.goals.7#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65966,16 +66210,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.7.include-communication-styles"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.7.include-communication-styles#0:easier, aivo.sel.7.include-communication-styles#0:on_level, aivo.sel.7.include-communication-styles#0:harder, aivo.sel.7.include-communication-styles#1:easier, aivo.sel.7.include-communication-styles#1:on_level, aivo.sel.7.include-communication-styles#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -65992,16 +66238,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.7.steelman-restate"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.7.steelman-restate#0:easier, aivo.sel.7.steelman-restate#0:on_level, aivo.sel.7.steelman-restate#0:harder, aivo.sel.7.steelman-restate#1:easier, aivo.sel.7.steelman-restate#1:on_level, aivo.sel.7.steelman-restate#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -66018,16 +66266,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.7.two-tone-rewrite"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.7.two-tone-rewrite#0:easier, aivo.sel.7.two-tone-rewrite#0:on_level, aivo.sel.7.two-tone-rewrite#0:harder, aivo.sel.7.two-tone-rewrite#1:easier, aivo.sel.7.two-tone-rewrite#1:on_level, aivo.sel.7.two-tone-rewrite#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -66044,16 +66294,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.8.raise-missed-work"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.8.raise-missed-work#0:easier, aivo.sel.8.raise-missed-work#0:on_level, aivo.sel.8.raise-missed-work#0:harder, aivo.sel.8.raise-missed-work#1:easier, aivo.sel.8.raise-missed-work#1:on_level, aivo.sel.8.raise-missed-work#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -66070,16 +66322,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.8.sort-relationship-patterns"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.8.sort-relationship-patterns#0:easier, aivo.sel.8.sort-relationship-patterns#0:on_level, aivo.sel.8.sort-relationship-patterns#0:harder, aivo.sel.8.sort-relationship-patterns#1:easier, aivo.sel.8.sort-relationship-patterns#1:on_level, aivo.sel.8.sort-relationship-patterns#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -66096,16 +66350,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.8.state-and-honor-boundaries"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.8.state-and-honor-boundaries#0:easier, aivo.sel.8.state-and-honor-boundaries#0:on_level, aivo.sel.8.state-and-honor-boundaries#0:harder, aivo.sel.8.state-and-honor-boundaries#1:easier, aivo.sel.8.state-and-honor-boundaries#1:on_level, aivo.sel.8.state-and-honor-boundaries#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -66122,16 +66378,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.8.bystander-four-d"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.8.bystander-four-d#0:easier, aivo.sel.8.bystander-four-d#0:on_level, aivo.sel.8.bystander-four-d#0:harder, aivo.sel.8.bystander-four-d#1:easier, aivo.sel.8.bystander-four-d#1:on_level, aivo.sel.8.bystander-four-d#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -66148,16 +66406,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.8.data-driven-course-choice"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.8.data-driven-course-choice#0:easier, aivo.sel.8.data-driven-course-choice#0:on_level, aivo.sel.8.data-driven-course-choice#0:harder, aivo.sel.8.data-driven-course-choice#1:easier, aivo.sel.8.data-driven-course-choice#1:on_level, aivo.sel.8.data-driven-course-choice#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -66174,16 +66434,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.8.digital-footprint-audit"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.8.digital-footprint-audit#0:easier, aivo.sel.8.digital-footprint-audit#0:on_level, aivo.sel.8.digital-footprint-audit#0:harder, aivo.sel.8.digital-footprint-audit#1:easier, aivo.sel.8.digital-footprint-audit#1:on_level, aivo.sel.8.digital-footprint-audit#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -66200,16 +66462,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.8.compare-feedback-selfview"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.8.compare-feedback-selfview#0:easier, aivo.sel.8.compare-feedback-selfview#0:on_level, aivo.sel.8.compare-feedback-selfview#0:harder, aivo.sel.8.compare-feedback-selfview#1:easier, aivo.sel.8.compare-feedback-selfview#1:on_level, aivo.sel.8.compare-feedback-selfview#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -66226,16 +66490,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.8.learning-sensory-profile"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.8.learning-sensory-profile#0:easier, aivo.sel.8.learning-sensory-profile#0:on_level, aivo.sel.8.learning-sensory-profile#0:harder, aivo.sel.8.learning-sensory-profile#1:easier, aivo.sel.8.learning-sensory-profile#1:on_level, aivo.sel.8.learning-sensory-profile#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -66252,16 +66518,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.8.media-mood-tracking"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.8.media-mood-tracking#0:easier, aivo.sel.8.media-mood-tracking#0:on_level, aivo.sel.8.media-mood-tracking#0:harder, aivo.sel.8.media-mood-tracking#1:easier, aivo.sel.8.media-mood-tracking#1:on_level, aivo.sel.8.media-mood-tracking#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -66278,16 +66546,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.8.commitment-audit"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.8.commitment-audit#0:easier, aivo.sel.8.commitment-audit#0:on_level, aivo.sel.8.commitment-audit#0:harder, aivo.sel.8.commitment-audit#1:easier, aivo.sel.8.commitment-audit#1:on_level, aivo.sel.8.commitment-audit#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -66304,16 +66574,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.8.high-pressure-plan"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.8.high-pressure-plan#0:easier, aivo.sel.8.high-pressure-plan#0:on_level, aivo.sel.8.high-pressure-plan#0:harder, aivo.sel.8.high-pressure-plan#1:easier, aivo.sel.8.high-pressure-plan#1:on_level, aivo.sel.8.high-pressure-plan#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -66330,16 +66602,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.8.pause-before-sending"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.8.pause-before-sending#0:easier, aivo.sel.8.pause-before-sending#0:on_level, aivo.sel.8.pause-before-sending#0:harder, aivo.sel.8.pause-before-sending#1:easier, aivo.sel.8.pause-before-sending#1:on_level, aivo.sel.8.pause-before-sending#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -66356,16 +66630,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.8.counter-a-stereotype"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.8.counter-a-stereotype#0:easier, aivo.sel.8.counter-a-stereotype#0:on_level, aivo.sel.8.counter-a-stereotype#0:harder, aivo.sel.8.counter-a-stereotype#1:easier, aivo.sel.8.counter-a-stereotype#1:on_level, aivo.sel.8.counter-a-stereotype#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -66382,16 +66658,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.8.find-missing-voices"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.8.find-missing-voices#0:easier, aivo.sel.8.find-missing-voices#0:on_level, aivo.sel.8.find-missing-voices#0:harder, aivo.sel.8.find-missing-voices#1:easier, aivo.sel.8.find-missing-voices#1:on_level, aivo.sel.8.find-missing-voices#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -66408,16 +66686,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.sel.8.read-group-signals"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.sel.8.read-group-signals#0:easier, aivo.sel.8.read-group-signals#0:on_level, aivo.sel.8.read-group-signals#0:harder, aivo.sel.8.read-group-signals#1:easier, aivo.sel.8.read-group-signals#1:on_level, aivo.sel.8.read-group-signals#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
