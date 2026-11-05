@@ -161,3 +161,72 @@ PEs, 4 Aivo-native practices) in `k12w1-science-k-8`.
 - `ngss.3-PS2-2` leans on the in-graph modeling practice; its true
   disciplinary prerequisite (`ngss.3-PS2-1`) is attested in
   `ngss-science-3-8` and cannot be referenced cross-graph.
+
+## Grades 4-5
+
+Scope: the 35 science universe entries with grade 4 or 5. 4 existing
+skills completed (annotation fields only) in the attested
+`ngss-science-3-8` graph; 31 new draft skills (23 NGSS-coded, 8
+Aivo-native practices) in `k12w1-science-k-8`.
+
+### Skills completed in existing (attested) graphs — annotation fields only
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ngss.4-PS3-1` | `u.science.ngss.4-ps3-1` | 4-PS3-1 | 4 | physical-science | 3-PS2-1 | faster ball moves target farther = more energy; compares two collisions with evidence | |
+| `ngss.4-ESS2-1` | `u.science.ngss.4-ess2-1` | 4-ESS2-1 | 4 | earth-space-science | (none, EP) | stream-table test of water/ice/wind/roots; before-after amounts matched to cause | graph_local_entry_point (K-2 earth grounding in `k12w1-science-k-8`) |
+| `ngss.5-PS1-1` | `u.science.ngss.5-ps1-1` | 5-PS1-1 | 5 | physical-science | (none, EP) | dot/bead particle model for smell, dissolving, balloon; locates 'invisible' matter | graph_local_entry_point (K-2 matter grounding in attested `ngss-k2-physical-science`) |
+| `ngss.5-ESS1-1` | `u.science.ngss.5-ess1-1` | 5-ESS1-1 | 5 | earth-space-science | (none, EP) | sun-closest claim with near/far flashlight comparison; orders star cards distance→brightness | graph_local_entry_point (grade-1 sky grounding in `k12w1-science-k-8`) |
+
+### New draft skills — expansion graph `k12w1-science-k-8`
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `aivo.science.4.choose-tools-and-units` | `...science-practices.4.choose-tools-and-units` | — | 4 | science-practices | 2.measure-in-centimeters | picks tool+unit for mass/volume/length/temperature; records value with unit | aivoScope |
+| `aivo.science.4.plan-a-fair-test` | `...science-practices.4.plan-a-fair-test` | — | 4 | science-practices | 3.frame-testable-question | plan names one changed variable + constants; fixes an unfair plan | aivoScope |
+| `aivo.science.4.revise-a-model` | `...science-practices.4.revise-a-model` | — | 4 | science-practices | 3.predict-with-model | revises model after new observations; labels change and its cause | aivoScope |
+| `aivo.science.4.weigh-a-classmates-claim` | `...science-practices.4.weigh-a-classmates-claim` | — | 4 | science-practices | 3.claim-because-evidence | table values for/against classmate's claim; names missing data | aivoScope |
+| `ngss.4-PS3-2` | `u.science.ngss.4-ps3-2` | 4-PS3-2 | 4 | physical-science | (none, EP) | station observations of sound/light/heat/current acting at a distance; two as energy-transfer evidence | graph_local_entry_point (true prereqs `ngss.4-PS3-1`, 1-PS4 attested) |
+| `ngss.4-PS3-3` | `u.science.ngss.4-ps3-3` | 4-PS3-3 | 4 | physical-science | 4-PS3-2 | collision question + prediction; where the energy went | |
+| `ngss.4-PS3-4` | `u.science.ngss.4-ps3-4` | 4-PS3-4 | 4 | physical-science | 4-PS3-2, 3-5-ETS1-3 | builds/tests converter device; names forms in/out, improves after test | |
+| `ngss.4-PS4-1` | `u.science.ngss.4-ps4-1` | 4-PS4-1 | 4 | physical-science | 4.revise-a-model | rope/spring/water wave model with amplitude+wavelength; waves move floating object | true prereq `ngss.1-PS4-1` attested (in-graph practice prereq used) |
+| `ngss.4-PS4-2` | `u.science.ngss.4-ps4-2` | 4-PS4-2 | 4 | physical-science | 4.revise-a-model | source→object→eye light path model; why blocked path = unseen | true prereq `ngss.1-PS4-2` attested (in-graph practice prereq used) |
+| `ngss.4-PS4-3` | `u.science.ngss.4-ps4-3` | 4-PS4-3 | 4 | physical-science | 4-PS4-1, 3-5-ETS1-2 | pattern-coded message design; compares two designs on shared criteria | |
+| `ngss.4-LS1-1` | `u.science.ngss.4-ls1-1` | 4-LS1-1 | 4 | life-science | 1-LS1-1 | structures matched to survival/growth/behavior/reproduction jobs; claim + evidence for one | |
+| `ngss.4-LS1-2` | `u.science.ngss.4-ls1-2` | 4-LS1-2 | 4 | life-science | 4-LS1-1 | stimulus→sense organ→brain→response model; compares reflex vs remembered choice | |
+| `ngss.4-ESS1-1` | `u.science.ngss.4-ess1-1` | 4-ESS1-1 | 4 | earth-space-science | 3-LS4-1 | orders rock layers oldest→newest; fossil-in-layer as landscape evidence | |
+| `ngss.4-ESS2-2` | `u.science.ngss.4-ess2-2` | 4-ESS2-2 | 4 | earth-space-science | 2-ESS2-2 | marks clusters of mountains/volcanoes/quake zones; describes one pattern | |
+| `ngss.4-ESS3-1` | `u.science.ngss.4-ess3-1` | 4-ESS3-1 | 4 | earth-space-science | 4-PS3-2 | research chart: source, renewable?, one environmental effect; cites sources | |
+| `ngss.4-ESS3-2` | `u.science.ngss.4-ess3-2` | 4-ESS3-2 | 4 | earth-space-science | 3-ESS3-1, 3-5-ETS1-2 | 2+ hazard-impact-reduction solutions; compared on shared criteria | |
+| `aivo.science.5.average-repeated-trials` | `...science-practices.5.average-repeated-trials` | — | 5 | science-practices | 4.choose-tools-and-units | averages per condition; plots averages, why not single trial | aivoScope |
+| `aivo.science.5.claim-evidence-reasoning` | `...science-practices.5.claim-evidence-reasoning` | — | 5 | science-practices | 4.weigh-a-classmates-claim | CER paragraph with science-idea reasoning; identifies parts in a model paragraph | aivoScope |
+| `aivo.science.5.model-unseen-process` | `...science-practices.5.model-unseen-process` | — | 5 | science-practices | 4.revise-a-model | labeled model of unwatchable process; traces a full path | aivoScope |
+| `aivo.science.5.name-the-variables` | `...science-practices.5.name-the-variables` | — | 5 | science-practices | 4.plan-a-fair-test | labels independent/dependent variables; lists constants and why one matters | aivoScope |
+| `ngss.5-PS1-2` | `u.science.ngss.5-ps1-2` | 5-PS1-2 | 5 | physical-science | 5.average-repeated-trials | before/after weighing across melt/dissolve/mix; total unchanged | true prereq `ngss.5-PS1-1` attested (in-graph practice prereq used) |
+| `ngss.5-PS1-3` | `u.science.ngss.5-ps1-3` | 5-PS1-3 | 5 | physical-science | 4.choose-tools-and-units | measures properties of unknowns; identifies with 2+ recorded properties | |
+| `ngss.5-PS1-4` | `u.science.ngss.5-ps1-4` | 5-PS1-4 | 5 | physical-science | 5-PS1-3, 5.name-the-variables | mixes substance pairs, records; sorts by new-substance signs | |
+| `ngss.5-PS2-1` | `u.science.ngss.5-ps2-1` | 5-PS2-1 | 5 | physical-science | 5.claim-evidence-reasoning | objects fall toward Earth's center claim + globe model; 'down' differs by location | |
+| `ngss.5-PS3-1` | `u.science.ngss.5-ps3-1` | 5-PS3-1 | 5 | physical-science | 5-LS1-1 | sun→plants→food→warmth/motion energy diagram; names food energy's origin | |
+| `ngss.5-LS1-1` | `u.science.ngss.5-ls1-1` | 5-LS1-1 | 5 | life-science | 2-LS2-1 | water-only seedling / stable soil weight as evidence; answers the soil challenge | |
+| `ngss.5-LS2-1` | `u.science.ngss.5-ls2-1` | 5-LS2-1 | 5 | life-science | 5-LS1-1, 5.model-unseen-process | food web with decomposers + air/water/soil arrows; traces decay path | |
+| `ngss.5-ESS1-2` | `u.science.ngss.5-ess1-2` | 5-ESS1-2 | 5 | earth-space-science | 1-ESS1-2 | graphs shadow data, points out pattern; one seasonal pattern from charts | |
+| `ngss.5-ESS2-1` | `u.science.ngss.5-ess2-1` | 5-ESS2-1 | 5 | earth-space-science | 3-ESS2-2, 5.model-unseen-process | models two-sphere interaction; labels spheres | |
+| `ngss.5-ESS2-2` | `u.science.ngss.5-ess2-2` | 5-ESS2-2 | 5 | earth-space-science | 2-ESS2-3 | graph/proportional model of water reservoirs; little-fresh-water statement | |
+| `ngss.5-ESS3-1` | `u.science.ngss.5-ess3-1` | 5-ESS3-1 | 5 | earth-space-science | 4-ESS3-1 | one community protection practice from sources; how it protects, cited | |
+
+### Open flags for the SME (grades 4-5)
+
+- Three grade 4-5 physical-science skills lean on in-graph practice
+  prerequisites because their true disciplinary prerequisites are
+  attested cross-graph (see table notes): `4-PS4-1`, `4-PS4-2`
+  (1-PS4 light/sound), `5-PS1-2` (5-PS1-1 particle model). `4-PS3-2`
+  is a graph-local entry point for the same reason.
+- `ngss.5-PS2-1` is evidenced with "falls toward Earth's center";
+  NGSS 5-PS2-1's own framing is "directed down". The center framing is
+  what the globe-model evidence actually shows and avoids teaching
+  "down" as absolute; SME to confirm it is acceptable at grade 5
+  (sme_accuracy).
+- `ngss.5-LS1-1`'s soil-weight evidence is the classic Van Helmont-style
+  observation; stated as "barely changes" rather than "does not change"
+  for accuracy (minerals do come from soil). SME to confirm framing
+  (sme_accuracy).

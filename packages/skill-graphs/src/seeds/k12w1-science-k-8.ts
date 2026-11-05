@@ -920,5 +920,531 @@ export const k12w1ScienceK8: SkillGraph = {
         "Records where the model performed poorly or failed and names one improvement the results point to",
       ],
     },
+
+    // ---- Grade 4 ----
+    // Science practices
+    {
+      id: "aivo.science.4.choose-tools-and-units",
+      title: "Pick the right tool and unit",
+      description:
+        "I can choose the right tool and unit to measure something and record the value with its unit.",
+      subject: "science",
+      gradeBand: "4",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.2.measure-in-centimeters"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.4.choose-tools-and-units"],
+      evidenceStatements: [
+        "Chooses the right tool and unit to measure mass, volume, length, or temperature for a given task",
+        "Records each measurement with its unit and explains or shows why the chosen tool fit the job",
+      ],
+    },
+    {
+      id: "aivo.science.4.plan-a-fair-test",
+      title: "Keep it fair: one change at a time",
+      description:
+        "I can plan a test that changes just one thing and keeps everything else the same.",
+      subject: "science",
+      gradeBand: "4",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.3.frame-testable-question"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.4.plan-a-fair-test"],
+      evidenceStatements: [
+        "Plans an investigation naming the one variable to change and listing the conditions kept the same",
+        "Spots the unfairness in a flawed plan, such as two things changing at once, and fixes it",
+      ],
+    },
+    {
+      id: "aivo.science.4.revise-a-model",
+      title: "Make the model better",
+      description:
+        "I can change my model after new observations and explain what I changed and why.",
+      subject: "science",
+      gradeBand: "4",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.3.predict-with-model"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.4.revise-a-model"],
+      evidenceStatements: [
+        "Revises a drawn model after making new observations",
+        "Labels or tells what changed in the model and the observation that caused the change",
+      ],
+    },
+    {
+      id: "aivo.science.4.weigh-a-classmates-claim",
+      title: "Does the data back that claim?",
+      description:
+        "I can check whether the numbers in a data table really support someone else's claim.",
+      subject: "science",
+      gradeBand: "4",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.3.claim-because-evidence"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.4.weigh-a-classmates-claim"],
+      evidenceStatements: [
+        "Explains how specific values in a data table support or fail to support a classmate's claim",
+        "Suggests what extra data would settle the claim when the table is not enough",
+      ],
+    },
+
+    // Physical science
+    {
+      id: "ngss.4-PS3-2",
+      title: "Energy on the move",
+      description:
+        "I can gather evidence that sound, light, heat, and electric currents carry energy from place to place.",
+      subject: "science",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "NGSS", code: "4-PS3-2" }],
+      prerequisites: [],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.4-ps3-2"],
+      evidenceStatements: [
+        "Records observations from stations where sound, light, heat, or an electric circuit makes something happen at a distance",
+        "Uses two of the recorded observations as evidence that energy moved from one place to another",
+      ],
+      // Graph-local entry point: the true prerequisites (ngss.4-PS3-1,
+      // speed and energy, and the 1-PS4 light/sound skills) live in the
+      // attested ngss-science-3-8 and ngss-k2-physical-science graphs,
+      // which cannot be referenced cross-graph.
+      entryPoint: true,
+    },
+    {
+      id: "ngss.4-PS3-3",
+      title: "What happens when things collide?",
+      description:
+        "I can ask questions and predict how energy changes when two objects crash together.",
+      subject: "science",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "NGSS", code: "4-PS3-3" }],
+      prerequisites: ["ngss.4-PS3-2"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.4-ps3-3"],
+      evidenceStatements: [
+        "Asks a question and makes a prediction about what will change when two objects collide, such as marbles or carts",
+        "After the collision, describes where the energy appears to have gone — into motion, sound, heat, or shape change",
+      ],
+    },
+    {
+      id: "ngss.4-PS3-4",
+      title: "Build an energy changer",
+      description: "I can design and test a device that changes energy from one form to another.",
+      subject: "science",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "NGSS", code: "4-PS3-4" }],
+      prerequisites: ["ngss.4-PS3-2", "ngss.3-5-ETS1-3"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.4-ps3-4"],
+      evidenceStatements: [
+        "Builds and tests a device that converts energy, such as a rubber-band car or a simple circuit lighting a bulb",
+        "Names the energy form going in and the form coming out, and improves the device after a test",
+      ],
+    },
+    {
+      id: "ngss.4-PS4-1",
+      title: "Model a wave",
+      description:
+        "I can model waves to show their height and spacing and how they make things move.",
+      subject: "science",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "NGSS", code: "4-PS4-1" }],
+      // True disciplinary prerequisite (ngss.1-PS4-1, vibrations and
+      // sound) is attested in ngss-k2-physical-science; in-graph the
+      // skill leans on the model-revision practice it exercises.
+      prerequisites: ["aivo.science.4.revise-a-model"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.4-ps4-1"],
+      evidenceStatements: [
+        "Builds a wave model with a rope, spring, or water tray and points out amplitude (height) and wavelength (spacing)",
+        "Uses the model to show that waves can make a floating object move or bob in place",
+      ],
+    },
+    {
+      id: "ngss.4-PS4-2",
+      title: "How light lets us see",
+      description:
+        "I can model how light bounces off things and enters our eyes so we see them.",
+      subject: "science",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "NGSS", code: "4-PS4-2" }],
+      // True disciplinary prerequisite (ngss.1-PS4-2, light needed to
+      // see) is attested in ngss-k2-physical-science; in-graph the
+      // skill leans on the model-revision practice it exercises.
+      prerequisites: ["aivo.science.4.revise-a-model"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.4-ps4-2"],
+      evidenceStatements: [
+        "Draws or builds a model tracing light from a source, off an object, and into the eye",
+        "Uses the model to explain why the object cannot be seen when the light path is blocked or absent",
+      ],
+    },
+    {
+      id: "ngss.4-PS4-3",
+      title: "Send a message in code",
+      description:
+        "I can design ways to send information using patterns and compare which design works best.",
+      subject: "science",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "NGSS", code: "4-PS4-3" }],
+      prerequisites: ["ngss.4-PS4-1", "ngss.3-5-ETS1-2"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.4-ps4-3"],
+      evidenceStatements: [
+        "Designs a way to send a short message using a pattern, such as light flashes, drum beats, or symbols",
+        "Compares two pattern solutions against the same criteria, such as speed and accuracy, and picks one with reasons",
+      ],
+    },
+
+    // Life science
+    {
+      id: "ngss.4-LS1-1",
+      title: "Body parts with jobs",
+      description:
+        "I can argue that the inside and outside parts of plants and animals have jobs that help them live.",
+      subject: "science",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "NGSS", code: "4-LS1-1" }],
+      prerequisites: ["ngss.1-LS1-1"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.4-ls1-1"],
+      evidenceStatements: [
+        "Matches structures, such as thorns, heart, roots, or wings, to the survival, growth, behavior, or reproduction job each does",
+        "States a claim about one structure's job and supports it with observed or researched evidence",
+      ],
+    },
+    {
+      id: "ngss.4-LS1-2",
+      title: "Sense, think, react",
+      description:
+        "I can model how information from the senses travels to the brain and leads to an action.",
+      subject: "science",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "NGSS", code: "4-LS1-2" }],
+      prerequisites: ["ngss.4-LS1-1"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.4-ls1-2"],
+      evidenceStatements: [
+        "Builds or completes a model tracing a stimulus from a sense organ to the brain to a response, such as pulling a hand from heat",
+        "Uses the model to compare two responses, such as an instant reaction and a remembered choice",
+      ],
+    },
+
+    // Earth & space science
+    {
+      id: "ngss.4-ESS1-1",
+      title: "Read the rock layers",
+      description:
+        "I can use rock layers and the fossils in them to explain how a landscape changed over time.",
+      subject: "science",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "NGSS", code: "4-ESS1-1" }],
+      prerequisites: ["ngss.3-LS4-1"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.4-ess1-1"],
+      evidenceStatements: [
+        "Puts rock-layer cards or diagrams in order from oldest to newest and tells how they show change over time",
+        "Uses a fossil found in a layer, such as a shell high in a canyon wall, as evidence for how the place once looked",
+      ],
+    },
+    {
+      id: "ngss.4-ESS2-2",
+      title: "Patterns on Earth maps",
+      description:
+        "I can read maps to find patterns in where mountains, volcanoes, earthquakes, and oceans are.",
+      subject: "science",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "NGSS", code: "4-ESS2-2" }],
+      prerequisites: ["ngss.2-ESS2-2"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.4-ess2-2"],
+      evidenceStatements: [
+        "Marks or traces on a map where mountain ranges, volcanoes, earthquake zones, or ocean trenches cluster",
+        "Describes one pattern the map shows, such as volcanoes ringing an ocean",
+      ],
+    },
+    {
+      id: "ngss.4-ESS3-1",
+      title: "Where our energy comes from",
+      description:
+        "I can gather information on how people get energy from nature and how using it affects the environment.",
+      subject: "science",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "NGSS", code: "4-ESS3-1" }],
+      prerequisites: ["ngss.4-PS3-2"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.4-ess3-1"],
+      evidenceStatements: [
+        "Builds a chart from research showing energy sources, whether each is renewable, and one environmental effect of using it",
+        "Cites the sources used and compares two energy sources on one environmental effect",
+      ],
+    },
+    {
+      id: "ngss.4-ESS3-2",
+      title: "Plan for Earth's hazards",
+      description:
+        "I can come up with ways to protect people from earthquakes, floods, or volcanoes and compare them.",
+      subject: "science",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "NGSS", code: "4-ESS3-2" }],
+      prerequisites: ["ngss.3-ESS3-1", "ngss.3-5-ETS1-2"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.4-ess3-2"],
+      evidenceStatements: [
+        "Generates at least two solutions that reduce a chosen natural hazard's impact on people",
+        "Compares the solutions against shared criteria, such as cost and protection, and shows the comparison",
+      ],
+    },
+
+    // ---- Grade 5 ----
+    // Science practices
+    {
+      id: "aivo.science.5.average-repeated-trials",
+      title: "Average your trials",
+      description:
+        "I can average repeated trials to even out small differences and graph the averages.",
+      subject: "science",
+      gradeBand: "5",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.4.choose-tools-and-units"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.5.average-repeated-trials"],
+      evidenceStatements: [
+        "Computes the average of repeated trial measurements for each condition",
+        "Plots the averages on a graph and tells why averaging beats trusting a single trial",
+      ],
+    },
+    {
+      id: "aivo.science.5.claim-evidence-reasoning",
+      title: "Claim, evidence, reasoning",
+      description:
+        "I can write a paragraph that states a claim, gives my data as evidence, and links them with a science idea.",
+      subject: "science",
+      gradeBand: "5",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.4.weigh-a-classmates-claim"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.5.claim-evidence-reasoning"],
+      evidenceStatements: [
+        "Writes a claim-evidence-reasoning paragraph where the reasoning names the science idea connecting the data to the claim",
+        "Identifies the claim, the evidence, and the reasoning parts in a peer's or model paragraph",
+      ],
+    },
+    {
+      id: "aivo.science.5.model-unseen-process",
+      title: "Model what you cannot watch",
+      description:
+        "I can model a process that cannot be watched directly and trace a full path through it.",
+      subject: "science",
+      gradeBand: "5",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.4.revise-a-model"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.5.model-unseen-process"],
+      evidenceStatements: [
+        "Creates a labeled model of a process that cannot be watched directly, such as water cycling",
+        "Traces one complete path through the model, naming each step in order",
+      ],
+    },
+    {
+      id: "aivo.science.5.name-the-variables",
+      title: "Name the variables",
+      description:
+        "I can name the variable I change, the one I measure, and what I keep constant.",
+      subject: "science",
+      gradeBand: "5",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.4.plan-a-fair-test"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.5.name-the-variables"],
+      evidenceStatements: [
+        "Labels the independent (changed) and dependent (measured) variables in a planned investigation",
+        "Lists the conditions held constant and tells why one of them matters",
+      ],
+    },
+
+    // Physical science
+    {
+      id: "ngss.5-PS1-2",
+      title: "Weight doesn't vanish",
+      description:
+        "I can measure to show that total weight stays the same when stuff melts, dissolves, or is mixed.",
+      subject: "science",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "NGSS", code: "5-PS1-2" }],
+      // True disciplinary prerequisite (ngss.5-PS1-1, particle model)
+      // is attested in ngss-science-3-8; in-graph the skill leans on
+      // the measurement practice it exercises.
+      prerequisites: ["aivo.science.5.average-repeated-trials"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.5-ps1-2"],
+      evidenceStatements: [
+        "Weighs materials before and after a change such as melting ice or dissolving sugar, keeping everything in the container",
+        "Tables or graphs the before-and-after weights and states that the total stayed the same whatever the change",
+      ],
+    },
+    {
+      id: "ngss.5-PS1-3",
+      title: "Identify the mystery material",
+      description: "I can use measured properties to figure out which material something is.",
+      subject: "science",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "NGSS", code: "5-PS1-3" }],
+      prerequisites: ["aivo.science.4.choose-tools-and-units"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.5-ps1-3"],
+      evidenceStatements: [
+        "Measures or observes properties such as hardness, color, solubility, or response to a magnet for unknown samples",
+        "Matches each sample to a known material using at least two recorded properties",
+      ],
+    },
+    {
+      id: "ngss.5-PS1-4",
+      title: "Did mixing make something new?",
+      description:
+        "I can test whether mixing two substances makes a new substance or just a mixture.",
+      subject: "science",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "NGSS", code: "5-PS1-4" }],
+      prerequisites: ["ngss.5-PS1-3", "aivo.science.5.name-the-variables"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.5-ps1-4"],
+      evidenceStatements: [
+        "Mixes pairs of substances, such as baking soda and vinegar or sand and water, and records what happens",
+        "Uses signs such as fizzing, color change, or temperature change to sort the mixes into new-substance and no-new-substance groups",
+      ],
+    },
+    {
+      id: "ngss.5-PS2-1",
+      title: "Gravity pulls toward Earth's center",
+      description:
+        "I can argue with evidence that Earth's gravity pulls objects toward the planet, which we call down.",
+      subject: "science",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "NGSS", code: "5-PS2-1" }],
+      prerequisites: ["aivo.science.5.claim-evidence-reasoning"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.5-ps2-1"],
+      evidenceStatements: [
+        "States the claim that dropped objects everywhere on Earth fall toward its center and supports it with observations or a globe model",
+        "Uses the globe model to show why 'down' points in different directions for people on opposite sides of Earth",
+      ],
+    },
+    {
+      id: "ngss.5-PS3-1",
+      title: "Sunlight on your plate",
+      description:
+        "I can use a model to show that the energy in food started as sunlight captured by plants.",
+      subject: "science",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "NGSS", code: "5-PS3-1" }],
+      prerequisites: ["ngss.5-LS1-1"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.5-ps3-1"],
+      evidenceStatements: [
+        "Builds or completes a diagram tracing energy from the sun, to plants, to an animal's food, to body warmth and motion",
+        "Uses the diagram to answer where the energy in a named food originally came from",
+      ],
+    },
+
+    // Life science
+    {
+      id: "ngss.5-LS1-1",
+      title: "What plants are made from",
+      description:
+        "I can argue from evidence that plants build their bodies mostly from air and water, not soil.",
+      subject: "science",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "NGSS", code: "5-LS1-1" }],
+      prerequisites: ["ngss.2-LS2-1"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.5-ls1-1"],
+      evidenceStatements: [
+        "Uses evidence, such as a seedling grown in water alone or a potted plant gaining weight while the soil's weight barely changes, to support the claim that plant material comes chiefly from air and water",
+        "Answers the challenge 'doesn't it all come from soil?' by pointing to the recorded evidence",
+      ],
+    },
+    {
+      id: "ngss.5-LS2-1",
+      title: "Matter moves through the food web",
+      description:
+        "I can model how matter cycles among plants, animals, decomposers, and the environment.",
+      subject: "science",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "NGSS", code: "5-LS2-1" }],
+      prerequisites: ["ngss.5-LS1-1", "aivo.science.5.model-unseen-process"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.5-ls2-1"],
+      evidenceStatements: [
+        "Builds a food-web model that includes plants, animals, decomposers, air, water, and soil, with arrows showing matter moving",
+        "Traces matter from a dead organism through decomposers back into soil, air, or water on the model",
+      ],
+    },
+
+    // Earth & space science
+    {
+      id: "ngss.5-ESS1-2",
+      title: "Graph the sky's patterns",
+      description:
+        "I can graph sky data to reveal daily and seasonal patterns of shadows, day length, and stars.",
+      subject: "science",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "NGSS", code: "5-ESS1-2" }],
+      prerequisites: ["ngss.1-ESS1-2"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.5-ess1-2"],
+      evidenceStatements: [
+        "Graphs recorded data on shadow length or direction through a day and points out the pattern",
+        "Uses graphed or charted data to describe one seasonal pattern, such as different constellations appearing or day length changing",
+      ],
+    },
+    {
+      id: "ngss.5-ESS2-1",
+      title: "Earth's systems talk to each other",
+      description:
+        "I can model one example of Earth's air, water, land, and living things affecting one another.",
+      subject: "science",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "NGSS", code: "5-ESS2-1" }],
+      prerequisites: ["ngss.3-ESS2-2", "aivo.science.5.model-unseen-process"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.5-ess2-1"],
+      evidenceStatements: [
+        "Models one interaction between two Earth systems, such as rain carving land or forests adding moisture to the air",
+        "Labels which spheres — geosphere, hydrosphere, atmosphere, biosphere — the model's parts belong to",
+      ],
+    },
+    {
+      id: "ngss.5-ESS2-2",
+      title: "Earth's water budget",
+      description:
+        "I can graph how much of Earth's water is salty and how little is fresh, and where each kind is.",
+      subject: "science",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "NGSS", code: "5-ESS2-2" }],
+      prerequisites: ["ngss.2-ESS2-3"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.5-ess2-2"],
+      evidenceStatements: [
+        "Builds a graph or proportional model of Earth's water distributed among oceans, ice, groundwater, lakes, and rivers",
+        "Uses the graph to support a statement about how little fresh liquid water is available",
+      ],
+    },
+    {
+      id: "ngss.5-ESS3-1",
+      title: "Science protecting Earth at home",
+      description:
+        "I can research real ways communities use science ideas to protect land, water, air, or living things.",
+      subject: "science",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "NGSS", code: "5-ESS3-1" }],
+      prerequisites: ["ngss.4-ESS3-1"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.5-ess3-1"],
+      evidenceStatements: [
+        "Gathers information from provided sources about one community practice, such as watershed protection or a recycling program",
+        "Reports how the practice protects a resource, citing the sources used",
+      ],
+    },
   ],
 };

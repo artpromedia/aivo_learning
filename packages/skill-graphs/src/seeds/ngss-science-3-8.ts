@@ -79,6 +79,12 @@ export const ngssScience3To8: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "NGSS", code: "4-PS3-1" }],
       prerequisites: ["ngss.3-PS2-1"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.4-ps3-1"],
+      evidenceStatements: [
+        "Explains, after rolling the same ball at different speeds into a cup or block, that the faster ball moved the target farther because it carried more energy",
+        "Uses observations from two collisions to state, write, or select which moving object had more energy and the evidence for it",
+      ],
     },
     {
       id: "ngss.4-ESS2-1",
@@ -89,6 +95,16 @@ export const ngssScience3To8: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "NGSS", code: "4-ESS2-1" }],
       prerequisites: [],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.4-ess2-1"],
+      evidenceStatements: [
+        "Runs a tray or stream-table test and records how moving water, ice, wind, or plant roots broke down or carried away material",
+        "Measures or compares before-and-after amounts of material moved and matches each change to its cause",
+      ],
+      // Graph-local entry point: the K-2 earth-change grounding
+      // (2-ESS1-1 and peers) lives in the k12w1-science-k-8 expansion
+      // graph, which cannot be referenced cross-graph.
+      entryPoint: true,
     },
 
     // ---- Grade 5 ----
@@ -101,6 +117,16 @@ export const ngssScience3To8: SkillGraph = {
       gradeBand: "5",
       frameworkRefs: [{ framework: "NGSS", code: "5-PS1-1" }],
       prerequisites: [],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.5-ps1-1"],
+      evidenceStatements: [
+        "Builds or draws a model with dots or beads showing that a smell spreading, sugar dissolving, or a balloon inflating is explained by particles too small to see",
+        "Uses the model to explain, in speech, writing, or selection, where the 'invisible' matter is in a named everyday case",
+      ],
+      // Graph-local entry point: the K-2 matter grounding (2-PS1-1/4)
+      // lives in the attested ngss-k2-physical-science graph, which
+      // cannot be referenced cross-graph.
+      entryPoint: true,
     },
     {
       id: "ngss.5-ESS1-1",
@@ -111,6 +137,16 @@ export const ngssScience3To8: SkillGraph = {
       gradeBand: "5",
       frameworkRefs: [{ framework: "NGSS", code: "5-ESS1-1" }],
       prerequisites: [],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.5-ess1-1"],
+      evidenceStatements: [
+        "States the claim that the sun looks brightest because it is the closest star and supports it with a distance comparison, such as identical flashlights viewed near and far",
+        "Orders star cards by distance from Earth and matches each to how bright it would appear in our sky",
+      ],
+      // Graph-local entry point: the grade-1 sky-patterns grounding
+      // (1-ESS1-1/2) lives in the k12w1-science-k-8 expansion graph,
+      // which cannot be referenced cross-graph.
+      entryPoint: true,
     },
 
     // ---- Grade 6 (MS- pack, anchored to grade 6) ----
