@@ -304,10 +304,58 @@ test.describe("baseline readiness — real services", () => {
     expect(parentAfter.assessmentStatus).toBe("completed");
   });
 
+  test("FD-2: an unsure primary-parent access profile stays startable and starts discovery", async () => {
+    const fam = await newFamily();
+
+    // The canonical wire shape is pinned by the web builder test:
+    // apps/web/src/server/__tests__/assessment-submit-outbox.test.ts, BD-1
+    // "I'm not sure" on the access trio maps to explicit "unknown" values.
+    // responseMethod is the canonical endpoint field for responseMethod.method.
+    const submission = await http("POST", `${A()}/api/assessments/parent`, {
+      token: fam.parentToken,
+      body: {
+        learnerId: fam.learnerId,
+        additionalResponses: {
+          evidenceContext: {
+            "communicationMode.mode": { knowledge: "unsure" },
+            "deviceInteraction.mode": { knowledge: "not_observed" },
+            "responseMethod.method": { knowledge: "not_applicable" },
+          },
+          respondentRole: "parent",
+          respondentRelationship: "parent",
+        },
+        clientAssessmentId: `fd2:${fam.learnerId}`,
+        sourcePlatform: "web",
+        communicationMode: "unknown",
+        deviceInteraction: "unknown",
+        responseMethod: "unknown",
+        diagnoses: [],
+        submitterRelationship: "parent",
+      },
+    });
+    expect(submission.status, JSON.stringify(submission.json)).toBe(200);
+    expect(submission.json.assessment.id).toBeTruthy();
+    const assessment = submission.json.assessment;
+    expect(assessment.communicationMode).toBe("unknown");
+    expect(assessment.deviceInteraction).toBe("unknown");
+    expect(assessment.responseMethod).toBe("unknown");
+
+    const view = await readiness(fam.learnerId, fam.parentToken);
+    expect(view.canStart).toBe(true);
+    expect(view.blockers).toEqual([]);
+
+    const start = await http("POST", `${A()}/api/baseline/${fam.learnerId}/start`, {
+      token: fam.parentToken,
+      body: {},
+    });
+    expect(start.status, JSON.stringify(start.json)).toBe(200);
+    expect(start.json.sessionId).toBeTruthy();
+  });
+
   // ═══════════════════════════════════════════════════════════════════════
-  // BD-1 item 2 — guardian consent gates readiness and the direct start.
+  // FD-2 + BD-1 item 2 — guardian consent gates readiness and direct start.
   // ═══════════════════════════════════════════════════════════════════════
-  test("BD-1: missing guardian consent blocks canStart with its own code; recording consent flips it", async () => {
+  test("FD-2: guardian consent blocks and then permits discovery start", async () => {
     const fam = await newFamily("3", { withConsent: false });
     await submitParentAssessment(fam.learnerId, fam.parentToken);
 
@@ -316,14 +364,123 @@ test.describe("baseline readiness — real services", () => {
     expect(blocked.blockers.map((b: any) => b.code)).toContain("required_guardian_consent");
     expect(blocked.nextActions.map((a: any) => a.action)).toContain("record_consent");
 
-    await stack.sql(
-      `INSERT INTO consents (tenant_id, subject_id, subject_type, consent_type, granted, actor_id, actor_role, method)
-       VALUES ($1, $2, 'learner', 'child_data_collection', true, $3, 'parent', 'in_app_attestation')`,
-      [fam.tenantId, fam.learnerId, fam.parent.id],
+    const blockedStart = await http("POST", `${A()}/api/baseline/${fam.learnerId}/start`, {
+      token: fam.parentToken,
+      body: {},
+    });
+    expect(blockedStart.status).toBe(409);
+    expect(blockedStart.json.code).toBe("guardian_consent_required");
+    expect(blockedStart.json.readiness.canStart).toBe(false);
+
+    // Record the grant through the real data-governance ledger, as the web
+    // onboarding consent flow does.
+    const consent = await http(
+      "POST",
+      `${stack.dgovUrl}/api/data-governance/internal/consents`,
+      {
+        serviceToken: stack.internalToken,
+        body: {
+          tenantId: fam.tenantId,
+          subjectId: fam.learnerId,
+          consentTypes: ["child_data_collection"],
+          granted: true,
+          actorId: fam.parent.id,
+          actorRole: "parent",
+          source: "e2e-baseline-readiness",
+        },
+      },
     );
+    expect(consent.status, JSON.stringify(consent.json)).toBe(200);
+
     const ready = await readiness(fam.learnerId, fam.parentToken);
     expect(ready.canStart).toBe(true);
     expect(ready.blockers).toEqual([]);
+
+    const start = await http("POST", `${A()}/api/baseline/${fam.learnerId}/start`, {
+      token: fam.parentToken,
+      body: {},
+    });
+    expect(start.status, JSON.stringify(start.json)).toBe(200);
+    expect(start.json.sessionId).toBeTruthy();
+  });
+
+  test("FD-2: a teacher submission cannot substitute for the primary parent's required assessment", async () => {
+    const fam = await newFamily();
+    const teacher = await acceptedMember(fam, "TEACHER", "FD-2 Teacher");
+    await putRequirements(fam.learnerId, fam.parentToken, [
+      { evidenceType: "teacher_assessment", requirementScope: "role_any", required: true },
+    ]);
+
+    const beforeTeacher = await readiness(fam.learnerId, fam.parentToken);
+    expect(beforeTeacher.canStart).toBe(false);
+    expect(requiredEntry(beforeTeacher, "parent_assessment").completionStatus).toBe("pending");
+    expect(beforeTeacher.blockers.map((b: any) => b.code)).toContain(
+      "required_assessment_incomplete",
+    );
+
+    await submitTeacherAssessment(fam.learnerId, teacher.token);
+
+    const parentView = await readiness(fam.learnerId, fam.parentToken);
+    expect(parentView.canStart).toBe(false);
+    expect(requiredEntry(parentView, "parent_assessment").completionStatus).toBe("pending");
+    expect(requiredEntry(parentView, "teacher_assessment").completionStatus).toBe("completed");
+    expect(parentView.blockers.map((b: any) => b.code)).toContain(
+      "required_assessment_incomplete",
+    );
+
+    const teacherView = await readiness(fam.learnerId, teacher.token);
+    expect(teacherView.canStart).toBe(false);
+    expect(requiredEntry(teacherView, "teacher_assessment").completionStatus).toBe("completed");
+
+    await submitParentAssessment(fam.learnerId, fam.parentToken);
+    const ready = await readiness(fam.learnerId, fam.parentToken);
+    expect(ready.canStart).toBe(true);
+    expect(requiredEntry(ready, "parent_assessment").completionStatus).toBe("completed");
+    expect(requiredEntry(ready, "teacher_assessment").completionStatus).toBe("completed");
+  });
+
+  test("FD-2: a caregiver's canonical submission does not overwrite the primary parent's learner access profile", async () => {
+    const fam = await newFamily();
+    await submitParentAssessment(fam.learnerId, fam.parentToken, {
+      communicationMode: "verbal",
+      deviceInteraction: "independent",
+      responseMethod: "touch_select",
+    });
+    const [parentLearner] = await stack.sql<any>(
+      `SELECT functioning_level, communication_mode FROM learners WHERE id = $1`,
+      [fam.learnerId],
+    );
+    expect(parentLearner.functioning_level).toBe("STANDARD");
+    expect(parentLearner.communication_mode).toBe("verbal");
+
+    const caregiver = await acceptedMember(fam, "CAREGIVER", "FD-2 Caregiver");
+    const submission = await http("POST", `${A()}/api/assessments/parent`, {
+      token: caregiver.token,
+      body: {
+        learnerId: fam.learnerId,
+        communicationMode: "aac_device",
+        deviceInteraction: "guided",
+        responseMethod: "touch_select",
+        submitterRelationship: "caregiver",
+      },
+    });
+    expect(submission.status, JSON.stringify(submission.json)).toBe(200);
+    expect(submission.json.assessment.submitterRelationship).toBe("caregiver");
+
+    const [afterCaregiver] = await stack.sql<any>(
+      `SELECT functioning_level, communication_mode FROM learners WHERE id = $1`,
+      [fam.learnerId],
+    );
+    expect(afterCaregiver.functioning_level).toBe(parentLearner.functioning_level);
+    expect(afterCaregiver.communication_mode).toBe(parentLearner.communication_mode);
+
+    const caregiverRows = await stack.sql<any>(
+      `SELECT id, communication_mode, submitter_relationship FROM parent_assessments
+       WHERE learner_id = $1 AND submitted_by = $2 AND submitter_relationship = 'caregiver'`,
+      [fam.learnerId, caregiver.user.id],
+    );
+    expect(caregiverRows).toHaveLength(1);
+    expect(caregiverRows[0].communication_mode).toBe("aac_device");
   });
 
   // ═══════════════════════════════════════════════════════════════════════

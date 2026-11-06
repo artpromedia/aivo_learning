@@ -622,7 +622,7 @@ jobs:
   # without E2E_BASELINE_STACK=1, so the `api` project never executed it; this
   # job sets it and runs the spec through its own config. The runner FAILS
   # (never skips) on missing prerequisites, fails on any skipped test, and
-  # enforces a ran-count floor (BASELINE_READINESS_MIN_PASSED=17, every
+  # enforces a ran-count floor (BASELINE_READINESS_MIN_PASSED=20, every
   # scenario), so it can never become a green no-op.
   baseline-readiness:
     runs-on: ubuntu-latest
