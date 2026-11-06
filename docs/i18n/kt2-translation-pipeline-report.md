@@ -4,16 +4,23 @@
   `claude/kt1-content-variants` at `5a6c5367`. The PR is stacked on K-T1.
 - **Design note:** `kt2-translation-pipeline-design.md`.
 - **Draft PR:** opened by the coordinator.
+- **Amended 2026-11-06:** the owner decided open decision 1, "let it call
+  the ai-gateway". ai-svc now admits the `content-pipeline` surface as a
+  content surface (decision 8, design note section 3a), and the live
+  preflight passes on it.
 - **Nothing was merged, deployed, flagged or configured.**
-  - No real provider or gateway call was made: every draft in this work
-    came from the deterministic fake provider.
+  - No real provider or gateway call was made, and no live translation
+    was run: every draft in this work came from the deterministic fake
+    provider, or, in one test, from a stub of the gateway contract (a fake
+    `fetch`, no network) writing into a temporary copy of the data.
+  - ai-svc is changed in this branch but not deployed.
   - No variant file was added to the package's data. No variant is
     `reviewed`, no reviewer is set, and no certification record was
     touched.
   - Learners are served exactly what they were before: nothing serves
     variants yet.
 
-## Decisions recorded (prompt defaults)
+## Decisions recorded (prompt defaults, and the owner's decision 8)
 
 1. **A repository script, not a service job.** It reaches the platform's
    AI gateway, ai-svc, the way server code does today: over internal HTTP,
@@ -37,6 +44,10 @@
    failure report, never to a variant file.
 7. **The gateway's central router decides self-hosted or hosted.** The
    route is recorded in `provider`, and `--self-hosted-only` is available.
+8. **The owner's decision (formerly open decision 1): the pipeline may
+   call the AI gateway.** ai-svc admits `content-pipeline` as a content
+   surface: routed as synthetic traffic, and refused if any learner-shaped
+   field is present.
 
 ## What was built, by brief item
 
@@ -100,9 +111,48 @@
   - culturally neutral examples, never changing real names, places or
     events, with social studies kept as is (L-5);
   - the locale's currency, except where a math unit teaches US money.
-- **Refusal today:** ai-svc's closed `SURFACES` vocabulary does not admit
-  `content-pipeline`. The preflight reads it from this checkout and
-  refuses a live run (open decision 1). ai-svc is not changed here.
+- **Admitted (decision 8):** the preflight reads `SURFACES`, the request
+  literal and `CONTENT_SURFACES` from this checkout's ai-svc and passes.
+  It refuses an older ai-svc that does not admit the surface, or one that
+  admits it but not as a content surface. The other five conditions still
+  apply.
+
+**ai-svc: the `content-pipeline` surface (decision 8)**
+- **Files:**
+  - `services/ai-svc/src/ai_svc/routes/brain_generate.py`;
+  - `services/ai-svc/src/ai_svc/routing/signals.py`;
+  - tests in `services/ai-svc/tests/test_brain_generate_route.py`.
+
+  The schema version `aivo.brain-generate.v1` is unchanged.
+- **Vocabulary:** `SURFACES` and `BrainGenerateRequest.surface` gain
+  `content-pipeline`. `CONTENT_SURFACES = ("content-pipeline",)` names the
+  surfaces that carry content, never a learner.
+- **No learner data:** on a content surface, any of these is refused with
+  `422 validation-failed` (details name the fields), before any learner
+  lookup, budget check, gateway call or audit:
+  - a learner-bound purpose;
+  - a `learner_id`, even empty;
+  - non-blank `governed_context`;
+  - `third_party_ai_consent: true`;
+  - a pinned `model_family`.
+- **Synthetic traffic:** the routing context is built with
+  `for_brain(..., is_synthetic=True)`, so the gateway declares
+  `trafficDataClass: synthetic` to the serving plane. Every other surface
+  stays `real_learner`.
+- **Audit:** `AI_BRAIN_GENERATED` gains `trafficDataClass`, for every
+  surface.
+- **Unchanged:** the web BFF and brain-svc surfaces, purposes, learner
+  checks, budgets, receipts and hosted-fallback rules. A content request
+  is `caller-asserted` (no learner to verify).
+- **Kept in sync:**
+  - brain-svc's parity test still parses this file and passes;
+  - the pipeline's own vitest checks the twin literals (caps, path,
+    surfaces) against it;
+  - `docs/aivo-model-program/ARCHITECTURE_OWNERSHIP_MAP.md` gains section
+    4b for this caller.
+
+  The CC-06 evidence files are a point-in-time inventory and were not
+  edited.
 
 **3. Check every draft**
 
@@ -215,20 +265,33 @@ out.
 
 ## Changes to existing tests
 
-None. No existing test was edited, skipped or deleted. K-T1's 95 package
-tests and 8 node tests pass unchanged.
+None of the tests that existed before this branch was edited, skipped or
+deleted. K-T1's 95 package tests and 8 node tests, ai-svc's 2,154 and
+brain-svc's parity tests pass unchanged; the ai-svc route file only gained
+tests at its end.
+
+Within this branch, two K-T2 tests asserted the refusal before the owner's
+decision. They now assert the decided behaviour:
+- the vitest preflight test reads the real contract as admitting, and
+  keeps the old contract as a refused case;
+- the node `--live` test is refused only for missing configuration, and a
+  new test drives the live path through the stub gateway.
 
 ## Tests and commands
 
 | Check | Result |
 |---|---|
-| `pnpm --filter @aivo/content-variants test` (vitest) | 13 files, 175/175 (K-T1 95; K-T2 80: checks 35, providers 13, requests 13, plan and run 19) |
+| `pnpm --filter @aivo/content-variants test` (vitest) | 13 files, 178/178 (K-T1 95; K-T2 83: checks 35, providers 16, requests 13, plan and run 19) |
 | `pnpm --filter @aivo/content-variants typecheck`; `pnpm turbo typecheck --filter=@aivo/content-variants...` | clean; 5/5 tasks |
 | `tsc --noEmit` over the package sources and all tests (ad hoc config in the scratchpad, not committed) | clean |
 | `pnpm --filter @aivo/content-variants build` | clean |
-| The CI step as written: `pnpm turbo build --filter=@aivo/content-variants... --filter=@aivo/lesson-shell...`, `pnpm i18n:content-variants`, `pnpm i18n:content-variants:test`, `pnpm i18n:content-translate:test` | 12/12 build tasks; 0 errors, 0 warnings (also `--strict`); 8/8; 10/10 |
+| The CI step as written: `pnpm turbo build --filter=@aivo/content-variants... --filter=@aivo/lesson-shell...`, `pnpm i18n:content-variants`, `pnpm i18n:content-variants:test`, `pnpm i18n:content-translate:test` | 12/12 build tasks; 0 errors, 0 warnings (also `--strict`); 8/8; 11/11 |
 | `node scripts/i18n/content-translate.mjs --plan` | exit 0 (the plan above) |
-| `node scripts/i18n/content-translate.mjs --live` (no configuration) | exit 1, five reasons; no network call |
+| `node scripts/i18n/content-translate.mjs --live` (no configuration) | exit 1, four reasons (URL, token, budget tenant, limit); the contract is no longer one; no network call |
+| ai-svc full suite, `cd services/ai-svc && python -m pytest -q` (Python 3.13 venv with `requirements.txt` and `requirements-dev.txt`) | 2,167 passed, 15 skipped, 0 failed. The baseline before the change was 2,154 passed, 15 skipped. |
+| ai-svc `tests/test_brain_generate_route.py` | 59/59 (13 new). With only the ai-svc source change stashed, 12 of the 13 fail. The vendor-model refusal passes either way, because both versions answer 422. |
+| ai-svc `ruff check services/ai-svc` (ruff 0.15.8) and `mypy` (2.3.0, as CI pins) | all checks passed; no issues in 125 files |
+| brain-svc `tests/test_llm_gateway_parity.py` and `tests/test_ai_svc_client.py` (they parse ai-svc's brain-generate source) | 56/56 |
 | `node --test` on the CI-script tests that read `ci.yml`: verify-candidate-evidence, production-mutation-graph, db-certification, reusable-workflow-permissions; and `scripts/__tests__/check-branch-protection.test.mjs` | 317/317 and 12/12 |
 | `node scripts/ci/check-reusable-workflow-permissions.mjs` | passes |
 | `pnpm i18n:single-registry` | 0 findings. My first draft had two literal locale lists; they now derive from one per-locale script table. |
@@ -255,21 +318,24 @@ Run-level negative cases:
 - invalid data refuses the run;
 - a 4xx stops it;
 - a write into the package's own data from a dry run is refused;
-- a live run is refused without each preflight condition, and by the real
-  ai-svc contract.
+- a live run is refused without each preflight condition, and by an
+  ai-svc that does not admit the surface as a content surface;
+- on ai-svc, each learner-shaped field on the content surface is refused
+  before any lookup or gateway call.
 
 **Not run here:**
 - repository-wide `pnpm turbo typecheck`, `lint` and `test`. Only the
   touched package and its dependents were run. The package has no `lint`
   script, and `scripts/` is not in a turbo lint task.
-- ai-svc's pytest suite: ai-svc is not changed.
+- ai-svc's real-database suites in CI (they need a migrated Postgres); the
+  route tests fake the gateway and the learner lookup.
 - `apps/web` and mobile bundles: nothing they import changed.
 
 ## Operator steps (not performed)
 
-1. Decide open decision 1. If the surface is admitted, the CC-06 owners
-   add `content-pipeline` to ai-svc's `SURFACES` and
-   `BrainGenerateRequest.surface`, and optionally `traffic_data_class`.
+1. Deploy ai-svc with this change before the first live run. The preflight
+   reads the checkout, so against an older deployment the first call gets
+   a 422 and the run stops (a 4xx stops it) without saving a draft.
 2. Provision an isolated budget tenant id for translation. In the
    operator's shell only, set `AIVO_CONTENT_TRANSLATE_BUDGET_TENANT`,
    `AI_SVC_URL` and the internal token. Nothing is stored in the
@@ -289,8 +355,8 @@ Run-level negative cases:
 ## Open decisions
 
 The design note lists them in full:
-1. Admitting the caller in ai-svc (`content-pipeline` surface, and
-   synthetic traffic class), or a dedicated translation route.
+1. **Decided by the owner (2026-11-06):** admit the caller in ai-svc
+   (decision 8). The numbering of the rest is kept.
 2. Hosted drafts: the central router's decision (default), or
    `--self-hosted-only` for every run.
 3. How English review is recorded for lesson templates and scenes.

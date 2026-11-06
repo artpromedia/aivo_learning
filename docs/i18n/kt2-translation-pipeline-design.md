@@ -13,6 +13,12 @@ default is a dry run with a deterministic fake provider. No variant is
 `reviewed`, no reviewer is set, and learners are served exactly what they
 were before (nothing serves variants yet; K-T0 owns serving).
 
+**Amended 2026-11-06 after the owner decided open decision 1:** admit the
+pipeline as a gateway caller ("let it call the ai-gateway"). ai-svc now
+admits the `content-pipeline` surface as a content surface (section 3a,
+decision 8). "What the code does today" below describes the base, before
+that change.
+
 ## What the code does today (checked)
 
 **K-T1, the format this builds on** (`packages/content-variants`):
@@ -121,6 +127,9 @@ strings; 1,136 contain digits; none contains `{…}` or `<tag>` markup.
   `collectEnglishUnits`), reads and writes the data directory, and writes
   the reports.
 - **`scripts/i18n/content-translate.mjs`**: the CLI.
+- **`services/ai-svc`** (decision 8): `routes/brain_generate.py` admits the
+  `content-pipeline` surface as a content surface, and
+  `routing/signals.py` `for_brain` takes `is_synthetic`. See section 3a.
 
 **Why a script and not a service job:** the gateway is reached over
 internal HTTP, as the bank-candidate authoring script and the lesson eval
@@ -249,15 +258,52 @@ hold:
    used);
 4. `AIVO_CONTENT_TRANSLATE_BUDGET_TENANT` is set;
 5. `--limit` bounds the run;
-6. ai-svc's contract in this checkout admits the surface. The schema
-   version and `SURFACES` are read from
+6. ai-svc's contract in this checkout admits the surface as a content
+   surface. The schema version, `PURPOSES`, `SURFACES`,
+   `BrainGenerateRequest.surface` and `CONTENT_SURFACES` are read from
    `services/ai-svc/src/ai_svc/routes/brain_generate.py`, the same
    twin-literal check brain-svc's parity test makes.
 
-**Today item 6 fails.** `content-pipeline` is not in `SURFACES`, so a live
-run is refused with that reason (open decision 1). The script does not
-change ai-svc. `--self-hosted-only` turns any hosted-fallback answer into a
+Item 6 passes on this branch (decision 8). The other five still apply.
+The preflight reads the checkout, not the deployed service: an ai-svc
+deployment older than this change answers 422 on the first call, and a 4xx
+stops the run. `--self-hosted-only` turns any hosted-fallback answer into a
 `route_not_allowed` failure.
+
+### 3a. The ai-svc side (decision 8)
+
+`routes/brain_generate.py`, schema `aivo.brain-generate.v1` unchanged:
+- **Vocabulary.** `SURFACES` and `BrainGenerateRequest.surface` gain
+  `content-pipeline`. A new `CONTENT_SURFACES = ("content-pipeline",)`
+  names the surfaces that carry program-authored content, never a learner.
+- **Closed to learner data.** On a content surface the route refuses with
+  `422 validation-failed`, naming the fields, before any learner lookup,
+  budget check or gateway call, when any of these is present:
+  - a learner-bound purpose (anything but `brain_generic`);
+  - a `learner_id` (even an empty one);
+  - a non-blank `governed_context`;
+  - `third_party_ai_consent: true`;
+  - a pinned `model_family`.
+
+  A pinned family is refused because the routing context, which carries
+  the synthetic class, is built only when the central router decides.
+- **Synthetic traffic.** `for_brain(..., is_synthetic=True)` builds the
+  routing context for a content surface. The gateway then declares
+  `trafficDataClass: synthetic` to the serving plane
+  (`llm_gateway._traffic_data_class`), the same class the lesson eval and
+  the pre-generation job use. Every other surface stays `real_learner`. As
+  for any synthetic request, the router's rollout stages treat it as
+  program-authored traffic (`routing/flags.py`, `resolve_mode`).
+- **Audit.** `AI_BRAIN_GENERATED` records `trafficDataClass` for every
+  surface (an added key; nothing else in the record changes).
+- **Unchanged:** the web BFF and brain-svc surfaces, their purposes and
+  learner checks, the tenant consistency check, budgets, receipts and the
+  hosted-fallback rules. A content request has no learner, so its tenant
+  stays `caller-asserted` and the hosted fallback follows operator policy
+  (open decision 2).
+
+The pipeline's body already sends none of the refused fields
+(`assertGatewayBody`), so the client and the route enforce the same rule.
 
 **(b) Fake provider** (`fake-provider.ts`), used by tests and by the
 default `--dry-run`. It needs no network or environment and is
@@ -437,6 +483,8 @@ Exit codes:
 ## 7. Error handling and compatibility
 
 - **Additive only.**
+  - ai-svc admits one more surface; requests on the two existing surfaces
+    are handled exactly as before, apart from the added audit key.
   - New exports and modules in `@aivo/content-variants/server`.
   - New scripts, plus two root `package.json` scripts.
   - One line added to K-T1's CI step.
@@ -478,7 +526,10 @@ Exit codes:
   - The gateway provider is tested against a fake `fetch`: a served answer
     with a receipt; a 429, a 422, a missing receipt, a non-JSON answer and
     a hosted-fallback answer under `--self-hosted-only`.
-  - The preflight refuses without each of its six conditions.
+  - The preflight refuses without each of its six conditions. It passes
+    on this checkout's ai-svc, and refuses an ai-svc that does not admit
+    the surface, or admits it but not as a content surface.
+  - Twin literals (caps, path) equal ai-svc's.
   - The fake is deterministic and its back-translation inverts the draft.
 - **Package (vitest), plan and run.**
   - Every skip reason; wave ordering; all nine locales per unit before the
@@ -499,9 +550,28 @@ Exit codes:
     files that pass `content-variants-check`, with no reviewer set.
   - A second run redrafts nothing the first run saved.
   - `--write` against the package's own data is refused.
-  - `--live` is refused without its flag, configuration and contract.
+  - `--live` is refused without its flag, configuration or limit, and never
+    calls the gateway then.
+  - `--live` with its configuration passes the preflight and drafts
+    through a stub of the gateway contract (a fake `fetch`, no network)
+    into a temp copy of the data. Every call names the content surface
+    with no learner fields, the drafts validate, the run summary lands in
+    the copy's `translation-runs/`, and the package's own data is
+    untouched.
+- **ai-svc (pytest), `tests/test_brain_generate_route.py`** (decision 8):
+  - `SURFACES` and the request literal agree, and the existing surfaces
+    are not content surfaces;
+  - a `content-pipeline` request is admitted: its routing context is
+    synthetic and has no learner, `_traffic_data_class` is `synthetic`, no
+    learner lookup runs, no learner context reaches the gateway, and the
+    audit records the surface and `trafficDataClass: synthetic`;
+  - each learner-shaped field (a learner id, even empty; learner context;
+    a consent assertion; a pinned family; a learner-bound purpose) is
+    refused with 422 before any lookup, gateway call or audit;
+  - a vendor family on the content surface is refused as on any surface;
+  - the web BFF and brain-svc surfaces stay `real_learner`.
 
-## Decisions recorded (defaults)
+## Decisions recorded (defaults, and the owner's decision 8)
 
 1. A repository script, not a service job, calling the existing governed
    door `POST /api/ai/brain/generate` (`brain_generic`) as brain-svc does,
@@ -519,16 +589,17 @@ Exit codes:
    never to a variant file.
 7. The gateway's central routing decides self-hosted or hosted. The route
    is recorded in `provider`, and `--self-hosted-only` is available.
+8. **Decided by the owner (2026-11-06), formerly open decision 1:** the
+   pipeline may call the AI gateway. ai-svc admits `content-pipeline` on
+   `POST /api/ai/brain/generate` as a content surface: routed as synthetic
+   traffic, and refused if any learner-shaped field is present
+   (section 3a). No other ai-svc behaviour changes.
 
 ## Open decisions
 
-1. **Admitting the caller in ai-svc.** A live run needs `content-pipeline`
-   in `SURFACES` and in `BrainGenerateRequest.surface`
-   (`routes/brain_generate.py:118`, `:165`), a two-token contract change
-   for the CC-06 owners. The same change could add
-   `traffic_data_class: "synthetic"`, so translation traffic is routed as
-   program-authored. Until then the script refuses `--live`. The owner may
-   prefer a dedicated translation route instead.
+1. **Admitting the caller in ai-svc. Decided by the owner on 2026-11-06:**
+   admit the pipeline as a gateway caller (decision 8). The numbering of the
+   remaining open decisions is kept, because the code cites them.
 2. **Hosted drafts.** Content strings are not learner data, and the UI
    pipeline already uses a hosted model. But the bank-candidate authoring
    script refuses a hosted gateway. Choose between the central router's
