@@ -1391,6 +1391,14 @@ test.describe("baseline readiness — real services", () => {
     const fam = await newFamily();
     const learner2 = await seedLearner(stack, fam.tenantId, fam.parent.id, "E2E Sibling", "3");
     await seedPremiumPlan(stack, learner2, fam.tenantId, fam.parent.id);
+    // Guardian consent for the sibling too — readiness fails closed without
+    // it (BD-1 item 2), and this scenario is about policy isolation, not
+    // consent.
+    await stack.sql(
+      `INSERT INTO consents (tenant_id, subject_id, subject_type, consent_type, granted, actor_id, actor_role, method)
+       VALUES ($1, $2, 'learner', 'child_data_collection', true, $3, 'parent', 'in_app_attestation')`,
+      [fam.tenantId, learner2, fam.parent.id],
+    );
     await submitParentAssessment(fam.learnerId, fam.parentToken);
     await submitParentAssessment(learner2, fam.parentToken);
 
