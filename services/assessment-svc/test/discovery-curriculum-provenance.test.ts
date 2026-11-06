@@ -21,6 +21,7 @@ import assert from "node:assert/strict";
 import Fastify from "fastify";
 import { signJWT } from "@aivo/security";
 import {
+  consents,
   learners,
   parentAssessments,
   assessmentAttempts,
@@ -117,6 +118,22 @@ function fakeDb() {
   const upserted: Inserted[] = [];
   const rowsFor = (table: unknown): Array<Record<string, unknown>> => {
     if (table === learners) return [LEARNER_ROW];
+    if (table === consents) {
+      // Active guardian consent — readiness fails closed without it (BD-1
+      // item 2); the fixture records it the way real onboarding does.
+      return [
+        {
+          id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+          subjectId: LEARNER_ROW.id,
+          consentType: "child_data_collection",
+          granted: true,
+          revokedAt: null,
+          effectiveFrom: null,
+          effectiveUntil: null,
+          createdAt: new Date(),
+        },
+      ];
+    }
     if (table === parentAssessments) {
       // Requirement-grade canonical row (ADR 0014): completed + access trio
       // + primary-parent respondent, so the care-team readiness gate on the

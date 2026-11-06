@@ -3,6 +3,8 @@ import {
   ccssMathKindergarten,
   ngssK2PhysicalScience,
   SEED_GRAPHS,
+  SERVING_GRAPHS,
+  isServableGraph,
   getSeedGraph,
   validateGraph,
   indexGraph,
@@ -40,6 +42,29 @@ describe("seed graphs", () => {
     for (const seed of SEED_GRAPHS) {
       expect(getSeedGraph(seed.id)).toBe(seed);
     }
+  });
+
+  it("serves every Wave 1/2 expansion since the 2026-11-06 owner approval", () => {
+    // The Wave 1/2 graphs were authored draft and held behind the serving
+    // boundary until reviewed. On 2026-11-06 the project owner recorded the
+    // review decision ("all approved") and the graphs were promoted
+    // draft → reviewed, so the boundary now ADMITS them. This pins the
+    // promoted state: a regression back to draft would silently pull 1,400+
+    // skills out of serving.
+    const wave2 = SEED_GRAPHS.filter((graph) => graph.id.startsWith("k12w2-"));
+    // Ten K–8 subjects and all sixteen high-school subjects are registered.
+    expect(wave2).toHaveLength(26);
+    const wave1 = SEED_GRAPHS.filter((graph) => graph.id.startsWith("k12w1-"));
+    expect(wave1).toHaveLength(6);
+    for (const graph of [...wave1, ...wave2]) {
+      expect(graph.status, graph.id).toBe("reviewed");
+      expect(isServableGraph(graph), graph.id).toBe(true);
+      expect(SERVING_GRAPHS, graph.id).toContain(graph);
+    }
+    // The boundary must still retain inherited, servable curriculum…
+    expect(SERVING_GRAPHS).toContain(ccssMathKindergarten);
+    // …and still exclude anything that IS draft (the gate itself is intact).
+    expect(isServableGraph({ ...ccssMathKindergarten, status: "draft" })).toBe(false);
   });
 
   it("CCSS-Math K seed topo-sorts (no cycles)", () => {

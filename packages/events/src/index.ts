@@ -634,6 +634,41 @@ export interface AssessmentEvidencePayload {
   goalLinks?: GoalSkillLinks;
 }
 
+/**
+ * Machine blocker codes carried in `baseline.readiness_changed`'s
+ * `blockerCodes` (PII-safe; the full vocabulary the UI localises). This is
+ * THE producer contract: assessment-svc's readiness resolver emits exactly
+ * these values, and consumers (comms-svc notification routing, BFF
+ * projections) match against this export — never a hand-maintained copy.
+ */
+export const BASELINE_READINESS_BLOCKER_CODES = {
+  notInvited: "required_member_not_invited",
+  invitePending: "required_invite_pending",
+  assessmentIncomplete: "required_assessment_incomplete",
+  declined: "required_member_declined",
+  inviteExpired: "required_invite_expired",
+  suspended: "required_relationship_suspended",
+  revoked: "required_relationship_revoked",
+  documentMissing: "required_document_missing",
+  /** COPPA: no active guardian consent for the learner (BD-1 item 2). */
+  guardianConsent: "required_guardian_consent",
+} as const;
+
+export type BaselineReadinessBlockerCode =
+  (typeof BASELINE_READINESS_BLOCKER_CODES)[keyof typeof BASELINE_READINESS_BLOCKER_CODES];
+
+/**
+ * The blocker-code family that means the PARENT has a decision to make
+ * (replace / re-invite / waive a member) — comms turns these into the
+ * "needs your decision" notification. Exact codes, matched by equality.
+ */
+export const BASELINE_READINESS_DECISION_CODES: readonly BaselineReadinessBlockerCode[] = [
+  BASELINE_READINESS_BLOCKER_CODES.declined,
+  BASELINE_READINESS_BLOCKER_CODES.inviteExpired,
+  BASELINE_READINESS_BLOCKER_CODES.suspended,
+  BASELINE_READINESS_BLOCKER_CODES.revoked,
+];
+
 /** baseline.requirements_changed / baseline.readiness_changed payload. */
 export interface BaselineReadinessChangedPayload {
   learnerId: string;

@@ -87,10 +87,14 @@ test("grade-prefixed codes map only to skills of THEIR grade (the code's grade w
   // A class grade that disagrees never moves the code to another grade.
   assert.deepEqual(ids(map([{ code: "2.NBT.A.1", validated: true }], "5")), ["ccss-math.2.NBT.A.1"]);
   assert.deepEqual(ids(map([{ code: "5.NBT.B.5", validated: true }], "2")), ["ccss-math.5.NBT.B.5"]);
-  // A prefixed code whose grade has no graph skill maps to NOTHING — never
-  // to the same cluster in another grade.
-  assert.equal(map([{ code: "3.NBT.A.1", validated: true }], null), null);
-  assert.equal(map([{ code: "3.NBT.A.1", validated: true }], "2"), null);
+  // Since the 2026-11-06 graph promotion, grade 3 HAS an NBT.A.1 skill
+  // (k12w1-math-k-8) — the code maps to ITS grade's skill, and a class grade
+  // that disagrees still never moves it to another grade's cluster.
+  assert.deepEqual(ids(map([{ code: "3.NBT.A.1", validated: true }], null)), ["ccss-math.3.NBT.A.1"]);
+  assert.deepEqual(ids(map([{ code: "3.NBT.A.1", validated: true }], "2")), ["ccss-math.3.NBT.A.1"]);
+  // A prefixed code whose grade has no graph skill anywhere still maps to
+  // NOTHING — never to the same cluster in another grade.
+  assert.equal(map([{ code: "3.NBT.A.9", validated: true }], null), null);
   // HS codes stay in 9–12; the dotted spelling is the same standard.
   assert.deepEqual(ids(map([{ code: "HSA-SSE.A.2", validated: false }], null)), ["ccss-math.HSA.SSE.A.2"]);
   assert.deepEqual(ids(map([{ code: "HSA.SSE.A.2", validated: false }], "4")), ["ccss-math.HSA.SSE.A.2"]);
@@ -103,14 +107,25 @@ test("grade-prefixed codes map only to skills of THEIR grade (the code's grade w
 });
 
 test("draft skills never enter objective-mapping candidates but stored references still resolve", () => {
-  const draftSkillId = "ccss-math.4.OA.A.3.modeling";
-  assert.equal(findGraphSkill(draftSkillId)?.graph.status, "draft");
+  // The MECHANISM: no mapping candidate graph is ever draft. Since the
+  // 2026-11-06 owner promotion (draft → reviewed) no checked-in graph is
+  // draft, so the former draft canary (ccss-math.4.OA.A.3.modeling) now
+  // resolves as reviewed and legitimately enters candidates.
   assert.ok(graphsForSubject("math").every((g) => g.status !== "draft"));
-  for (const subject of ["math", "other"]) {
-    const mapped = map([{ code: "4.OA.A.3", validated: false }], "4", subject);
-    assert.deepEqual(ids(mapped), ["ccss-math.4.OA.A.3"]);
-    assert.equal(mapped?.mappingStatus, "proposed");
-  }
+  assert.equal(findGraphSkill("ccss-math.4.OA.A.3.modeling")?.graph.status, "reviewed");
+  const mapped = map([{ code: "4.OA.A.3", validated: false }], "4", "math");
+  assert.ok(mapped);
+  // The exact framework-code skill still wins; every ref is at grade 4.
+  assert.ok(ids(mapped)!.includes("ccss-math.4.OA.A.3"), JSON.stringify(ids(mapped)));
+  assert.ok(
+    mapped!.skillRefs.every((r) => r.skillId.includes(".4.")),
+    JSON.stringify(mapped!.skillRefs),
+  );
+  assert.equal(mapped?.mappingStatus, "proposed");
+  // With an unknown subject the code is now AMBIGUOUS (two promoted skills
+  // carry 4.OA.A.3 — the scope_conflict pair) and the deterministic mapper
+  // refuses to guess rather than picking one.
+  assert.equal(map([{ code: "4.OA.A.3", validated: false }], "4", "other"), null);
 });
 
 test("a grade-less fragment alone never maps without a class grade; with one, only at that grade", () => {
@@ -120,8 +135,11 @@ test("a grade-less fragment alone never maps without a class grade; with one, on
   assert.equal(map([], null, "math", "Students round numbers (NBT.A.1)"), null);
   // Class grade 2 → the grade-2 skill only (K.NBT.A.1 exists too and is not offered).
   assert.deepEqual(ids(map([{ code: "NBT.A.1", validated: false }], "2")), ["ccss-math.2.NBT.A.1"]);
-  // Class grade 3 has no NBT.A.1 skill → nothing (not K's or 2's).
-  assert.equal(map([{ code: "NBT.A.1", validated: true }], "3"), null);
+  // Class grade 3 → its OWN NBT.A.1 skill (k12w1-math-k-8, servable since the
+  // 2026-11-06 promotion) — never K's or 2's.
+  assert.deepEqual(ids(map([{ code: "NBT.A.1", validated: true }], "3")), ["ccss-math.3.NBT.A.1"]);
+  // A class grade with no such skill anywhere still maps to nothing.
+  assert.equal(map([{ code: "NBT.A.9", validated: true }], "3"), null);
   // An unknown subject never matches a grade-less code at all.
   assert.equal(map([{ code: "NBT.A.1", validated: true }], "2", "other"), null);
 });

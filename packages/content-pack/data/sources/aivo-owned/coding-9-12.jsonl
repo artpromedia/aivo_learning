@@ -1,6 +1,61 @@
+{"passage":"Try a small working version of an idea: I can turn an idea I care about into a small working program that tests its main computational job.","aliases":["csta.3a-ap-13"]}
+{"passage":"Let one list replace repeated variables: I can make a program handle a changing collection by putting its related values in a list.","aliases":["csta.3a-ap-14"]}
 {"passage":"Design algorithms with composite data: I can design an algorithm that uses lists, dictionaries, or objects.","aliases":["csta.3a-ap-15"]}
+{"passage":"Choose a control structure for a reason: I can defend a choice of loop or branch by showing how the alternatives behave and how readable they are.","aliases":["csta.3a-ap-15.control-choice"]}
+{"passage":"Make events drive an interactive project: I can build an interactive project whose responses depend on what happens and on the state it keeps.","aliases":["csta.3a-ap-16"]}
 {"passage":"Decompose into modular software components: I can decompose a large program into modules with well-defined interfaces.","aliases":["csta.3a-ap-17"]}
+{"passage":"Connect procedures and data into a program: I can connect named procedures and shared data to make a useful small program.","aliases":["csta.3a-ap-18"]}
+{"passage":"Build around more than one user experience: I can shape a program around feedback from people with different goals and ways of using it.","aliases":["csta.3a-ap-19"]}
+{"passage":"Check a library license against a plan: I can decide whether a supplied library or asset can be used in my project by checking its stated permissions and obligations.","aliases":["csta.3a-ap-20"]}
+{"passage":"Remove a barrier a user actually meets: I can observe where someone gets stuck in my program and test a change that makes the task more accessible.","aliases":["csta.3a-ap-21"]}
+{"passage":"Coordinate a shared software build: I can use a shared workspace to carry my team responsibility and connect my work to the rest of the project.","aliases":["csta.3a-ap-22"]}
+{"passage":"Record a design decision another person can follow: I can leave a design record that shows what I chose, what I considered, and how the choice shaped the program.","aliases":["csta.3a-ap-23"]}
+{"passage":"Look behind an everyday control: I can separate what an everyday device lets me do from the hidden steps that make the action work.","aliases":["csta.3a-cs-01"]}
+{"passage":"Follow a request through software layers: I can trace a program request through the operating system to the hardware and show what each layer handles.","aliases":["csta.3a-cs-02"]}
+{"passage":"Write a troubleshooting path someone can use: I can make a troubleshooting guide that helps another person narrow a fault using safe, informative checks.","aliases":["csta.3a-cs-03"]}
+{"passage":"Recover meaning from bits: I can read a bit pattern using its stated encoding and build a new bit pattern for a number, character, or tiny image.","aliases":["csta.3a-da-09"]}
+{"passage":"Choose a data layout and storage place: I can choose how to arrange a project's records and where to keep them by weighing access, cost, and exposure.","aliases":["csta.3a-da-10"]}
+{"passage":"Let a reader explore a data question: I can build a chart that lets someone change a meaningful view of the data without losing its labels or context.","aliases":["csta.3a-da-11"]}
+{"passage":"Make a model from an observed relationship: I can turn a relationship in collected measurements into a small model and check its outputs against observations.","aliases":["csta.3a-da-12"]}
+{"passage":"Weigh a computing change from several positions: I can examine a computing change from the viewpoints of the people who use it, pay for it, and live with its effects.","aliases":["csta.3a-ic-24"]}
+{"passage":"Check who an artifact serves poorly: I can use contrasting user cases to find an unfair outcome in a program and check a targeted correction.","aliases":["csta.3a-ic-25"]}
+{"passage":"Reuse an algorithm in a different field: I can recognize the same input-and-rule pattern in two different subjects and adapt one algorithm to both.","aliases":["csta.3a-ic-26"]}
+{"passage":"Make a collaboration workable across contexts: I can arrange a shared project so people with different work contexts can contribute and understand one another.","aliases":["csta.3a-ic-27"]}
+{"passage":"Examine how ownership rules affect an idea: I can show how a rule protecting someone's creation may both support new work and limit what another maker can do.","aliases":["csta.3a-ic-28"]}
+{"passage":"Trace data a person did not knowingly enter: I can map the information a system records or infers in the background and show why a user might be surprised.","aliases":["csta.3a-ic-29"]}
+{"passage":"Weigh privacy in a public decision: I can weigh a privacy choice by showing who gains, who bears the cost, and which safeguards change the balance.","aliases":["csta.3a-ic-30"]}
 {"passage":"Apply cybersecurity concepts: I can describe common security threats and apply basic protective measures.","aliases":["csta.3a-ni-04"]}
+{"passage":"Plan a network that can grow and recover: I can trace traffic through a network plan and show what happens when more users join or one connection fails.","aliases":["csta.3a-ni-04.network-design"]}
+{"passage":"Trace what an attack could do to data: I can use a fictional incident to show how a harmful program or deceptive request could expose, change, or block information.","aliases":["csta.3a-ni-05"]}
+{"passage":"Choose protections that fit the situation: I can choose a feasible set of protections for a system and show which risks they reduce and which costs they create.","aliases":["csta.3a-ni-06"]}
+{"passage":"Compare security with the user experience: I can compare two protective designs by tracing both an unwanted action and an authorized user's task.","aliases":["csta.3a-ni-07"]}
+{"passage":"Plan the consequences of a security change: I can work through a proposed security change and show what it will take to introduce, maintain, and recover from it.","aliases":["csta.3a-ni-08"]}
+{"passage":"Locate the AI decision inside a system: I can trace how an AI component turns inputs into a choice that affects a software or physical system.","aliases":["csta.3b-ap-08"]}
+{"passage":"Program a game player with a strategy: I can program a game player that scores legal moves and chooses an action against a human player.","aliases":["csta.3b-ap-09"]}
+{"passage":"Adapt a familiar algorithm to new data: I can adapt a familiar search or sorting method to a problem with its own data and rules.","aliases":["csta.3b-ap-10"]}
+{"passage":"Judge an algorithm beyond one successful run: I can judge an algorithm by checking its answers, counting its work, and seeing whether another person can follow it.","aliases":["csta.3b-ap-11"]}
 {"passage":"Compare data structures for a problem: I can compare data structures and choose the right one for a problem.","aliases":["csta.3b-ap-12"]}
+{"passage":"Follow recursive calls back to the answer: I can track a recursive call down to its stopping case and back through the answers it returns.","aliases":["csta.3b-ap-13"]}
+{"passage":"Build a project from components I wrote: I can build a project from components I wrote and check their agreements where they connect.","aliases":["csta.3b-ap-14"]}
 {"passage":"Analyze algorithm efficiency: I can analyze the time and space efficiency of algorithms.","aliases":["csta.3b-ap-15"]}
+{"passage":"Find a reusable pattern in a large request: I can spot the same computational job in many parts of a large request and turn it into one reusable plan.","aliases":["csta.3b-ap-15.patterns"]}
+{"passage":"Use a library through its documented interface: I can connect my code to a library or API by honoring its inputs, results, and failure rules.","aliases":["csta.3b-ap-16"]}
+{"passage":"Carry a project through a software life cycle: I can carry a program from an agreed user need to a tested release plan and a plan for later changes.","aliases":["csta.3b-ap-17"]}
+{"passage":"Find a weakness before a program is exposed: I can trace how a program's handling of inputs, secrets, or permissions could let its intended protections fail.","aliases":["csta.3b-ap-18"]}
+{"passage":"Make a small app work on two platforms: I can make the same small application usable on two different computing platforms.","aliases":["csta.3b-ap-19"]}
+{"passage":"Keep a shared code history understandable: I can use an editor, version history, and team notes to make my code changes understandable and safe to combine.","aliases":["csta.3b-ap-20"]}
+{"passage":"Tie every test to a requirement: I can build a test set that shows which program requirements hold and where the evidence is still incomplete.","aliases":["csta.3b-ap-21"]}
+{"passage":"Add a feature and look for side effects: I can add a requested feature and use the old behavior as part of checking what else changed.","aliases":["csta.3b-ap-22"]}
+{"passage":"Give a code review with usable evidence: I can review a program against clear quality criteria and leave a specific change another developer can act on.","aliases":["csta.3b-ap-23"]}
+{"passage":"Match language features to a kind of problem: I can compare how two languages express the same task and use their features to justify a project choice.","aliases":["csta.3b-ap-24"]}
+{"passage":"Sort the jobs an operating system does: I can assign common computer actions to the operating system jobs that manage programs, memory, files, devices, and access.","aliases":["csta.3b-cs-01"]}
+{"passage":"Connect input bits to a hardware result: I can use a logic model to show how input signals become a decision and then a visible output.","aliases":["csta.3b-cs-02"]}
+{"passage":"Investigate a pattern in a complex data set: I can use an analysis tool to examine how several measurements vary together and check whether the pattern survives another view.","aliases":["csta.3b-da-05"]}
+{"passage":"Plan measurements that can answer the question: I can plan measurements that address a claim and make the gaps in the resulting data visible.","aliases":["csta.3b-da-06"]}
+{"passage":"Challenge a simulation with evidence: I can challenge a simulation with evidence and decide which claim it can reasonably test.","aliases":["csta.3b-da-07"]}
 {"passage":"Evaluate computing ethics and policy: I can evaluate the ethical and policy implications of a computing system.","aliases":["csta.3b-ic-25"]}
+{"passage":"Trace who gets access to computing resources: I can use a documented global comparison to show how cost, access, and decision-making power shape who benefits from computing.","aliases":["csta.3b-ic-26"]}
+{"passage":"Sketch several futures from a technology history: I can use a documented technology history to sketch several possible next steps and label the assumptions behind them.","aliases":["csta.3b-ic-27"]}
+{"passage":"Build opposing arguments about a software rule: I can use a supplied rule and computing case to build fair arguments for competing policy positions.","aliases":["csta.3b-ic-28"]}
+{"passage":"Separate network capacity, traffic, and delay: I can use a network model to separate link capacity, traffic, and delay when a connection performs poorly.","aliases":["csta.3b-ni-03"]}
+{"passage":"Compare protections by the access they allow: I can compare access controls by tracing who can enter, what they can do, and which data remains exposed.","aliases":["csta.3b-ni-04"]}

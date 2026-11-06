@@ -370,6 +370,58 @@ interface DbLike {
  * placement write hit an edge; callers already treat profile persistence as
  * non-fatal and this follows the same contract (errors are logged).
  */
+/**
+ * PREK INTERIM OBSERVATIONAL PLACEMENT (BD-3 item 5; the full play-based PreK
+ * discovery is BD-5). Nothing was MEASURED, so nothing fakes a θ: delivery
+ * runs at K — the explicit, named K-12 projection of PRE_K
+ * (`deliveryBandForExtended`) — every academic subject carries the honest
+ * `not_measured` status (the lesson shell's placement probe then finds the
+ * real level in the first lessons, exactly as for any unmeasured subject),
+ * and the extended PRE_K band is recorded so nothing pretends the child is a
+ * kindergartner. Pure; exported for tests.
+ */
+export function buildPrekObservationalAlignmentPatch(opts: {
+  currentAlignment: unknown;
+  now?: Date;
+}): AlignmentPatch {
+  const base: Record<string, unknown> =
+    opts.currentAlignment && typeof opts.currentAlignment === "object"
+      ? { ...(opts.currentAlignment as Record<string, unknown>) }
+      : {};
+  const now = (opts.now ?? new Date()).toISOString();
+  const gradeBand: GradeBand = "K";
+  const statuses: Record<string, SubjectPlacementStatus> = {};
+  const levels: Record<string, GradeBand> = {};
+  for (const key of ACADEMIC_PLACEMENT_SUBJECT_KEYS) {
+    statuses[key] = "not_measured";
+    levels[key] = gradeBand;
+  }
+  for (const key of IGNORED_DELIVERY_LEVEL_KEYS) statuses[key] = "not_measured";
+  const alignment: Record<string, unknown> = {
+    ...base,
+    grade_band: gradeBand,
+    // The honest extended record: the learner's own band is PRE_K; K is only
+    // the delivery projection (deliveryBandForExtended).
+    measured_band_extended: "PRE_K",
+    delivery_level: gradeBand,
+    // NOT baseline_theta: identity-svc keeps a measured placement across a
+    // grade change only for that value — an observational PreK placement
+    // should reset to the enrolled grade when the child is promoted.
+    delivery_level_source: "prek_observational_interim",
+    delivery_level_updated_at: now,
+    delivery_levels: {
+      ...(base.delivery_levels && typeof base.delivery_levels === "object"
+        ? (base.delivery_levels as Record<string, unknown>)
+        : {}),
+      ...levels,
+    },
+    delivery_levels_status: statuses,
+    delivery_levels_source: "prek_observational_interim",
+    delivery_levels_updated_at: now,
+  };
+  return { alignment, gradeBand, deliveryLevel: gradeBand, deliveryLevels: levels };
+}
+
 export async function applyBaselineDeliveryLevel(
   dbLike: DbLike,
   log: LogLike,

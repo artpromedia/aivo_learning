@@ -132,7 +132,9 @@ test("1. a us-zz state order reorders the focus: the state's next standard, in o
   assert.deepEqual(order!.standards.map((s) => s.code), ["ZZ.M.2.1", "ZZ.M.2.2", "ZZ.M.2.3"]);
 
   const generic = plan("2", "2");
-  assert.equal(generic.skill?.skillId, "ccss-math.2.G.A.1", "the generic walk's first pick");
+  // Since the 2026-11-06 promotion the Wave-1 graph enriches the grade-2
+  // walk; its first generic pick is the data standard (2.MD.D.10).
+  assert.equal(generic.skill?.skillId, "ccss-math.2.MD.D.10", "the generic walk's first pick");
   assert.equal(generic.stateStandard, null);
 
   const stated = plan("2", "2", { stateOrder: order });
@@ -151,12 +153,36 @@ test("1. a us-zz state order reorders the focus: the state's next standard, in o
   const learnerCopy = stated.explanations.map((e) => e.learnerFacingSummary).join(" ");
   assert.doesNotMatch(learnerCopy, /ZZ\.M|grade \d/i);
 
-  // Mastered → the next standard. ZZ.M.2.2 crosswalks to 2.OA.A.1, which no
-  // graph skill carries: it is passed over (never invented), so ZZ.M.2.3.
+  // Mastered → the next standard. Since the 2026-11-06 promotion the Wave-1
+  // graph carries 2.OA.A.1, so ZZ.M.2.2 now resolves instead of being passed
+  // over — the order is followed standard by standard.
   const after = plan("2", "2", { stateOrder: order, masteredSkillIds: new Set(["ccss-math.2.NBT.A.1"]) });
-  assert.equal(after.skill?.skillId, "ccss-math.2.MD.A.1");
-  assert.equal(after.stateStandard?.code, "ZZ.M.2.3");
-  assert.equal(selectStateStandardFocus(order, "math", new Set(["ccss-math.2.NBT.A.1", "ccss-math.2.MD.A.1"])), null);
+  assert.equal(after.skill?.skillId, "ccss-math.2.OA.A.1");
+  assert.equal(after.stateStandard?.code, "ZZ.M.2.2");
+  // A standard whose crosswalked skill no graph carries is still passed over
+  // (never invented): with ZZ.M.2.1 and ZZ.M.2.2 mastered, ZZ.M.2.3 serves,
+  // and with all three mastered nothing is left.
+  const third = plan("2", "2", {
+    stateOrder: order,
+    masteredSkillIds: new Set(["ccss-math.2.NBT.A.1", "ccss-math.2.OA.A.1"]),
+  });
+  assert.equal(third.stateStandard?.code, "ZZ.M.2.3");
+  assert.equal(
+    selectStateStandardFocus(
+      order,
+      "math",
+      // ZZ.M.2.3 matches BOTH promoted carriers of 2.MD.A.1 (the base skill
+      // and the Wave-1 .tools variant) — the focus clears only when every
+      // matched skill is mastered.
+      new Set([
+        "ccss-math.2.NBT.A.1",
+        "ccss-math.2.OA.A.1",
+        "ccss-math.2.MD.A.1",
+        "ccss-math.2.MD.A.1.tools",
+      ]),
+    ),
+    null,
+  );
 });
 
 test("1b. delivery level and bridges apply exactly as BX06: the window stays [delivery .. grade]", () => {

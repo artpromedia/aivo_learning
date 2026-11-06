@@ -13,6 +13,7 @@
   "dependencies": {
     "@aivo/aivo-intelligence-contracts": "workspace:*",
     "@aivo/db": "workspace:*",
+    "@aivo/events": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
     "@aivo/rate-limit": "workspace:*",

@@ -12,7 +12,9 @@
  *     ../item-bank/data/assessment-bank-v1.json
  */
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { and, eq } from "drizzle-orm";
 
 import {
@@ -36,6 +38,9 @@ interface BankItem {
   review?: { status?: string };
   subject: string;
   skillId: string;
+  /** Explicit skill-graph identity (v3+ banks author it directly). */
+  graphSkillId?: string;
+  subDomain?: string;
   gradeBand?: string;
   standardCode?: string;
   surface?: string;
@@ -69,6 +74,84 @@ interface AssessmentBank {
   items: BankItem[];
 }
 
+/* ------------------- skill-graph crosswalk (BD-3 item 1) ------------------ */
+
+/**
+ * The manually ADJUDICATED skill-id crosswalk
+ * (packages/skill-graphs/data/skill-id-crosswalk.json). Only entries whose
+ * graphId is a real catalogue id count ("mapped"); "needs_review" and
+ * "unmapped" stay null — a match is never forced and never guessed.
+ */
+export function loadGraphSkillCrosswalk(crosswalkPath?: string): Map<string, string> {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const file = crosswalkPath ?? resolve(here, "../../skill-graphs/data/skill-id-crosswalk.json");
+  const map = new Map<string, string>();
+  if (!existsSync(file)) return map;
+  const parsed = JSON.parse(readFileSync(file, "utf8")) as {
+    entries?: Array<{ sourceId?: string; graphId?: string }>;
+  };
+  for (const entry of parsed.entries ?? []) {
+    const sourceId = entry.sourceId;
+    const graphId = entry.graphId;
+    if (!sourceId || !graphId) continue;
+    if (graphId === "unmapped" || graphId === "needs_review") continue;
+    map.set(sourceId, graphId);
+  }
+  return map;
+}
+
+/** The resolved graph identity of one item: explicit field first, crosswalk second, never guessed. */
+export function resolveGraphSkillId(
+  item: Pick<BankItem, "skillId" | "graphSkillId">,
+  crosswalk: Map<string, string>,
+): string | null {
+  if (typeof item.graphSkillId === "string" && item.graphSkillId.trim()) return item.graphSkillId;
+  return crosswalk.get(item.skillId) ?? null;
+}
+
+/**
+ * Deterministic sub-domain from a catalogue id's own structure
+ * (ccss.math.3.md.c.7 → "md"; ccss.ela.K.rf.2 → "rf"); anything else is null
+ * rather than invented.
+ */
+export function deriveSubDomain(graphSkillId: string | null): string | null {
+  if (!graphSkillId) return null;
+  const m = graphSkillId.match(/^ccss\.(?:math|ela)\.[^.]+\.([a-z]+)\b/i);
+  return m ? m[1].toLowerCase() : null;
+}
+
+export interface GraphCoverageCell {
+  subject: string;
+  gradeBand: string;
+  items: number;
+  withGraphSkill: number;
+}
+
+/** Per-(subject, grade) share of items with a resolved graph skill (BD-3 validator report). */
+export function graphCoverageReport(
+  items: readonly BankItem[],
+  crosswalk: Map<string, string>,
+): GraphCoverageCell[] {
+  const cells = new Map<string, GraphCoverageCell>();
+  for (const item of items) {
+    const gradeBand = item.gradeBand ?? "ungraded";
+    const key = `${item.subject}|${gradeBand}`;
+    const cell = cells.get(key) ?? { subject: item.subject, gradeBand, items: 0, withGraphSkill: 0 };
+    cell.items += 1;
+    if (resolveGraphSkillId(item, crosswalk) !== null) cell.withGraphSkill += 1;
+    cells.set(key, cell);
+  }
+  return [...cells.values()].sort(
+    (a, b) => a.subject.localeCompare(b.subject) || a.gradeBand.localeCompare(b.gradeBand),
+  );
+}
+
+/** Semver-major of a bank version string ("v2.0.0" → 2, "3" → 3). */
+export function bankMajorVersion(version: string): number {
+  const m = String(version).match(/(\d+)/);
+  return m ? Number(m[1]) : 0;
+}
+
 function contentHashOf(bank: AssessmentBank): string {
   const items = [...bank.items]
     .sort((left, right) => left.itemKey.localeCompare(right.itemKey))
@@ -87,14 +170,22 @@ function contentHashOf(bank: AssessmentBank): string {
   return `sha256:${createHash("sha256").update(material).digest("hex")}`;
 }
 
-async function insertItems(db: Database, bankVersionId: string, bank: AssessmentBank) {
+async function insertItems(
+  db: Database,
+  bankVersionId: string,
+  bank: AssessmentBank,
+  crosswalk: Map<string, string>,
+) {
   const calibration = bank.calibration ?? {};
   for (const item of bank.items) {
+    const graphSkillId = resolveGraphSkillId(item, crosswalk);
     await db.insert(assessmentBankItems).values({
       bankVersionId,
       itemKey: item.itemKey,
       subject: item.subject,
       skillId: item.skillId,
+      graphSkillId,
+      subDomain: item.subDomain ?? deriveSubDomain(graphSkillId),
       gradeBand: item.gradeBand ?? null,
       standardCode: item.standardCode ?? null,
       surface: item.surface ?? "multiple_choice",
@@ -131,6 +222,61 @@ function computeReviewState(bank: AssessmentBank): "approved" | "pending_review"
   return bank.items.every(itemApproved) ? "approved" : "pending_review";
 }
 
+/**
+ * Frozen-identical path: CONTENT is immutable, but graph IDENTITY metadata
+ * (graph_skill_id / sub_domain) is adjudication state, not content — like
+ * review_state it is deliberately outside the content hash, so a crosswalk
+ * improvement backfills onto an already-frozen version. The value can be set
+ * or corrected, never silently invented: it always comes from the explicit
+ * item field or the adjudicated crosswalk.
+ */
+async function syncGraphIdentity(
+  db: Database,
+  bankVersionId: string,
+  bank: AssessmentBank,
+  crosswalk: Map<string, string>,
+): Promise<number> {
+  const rows = await db
+    .select({
+      id: assessmentBankItems.id,
+      itemKey: assessmentBankItems.itemKey,
+      graphSkillId: assessmentBankItems.graphSkillId,
+      subDomain: assessmentBankItems.subDomain,
+    })
+    .from(assessmentBankItems)
+    .where(eq(assessmentBankItems.bankVersionId, bankVersionId));
+  const byKey = new Map(rows.map((r) => [r.itemKey, r]));
+  let updated = 0;
+  for (const item of bank.items) {
+    const row = byKey.get(item.itemKey);
+    if (!row) continue;
+    const graphSkillId = resolveGraphSkillId(item, crosswalk);
+    const subDomain = item.subDomain ?? deriveSubDomain(graphSkillId);
+    if (row.graphSkillId === graphSkillId && row.subDomain === subDomain) continue;
+    await db
+      .update(assessmentBankItems)
+      .set({ graphSkillId, subDomain })
+      .where(eq(assessmentBankItems.id, row.id));
+    updated += 1;
+  }
+  return updated;
+}
+
+function printGraphCoverage(bank: AssessmentBank, crosswalk: Map<string, string>) {
+  const cells = graphCoverageReport(bank.items, crosswalk);
+  const total = bank.items.length;
+  const mapped = bank.items.filter((i) => resolveGraphSkillId(i, crosswalk) !== null).length;
+  console.log(
+    `graph-skill coverage: ${mapped}/${total} item(s) carry a graph skill ` +
+      `(${total === 0 ? 0 : Math.round((100 * mapped) / total)}%).`,
+  );
+  for (const cell of cells) {
+    console.log(
+      `  ${cell.subject} @ ${cell.gradeBand}: ${cell.withGraphSkill}/${cell.items}`,
+    );
+  }
+}
+
 async function freeze(db: Database, bankVersionId: string, hash: string) {
   await db
     .update(assessmentBankVersions)
@@ -147,6 +293,20 @@ async function main() {
   const bank = JSON.parse(readFileSync(file, "utf8")) as AssessmentBank;
   // Fail before connecting: nothing is written for a bank the tables cannot hold faithfully.
   assertImportableBank(bank);
+  const crosswalk = loadGraphSkillCrosswalk();
+  // BD-3 item 1: a v3+ bank REQUIRES a graph skill on every item (explicit
+  // field or adjudicated crosswalk). Refused before any write.
+  if (bankMajorVersion(bank.version) >= 3) {
+    const missing = bank.items.filter((i) => resolveGraphSkillId(i, crosswalk) === null);
+    if (missing.length > 0) {
+      throw new Error(
+        `${bank.bankId}@${bank.version}: a v3+ bank requires graph_skill_id on every item; ` +
+          `${missing.length} item(s) have none (first: ${missing[0].itemKey}). ` +
+          `Adjudicate them in skill-id-crosswalk.adjudicated.json or author graphSkillId directly.`,
+      );
+    }
+  }
+  printGraphCoverage(bank, crosswalk);
   const hash = contentHashOf(bank);
   const db = createDb(url);
   const [existing] = await db
@@ -175,6 +335,15 @@ async function main() {
     // revocation honestly takes a version back out of serving. The claim
     // still can never exceed the items — it is recomputed from them.
     const reviewState = computeReviewState(bank);
+    // Graph identity is adjudication metadata (outside the content hash) —
+    // sync it on every identical re-import so a crosswalk improvement
+    // backfills the frozen version's rows.
+    const graphUpdated = await syncGraphIdentity(db, existing.id, bank, crosswalk);
+    if (graphUpdated > 0) {
+      console.log(
+        `${bank.bankId}@${bank.version} frozen and identical; graph identity synced on ${graphUpdated} item(s).`,
+      );
+    }
     if (existing.reviewState !== reviewState) {
       await db
         .update(assessmentBankVersions)
@@ -196,7 +365,7 @@ async function main() {
 
   if (existing) {
     await db.delete(assessmentBankItems).where(eq(assessmentBankItems.bankVersionId, existing.id));
-    await insertItems(db, existing.id, bank);
+    await insertItems(db, existing.id, bank, crosswalk);
     await freeze(db, existing.id, hash);
     console.log(`Re-imported and froze ${bank.bankId}@${bank.version} (${bank.items.length} items).`);
     return;
@@ -222,7 +391,7 @@ async function main() {
       frozen: false,
     })
     .returning();
-  await insertItems(db, version.id, bank);
+  await insertItems(db, version.id, bank, crosswalk);
   await freeze(db, version.id, hash);
   console.log(
     `Imported and froze ${bank.bankId}@${bank.version}: ${bank.items.length} authored items, ` +
@@ -230,4 +399,8 @@ async function main() {
   );
 }
 
-await main();
+// Only run as a script — importing the module (tests reuse the crosswalk and
+// coverage helpers) never connects to a database.
+if (process.argv[1]?.includes("import-assessment-bank")) {
+  await main();
+}

@@ -322,6 +322,13 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "7.SL.4" }],
       prerequisites: [],
+      subDomain: "expressive-language",
+      universeRefs: ["u.speech.ccss.sl-7-4"],
+      evidenceStatements: [
+        "Presents one claim from a supplied project using two pertinent findings and links each finding to the claim through speech, sign, or an AAC device.",
+      ],
+      // Graph-local entry: The clear-claim progression from ccss-ela.6.SL.4 is in the separate Wave 2 speech graph.
+      entryPoint: true,
     },
 
     // ---- Grade 8 ----

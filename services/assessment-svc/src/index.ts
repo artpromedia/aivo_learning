@@ -29,6 +29,7 @@ import {
   reconcileUnfinalizedBaselinesOnce,
   unfinalizedBaselineBacklog,
 } from "./jobs/baseline-finalize-reconciliation.js";
+import { reconcileCanonicalCompletionOutbox } from "./jobs/canonical-completion-reconciliation.js";
 import { registerIepEvaluationRoutes } from "./routes/iep-evaluations.js";
 import { registerIepAuthoringRoutes } from "./routes/iep-authoring.js";
 import { registerIepCollabRoutes } from "./routes/iep-collab.js";
@@ -278,6 +279,34 @@ async function start() {
       },
     });
     app.addHook("onClose", async () => reconcileHandle.stop());
+  }
+
+  // Canonical-completion outbox reconciliation (BD-1 item 5): every 10
+  // minutes, fleet-safe via the shared advisory-lock scheduler, enqueue the
+  // assessment.canonical_completed outbox rows for any completed canonical
+  // assessment that has none (rows written before the transactional move, or
+  // by a path that failed after commit) and recompute the affected learners'
+  // readiness. Idempotent on the outbox key; announces only on a real flip.
+  if (process.env.NODE_ENV !== "test") {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const dbAny = db as any;
+    const canonicalReconcileHandle = startSafeCron({
+      jobName: "canonical-completion-outbox-reconcile",
+      periodMs: 10 * 60 * 1000,
+      tickIntervalMs: 60 * 1000,
+      lock: createDrizzleAdvisoryLock(dbAny),
+      ledger: createDrizzleLedger(dbAny),
+      log: app.log as never,
+      run: async () => {
+        const stats = await reconcileCanonicalCompletionOutbox(db, app.log);
+        return {
+          status: stats.failed > 0 ? ("partial" as const) : ("ok" as const),
+          sent: stats.enqueued,
+          failed: stats.failed,
+        };
+      },
+    });
+    app.addHook("onClose", async () => canonicalReconcileHandle.stop());
   }
 
   // IEP source-document retention (WS7): hourly, fleet-safe via the shared

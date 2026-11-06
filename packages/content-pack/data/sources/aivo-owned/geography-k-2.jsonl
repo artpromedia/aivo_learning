@@ -1,3 +1,57 @@
+{"passage":"Find clues in city and farm scenes: I can match a detail in a picture to the city street or farm scene where it fits best.","aliases":["aivo.geography.1.compare-city-farm"]}
+{"passage":"Match a place across two photos: I can find a clue that shows two pictures are of the same place and mark one thing that changed.","aliases":["aivo.geography.1.compare-then-now-photos"]}
+{"passage":"Make a picture guide to my town: I can use three pictures or symbols to show what someone could find in a town I know.","aliases":["aivo.geography.1.describe-own-place"]}
+{"passage":"Track a small saving habit: I can use marks on a chart to keep track of the days I save water, paper, or power.","aliases":["aivo.geography.1.do-conservation-action"]}
+{"passage":"Find a use for water beside a town: I can show a job a river or lake can do for a town next to it.","aliases":["aivo.geography.1.explain-towns-near-water"]}
+{"passage":"Use a map key to find places: I can check what a symbol means and find that symbol in the right spot on my map.","aliases":["aivo.geography.1.find-symbol-key"]}
+{"passage":"Find a town inside its state: I can find a dot for a town and trace the larger area it belongs to.","aliases":["aivo.geography.1.locate-town-state"]}
+{"passage":"Make a room map with my own symbols: I can use marks or pieces to make a map of a room and show what each mark stands for.","aliases":["aivo.geography.1.make-simple-map"]}
+{"passage":"Find what a familiar thing is made from: I can put an object beside a picture of where its material started.","aliases":["aivo.geography.1.match-nature-materials"]}
+{"passage":"Match changes to local seasons: I can use what I see in local season pictures to choose a matching tree, clothing, or activity card.","aliases":["aivo.geography.1.match-season-changes"]}
+{"passage":"Choose a way to make a trip: I can pick a way to travel that fits how far I am going or what I need to cross.","aliases":["aivo.geography.1.match-transport-trip"]}
+{"passage":"Recognize the shape of a hill, river, island, or lake: I can find a hill, a river, an island, and a lake by feeling or looking at their shapes and edges.","aliases":["aivo.geography.1.name-basic-landforms"]}
+{"passage":"Track a trickle downhill: I can find where water will go on a sloped tray and put a marker where it pools.","aliases":["aivo.geography.1.observe-water-flow"]}
+{"passage":"Follow a playground path using landmarks: I can put markers on two things I expect to pass and use them to check my playground route.","aliases":["aivo.geography.1.plan-playground-route"]}
+{"passage":"Pick a plan for today's weather: I can pick clothes and an activity that fit the weather shown on my card.","aliases":["aivo.geography.1.show-weather-choices"]}
+{"passage":"Choose a place for a new classroom item: I can pick a spot on our room map for a new item and show how people would get to it or use it.","aliases":["aivo.geography.1.site-class-item"]}
+{"passage":"Tell a thing apart from a job: I can put items I can carry in one group and work someone does for me in another.","aliases":["aivo.geography.1.sort-goods-services"]}
+{"passage":"Guide a partner around left and right turns: I can turn at two corners and set out arrows that another person can follow.","aliases":["aivo.geography.1.use-left-right"]}
+{"passage":"Collect one answer about a place's past: I can use two question cards to learn what a nearby place used to be like and share one thing I found.","aliases":["aivo.geography.2.ask-place-history"]}
+{"passage":"Find a link between two traditions: I can share a tradition I know and choose a picture that shows how another group does something similar.","aliases":["aivo.geography.2.compare-culture-traditions"]}
+{"passage":"Compare daily places in two communities: I can show one thing two communities share and two ways their places or travel differ.","aliases":["aivo.geography.2.compare-two-communities"]}
+{"passage":"Compare a stream tray before and after water moves: I can show where the water picked up sand and where the sand ended up in a model stream.","aliases":["aivo.geography.2.demo-erosion-model"]}
+{"passage":"Show why routes meet in a town: I can show why a place where people can switch routes is a good spot for a town to grow.","aliases":["aivo.geography.2.explain-town-location"]}
+{"passage":"Trace several materials inside one object: I can take a picture of an object apart into pieces and show where the material in each piece begins.","aliases":["aivo.geography.2.find-resources-in-objects"]}
+{"passage":"Find a place from its map grid address: I can move along a map's letter and number labels until they meet at the square I need.","aliases":["aivo.geography.2.locate-grid-square"]}
+{"passage":"Connect a living thing to a habitat feature: I can choose where a plant or animal can get what it needs and mark the feature that helps it.","aliases":["aivo.geography.2.match-habitat-needs"]}
+{"passage":"Find continents and oceans on a world map: I can find the world's large land and water areas when I hear or see their names.","aliases":["aivo.geography.2.name-continents-oceans"]}
+{"passage":"Plan two ways to cut class waste: I can build a two-step waste-saving plan and use a chart to see whether our class followed it.","aliases":["aivo.geography.2.plan-class-saving"]}
+{"passage":"Put changes to a place in order: I can arrange pictures of the same place from earliest to latest and point to a clue for my order.","aliases":["aivo.geography.2.sequence-place-changes"]}
+{"passage":"Build water's path as a loop: I can use arrows to connect pictures of water going into the air, forming clouds, falling, and gathering again.","aliases":["aivo.geography.2.sequence-water-cycle"]}
+{"passage":"Use clues to sort community settings: I can choose whether a scene looks like a city, suburb, or rural area and show the clue I used.","aliases":["aivo.geography.2.sort-community-types"]}
+{"passage":"Find new changes in the same landscape: I can look at two pictures of the same place and mark what people added, moved, or took away.","aliases":["aivo.geography.2.spot-land-changes"]}
+{"passage":"Check which route is shorter: I can compare two ways to get to a school place and check my choice on a model or an accessible trip.","aliases":["aivo.geography.2.test-shorter-route"]}
+{"passage":"Put neighborhood turns in travel order: I can trace a path on a neighborhood map and build a row of arrows that someone else can follow.","aliases":["aivo.geography.2.trace-neighborhood-route"]}
+{"passage":"Put a product's stops in travel order: I can build the path a familiar product takes before someone brings it home.","aliases":["aivo.geography.2.trace-product-journey"]}
+{"passage":"Find the compass direction from one place to another: I can turn the compass clue on a map into a direction arrow that points from the start to the destination.","aliases":["aivo.geography.2.use-cardinal-directions"]}
+{"passage":"Build a model of the room from above: I can put little furniture pieces where they belong on a model of our room.","aliases":["aivo.geography.k.build-room-model"]}
+{"passage":"Keep a picture record of weather: I can choose a symbol for what I see outside and add it to the right day on our weather chart.","aliases":["aivo.geography.k.chart-daily-weather"]}
+{"passage":"Find a spot from the class map: I can put my finger on a map marker and use it to find the same spot in our room or model.","aliases":["aivo.geography.k.find-with-class-map"]}
+{"passage":"Take two stops in order: I can use two picture clues to move through a route with help or move a figure along it.","aliases":["aivo.geography.k.follow-two-step-route"]}
+{"passage":"Connect food to a place that makes it: I can choose a place card that fits where a food came from or was made.","aliases":["aivo.geography.k.match-food-source"]}
+{"passage":"Move a story figure along its path: I can move a story figure to the places it visits and leave the path on the map.","aliases":["aivo.geography.k.move-story-route"]}
+{"passage":"Place a piece using position clues: I can move an object next to, behind, or between other objects when I see or hear a clue.","aliases":["aivo.geography.k.place-beside-between"]}
+{"passage":"Arrange the places in my school day: I can show where my class goes first, next, and last using school-place pictures.","aliases":["aivo.geography.k.sequence-daily-places"]}
+{"passage":"Match water to a job: I can point to the water picture that fits a job at home or in a garden.","aliases":["aivo.geography.k.show-water-uses"]}
+{"passage":"Recognize ways people make homes: I can put pictures of similar homes together and pick one like a place I know.","aliases":["aivo.geography.k.sort-home-types"]}
+{"passage":"Find temperature clues in place pictures: I can sort pictures with cold and warm clues by putting each one on a matching mat.","aliases":["aivo.geography.k.sort-hot-cold-places"]}
+{"passage":"Sort land scenes from water scenes: I can find the main surface in a picture or textured card and put it with land or water.","aliases":["aivo.geography.k.sort-land-water"]}
+{"passage":"Sort hills and flowing or standing water: I can put pictures of solid ground and water in groups even when both appear in the same picture.","aliases":["aivo.geography.k.sort-landform-water"]}
+{"passage":"Find things that can have another turn: I can put things I can still use in a keep tray and used-up things in a discard tray.","aliases":["aivo.geography.k.sort-reuse-throw"]}
+{"passage":"Send each vehicle to the right path: I can put a vehicle on the ground, water, or sky path where it usually moves.","aliases":["aivo.geography.k.sort-transport-modes"]}
+{"passage":"Find places near me from a picture: I can put a marker on a store, park, or other place I know when I see its picture.","aliases":["aivo.geography.k.spot-neighborhood-places"]}
+{"passage":"Follow garden picture steps: I can help a seed grow by using picture cards to find my planting and watering jobs.","aliases":["aivo.geography.k.tend-class-garden"]}
+{"passage":"Find land and water on a globe: I can touch a place on the round Earth model where there is land and one where there is water.","aliases":["aivo.geography.k.touch-globe-land-water"]}
 {"passage":"Read map symbols using a map key: I can use a map key to tell what the symbols and colors on a simple map stand for.","aliases":["ncge.depth.1.s1.symbols"]}
 {"passage":"Describe where places are with position words: I can use words like near, far, next to, and between to tell where places are on a map.","aliases":["ncge.depth.1.s3.position"]}
 {"passage":"Name physical and human features of my community: I can point out natural features like hills and streams and people-made features like roads and schools in my community.","aliases":["ncge.depth.1.s4.community"]}

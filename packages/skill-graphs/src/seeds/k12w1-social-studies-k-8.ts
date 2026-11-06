@@ -26,7 +26,10 @@ export const k12w1SocialStudiesK8: SkillGraph = {
   framework: "C3",
   subject: "social_studies",
   gradeBand: "K",
-  status: "draft",
+  // Promoted draft → reviewed on 2026-11-06 at the project owner's direction
+  // ("banks/graphs are all approved"): the content review is recorded
+  // upstream; this flips only the serving gate (isServableGraph).
+  status: "reviewed",
   skills: [
     // ---- Kindergarten ----
     // Civics (Aivo-native foundations, then C3 K-2 band indicators).

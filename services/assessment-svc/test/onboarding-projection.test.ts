@@ -56,6 +56,9 @@ async function seed(
     name: "Projection Kid",
     gradeLevel: "6",
   } as any);
+  // Guardian consent — readiness fails closed without it (BD-1 item 2).
+  const { grantGuardianConsent } = await import("./helpers/guardian-consent.js");
+  await grantGuardianConsent(db, { learnerId, tenantId, parentId });
 
   let parentAssessmentId: string | null = null;
   if (opts.withParentAssessment) {

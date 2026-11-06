@@ -12,6 +12,10 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import {
+  BASELINE_READINESS_BLOCKER_CODES,
+  BASELINE_READINESS_DECISION_CODES,
+} from "@aivo/events";
 import { resolveNotificationDestination } from "../src/lib/notification-destination.js";
 import { readinessEventKind, readinessPath } from "../src/routes/baseline-readiness-notifications.ts";
 
@@ -43,7 +47,37 @@ test("readiness_changed still waiting (ordinary blockers) → skip (no nag)", ()
   );
 });
 
-test("decision-family blockers → needs_decision (decline / expiry / revoke / invalidation)", () => {
+test("decision-family blockers → needs_decision (the PRODUCER's exact codes)", () => {
+  // These are the codes assessment-svc's readiness resolver actually emits
+  // (BASELINE_READINESS_DECISION_CODES in @aivo/events). The previous list
+  // here pinned a hand-written vocabulary the producer never used, so the
+  // "needs your decision" notification never sent (BD-1 item 3).
+  for (const code of BASELINE_READINESS_DECISION_CODES) {
+    assert.equal(
+      readinessEventKind("baseline.readiness_changed", { canStart: false, blockerCodes: [code] }),
+      "needs_decision",
+      `code ${code} should demand a parent decision`,
+    );
+  }
+});
+
+test("non-decision producer codes (waiting / consent / document) → skip (no nag)", () => {
+  for (const code of [
+    BASELINE_READINESS_BLOCKER_CODES.notInvited,
+    BASELINE_READINESS_BLOCKER_CODES.invitePending,
+    BASELINE_READINESS_BLOCKER_CODES.assessmentIncomplete,
+    BASELINE_READINESS_BLOCKER_CODES.documentMissing,
+    BASELINE_READINESS_BLOCKER_CODES.guardianConsent,
+  ]) {
+    assert.equal(
+      readinessEventKind("baseline.readiness_changed", { canStart: false, blockerCodes: [code] }),
+      "skip",
+      `code ${code} is not a parent decision`,
+    );
+  }
+});
+
+test("the legacy hand-copied codes no longer classify (they were never emitted)", () => {
   for (const code of [
     "member_declined",
     "invitation_expired",
@@ -55,8 +89,8 @@ test("decision-family blockers → needs_decision (decline / expiry / revoke / i
   ]) {
     assert.equal(
       readinessEventKind("baseline.readiness_changed", { canStart: false, blockerCodes: [code] }),
-      "needs_decision",
-      `code ${code} should demand a parent decision`,
+      "skip",
+      `legacy code ${code} must not match (exact producer codes only)`,
     );
   }
 });

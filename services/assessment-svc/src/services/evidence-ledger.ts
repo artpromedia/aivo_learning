@@ -277,14 +277,28 @@ export interface SynthesisRunResult {
 /**
  * The full synthesis run: select → materialize → snapshot → synthesize →
  * append revision (pending_review). Deterministic given the same sources.
+ * With `skipIfUnchanged` (the automatic per-submission trigger, BD-2 item 1)
+ * an evidence bundle identical to the latest snapshotted one appends NOTHING
+ * — the run is idempotent per evidence set, so outbox redeliveries and
+ * double-submits never stack duplicate pending revisions.
  */
 export async function runProfileSynthesis(
   db: any,
-  args: { tenantId: string; learnerId: string; requestedBy: string | null; now?: Date },
-): Promise<SynthesisRunResult | { error: "no_evidence" }> {
-  const outcome: (SynthesisRunResult & { revisionReason: string }) | { error: "no_evidence" } =
-    await db.transaction((tx: any) => synthesizeInTransaction(tx, args));
-  if ("error" in outcome) return outcome;
+  args: {
+    tenantId: string;
+    learnerId: string;
+    requestedBy: string | null;
+    now?: Date;
+    skipIfUnchanged?: boolean;
+  },
+): Promise<SynthesisRunResult | { error: "no_evidence" } | { skipped: "unchanged" }> {
+  const outcome:
+    | (SynthesisRunResult & { revisionReason: string })
+    | { error: "no_evidence" }
+    | { skipped: "unchanged" } = await db.transaction((tx: any) =>
+    synthesizeInTransaction(tx, args),
+  );
+  if ("error" in outcome || "skipped" in outcome) return outcome;
   const { revisionReason, ...result } = outcome;
 
   // Doc-04 rung 2: the pending revision IS the parent's review task — write
@@ -305,8 +319,16 @@ export async function runProfileSynthesis(
 
 async function synthesizeInTransaction(
   db: any,
-  args: { tenantId: string; learnerId: string; requestedBy: string | null; now?: Date },
-): Promise<(SynthesisRunResult & { revisionReason: string }) | { error: "no_evidence" }> {
+  args: {
+    tenantId: string;
+    learnerId: string;
+    requestedBy: string | null;
+    now?: Date;
+    skipIfUnchanged?: boolean;
+  },
+): Promise<
+  (SynthesisRunResult & { revisionReason: string }) | { error: "no_evidence" } | { skipped: "unchanged" }
+> {
   // The revision writers' shared per-learner lock, taken FIRST: every read
   // below (the baseline revision, the latest version) happens under it.
   await db.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`adaptive_profile:${args.learnerId}`}))`);
@@ -314,6 +336,26 @@ async function synthesizeInTransaction(
   const sources = await selectBundleSources(db, args);
   const evidence = await materializeEvidence(db, { ...args, sources });
   if (evidence.length === 0) return { error: "no_evidence" };
+
+  // Idempotency for the automatic trigger (BD-2 item 1): an evidence bundle
+  // whose content hash equals the latest snapshot's — i.e. nothing new since
+  // the last synthesis — appends no snapshot and no revision.
+  if (args.skipIfUnchanged) {
+    const [latestSnap] = await db
+      .select({ id: assessmentBundleSnapshots.id, contentHash: assessmentBundleSnapshots.contentHash })
+      .from(assessmentBundleSnapshots)
+      .where(
+        and(
+          eq(assessmentBundleSnapshots.tenantId, args.tenantId),
+          eq(assessmentBundleSnapshots.learnerId, args.learnerId),
+        ),
+      )
+      .orderBy(desc(assessmentBundleSnapshots.createdAt))
+      .limit(1);
+    if (latestSnap && latestSnap.contentHash === bundleHash(evidence)) {
+      return { skipped: "unchanged" };
+    }
+  }
 
   const contributorSummary = [
     ...sources.parentRows.map((r: any) => ({
@@ -430,6 +472,50 @@ async function synthesizeInTransaction(
  * Speech / SEL, so it carries the baseline's sections verbatim (P03-W2
  * carry-forward) — never refreshed by a synthesis or an adult acknowledgement.
  */
+/**
+ * Automatic evidence-profile synthesis on `assessment.canonical_completed`
+ * (BD-2 item 1). Runs the same synthesis the manual button triggers —
+ * feature-gated by AIVO_FEATURE_EVIDENCE_PROFILE_SYNTHESIS exactly like the
+ * route, idempotent per evidence set (`skipIfUnchanged`), and BEST-EFFORT:
+ * the canonical submission is already committed, so a synthesis failure logs
+ * and never un-succeeds it. The written revision stays `pending_review` —
+ * approval remains a human act.
+ */
+export async function maybeAutoSynthesizeProfile(
+  db: any,
+  args: {
+    tenantId: string;
+    learnerId: string;
+    requestedBy: string | null;
+    log?: { warn?: (obj: unknown, msg?: string) => void; info?: (obj: unknown, msg?: string) => void };
+  },
+): Promise<void> {
+  try {
+    const { resolveEnterpriseFlags } = await import("@aivo/feature-flags");
+    if (!resolveEnterpriseFlags(process.env).evidenceProfileSynthesis) return;
+    const result = await runProfileSynthesis(db, {
+      tenantId: args.tenantId,
+      learnerId: args.learnerId,
+      requestedBy: args.requestedBy,
+      skipIfUnchanged: true,
+    });
+    if ("skipped" in result || "error" in result) return;
+    args.log?.info?.(
+      {
+        learner_id: args.learnerId,
+        revision_id: result.revision.id,
+        profile_version: result.revision.profileVersion,
+      },
+      "auto_profile_synthesis_appended",
+    );
+  } catch (err: any) {
+    args.log?.warn?.(
+      { err_message: err?.message, learner_id: args.learnerId },
+      "auto_profile_synthesis_failed",
+    );
+  }
+}
+
 export function measurementFactsFrom(baseline: any | null): Record<string, unknown> {
   if (!baseline) return {};
   return {

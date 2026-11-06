@@ -78,6 +78,17 @@ export interface ScoredBankItem {
    */
   section?: DiscoverySectionKey;
   role?: SnapshotItemRole;
+  /**
+   * Skill-graph identity (BD-3): the @aivo/skill-graphs catalogue id this
+   * item measures, the graph sub-domain grouping, and the authored standards
+   * code. SERVER-SIDE metadata only — like `section`/`role`, none of the
+   * three enters `computeSnapshotHash` (legacy pinned snapshots keep
+   * verifying) and none ever reaches a render-safe payload. The finalizer
+   * reads `graphSkillId` to write per-skill baseline evidence.
+   */
+  graphSkillId?: string | null;
+  subDomain?: string | null;
+  standardCode?: string | null;
 }
 
 /**

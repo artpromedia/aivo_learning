@@ -815,14 +815,17 @@ test("6. only a plain lesson launch takes today's item — intake, LMS, suppleme
 });
 
 test("7. a skill-graph preview whose code matches no graph node never claims the class goal (prepare and GET)", { skip: SKIP }, async () => {
+  // 4.OA.Z.9 matches no graph node anywhere (4.OA.A.1 did since the
+  // 2026-11-06 promotion — the Wave-1 graph carries it, so the old fixture
+  // code now binds legitimately; this test pins the UNMATCHED case).
   const TXT = "Interpret a multiplication equation as a comparison.";
   const ctx = breakContext({
     breakTarget: {
-      objectives: [{ id: null, text: TXT, standardCodes: ["CCSS.Math.Content.4.OA.A.1"], focusStandardCodes: ["4.OA.A.1"], skillRefs: [], mappingStatus: null }],
-      standards: ["CCSS.Math.Content.4.OA.A.1"],
-      focusStandardCodes: ["4.OA.A.1"],
+      objectives: [{ id: null, text: TXT, standardCodes: ["CCSS.Math.Content.4.OA.Z.9"], focusStandardCodes: ["4.OA.Z.9"], skillRefs: [], mappingStatus: null }],
+      standards: ["CCSS.Math.Content.4.OA.Z.9"],
+      focusStandardCodes: ["4.OA.Z.9"],
     },
-    root: { objectives: [TXT], standards: ["CCSS.Math.Content.4.OA.A.1"] },
+    root: { objectives: [TXT], standards: ["CCSS.Math.Content.4.OA.Z.9"] },
   });
   const body = await prepare(ctx);
   const { decision, prov } = await persisted(body.sessionId);

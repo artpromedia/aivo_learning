@@ -83,6 +83,16 @@ export const learnerAdaptiveProfiles = pgTable(
     reviewedAt: timestamp("reviewed_at"),
     reviewNote: text("review_note"),
     /**
+     * PRESENTATION-FIELD approval (migration 0385; BD-2 / owner decision
+     * H-3): the primary parent may approve a revision's presentation fields
+     * (read-aloud, AAC, response method, pacing, sensory) so homeschool
+     * families without a school reviewer still get accommodations. A separate
+     * axis from `reviewStatus`: it NEVER makes the revision govern placements.
+     */
+    presentationApprovedBy: uuid("presentation_approved_by"),
+    presentationApprovedAt: timestamp("presentation_approved_at"),
+    presentationApprovalNote: text("presentation_approval_note"),
+    /**
      * GUARDIAN acknowledgement axis (migration 0232) — deliberately separate
      * from `reviewStatus` (which serves professional/SPED review). pending |
      * acknowledged | changes_requested. The append-only receipt lives in

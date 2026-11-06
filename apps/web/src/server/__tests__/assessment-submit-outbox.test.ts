@@ -153,6 +153,55 @@ describe("role routing (pure payload builder)", () => {
     expect("incomplete" in built).toBe(true);
   });
 
+  it('BD-1: "I\'m not sure" on the access trio maps to the explicit "unknown" — never incomplete', () => {
+    // Before this mapping, an honest unsure/not-observed/doesn't-apply answer
+    // on any of the three access questions produced the NON-RETRYABLE
+    // missing_access_profile_fields failure and readiness stayed blocked for
+    // good. A knowledge state is a complete answer; nobody is forced to guess.
+    const built = buildCanonicalSubmission({
+      ...baseInput,
+      respondentRole: "parent",
+      answers: {
+        "communicationMode.mode": { k: "unsure" },
+        "deviceInteraction.mode": { k: "not_observed" },
+        "responseMethod.method": { k: "not_applicable" },
+      },
+    });
+    expect("incomplete" in built).toBe(false);
+    const body = (built as { body: Record<string, unknown> }).body;
+    expect(body.communicationMode).toBe("unknown");
+    expect(body.deviceInteraction).toBe("unknown");
+    expect(body.responseMethod).toBe("unknown");
+  });
+
+  it("BD-1: a declared value still wins over a stray knowledge state, and a truly absent field stays incomplete", () => {
+    const mixed = buildCanonicalSubmission({
+      ...baseInput,
+      respondentRole: "parent",
+      answers: {
+        "communicationMode.mode": { v: "aac_device" },
+        "deviceInteraction.mode": { k: "unsure" },
+        // responseMethod.method entirely absent → genuinely incomplete.
+      },
+    });
+    expect("incomplete" in mixed).toBe(true);
+
+    const full = buildCanonicalSubmission({
+      ...baseInput,
+      respondentRole: "parent",
+      answers: {
+        "communicationMode.mode": { v: "aac_device" },
+        "deviceInteraction.mode": { k: "unsure" },
+        "responseMethod.method": { v: "touch_select" },
+      },
+    });
+    expect("incomplete" in full).toBe(false);
+    const body = (full as { body: Record<string, unknown> }).body;
+    expect(body.communicationMode).toBe("aac_device");
+    expect(body.deviceInteraction).toBe("unknown");
+    expect(body.responseMethod).toBe("touch_select");
+  });
+
   it("evidence context survives flattening into a parallel map (no fidelity loss)", () => {
     const { flat, evidenceContext } = flattenAnswers({
       "attention.EF-01": { v: "often", settings: ["Home"], when: "week", support: "reminders", example: "20 min LEGO" },

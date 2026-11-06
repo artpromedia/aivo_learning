@@ -110,6 +110,9 @@ test("every Add-Learner grade band starts a baseline under prod-like serving", {
         .insert(learners)
         .values({ tenantId, userId: lu.id, parentId, name: `GradeCov ${gradeLevel}`, gradeLevel } as any)
         .returning();
+      // Guardian consent — readiness fails closed without it (BD-1 item 2).
+      const { grantGuardianConsent } = await import("./helpers/guardian-consent.js");
+      await grantGuardianConsent(db, { learnerId: learner.id, tenantId, parentId });
       await db.insert(parentAssessments).values({
         tenantId,
         learnerId: learner.id,
@@ -136,8 +139,18 @@ test("every Add-Learner grade band starts a baseline under prod-like serving", {
       );
       const body = res.json();
       assert.ok(body.sessionId, `${gradeLevel}: a session opens`);
-      assert.ok(body.item?.prompt, `${gradeLevel}: a first item is served`);
-      assert.equal(body.done, false, `${gradeLevel}: the run is live, not instantly done`);
+      if (gradeLevel === "PreK") {
+        // BD-3 item 5 / owner decision H-4: a PreK learner NEVER draws scored
+        // K-12 bank items — the start completes immediately as the interim
+        // observational session (the full play-based PreK discovery is BD-5).
+        assert.equal(body.done, true, `${gradeLevel}: observational completion`);
+        assert.equal(body.mode, "prek_observational_interim_v1");
+        assert.equal(body.item, undefined, `${gradeLevel}: no scored bank item is served`);
+        assert.equal(body.placement?.measuredBand, "PRE_K");
+      } else {
+        assert.ok(body.item?.prompt, `${gradeLevel}: a first item is served`);
+        assert.equal(body.done, false, `${gradeLevel}: the run is live, not instantly done`);
+      }
     }
   } finally {
     process.env.NODE_ENV = envBefore;

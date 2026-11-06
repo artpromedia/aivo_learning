@@ -23,8 +23,8 @@
         { "id": "functions-hs", "label": "Functions (HS)", "grades": ["9", "10", "11", "12"], "frameworks": ["CCSS-M HSF"] },
         { "id": "geometry-hs", "label": "Geometry (HS)", "grades": ["9", "10", "11", "12"], "frameworks": ["CCSS-M HSG"] },
         { "id": "statistics-probability-hs", "label": "Statistics and probability (HS)", "grades": ["9", "10", "11", "12"], "frameworks": ["CCSS-M HSS"] },
-        { "id": "calculus", "label": "Calculus", "grades": ["11", "12"], "frameworks": [], "aivoScope": true, "note": "No CCSS calculus standards exist. Proposed exclusion (owner decision pending) in k12-exclusions.proposed.json." },
-        { "id": "ap-statistics", "label": "AP Statistics", "grades": ["11", "12"], "frameworks": [], "aivoScope": true, "note": "College Board course, not CCSS. Proposed exclusion (owner decision pending) in k12-exclusions.proposed.json." }
+        { "id": "calculus", "label": "Calculus", "grades": ["11", "12"], "frameworks": [], "aivoScope": true, "note": "Included in the Aivo-authored calculus progression. No CCSS calculus codes apply." },
+        { "id": "ap-statistics", "label": "AP Statistics", "grades": ["11", "12"], "frameworks": [], "aivoScope": true, "note": "Included as an Aivo-authored statistics progression. No College Board alignment is asserted." }
       ],
       "csvRowsExcluded": [
         { "row": "Algebra I", "reason": "course packaging of the HS conceptual categories; the course mapping is a K12-2 decision, the universe stores conceptual categories (number-quantity-hs, algebra-hs, functions-hs, geometry-hs, statistics-probability-hs)" },

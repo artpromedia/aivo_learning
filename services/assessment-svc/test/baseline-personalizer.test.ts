@@ -117,6 +117,9 @@ async function seedLearner(db: any, withParentAssessment: boolean) {
     .insert(learners)
     .values({ tenantId: t.id, userId: learnerUser.id, parentId: parent.id, name: "Kid", gradeLevel: "3" } as any)
     .returning();
+  // Guardian consent — readiness fails closed without it (BD-1 item 2).
+  const { grantGuardianConsent } = await import("./helpers/guardian-consent.js");
+  await grantGuardianConsent(db, { learnerId: learner.id, tenantId: t.id, parentId: parent.id });
   if (withParentAssessment) {
     // Requirement-grade canonical row (ADR 0014): completed + access trio +
     // primary-parent respondent, so the care-team readiness start gate

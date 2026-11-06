@@ -4,9 +4,11 @@ import { therapistAssessments, learners, learnerTherapists , recordSubmissionIns
 import { verifyJWT } from "@aivo/security";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import {
-  announceCanonicalCompletion,
+  enqueueCanonicalCompletionEvents,
+  recomputeReadiness,
   therapistAssessmentIsRequirementGrade,
 } from "../services/baseline-readiness.js";
+import { maybeAutoSynthesizeProfile } from "../services/evidence-ledger.js";
 import { assessmentSubmissionSyncTotal, recordCanonicalSubmissionLag } from "../lib/metrics.js";
 
 /**
@@ -278,6 +280,18 @@ export async function registerTherapistAssessmentRoutes(app: FastifyInstance) {
           snapshot: row as unknown as Record<string, unknown>,
           touchedFields: Object.keys(body).filter((k) => body[k as keyof typeof body] !== undefined),
         });
+        // BD-1 item 5: the durable assessment.canonical_completed outbox rows
+        // commit ATOMICALLY with the canonical row (idempotent on the
+        // (sourceType, sourceId) key).
+        await enqueueCanonicalCompletionEvents(tx, {
+          learner: { id: body.learnerId, tenantId },
+          canonicalSourceType: "therapist_assessments",
+          canonicalSourceId: row.id,
+          respondentUserId: isUuid(claims.sub) ? claims.sub : null,
+          respondentRole: "therapist",
+          instrumentVersion: row.instrumentVersion ?? null,
+          requirementGrade: therapistAssessmentIsRequirementGrade(row),
+        });
         return [row];
       });
 
@@ -308,20 +322,16 @@ export async function registerTherapistAssessmentRoutes(app: FastifyInstance) {
         },
       });
 
-      // ADR 0014 Decision 2: durable assessment.canonical_completed event +
-      // readiness recompute (snapshot + baseline.readiness_changed iff the
-      // gates flipped). Partial rows announce requirementGrade=false — they
-      // stay stored but never satisfy a requirement. Failures log and never
-      // un-succeed the canonical write.
+      // ADR 0014 Decision 2: the durable outbox rows committed INSIDE the
+      // insert transaction above (BD-1 item 5). Re-derive readiness here;
+      // partial rows announced requirementGrade=false — they stay stored but
+      // never satisfy a requirement. Failures log and never un-succeed the
+      // canonical write.
       try {
-        await announceCanonicalCompletion(db, {
+        await recomputeReadiness(db, {
           learner: { id: body.learnerId, tenantId },
-          canonicalSourceType: "therapist_assessments",
-          canonicalSourceId: assessment.id,
-          respondentUserId: isUuid(claims.sub) ? claims.sub : null,
-          respondentRole: "therapist",
-          instrumentVersion: assessment.instrumentVersion ?? null,
-          requirementGrade: therapistAssessmentIsRequirementGrade(assessment),
+          trigger: "event_recompute",
+          persist: "on_flip",
         });
       } catch (err: any) {
         (req as any).log?.warn?.(
@@ -329,6 +339,15 @@ export async function registerTherapistAssessmentRoutes(app: FastifyInstance) {
           "therapist_assessment_readiness_announce_failed",
         );
       }
+
+      // BD-2 item 1: automatic evidence-profile synthesis (feature-gated,
+      // idempotent per evidence set, best-effort).
+      await maybeAutoSynthesizeProfile(db, {
+        tenantId,
+        learnerId: body.learnerId,
+        requestedBy: isUuid(claims.sub) ? claims.sub : null,
+        log: (req as any).log,
+      });
 
       return reply.send({ assessment });
     },

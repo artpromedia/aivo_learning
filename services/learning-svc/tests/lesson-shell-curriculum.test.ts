@@ -332,8 +332,10 @@ test("holiday-plan item launches through the canonical shell and completes on se
   // The class code off the graph (no binding) and on it (the walk matches a
   // class code, so the holiday canonical's binding reads `bound` — against
   // the ITEM's objective, not the class's): the card is the holiday card
-  // alone either way.
-  for (const standardCode of ["6.RP.A.2", "6.RP.A.3"]) await holidayLaunchCase(standardCode);
+  // alone either way. (6.RP.A.2 was the off-graph case until the 2026-11-06
+  // promotion — the Wave-1 graph now carries it, so a code no graph carries
+  // stands in.)
+  for (const standardCode of ["6.RP.Z.9", "6.RP.A.3"]) await holidayLaunchCase(standardCode);
 });
 
 async function holidayLaunchCase(standardCode: string) {
@@ -427,7 +429,7 @@ async function holidayLaunchCase(standardCode: string) {
     assert.equal(prov.holiday.itemId, item.id);
     assert.equal(prov.holiday.planId, plan.id);
     assert.equal(prov.holiday.objectiveText, "Keep unit rates strong over break.", "the item's objective rides the holiday leg");
-    if (standardCode === "6.RP.A.2") {
+    if (standardCode === "6.RP.Z.9") {
       assert.equal(prov.objectiveBinding ?? null, null);
     } else {
       // The case discriminates: a class-claiming verdict exists, but on the

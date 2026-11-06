@@ -58,16 +58,14 @@ describe("CCSS connector (vendored official fixtures)", () => {
       "math-hs-number-and-quantity.json",
       "math-hs-statistics-and-probability.json",
     ];
-    const files = readdirSync(VENDORED).filter((f) => f.endsWith(".json"));
     expect(CCSS_PINNED_SETS.length).toBe(18);
-    const pinnedFiles: string[] = [];
-    for (const pinned of CCSS_PINNED_SETS) {
+    const pinnedFiles = CCSS_PINNED_SETS.map((pinned) => {
       const file = `${pinned.partKey.replace(/^(math|ela)-grade-0?/, "$1-grade-")}.json`;
-      pinnedFiles.push(file);
-      expect(files).toContain(file);
       expect(JSON.parse(readFileSync(path.join(VENDORED, file), "utf8")).data.id).toBe(pinned.setId);
-    }
-    expect([...files].sort()).toEqual([...pinnedFiles, ...K12_0_HS_REFERENCES].sort());
+      return file;
+    });
+    const files = readdirSync(VENDORED).filter((f) => f.endsWith(".json")).sort();
+    expect(files).toEqual([...pinnedFiles, ...K12_0_HS_REFERENCES].sort());
   });
 
   it("parses every pinned set deterministically with verbatim official text", async () => {
