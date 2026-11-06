@@ -696,6 +696,26 @@ def terminal_refusal(model_id: str, envelope: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+async def post_gateway_invoke(
+    *,
+    base_url: str,
+    model_id: str,
+    payload: dict[str, Any],
+    headers: dict[str, str],
+    timeout: float,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> httpx.Response:
+    """Send an already-authorized request to the model-serving gateway."""
+    async with httpx.AsyncClient(
+        timeout=timeout, transport=transport, follow_redirects=False
+    ) as client:
+        return await client.post(
+            f"{base_url.rstrip('/')}/api/model-serving/v1/{model_id}/invoke",
+            json=payload,
+            headers=headers,
+        )
+
+
 async def try_self_hosted(
     model_id: str, payload: dict[str, Any], tenant_id: str | None = None
 ) -> dict[str, Any] | None:
@@ -760,12 +780,13 @@ async def try_self_hosted(
         return None
 
     try:
-        async with httpx.AsyncClient(timeout=_timeout_seconds()) as client:
-            resp = await client.post(
-                f"{url.rstrip('/')}/api/model-serving/v1/{model_id}/invoke",
-                json=payload,
-                headers=headers,
-            )
+        resp = await post_gateway_invoke(
+            base_url=url,
+            model_id=model_id,
+            payload=payload,
+            headers=headers,
+            timeout=_timeout_seconds(),
+        )
     except httpx.HTTPError as exc:
         _fall_back(f"unreachable:{type(exc).__name__}")
         return None
@@ -827,4 +848,3 @@ async def try_self_hosted(
         )
     )
     return body
-

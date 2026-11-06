@@ -97,7 +97,6 @@ services:
       PORT: "3065"
       HOMEWORK_PORT: "3065"
       DATABASE_URL: postgresql://aivo:aivo@postgres:5432/aivo
-      AIVO_FEATURE_SELF_REGULATION_HUB: ${AIVO_FEATURE_SELF_REGULATION_HUB:-false}
     depends_on:
       postgres:
         condition: service_healthy

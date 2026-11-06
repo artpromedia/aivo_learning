@@ -2,6 +2,10 @@
 
 Repo root: `/home/user/AIVO-LEARNING-ENTERPRISE-READY`. Date: 2026-08-25.
 
+This is a historical inventory. The homework adapter's self-regulation
+handoff and its feature flag were later retired; see
+[`GATE-A.md`](../../homework-helper-2026-11-06/GATE-A.md).
+
 ## 1. Big picture — THREE parallel homework stacks
 
 1. **tutor-svc stack (the one the apps actually use).** Web + mobile call tutor-svc

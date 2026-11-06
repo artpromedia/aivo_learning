@@ -5,7 +5,7 @@ model is the reserved ``aivo-vision`` family member ("OCR/diagram
 understanding for worksheets", docs/aivo-model-program/MODEL_FAMILY_PLAN.md),
 served by Aivo through the existing model-serving gateway:
 
-    ai-svc ──► model-serving-svc  POST /api/model-serving/v1/aivo-vision/invoke
+    ai-svc ──► model-serving-svc  (aivo-vision invoke)
                  (workload-authenticated, binding + scorecard + admission
                   checks, kill switch) ──► private OCR runtime (vLLM adapter)
 
@@ -34,7 +34,12 @@ import httpx
 
 from ..routing.redaction import extract_text
 from ..services.budget_caps import get_ledger, require_tenant_budget
-from ..services.self_hosted_route import gateway_auth_headers, gateway_url, should_try_self_hosted
+from ..services.self_hosted_route import (
+    gateway_auth_headers,
+    gateway_url,
+    post_gateway_invoke,
+    should_try_self_hosted,
+)
 
 logger = logging.getLogger("ai-svc.homework.ocr")
 
@@ -171,12 +176,15 @@ async def read_homework_image(
         raise OcrFailed("ocr_unavailable", retryable=True, reason="capacity_context") from exc
 
     await get_ledger().check(tenant)
-    url = f"{base_url.rstrip('/')}/api/model-serving/v1/{OCR_MODEL_ID}/invoke"
     try:
-        async with httpx.AsyncClient(
-            timeout=_timeout_seconds(), transport=transport, follow_redirects=False
-        ) as client:
-            resp = await client.post(url, json=payload, headers=headers)
+        resp = await post_gateway_invoke(
+            base_url=base_url,
+            model_id=OCR_MODEL_ID,
+            payload=payload,
+            headers=headers,
+            timeout=_timeout_seconds(),
+            transport=transport,
+        )
     except httpx.HTTPError as exc:
         logger.warning("aivo_ocr: gateway unreachable (%s)", type(exc).__name__)
         raise OcrFailed("ocr_unavailable", retryable=True, reason="gateway_unreachable") from exc

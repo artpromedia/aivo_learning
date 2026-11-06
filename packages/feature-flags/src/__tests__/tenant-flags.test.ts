@@ -5,7 +5,7 @@ import {
   killSwitchEnvVar,
 } from "../tenant-flags";
 
-const BASE_ENV = { AIVO_FEATURE_SELF_REGULATION_HUB: "false" };
+const BASE_ENV = { AIVO_FEATURE_IEP_CANONICAL_CUTOVER: "false" };
 
 describe("createTenantFlagResolver (Sprint B2)", () => {
   it("applies precedence: kill > tenant override > env default", async () => {
@@ -15,20 +15,20 @@ describe("createTenantFlagResolver (Sprint B2)", () => {
         AIVO_FEATURE_SIS_SYNC: "true",
         [killSwitchEnvVar("sisSync")]: "1",
       },
-      loadOverrides: async () => ({ selfRegulationHub: true, lti13: true }),
+      loadOverrides: async () => ({ iepCanonicalCutover: true, lti13: true }),
     });
     const flags = await resolver.resolveForTenant("t1");
-    expect(flags.selfRegulationHub).toBe(true); // override beats env default(false)
+    expect(flags.iepCanonicalCutover).toBe(true); // override beats env default(false)
     expect(flags.lti13).toBe(true);
     expect(flags.sisSync).toBe(false); // kill beats env ON
   });
 
   it("kill switch also defeats an ON tenant override", async () => {
     const resolver = createTenantFlagResolver({
-      env: { [killSwitchEnvVar("selfRegulationHub")]: "true" },
-      loadOverrides: async () => ({ selfRegulationHub: true }),
+      env: { [killSwitchEnvVar("iepCanonicalCutover")]: "true" },
+      loadOverrides: async () => ({ iepCanonicalCutover: true }),
     });
-    expect((await resolver.resolveForTenant("t1")).selfRegulationHub).toBe(false);
+    expect((await resolver.resolveForTenant("t1")).iepCanonicalCutover).toBe(false);
   });
 
   it("caches per tenant within the TTL and re-loads after invalidate", async () => {
@@ -55,11 +55,11 @@ describe("createTenantFlagResolver (Sprint B2)", () => {
     const resolver = createTenantFlagResolver({
       env: {},
       loadOverrides: async (tenantId) =>
-        tenantId === "a" ? { selfRegulationHub: true } : null,
+        tenantId === "a" ? { iepCanonicalCutover: true } : null,
     });
-    expect((await resolver.resolveForTenant("a")).selfRegulationHub).toBe(true);
-    expect((await resolver.resolveForTenant("b")).selfRegulationHub).toBe(false);
-    expect((await resolver.resolveForTenant(null)).selfRegulationHub).toBe(false);
+    expect((await resolver.resolveForTenant("a")).iepCanonicalCutover).toBe(true);
+    expect((await resolver.resolveForTenant("b")).iepCanonicalCutover).toBe(false);
+    expect((await resolver.resolveForTenant(null)).iepCanonicalCutover).toBe(false);
   });
 
   it("degrades to env defaults when the override loader throws", async () => {
@@ -74,7 +74,7 @@ describe("createTenantFlagResolver (Sprint B2)", () => {
   });
 
   it("validates flag keys for override writers", () => {
-    expect(isValidFlagKey("selfRegulationHub")).toBe(true);
+    expect(isValidFlagKey("selfRegulationHub")).toBe(false);
     expect(isValidFlagKey("focusSessions")).toBe(true);
     expect(isValidFlagKey("iepCanonicalCutover")).toBe(true);
     expect(isValidFlagKey("notARealFlag")).toBe(false);
@@ -125,11 +125,11 @@ describe("createTenantFlagResolver (Sprint B2)", () => {
     it("does not touch non-focus flags and stays off when unset", async () => {
       const resolver = createTenantFlagResolver({
         env: { AIVO_KILL_FOCUS: "1", AIVO_FEATURE_LTI_13: "true" },
-        loadOverrides: async () => ({ selfRegulationHub: true }),
+        loadOverrides: async () => ({ iepCanonicalCutover: true }),
       });
       const flags = await resolver.resolveForTenant("t1");
       expect(flags.lti13).toBe(true);
-      expect(flags.selfRegulationHub).toBe(true);
+      expect(flags.iepCanonicalCutover).toBe(true);
 
       const noKill = createTenantFlagResolver({
         env: { AIVO_FEATURE_FOCUS_SESSIONS: "true" },

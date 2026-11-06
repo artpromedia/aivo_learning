@@ -45,8 +45,6 @@ metadata:
 #   - DELEGATED_ADMIN_RBAC_V2: ON, normalized scoped grants + static role
 #     matrix union enforced in identity-svc; OFF preserves coarse role
 #     gating (both paths tested).
-#   - SELF_REGULATION_HUB: ON, ai-svc homework vision hand-off to
-#     homework-svc focus/step-engine; OFF skips the hand-off.
 #   - ADAPTIVE_BASELINE_V2: ON, the production onboarding baseline
 #     (assessment-svc); OFF answers 503 and web falls back to the legacy
 #     local baseline.
@@ -76,7 +74,6 @@ data:
   AIVO_FEATURE_DATA_GOVERNANCE_CENTER: "true"
   AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS: "true"
   AIVO_FEATURE_ADVANCED_CONTENT_GENERATORS: "true"
-  AIVO_FEATURE_SELF_REGULATION_HUB: "true"
   # Adaptive-learning P0: the server-authoritative IRT baseline
   # (assessment-svc /api/baseline/*) is the production onboarding baseline.
   # The web routing keys on ASSESSMENT_SVC_URL (aivo-svc-urls); this flag

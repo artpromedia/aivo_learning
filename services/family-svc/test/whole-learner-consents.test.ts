@@ -51,6 +51,7 @@ interface Shared {
 
 let _shared: Shared | null = null;
 let _teardown: (() => Promise<void>) | null = null;
+let createdFederalPackId: string | null = null;
 
 async function bootstrap(): Promise<Shared> {
   if (_shared) return _shared;
@@ -162,9 +163,20 @@ async function bootstrap(): Promise<Shared> {
 }
 
 after(async () => {
-  if (_teardown) await _teardown();
-  _shared = null;
-  _teardown = null;
+  try {
+    if (_shared && createdFederalPackId) {
+      const { wholeLearnerPolicyPacks } = await import("@aivo/db");
+      await _shared.db
+        .update(wholeLearnerPolicyPacks)
+        .set({ state: "retired" })
+        .where(and(eq(wholeLearnerPolicyPacks.id, createdFederalPackId), eq(wholeLearnerPolicyPacks.state, "active")));
+    }
+  } finally {
+    if (_teardown) await _teardown();
+    _shared = null;
+    _teardown = null;
+    createdFederalPackId = null;
+  }
 });
 
 let counter = 0;
@@ -216,6 +228,7 @@ async function ensureActiveFederalPack(db: any): Promise<string> {
       activatedAt: new Date(),
     } as any)
     .returning();
+  createdFederalPackId = row.id as string;
   return row.id as string;
 }
 

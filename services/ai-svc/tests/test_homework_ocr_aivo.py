@@ -184,6 +184,25 @@ def test_request_carries_the_image_and_no_learner_identifiers(gateway):
     assert "do not solve" in sent["prompt"].lower()
 
 
+@pytest.mark.asyncio
+async def test_gateway_redirect_never_sends_image_to_another_endpoint():
+    requests: list[httpx.Request] = []
+
+    def redirect(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(307, headers={"location": "https://example.invalid/elsewhere"})
+
+    with pytest.raises(aivo_ocr.OcrFailed, match="ocr_unavailable"):
+        await aivo_ocr.read_homework_image(
+            image_base64=PNG_B64,
+            mime_type="image/png",
+            tenant_id=TENANT,
+            transport=httpx.MockTransport(redirect),
+        )
+    assert len(requests) == 1
+    assert requests[0].url.host == "model-serving.aivo.svc.cluster.local"
+
+
 def test_handwritten_illegible_problem_needs_confirmation(gateway):
     gateway(output={"text": "1. 12 - 5 = ?\n2. 4 x [illegible] = 2[illegible]"})
     body = _ocr().json()

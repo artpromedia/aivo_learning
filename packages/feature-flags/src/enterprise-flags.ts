@@ -36,7 +36,6 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   dataGovernanceCenter: "AIVO_FEATURE_DATA_GOVERNANCE_CENTER",
   responsibleAiGuardrails: "AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS",
   advancedContentGenerators: "AIVO_FEATURE_ADVANCED_CONTENT_GENERATORS",
-  selfRegulationHub: "AIVO_FEATURE_SELF_REGULATION_HUB",
   tutorAgenticMode: "AIVO_FEATURE_TUTOR_AGENTIC_MODE",
   monitorAgenticMode: "AIVO_FEATURE_MONITOR_AGENTIC_MODE",
   adaptiveBaselineV2: "AIVO_FEATURE_ADAPTIVE_BASELINE_V2",
@@ -236,11 +235,6 @@ export function resolveEnterpriseFlags(
     advancedContentGenerators: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.advancedContentGenerators,
-      false,
-    ),
-    selfRegulationHub: readBooleanFromSource(
-      source,
-      ENTERPRISE_FLAG_ENV_VARS.selfRegulationHub,
       false,
     ),
     tutorAgenticMode: readBooleanFromSource(
@@ -672,16 +666,6 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     // GA: shipped and enabled in production (configmap sets
     // AIVO_FEATURE_ADVANCED_CONTENT_GENERATORS=true). Documents the production
     // default; the runtime resolver stays opt-in per environment.
-    defaultValue: true,
-  },
-  selfRegulationHub: {
-    key: "selfRegulationHub",
-    envVar: ENTERPRISE_FLAG_ENV_VARS.selfRegulationHub,
-    label: "Self-regulation hub",
-    description:
-      "Homework self-regulation hand-off: when ON, ai-svc's homework vision adapter forwards focus/step-planning signals to homework-svc (focus monitor, four-step engine, self-regulation recommender). The always-on calm corner and in-stage break tools are core UX and are NOT gated by this flag.",
-    surface: "ux",
-    riskBand: "low",
     defaultValue: true,
   },
   tutorAgenticMode: {
