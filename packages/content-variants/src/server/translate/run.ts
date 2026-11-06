@@ -26,6 +26,7 @@ import {
   type VariantFile,
   type VariantIssue,
 } from "../../types.js";
+import { initialPlacementState } from "../../placement.js";
 import { markStale, reviewWrites, type StaleChange } from "../maintain.js";
 import { SHARD_NAME } from "../util.js";
 import { fieldVariantProblems, validateLocaleVariants, type UnitsByDomain } from "../validate.js";
@@ -343,7 +344,10 @@ export async function runTranslation(input: RunInput): Promise<RunOutput> {
             file = { schema: CONTENT_VARIANTS_SCHEMA, locale, domain: unit.domain, shard: key.slice(unit.domain.length + 1), units: {} };
             byKey.set(key, file);
           }
-          file.units[unit.unitId] ??= { fields: {} };
+          // K-T4: a new item unit starts with its placement block (draft review,
+          // uncalibrated for this locale); only the review console moves it on.
+          file.units[unit.unitId] ??=
+            unit.domain === "items" ? { fields: {}, placement: initialPlacementState(locale) } : { fields: {} };
           file.units[unit.unitId].fields[path] = variant;
           located.set(`${unit.domain}\u0000${unit.unitId}`, key);
           changed.add(`${locale}\u0000${key}`);
