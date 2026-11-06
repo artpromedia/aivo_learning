@@ -3649,7 +3649,8 @@
       "savedWorkTeacherReview": "Tu trabajo está guardado. Un maestro lo revisará.",
       "placementDeferred": {
         "note": "Empecemos por aquí. Un poco más adelante encontraremos tu nivel ideal."
-      }
+      },
+      "voiceUnavailable": "La lectura en voz alta no está disponible en {language} en este dispositivo. El texto sigue en pantalla."
     },
     "scratchPad": {
       "toolbarLabel": "Herramientas de dibujo",

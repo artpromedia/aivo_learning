@@ -3649,7 +3649,8 @@
       "savedWorkTeacherReview": "あなたのはされています。がします。",
       "placementDeferred": {
         "note": "まずはここから始めよう。ぴったりのレベルはもう少しあとで見つけるよ。"
-      }
+      },
+      "voiceUnavailable": "この端末では{language}の読み上げを利用できません。文字は画面に表示されたままです。"
     },
     "scratchPad": {
       "toolbarLabel": "描画ツール",
