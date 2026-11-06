@@ -1,10 +1,14 @@
 /**
- * family-learning-profile/2.0 through the REAL route and database
- * (routes/family-learning-profile.ts → services/family-profile-projection.ts).
+ * The family learning profile through the REAL route and database
+ * (routes/family-learning-profile.ts → services/family-profile-projection.ts),
+ * served as family-learning-profile/2.1: the 2.0 view plus `placementAreas`.
  *
  * Pins on the served body (validated against the contracts Zod schema):
  *   - the 2.0 shape, with exactly four Discovery areas; science / social
  *     studies placements are served out of blueprint, never as areas;
+ *   - placement areas (BK-F3): the Discovery subjects read the served
+ *     coverage, science / social studies their own placements, and the area
+ *     set's bank half is the bank this database serves now;
  *   - θ / SE / measurement lineage never reach the wire (a placement's
  *     persisted measurement record carries them; the body has no such key);
  *   - a legacy low placement is `legacy_uncalibrated` with its stored level —
@@ -190,8 +194,8 @@ async function harness() {
       headers: { authorization: `Bearer ${parentToken}` },
     });
     assert.equal(res.statusCode, 200, res.body);
-    const { familyLearningProfileViewV2Schema } = await import("@aivo/aivo-intelligence-contracts/schema");
-    const parsed = familyLearningProfileViewV2Schema.safeParse(res.json());
+    const { familyLearningProfileViewV2_1Schema } = await import("@aivo/aivo-intelligence-contracts/schema");
+    const parsed = familyLearningProfileViewV2_1Schema.safeParse(res.json());
     assert.ok(parsed.success, parsed.success ? "" : JSON.stringify(parsed.error.issues));
     return { res, body: res.json() as any };
   };
@@ -249,7 +253,8 @@ test("2.0 wire: four areas, out-of-blueprint science / social studies, no θ / S
     ]);
     const { res, body } = await h.view();
     assert.equal(res.headers["cache-control"], "private, no-store");
-    assert.equal(body.familyViewVersion, "family-learning-profile/2.0");
+    // Served as 2.1 (BK-F3): every 2.0 field below is unchanged.
+    assert.equal(body.familyViewVersion, "family-learning-profile/2.1");
     assert.equal(body.revisionId, rev.id);
     assert.deepEqual(body.discovery.areas.map((a: any) => a.key), ["math", "ela", "speech", "sel"]);
     assert.equal(body.discovery.basis, "legacy_inferred");
@@ -277,6 +282,25 @@ test("2.0 wire: four areas, out-of-blueprint science / social studies, no θ / S
     // No measured Speech section exists: null, and the adult synthesis moves.
     assert.equal(body.communicationProfile, null);
     assert.deepEqual(body.reportedCommunication, { expressiveForms: ["spoken"], aacAvailable: false, bySetting: [] });
+
+    // Placement areas: the bank half is the bank this database serves NOW
+    // (THE serving rule), the rest follows the served coverage and placements.
+    const { loadServedPlacementBank } = await import("../src/services/placement-area-bank.js");
+    const served = await loadServedPlacementBank(h.db);
+    assert.deepEqual(body.placementAreas.servedBank, served ? { bankId: served.bankId, bankVersion: served.bankVersion } : null);
+    const rows = new Map<string, any>(body.placementAreas.areas.map((a: any) => [a.subject, a]));
+    for (const subject of ["math", "reading", "writing", "speech", "social"]) assert.ok(rows.has(subject), `${subject} reported`);
+    for (const [subject, key] of [["science", "science"], ["social-studies", "social-studies"]]) {
+      assert.equal(rows.get(subject)?.reason, "placement_evidence", subject);
+      assert.equal(rows.get(subject)?.placementSubjectKey, key, subject);
+      assert.equal(rows.get(subject)?.discoveryArea, null, subject);
+    }
+    assert.equal(rows.get("writing")?.placementSubjectKey, null, "reading's placement never stands in for writing");
+    // A bank subject without a placement is reported as such; any other subject has no row.
+    for (const subject of served?.subjects ?? []) assert.ok(rows.has(subject), `${subject} from the served bank`);
+    for (const [subject, row] of rows) {
+      if (row.reason === "no_placement_yet") assert.ok(served?.subjects.includes(subject as any), `${subject} only with bank items`);
+    }
   } finally {
     await h.close();
   }

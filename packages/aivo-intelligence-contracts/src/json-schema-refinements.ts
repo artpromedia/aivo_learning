@@ -24,6 +24,13 @@ import {
 } from "./model-plane.js";
 import { CURRICULUM_CROSSWALK_JSON_SCHEMA_INVARIANTS } from "./curriculum-crosswalk.js";
 import { CARE_TEAM_ROLES, CARE_TEAM_V1_ALWAYS_OMITTED_GROUPS } from "./family-profile.js";
+import {
+  COVERAGE_REASONS,
+  DISCOVERY_SUBJECT_IDS,
+  OUT_OF_BLUEPRINT_AREA_REASONS,
+  placementAreaSourceOf,
+} from "./discovery.js";
+import { SUBJECT_IDS } from "./vocabulary.js";
 import { ACADEMIC_LEVEL_KEY_PATTERN, ACADEMIC_SECTION_KEYS } from "./learner-profile-sections.js";
 
 type JsonObject = Record<string, unknown>;
@@ -481,10 +488,9 @@ REFINEMENTS.CommunicationProfile = (definition) => ({ ...definition, allOf: comm
 
 REFINEMENTS.SelProfile = (definition) => ({ ...definition, allOf: selProfileRules() });
 
-/** Zod-only: unique placement subject keys and newerPendingRevision ≡ newerRevisions.newestPending. */
-REFINEMENTS.FamilyLearningProfileView = (definition) => ({
-  ...definition,
-  allOf: [
+/** The draft-07 part of the family-view rules every 2.x view obeys. */
+function familyViewRules(): JsonObject[] {
+  return [
     { properties: { academicPlacements: { items: { allOf: familyPlacementRules() } } } },
     { properties: { discovery: { allOf: discoveryBundleCoverageRules() } } },
     { properties: { communicationProfile: { allOf: communicationProfileRules() } } },
@@ -494,7 +500,71 @@ REFINEMENTS.FamilyLearningProfileView = (definition) => ({
       at("newerRevisions.newestPending", { type: "object" }),
       at("newerRevisions.newerNonGoverningCount", { minimum: 1 }),
     ),
-  ],
+  ];
+}
+
+/** Zod-only: unique placement subject keys and newerPendingRevision ≡ newerRevisions.newestPending. */
+REFINEMENTS.FamilyLearningProfileView = (definition) => ({ ...definition, allOf: familyViewRules() });
+
+/**
+ * One placement-area row (mirrors `placementAreaSchema`): the area follows
+ * the subject; reasons split Discovery / out-of-blueprint; the two
+ * out-of-blueprint reasons fix the state and the placement key; Speech/SEL
+ * rows never carry a key.
+ */
+function placementAreaRules(): JsonObject[] {
+  const OUT_OF_BLUEPRINT = [...OUT_OF_BLUEPRINT_AREA_REASONS];
+  return [
+    ...SUBJECT_IDS.map((subject) => {
+      const source = placementAreaSourceOf(subject);
+      const area = source ? { const: source.area } : NULL;
+      const subdomain = source?.subdomain
+        ? { allOf: [at("subdomain", { const: source.subdomain })] }
+        : { not: { required: ["subdomain"] } };
+      return rule(`The ${subject} row's area follows its subject.`, at("subject", { const: subject }), {
+        allOf: [at("discoveryArea", area), subdomain],
+      });
+    }),
+    rule(
+      "An out-of-blueprint row carries only its own reasons; a Discovery row a coverage reason.",
+      at("discoveryArea", NULL),
+      at("reason", { enum: OUT_OF_BLUEPRINT }),
+      at("reason", { enum: [...COVERAGE_REASONS] }),
+    ),
+    rule("placement_evidence is a placed subject's evidence level.", at("reason", { const: "placement_evidence" }), {
+      allOf: [at("state", { enum: ["sufficient", "provisional", "insufficient"] }), at("placementSubjectKey", STRING)],
+    }),
+    rule("no_placement_yet is not_started with no placement.", at("reason", { const: "no_placement_yet" }), {
+      allOf: [at("state", { const: "not_started" }), at("placementSubjectKey", NULL)],
+    }),
+    rule(
+      "An academic speech/sel placement is never a Speech or SEL result.",
+      at("discoveryArea", { enum: ["speech", "sel"] }),
+      at("placementSubjectKey", NULL),
+    ),
+  ];
+}
+
+/** Zod-only: one row per subject in SUBJECT_IDS order, and agreement with the view's discovery and placements. */
+function placementAreasRules(): JsonObject[] {
+  return [
+    { properties: { areas: { items: { allOf: placementAreaRules() } } } },
+    {
+      $comment: "The Discovery subjects are always reported.",
+      allOf: DISCOVERY_SUBJECT_IDS.map((subject) => at("areas", { contains: at("subject", { const: subject }) })),
+    },
+    rule("Without a served bank no subject is reported as no_placement_yet.", at("servedBank", NULL), {
+      properties: { areas: { items: { properties: { reason: { not: { const: "no_placement_yet" } } } } } },
+    }),
+  ];
+}
+
+REFINEMENTS.PlacementAreas = (definition) => ({ ...definition, allOf: placementAreasRules() });
+
+/** 2.1 = the 2.0 rules plus the placement-area rules (agreement with discovery/placements is Zod-only). */
+REFINEMENTS.FamilyLearningProfileViewV2_1 = (definition) => ({
+  ...definition,
+  allOf: [...familyViewRules(), { properties: { placementAreas: { allOf: placementAreasRules() } } }],
 });
 
 const WITHHELD_ACADEMIC_LEVELS = {

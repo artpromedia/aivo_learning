@@ -1,8 +1,9 @@
 /**
- * Family learning profile wire 2.0 and the care-team projection (V1.6
- * additive — implementation contract §2.4).
+ * Family learning profile wire 2.0 / 2.1 and the care-team projection (V1.6
+ * additive — implementation contract §2.4; 2.1 is V1.7, BK-F3).
  *
- *   GET …/profile/family-view                → FamilyLearningProfileViewV2
+ *   GET …/profile/family-view                → FamilyLearningProfileViewV2_1
+ *                                              (a 2.0 server: FamilyLearningProfileViewV2)
  *   GET …/profile/care-team-view?role=…      → RoleScopedPlacementSummary
  *
  * Web and native import these types; the design handoff's local
@@ -19,6 +20,9 @@
  *   `exactGradeEquivalent`.
  * - Discovery coverage is always exactly four areas (`basis` says persisted
  *   vs legacy-inferred); Speech/SEL sections carry no academic keys.
+ * - 2.1 adds ONE field, `placementAreas` (one row per reported subject,
+ *   `derivePlacementAreas`); every 2.0 field keeps its name, type and
+ *   meaning, so a 2.0 reader reads a 2.1 view as 2.0 (`isFamilyViewVersion2x`).
  * - The care-team DTO is built by ALLOWLIST from the governing revision;
  *   `omitted` names every withheld group so clients render truthful locked
  *   rows. In v1 independent-vs-supported levels, guardian notes and evidence
@@ -33,6 +37,7 @@ import type {
   DiscoveryAreaKey,
   DiscoveryBundleCoverage,
   ElaSubdomainKey,
+  PlacementAreas,
 } from "./discovery.js";
 import type {
   CommunicationDimensionKey,
@@ -50,6 +55,21 @@ import type {
 
 export const FAMILY_VIEW_VERSION_2 = "family-learning-profile/2.0" as const;
 export type FamilyViewVersion2 = typeof FAMILY_VIEW_VERSION_2;
+
+/** 2.1 (V1.7 additive, BK-F3): 2.0 plus `placementAreas`. */
+export const FAMILY_VIEW_VERSION_2_1 = "family-learning-profile/2.1" as const;
+export type FamilyViewVersion2_1 = typeof FAMILY_VIEW_VERSION_2_1;
+
+const FAMILY_VIEW_V2X_RE = /^family-learning-profile\/2\.(0|[1-9]\d*)$/;
+
+/**
+ * True for every 2.x minor (2.0, 2.1, …). The minor rule: a 2.x reader reads
+ * any 2.y view as 2.0 plus fields it may ignore, so a reader that branches on
+ * "is this a 2.0-family server" never mistakes a newer minor for 1.0.
+ */
+export function isFamilyViewVersion2x(version: unknown): boolean {
+  return typeof version === "string" && FAMILY_VIEW_V2X_RE.test(version);
+}
 
 /* ------------------------------ Vocabulary ----------------------------- */
 
@@ -203,6 +223,17 @@ export interface FamilyLearningProfileViewV2 {
   discovery: DiscoveryBundleCoverage;
   newerRevisions: FamilyNewerRevisions;
   authorization: ProfileAuthorization<FamilyViewAudience>;
+}
+
+/**
+ * family-learning-profile/2.1: the 2.0 view plus `placementAreas`. `discovery`
+ * stays the exact four-area Discovery coverage; placement areas are subject
+ * rows beside it, never a fifth area.
+ */
+export interface FamilyLearningProfileViewV2_1 extends Omit<FamilyLearningProfileViewV2, "familyViewVersion"> {
+  familyViewVersion: FamilyViewVersion2_1;
+  /** One row per reported subject (contracts `derivePlacementAreas`); a subject without a row has no state. */
+  placementAreas: PlacementAreas;
 }
 
 /* ---------------------------- Care-team view --------------------------- */

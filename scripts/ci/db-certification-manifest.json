@@ -1761,6 +1761,10 @@
         {
           "file": "test/ix04-lms-assessment-event.test.ts",
           "minCases": 9
+        },
+        {
+          "file": "test/placement-area-bank.test.ts",
+          "minCases": 5
         }
       ]
     }

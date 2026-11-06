@@ -1522,7 +1522,9 @@ import {
   communicationProfileFixture,
   discoveryBundleCoverageFixture,
   familyLearningProfileViewV2Fixture,
+  familyLearningProfileViewV2_1Fixture,
   measurementClaimFixture,
+  placementAreasFixture,
   roleScopedPlacementSummaryFixture,
   selProfileFixture,
   subjectInstructionalContextFixture,
@@ -1597,4 +1599,6 @@ export const CONTRACT_FIXTURES = {
   FamilyLearningProfileView: familyLearningProfileViewV2Fixture,
   RoleScopedPlacementSummary: roleScopedPlacementSummaryFixture,
   SubjectInstructionalContext: subjectInstructionalContextFixture,
+  PlacementAreas: placementAreasFixture,
+  FamilyLearningProfileViewV2_1: familyLearningProfileViewV2_1Fixture,
 } as const;

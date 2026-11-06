@@ -34,13 +34,23 @@
  *   8. Coverage, staleness and conflicts are server facts; the chip only
  *      names them (derived chips qualify evidence that exists — they never
  *      replace a state that has none).
+ *
+ * PLACEMENT AREAS (family-learning-profile/2.1, BK-F3 — unit-tested):
+ *   9. One row per subject the server REPORTED (`placementAreasOf`): a 2.1
+ *      server's own rows; from a 2.0 / 1.0 server, only what it reported
+ *      elsewhere (the Discovery subjects' coverage, each placed subject's own
+ *      evidence level) through the contracts' `derivePlacementAreas`, the
+ *      rule the server uses. A subject without a row has NO state — never a
+ *      sibling's value, never "not started". Placement areas are subject rows
+ *      beside the four Discovery areas (invariant 7), never a fifth area.
  */
 import {
   DISCOVERY_AREA_KEYS,
   ELA_SUBDOMAIN_KEYS,
-  FAMILY_VIEW_VERSION_2,
+  derivePlacementAreas,
   discoveryAreaForSubject,
   isCountedCoverageState,
+  isFamilyViewVersion2x,
   legacyInferredCoverage,
   resolvePlacementPrecisionDisplay,
   type CoverageBasis,
@@ -50,11 +60,15 @@ import {
   type DiscoverySubdomainCoverage,
   type ElaSubdomainKey,
   type LegacyCoverageContext,
+  type PlacementArea,
+  type PlacementAreaBank,
+  type PlacementAreaDiscoveryInput,
   type PlacementPrecisionDisplay,
   type PlacementPrecisionInput,
 } from "@aivo/aivo-intelligence-contracts";
 import {
   parseDiscoveryCoverage,
+  parsePlacementAreas,
   type FamilyAcademicPlacement,
   type FamilyLearningProfileView,
   type ParsedDiscoveryArea,
@@ -373,9 +387,10 @@ export function discoveryAreasFor(
       return notReportedArea(key);
     });
   }
-  if (view.familyViewVersion === FAMILY_VIEW_VERSION_2) {
-    // A 2.0 server always serves coverage; an unusable value is reported as
-    // such rather than re-inferred as if it came from a 1.0 revision.
+  if (isFamilyViewVersion2x(view.familyViewVersion)) {
+    // A 2.x server (2.0, 2.1, …) always serves coverage; an unusable value is
+    // reported as such rather than re-inferred as if it came from a 1.0
+    // revision.
     console.warn("[learning-profile] 2.0 view without usable Discovery coverage");
     return DISCOVERY_AREA_KEYS.map(notReportedArea);
   }
@@ -402,6 +417,52 @@ function keyedSubdomains(
 export function discoveryCoverageCount(rows: readonly Pick<DiscoveryAreaRow, "state">[]): number | null {
   if (rows.some((r) => r.state === null)) return null;
   return rows.filter((r) => r.state !== null && isCountedCoverageState(r.state)).length;
+}
+
+// ---------------------------------------------------------------------------
+// Placement areas (invariant 9)
+// ---------------------------------------------------------------------------
+
+/** The subject rows a view reports, and where they came from. */
+export interface PlacementAreasView {
+  /**
+   * `served`: a 2.1 server's own rows (its area set includes the served
+   * bank's subjects). `derived`: a 2.0 / 1.0 server, or an unusable 2.1
+   * list — only the Discovery subjects and placed subjects, by the contracts
+   * rule; a subject the server never mentioned is simply absent.
+   */
+  basis: "served" | "derived";
+  /** The bank the server read its area set from; null when derived or unknown. */
+  servedBank: PlacementAreaBank | null;
+  /** Reported subjects only, in SUBJECT_IDS order. */
+  areas: PlacementArea[];
+}
+
+/**
+ * The view's placement areas (FE-S4 renders from this). A subject without a
+ * row was not reported: it has no state, and no caller may fill one in.
+ */
+export function placementAreasOf(
+  view: Pick<FamilyLearningProfileView, "familyViewVersion" | "academicPlacements" | "discovery" | "placementAreas">,
+): PlacementAreasView {
+  const served = parsePlacementAreas(view.placementAreas);
+  if (served) return { basis: "served", servedBank: served.servedBank, areas: served.areas };
+  if (view.placementAreas !== undefined) {
+    console.warn("[learning-profile] unusable placement areas; reading only what the server reported elsewhere");
+  }
+  // The Discovery rows as reported (or by the 1.0 legacy rule): a row or
+  // subdomain with no state stays out, so its subject gets no row either.
+  const discoveryAreas: PlacementAreaDiscoveryInput[] = [];
+  for (const row of discoveryAreasFor(view)) {
+    if (row.state === null) continue;
+    const subdomains = (row.subdomains ?? []).flatMap((s) => (s.state === null ? [] : [{ key: s.key, state: s.state, reason: s.reason }]));
+    discoveryAreas.push({ key: row.key, state: row.state, reason: row.reason, ...(row.subdomains ? { subdomains } : {}) });
+  }
+  return {
+    basis: "derived",
+    servedBank: null,
+    areas: derivePlacementAreas({ discoveryAreas, placements: view.academicPlacements, bankSubjects: null }),
+  };
 }
 
 // ---------------------------------------------------------------------------

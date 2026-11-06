@@ -110,7 +110,8 @@ interface LoadedBank {
 
 const cache = new Map<string, LoadedBank>();
 
-function isProdLike(): boolean {
+/** Production / staging: only approved banks serve, and the dev seed never does. */
+export function isProdLike(): boolean {
   return process.env.NODE_ENV === "production" || process.env.NODE_ENV === "staging";
 }
 
