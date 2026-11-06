@@ -438,8 +438,16 @@ def for_agent_turn(
 
 
 def for_brain(
-    *, purpose: str, tenant_id: str, learner_id: str | None, has_context: bool
+    *,
+    purpose: str,
+    tenant_id: str,
+    learner_id: str | None,
+    has_context: bool,
+    is_synthetic: bool = False,
 ) -> RoutingContext:
+    """``is_synthetic`` marks program-authored content traffic (the brain
+    route's content surfaces): the serving plane is told
+    ``trafficDataClass: synthetic``, never ``real_learner``."""
     task = {
         "tutor_turn": "tutor_conversation",
         "iep_draft": "iep_adaptation",
@@ -461,5 +469,6 @@ def for_brain(
         ),
         response_schema=None,
         use_family_contract=False,
+        is_synthetic=is_synthetic,
     )
 

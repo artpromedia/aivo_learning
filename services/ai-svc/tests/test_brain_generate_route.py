@@ -1221,3 +1221,163 @@ def test_refusal_message_never_blames_the_learner_or_leaks_the_vendor(
     assert "anthropic" not in body
     assert "claude" not in body
     assert "error" not in res.json()["error"]["message"].lower()
+
+
+# ── content surfaces (K-T2 translation pipeline) ───────────────────────
+#
+# `content-pipeline` carries program-authored content strings (the
+# translation pipeline, docs/i18n/kt2-translation-pipeline-design.md
+# decision 8). It is admitted as a caller, routed as SYNTHETIC traffic, and
+# closed to every learner-shaped field before any lookup, budget or
+# gateway call.
+
+BUDGET_TENANT = "content-pipeline-budget"
+TRANSLATE_SYSTEM = "You translate children's learning content."
+TRANSLATE_PROMPT = 'Translate into Spanish.\n{"fields":[{"path":"lesson.title","text":"Comparing fractions"}]}'
+
+
+def _content_body(**over):
+    """The body the pipeline's gateway provider sends
+    (packages/content-variants/src/server/translate/gateway-provider.ts)."""
+    body = {
+        "schema_version": bg.SCHEMA_VERSION,
+        "request_id": "ctr-0001",
+        "purpose": "brain_generic",
+        "surface": "content-pipeline",
+        "tenant_id": BUDGET_TENANT,
+        "learner_id": None,
+        "model_family": None,
+        "system": TRANSLATE_SYSTEM,
+        "prompt": TRANSLATE_PROMPT,
+        "governed_context": None,
+        "max_tokens": 400,
+        "timeout_ms": 5000,
+        "prompt_version": "content-translate/v1",
+        "third_party_ai_consent": False,
+    }
+    body.update(over)
+    return body
+
+
+def _self_hosted_result():
+    return _served_result(
+        self_hosted=True,
+        route=[{"model": "aivo-educore", "outcome": "served_self_hosted"}],
+        model="aivo-educore",
+    )
+
+
+def test_surface_vocabulary_and_request_literal_agree():
+    from typing import get_args
+
+    literal = get_args(bg.BrainGenerateRequest.model_fields["surface"].annotation)
+    assert tuple(literal) == bg.SURFACES
+    assert "content-pipeline" in bg.SURFACES
+    assert set(bg.CONTENT_SURFACES) <= set(bg.SURFACES)
+    # The existing callers' surfaces are unchanged and are not content surfaces.
+    assert {"web-brain", "brain-svc"} <= set(bg.SURFACES)
+    assert not {"web-brain", "brain-svc"} & set(bg.CONTENT_SURFACES)
+
+
+def test_content_pipeline_surface_is_admitted_as_synthetic_traffic(monkeypatch, _isolate):
+    from ai_svc.services.llm_gateway import _traffic_data_class
+
+    lookup = FakeLookup()
+    calls = _fake_gateway(monkeypatch, _self_hosted_result())
+    res = _client(lookup=lookup).post(
+        "/api/ai/brain/generate",
+        json=_content_body(),
+        headers=_headers(tenant=BUDGET_TENANT, request_id="ctr-0001"),
+    )
+    assert res.status_code == 200, res.text
+    att = res.json()["attribution"]
+    assert att["tenant_authorization"] == "caller-asserted"
+    assert att["prompt_version"] == "content-translate/v1"
+    (call,) = calls
+    routing = call["routing"]
+    # Routed as program-authored content: the serving plane is told
+    # `trafficDataClass: synthetic`, never `real_learner`.
+    assert routing is not None
+    assert routing.is_synthetic is True
+    assert routing.learner_ref is None
+    assert _traffic_data_class(routing) == "synthetic"
+    # No learner context reached the gateway; the central router decides the model.
+    assert call["system_prompt"] == TRANSLATE_SYSTEM
+    assert call["user_prompt"] == TRANSLATE_PROMPT
+    assert call["preferred_model"] is None
+    assert call["tenant_id"] == BUDGET_TENANT
+    # No learner to verify, so no lookup ran.
+    assert lookup.asked == []
+    (audit,) = [a for a in _isolate if a["event_type"] == "AI_BRAIN_GENERATED"]
+    assert audit["learner_id"] is None
+    assert audit["tenant_id"] == BUDGET_TENANT
+    assert audit["details"]["surface"] == "content-pipeline"
+    assert audit["details"]["trafficDataClass"] == "synthetic"
+    assert audit["details"]["tenantAuthorization"] == "caller-asserted"
+
+
+@pytest.mark.parametrize(
+    "over, fields",
+    [
+        ({"learner_id": LEARNER}, ["learner_id"]),
+        ({"learner_id": ""}, ["learner_id"]),
+        ({"governed_context": SECRET_CONTEXT}, ["governed_context"]),
+        ({"third_party_ai_consent": True}, ["third_party_ai_consent"]),
+        ({"model_family": "aivo-educore"}, ["model_family"]),
+        ({"purpose": "tutor_turn", "learner_id": LEARNER}, ["purpose", "learner_id"]),
+        ({"purpose": "iep_draft"}, ["purpose"]),
+    ],
+)
+def test_content_pipeline_surface_refuses_learner_data(monkeypatch, _isolate, over, fields):
+    lookup = FakeLookup()
+    calls = _fake_gateway(monkeypatch, _self_hosted_result())
+    res = _client(lookup=lookup).post(
+        "/api/ai/brain/generate",
+        json=_content_body(**over),
+        headers=_headers(tenant=BUDGET_TENANT),
+    )
+    assert res.status_code == 422, res.text
+    err = res.json()["error"]
+    assert err["code"] == "validation-failed"
+    assert err["retryable"] is False
+    assert err["details"] == {"surface": "content-pipeline", "fields": fields}
+    # Refused before any learner lookup, budget or gateway call, and no
+    # audit claims an answer.
+    assert calls == []
+    assert lookup.asked == []
+    assert _isolate == []
+    # The learner context never appears in the refusal.
+    assert SECRET_CONTEXT not in res.text
+
+
+def test_a_vendor_model_on_the_content_surface_is_refused_like_any_other(monkeypatch):
+    calls = _fake_gateway(monkeypatch, _self_hosted_result())
+    res = _client().post(
+        "/api/ai/brain/generate",
+        json=_content_body(model_family="anthropic/claude-opus-4-8"),
+        headers=_headers(tenant=BUDGET_TENANT),
+    )
+    assert res.status_code == 422
+    assert res.json()["error"]["code"] == "validation-failed"
+    assert calls == []
+
+
+@pytest.mark.parametrize(
+    "over",
+    [
+        {},
+        {"purpose": "brain_generic", "learner_id": None, "governed_context": None},
+        {"surface": "brain-svc", "purpose": "brain_generic", "learner_id": None, "governed_context": None},
+    ],
+)
+def test_other_surfaces_are_still_learner_traffic(monkeypatch, _isolate, over):
+    from ai_svc.services.llm_gateway import _traffic_data_class
+
+    calls = _fake_gateway(monkeypatch, _self_hosted_result())
+    res = _client().post("/api/ai/brain/generate", json=_body(**over), headers=_headers())
+    assert res.status_code == 200, res.text
+    (call,) = calls
+    assert call["routing"].is_synthetic is False
+    assert _traffic_data_class(call["routing"]) == "real_learner"
+    (audit,) = [a for a in _isolate if a["event_type"] == "AI_BRAIN_GENERATED"]
+    assert audit["details"]["trafficDataClass"] == "real_learner"

@@ -70,3 +70,5 @@ export {
   type LocaleDirectory,
   type VariantStore,
 } from "./store.js";
+// K-T2: the translation pipeline (docs/i18n/kt2-translation-pipeline-design.md).
+export * from "./translate/index.js";

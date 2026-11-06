@@ -32,6 +32,18 @@ Contract (schema `aivo.brain-generate.v1`):
     the attribution + audit say so (``tenant_authorization:
     caller-asserted`` vs. ``verified-learner-scope``) — the learner-facing
     trace never claims more than was enforced.
+  * **Content surfaces** (``CONTENT_SURFACES``: ``content-pipeline``, the
+    K-T2 translation pipeline, docs/i18n/kt2-translation-pipeline-design.md)
+    carry program-authored content strings, never a learner. A request on
+    one is refused (``422 validation-failed``) BEFORE any lookup, budget or
+    gateway call unless it is learner-less in every field: purpose
+    ``brain_generic``, no ``learner_id``, no ``governed_context``, no
+    ``third_party_ai_consent`` assertion, and no pinned ``model_family`` (so
+    the central router decides and the routing context below is always
+    built). Its routing context is marked synthetic, so the serving plane
+    is told ``trafficDataClass: synthetic`` and the request never counts as
+    learner traffic; the audit records ``trafficDataClass`` for every
+    surface.
   * **Minimized governed context** — the learner's profile card (governed
     learner state rendered by the web BFF) rides as ``governed_context`` and
     is placed FIRST in the system prompt so it stays a stable, cacheable
@@ -115,7 +127,11 @@ PURPOSES = ("tutor_turn", "iep_draft", "iep_notice", "brain_generic")
 #: Purposes that generate FOR a learner: a learner id is mandatory and is
 #: verified against the authoritative table before any gateway call.
 LEARNER_BOUND_PURPOSES = ("tutor_turn", "iep_draft", "iep_notice")
-SURFACES = ("web-brain", "brain-svc")
+SURFACES = ("web-brain", "brain-svc", "content-pipeline")
+#: Surfaces that carry program-authored content, never a learner: routed as
+#: synthetic traffic and closed to every learner-shaped field (see the
+#: module docstring, "Content surfaces").
+CONTENT_SURFACES = ("content-pipeline",)
 #: What this route enforced for the answer's tenant scope (closed).
 TENANT_AUTHORIZATIONS = ("verified-learner-scope", "caller-asserted")
 TenantAuthorization = Literal["verified-learner-scope", "caller-asserted"]
@@ -162,7 +178,7 @@ class BrainGenerateRequest(BaseModel):
     schema_version: str = Field(min_length=1, max_length=64)
     request_id: str = Field(min_length=1, max_length=128)
     purpose: Literal["tutor_turn", "iep_draft", "iep_notice", "brain_generic"]
-    surface: Literal["web-brain", "brain-svc"]
+    surface: Literal["web-brain", "brain-svc", "content-pipeline"]
     tenant_id: str = Field(min_length=1, max_length=255)
     learner_id: str | None = Field(default=None, max_length=255)
     # AIVO family id only (validated in the handler so the refusal carries
@@ -309,6 +325,46 @@ def _normalize_auth_refusal(exc: HTTPException) -> HTTPException:
         status_code=exc.status_code,
         detail=api_error(code, message, retryable=retryable, details={"reason": reason}),
     )
+
+
+def refuse_learner_data_on_content_surface(req: BrainGenerateRequest) -> None:
+    """A content surface carries content strings only (``CONTENT_SURFACES``).
+
+    Every learner-shaped field must be absent; the first one present is
+    refused with ``422 validation-failed`` naming the field, before any
+    learner lookup, budget check or gateway call. A pinned
+    ``model_family`` is refused too: without it the routing context, which
+    carries the synthetic traffic class, is always built.
+    """
+    if req.surface not in CONTENT_SURFACES:
+        return
+    present: list[str] = []
+    if req.purpose in LEARNER_BOUND_PURPOSES:
+        present.append("purpose")
+    if req.learner_id is not None:
+        present.append("learner_id")
+    if req.governed_context is not None and req.governed_context.strip():
+        present.append("governed_context")
+    if req.third_party_ai_consent is True:
+        present.append("third_party_ai_consent")
+    if req.model_family is not None:
+        present.append("model_family")
+    if present:
+        raise _refuse(
+            422,
+            "validation-failed",
+            f"surface {req.surface} carries program-authored content only; "
+            "it takes no learner, learner context, consent assertion, "
+            "learner-bound purpose or pinned model family",
+            surface=req.surface,
+            fields=present,
+        )
+
+
+def traffic_data_class(surface: str) -> str:
+    """What the request declares to the serving plane: ``synthetic`` for a
+    content surface, the restrictive ``real_learner`` otherwise."""
+    return "synthetic" if surface in CONTENT_SURFACES else "real_learner"
 
 
 def authorize_tenant_scope(
@@ -478,6 +534,9 @@ async def brain_generate(
             "model_family must name an AIVO family id; hosted provider selection "
             "is not a caller decision",
         )
+    # A content surface takes no learner-shaped field at all — refused
+    # before any learner lookup, budget or gateway call.
+    refuse_learner_data_on_content_surface(req)
     # Authorization: learner ∈ asserted tenant, against the authoritative
     # table — BEFORE any budget is spent or any gateway call is made.
     tenant_authorization = authorize_tenant_scope(req, lookup, caller)
@@ -501,6 +560,7 @@ async def brain_generate(
             tenant_id=req.tenant_id,
             learner_id=req.learner_id,
             has_context=bool(req.governed_context),
+            is_synthetic=traffic_data_class(req.surface) == "synthetic",
         )
         if req.model_family is None
         else None
@@ -661,6 +721,7 @@ async def brain_generate(
         details={
             "purpose": req.purpose,
             "surface": req.surface,
+            "trafficDataClass": traffic_data_class(req.surface),
             "caller": caller,
             "tenantAuthorization": tenant_authorization,
             "requestId": req.request_id,

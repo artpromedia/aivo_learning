@@ -139,6 +139,31 @@ brain-svc route (analysis / curriculum / pacing / operator playground)
   admit `brain-svc` (two-token extension in CC-06's `routes/brain_generate.py`,
   pinned by the strict-xfail in `test_llm_gateway_parity.py`).
 
+## 4b. Content translation pipeline (K-T2)
+
+`scripts/i18n/content-translate.mjs` drafts translations of English
+learning content (`@aivo/content-variants/server`, `src/server/translate/`).
+It is an operator tool, not a serving path. It is the brain route's third
+governed caller, on a content surface
+(`docs/i18n/kt2-translation-pipeline-design.md`, section 3a):
+
+```
+content-translate --live (operator; --limit, budget tenant, AI_SVC_URL, token)
+   → assertContentOnlyRequest: every string is the unit's own English [refuses BEFORE any byte]
+   → gateway-provider → ai-svc POST /api/ai/brain/generate (aivo.brain-generate.v1)
+        surface=content-pipeline, purpose=brain_generic, prompt_version=content-translate/v1
+        learner_id=null, governed_context=null, third_party_ai_consent=false, model_family=null
+        → ai-svc: CONTENT_SURFACES refuses any learner-shaped field (422) before lookup/budget/gateway
+                  routing context is_synthetic → trafficDataClass "synthetic" to the plane
+                  central budget (isolated operator tenant) → self_hosted_route → model-serving-svc
+                                                          ↘ hosted cascade = CENTRAL fallback decision
+   ← text + routing receipt → machine_draft variant files (never reviewed) + run cost summary
+```
+
+- **Default is a dry run** with a deterministic fake provider; `--live` is
+  refused without its flag, configuration, budget tenant, unit limit and a
+  checkout whose ai-svc admits the surface as a content surface.
+
 ## 5. Enforcement surfaces (where the boundaries live in code)
 
 | Boundary | File |
