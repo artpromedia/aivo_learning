@@ -17,6 +17,12 @@ module.exports = function babelConfig(api) {
             // Canonical locale registry (zero-dependency source): the same single source of
             // truth the web app and backend services consume, aliased to source so Metro
             // transpiles it like any other app file (mirrors the @messages pattern).
+            // The numerals subpath first: module-resolver takes the first key that
+            // matches, and the bare entry points at a FILE, so it would rewrite
+            // "@aivo/i18n-contract/numerals" to ".../src/index/numerals". K-T3's
+            // locale numeral parser is reached through lesson-shell and content-pack
+            // client code; its only dependency is the i18n-contract root.
+            "@aivo/i18n-contract/numerals": "../../packages/i18n-contract/src/numerals",
             "@aivo/i18n-contract": "../../packages/i18n-contract/src/index",
             "@aivo/aivo-intelligence-contracts": "../../packages/aivo-intelligence-contracts/src/index",
             // Client-side workspace packages the shared apps/web/src code imports.
