@@ -1,7 +1,7 @@
 # K12-3 draft item bank
 
-The draft bank covers all 533 K–12 math universe entries, all 150 K–5 science
-and engineering entries, and the shared high-school HS-ETS1-2 and HS-ETS1-3 entries.
+The draft item layer covers all 533 K–12 math universe entries, all K–12 science
+and engineering entries, and all K–5 reading entries.
 All v3 records have provenance `ai_drafted` and reviewer `null`.
 Independent item checks support authoring coverage. Import, calibration and
 runtime delivery require separate decisions.
@@ -132,10 +132,35 @@ engineering slots are filled. Prepare the supplied data and practical
 setups before presenting the relevant tasks. Learners can direct a helper,
 annotate a model or use AAC when that response shows the required evidence.
 
+## Science, engineering, reading and writing batch
+
+| Subject | New draft items | Newly complete universe entries at the item layer |
+|---|---:|---:|
+| Science | 660 | 140 |
+| Engineering | 180 | 57 |
+| Reading | 1,398 | 239 |
+| Writing | 762 | 121 |
+| Total | 3,000 | 557 |
+
+The batch fills three difficulty slots for each of 1,000 evidence statements.
+The Grade 3 writing entry for CCSS W.3.8 still has open slots.
+
+For decoding, present the printed target without supplying its pronunciation.
+When learners point or use AAC, use unlabeled images or plausible spoken
+alternatives that require them to read the print. An item that explicitly
+measures matching speech to print starts with the spoken word. For fluency,
+a learner must independently read the text before using an expression cue.
+
+For writing, use typing, AAC or verbatim scribing when the evidence is idea
+generation, organization or composition. Capture the learner's own spelling,
+punctuation or letter formation when the item assesses that feature. A helper
+may record the learner's choices without supplying them. Use selection when
+the evidence calls for identifying or comparing a form.
+
 ## Work order
 
 `item-work-order.json` lists the current catalogue evidence and all 18,810
-v3 slots. The draft bank fills 3,810, leaving 15,000 open. All in-scope K–12
+v3 slots. The draft bank fills 6,810, leaving 12,000 open. All in-scope K–12
 universe entries now have skill-layer coverage.
 PreK and ADULT rows fall outside this K–12 work order.
 
