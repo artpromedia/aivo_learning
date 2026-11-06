@@ -16,6 +16,7 @@ import {
 import { screenLearnerMessage } from "@aivo/aivo-intelligence-contracts";
 import { verifyJWT, JWTPayload } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
+import { checkReplyLanguage, namedResponseLanguage, responseLanguageField } from "../lib/response-language.js";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { emitHomeworkCompletedLmsEvent, tutorSlugForTutorSku } from "../lib/lms-activity-event.js";
@@ -79,6 +80,7 @@ import {
 } from "./schemas.js";
 
 const logger = createLogger("tutor-svc.homework");
+const logReplyLanguage = (event: Record<string, unknown>) => logger.info("model_response_language", event);
 
 const HOMEWORK_SUBJECT_TO_FOCUS: Record<string, string> = {
   MATH: "math",
@@ -1534,6 +1536,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       // assignment problems — the client cannot inject problem text.
       const { message, locale, currentProblemNumber } = request.body as any;
       if (!message) return reply.code(400).send({ error: "message required" });
+      // K-T3: the lesson's response language, when the request names one.
+      const responseLanguage = namedResponseLanguage(request.body);
 
       const [session] = await db
         .select()
@@ -1784,12 +1788,14 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               : {},
             messages: existingMessages.map((m: any) => ({ role: m.role, content: m.content })),
             locale: typeof locale === "string" && locale ? locale : undefined,
+            ...responseLanguageField(responseLanguage),
           }),
         });
 
         if (!res.ok) throw new Error(`ai-svc returned ${res.status}`);
 
         const data: any = await res.json();
+        checkReplyLanguage(logReplyLanguage, "homework_chat", responseLanguage, data?.response);
 
         // Sprint 10 + red-team HW-06/G06: responsible-AI evaluation with
         // explicit outcomes, ENFORCED. A denial replaces the reply with the

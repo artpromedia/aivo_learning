@@ -736,6 +736,10 @@ export async function resolveLeveledTemplate(
         ...(cell.currentMastery !== undefined ? { currentMastery: cell.currentMastery } : {}),
         ...(cell.masteryTrend !== undefined ? { masteryTrend: cell.masteryTrend } : {}),
         ...(curriculumContext ? { curriculumContext } : {}),
+        // K-T3: the script's locale is the language the model writes in. Sent
+        // only for a non-English cell, so English requests stay byte-identical
+        // (the cell locale is clamped to "en" until K-T0 certifies one).
+        ...(cell.locale && cell.locale !== "en" ? { responseLanguage: cell.locale } : {}),
       });
     } catch (err) {
       recordLessonGenerationLatency(generationStartedAtMs);

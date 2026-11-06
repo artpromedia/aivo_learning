@@ -4,51 +4,36 @@
  *
  * Extracted from apps/web/src/components/stage/useTTS.ts as part of the
  * §8 #2 Stage extraction (v2.1).
+ *
+ * K-T3: the voice follows the lesson's instruction language
+ * (`options.instructionLanguage`), each tutor keeps its pitch and rate, and
+ * the hook reports voice availability for that language on this device as
+ * the certification record's `LanguageServiceState`. The selection rules live
+ * in voice-selection.ts (pure, tested without a speech engine).
  */
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SensoryAdaptations } from "@aivo/stage-ui";
-import { TTS_BCP47 } from "@aivo/i18n-contract";
+import type { LanguageServiceState } from "@aivo/content-pack";
+import { pickVoice, ttsAvailability, tutorVoicePrefs, voiceLangFor } from "./voice-selection.js";
 
-const TUTOR_VOICE_PREFS: Record<string, { pitch: number; rate: number; lang: string }> = {
-  nova: { pitch: 1.1, rate: 0.95, lang: "en-US" },
-  sage: { pitch: 0.95, rate: 0.9, lang: "en-US" },
-  spark: { pitch: 1.15, rate: 1.0, lang: "en-US" },
-  chrono: { pitch: 0.9, rate: 0.85, lang: "en-US" },
-  pixel: { pitch: 1.2, rate: 1.05, lang: "en-US" },
-  echo: { pitch: 1.0, rate: 0.8, lang: "en-US" },
-  harmony: { pitch: 1.05, rate: 0.9, lang: "en-US" },
-  atlas: { pitch: 0.95, rate: 0.9, lang: "en-US" },
-  cadence: { pitch: 1.1, rate: 0.95, lang: "en-US" },
-  vigor: { pitch: 1.0, rate: 1.0, lang: "en-US" },
-  lingua: { pitch: 1.0, rate: 0.85, lang: "en-US" },
-  forge: { pitch: 0.9, rate: 0.95, lang: "en-US" },
-  compass: { pitch: 0.95, rate: 0.85, lang: "en-US" },
-  muse: { pitch: 1.1, rate: 0.9, lang: "en-US" },
-};
-
-/**
- * Map a base locale (or full BCP-47 tag) to the BCP-47 voice locale used by
- * the browser SpeechSynthesis API. Sourced from the canonical locale registry
- * (`@aivo/i18n-contract` `TTS_BCP47`) so the voice tags can never drift from the
- * languages the platform actually ships.
- */
-const LOCALE_TO_BCP47: Record<string, string> = TTS_BCP47;
-
-function resolveVoiceLang(locale: string | undefined, fallback: string): string {
-  if (!locale) return fallback;
-  const trimmed = locale.trim();
-  if (!trimmed) return fallback;
-  // Already a BCP-47 tag with region (e.g. "es-MX") — honour as-is.
-  if (trimmed.includes("-")) return trimmed;
-  const base = trimmed.toLowerCase();
-  return LOCALE_TO_BCP47[base] || fallback;
+export interface UseTTSOptions {
+  /**
+   * The lesson's instruction language (`lesson.languages.instructionLanguage`):
+   * the language of the words being read. Wins over the legacy `locale`
+   * argument. English gives en-US, as before.
+   */
+  instructionLanguage?: string | null;
 }
 
 export interface UseTTSResult {
   speak: (text: string) => Promise<void>;
   stop: () => void;
   isSpeaking: boolean;
+  /** K-T3: the BCP-47 tag the tutor speaks in. */
+  voiceLang: string;
+  /** K-T3: whether this device has a voice for `voiceLang`. */
+  availability: LanguageServiceState;
 }
 
 /**
@@ -105,20 +90,36 @@ export function useTTS(
   tutorKey: string,
   adaptations: SensoryAdaptations,
   locale?: string,
+  options: UseTTSOptions = {},
 ): UseTTSResult {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const utterancesRef = useRef<SpeechSynthesisUtterance[]>([]);
   const keepAliveRef = useRef<number | null>(null);
   const cancelledRef = useRef(false);
-  // Override the tutor's default lang when the learner has selected a
-  // non-English UI locale, so the tutor's spoken voice matches the language
-  // the LLM is now responding in. `tutorKey` and `locale` are the only
-  // inputs that change voice prefs — depend on those directly so the memo
-  // doesn't churn on unrelated re-renders.
+  const instructionLanguage = options.instructionLanguage ?? null;
+  // The voice language follows the lesson's instruction language, then the
+  // legacy `locale` argument, then the tutor's default; pitch and rate stay
+  // the tutor's own. Depend on the inputs directly so the memo doesn't churn
+  // on unrelated re-renders.
   const voicePrefs = useMemo(() => {
-    const base = TUTOR_VOICE_PREFS[tutorKey] || TUTOR_VOICE_PREFS.nova;
-    return { ...base, lang: resolveVoiceLang(locale, base.lang) };
-  }, [tutorKey, locale]);
+    const base = tutorVoicePrefs(tutorKey);
+    return { ...base, lang: voiceLangFor({ instructionLanguage, locale, tutorDefault: base.lang }) };
+  }, [tutorKey, locale, instructionLanguage]);
+
+  // K-T3: availability of a voice for that language on this device. Voices
+  // load asynchronously, so re-check on `voiceschanged`.
+  const [availability, setAvailability] = useState<LanguageServiceState>("UNAVAILABLE");
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.speechSynthesis) {
+      setAvailability("UNAVAILABLE");
+      return;
+    }
+    const synth = window.speechSynthesis;
+    const update = () => setAvailability(ttsAvailability(synth.getVoices(), voicePrefs.lang));
+    update();
+    synth.addEventListener?.("voiceschanged", update);
+    return () => synth.removeEventListener?.("voiceschanged", update);
+  }, [voicePrefs.lang]);
 
   useEffect(() => {
     return () => {
@@ -150,28 +151,7 @@ export function useTTS(
         utterancesRef.current = [];
 
         // Resolve voice once for the whole queue.
-        const voices = window.speechSynthesis.getVoices();
-        const langTag = voicePrefs.lang.toLowerCase();
-        const baseLang = langTag.split("-")[0];
-        let exactNatural: SpeechSynthesisVoice | undefined;
-        let exact: SpeechSynthesisVoice | undefined;
-        let baseRegion: SpeechSynthesisVoice | undefined;
-        let base: SpeechSynthesisVoice | undefined;
-        for (const v of voices) {
-          const vLang = v.lang.toLowerCase();
-          if (vLang === langTag) {
-            if (v.name.toLowerCase().includes("natural")) {
-              exactNatural ??= v;
-              break;
-            }
-            exact ??= v;
-          } else if (vLang.startsWith(baseLang + "-")) {
-            baseRegion ??= v;
-          } else if (vLang.startsWith(baseLang)) {
-            base ??= v;
-          }
-        }
-        const preferred = exactNatural || exact || baseRegion || base;
+        const preferred = pickVoice(window.speechSynthesis.getVoices(), voicePrefs.lang);
 
         // Chrome silently halts speech after ~15s. pause/resume on a
         // 10s interval defeats the cutoff for the lifetime of the queue.
@@ -234,5 +214,5 @@ export function useTTS(
     setIsSpeaking(false);
   }, []);
 
-  return { speak, stop, isSpeaking };
+  return { speak, stop, isSpeaking, voiceLang: voicePrefs.lang, availability };
 }

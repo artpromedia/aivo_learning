@@ -22,6 +22,16 @@
       "import": "./dist/format.js",
       "default": "./dist/format.js"
     },
+    "./numerals": {
+      "types": "./dist/numerals.d.ts",
+      "import": "./dist/numerals.js",
+      "default": "./dist/numerals.js"
+    },
+    "./response-language": {
+      "types": "./dist/response-language.d.ts",
+      "import": "./dist/response-language.js",
+      "default": "./dist/response-language.js"
+    },
     "./schema": {
       "types": "./dist/schema.d.ts",
       "import": "./dist/schema.js",
@@ -39,6 +49,7 @@
     "prepare": "tsc",
     "typecheck": "tsc --noEmit",
     "gen:json": "tsx scripts/gen-locales-json.ts",
+    "eval:model-language": "tsx scripts/model-language-eval.ts",
     "test": "vitest run"
   },
   "dependencies": {

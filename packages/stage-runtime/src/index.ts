@@ -21,7 +21,17 @@ export {
   DEFAULT_SENSORY_ADAPTATIONS,
   type DeriveSensoryOptions,
 } from "./derive-sensory-adaptations.js";
-export { useTTS, type UseTTSResult } from "./useTTS.js";
+export { useTTS, type UseTTSResult, type UseTTSOptions } from "./useTTS.js";
+export {
+  TUTOR_VOICE_PREFS,
+  pickVoice,
+  resolveVoiceLang,
+  ttsAvailability,
+  tutorVoicePrefs,
+  voiceLangFor,
+  type TutorVoicePrefs,
+  type VoiceLike,
+} from "./voice-selection.js";
 export {
   useSpeechInput,
   type SpeechInputStatus,
@@ -30,3 +40,4 @@ export {
   type UseSpeechInputOptions,
 } from "./useSpeechInput.js";
 export { matchVoiceAnswer, normalizeAnswer, type MatchResult } from "./voiceMatch.js";
+export { VOICE_MATCH_LOCALE_DATA, type VoiceMatchLocaleData } from "./voiceMatch-locales.js";

@@ -3,6 +3,8 @@
  * Single source of truth for both learning-svc and tutor-svc.
  * See docs/xp-quality-metrics.md for the full formula and rationale.
  */
+import { isNonEnglishNumeralContext, localeNumeralsEqual } from "@aivo/i18n-contract/numerals";
+
 export * from "./dape.js";
 
 export interface LessonSignals {
@@ -131,6 +133,13 @@ export interface SurfaceMisconceptionRule {
 export interface SurfaceScoringSpec {
   mode: SurfaceScoringMode;
   correctAnswer?: string | number | boolean;
+  /**
+   * K-T3: the locale the served surface's answer is written in. Set by whoever
+   * builds the served spec. When it names a non-English locale, a typed number
+   * is compared by value in that locale ("0,5" equals 0.5 in de). Absent or
+   * English keeps the exact string comparison.
+   */
+  answerLocale?: string;
   rubric?: SurfaceRubricCriterion[];
   misconceptions?: SurfaceMisconceptionRule[];
 }
@@ -138,6 +147,8 @@ export interface SurfaceScoringSpec {
 export interface SurfaceResponseInput {
   surfaceId: string;
   answer?: string | number | boolean;
+  /** K-T3: the learner's response language (adds digit scripts only). */
+  responseLanguage?: string;
   selectedChoiceId?: string;
   inkStrokes?: unknown[];
   geometryActions?: unknown[];
@@ -197,7 +208,21 @@ function scoreExact(
     response.selectedChoiceId !== undefined
       ? normalizeAnswer(response.selectedChoiceId)
       : normalizeAnswer(response.answer);
-  const correct = provided.length > 0 && provided === expected;
+  let correct = provided.length > 0 && provided === expected;
+  // K-T3: behind a non-English answer locale only, a typed number that is not
+  // the same string is compared by value in that locale. A choice id is never
+  // read as a number.
+  const locale = { answerLocale: spec.answerLocale, inputLocale: response.responseLanguage };
+  if (
+    !correct &&
+    provided.length > 0 &&
+    response.selectedChoiceId === undefined &&
+    (typeof response.answer === "string" || typeof response.answer === "number") &&
+    (typeof spec.correctAnswer === "string" || typeof spec.correctAnswer === "number") &&
+    isNonEnglishNumeralContext(locale)
+  ) {
+    correct = localeNumeralsEqual(response.answer, spec.correctAnswer, locale) === true;
+  }
   return { correct, score: correct ? 1 : 0 };
 }
 

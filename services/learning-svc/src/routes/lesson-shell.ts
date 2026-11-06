@@ -373,6 +373,8 @@ import {
   type SessionSkillEvidence,
 } from "../services/scaffold-fading.js";
 import { getRealtimeBus, subjects as busSubjects } from "../realtime/bus.js";
+import { answerNumeralLocale } from "../services/answer-locale.js";
+import type { NumeralLocaleContext } from "@aivo/i18n-contract/numerals";
 import { resolveLanguageContext, type LanguageContext } from "../services/language-context.js";
 import { fetchCurriculumVersion } from "../services/curriculum-version-client.js";
 import { resolveAgenticForPrepare } from "../services/agentic-discovery.js";
@@ -657,6 +659,8 @@ interface LockedSessionRow {
   learnerId: string;
   status: string;
   sessionData: unknown;
+  /** The serve's provenance, incl. `languageContext` (read by K-T3 answer locale). */
+  qualityGateResult?: unknown;
 }
 
 /**
@@ -4352,6 +4356,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         const { lesson, state: prior } = current;
         const step = lesson.steps.find((s) => s.id === body.stepId);
         if (!step) throw new AnswerReject(404, { error: "unknown_step", stepId: body.stepId });
+        // K-T3: typed numbers are read in the served lesson's instruction
+        // language (the language its answer keys are written in), from the
+        // fields the lesson already carries. English today: unchanged grading.
+        const numeralLocale = answerNumeralLocale(lesson, locked.qualityGateResult);
 
         // 1. Replay by the durable attempt row: this key already committed.
         const priorAttempt = await findShellEvent(tx, sessionId, attemptKey);
@@ -4434,6 +4442,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 basePractice:
                   (await practiceEvidenceFor(tx, sessionId, lesson, step)) ??
                   (await coLearningPracticeForStep(tx, sessionId, step.id)),
+                numeralLocale,
               })
             : null;
         // A plain acknowledgement of a task-support step (a client without
@@ -4556,6 +4565,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             stepSchema: step.domainTask.schema,
             persistedResponse: submittedDomainResponse,
             idempotencyKey: attemptKey,
+            numeralLocale,
           });
         }
         // BH-02 (P8 whole-learner): `not_yet` keeps the learner's work and
@@ -4613,6 +4623,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               // work. Every writer of the durable exposure ledger counts, on
               // purpose; read from that ledger, never the client.
               answerExposed: isItemExposed(prior, step.id),
+              numeralLocale,
             });
         // C03: the server's own practice classification of this attempt —
         // stamped on the durable outcome AND (D01 §1) carried on the verdict
@@ -7195,6 +7206,8 @@ async function evaluateTaskAttempt(
     attemptKey: string;
     now: Date;
     basePractice: TaskAttempt["practice"];
+    /** K-T3: the answer locale and the learner's response language. */
+    numeralLocale?: NumeralLocaleContext;
   },
 ): Promise<TaskAttempt> {
   const { step, schema, body, prior, scope } = input;
@@ -7234,6 +7247,7 @@ async function evaluateTaskAttempt(
       approved: item?.status === "approved",
       response: responseValue,
       assistance,
+      numeralLocale: input.numeralLocale,
     });
   } catch {
     const declared = TASK_SUPPORT_PAYLOAD_SCHEMAS[schema].safeParse(item?.payload);
