@@ -2,7 +2,8 @@
 
 The draft item layer covers all 533 K–12 math universe entries, all K–12 science
 and engineering entries, all K–5 reading entries, and all K–12 art,
-executive function, geography and life skills entries.
+executive function, geography, life skills, music and physical education
+entries. Every Aivo-scope SEL and social studies skill also has drafts.
 All v3 records have provenance `ai_drafted` and reviewer `null`.
 Independent item checks support authoring coverage. Import, calibration and
 runtime delivery require separate decisions.
@@ -171,7 +172,7 @@ the evidence calls for identifying or comparing a form.
 
 The batch fills the remaining Grade 3 CCSS W.3.8 note-sorting triplet, then
 follows the work order by canonical skill ID. All 1,000 selected evidence
-statements have an easier, on-level and harder draft. Music has 441 open slots.
+statements have an easier, on-level and harder draft.
 
 Prepare the materials, maps, cards, records or audio specified by each task.
 Use presenter setup in the scoring exemplar to prepare materials and clips.
@@ -182,10 +183,47 @@ performance, use adapted tools that record the learner's own action. Use
 fictional records and safe simulations for life skills tasks involving
 personal information, money or emergencies.
 
+## Music, physical education, SEL, social studies and speech batch
+
+| Subject | New draft items | Newly complete universe entries at the item layer |
+|---|---:|---:|
+| Music | 441 | 147 |
+| Physical education | 597 | 199 |
+| Social and emotional learning | 918 | 183 |
+| Social studies | 954 | 187 |
+| Speech | 90 | 30 |
+| Total | 3,000 | 746 |
+
+The batch follows the work order by canonical skill ID from
+`aivo.music.2.read-sol-mi-la` to `aivo.speech.12.full-conversation-control`.
+All 1,000 selected evidence statements have an easier, on-level and harder
+draft. Twelve Aivo-scope SEL entries are also linked to CASEL catalogue
+skills, so they complete when those skills are drafted. The C3 social studies
+and CASEL skills remain open, as do most speech skills.
+
+Each staff-reading prompt names the clef and describes notes by line, space
+and shape, without the pitch, syllable, count or note value being assessed.
+A starting pitch or tonic appears only where the evidence supplies one. Audio
+clips, sung or spoken models and partner lines are presenter material at the
+start of the scoring exemplar, and those items take a constructed response.
+When the evidence calls for a performance, composition, plan or explanation,
+the learner produces it.
+
+Movement tasks offer seated, assisted or adapted versions and a stop cue. A
+helper may follow a route or position the learner directs, but ball skills
+and other performances use the learner's own action. SEL, health and speech
+items use fictional records and scenarios, let the learner answer for a
+character instead of themselves, and route safety concerns to trusted adults.
+For the Grade 1 speech production evidence, identification by pointing or AAC
+is scored, and the learner attempts the sound only in consented practice with
+an SLP. Social studies prompts supply every map, source and figure. Invented
+finance, election and policy figures are labelled as given for the task, and
+real figures come from dated public records.
+
 ## Work order
 
 `item-work-order.json` lists the current catalogue evidence and all 18,810
-v3 slots. The draft bank fills 9,810, leaving 9,000 open. All in-scope K–12
+v3 slots. The draft bank fills 12,810, leaving 6,000 open. All in-scope K–12
 universe entries now have skill-layer coverage.
 PreK and ADULT rows fall outside this K–12 work order.
 
