@@ -91,6 +91,13 @@ export interface Skill {
   title: string;
   /** One-sentence learner-facing description ("I can count from 1 to 10"). */
   description: string;
+  /**
+   * Adult-language description for parents, teachers and therapists
+   * ("Counts aloud from 1 to 10"). Optional until it is seeded; its
+   * translations live in @aivo/content-variants (field path
+   * `adultDescription`, K-T1), never in this record.
+   */
+  adultDescription?: string;
   subject: Subject;
   /** Grade band where the skill is typically introduced. */
   gradeBand: GradeBand;

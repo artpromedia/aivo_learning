@@ -1,0 +1,10 @@
+{
+  "schema": "aivo.content-variants.policy/1",
+  "literacy": {
+    "decision": "L-1",
+    "option": "A",
+    "subjects": ["reading", "writing", "speech"],
+    "targetLanguage": "en"
+  },
+  "markingRequired": ["literacy", "world_language", "coding"]
+}

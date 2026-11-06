@@ -1,0 +1,46 @@
+{
+  "name": "@aivo/content-variants",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Language variants for learning content (K-T1): the per-locale variant record (locale, English source hash, machine_draft | reviewed | stale, reviewer, provider and model), stable unit ids and field paths for skills, placement items, lesson templates, content packs and scenes, never-translate markers, the option A literacy rule, a validator and a resolver. The root entry is types and constants only; everything that reads data or hashes lives in the server-only `./server` entry, which throws when bundled for a browser or React Native client. Variant data lives in data/locales/<locale>/ and is never re-exported from a package root.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "sideEffects": [
+    "./dist/server/client-guard.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "react-native": "./dist/server/client-guard.js",
+      "browser": "./dist/server/client-guard.js",
+      "import": "./dist/server/index.js",
+      "default": "./dist/server/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "data",
+    "package.json"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepare": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aivo/aivo-intelligence-contracts": "workspace:*",
+    "@aivo/i18n-contract": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.8"
+  }
+}
