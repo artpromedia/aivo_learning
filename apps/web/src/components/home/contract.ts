@@ -39,6 +39,7 @@ import type {
   SupportRepresentationRecord,
 } from "@aivo/learner-ui/presentation";
 import {
+  catalogueBandForAgeBand,
   isLearnerPresentationProfile,
   LEARNER_PRESENTATION_MODES,
   SAFE_UNKNOWN_DENSITY,
@@ -622,6 +623,38 @@ export function ageBandFromGradeBand(gradeBand: string | null | undefined): Lear
     default:
       return "g35";
   }
+}
+
+const isLearnerAgeBand = (value: unknown): value is LearnerAgeBand =>
+  value === "prek2" || value === "g35" || value === "g68" || value === "g912";
+
+/**
+ * The look follows AGE, content follows GRADE. A learner whose DTO carries
+ * an `ageBand` (derived from the date of birth by the BFF; never sent
+ * without one) presents in that band; a learner without one keeps the grade
+ * band's register (ageBandFromGradeBand, unchanged). Content selection keeps
+ * reading `gradeBand` directly; only presentation goes through here.
+ */
+export function presentationAgeBand(
+  learner: { ageBand?: string | null; gradeBand?: string | null } | null | undefined,
+): LearnerAgeBand {
+  const band = learner?.ageBand;
+  if (isLearnerAgeBand(band)) return band;
+  return ageBandFromGradeBand(learner?.gradeBand);
+}
+
+/**
+ * The catalogue band ("K-2" | "3-5" | "6-8" | "9-12") whose register the
+ * presentation resolver should use: the age band's when the learner has
+ * one, else the learner's own grade band. For inputs (such as
+ * resolveLearnerPresentation's `gradeBand`) that take a catalogue band.
+ */
+export function presentationCatalogueBand(
+  learner: { ageBand?: string | null; gradeBand?: string | null } | null | undefined,
+): string | null {
+  const band = learner?.ageBand;
+  if (isLearnerAgeBand(band)) return catalogueBandForAgeBand(band);
+  return learner?.gradeBand ?? null;
 }
 
 export type LearnerNavPlacement = "side" | "bottom" | "none";

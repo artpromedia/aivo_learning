@@ -92,6 +92,7 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
   const [denial, setDenial] = React.useState<string | null>(null);
   React.useEffect(() => { setDenial(null); startingRef.current = false; setStarting(false); }, [key]);
   const state = tutorAvailabilityState(availability.result, tutorId);
+  const availabilityStatus = availability.result.status;
   const tutors = useData<Tutor[]>(() => api.listTutorsForLearner(learnerId), [learnerId], []);
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
   const [askState, setAskState] = React.useState<"idle" | "sending" | "sent" | "failed">("idle");
@@ -363,7 +364,7 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
           <View style={[s.btnRow, { justifyContent: "flex-start" }]}>
             <View style={{ width: "100%", gap: 8 }} accessibilityLiveRegion="polite">
               <NativeTutorAvailability result={availability.result} tutorKey={tutorId} />
-              {availability.result.status !== "ready" && <Text>{ta(availability.result.status)}</Text>}
+              {availabilityStatus !== "ready" && <Text>{ta(availabilityStatus)}</Text>}
               {denial && <Text accessibilityLiveRegion="polite">{ta(denial)}</Text>}
               {(denial || ["unavailable", "stale", "invalid"].includes(availability.result.status)) && (
                 <Pressable accessibilityRole="button" style={s.outlineBtn} onPress={() => { setDenial(null); availability.retry(); }}>

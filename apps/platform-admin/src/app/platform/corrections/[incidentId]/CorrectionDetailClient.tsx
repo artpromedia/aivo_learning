@@ -336,6 +336,8 @@ export function CorrectionDetailClient({
   }
 
   const has = (action: IncidentAction) => canManage && !stale && actions.includes(action);
+  // Operator-authored free text entered when the incident was opened — prose, not a wire code.
+  const incidentReason = incident.reason;
 
   return (
     <div className="space-y-5">
@@ -352,7 +354,7 @@ export function CorrectionDetailClient({
             <h2 className="mt-1 break-all font-heading text-xl font-semibold text-ink">
               {incident.incidentKey}
             </h2>
-            <p className="mt-2 text-sm text-slate-600">{incident.reason}</p>
+            <p className="mt-2 text-sm text-slate-600">{incidentReason}</p>
           </div>
           <StatusLabel status={incident.status} />
         </div>

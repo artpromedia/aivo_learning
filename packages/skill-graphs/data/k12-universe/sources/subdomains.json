@@ -1,0 +1,246 @@
+{
+  "kind": "aivo.k12-subdomain-vocabulary/1",
+  "version": "0.1.0-proposed",
+  "status": "proposed",
+  "notes": "The curated curriculum sub-domain vocabulary per subject: the cell dimensions of the K-12 universe (owner instruction 2026-11-05, phase K12-0). Seeded from docs/subject-screens/coverage-matrix.csv, which mixes three row kinds: curriculum sub-domains (kept here), scene-pattern and interactive-artifact rows (excluded, each with the sub-domain it folds into), and lowercase skill-graph tag rows (excluded). Every exclusion records its reason so the owner can review the curation, not just its result. grades spans use PreK, K, 1..12, ADULT (transition 18-21 only). A universe cell is (subject, subDomain id, grade in span); a cell with zero entries needs a reason in the subject's gaps list, and grades outside a sub-domain's span are non-cells by this file's definition.",
+  "subjects": {
+    "math": {
+      "subDomains": [
+        { "id": "counting-cardinality", "label": "Counting and cardinality", "grades": ["PreK", "K"], "frameworks": ["CCSS-M K.CC"] },
+        { "id": "operations-algebraic-thinking", "label": "Operations and algebraic thinking", "grades": ["PreK", "K", "1", "2", "3", "4", "5"], "frameworks": ["CCSS-M OA"] },
+        { "id": "place-value-base-ten", "label": "Place value and base ten", "grades": ["K", "1", "2", "3", "4", "5"], "frameworks": ["CCSS-M NBT"] },
+        { "id": "fractions-decimals", "label": "Fractions and decimals", "grades": ["3", "4", "5"], "frameworks": ["CCSS-M NF"] },
+        { "id": "measurement-data", "label": "Measurement and data", "grades": ["PreK", "K", "1", "2", "3", "4", "5"], "frameworks": ["CCSS-M MD"] },
+        { "id": "geometry-k5", "label": "Geometry (K-5)", "grades": ["PreK", "K", "1", "2", "3", "4", "5"], "frameworks": ["CCSS-M G"] },
+        { "id": "ratios-proportional-relationships", "label": "Ratios and proportional relationships", "grades": ["6", "7"], "frameworks": ["CCSS-M RP"] },
+        { "id": "the-number-system", "label": "The number system", "grades": ["6", "7", "8"], "frameworks": ["CCSS-M NS"] },
+        { "id": "expressions-equations", "label": "Expressions and equations", "grades": ["6", "7", "8"], "frameworks": ["CCSS-M EE"] },
+        { "id": "functions-8", "label": "Functions (grade 8)", "grades": ["8"], "frameworks": ["CCSS-M 8.F"] },
+        { "id": "geometry-6-8", "label": "Geometry (6-8)", "grades": ["6", "7", "8"], "frameworks": ["CCSS-M 6-8.G"] },
+        { "id": "statistics-probability-6-8", "label": "Statistics and probability (6-8)", "grades": ["6", "7", "8"], "frameworks": ["CCSS-M 6-8.SP"] },
+        { "id": "number-quantity-hs", "label": "Number and quantity (HS)", "grades": ["9", "10", "11", "12"], "frameworks": ["CCSS-M HSN"] },
+        { "id": "algebra-hs", "label": "Algebra (HS)", "grades": ["9", "10", "11", "12"], "frameworks": ["CCSS-M HSA"] },
+        { "id": "functions-hs", "label": "Functions (HS)", "grades": ["9", "10", "11", "12"], "frameworks": ["CCSS-M HSF"] },
+        { "id": "geometry-hs", "label": "Geometry (HS)", "grades": ["9", "10", "11", "12"], "frameworks": ["CCSS-M HSG"] },
+        { "id": "statistics-probability-hs", "label": "Statistics and probability (HS)", "grades": ["9", "10", "11", "12"], "frameworks": ["CCSS-M HSS"] },
+        { "id": "calculus", "label": "Calculus", "grades": ["11", "12"], "frameworks": [], "aivoScope": true, "note": "No CCSS calculus standards exist. Proposed exclusion (owner decision pending) in k12-exclusions.proposed.json." },
+        { "id": "ap-statistics", "label": "AP Statistics", "grades": ["11", "12"], "frameworks": [], "aivoScope": true, "note": "College Board course, not CCSS. Proposed exclusion (owner decision pending) in k12-exclusions.proposed.json." }
+      ],
+      "csvRowsExcluded": [
+        { "row": "Algebra I", "reason": "course packaging of the HS conceptual categories; the course mapping is a K12-2 decision, the universe stores conceptual categories (number-quantity-hs, algebra-hs, functions-hs, geometry-hs, statistics-probability-hs)" },
+        { "row": "Algebra II", "reason": "course packaging; see Algebra I" },
+        { "row": "Precalculus and trigonometry", "reason": "course packaging of the HS (+) standards within the conceptual categories; see Algebra I" },
+        { "row": "Geometry (HS)", "reason": "kept, but as the conceptual category geometry-hs rather than the course" },
+        { "row": "Word problems", "reason": "cross-cutting practice, taught inside operations-algebraic-thinking and expressions-equations entries" },
+        { "row": "Ratio tables and proportional reasoning", "reason": "scene pattern over ratios-proportional-relationships" },
+        { "row": "array; bond; count; data; fraction; line; measure; place; shape; solid; tape", "reason": "lowercase skill-graph tag rows, not curriculum sub-domains" }
+      ]
+    },
+    "reading": {
+      "subDomains": [
+        { "id": "print-concepts", "label": "Print concepts", "grades": ["PreK", "K", "1"], "frameworks": ["CCSS-ELA RF.1"] },
+        { "id": "phonological-awareness", "label": "Phonological awareness", "grades": ["PreK", "K", "1", "2"], "frameworks": ["CCSS-ELA RF.2"] },
+        { "id": "phonics-word-recognition", "label": "Phonics and word recognition", "grades": ["K", "1", "2", "3", "4", "5"], "frameworks": ["CCSS-ELA RF.3"] },
+        { "id": "fluency", "label": "Fluency", "grades": ["K", "1", "2", "3", "4", "5"], "frameworks": ["CCSS-ELA RF.4"] },
+        { "id": "literature", "label": "Literature", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CCSS-ELA RL"] },
+        { "id": "informational-text", "label": "Informational text", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CCSS-ELA RI"] },
+        { "id": "vocabulary", "label": "Vocabulary", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CCSS-ELA L.4-6"] },
+        { "id": "argument-rhetoric", "label": "Argument and rhetoric", "grades": ["9", "10", "11", "12"], "frameworks": ["CCSS-ELA RI.9-12.8-9"], "note": "9-12 deep-analysis strand the CSV tracks separately; entries are the RI/RL analysis standards it names" }
+      ],
+      "csvRowsExcluded": [
+        { "row": "Speaking and listening (catalogue only)", "reason": "the SL strand belongs to the speech subject (owner brief section 3.1 strand split)" }
+      ]
+    },
+    "writing": {
+      "subDomains": [
+        { "id": "handwriting-transcription", "label": "Handwriting and transcription", "grades": ["PreK", "K", "1", "2", "3", "4", "5"], "frameworks": [], "aivoScope": true, "note": "CCSS covers printing only in L.K-1.1a; the progression is Aivo-scope" },
+        { "id": "opinion-argument", "label": "Opinion and argument", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CCSS-ELA W.1"] },
+        { "id": "informative", "label": "Informative", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CCSS-ELA W.2"] },
+        { "id": "narrative", "label": "Narrative", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CCSS-ELA W.3"] },
+        { "id": "revision", "label": "Revision", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CCSS-ELA W.4-6"] },
+        { "id": "research", "label": "Research", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CCSS-ELA W.7-9"] },
+        { "id": "sentence-construction", "label": "Sentence construction and conventions", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CCSS-ELA L.1-3"] }
+      ],
+      "csvRowsExcluded": []
+    },
+    "science": {
+      "subDomains": [
+        { "id": "physical-science", "label": "Physical science", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8"], "frameworks": ["NGSS PS K-8"] },
+        { "id": "life-science", "label": "Life science", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8"], "frameworks": ["NGSS LS K-8"] },
+        { "id": "earth-space-science", "label": "Earth and space science", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8"], "frameworks": ["NGSS ESS K-8"] },
+        { "id": "engineering-in-science", "label": "Engineering in science", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NGSS ETS1"] },
+        { "id": "science-practices", "label": "Science practices", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8"], "frameworks": [], "aivoScope": true, "note": "NGSS embeds the eight practices inside every PE; this is Aivo's explicit practice progression for the lower grades" },
+        { "id": "biology", "label": "Biology", "grades": ["9", "10", "11", "12"], "frameworks": ["NGSS HS-LS"] },
+        { "id": "chemistry", "label": "Chemistry", "grades": ["9", "10", "11", "12"], "frameworks": ["NGSS HS-PS1"], "note": "HS-PS1 matter and chemical reactions; mapping flagged needs_review where a PE spans chemistry and physics" },
+        { "id": "physics", "label": "Physics", "grades": ["9", "10", "11", "12"], "frameworks": ["NGSS HS-PS2-4"], "note": "forces, energy, waves; mapping flagged needs_review where a PE spans chemistry and physics" },
+        { "id": "earth-space-hs", "label": "Earth and space science (HS)", "grades": ["9", "10", "11", "12"], "frameworks": ["NGSS HS-ESS1-2"] },
+        { "id": "environmental-science", "label": "Environmental science", "grades": ["9", "10", "11", "12"], "frameworks": ["NGSS HS-ESS3", "NGSS HS-LS2/LS4 (ecosystems, cross-tagged)"] }
+      ],
+      "csvRowsExcluded": [
+        { "row": "Predict observe explain", "reason": "scene pattern (instructional routine), not a curriculum sub-domain" }
+      ]
+    },
+    "social-studies": {
+      "subDomains": [
+        { "id": "civics", "label": "Civics", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["C3 D2.Civ"] },
+        { "id": "economics", "label": "Economics", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["C3 D2.Eco"] },
+        { "id": "history", "label": "History", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["C3 D2.His"] },
+        { "id": "geography-in-social-studies", "label": "Geography within social studies", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["C3 D2.Geo"], "note": "the C3 geography indicators; the geography subject holds the NCGE-based curriculum" },
+        { "id": "inquiry-and-sources", "label": "Inquiry and sources", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["C3 D1", "C3 D3", "C3 D4"] },
+        { "id": "personal-finance", "label": "Personal finance", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": [], "aivoScope": true, "note": "CSV marks the Compass/P8 boundary; money-handling life skills stay in the life subject" }
+      ],
+      "csvRowsExcluded": [
+        { "row": "Community helpers; Rules/fairness", "reason": "K-2 content topics inside civics (Aivo-scope grade content)" },
+        { "row": "Needs/wants; Goods/services; Supply/demand", "reason": "content topics inside economics" },
+        { "row": "Then-and-now; Three-step timeline; Era sequences; Cause/effect chains", "reason": "content topics and scene patterns inside history" },
+        { "row": "Source analysis/corroboration; Multiple perspectives; Primary-source viewer; DBQ builder (selected evidence only)", "reason": "inquiry-and-sources content and scene patterns" },
+        { "row": "Bill to law; Branches of government; Constitution explorer; Court case", "reason": "civics content topics and scene patterns" },
+        { "row": "Historical map overlays; Zoomable spans", "reason": "scene patterns" }
+      ]
+    },
+    "social": {
+      "subDomains": [
+        { "id": "self-awareness", "label": "Self-awareness", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CASEL"] },
+        { "id": "self-management", "label": "Self-management", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CASEL"] },
+        { "id": "social-awareness", "label": "Social awareness", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CASEL"] },
+        { "id": "relationship-skills", "label": "Relationship skills", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CASEL"] },
+        { "id": "responsible-decision-making", "label": "Responsible decision-making", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CASEL"] }
+      ],
+      "csvRowsExcluded": [],
+      "note": "CASEL names competencies, not grade standards; the grade-by-grade progression is Aivo-scope under each competency"
+    },
+    "coding": {
+      "subDomains": [
+        { "id": "algorithms-programming", "label": "Algorithms and programming", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CSTA AP"] },
+        { "id": "computing-systems", "label": "Computing systems", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CSTA CS"] },
+        { "id": "data-analysis", "label": "Data and analysis", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CSTA DA"] },
+        { "id": "networks-internet", "label": "Networks and the internet", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CSTA NI"] },
+        { "id": "impacts-of-computing", "label": "Impacts of computing and AI literacy", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CSTA IC"] }
+      ],
+      "csvRowsExcluded": [
+        { "row": "Arrow programs; Debugging; Sequencing cards; Patterns/loops; Flowcharts; Data collection/charting; Computing systems (input/output/storage); Cybersecurity; AI literacy; Digital citizenship (full curriculum); Impacts of computing (full curriculum)", "reason": "scene patterns and topic slices of the five CSTA concepts" }
+      ]
+    },
+    "speech": {
+      "subDomains": [
+        { "id": "receptive-language", "label": "Receptive language", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CCSS-ELA SL.2-3"] },
+        { "id": "expressive-language", "label": "Expressive language", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CCSS-ELA SL.4-6"] },
+        { "id": "pragmatics-social-communication", "label": "Pragmatics and social communication", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["CCSS-ELA SL.1"] },
+        { "id": "articulation-phonology", "label": "Articulation and phonology", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": [], "aivoScope": true },
+        { "id": "fluency", "label": "Fluency", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": [], "aivoScope": true },
+        { "id": "voice", "label": "Voice", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": [], "aivoScope": true },
+        { "id": "aac", "label": "AAC", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": [], "aivoScope": true }
+      ],
+      "csvRowsExcluded": []
+    },
+    "geography": {
+      "subDomains": [
+        { "id": "world-in-spatial-terms", "label": "Maps and spatial thinking", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCGE 1-3"] },
+        { "id": "places-regions", "label": "Places and regions", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCGE 4-6"] },
+        { "id": "physical-systems", "label": "Physical systems", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCGE 7-8"] },
+        { "id": "human-systems", "label": "Human systems", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCGE 9-13"] },
+        { "id": "environment-society", "label": "Environment and society", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCGE 14-16"] },
+        { "id": "uses-of-geography", "label": "Uses of geography", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCGE 17-18"] }
+      ],
+      "csvRowsExcluded": [
+        { "row": "Cardinal directions; Continents/oceans; Land/water; Map symbols/legends; Neighborhood map; Latitude/longitude; Map projections; Physical/political layers; Climate graphs; GIS layers; Population density; Spatial analysis (bounded selection); Migration/urbanization flows (text routes); Habitats; Map and route reasoning", "reason": "topic slices and scene patterns of the six NCGE essential elements" }
+      ]
+    },
+    "music": {
+      "subDomains": [
+        { "id": "rhythm-meter", "label": "Rhythm, beat and meter", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCAS MU"] },
+        { "id": "pitch-melody", "label": "Pitch and melody", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCAS MU"] },
+        { "id": "harmony", "label": "Harmony", "grades": ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCAS MU"] },
+        { "id": "notation", "label": "Notation", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCAS MU"] },
+        { "id": "dynamics-expression", "label": "Dynamics and expression", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCAS MU"] },
+        { "id": "listening", "label": "Listening", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCAS MU:Re"] },
+        { "id": "composition", "label": "Composition", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCAS MU:Cr"] }
+      ],
+      "csvRowsExcluded": [
+        { "row": "Rhythm and beat", "reason": "merged into rhythm-meter" },
+        { "row": "(all, by NCAS process: Cr/Pr/Re/Cn)", "reason": "aggregate row; NCAS processes cross-cut the sub-domains and ride on each entry's code" }
+      ]
+    },
+    "physical-education": {
+      "subDomains": [
+        { "id": "motor-skills", "label": "Motor skills", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["SHAPE"] },
+        { "id": "movement-concepts", "label": "Movement concepts", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["SHAPE"] },
+        { "id": "fitness", "label": "Fitness", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["SHAPE"] },
+        { "id": "personal-social-responsibility", "label": "Personal and social responsibility", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["SHAPE"] },
+        { "id": "nutrition", "label": "Nutrition", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NHES"] },
+        { "id": "mental-emotional-health", "label": "Mental and emotional health", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NHES"] },
+        { "id": "safety", "label": "Safety", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NHES"] }
+      ],
+      "csvRowsExcluded": []
+    },
+    "world-languages": {
+      "subDomains": [
+        { "id": "interpersonal-communication", "label": "Interpersonal communication", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 1.1"] },
+        { "id": "interpretive-listening", "label": "Interpretive listening", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 1.2"] },
+        { "id": "interpretive-reading", "label": "Interpretive reading", "grades": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 1.2"] },
+        { "id": "presentational-speaking", "label": "Presentational speaking", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 1.3"] },
+        { "id": "presentational-writing", "label": "Presentational writing", "grades": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 1.3"] },
+        { "id": "culture", "label": "Culture", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 2"] },
+        { "id": "connections-comparisons-communities", "label": "Connections, comparisons, communities", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 3-5"] },
+        { "id": "scripts-writing-systems", "label": "Scripts and writing systems", "grades": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": [], "aivoScope": true }
+      ],
+      "csvRowsExcluded": [],
+      "note": "ACTFL standards are not grade-level; the Aivo proficiency target by grade rides on each entry (novice-low upward). World languages starts at K; PreK exposure lives in the speech subject's progression."
+    },
+    "engineering": {
+      "subDomains": [
+        { "id": "defining-problems", "label": "Defining problems", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NGSS ETS1.A", "STEL 7"] },
+        { "id": "developing-solutions", "label": "Developing solutions", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NGSS ETS1.B", "STEL 7"] },
+        { "id": "testing-optimizing", "label": "Testing and optimizing", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NGSS ETS1.C", "STEL 8"] },
+        { "id": "systems", "label": "Systems", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["STEL 2"] },
+        { "id": "structures", "label": "Structures", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": [], "aivoScope": true },
+        { "id": "simple-machines", "label": "Simple machines", "grades": ["1", "2", "3", "4", "5", "6", "7", "8"], "frameworks": [], "aivoScope": true },
+        { "id": "circuits", "label": "Circuits", "grades": ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": [], "aivoScope": true }
+      ],
+      "csvRowsExcluded": []
+    },
+    "executive-function": {
+      "subDomains": [
+        { "id": "planning", "label": "Planning", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": [], "aivoScope": true },
+        { "id": "task-initiation", "label": "Task initiation", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": [], "aivoScope": true },
+        { "id": "working-memory", "label": "Working memory", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": [], "aivoScope": true },
+        { "id": "time-awareness", "label": "Time awareness", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": [], "aivoScope": true },
+        { "id": "organization", "label": "Organization", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": [], "aivoScope": true },
+        { "id": "self-monitoring", "label": "Self-monitoring", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": [], "aivoScope": true },
+        { "id": "flexible-thinking", "label": "Flexible thinking", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": [], "aivoScope": true }
+      ],
+      "csvRowsExcluded": [
+        { "row": "(all sub-domains, untagged)", "reason": "aggregate row" }
+      ]
+    },
+    "life": {
+      "subDomains": [
+        { "id": "daily-living", "label": "Daily living", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "ADULT"], "frameworks": [], "aivoScope": true },
+        { "id": "everyday-sequencing", "label": "Everyday sequencing", "grades": ["PreK", "K", "1", "2", "3", "4", "5"], "frameworks": [], "aivoScope": true },
+        { "id": "money", "label": "Money", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "ADULT"], "frameworks": [], "aivoScope": true },
+        { "id": "community-access", "label": "Community access", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "ADULT"], "frameworks": [], "aivoScope": true },
+        { "id": "safety", "label": "Safety", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "ADULT"], "frameworks": [], "aivoScope": true },
+        { "id": "vocational-skills", "label": "Vocational skills", "grades": ["6", "7", "8", "9", "10", "11", "12", "ADULT"], "frameworks": [], "aivoScope": true },
+        { "id": "self-advocacy", "label": "Self-advocacy", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "ADULT"], "frameworks": [], "aivoScope": true },
+        { "id": "digital-life", "label": "Digital life", "grades": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "ADULT"], "frameworks": [], "aivoScope": true },
+        { "id": "transition", "label": "Transition (ages 18-21)", "grades": ["11", "12", "ADULT"], "frameworks": [], "aivoScope": true, "note": "stays within the existing ADULT band handling" }
+      ],
+      "csvRowsExcluded": []
+    },
+    "art": {
+      "subDomains": [
+        { "id": "elements-principles", "label": "Elements and principles", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCAS VA"] },
+        { "id": "color", "label": "Color", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCAS VA"] },
+        { "id": "composition", "label": "Composition", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCAS VA"] },
+        { "id": "media-making", "label": "Media and making", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCAS VA:Cr"] },
+        { "id": "creative-process", "label": "Creative process", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCAS VA:Cr"] },
+        { "id": "critique", "label": "Critique", "grades": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCAS VA:Re"] },
+        { "id": "art-history-culture", "label": "Art history and culture", "grades": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCAS VA:Cn"] },
+        { "id": "portfolio", "label": "Portfolio", "grades": ["6", "7", "8", "9", "10", "11", "12"], "frameworks": ["NCAS VA:Pr"] }
+      ],
+      "csvRowsExcluded": [
+        { "row": "(all, by NCAS process: Cr/Pr/Re/Cn)", "reason": "aggregate row; NCAS processes cross-cut the sub-domains and ride on each entry's code" }
+      ]
+    }
+  }
+}

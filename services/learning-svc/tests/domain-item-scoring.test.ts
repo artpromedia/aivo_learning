@@ -365,7 +365,7 @@ test("reviewer authority: TEACHER/THERAPIST need an ACTIVE link; admins need ten
   const { users } = await import("@aivo/db");
   await db.insert((await import("@aivo/db")).tenants).values({ id: tenantId, name: "t", slug: `t-${tenantId.slice(0, 8)}` });
   const [parentUser] = await db.insert(users).values({ id: randomUUID(), tenantId, name: "P", role: "PARENT", email: `p-${tenantId.slice(0, 8)}@t.test` }).returning({ id: users.id });
-  const [learner] = await db.insert(learners).values({ id: randomUUID(), tenantId, userId: parentUser.id, parentId: parentUser.id, name: "Kid", dateOfBirth: new Date("2018-01-01") }).returning({ id: learners.id });
+  const [learner] = await db.insert(learners).values({ id: randomUUID(), tenantId, userId: parentUser.id, parentId: parentUser.id, name: "Kid", dateOfBirth: "2018-01-01" }).returning({ id: learners.id });
   const [tUser] = await db.insert(users).values({ id: randomUUID(), tenantId, name: "T", role: "TEACHER", email: `t2-${tenantId.slice(0, 8)}@t.test` }).returning({ id: users.id });
   const [thUser] = await db.insert(users).values({ id: randomUUID(), tenantId, name: "Th", role: "THERAPIST", email: `th2-${tenantId.slice(0, 8)}@t.test` }).returning({ id: users.id });
   const teacherId = tUser.id, therapistId = thUser.id, otherTeacherId = randomUUID(), parentId = parentUser.id;
@@ -411,8 +411,8 @@ test("roster queue returns pending reviews with learner display names for author
   await db.insert((await import("@aivo/db")).tenants).values({ id: tenantId, name: "t", slug: `t-${tenantId.slice(0, 8)}` });
   const [pu] = await db.insert(users).values({ id: randomUUID(), tenantId, name: "P", role: "PARENT", email: `p-${tenantId.slice(0, 8)}@t.test` }).returning({ id: users.id });
   const [l1, l2] = await db.insert(learners).values([
-    { id: randomUUID(), tenantId, userId: pu.id, parentId: pu.id, name: "Ava", dateOfBirth: new Date("2018-01-01") },
-    { id: randomUUID(), tenantId, userId: pu.id, parentId: pu.id, name: "Ben", dateOfBirth: new Date("2018-01-01") },
+    { id: randomUUID(), tenantId, userId: pu.id, parentId: pu.id, name: "Ava", dateOfBirth: "2018-01-01" },
+    { id: randomUUID(), tenantId, userId: pu.id, parentId: pu.id, name: "Ben", dateOfBirth: "2018-01-01" },
   ]).returning({ id: learners.id });
   const { scoreBankedDomainResponse } = await import("../src/services/domain-item-bank.js");
   const item = await seedItem({ scoringMode: "adult_review" });

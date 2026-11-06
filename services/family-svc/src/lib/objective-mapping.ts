@@ -44,7 +44,7 @@ import {
   tenants,
   weeklyPlans,
 } from "@aivo/db";
-import { SEED_GRAPHS, findByFrameworkCode, type Skill, type SkillGraph } from "@aivo/skill-graphs";
+import { SEED_GRAPHS, SERVING_GRAPHS, findByFrameworkCode, type Skill, type SkillGraph } from "@aivo/skill-graphs";
 import { skillCodeMatchesSkill } from "@aivo/pedagogy";
 import { canonicalSubjectKey, normalizeGradeBand, umbrellaSubjectKeys } from "@aivo/scoring";
 
@@ -208,7 +208,13 @@ export function findGraphSkill(skillId: string): { graph: SkillGraph; skill: Ski
 export function graphsForSubject(subject: string | null | undefined): SkillGraph[] {
   const keys = umbrellaSubjectKeys(subject ?? null);
   if (keys.length === 0) return [];
-  return SEED_GRAPHS.filter((g) => {
+  // SERVING_GRAPHS, not SEED_GRAPHS: objective-mapping candidates must
+  // come from reviewed, servable graphs only. Draft authoring waves
+  // otherwise turn text fragments into proposed mappings onto unreviewed
+  // skills (the BX06 regression after the K12-2 merge). Resolution of an
+  // already-stored skill id (skillIndex/findGraphSkill above) still sees
+  // every seed graph so persisted references keep their names.
+  return SERVING_GRAPHS.filter((g) => {
     const key = canonicalSubjectKey(g.subject);
     return key !== null && keys.includes(key);
   });
@@ -641,7 +647,7 @@ export function deterministicMapping(
   let graphs = graphsForSubject(ctx.subject);
   const band = graphGradeBand(ctx.grade);
   const subjectKnown = graphs.length > 0;
-  if (!subjectKnown) graphs = [...SEED_GRAPHS];
+  if (!subjectKnown) graphs = [...SERVING_GRAPHS];
   const standards = objectiveStandardsForMatching(objective);
   const validatedRefs: SkillRef[] = [];
   const validatedCodes: string[] = [];

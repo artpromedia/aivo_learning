@@ -1041,9 +1041,10 @@ describe("SafetyReviewQueue — D01 §4 a deferred (held) send is neither 'nothi
     expect(row.textContent).not.toContain("authority deferred");
   });
 
-  it("an unknown hold code renders verbatim rather than being relabelled", async () => {
+  it("an unknown hold code renders the localized unknown reason, never the raw code", async () => {
     const row = await single({ status: "queued", attempts: 0, lastError: "authority deferred: some_new_code", deferredReason: "some_new_code" });
-    expect(row.querySelector('[data-testid="safety-deferred-reason"]')!.textContent).toBe(D.deferredReason.replace("{reason}", "some_new_code"));
+    expect(row.querySelector('[data-testid="safety-deferred-reason"]')!.textContent).toBe(D.deferredReason.replace("{reason}", D.reason.unknown));
+    expect(row.textContent).not.toContain("some_new_code");
   });
 
   it("an ordinary queued row (deferredReason empty) is unchanged: 'nothing to do yet', and its diagnostic still renders", async () => {

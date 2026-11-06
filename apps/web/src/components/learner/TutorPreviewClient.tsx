@@ -124,6 +124,7 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
   const startingRef = React.useRef(false);
   const [denial, setDenial] = React.useState<string | null>(null);
   const availabilityState = tutorAvailabilityState(availability.result, tutorId);
+  const availabilityStatus = availability.result.status;
   React.useEffect(() => { setDenial(null); startingRef.current = false; setStarting(false); }, [sessionUserId, learnerId, tutorId, gradeBand]);
   const start = async () => {
     if (startingRef.current || startBlocked || denial || !["available", "practice_only"].includes(availabilityState)) return;
@@ -580,9 +581,9 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
             <div className="mt-1 flex flex-wrap items-center gap-2.5">
               <div id="tutor-availability-explanation" className="w-full" aria-live="polite">
                 <TutorAvailability result={availability.result} tutorKey={tutorId} />
-                {availability.result.status !== "ready" && <p role="status">{ta(availability.result.status)}</p>}
+                {availabilityStatus !== "ready" && <p role="status">{ta(availabilityStatus)}</p>}
                 {denial && <p role="status">{ta(denial)}</p>}
-                {(denial || ["unavailable", "stale", "invalid"].includes(availability.result.status)) && <button type="button" onClick={() => { setDenial(null); availability.retry(); }} className="min-h-12 px-4 focus-visible:outline">{ta("retry")}</button>}
+                {(denial || ["unavailable", "stale", "invalid"].includes(availabilityStatus)) && <button type="button" onClick={() => { setDenial(null); availability.retry(); }} className="min-h-12 px-4 focus-visible:outline">{ta("retry")}</button>}
                 {assignedGoal && <p>{ta("assignedGoal")}</p>}
               </div>
               {!startBlocked ? (

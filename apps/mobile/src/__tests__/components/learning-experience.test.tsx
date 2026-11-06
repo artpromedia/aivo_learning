@@ -594,12 +594,14 @@ describe("mobile learning-experience screens", () => {
       misconceptionsReason: null,
       needsCheckIn: [],
       workToReview: [],
-      nextTeaching: [{ kind: "small_group_reteach", title: "Small-group reteach: Plants", reason: "Review what plants need.", learnerIds: [], approveVia }],
+      nextTeaching: [{ kind: "small_group_reteach", title: "Small-group reteach: Plants", reason: "consecutive_incorrect_checks", learnerIds: [], approveVia }],
     }));
     api.approveClassroomNextTeaching.mockResolvedValue(ok({ approved: true }));
     render(<TeacherTeachReview />);
     await waitFor(() => expect(screen.getByText("Small-group reteach")).toBeTruthy());
-    await waitFor(() => expect(screen.getByText("Review what plants need.")).toBeTruthy());
+    // The wire `reason` code renders as reviewed copy, never as the code itself
+    // (gate UI-STR-03).
+    await waitFor(() => expect(screen.getByText("recommendationReasons.consecutive_incorrect_checks")).toBeTruthy());
     fireEvent.press(screen.getByText("Create assignment: Plant needs follow-up"));
     await waitFor(() => expect(api.approveClassroomNextTeaching).toHaveBeenCalledWith(approveVia));
     await waitFor(() => expect(screen.getByText("classroom.approved")).toBeTruthy());

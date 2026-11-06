@@ -68,6 +68,10 @@ export type BaselineStartFailure =
    * — never the retry card ("try again in a moment" can never come true) and
    * never the legacy quiz (which cannot measure ability at all). */
   | "grade_unsupported"
+  /** 409 COPPA_CONSENT_REQUIRED with `action: "record_consent"` — open the
+   * consent step for this learner, never a "try again" (retrying the same
+   * request without consent can never succeed). */
+  | "consent_required"
   /** anything else — the honest retry card. */
   | "error";
 
@@ -82,6 +86,7 @@ const SERVICE_CODES = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "A
  */
 export function classifyBaselineStartError(code: string | undefined): BaselineStartFailure {
   if (code === BASELINE_PREREQUISITES_INCOMPLETE) return "waiting_for_grown_ups";
+  if (code === "COPPA_CONSENT_REQUIRED") return "consent_required";
   if (code === BASELINE_BANK_INSUFFICIENT || code === ADULT_BASELINE_UNSUPPORTED) {
     return "grade_unsupported";
   }

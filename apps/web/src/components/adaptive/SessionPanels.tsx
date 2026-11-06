@@ -120,7 +120,14 @@ export function EvidenceTriad({ s }: { s: SessionAdaptiveSummary }) {
             {s.uncertain.map((u) => (
               <li key={u.skillId}>
                 <span className="font-mono font-bold text-ink">{u.skillId}</span>
-                <span className="block text-muted">{u.reason} ({u.observations}/{u.required})</span>
+                <span className="block text-muted">
+                  {u.status === "regressed"
+                    ? t("uncertainReason.regressed")
+                    : u.observations < u.required
+                      ? t("uncertainReason.fewObservations")
+                      : t("uncertainReason.mixed")}{" "}
+                  ({u.observations}/{u.required})
+                </span>
               </li>
             ))}
           </ul>
@@ -287,11 +294,11 @@ export function TaskSupportEvidence({ learnerId }: { learnerId: string }) {
                 <tr key={`${rc.responseId}-${d.dimension}`} className="border-t border-slate-100 align-top text-ink" data-demand={d.demand}>
                   <td className="py-1.5 pe-3">{rc.construct}</td>
                   <td className="py-1.5 pe-3">{ADULT_DIMENSIONS.has(d.dimension) ? td(d.dimension) : d.dimension}</td>
-                  <td className="py-1.5 pe-3 font-bold">{ADULT_DEMANDS.has(d.demand) ? t(`demand.${d.demand}`) : d.demand}</td>
+                  <td className="py-1.5 pe-3 font-bold">{ADULT_DEMANDS.has(d.demand) ? t(`demand.${d.demand}`) : t("unknown")}</td>
                   <td className="py-1.5 pe-3">{help.length ? help.join(", ") : t("assist.none")}</td>
-                  <td className="py-1.5 pe-3">{ADULT_METHODS.has(rc.evidence.method) ? t(`method.${rc.evidence.method}`) : rc.evidence.method}</td>
+                  <td className="py-1.5 pe-3">{ADULT_METHODS.has(rc.evidence.method) ? t(`method.${rc.evidence.method}`) : t("unknown")}</td>
                   <td className="py-1.5 pe-3">
-                    {ADULT_STATUSES.has(d.status) ? t(`status.${d.status}`) : d.status}
+                    {ADULT_STATUSES.has(d.status) ? t(`status.${d.status}`) : t("unknown")}
                     {d.independence !== "independent" ? <span className="block text-xs text-muted">{t(`independence.${d.independence}`)}</span> : null}
                     {!d.countsTowardMastery ? <span className="block text-xs text-muted">{t("notMastery")}</span> : null}
                     {clar ? <span className="block text-xs text-muted">{t(`clarification.${clar}`)}</span> : null}

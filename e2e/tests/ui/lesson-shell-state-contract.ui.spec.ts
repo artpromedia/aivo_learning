@@ -23,10 +23,20 @@ const TUTOR = "nova";
 let appUp = false;
 
 test.beforeAll(async ({ request }) => {
-  try {
-    appUp = (await request.get("/api/health")).ok();
-  } catch {
-    appUp = false;
+  // The default 60s hook budget is smaller than one cold dev compile of
+  // /learner/stage/[tutorId] (113.9s observed in run 42021613300), and the
+  // dev server restarts itself under memory pressure mid-lane, so the health
+  // probe retries through a brief outage instead of deciding from one shot.
+  test.setTimeout(300_000);
+  const healthDeadline = Date.now() + 120_000;
+  for (;;) {
+    try {
+      appUp = (await request.get("/api/health", { timeout: 15_000 })).ok();
+    } catch {
+      appUp = false;
+    }
+    if (appUp || Date.now() >= healthDeadline) break;
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
   }
 
   if (appUp && !process.env.E2E_BASE_URL) {
@@ -45,7 +55,7 @@ test.beforeAll(async ({ request }) => {
     await Promise.all(routes.map(async ([route, status]) => {
       const response = await request.get(route, {
         headers: { cookie: mintCookie("learner", LEARNER_ID) },
-        timeout: 60_000,
+        timeout: 180_000,
       });
       expect(response.status(), `local module preflight: ${route}`).toBe(status);
     }));

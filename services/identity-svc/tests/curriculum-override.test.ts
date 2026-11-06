@@ -66,7 +66,7 @@ async function createLearner(app: any, parentToken: string) {
     method: "POST",
     url: "/api/users/learners",
     headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${parentToken}` },
-    payload: { name: "Curriculum Learner", pin: "1234" },
+    payload: { name: "Curriculum Learner", gradeLevel: "3", pin: "1234" },
   });
   assert.equal(res.statusCode, 200, res.body);
   return res.json().learner;
@@ -224,7 +224,7 @@ test("unresolvable jurisdiction: learner created but flagged for manual review",
     method: "POST",
     url: "/api/users/learners",
     headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${parentToken}` },
-    payload: { name: "Pending Learner", pin: "1234", country: "ZZ" },
+    payload: { name: "Pending Learner", gradeLevel: "3", pin: "1234", country: "ZZ" },
   });
   assert.equal(res.statusCode, 200, res.body);
   const body = res.json();

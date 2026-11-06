@@ -119,3 +119,34 @@ test("Harmony yields a planner target at every K-12 band (B23/C3)", () => {
   }
   assert.deepEqual(holes, [], `Harmony bands with no available skill: ${holes.join(", ")}`);
 });
+
+test("draft graphs never enter serving selection (K12-2 coverage-matrix regression)", () => {
+  // K12-2 registered six k12w1-*-k-8 DRAFT graphs spanning K-8. Because a
+  // K-8 span sorts before every grade-banded production graph, their
+  // unreviewed skills displaced template-bound picks the moment serving
+  // read SEED_GRAPHS unfiltered. graphsForSubject must expose only
+  // servable (non-draft) graphs.
+  for (const domain of ["Mathematics", "Science", "Feelings & SEL"]) {
+    const drafts = graphsForSubject(domain).filter((g) => g.status === "draft");
+    assert.deepEqual(
+      drafts.map((g) => g.id),
+      [],
+      `${domain} serving selection sees draft graph(s): ${drafts.map((g) => g.id).join(", ")}`,
+    );
+  }
+});
+
+test("a fresh grade-3 math learner's pick comes from a non-draft graph", () => {
+  const pick = pickNextSkill({
+    subject: "Mathematics",
+    deliveryLevel: "3",
+    gradeTarget: "3",
+    masteredSkillIds: new Set(),
+  });
+  assert.ok(pick, "no pick for fresh grade-3 math learner");
+  const graph = graphsForSubject("Mathematics").find((g) =>
+    g.skills.some((s) => s.id === pick.skillId),
+  );
+  assert.ok(graph, `pick ${pick.skillId} not found in any servable math graph`);
+  assert.notEqual(graph.status, "draft", `pick ${pick.skillId} came from draft graph ${graph.id}`);
+});

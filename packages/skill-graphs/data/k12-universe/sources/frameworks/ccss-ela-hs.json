@@ -1,0 +1,907 @@
+{
+  "kind": "aivo.k12-framework-retrieval/1",
+  "framework": "CCSS ELA-Literacy, grades 9-10 and 11-12",
+  "retrieved": true,
+  "universeEntries": false,
+  "sourceUrl": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
+  "retrievedAt": "2026-11-05T15:03:50Z",
+  "retrievalMethod": "curl via Bash (browser User-Agent) against the Common Standards Project API, document D10003FC (Common Core State Standards for English Language Arts & Literacy, corestandards.org source PDF), jurisdiction 67810E9EF6944F9383DCC602A3484C23; set ids confirmed from the jurisdiction listing endpoint this session; raw responses vendored to packages/content-pack/data/sources/ccss/ela-grades-09-10.json and ela-grades-11-12.json",
+  "itemCount": 149,
+  "items": [
+    {
+      "code": "CCSS.ELA-Literacy.RL.9-10.1",
+      "descriptor": "Cite strong, thorough textual evidence for what a literary text says explicitly and for inferences drawn from it.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Literature"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RL.9-10.2",
+      "descriptor": "Determine a theme or central idea, analyze in detail how specific details shape and refine it across the text, and summarize objectively.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Literature"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RL.9-10.3",
+      "descriptor": "Analyze how complex characters develop, interact with other characters, and advance the plot or develop the theme.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Literature"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RL.9-10.4",
+      "descriptor": "Determine figurative and connotative meanings of words and phrases and analyze the cumulative impact of word choices on meaning and tone.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Literature"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RL.9-10.5",
+      "descriptor": "Analyze how an author's choices about structure, event order, and time (pacing, flashbacks) create effects like mystery, tension, or surprise.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Literature"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RL.9-10.6",
+      "descriptor": "Analyze a point of view or cultural experience reflected in a work of literature from outside the United States.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Literature"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RL.9-10.7",
+      "descriptor": "Analyze how a subject or key scene is represented in two different artistic mediums, noting what each treatment emphasizes or omits.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Literature"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RL.9-10.9",
+      "descriptor": "Analyze how an author draws on and transforms source material (e.g., a classical or biblical theme) in a specific work.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Literature"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RL.9-10.10",
+      "descriptor": "Read and comprehend stories, dramas, and poems in the grades 9-10 text complexity band, independently and proficiently by the end of grade 10.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Literature"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.9-10.1",
+      "descriptor": "Cite strong, thorough textual evidence for what an informational text says explicitly and for inferences drawn from it.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.9-10.2",
+      "descriptor": "Determine a central idea, analyze how specific details shape and refine it over the course of the text, and summarize objectively.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.9-10.3",
+      "descriptor": "Analyze how an author orders, introduces, develops, and connects a series of ideas or events.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.9-10.4",
+      "descriptor": "Determine figurative, connotative, and technical meanings and analyze the cumulative impact of word choices on meaning and tone.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.9-10.5",
+      "descriptor": "Analyze in detail how particular sentences, paragraphs, or larger sections develop and refine an author's ideas or claims.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.9-10.6",
+      "descriptor": "Determine an author's point of view or purpose and analyze how the author uses rhetoric to advance it.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.9-10.7",
+      "descriptor": "Analyze accounts of a subject told in different mediums, determining which details each account emphasizes.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.9-10.8",
+      "descriptor": "Delineate and evaluate a text's argument and claims, judging whether reasoning is valid and evidence relevant and sufficient; identify false statements and fallacies.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.9-10.9",
+      "descriptor": "Analyze seminal U.S. documents of historical and literary significance, including how they address related themes and concepts.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.9-10.10",
+      "descriptor": "Read and comprehend literary nonfiction in the grades 9-10 text complexity band, independently and proficiently by the end of grade 10.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.1",
+      "descriptor": "Write arguments analyzing substantive topics or texts, using valid reasoning and relevant, sufficient evidence.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.1a",
+      "descriptor": "Introduce precise claims, distinguish them from alternate or opposing claims, and organize claims, counterclaims, reasons, and evidence clearly.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.1b",
+      "descriptor": "Develop claims and counterclaims fairly with evidence, pointing out strengths and limitations of both while anticipating the audience's knowledge and concerns.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.1c",
+      "descriptor": "Use words, phrases, and clauses to link major sections, create cohesion, and clarify relationships among claims, reasons, evidence, and counterclaims.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.1d",
+      "descriptor": "Establish and maintain a formal style and objective tone, following the conventions of the discipline.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.1e",
+      "descriptor": "Provide a concluding statement or section that follows from and supports the argument.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.2",
+      "descriptor": "Write informative/explanatory texts that convey complex ideas clearly and accurately through effective selection, organization, and analysis of content.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.2a",
+      "descriptor": "Introduce a topic; organize complex ideas to show connections and distinctions; include formatting, graphics, and multimedia when they aid comprehension.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.2b",
+      "descriptor": "Develop the topic with well-chosen, relevant, sufficient facts, extended definitions, concrete details, quotations, and examples suited to the audience.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.2c",
+      "descriptor": "Use appropriate, varied transitions to link major sections, create cohesion, and clarify relationships among complex ideas.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.2d",
+      "descriptor": "Use precise language and domain-specific vocabulary to manage the complexity of the topic.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.2e",
+      "descriptor": "Establish and maintain a formal style and objective tone, following the conventions of the discipline.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.2f",
+      "descriptor": "Provide a conclusion that supports the information or explanation presented, e.g., articulating implications or significance.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.3",
+      "descriptor": "Write narratives developing real or imagined experiences with effective technique, well-chosen details, and well-structured event sequences.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.3a",
+      "descriptor": "Engage the reader by setting out a problem, situation, or observation, establishing point(s) of view, and introducing a narrator and/or characters; progress smoothly.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.3b",
+      "descriptor": "Use narrative techniques such as dialogue, pacing, description, reflection, and multiple plot lines to develop experiences, events, and characters.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.3c",
+      "descriptor": "Use a variety of techniques to sequence events so they build on one another into a coherent whole.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.3d",
+      "descriptor": "Use precise words, telling details, and sensory language to convey a vivid picture of experiences, events, setting, and characters.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.3e",
+      "descriptor": "Provide a conclusion that follows from and reflects on what is experienced, observed, or resolved in the narrative.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.4",
+      "descriptor": "Produce clear, coherent writing with development, organization, and style appropriate to task, purpose, and audience.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.5",
+      "descriptor": "Develop and strengthen writing by planning, revising, editing, rewriting, or trying a new approach, focused on what matters most for purpose and audience.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.6",
+      "descriptor": "Use technology, including the Internet, to produce, publish, and update writing, exploiting technology's ability to link and display information flexibly.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.7",
+      "descriptor": "Conduct short and sustained research projects to answer a question or solve a problem, adjusting the inquiry and synthesizing multiple sources.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.8",
+      "descriptor": "Gather information from multiple authoritative sources using advanced searches, assess each source's usefulness, integrate selectively, avoid plagiarism, and cite in a standard format.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.9",
+      "descriptor": "Draw evidence from literary or informational texts to support analysis, reflection, and research.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.9a",
+      "descriptor": "Apply grades 9-10 Reading standards to literature when writing about it.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.9b",
+      "descriptor": "Apply grades 9-10 Reading standards to literary nonfiction when writing about it.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.9-10.10",
+      "descriptor": "Write routinely over extended and shorter time frames for a range of discipline-specific tasks, purposes, and audiences.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.9-10.1",
+      "descriptor": "Initiate and participate effectively in a range of collaborative discussions on grades 9-10 topics, building on others' ideas and expressing their own clearly and persuasively.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.9-10.1a",
+      "descriptor": "Come to discussions prepared and explicitly draw on researched evidence to stimulate a thoughtful, well-reasoned exchange of ideas.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.9-10.1b",
+      "descriptor": "Work with peers to set rules for collegial discussion and decision-making, clear goals and deadlines, and individual roles.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.9-10.1c",
+      "descriptor": "Propel conversations with questions that connect the discussion to broader themes, actively include others, and clarify, verify, or challenge ideas and conclusions.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.9-10.1d",
+      "descriptor": "Respond thoughtfully to diverse perspectives, summarize points of agreement and disagreement, and qualify or justify views in light of evidence and reasoning.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.9-10.2",
+      "descriptor": "Integrate multiple sources of information presented in diverse media or formats, evaluating each source's credibility and accuracy.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.9-10.3",
+      "descriptor": "Evaluate a speaker's point of view, reasoning, and use of evidence and rhetoric, identifying fallacious reasoning or exaggerated or distorted evidence.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.9-10.4",
+      "descriptor": "Present information, findings, and evidence clearly, concisely, and logically, with organization, development, substance, and style suited to purpose, audience, and task.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.9-10.5",
+      "descriptor": "Make strategic use of digital media in presentations to enhance understanding of findings, reasoning, and evidence and to add interest.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.9-10.6",
+      "descriptor": "Adapt speech to a variety of contexts and tasks, demonstrating command of formal English when indicated or appropriate.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.9-10.1",
+      "descriptor": "Demonstrate command of the conventions of standard English grammar and usage when writing or speaking.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.9-10.1a",
+      "descriptor": "Use parallel structure.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.9-10.1b",
+      "descriptor": "Use various types of phrases and clauses to convey specific meanings and add variety and interest to writing or presentations.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.9-10.2",
+      "descriptor": "Demonstrate command of the conventions of standard English capitalization, punctuation, and spelling when writing.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.9-10.2a",
+      "descriptor": "Use a semicolon, possibly with a conjunctive adverb, to link closely related independent clauses.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.9-10.2b",
+      "descriptor": "Use a colon to introduce a list or quotation.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.9-10.2c",
+      "descriptor": "Spell correctly.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.9-10.3",
+      "descriptor": "Apply knowledge of how language functions in different contexts to make effective choices for meaning or style and to comprehend fully when reading or listening.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.9-10.3a",
+      "descriptor": "Write and edit work to conform to the guidelines of a style manual appropriate to the discipline and writing type.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.9-10.4",
+      "descriptor": "Determine or clarify the meaning of unknown and multiple-meaning words and phrases from grades 9-10 reading and content, choosing flexibly among strategies.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.9-10.4a",
+      "descriptor": "Use context, such as a word's position or function in a sentence, as a clue to the meaning of a word or phrase.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.9-10.4b",
+      "descriptor": "Identify and correctly use patterns of word changes that indicate different meanings or parts of speech.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.9-10.4c",
+      "descriptor": "Consult general and specialized reference materials, print and digital, for a word's pronunciation, precise meaning, part of speech, or etymology.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.9-10.4d",
+      "descriptor": "Verify a preliminary determination of a word's or phrase's meaning, e.g., by checking the inference in context or a dictionary.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.9-10.5",
+      "descriptor": "Demonstrate understanding of figurative language, word relationships, and nuances in word meanings.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.9-10.5a",
+      "descriptor": "Interpret figures of speech, such as euphemism and oxymoron, in context and analyze their role in the text.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.9-10.5b",
+      "descriptor": "Analyze nuances in the meaning of words with similar denotations.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.9-10.6",
+      "descriptor": "Acquire and use general academic and domain-specific words sufficient for college- and career-readiness, gathering vocabulary knowledge independently.",
+      "gradeOrBand": "9-10",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RL.11-12.1",
+      "descriptor": "Cite strong, thorough evidence for explicit meaning and inferences in a literary text, including where it leaves matters uncertain.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Literature"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RL.11-12.2",
+      "descriptor": "Determine two or more themes or central ideas, analyze how they interact and build into a complex account, and summarize objectively.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Literature"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RL.11-12.3",
+      "descriptor": "Analyze the impact of the author's choices in developing and relating elements of a story or drama, such as setting, action order, and character development.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Literature"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RL.11-12.4",
+      "descriptor": "Determine figurative and connotative meanings and analyze the impact of word choices on meaning and tone, including multiple-meaning or especially fresh and engaging language.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Literature"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RL.11-12.5",
+      "descriptor": "Analyze how structural choices about specific parts of a text, such as where to begin or end or the type of resolution, shape its overall structure, meaning, and aesthetic impact.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Literature"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RL.11-12.6",
+      "descriptor": "Analyze cases where grasping point of view means distinguishing what is directly stated from what is really meant, as in satire, sarcasm, irony, or understatement.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Literature"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RL.11-12.7",
+      "descriptor": "Analyze multiple interpretations of a story, drama, or poem, evaluating how each version interprets the source text.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Literature"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RL.11-12.9",
+      "descriptor": "Demonstrate knowledge of eighteenth-, nineteenth-, and early-twentieth-century foundational American literature, including how two or more period texts treat similar themes.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Literature"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RL.11-12.10",
+      "descriptor": "Read and comprehend stories, dramas, and poems in the grades 11-CCR text complexity band, independently and proficiently by the end of grade 12.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Literature"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.11-12.1",
+      "descriptor": "Cite strong, thorough evidence for explicit statements and inferences in an informational text, including where it leaves matters uncertain.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.11-12.2",
+      "descriptor": "Determine two or more central ideas, analyze how they interact and build into a complex analysis, and summarize objectively.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.11-12.3",
+      "descriptor": "Analyze a complex set of ideas or sequence of events, explaining how specific individuals, ideas, or events interact and develop.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.11-12.4",
+      "descriptor": "Determine figurative, connotative, and technical meanings and analyze how an author uses and refines a key term or terms over the course of a text.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.11-12.5",
+      "descriptor": "Analyze and evaluate the effectiveness of an author's structure in exposition or argument, including whether it makes points clear, convincing, and engaging.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.11-12.6",
+      "descriptor": "Determine the point of view or purpose of a text with especially effective rhetoric, analyzing how style and content create power, persuasiveness, or beauty.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.11-12.7",
+      "descriptor": "Integrate and evaluate multiple sources of information in different media and formats, as well as in words, to address a question or solve a problem.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.11-12.8",
+      "descriptor": "Delineate and evaluate the reasoning in seminal U.S. texts, including constitutional principles, legal reasoning, and the premises and arguments of public advocacy.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.11-12.9",
+      "descriptor": "Analyze seventeenth-, eighteenth-, and nineteenth-century foundational U.S. documents for their themes, purposes, and rhetorical features.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RI.11-12.10",
+      "descriptor": "Read and comprehend literary nonfiction in the grades 11-CCR text complexity band, independently and proficiently by the end of grade 12.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Reading: Informational Text"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.1",
+      "descriptor": "Write arguments analyzing substantive topics or texts, using valid reasoning and relevant, sufficient evidence.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.1a",
+      "descriptor": "Introduce precise, knowledgeable claims, establish their significance, distinguish them from opposing claims, and logically sequence claims, counterclaims, reasons, and evidence.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.1b",
+      "descriptor": "Develop claims and counterclaims fairly and thoroughly with the most relevant evidence, anticipating the audience's knowledge, concerns, values, and possible biases.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.1c",
+      "descriptor": "Use words, phrases, clauses, and varied syntax to link major sections, create cohesion, and clarify relationships among claims, reasons, evidence, and counterclaims.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.1d",
+      "descriptor": "Establish and maintain a formal style and objective tone, following the conventions of the discipline.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.1e",
+      "descriptor": "Provide a concluding statement or section that follows from and supports the argument.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.2",
+      "descriptor": "Write informative/explanatory texts that convey complex ideas clearly and accurately through effective selection, organization, and analysis of content.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.2a",
+      "descriptor": "Introduce a topic and organize ideas so each new element builds on what precedes it into a unified whole; include formatting, graphics, and multimedia when helpful.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.2b",
+      "descriptor": "Develop the topic thoroughly with the most significant and relevant facts, extended definitions, concrete details, quotations, and examples for the audience.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.2c",
+      "descriptor": "Use appropriate, varied transitions and syntax to link major sections, create cohesion, and clarify relationships among complex ideas.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.2d",
+      "descriptor": "Use precise language, domain-specific vocabulary, and techniques such as metaphor, simile, and analogy to manage the topic's complexity.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.2e",
+      "descriptor": "Establish and maintain a formal style and objective tone, following the conventions of the discipline.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.2f",
+      "descriptor": "Provide a conclusion that supports the information or explanation presented, e.g., articulating implications or significance.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.3",
+      "descriptor": "Write narratives developing real or imagined experiences with effective technique, well-chosen details, and well-structured event sequences.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.3a",
+      "descriptor": "Engage the reader by setting out a problem, situation, or observation and its significance, establishing point(s) of view, and introducing a narrator and/or characters; progress smoothly.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.3b",
+      "descriptor": "Use narrative techniques such as dialogue, pacing, description, reflection, and multiple plot lines to develop experiences, events, and characters.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.3c",
+      "descriptor": "Sequence events with varied techniques so they build on one another into a coherent whole and toward a particular tone and outcome.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.3d",
+      "descriptor": "Use precise words, telling details, and sensory language to convey a vivid picture of experiences, events, setting, and characters.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.3e",
+      "descriptor": "Provide a conclusion that follows from and reflects on what is experienced, observed, or resolved in the narrative.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.4",
+      "descriptor": "Produce clear, coherent writing with development, organization, and style appropriate to task, purpose, and audience.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.5",
+      "descriptor": "Develop and strengthen writing by planning, revising, editing, rewriting, or trying a new approach, focused on what matters most for purpose and audience.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.6",
+      "descriptor": "Use technology, including the Internet, to produce, publish, and update writing in response to ongoing feedback, including new arguments or information.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.7",
+      "descriptor": "Conduct short and sustained research projects to answer a question or solve a problem, adjusting the inquiry and synthesizing multiple sources.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.8",
+      "descriptor": "Gather authoritative print and digital sources with advanced searches; weigh each source's strengths for the task; integrate selectively, avoid plagiarism and overreliance on one source; cite.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.9",
+      "descriptor": "Draw evidence from literary or informational texts to support analysis, reflection, and research.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.9a",
+      "descriptor": "Apply grades 11-12 Reading standards to literature when writing about it.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.9b",
+      "descriptor": "Apply grades 11-12 Reading standards to literary nonfiction when writing about it.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.W.11-12.10",
+      "descriptor": "Write routinely over extended and shorter time frames for a range of discipline-specific tasks, purposes, and audiences.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Writing"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.11-12.1",
+      "descriptor": "Initiate and participate effectively in a range of collaborative discussions on grades 11-12 topics, building on others' ideas and expressing their own clearly and persuasively.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.11-12.1a",
+      "descriptor": "Come to discussions prepared and explicitly draw on researched evidence to stimulate a thoughtful, well-reasoned exchange of ideas.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.11-12.1b",
+      "descriptor": "Work with peers to promote civil, democratic discussion and decision-making, set clear goals and deadlines, and establish individual roles.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.11-12.1c",
+      "descriptor": "Propel conversations with questions that probe reasoning and evidence, ensure a hearing for a full range of positions, clarify or challenge ideas, and promote divergent, creative perspectives.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.11-12.1d",
+      "descriptor": "Respond thoughtfully to diverse perspectives, synthesize comments and evidence from all sides, resolve contradictions when possible, and determine what further research is needed.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.11-12.2",
+      "descriptor": "Integrate multiple information sources in diverse formats and media to make informed decisions and solve problems, evaluating credibility and accuracy and noting discrepancies.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.11-12.3",
+      "descriptor": "Evaluate a speaker's point of view, reasoning, evidence, and rhetoric, assessing stance, premises, links among ideas, word choice, emphasis, and tone.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.11-12.4",
+      "descriptor": "Present information and evidence with a clear, distinct perspective, addressing alternative or opposing views, with organization and style suited to purpose, audience, and formal or informal tasks.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.11-12.5",
+      "descriptor": "Make strategic use of digital media in presentations to enhance understanding of findings, reasoning, and evidence and to add interest.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.11-12.6",
+      "descriptor": "Adapt speech to a variety of contexts and tasks, demonstrating command of formal English when indicated or appropriate.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Speaking & Listening"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.11-12.1",
+      "descriptor": "Demonstrate command of the conventions of standard English grammar and usage when writing or speaking.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.11-12.1a",
+      "descriptor": "Apply the understanding that usage is a matter of convention, can change over time, and is sometimes contested.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.11-12.1b",
+      "descriptor": "Resolve issues of complex or contested usage, consulting usage references as needed.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.11-12.2",
+      "descriptor": "Demonstrate command of the conventions of standard English capitalization, punctuation, and spelling when writing.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.11-12.2a",
+      "descriptor": "Observe hyphenation conventions.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.11-12.2b",
+      "descriptor": "Spell correctly.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.11-12.3",
+      "descriptor": "Apply knowledge of how language functions in different contexts to make effective choices for meaning or style and to comprehend fully when reading or listening.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.11-12.3a",
+      "descriptor": "Vary syntax for effect, consulting references as needed, and apply an understanding of syntax when studying complex texts.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.11-12.4",
+      "descriptor": "Determine or clarify the meaning of unknown and multiple-meaning words and phrases from grades 11-12 reading and content, choosing flexibly among strategies.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.11-12.4a",
+      "descriptor": "Use context, such as a word's position or function in a sentence, as a clue to the meaning of a word or phrase.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.11-12.4b",
+      "descriptor": "Identify and correctly use patterns of word changes that indicate different meanings or parts of speech.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.11-12.4c",
+      "descriptor": "Consult general and specialized reference materials, print and digital, for a word's pronunciation, precise meaning, part of speech, etymology, or standard usage.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.11-12.4d",
+      "descriptor": "Verify a preliminary determination of a word's or phrase's meaning, e.g., by checking the inference in context or a dictionary.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.11-12.5",
+      "descriptor": "Demonstrate understanding of figurative language, word relationships, and nuances in word meanings.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.11-12.5a",
+      "descriptor": "Interpret figures of speech, such as hyperbole and paradox, in context and analyze their role in the text.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.11-12.5b",
+      "descriptor": "Analyze nuances in the meaning of words with similar denotations.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Language"
+    },
+    {
+      "code": "CCSS.ELA-Literacy.L.11-12.6",
+      "descriptor": "Acquire and use general academic and domain-specific words sufficient for college- and career-readiness, gathering vocabulary knowledge independently.",
+      "gradeOrBand": "11-12",
+      "subDomain": "Language"
+    }
+  ],
+  "notes": "Source names no explicit total item count; counts verified against the fetched sets instead. Fetched standard sets contain 201 (9-10) and 199 (11-12) nodes; scope here is the five ELA strands RL/RI/W/SL/L per the pipeline task, so the CCRA anchor standards and the RH/RST/WHST literacy-in-content-area strands present in the same sets are excluded (raw vendored copies retain them). Extracted per-strand counts, matching the official document structure: 9-10 = RL 9 + RI 10 + W 28 (10 standards + 18 lettered components) + SL 10 (6 + 4 components of SL.1) + L 18 (6 + 12 components) = 75; 11-12 = RL 9 + RI 10 + W 28 + SL 10 + L 17 (6 + 11 components) = 74; total 149. RL.8 is absent from both fetched sets at both bands (marked '(Not applicable to literature)' in the official document). No RF strand exists at HS; confirmed absent from both fetched sets. Every code and every descriptor is traceable to statementNotation/description text fetched this session (2026-11-05T15:03:49Z-15:03:50Z, HTTP 200, 117320 B and 118206 B); descriptors are short paraphrases of the fetched descriptions."
+}

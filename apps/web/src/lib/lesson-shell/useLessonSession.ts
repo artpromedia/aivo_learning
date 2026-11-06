@@ -31,6 +31,7 @@ import {
   applySwitchModality,
   canonicalAnswerInput,
   isClientShellEventType,
+  OPT_IN_PREPARE_STATUSES,
   type AgentStatusActionKind,
   type AnswerRequest,
   type AnswerResponse,
@@ -242,6 +243,13 @@ export interface LessonSessionView {
   representations: RepresentationState;
   status: LessonShellStatus;
   systemState: PrepareLessonResponse["status"] | null;
+  /**
+   * Onboarding decision 5: set when prepare served this lesson with
+   * placement DEFERRED (`placement_deferred`): the assessment bank cannot
+   * measure the learner's grade yet, so the lesson runs at the grade's entry
+   * level and claims no measured level. Null for every other serve.
+   */
+  placementDeferral: PrepareLessonResponse["placementDeferral"] | null;
   stateContext: Record<string, string | number | null> | null;
   /** The server-decided support plan for this session; null when none was sent. */
   supports: LessonSupportsWire | null;
@@ -1255,6 +1263,7 @@ export function useLessonSession(options: {
 
   const [status, setStatus] = React.useState<LessonShellStatus>("loading");
   const [systemState, setSystemState] = React.useState<PrepareLessonResponse["status"] | null>(null);
+  const [placementDeferral, setPlacementDeferral] = React.useState<PrepareLessonResponse["placementDeferral"] | null>(null);
   const [stateContext, setStateContext] = React.useState<Record<string, string | number | null> | null>(null);
   /** D05 entry provenance progress + entry-resolution error (§16). */
   const [entryProgress, setEntryProgress] = React.useState<{
@@ -1836,6 +1845,9 @@ export function useLessonSession(options: {
       ...(objectiveGraphSkillId ? { objectiveGraphSkillId } : {}),
       ...(openTopic ? { openTopic: { subjectText: openTopic } } : {}),
       clientCapabilities: detectClientCapabilities(),
+      // This client starts a `placement_deferred` serve like `ready` (below),
+      // so it opts into the status; an older build never sees it.
+      acceptsStatuses: [...OPT_IN_PREPARE_STATUSES],
       ...startOptsRef.current,
     }).then((result) => {
       if (cancelled) return;
@@ -1864,12 +1876,20 @@ export function useLessonSession(options: {
         setStatus("resumeOffer");
         return;
       }
-      if (data.status !== "ready") {
+      // `placement_deferred` SERVES a lesson exactly like `ready` (onboarding
+      // decision 5): the bank cannot measure the learner's grade yet, so the
+      // lesson runs at the grade's entry level. Treating it as a gate card
+      // would rebuild the dead end it exists to remove.
+      if (data.status !== "ready" && data.status !== "placement_deferred") {
         setSystemState(data.status);
+        setPlacementDeferral(null);
         setStatus("systemState");
         return;
       }
       setSystemState(null);
+      // The block is the truth on either served status (a server answering a
+      // client that did not opt in sends `ready` with the same block).
+      setPlacementDeferral(data.placementDeferral ?? null);
       setSessionId(data.sessionId ?? null);
       // How the learner left this session answering (D1). Absent = they never
       // chose, and every step keeps offering exactly what it already offered.
@@ -3091,6 +3111,7 @@ export function useLessonSession(options: {
     ...representationActions,
     status,
     systemState,
+    placementDeferral,
     stateContext,
     supports,
     reportSupport,

@@ -88,6 +88,7 @@ import {
   type ParentPrimaryKind,
 } from "@/components/home";
 import { useParentLearners } from "./ParentLearnerContext";
+import { LearnerDetailsCard } from "./LearnerDetailsCard";
 
 /* A brain task that still needs the parent (task-center statuses). */
 const OPEN_TASK_STATUSES = new Set(["pending", "delivered", "failed", "read"]);
@@ -423,6 +424,7 @@ function ParentHomeV2Content({
       }
       story={
         <>
+          <LearnerDetailsCard learnerId={id} name={learner.firstName} />
           <ProgressStoryCard
             learner={learner}
             dash={dash.data}

@@ -120,8 +120,14 @@ export interface TutorDefinition {
  * (refuse to plan a session for a learner whose grade is `missing`).
  *
  * Values:
- *   - `"authored"` — a real, standards-aligned skill graph exists for this
- *     band and at least one item-bank entry is mapped against it.
+ *   - `"authored"` — a standards-aligned skill graph exists for this band
+ *     and the SEED-ITEM FLOOR is met (at least `MIN_AUTHORED_ITEMS_PER_BAND`
+ *     TypeScript seed items, checked by `pnpm curriculum:coverage`). This is
+ *     an authoring floor, NOT served coverage: the production assessment
+ *     bank and the authored-lesson catalog can still be empty for the band.
+ *     Served truth lives in `docs/curriculum/k12-coverage-report.json`
+ *     (universe layers, real grade-guard servability) and
+ *     `docs/release/lesson-coverage-register.md`.
  *   - `"scaffold"` — the band is declared on the SDK side (graph stub or
  *     persona prompt knows about it) but no production content is shipped
  *     yet. Honest signal for the coverage gate.

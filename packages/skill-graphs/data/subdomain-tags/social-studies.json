@@ -1,0 +1,150 @@
+{
+  "kind": "aivo.k12-subdomain-tags/1",
+  "subject": "social-studies",
+  "tags": {
+    "c3.3.d1.q1": {
+      "subDomain": "inquiry-and-sources"
+    },
+    "c3.3.d2.civ.6": {
+      "subDomain": "civics"
+    },
+    "c3.3.d2.geo.2": {
+      "subDomain": "geography-in-social-studies"
+    },
+    "c3.3.d2.his.1": {
+      "subDomain": "history"
+    },
+    "c3.4.d2.eco.1": {
+      "subDomain": "economics"
+    },
+    "c3.4.d2.geo.6": {
+      "subDomain": "geography-in-social-studies"
+    },
+    "c3.4.d2.his.2": {
+      "subDomain": "history"
+    },
+    "c3.5.d2.civ.2": {
+      "subDomain": "civics"
+    },
+    "c3.5.d2.his.3": {
+      "subDomain": "history"
+    },
+    "c3.5.d3.src.1": {
+      "subDomain": "inquiry-and-sources"
+    },
+    "c3.6.d2.eco.3": {
+      "subDomain": "economics"
+    },
+    "c3.6.d2.geo.4": {
+      "subDomain": "geography-in-social-studies"
+    },
+    "c3.6.d2.his.2": {
+      "subDomain": "history"
+    },
+    "c3.7.d2.geo.9": {
+      "subDomain": "geography-in-social-studies"
+    },
+    "c3.7.d2.his.4": {
+      "subDomain": "history"
+    },
+    "c3.7.d3.src.2": {
+      "subDomain": "inquiry-and-sources"
+    },
+    "c3.8.d2.civ.4": {
+      "subDomain": "civics"
+    },
+    "c3.8.d2.eco.6": {
+      "subDomain": "economics"
+    },
+    "c3.8.d2.his.5": {
+      "subDomain": "history"
+    },
+    "c3.8.d4.com.2": {
+      "subDomain": "inquiry-and-sources"
+    },
+    "c3.9-12.d1.q1": {
+      "subDomain": "inquiry-and-sources"
+    },
+    "c3.9-12.d2.civ.13": {
+      "subDomain": "civics"
+    },
+    "c3.9-12.d2.civ.5": {
+      "subDomain": "civics"
+    },
+    "c3.9-12.d2.civ.8": {
+      "subDomain": "civics"
+    },
+    "c3.9-12.d2.eco.1": {
+      "subDomain": "economics"
+    },
+    "c3.9-12.d2.eco.15": {
+      "subDomain": "economics"
+    },
+    "c3.9-12.d2.eco.5": {
+      "subDomain": "economics"
+    },
+    "c3.9-12.d2.geo.10": {
+      "subDomain": "geography-in-social-studies"
+    },
+    "c3.9-12.d2.geo.2": {
+      "subDomain": "geography-in-social-studies"
+    },
+    "c3.9-12.d2.his.14": {
+      "subDomain": "history"
+    },
+    "c3.9-12.d2.his.16": {
+      "subDomain": "history"
+    },
+    "c3.9-12.d2.his.5": {
+      "subDomain": "history"
+    },
+    "c3.9-12.d3.evi.3": {
+      "subDomain": "inquiry-and-sources"
+    },
+    "c3.9-12.d3.src.2": {
+      "subDomain": "inquiry-and-sources"
+    },
+    "c3.9-12.d4.act.7": {
+      "subDomain": "inquiry-and-sources"
+    },
+    "c3.9-12.d4.com.3": {
+      "subDomain": "inquiry-and-sources"
+    },
+    "c3.depth.1.eco.1": {
+      "subDomain": "economics"
+    },
+    "c3.depth.1.geo.1": {
+      "subDomain": "geography-in-social-studies"
+    },
+    "c3.depth.1.his.1": {
+      "subDomain": "history"
+    },
+    "c3.depth.2.civ.1": {
+      "subDomain": "civics"
+    },
+    "c3.depth.2.geo.2": {
+      "subDomain": "geography-in-social-studies"
+    },
+    "c3.depth.2.his.2": {
+      "subDomain": "history"
+    },
+    "c3.k2.d1.q1": {
+      "subDomain": "inquiry-and-sources"
+    },
+    "c3.k2.d2.civ.1": {
+      "subDomain": "civics"
+    },
+    "c3.k2.d2.his.1": {
+      "subDomain": "history"
+    },
+    "c3.k2.d3.src.1": {
+      "subDomain": "inquiry-and-sources"
+    },
+    "c3.k2.d4.com.1": {
+      "subDomain": "inquiry-and-sources"
+    },
+    "prek.social-studies.community-role": {
+      "subDomain": "civics"
+    }
+  }
+}

@@ -1358,6 +1358,68 @@ jobs:
       service: ml
       source-path: ml
 
+  # K-12 curriculum gates (phase K12-0, owner instruction 2026-11-05).
+  # Everything "complete" claims about curriculum content is measured here:
+  # the universe files regenerate byte-stable from their committed sources,
+  # every empty cell carries a reason, content passes the quality checks
+  # (no placeholders, clones, bad answer keys), the coverage report is
+  # fresh and the complete-entry count never drops (ratchet), the skill
+  # catalogue export and the lesson coverage register are in sync, and the
+  # tutor coverageMatrix seed-item floor holds (curriculum:coverage —
+  # previously never run in CI, which let "authored" labels drift from
+  # evidence). BLOCKING.
+  k12-curriculum-gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      # The quality checks and coverage report call the REAL lesson-shell
+      # registry, grade guard and selector from the built dist.
+      - name: Build the packages the gates import
+        run: pnpm turbo run build --filter=@aivo/skill-graphs --filter=@aivo/scoring --filter=@aivo/content-pack --filter=@aivo/lesson-shell --filter=@aivo/serving-coverage --filter=@aivo/tutor-svc^...
+
+      - name: Skill catalogue export in sync with the seeds
+        run: pnpm --filter @aivo/skill-graphs export:check
+
+      - name: Tutor coverageMatrix seed-item floor (curriculum:coverage)
+        run: pnpm curriculum:coverage
+
+      - name: K-12 universe regenerates byte-stable from its sources
+        run: node scripts/curriculum/build-k12-universe.mjs --check
+
+      - name: K-12 universe valid — every empty cell carries a reason
+        run: node scripts/curriculum/k12-universe-validate.mjs
+
+      - name: K-12 content quality checks (placeholders, clones, keys)
+        run: node scripts/curriculum/k12-quality-check.mjs
+
+      - name: K-12 coverage report fresh and ratchet holds
+        run: node scripts/curriculum/k12-coverage-report.mjs --check --ratchet
+
+      - name: Skill-id crosswalk fresh; unmapped backlog only shrinks
+        run: node scripts/curriculum/build-skill-crosswalk.mjs --check --ratchet
+
+      - name: Lesson coverage register in sync
+        run: node scripts/release/lesson-coverage-report.mjs --check
+
+      - name: Curriculum gate self-tests (planted defects fail)
+        run: node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs
+
   # Model Training Operationalization — the DB-backed governance suites and
   # the reproducible end-to-end pipeline proof: approved manifest → runner
   # training over HTTP → signed receipt verified by the service →

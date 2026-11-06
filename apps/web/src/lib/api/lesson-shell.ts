@@ -337,6 +337,8 @@ export function prepareLessonShell(input: {
   /** IX01 §6: a learner-presented open topic; practice only, kill-switched server-side. */
   openTopic?: { subjectText: string };
   clientCapabilities?: ClientCapabilities;
+  /** Additive prepare statuses this client handles (`OPT_IN_PREPARE_STATUSES`); others fall back to `ready`. */
+  acceptsStatuses?: PrepareLessonResponse["status"][];
 }): Promise<Result<PrepareLessonResponse>> {
   return dual<PrepareLessonResponse>("/api/learning/lesson-shell/prepare", "/api/lesson-shell/prepare", input);
 }

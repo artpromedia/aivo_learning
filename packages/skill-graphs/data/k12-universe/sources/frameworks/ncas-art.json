@@ -1,0 +1,1182 @@
+{
+  "kind": "aivo.k12-framework-retrieval/1",
+  "framework": "National Core Arts Standards - Visual Arts (NCAS, PK-8 + HS Proficient/Accomplished/Advanced)",
+  "retrieved": true,
+  "universeEntries": false,
+  "sourceUrl": "https://www.nationalartsstandards.org/sites/default/files/2021-11/Visual%20Arts%20at%20a%20Glance%20rev.pdf",
+  "retrievedAt": "2026-11-05T15:16:33Z",
+  "retrievalMethod": "curl (browser User-Agent) download of the official 'Visual Arts at a Glance' PDF (298,977 bytes, 8 pages, copyright 2014 SEADAE on behalf of NCCAS), linked from the nationalartsstandards.org homepage; grid cells reconstructed with pdfplumber word coordinates (code-row detection, column assignment by x-midpoints between the 13 grade-level code headers); descriptors are short paraphrases of the fetched performance-standard text",
+  "itemCount": 195,
+  "items": [
+    {
+      "code": "VA:Cr1.1.PKa",
+      "descriptor": "Play in a self-directed way with art materials.",
+      "gradeOrBand": "PK",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.1.Ka",
+      "descriptor": "Explore materials through imaginative play.",
+      "gradeOrBand": "K",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.1.1a",
+      "descriptor": "Explore and play imaginatively with materials together with others.",
+      "gradeOrBand": "1",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.1.2a",
+      "descriptor": "Brainstorm with others multiple approaches to an art or design problem.",
+      "gradeOrBand": "2",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.1.3a",
+      "descriptor": "Build out and elaborate on an imaginative idea.",
+      "gradeOrBand": "3",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.1.4a",
+      "descriptor": "Brainstorm several ways to tackle a creative art or design problem.",
+      "gradeOrBand": "4",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.1.5a",
+      "descriptor": "Merge ideas to generate an innovative idea for art-making.",
+      "gradeOrBand": "5",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.1.6a",
+      "descriptor": "Combine concepts with others to generate innovative ideas for creating art.",
+      "gradeOrBand": "6",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.1.7a",
+      "descriptor": "Use strategies to get past creative blocks.",
+      "gradeOrBand": "7",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.1.8a",
+      "descriptor": "Record early stages of the creative process visually or verbally, in traditional or new media.",
+      "gradeOrBand": "8",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.1.Ia",
+      "descriptor": "Start creative endeavors using more than one approach.",
+      "gradeOrBand": "HS Proficient",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.1.IIa",
+      "descriptor": "Pose new creative problems, alone or with others, that grow out of one's existing artwork.",
+      "gradeOrBand": "HS Accomplished",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.1.IIIa",
+      "descriptor": "Visualize and hypothesize plans and directions for art and design that can affect social change.",
+      "gradeOrBand": "HS Advanced",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.2.PKa",
+      "descriptor": "Engage in self-directed, creative making.",
+      "gradeOrBand": "PK",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.2.Ka",
+      "descriptor": "Make art with others in response to an artistic problem.",
+      "gradeOrBand": "K",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.2.1a",
+      "descriptor": "Observe and investigate to prepare for making a work of art.",
+      "gradeOrBand": "1",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.2.2a",
+      "descriptor": "Use varied materials and tools to make art or design exploring personal interests, questions, and curiosity.",
+      "gradeOrBand": "2",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.2.3a",
+      "descriptor": "Draw on available resources, tools, and technologies to pursue personal ideas through the art-making process.",
+      "gradeOrBand": "3",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.2.4a",
+      "descriptor": "Set goals together and create artwork that is meaningful and purposeful to its makers.",
+      "gradeOrBand": "4",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.2.5a",
+      "descriptor": "Identify and try out diverse methods of artistic investigation to choose how to begin a work of art.",
+      "gradeOrBand": "5",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.2.6a",
+      "descriptor": "Frame an artistic investigation around personally relevant content for creating art.",
+      "gradeOrBand": "6",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.2.7a",
+      "descriptor": "Set criteria to guide making a work of art or design toward an identified goal.",
+      "gradeOrBand": "7",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.2.8a",
+      "descriptor": "With others, shape an artistic investigation of present-day life using a contemporary art and design practice.",
+      "gradeOrBand": "8",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.2.Ia",
+      "descriptor": "Shape an artistic investigation of an aspect of present-day life using a contemporary art or design practice.",
+      "gradeOrBand": "HS Proficient",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.2.IIa",
+      "descriptor": "Plan works of art and design by choosing among materials and methods of traditional and contemporary practices.",
+      "gradeOrBand": "HS Accomplished",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr1.2.IIIa",
+      "descriptor": "Plan multiple works around a theme, idea, or concept, choosing traditional or contemporary materials and methods and following or breaking conventions.",
+      "gradeOrBand": "HS Advanced",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.1.PKa",
+      "descriptor": "Use a variety of art-making tools.",
+      "gradeOrBand": "PK",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.1.Ka",
+      "descriptor": "Build skills in various media and art-making approaches through experimentation.",
+      "gradeOrBand": "K",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.1.1a",
+      "descriptor": "Explore uses of materials and tools to create works of art or design.",
+      "gradeOrBand": "1",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.1.2a",
+      "descriptor": "Experiment with materials and tools to explore personal interests in a work of art or design.",
+      "gradeOrBand": "2",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.1.3a",
+      "descriptor": "Make personally satisfying artwork using a variety of artistic processes and materials.",
+      "gradeOrBand": "3",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.1.4a",
+      "descriptor": "Explore and invent art-making techniques and approaches.",
+      "gradeOrBand": "4",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.1.5a",
+      "descriptor": "Experiment with and build skill in multiple art-making techniques and approaches through practice.",
+      "gradeOrBand": "5",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.1.6a",
+      "descriptor": "Stay open to trying new ideas, materials, methods, and approaches in making works of art and design.",
+      "gradeOrBand": "6",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.1.7a",
+      "descriptor": "Persist in developing skill with various materials, methods, and approaches in creating works of art or design.",
+      "gradeOrBand": "7",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.1.8a",
+      "descriptor": "Willingly experiment, innovate, and take risks to pursue ideas, forms, and meanings that emerge while making or designing.",
+      "gradeOrBand": "8",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.1.Ia",
+      "descriptor": "Begin making a work of art or design without a preconceived plan.",
+      "gradeOrBand": "HS Proficient",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.1.IIa",
+      "descriptor": "Show acquired skill and knowledge in a chosen art form through experimentation, practice, and persistence.",
+      "gradeOrBand": "HS Accomplished",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.1.IIIa",
+      "descriptor": "Experiment, plan, and make multiple works of art and design exploring a personally meaningful theme, idea, or concept.",
+      "gradeOrBand": "HS Advanced",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.2.PKa",
+      "descriptor": "Share art materials with others.",
+      "gradeOrBand": "PK",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.2.Ka",
+      "descriptor": "Identify safe, non-toxic art materials, tools, and equipment.",
+      "gradeOrBand": "K",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.2.1a",
+      "descriptor": "Use materials, tools, and equipment safely and properly while making art.",
+      "gradeOrBand": "1",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.2.2a",
+      "descriptor": "Follow safe procedures for using and cleaning art tools, equipment, and studio spaces.",
+      "gradeOrBand": "2",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.2.3a",
+      "descriptor": "Show understanding of safe and proficient use of materials, tools, and equipment across a variety of artistic processes.",
+      "gradeOrBand": "3",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.2.4a",
+      "descriptor": "Use and care for materials, tools, and equipment in ways that prevent danger to oneself and others.",
+      "gradeOrBand": "4",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.2.5a",
+      "descriptor": "Show quality craftsmanship through care for and use of materials, tools, and equipment.",
+      "gradeOrBand": "5",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.2.6a",
+      "descriptor": "Explain environmental implications of conserving, caring for, and cleaning up art materials, tools, and equipment.",
+      "gradeOrBand": "6",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.2.7a",
+      "descriptor": "Act with ethical responsibility to self and others when posting and sharing images and materials on the Internet, social media, and other formats.",
+      "gradeOrBand": "7",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.2.8a",
+      "descriptor": "Show awareness of practices, issues, and ethics of appropriation, fair use, copyright, open source, and creative commons when creating art and design.",
+      "gradeOrBand": "8",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.2.Ia",
+      "descriptor": "Explain how traditional and non-traditional materials may affect human health and the environment, and handle materials, tools, and equipment safely.",
+      "gradeOrBand": "HS Proficient",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.2.IIa",
+      "descriptor": "Show awareness of the ethical implications of making and distributing creative work.",
+      "gradeOrBand": "HS Accomplished",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.2.IIIa",
+      "descriptor": "Balance freedom and responsibility in using images, materials, tools, and equipment to create and circulate creative work.",
+      "gradeOrBand": "HS Advanced",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.3.PKa",
+      "descriptor": "Make and talk about art that tells a story of a familiar place or object.",
+      "gradeOrBand": "PK",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.3.Ka",
+      "descriptor": "Make art that represents natural and constructed environments.",
+      "gradeOrBand": "K",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.3.1a",
+      "descriptor": "Identify and classify uses of everyday objects through drawings, diagrams, sculptures, or other visual means.",
+      "gradeOrBand": "1",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.3.2a",
+      "descriptor": "Repurpose objects to make something new.",
+      "gradeOrBand": "2",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.3.3a",
+      "descriptor": "Construct representations, diagrams, or maps of everyday places, alone or with others.",
+      "gradeOrBand": "3",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.3.4a",
+      "descriptor": "Document, describe, and represent regional constructed environments.",
+      "gradeOrBand": "4",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.3.5a",
+      "descriptor": "Identify, describe, and visually document places or objects of personal significance.",
+      "gradeOrBand": "5",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.3.6a",
+      "descriptor": "Design or redesign objects, places, or systems to meet the identified needs of diverse users.",
+      "gradeOrBand": "6",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.3.7a",
+      "descriptor": "Use visual organizational strategies to design and produce a work of art, design, or media that communicates information or ideas clearly.",
+      "gradeOrBand": "7",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.3.8a",
+      "descriptor": "Select, organize, and design images and words into visually clear, compelling presentations.",
+      "gradeOrBand": "8",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.3.Ia",
+      "descriptor": "Co-develop a proposal for an installation, artwork, or space design that transforms how a particular place is perceived and experienced.",
+      "gradeOrBand": "HS Proficient",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.3.IIa",
+      "descriptor": "Redesign an object, system, place, or design in response to contemporary issues.",
+      "gradeOrBand": "HS Accomplished",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr2.3.IIIa",
+      "descriptor": "Show through works of art or design how visual and material culture defines, shapes, enhances, inhibits, or empowers people's lives.",
+      "gradeOrBand": "HS Advanced",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr3.1.PKa",
+      "descriptor": "Share and talk about one's own artwork.",
+      "gradeOrBand": "PK",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr3.1.Ka",
+      "descriptor": "Explain the process of making art while creating.",
+      "gradeOrBand": "K",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr3.1.1a",
+      "descriptor": "Describe choices made while creating art, using art vocabulary.",
+      "gradeOrBand": "1",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr3.1.2a",
+      "descriptor": "Discuss and reflect with peers about choices made in creating artwork.",
+      "gradeOrBand": "2",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr3.1.3a",
+      "descriptor": "Add details to an artwork to elaborate visual information and enhance its emerging meaning.",
+      "gradeOrBand": "3",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr3.1.4a",
+      "descriptor": "Revise artwork in progress based on insights gained through peer discussion.",
+      "gradeOrBand": "4",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr3.1.5a",
+      "descriptor": "Write artist statements using art vocabulary to describe personal choices in art-making.",
+      "gradeOrBand": "5",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr3.1.6a",
+      "descriptor": "Reflect on whether personal artwork conveys its intended meaning and revise accordingly.",
+      "gradeOrBand": "6",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr3.1.7a",
+      "descriptor": "Reflect on and explain important information about personal artwork in an artist statement or another format.",
+      "gradeOrBand": "7",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr3.1.8a",
+      "descriptor": "Apply relevant criteria to examine, reflect on, and plan revisions to a work of art or design in progress.",
+      "gradeOrBand": "8",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr3.1.Ia",
+      "descriptor": "Apply criteria from traditional and contemporary cultural contexts to examine, reflect on, and plan revisions to works in progress.",
+      "gradeOrBand": "HS Proficient",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr3.1.IIa",
+      "descriptor": "Critique constructively with peers, then reflect on, re-engage, revise, and refine works in response to personal artistic vision.",
+      "gradeOrBand": "HS Accomplished",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Cr3.1.IIIa",
+      "descriptor": "Reflect on, re-engage, revise, and refine works considering relevant traditional and contemporary criteria as well as personal artistic vision.",
+      "gradeOrBand": "HS Advanced",
+      "subDomain": "Creating"
+    },
+    {
+      "code": "VA:Pr4.1.PKa",
+      "descriptor": "Identify reasons for saving and displaying objects, artifacts, and artwork.",
+      "gradeOrBand": "PK",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr4.1.Ka",
+      "descriptor": "Choose art objects for a personal portfolio and display, explaining why they were chosen.",
+      "gradeOrBand": "K",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr4.1.1a",
+      "descriptor": "Explain why some objects, artifacts, and artworks are valued over others.",
+      "gradeOrBand": "1",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr4.1.2a",
+      "descriptor": "Group artwork by a theme or concept for an exhibit.",
+      "gradeOrBand": "2",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr4.1.3a",
+      "descriptor": "Investigate and discuss possibilities and limitations of exhibition spaces, including electronic ones.",
+      "gradeOrBand": "3",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr4.1.4a",
+      "descriptor": "Analyze how past, present, and emerging technologies have affected the preservation and presentation of artwork.",
+      "gradeOrBand": "4",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr4.1.5a",
+      "descriptor": "Define a curator's roles and responsibilities, explaining the skills and knowledge needed to preserve, maintain, and present works.",
+      "gradeOrBand": "5",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr4.1.6a",
+      "descriptor": "Analyze similarities and differences in preserving and presenting two-dimensional, three-dimensional, and digital artwork.",
+      "gradeOrBand": "6",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr4.1.7a",
+      "descriptor": "Compare and contrast how technologies have changed the way artwork is preserved, presented, and experienced.",
+      "gradeOrBand": "7",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr4.1.8a",
+      "descriptor": "Develop and apply criteria for evaluating a collection of artwork for presentation.",
+      "gradeOrBand": "8",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr4.1.Ia",
+      "descriptor": "Analyze, select, and curate artifacts or artworks for presentation and preservation.",
+      "gradeOrBand": "HS Proficient",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr4.1.IIa",
+      "descriptor": "Analyze, select, and critique personal artwork for a collection or portfolio presentation.",
+      "gradeOrBand": "HS Accomplished",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr4.1.IIIa",
+      "descriptor": "Critique, justify, and present choices made while analyzing, selecting, curating, and presenting artwork for a specific exhibit or event.",
+      "gradeOrBand": "HS Advanced",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr5.1.PKa",
+      "descriptor": "Identify places where art may be displayed or saved.",
+      "gradeOrBand": "PK",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr5.1.Ka",
+      "descriptor": "Explain the purpose of a portfolio or collection.",
+      "gradeOrBand": "K",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr5.1.1a",
+      "descriptor": "Ask and answer where, when, why, and how artwork should be prepared for presentation or preservation.",
+      "gradeOrBand": "1",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr5.1.2a",
+      "descriptor": "Distinguish between different materials or artistic techniques for preparing artwork for presentation.",
+      "gradeOrBand": "2",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr5.1.3a",
+      "descriptor": "Identify exhibit space and prepare works of art, including artist statements, for presentation.",
+      "gradeOrBand": "3",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr5.1.4a",
+      "descriptor": "Analyze considerations for presenting and protecting art across locations, indoor or outdoor settings, temporary or permanent forms, and physical or digital formats.",
+      "gradeOrBand": "4",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr5.1.5a",
+      "descriptor": "Build a logical argument for safe and effective use of materials and techniques in preparing and presenting artwork.",
+      "gradeOrBand": "5",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr5.1.6a",
+      "descriptor": "Develop a visual plan, alone or with others, for displaying works of art that analyzes exhibit space, viewer needs, and layout.",
+      "gradeOrBand": "6",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr5.1.7a",
+      "descriptor": "Analyze and evaluate methods for preparing and presenting art based on criteria.",
+      "gradeOrBand": "7",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr5.1.8a",
+      "descriptor": "Prepare and present theme-based artwork collaboratively for display, and write exhibition narratives for the viewer.",
+      "gradeOrBand": "8",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr5.1.Ia",
+      "descriptor": "Analyze and evaluate the reasons and ways an exhibition is presented.",
+      "gradeOrBand": "HS Proficient",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr5.1.IIa",
+      "descriptor": "Evaluate, select, and apply methods or processes suited to displaying artwork in a specific place.",
+      "gradeOrBand": "HS Accomplished",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr5.1.IIIa",
+      "descriptor": "Investigate, compare, and contrast methods for preserving and protecting art.",
+      "gradeOrBand": "HS Advanced",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr6.1.PKa",
+      "descriptor": "Identify where art is displayed both inside and outside of school.",
+      "gradeOrBand": "PK",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr6.1.Ka",
+      "descriptor": "Explain what an art museum is and how it differs from other buildings.",
+      "gradeOrBand": "K",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr6.1.1a",
+      "descriptor": "Identify the roles and responsibilities of people who work in and visit museums and other art venues.",
+      "gradeOrBand": "1",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr6.1.2a",
+      "descriptor": "Analyze how art exhibited in and beyond schools, such as in museums, galleries, and virtual spaces, contributes to communities.",
+      "gradeOrBand": "2",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr6.1.3a",
+      "descriptor": "Explain how and where different cultures record and illustrate stories and the history of life through art.",
+      "gradeOrBand": "3",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr6.1.4a",
+      "descriptor": "Compare and contrast the purposes of art museums, galleries, and other venues, and the kinds of personal experiences they provide.",
+      "gradeOrBand": "4",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr6.1.5a",
+      "descriptor": "Cite evidence of how an exhibition in a museum or other venue presents ideas and informs about a specific concept or topic.",
+      "gradeOrBand": "5",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr6.1.6a",
+      "descriptor": "Assess and give evidence of how museums or other venues reflect a community's history and values.",
+      "gradeOrBand": "6",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr6.1.7a",
+      "descriptor": "Compare and contrast viewing and experiencing collections and exhibitions in different venues.",
+      "gradeOrBand": "7",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr6.1.8a",
+      "descriptor": "Analyze why and how an exhibition or collection may influence ideas, beliefs, and experiences.",
+      "gradeOrBand": "8",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr6.1.Ia",
+      "descriptor": "Describe the impact an exhibition or collection has on personal awareness of social, cultural, or political beliefs and understandings.",
+      "gradeOrBand": "HS Proficient",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr6.1.IIa",
+      "descriptor": "Make, explain, and justify connections between artists or artwork and social, cultural, and political history.",
+      "gradeOrBand": "HS Accomplished",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Pr6.1.IIIa",
+      "descriptor": "Curate a collection of objects, artifacts, or artwork to shape the viewer's understanding of social, cultural, or political experiences.",
+      "gradeOrBand": "HS Advanced",
+      "subDomain": "Presenting"
+    },
+    {
+      "code": "VA:Re.7.1.Pka",
+      "descriptor": "Recognize art in one's environment.",
+      "gradeOrBand": "PK",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.1.Ka",
+      "descriptor": "Identify uses of art within one's personal environment.",
+      "gradeOrBand": "K",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.1.1a",
+      "descriptor": "Select and describe works of art that illustrate daily life experiences of oneself and others.",
+      "gradeOrBand": "1",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.1.2a",
+      "descriptor": "Perceive and describe aesthetic characteristics of the natural world and constructed environments.",
+      "gradeOrBand": "2",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.1.3a",
+      "descriptor": "Speculate about the processes an artist used to create a work of art.",
+      "gradeOrBand": "3",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.1.4a",
+      "descriptor": "Compare responses to a work of art before and after working in similar media.",
+      "gradeOrBand": "4",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.1.5a",
+      "descriptor": "Compare one's own interpretation of a work of art with the interpretations of others.",
+      "gradeOrBand": "5",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.1.6a",
+      "descriptor": "Identify and interpret works of art or design that reveal how people around the world live and what they value.",
+      "gradeOrBand": "6",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.1.7a",
+      "descriptor": "Explain how display method, location, and the experience of an artwork influence how it is perceived and valued.",
+      "gradeOrBand": "7",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.1.8a",
+      "descriptor": "Explain how culture and environment influence a person's aesthetic choices and shape the visual image conveyed to others.",
+      "gradeOrBand": "8",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.1.Ia",
+      "descriptor": "Hypothesize ways art influences perception and understanding of human experiences.",
+      "gradeOrBand": "HS Proficient",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.1.IIa",
+      "descriptor": "Recognize and describe personal aesthetic and empathetic responses to the natural world and constructed environments.",
+      "gradeOrBand": "HS Accomplished",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.1.IIIa",
+      "descriptor": "Analyze how responses to art develop over time with knowledge of and experience with art and life.",
+      "gradeOrBand": "HS Advanced",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.2.Pka",
+      "descriptor": "Distinguish between images and real objects.",
+      "gradeOrBand": "PK",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.2.Ka",
+      "descriptor": "Describe what an image represents.",
+      "gradeOrBand": "K",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.2.1a",
+      "descriptor": "Compare images that represent the same subject.",
+      "gradeOrBand": "1",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.2.2a",
+      "descriptor": "Categorize images based on their expressive properties.",
+      "gradeOrBand": "2",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.2.3a",
+      "descriptor": "Determine the messages an image communicates.",
+      "gradeOrBand": "3",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.2.4a",
+      "descriptor": "Analyze the components of visual imagery that convey messages.",
+      "gradeOrBand": "4",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.2.5a",
+      "descriptor": "Identify and analyze cultural associations suggested by visual imagery.",
+      "gradeOrBand": "5",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.2.6a",
+      "descriptor": "Analyze how visual components and cultural associations of images influence ideas, emotions, and actions.",
+      "gradeOrBand": "6",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.2.7a",
+      "descriptor": "Analyze multiple ways that images influence specific audiences.",
+      "gradeOrBand": "7",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.2.8a",
+      "descriptor": "Compare and contrast the contexts and media in which viewers encounter images that influence ideas, emotions, and actions.",
+      "gradeOrBand": "8",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.2.Ia",
+      "descriptor": "Analyze how experiencing visual imagery affects one's understanding of the world.",
+      "gradeOrBand": "HS Proficient",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.2.IIa",
+      "descriptor": "Evaluate how effectively an image or images influence the ideas, feelings, and behaviors of specific audiences.",
+      "gradeOrBand": "HS Accomplished",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re.7.2.IIIa",
+      "descriptor": "Determine commonalities within a group of artists or visual images attributed to a particular type of art, timeframe, or culture.",
+      "gradeOrBand": "HS Advanced",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re8.1.Pka",
+      "descriptor": "Interpret art by identifying and describing its subject matter.",
+      "gradeOrBand": "PK",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re8.1.Ka",
+      "descriptor": "Interpret art by identifying subject matter and describing relevant details.",
+      "gradeOrBand": "K",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re8.1.1a",
+      "descriptor": "Interpret art by categorizing subject matter and identifying characteristics of form.",
+      "gradeOrBand": "1",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re8.1.2a",
+      "descriptor": "Interpret art by identifying the mood it suggests and describing relevant subject matter and characteristics of form.",
+      "gradeOrBand": "2",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re8.1.3a",
+      "descriptor": "Interpret art by analyzing how media are used to create subject matter, characteristics of form, and mood.",
+      "gradeOrBand": "3",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re8.1.4a",
+      "descriptor": "Interpret art by referring to contextual information and analyzing relevant subject matter, characteristics of form, and use of media.",
+      "gradeOrBand": "4",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re8.1.5a",
+      "descriptor": "Interpret art by analyzing form and structure, contextual information, subject matter, visual elements, and media use to identify the ideas and mood conveyed.",
+      "gradeOrBand": "5",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re8.1.6a",
+      "descriptor": "Interpret art by separating relevant from non-relevant contextual information and analyzing subject matter, form and structure, and media use to identify ideas and mood.",
+      "gradeOrBand": "6",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re8.1.7a",
+      "descriptor": "Interpret art by analyzing art-making approaches, form and structure, relevant context, subject matter, and media use to identify ideas and mood.",
+      "gradeOrBand": "7",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re8.1.8a",
+      "descriptor": "Interpret art by analyzing how subject matter, form and structure, media use, art-making approaches, and relevant context interact to convey messages, ideas, and mood.",
+      "gradeOrBand": "8",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re8.1.Ia",
+      "descriptor": "Interpret an artwork or collection of works, supported by relevant and sufficient evidence from the work and its various contexts.",
+      "gradeOrBand": "HS Proficient",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re8.1.IIa",
+      "descriptor": "Identify types of contextual information useful in constructing interpretations of an artwork or collection of works.",
+      "gradeOrBand": "HS Accomplished",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re8.1.IIIa",
+      "descriptor": "Analyze differing interpretations of an artwork or collection in order to select and defend a plausible critical analysis.",
+      "gradeOrBand": "HS Advanced",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re9.1.Pka",
+      "descriptor": "Select a preferred artwork.",
+      "gradeOrBand": "PK",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re9.1.Ka",
+      "descriptor": "Explain reasons for selecting a preferred artwork.",
+      "gradeOrBand": "K",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re9.1.1a",
+      "descriptor": "Classify artwork based on different reasons for preferences.",
+      "gradeOrBand": "1",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re9.1.2a",
+      "descriptor": "Express preferences about artwork using learned art vocabulary.",
+      "gradeOrBand": "2",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re9.1.3a",
+      "descriptor": "Evaluate an artwork based on given criteria.",
+      "gradeOrBand": "3",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re9.1.4a",
+      "descriptor": "Apply one set of criteria to evaluate more than one work of art.",
+      "gradeOrBand": "4",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re9.1.5a",
+      "descriptor": "Recognize how criteria for evaluating art differ by style, genre, media, and historical and cultural context.",
+      "gradeOrBand": "5",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re9.1.6a",
+      "descriptor": "Develop and apply relevant criteria to evaluate a work of art.",
+      "gradeOrBand": "6",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re9.1.7a",
+      "descriptor": "Compare and explain the difference between evaluating an artwork by personal criteria and by a set of established criteria.",
+      "gradeOrBand": "7",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re9.1.8a",
+      "descriptor": "Build a convincing, logical argument to support an evaluation of art.",
+      "gradeOrBand": "8",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re9.1.Ia",
+      "descriptor": "Establish relevant criteria to evaluate a work of art or collection of works.",
+      "gradeOrBand": "HS Proficient",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re9.1.IIa",
+      "descriptor": "Determine the relevance of criteria others use to evaluate a work of art or collection of works.",
+      "gradeOrBand": "HS Accomplished",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Re9.1.IIIa",
+      "descriptor": "Construct evaluations of a work of art or collection of works based on differing sets of criteria.",
+      "gradeOrBand": "HS Advanced",
+      "subDomain": "Responding"
+    },
+    {
+      "code": "VA:Cn10.1.Pka",
+      "descriptor": "Explore the world using descriptive and expressive words and art-making.",
+      "gradeOrBand": "PK",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn10.1.Ka",
+      "descriptor": "Make art that tells a story about a life experience.",
+      "gradeOrBand": "K",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn10.1.1a",
+      "descriptor": "Identify times, places, and reasons that students make art outside of school.",
+      "gradeOrBand": "1",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn10.1.2a",
+      "descriptor": "Make works of art about events in home, school, or community life.",
+      "gradeOrBand": "2",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn10.1.3a",
+      "descriptor": "Develop a work of art based on observations of surroundings.",
+      "gradeOrBand": "3",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn10.1.4a",
+      "descriptor": "Make works of art that reflect community cultural traditions.",
+      "gradeOrBand": "4",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn10.1.5a",
+      "descriptor": "Use formal and conceptual vocabularies of art and design to see surroundings in new ways through art-making.",
+      "gradeOrBand": "5",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn10.1.6a",
+      "descriptor": "Generate a collection of ideas from current interests and concerns that could be investigated through art-making.",
+      "gradeOrBand": "6",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn10.1.7a",
+      "descriptor": "Create visual documentation, alone or with others, of places and times in which people gather to make and experience art or design in the community.",
+      "gradeOrBand": "7",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn10.1.8a",
+      "descriptor": "Make art collaboratively to reflect on and reinforce positive aspects of group identity.",
+      "gradeOrBand": "8",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn10.1.Ia",
+      "descriptor": "Document the process of developing ideas from early stages to fully elaborated ideas.",
+      "gradeOrBand": "HS Proficient",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn10.1.IIa",
+      "descriptor": "Use inquiry methods of observation, research, and experimentation to explore unfamiliar subjects through art-making.",
+      "gradeOrBand": "HS Accomplished",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn10.1.IIIa",
+      "descriptor": "Synthesize knowledge of social, cultural, historical, and personal life with art-making approaches to create meaningful works of art or design.",
+      "gradeOrBand": "HS Advanced",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn11.1.Pka",
+      "descriptor": "Recognize that people make art.",
+      "gradeOrBand": "PK",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn11.1.Ka",
+      "descriptor": "Identify a purpose of an artwork.",
+      "gradeOrBand": "K",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn11.1.1a",
+      "descriptor": "Understand that people from different places and times have made art for a variety of reasons.",
+      "gradeOrBand": "1",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn11.1.2a",
+      "descriptor": "Compare and contrast cultural uses of artwork from different times and places.",
+      "gradeOrBand": "2",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn11.1.3a",
+      "descriptor": "Recognize that responses to art change depending on knowledge of the time and place in which it was made.",
+      "gradeOrBand": "3",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn11.1.4a",
+      "descriptor": "Infer from observation the time, place, and culture in which a work of art was created.",
+      "gradeOrBand": "4",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn11.1.5a",
+      "descriptor": "Identify how art is used to inform or change the beliefs, values, or behaviors of an individual or society.",
+      "gradeOrBand": "5",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn11.1.6a",
+      "descriptor": "Analyze how art reflects changing times, traditions, resources, and cultural uses.",
+      "gradeOrBand": "6",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn11.1.7a",
+      "descriptor": "Analyze how responses to art are influenced by understanding the time and place of its creation, the available resources, and cultural uses.",
+      "gradeOrBand": "7",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn11.1.8a",
+      "descriptor": "Distinguish different ways art is used to represent, establish, reinforce, and reflect group identity.",
+      "gradeOrBand": "8",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn11.1.Ia",
+      "descriptor": "Describe how knowledge of culture, traditions, and history may influence personal responses to art.",
+      "gradeOrBand": "HS Proficient",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn11.1.IIa",
+      "descriptor": "Compare uses of art across societal, cultural, and historical contexts and connect them to uses of art in contemporary and local contexts.",
+      "gradeOrBand": "HS Accomplished",
+      "subDomain": "Connecting"
+    },
+    {
+      "code": "VA:Cn11.1.IIIa",
+      "descriptor": "Appraise the impact of an artist or group of artists on the beliefs, values, and behaviors of a society.",
+      "gradeOrBand": "HS Advanced",
+      "subDomain": "Connecting"
+    }
+  ]
+}

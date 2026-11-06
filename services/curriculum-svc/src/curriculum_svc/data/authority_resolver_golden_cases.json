@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "today": "2026-09-01",
   "graphVersion": "cag-f75e67554498d8f4",
-  "curriculumVersion": "cv-6a821685c72833b5",
+  "curriculumVersion": "cv-885dd3432889a2c4",
   "cases": [
     {
       "id": "us-zip-maps-to-district-served-framework",
@@ -116,7 +116,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -265,7 +265,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -1157,7 +1157,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -1268,7 +1268,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -1751,7 +1751,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -2159,7 +2159,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -2487,7 +2487,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -2656,7 +2656,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -2814,7 +2814,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -3180,7 +3180,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -3492,7 +3492,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -3658,7 +3658,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -3929,7 +3929,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -4033,7 +4033,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -4378,7 +4378,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -4820,7 +4820,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -5248,7 +5248,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -5510,7 +5510,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -5620,7 +5620,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -5804,7 +5804,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -5895,7 +5895,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -6024,7 +6024,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -6154,7 +6154,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -6295,7 +6295,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -6459,7 +6459,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-6a821685c72833b5",
+            "curriculumVersion": "cv-885dd3432889a2c4",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -12561,7 +12561,7 @@
         }
       ],
       "derivedFrom": {
-        "curriculumVersion": "cv-6a821685c72833b5",
+        "curriculumVersion": "cv-885dd3432889a2c4",
         "graphVersion": "cag-f75e67554498d8f4"
       },
       "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -12590,7 +12590,7 @@
         }
       ],
       "derivedFrom": {
-        "curriculumVersion": "cv-6a821685c72833b5",
+        "curriculumVersion": "cv-885dd3432889a2c4",
         "graphVersion": "cag-f75e67554498d8f4"
       },
       "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -12612,7 +12612,7 @@
       "cells": [],
       "frameworksServedInJurisdiction": [],
       "derivedFrom": {
-        "curriculumVersion": "cv-6a821685c72833b5",
+        "curriculumVersion": "cv-885dd3432889a2c4",
         "graphVersion": "cag-f75e67554498d8f4"
       },
       "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -12930,7 +12930,7 @@
         }
       ],
       "derivedFrom": {
-        "curriculumVersion": "cv-6a821685c72833b5",
+        "curriculumVersion": "cv-885dd3432889a2c4",
         "graphVersion": "cag-f75e67554498d8f4"
       },
       "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -12959,7 +12959,7 @@
         }
       ],
       "derivedFrom": {
-        "curriculumVersion": "cv-6a821685c72833b5",
+        "curriculumVersion": "cv-885dd3432889a2c4",
         "graphVersion": "cag-f75e67554498d8f4"
       },
       "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -12972,13 +12972,29 @@
       "certified": false,
       "sourceDiscovered": false,
       "totals": {
-        "referenceIngested": 434,
+        "referenceIngested": 1946,
         "crosswalked": 0,
-        "contentGrounded": 434,
+        "contentGrounded": 1946,
         "trainingEligible": 0,
         "certified": 0
       },
       "cells": [
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "art",
+          "gradeBand": "1",
+          "language": null,
+          "counts": {
+            "referenceIngested": 3,
+            "crosswalked": 0,
+            "contentGrounded": 3,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
         {
           "authorityId": "aivo-platform",
           "authorityVersionId": "aivo-platform:seed",
@@ -13022,6 +13038,22 @@
             "referenceIngested": 1,
             "crosswalked": 0,
             "contentGrounded": 1,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "art",
+          "gradeBand": "2",
+          "language": null,
+          "counts": {
+            "referenceIngested": 3,
+            "crosswalked": 0,
+            "contentGrounded": 3,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -13176,6 +13208,22 @@
           "authorityVersionId": "aivo-platform:seed",
           "versionAttribution": "sole_edition",
           "subject": "coding",
+          "gradeBand": "1",
+          "language": null,
+          "counts": {
+            "referenceIngested": 3,
+            "crosswalked": 0,
+            "contentGrounded": 3,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "coding",
           "gradeBand": "10",
           "language": null,
           "counts": {
@@ -13214,6 +13262,38 @@
             "referenceIngested": 2,
             "crosswalked": 0,
             "contentGrounded": 2,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "coding",
+          "gradeBand": "2",
+          "language": null,
+          "counts": {
+            "referenceIngested": 3,
+            "crosswalked": 0,
+            "contentGrounded": 3,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "coding",
+          "gradeBand": "3",
+          "language": null,
+          "counts": {
+            "referenceIngested": 3,
+            "crosswalked": 0,
+            "contentGrounded": 3,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -13355,9 +13435,9 @@
           "gradeBand": "K",
           "language": null,
           "counts": {
-            "referenceIngested": 3,
+            "referenceIngested": 4,
             "crosswalked": 0,
-            "contentGrounded": 3,
+            "contentGrounded": 4,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -13454,6 +13534,38 @@
             "referenceIngested": 5,
             "crosswalked": 0,
             "contentGrounded": 5,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "engineering",
+          "gradeBand": "4",
+          "language": null,
+          "counts": {
+            "referenceIngested": 3,
+            "crosswalked": 0,
+            "contentGrounded": 3,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "engineering",
+          "gradeBand": "5",
+          "language": null,
+          "counts": {
+            "referenceIngested": 3,
+            "crosswalked": 0,
+            "contentGrounded": 3,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -13784,6 +13896,22 @@
           "authorityVersionId": "aivo-platform:seed",
           "versionAttribution": "sole_edition",
           "subject": "geography",
+          "gradeBand": "1",
+          "language": null,
+          "counts": {
+            "referenceIngested": 3,
+            "crosswalked": 0,
+            "contentGrounded": 3,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "geography",
           "gradeBand": "10",
           "language": null,
           "counts": {
@@ -13822,6 +13950,22 @@
             "referenceIngested": 1,
             "crosswalked": 0,
             "contentGrounded": 1,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "geography",
+          "gradeBand": "2",
+          "language": null,
+          "counts": {
+            "referenceIngested": 3,
+            "crosswalked": 0,
+            "contentGrounded": 3,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14187,9 +14331,9 @@
           "gradeBand": "1",
           "language": null,
           "counts": {
-            "referenceIngested": 5,
+            "referenceIngested": 24,
             "crosswalked": 0,
-            "contentGrounded": 5,
+            "contentGrounded": 24,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14251,9 +14395,9 @@
           "gradeBand": "2",
           "language": null,
           "counts": {
-            "referenceIngested": 5,
+            "referenceIngested": 30,
             "crosswalked": 0,
-            "contentGrounded": 5,
+            "contentGrounded": 30,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14267,9 +14411,9 @@
           "gradeBand": "3",
           "language": null,
           "counts": {
-            "referenceIngested": 3,
+            "referenceIngested": 33,
             "crosswalked": 0,
-            "contentGrounded": 3,
+            "contentGrounded": 33,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14283,9 +14427,9 @@
           "gradeBand": "4",
           "language": null,
           "counts": {
-            "referenceIngested": 3,
+            "referenceIngested": 34,
             "crosswalked": 0,
-            "contentGrounded": 3,
+            "contentGrounded": 34,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14299,9 +14443,9 @@
           "gradeBand": "5",
           "language": null,
           "counts": {
-            "referenceIngested": 3,
+            "referenceIngested": 32,
             "crosswalked": 0,
-            "contentGrounded": 3,
+            "contentGrounded": 32,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14315,9 +14459,9 @@
           "gradeBand": "6",
           "language": null,
           "counts": {
-            "referenceIngested": 3,
+            "referenceIngested": 43,
             "crosswalked": 0,
-            "contentGrounded": 3,
+            "contentGrounded": 43,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14331,9 +14475,9 @@
           "gradeBand": "7",
           "language": null,
           "counts": {
-            "referenceIngested": 3,
+            "referenceIngested": 37,
             "crosswalked": 0,
-            "contentGrounded": 3,
+            "contentGrounded": 37,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14347,9 +14491,9 @@
           "gradeBand": "8",
           "language": null,
           "counts": {
-            "referenceIngested": 3,
+            "referenceIngested": 32,
             "crosswalked": 0,
-            "contentGrounded": 3,
+            "contentGrounded": 32,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14379,9 +14523,9 @@
           "gradeBand": "K",
           "language": null,
           "counts": {
-            "referenceIngested": 16,
+            "referenceIngested": 24,
             "crosswalked": 0,
-            "contentGrounded": 16,
+            "contentGrounded": 24,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14408,6 +14552,22 @@
           "authorityVersionId": "aivo-platform:seed",
           "versionAttribution": "sole_edition",
           "subject": "music",
+          "gradeBand": "1",
+          "language": null,
+          "counts": {
+            "referenceIngested": 3,
+            "crosswalked": 0,
+            "contentGrounded": 3,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "music",
           "gradeBand": "10",
           "language": null,
           "counts": {
@@ -14446,6 +14606,22 @@
             "referenceIngested": 1,
             "crosswalked": 0,
             "contentGrounded": 1,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "music",
+          "gradeBand": "2",
+          "language": null,
+          "counts": {
+            "referenceIngested": 3,
+            "crosswalked": 0,
+            "contentGrounded": 3,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14600,6 +14776,22 @@
           "authorityVersionId": "aivo-platform:seed",
           "versionAttribution": "sole_edition",
           "subject": "physical-education",
+          "gradeBand": "1",
+          "language": null,
+          "counts": {
+            "referenceIngested": 3,
+            "crosswalked": 0,
+            "contentGrounded": 3,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "physical-education",
           "gradeBand": "10",
           "language": null,
           "counts": {
@@ -14633,6 +14825,38 @@
           "versionAttribution": "sole_edition",
           "subject": "physical-education",
           "gradeBand": "12",
+          "language": null,
+          "counts": {
+            "referenceIngested": 2,
+            "crosswalked": 0,
+            "contentGrounded": 2,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "physical-education",
+          "gradeBand": "2",
+          "language": null,
+          "counts": {
+            "referenceIngested": 3,
+            "crosswalked": 0,
+            "contentGrounded": 3,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "physical-education",
+          "gradeBand": "3",
           "language": null,
           "counts": {
             "referenceIngested": 2,
@@ -14779,9 +15003,9 @@
           "gradeBand": "1",
           "language": null,
           "counts": {
-            "referenceIngested": 3,
+            "referenceIngested": 46,
             "crosswalked": 0,
-            "contentGrounded": 3,
+            "contentGrounded": 46,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14843,9 +15067,9 @@
           "gradeBand": "2",
           "language": null,
           "counts": {
-            "referenceIngested": 3,
+            "referenceIngested": 41,
             "crosswalked": 0,
-            "contentGrounded": 3,
+            "contentGrounded": 41,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14859,9 +15083,9 @@
           "gradeBand": "3",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 37,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 37,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14875,9 +15099,9 @@
           "gradeBand": "4",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 33,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 33,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14891,9 +15115,9 @@
           "gradeBand": "5",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 31,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 31,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14907,9 +15131,9 @@
           "gradeBand": "6",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 30,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 30,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14923,9 +15147,9 @@
           "gradeBand": "7",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 30,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 30,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14939,9 +15163,9 @@
           "gradeBand": "8",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 29,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 29,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -14971,9 +15195,9 @@
           "gradeBand": "K",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 41,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 41,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15003,9 +15227,9 @@
           "gradeBand": "1",
           "language": null,
           "counts": {
-            "referenceIngested": 4,
+            "referenceIngested": 13,
             "crosswalked": 0,
-            "contentGrounded": 4,
+            "contentGrounded": 13,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15051,9 +15275,9 @@
           "gradeBand": "12",
           "language": null,
           "counts": {
-            "referenceIngested": 1,
+            "referenceIngested": 3,
             "crosswalked": 0,
-            "contentGrounded": 1,
+            "contentGrounded": 3,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15067,9 +15291,9 @@
           "gradeBand": "2",
           "language": null,
           "counts": {
-            "referenceIngested": 4,
+            "referenceIngested": 15,
             "crosswalked": 0,
-            "contentGrounded": 4,
+            "contentGrounded": 15,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15083,9 +15307,9 @@
           "gradeBand": "3",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 22,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 22,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15099,9 +15323,9 @@
           "gradeBand": "4",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 19,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 19,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15115,9 +15339,9 @@
           "gradeBand": "5",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 17,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 17,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15131,9 +15355,9 @@
           "gradeBand": "6",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 60,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 60,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15147,9 +15371,9 @@
           "gradeBand": "7",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 6,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 6,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15163,9 +15387,9 @@
           "gradeBand": "8",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 6,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 6,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15195,9 +15419,9 @@
           "gradeBand": "K",
           "language": null,
           "counts": {
-            "referenceIngested": 4,
+            "referenceIngested": 18,
             "crosswalked": 0,
-            "contentGrounded": 4,
+            "contentGrounded": 18,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15214,6 +15438,22 @@
             "referenceIngested": 1,
             "crosswalked": 0,
             "contentGrounded": 1,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "social",
+          "gradeBand": "1",
+          "language": null,
+          "counts": {
+            "referenceIngested": 16,
+            "crosswalked": 0,
+            "contentGrounded": 16,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15272,12 +15512,28 @@
           "authorityVersionId": "aivo-platform:seed",
           "versionAttribution": "sole_edition",
           "subject": "social",
+          "gradeBand": "2",
+          "language": null,
+          "counts": {
+            "referenceIngested": 15,
+            "crosswalked": 0,
+            "contentGrounded": 15,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "social",
           "gradeBand": "3",
           "language": null,
           "counts": {
-            "referenceIngested": 1,
+            "referenceIngested": 16,
             "crosswalked": 0,
-            "contentGrounded": 1,
+            "contentGrounded": 16,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15291,9 +15547,9 @@
           "gradeBand": "4",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 16,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 16,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15307,9 +15563,9 @@
           "gradeBand": "5",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 17,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 17,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15323,9 +15579,9 @@
           "gradeBand": "6",
           "language": null,
           "counts": {
-            "referenceIngested": 1,
+            "referenceIngested": 16,
             "crosswalked": 0,
-            "contentGrounded": 1,
+            "contentGrounded": 16,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15339,9 +15595,9 @@
           "gradeBand": "7",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 16,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 16,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15355,9 +15611,9 @@
           "gradeBand": "8",
           "language": null,
           "counts": {
-            "referenceIngested": 1,
+            "referenceIngested": 16,
             "crosswalked": 0,
-            "contentGrounded": 1,
+            "contentGrounded": 16,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15387,9 +15643,9 @@
           "gradeBand": "K",
           "language": null,
           "counts": {
-            "referenceIngested": 5,
+            "referenceIngested": 14,
             "crosswalked": 0,
-            "contentGrounded": 5,
+            "contentGrounded": 14,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15406,6 +15662,22 @@
             "referenceIngested": 1,
             "crosswalked": 0,
             "contentGrounded": 1,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "social-studies",
+          "gradeBand": "1",
+          "language": null,
+          "counts": {
+            "referenceIngested": 17,
+            "crosswalked": 0,
+            "contentGrounded": 17,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15464,12 +15736,28 @@
           "authorityVersionId": "aivo-platform:seed",
           "versionAttribution": "sole_edition",
           "subject": "social-studies",
+          "gradeBand": "2",
+          "language": null,
+          "counts": {
+            "referenceIngested": 17,
+            "crosswalked": 0,
+            "contentGrounded": 17,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "social-studies",
           "gradeBand": "3",
           "language": null,
           "counts": {
-            "referenceIngested": 4,
+            "referenceIngested": 86,
             "crosswalked": 0,
-            "contentGrounded": 4,
+            "contentGrounded": 86,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15483,9 +15771,9 @@
           "gradeBand": "4",
           "language": null,
           "counts": {
-            "referenceIngested": 3,
+            "referenceIngested": 18,
             "crosswalked": 0,
-            "contentGrounded": 3,
+            "contentGrounded": 18,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15499,9 +15787,9 @@
           "gradeBand": "5",
           "language": null,
           "counts": {
-            "referenceIngested": 3,
+            "referenceIngested": 17,
             "crosswalked": 0,
-            "contentGrounded": 3,
+            "contentGrounded": 17,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15515,9 +15803,9 @@
           "gradeBand": "6",
           "language": null,
           "counts": {
-            "referenceIngested": 3,
+            "referenceIngested": 88,
             "crosswalked": 0,
-            "contentGrounded": 3,
+            "contentGrounded": 88,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15531,9 +15819,9 @@
           "gradeBand": "7",
           "language": null,
           "counts": {
-            "referenceIngested": 3,
+            "referenceIngested": 17,
             "crosswalked": 0,
-            "contentGrounded": 3,
+            "contentGrounded": 17,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15547,9 +15835,9 @@
           "gradeBand": "8",
           "language": null,
           "counts": {
-            "referenceIngested": 4,
+            "referenceIngested": 18,
             "crosswalked": 0,
-            "contentGrounded": 4,
+            "contentGrounded": 18,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15579,9 +15867,9 @@
           "gradeBand": "K",
           "language": null,
           "counts": {
-            "referenceIngested": 5,
+            "referenceIngested": 76,
             "crosswalked": 0,
-            "contentGrounded": 5,
+            "contentGrounded": 76,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15598,6 +15886,22 @@
             "referenceIngested": 1,
             "crosswalked": 0,
             "contentGrounded": 1,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "speech",
+          "gradeBand": "1",
+          "language": null,
+          "counts": {
+            "referenceIngested": 3,
+            "crosswalked": 0,
+            "contentGrounded": 3,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15646,6 +15950,22 @@
             "referenceIngested": 1,
             "crosswalked": 0,
             "contentGrounded": 1,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "speech",
+          "gradeBand": "2",
+          "language": null,
+          "counts": {
+            "referenceIngested": 3,
+            "crosswalked": 0,
+            "contentGrounded": 3,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -15758,6 +16078,22 @@
             "referenceIngested": 1,
             "crosswalked": 0,
             "contentGrounded": 1,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "state": "content_grounded"
+        },
+        {
+          "authorityId": "aivo-platform",
+          "authorityVersionId": "aivo-platform:seed",
+          "versionAttribution": "sole_edition",
+          "subject": "speech",
+          "gradeBand": "K",
+          "language": null,
+          "counts": {
+            "referenceIngested": 2,
+            "crosswalked": 0,
+            "contentGrounded": 2,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -16011,9 +16347,9 @@
           "gradeBand": "1",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 28,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 28,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -16075,9 +16411,9 @@
           "gradeBand": "2",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 25,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 25,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -16091,9 +16427,9 @@
           "gradeBand": "3",
           "language": null,
           "counts": {
-            "referenceIngested": 1,
+            "referenceIngested": 46,
             "crosswalked": 0,
-            "contentGrounded": 1,
+            "contentGrounded": 46,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -16107,9 +16443,9 @@
           "gradeBand": "4",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 45,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 45,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -16123,9 +16459,9 @@
           "gradeBand": "5",
           "language": null,
           "counts": {
-            "referenceIngested": 1,
+            "referenceIngested": 42,
             "crosswalked": 0,
-            "contentGrounded": 1,
+            "contentGrounded": 42,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -16139,9 +16475,9 @@
           "gradeBand": "6",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 39,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 39,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -16155,9 +16491,9 @@
           "gradeBand": "7",
           "language": null,
           "counts": {
-            "referenceIngested": 1,
+            "referenceIngested": 36,
             "crosswalked": 0,
-            "contentGrounded": 1,
+            "contentGrounded": 36,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -16171,9 +16507,9 @@
           "gradeBand": "8",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 39,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 39,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -16203,9 +16539,9 @@
           "gradeBand": "K",
           "language": null,
           "counts": {
-            "referenceIngested": 2,
+            "referenceIngested": 23,
             "crosswalked": 0,
-            "contentGrounded": 2,
+            "contentGrounded": 23,
             "trainingEligible": 0,
             "certified": 0
           },
@@ -16230,7 +16566,7 @@
       ],
       "frameworksServedInJurisdiction": [],
       "derivedFrom": {
-        "curriculumVersion": "cv-6a821685c72833b5",
+        "curriculumVersion": "cv-885dd3432889a2c4",
         "graphVersion": "cag-f75e67554498d8f4"
       },
       "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."

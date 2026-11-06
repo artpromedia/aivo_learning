@@ -24,9 +24,24 @@ describe("FX05 exact enrolled grade", () => {
     }
   });
 
-  it("keeps legacy band codes from older mobile builds, labelled as legacy", () => {
-    expect(resolveEnrolledGrade("k2")).toEqual({ kind: "legacy_band", gradeLevel: "Grade 1" });
-    expect(resolveEnrolledGrade("g912")).toEqual({ kind: "legacy_band", gradeLevel: "Grade 10" });
+  it("keeps legacy band codes from older mobile builds at the band's LOWEST grade, labelled as legacy — never a middle grade", () => {
+    expect(resolveEnrolledGrade("preK")).toEqual({ kind: "legacy_band", gradeLevel: "PreK" });
+    expect(resolveEnrolledGrade("k2")).toEqual({ kind: "legacy_band", gradeLevel: "K" });
+    expect(resolveEnrolledGrade("g35")).toEqual({ kind: "legacy_band", gradeLevel: "Grade 3" });
+    expect(resolveEnrolledGrade("g68")).toEqual({ kind: "legacy_band", gradeLevel: "Grade 6" });
+    expect(resolveEnrolledGrade("g912")).toEqual({ kind: "legacy_band", gradeLevel: "Grade 9" });
+    // The old representative grades (the middle of each band) are gone.
+    for (const band of GRADE_BANDS) {
+      const resolved = resolveEnrolledGrade(band);
+      expect(resolved.kind).toBe("legacy_band");
+      expect(["Grade 1", "Grade 4", "Grade 7", "Grade 10"]).not.toContain((resolved as { gradeLevel: string }).gradeLevel);
+    }
+  });
+
+  it("refuses the activation v2 grade-range codes (they are not legacy bands)", () => {
+    for (const code of ["preK_k", "g1_2", "g3_5", "g6_8", "g9_12", "unsure"]) {
+      expect(resolveEnrolledGrade(code)).toEqual({ kind: "invalid" });
+    }
   });
 
   it("rejects unknown grades and reports a missing one", () => {

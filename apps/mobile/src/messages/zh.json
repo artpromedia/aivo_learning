@@ -1693,5 +1693,33 @@
       "shareSkip": "分享永远是可选的——你可以不分享。",
       "share": "我想找人聊聊"
     }
+  },
+  "mobile": {
+    "pages": {
+      "gradebook": {
+        "statusUnknown": "状态不可用"
+      }
+    }
+  },
+  "continuity": {
+    "externalStatuses": {
+      "active": "已生效",
+      "committed": "已应用",
+      "dismissed": "已忽略",
+      "ended": "已结束",
+      "failed": "失败",
+      "linked": "已关联",
+      "unavailable": "不可用",
+      "unknown": "状态不可用"
+    }
+  },
+  "learningExperience": {
+    "recommendationReasons": {
+      "consecutive_incorrect_checks": "连续多次检测回答错误",
+      "did_not_join": "未加入课程",
+      "evidence_backed_misconception": "证据表明存在误解",
+      "no_check_in_evidence": "检测未发现问题",
+      "unknown": "原因不可用"
+    }
   }
 }

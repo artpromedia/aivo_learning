@@ -48,12 +48,16 @@ export function ConsentFacts({
           <h5>{t("revocations")}</h5>
           {read.data.revocations.length ? (
             <ul>
-              {read.data.revocations.map((event, index) => (
-                <li key={index} className="my-2">
-                  {copy("fields.actorUnknown")} · {event.actorRole ?? missing} ·{" "}
-                  {event.reason ?? missing} · {date(event.at)}
-                </li>
-              ))}
+              {read.data.revocations.map((event, index) => {
+                // Free-form text from the audit event's details, not a wire code.
+                const auditedReason = event.reason ?? missing;
+                return (
+                  <li key={index} className="my-2">
+                    {copy("fields.actorUnknown")} · {event.actorRole ?? missing} ·{" "}
+                    {auditedReason} · {date(event.at)}
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p>{t("noEvidence")}</p>

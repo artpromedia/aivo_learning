@@ -1,0 +1,84 @@
+{
+  "kind": "aivo.k12-subdomain-tags/1",
+  "subject": "social",
+  "tags": {
+    "casel.g1.self_awareness.body_clues": {
+      "subDomain": "self-awareness"
+    },
+    "casel.g1.self_management.calm_choice": {
+      "subDomain": "self-management"
+    },
+    "casel.g1.social_awareness.friend_feelings": {
+      "subDomain": "social-awareness"
+    },
+    "casel.g2.decision.stop_think": {
+      "subDomain": "responsible-decision-making"
+    },
+    "casel.g2.relationship.kind_words": {
+      "subDomain": "relationship-skills"
+    },
+    "casel.k2.decision.safe": {
+      "subDomain": "responsible-decision-making"
+    },
+    "casel.k2.relationship.share": {
+      "subDomain": "relationship-skills"
+    },
+    "casel.k2.self_awareness.feelings": {
+      "subDomain": "self-awareness"
+    },
+    "casel.k2.self_management.calm": {
+      "subDomain": "self-management"
+    },
+    "casel.k2.social_awareness.perspective": {
+      "subDomain": "social-awareness"
+    },
+    "casel.rdm.choices.5": {
+      "subDomain": "responsible-decision-making"
+    },
+    "casel.rdm.civic.12": {
+      "subDomain": "responsible-decision-making"
+    },
+    "casel.rdm.evaluate.9": {
+      "subDomain": "responsible-decision-making"
+    },
+    "casel.rs.collab.10": {
+      "subDomain": "relationship-skills"
+    },
+    "casel.rs.communicate.4": {
+      "subDomain": "relationship-skills"
+    },
+    "casel.rs.conflict.7": {
+      "subDomain": "relationship-skills"
+    },
+    "casel.sa.feelings.3": {
+      "subDomain": "self-awareness"
+    },
+    "casel.sa.identity.9": {
+      "subDomain": "self-awareness"
+    },
+    "casel.sa.strengths.6": {
+      "subDomain": "self-awareness"
+    },
+    "casel.sm.cope.4": {
+      "subDomain": "self-management"
+    },
+    "casel.sm.goals.7": {
+      "subDomain": "self-management"
+    },
+    "casel.sm.stress.10": {
+      "subDomain": "self-management"
+    },
+    "casel.soa.diversity.8": {
+      "subDomain": "social-awareness"
+    },
+    "casel.soa.empathy.5": {
+      "subDomain": "social-awareness"
+    },
+    "casel.soa.systems.11": {
+      "subDomain": "social-awareness"
+    },
+    "prek.sel.name-feeling": {
+      "subDomain": "self-awareness"
+    }
+  }
+}

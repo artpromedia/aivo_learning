@@ -29,6 +29,12 @@ const STATE_CHIPS: Record<string, { glyph: string; label: string; className: str
   denied: { glyph: "⚠", label: "Not permitted", className: "bg-rose-50 text-rose-800" },
 };
 
+/** Reviewed copy for the non-available states, keyed by the wire state. */
+const STATE_WHY: Record<string, string> = {
+  redacted: "The content is withheld for this viewer under the record's redaction rules.",
+  unavailable: "The cited record cannot be resolved into a readable preview yet.",
+};
+
 function StateChip({ state }: { state: keyof typeof STATE_CHIPS }) {
   const chip = STATE_CHIPS[state];
   return (
@@ -176,10 +182,10 @@ export function EvidencePreview({
                   <dd className="inline">{fetch.preview.version}</dd>
                 </div>
               )}
-              {fetch.preview.state !== "available" && fetch.preview.reason && (
+              {STATE_WHY[fetch.preview.state] && (
                 <div>
                   <dt className="inline font-bold text-ink">Why: </dt>
-                  <dd className="inline">{fetch.preview.reason}</dd>
+                  <dd className="inline">{STATE_WHY[fetch.preview.state]}</dd>
                 </div>
               )}
             </dl>

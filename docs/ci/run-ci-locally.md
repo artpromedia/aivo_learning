@@ -12,7 +12,7 @@ changes, this page is wrong until it is re-read.
 | workflow | push trigger | what it runs |
 | --- | --- | --- |
 | `ci.yml` | `main`, PRs, `workflow_dispatch` | verify-static, verify-web-test (4 shards), verify-test, verify-build, six `db-certification-*` legs, coverage-matrix, migration-cycle, model-program-integration, model-plane-network-policy, billing-integration, infra-integration, admin-svc-district-certification, real-service-journeys, release-gate, python-validate (5 services + ml), explainer-render-worker-image, agent-eval (non-main pushes only) |
-| `e2e.yml` | `main`, PRs, nightly, `workflow_dispatch` | api-lanes, ui-journeys (20 lanes), learning-loop, lms-passback, ix03-journeys |
+| `e2e.yml` | `main`, PRs, nightly, `workflow_dispatch` | api-lanes, ui-journeys (21 lanes), learning-loop, lms-passback, ix03-journeys |
 | `e2e-realinfra.yml` | `main`, PRs, nightly, `workflow_dispatch` | Playwright `tests/realinfra`, reports-svc artifact-store test, k6 smoke |
 | `gitleaks.yml` | `main`, PRs | gitleaks (required check `scan`) |
 | `security.yml` | `main`, PRs, weekly | gitleaks (again), trivy fs/config, kubeconform + kube-linter, actionlint + zizmor, syft SBOM |
@@ -162,7 +162,7 @@ cd e2e && npm run typecheck && npx playwright test --project=api
 cd e2e && npx playwright test tests/ui/<spec>.ui.spec.ts --project=ui-chromium
 ```
 
-The ui-journeys matrix runs twenty explicit spec lists; the `specs:` entries
+The ui-journeys matrix runs twenty-one explicit spec lists; the `specs:` entries
 in `e2e.yml` name them. `pnpm e2e:iep-canonical`, `e2e:golden-journey`,
 `e2e:learning-loop`, `e2e:lms-passback` and `e2e:ix03` (Python 3.11) are the
 remaining e2e jobs.

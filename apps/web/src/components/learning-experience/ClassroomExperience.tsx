@@ -236,7 +236,7 @@ export function TeacherTeachPrepare({ enabled = true }: { enabled?: boolean }) {
     {prepare && <>
       <section className="rounded-2xl border border-default bg-card p-4">
         <h2 className="text-lg font-bold">{prepare.assignment.title}</h2>
-        <p className="text-sm">{prepare.assignment.subject} · {t("assignmentState")}: {prepare.assignment.status}</p>
+        <p className="text-sm">{prepare.assignment.subject} · {t("assignmentState")}: {t(assignmentStatusTranslation[prepare.assignment.status] ?? "assignmentStatusValues.unknown")}</p>
         <h3 className="mt-4 font-bold">{t("learners")}</h3>
         <ul className="mt-2 divide-y divide-default">{prepare.learners.filter((learner) => learner.inAssignment).map((learner) => <li key={learner.learnerId} className="py-3">
           <p className="font-bold">{learner.displayName}</p>
@@ -447,8 +447,8 @@ export function TeacherTeachReview({ sessionId, enabled = true }: { sessionId: s
     <p>{review.assignment.title} · {t("attendance")}: {Object.entries(review.attendance).map(([status, count]) => `${t(`attendanceValues.${status}`)} ${count}`).join(" · ")}</p>
     <section><h2 className="font-bold">{t("nextTeaching")}</h2><ul className="space-y-3">{review.nextTeaching.map((item, index) => <li key={`${item.kind}:${index}`} className="rounded-xl border border-default p-3">
       <h3 className="font-semibold">{localizedRecommendationKinds.has(item.kind) ? tRecommendation(item.kind) : item.title}</h3>
-      <p>{item.reason}</p>
-      {item.approveVia && <button type="button" disabled={approved.includes(`${item.kind}:${index}`)} onClick={() => void approve(index)} className="mt-2 min-h-11 rounded-xl border px-3 font-bold">{approved.includes(`${item.kind}:${index}`) ? t("applied", { count: 1 }) : t("approveAssignment", { title: typeof item.approveVia.body.title === "string" ? item.approveVia.body.title : item.kind })}</button>}
+      <p>{t(recommendationReasonTranslation[item.reason] ?? "recommendationReasons.unknown")}</p>
+      {item.approveVia && <button type="button" disabled={approved.includes(`${item.kind}:${index}`)} onClick={() => void approve(index)} className="mt-2 min-h-11 rounded-xl border px-3 font-bold">{approved.includes(`${item.kind}:${index}`) ? t("applied", { count: 1 }) : t("approveAssignment", { title: typeof item.approveVia.body.title === "string" ? item.approveVia.body.title : localizedRecommendationKinds.has(item.kind) ? tRecommendation(item.kind) : item.title })}</button>}
     </li>)}</ul></section>
     <section><h2 className="font-bold">{t("misconceptions")}</h2><ul>{review.misconceptions.map((item) => <li key={item.misconceptionId}>{item.label} ({item.evidenceCount})</li>)}</ul></section>
     <section><h2 className="font-bold">{t("checkIns")}</h2><ul>{review.needsCheckIn.map((item) => <li key={item.learnerId}>{item.displayName}</li>)}</ul></section>
@@ -500,6 +500,19 @@ const freshnessTranslation: Record<ClassroomLearnerSignal["signals"][number]["fr
   aging: "freshnessValues.aging",
   stale: "freshnessValues.stale",
   unavailable: "freshnessValues.unavailable",
+};
+
+const assignmentStatusTranslation: Record<string, ClassroomTranslationKey> = {
+  active: "assignmentStatusValues.active",
+  withdrawn: "assignmentStatusValues.withdrawn",
+  archived: "assignmentStatusValues.archived",
+};
+
+const recommendationReasonTranslation: Record<string, ClassroomTranslationKey> = {
+  consecutive_incorrect_checks: "recommendationReasons.consecutive_incorrect_checks",
+  did_not_join: "recommendationReasons.did_not_join",
+  evidence_backed_misconception: "recommendationReasons.evidence_backed_misconception",
+  no_check_in_evidence: "recommendationReasons.no_check_in_evidence",
 };
 export function ClassroomLearnerBanner({
   assignmentId,

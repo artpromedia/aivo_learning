@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && node typecheck-guards.mjs",
     "test:headed": "playwright test --headed",
     "test:learner-redesign-a11y": "playwright test tests/ui/learner-redesign-a11y.ui.spec.ts --project=ui-chromium",
+    "test:learner-redesign-support-tray": "playwright test tests/ui/learner-redesign-support-tray.ui.spec.ts --project=ui-chromium",
     "test:infra": "playwright test --config playwright.infra.config.ts",
     "test:baseline-readiness": "playwright test --config playwright.baseline.config.ts",
     "test:public-enquiry": "playwright test --config playwright.public-enquiry.config.ts",

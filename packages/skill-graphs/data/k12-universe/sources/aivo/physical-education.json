@@ -1,0 +1,1255 @@
+{
+  "kind": "aivo.k12-universe-source/1",
+  "subject": "physical-education",
+  "entries": [
+    {
+      "id": "u.physical-education.aivo.motor-skills.prek.travel-open-space",
+      "subDomain": "motor-skills",
+      "grade": "PreK",
+      "descriptor": "Travel across open space (walking, crawling, or wheeling) without bumping into people or objects"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.prek.roll-ball-target",
+      "subDomain": "motor-skills",
+      "grade": "PreK",
+      "descriptor": "Roll or push a large ball toward a partner or big target a few feet away"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.prek.hold-steady-balance",
+      "subDomain": "motor-skills",
+      "grade": "PreK",
+      "descriptor": "Hold a steady balance on a chosen base (feet, seat, or hands and knees) for three seconds"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.k.stop-start-signal",
+      "subDomain": "motor-skills",
+      "grade": "K",
+      "descriptor": "Start and stop traveling on a visual or sound signal while keeping body control"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.k.toss-beanbag-underhand",
+      "subDomain": "motor-skills",
+      "grade": "K",
+      "descriptor": "Toss a beanbag underhand into a large target zone from a short distance"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.k.trap-large-ball",
+      "subDomain": "motor-skills",
+      "grade": "K",
+      "descriptor": "Trap or catch a large, slow ball against the body, lap tray, or chest"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.1.jump-land-control",
+      "subDomain": "motor-skills",
+      "grade": "1",
+      "descriptor": "Jump forward and land with bent knees, or make a quick push-and-stop, five times in a row with control"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.1.underhand-throw-opposition",
+      "subDomain": "motor-skills",
+      "grade": "1",
+      "descriptor": "Throw a beanbag underhand to a target, stepping or leaning forward on the opposite side"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.1.kick-stationary-ball",
+      "subDomain": "motor-skills",
+      "grade": "1",
+      "descriptor": "Kick or strike a stationary ball forward toward open space from standing or seated position"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.2.patterned-travel-beat",
+      "subDomain": "motor-skills",
+      "grade": "2",
+      "descriptor": "Gallop, skip, or keep a patterned push rhythm while traveling to a steady beat"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.2.catch-hands-only",
+      "subDomain": "motor-skills",
+      "grade": "2",
+      "descriptor": "Catch a gently tossed ball with hands only, without trapping it against the body"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.2.dribble-in-place",
+      "subDomain": "motor-skills",
+      "grade": "2",
+      "descriptor": "Dribble a ball with one hand while staying in place, five bounces in a row"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.3.dribble-while-traveling",
+      "subDomain": "motor-skills",
+      "grade": "3",
+      "descriptor": "Dribble a ball with hands or feet while traveling slowly, keeping it within reach"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.3.overhand-throw-target",
+      "subDomain": "motor-skills",
+      "grade": "3",
+      "descriptor": "Throw overhand to a wall or large target with side-to-target setup and follow-through"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.3.paddle-strike-up",
+      "subDomain": "motor-skills",
+      "grade": "3",
+      "descriptor": "Strike a balloon or lightweight ball upward with a short paddle, keeping it going for three hits"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.4.dribble-around-obstacles",
+      "subDomain": "motor-skills",
+      "grade": "4",
+      "descriptor": "Dribble with preferred hand or feet around cones or markers without losing control"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.4.pass-moving-partner",
+      "subDomain": "motor-skills",
+      "grade": "4",
+      "descriptor": "Throw a leading pass to a slowly moving partner and catch their return pass"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.4.strike-long-implement",
+      "subDomain": "motor-skills",
+      "grade": "4",
+      "descriptor": "Strike a ball from a tee or bounce with a bat or long paddle toward a target area"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.5.combine-skills-game",
+      "subDomain": "motor-skills",
+      "grade": "5",
+      "descriptor": "Combine dribbling, passing, and receiving while moving in a small-sided practice game"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.5.underhand-serve-court",
+      "subDomain": "motor-skills",
+      "grade": "5",
+      "descriptor": "Serve a lightweight ball underhand over a low net or line into the target court"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.5.adjust-catch-height",
+      "subDomain": "motor-skills",
+      "grade": "5",
+      "descriptor": "Throw and catch with smooth full-body form in a drill, adjusting to high, low, and wide passes"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.6.pass-receive-moving",
+      "subDomain": "motor-skills",
+      "grade": "6",
+      "descriptor": "Pass and receive on the move in an invasion game, leading the receiver into open space"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.6.sustain-cooperative-rally",
+      "subDomain": "motor-skills",
+      "grade": "6",
+      "descriptor": "Sustain a cooperative rally of four or more hits in a net or wall game"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.6.specialized-skill-drill",
+      "subDomain": "motor-skills",
+      "grade": "6",
+      "descriptor": "Perform a chosen specialized skill (lay-up, forearm pass, push stroke) with consistent form in drills"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.7.skills-under-pressure",
+      "subDomain": "motor-skills",
+      "grade": "7",
+      "descriptor": "Execute passing and receiving combinations against light defensive pressure"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.7.place-shot-away",
+      "subDomain": "motor-skills",
+      "grade": "7",
+      "descriptor": "Strike or place a ball away from an opponent into open court space during rally play"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.7.evade-defender-move",
+      "subDomain": "motor-skills",
+      "grade": "7",
+      "descriptor": "Use a feint, pivot, or speed change to get free from a defender in a practice game"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.8.game-skill-control",
+      "subDomain": "motor-skills",
+      "grade": "8",
+      "descriptor": "Apply sport-specific skills with control throughout full small-sided game play"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.8.read-flight-intercept",
+      "subDomain": "motor-skills",
+      "grade": "8",
+      "descriptor": "Rebound or intercept a ball by reading its flight and moving to the catch point early"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.8.serve-target-zones",
+      "subDomain": "motor-skills",
+      "grade": "8",
+      "descriptor": "Serve into chosen zones of the opposite court with a consistent toss and contact point"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.9.lifetime-activity-core",
+      "subDomain": "motor-skills",
+      "grade": "9",
+      "descriptor": "Perform the core skills of a self-selected lifetime activity (tennis, swimming, climbing) in practice settings"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.9.refine-with-feedback",
+      "subDomain": "motor-skills",
+      "grade": "9",
+      "descriptor": "Refine one personal skill using teacher or video feedback on two named technique points"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.10.two-activity-competence",
+      "subDomain": "motor-skills",
+      "grade": "10",
+      "descriptor": "Demonstrate competent form and scoring in two self-selected activities during modified play"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.10.adapt-to-conditions",
+      "subDomain": "motor-skills",
+      "grade": "10",
+      "descriptor": "Adjust skill execution to changing conditions such as wind, surface, fatigue, or opponent speed"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.11.advanced-technique-performance",
+      "subDomain": "motor-skills",
+      "grade": "11",
+      "descriptor": "Execute an advanced technique of a chosen activity (spin serve, flip turn, dynamic move) under game or performance conditions"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.11.transfer-pattern-new",
+      "subDomain": "motor-skills",
+      "grade": "11",
+      "descriptor": "Transfer a practiced movement pattern to a new, related activity and name what carried over"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.12.personal-skill-routine",
+      "subDomain": "motor-skills",
+      "grade": "12",
+      "descriptor": "Design and perform a personal skill routine or round that shows consistent technique under observation"
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.12.teach-skill-peer",
+      "subDomain": "motor-skills",
+      "grade": "12",
+      "descriptor": "Teach a chosen skill to a peer using demonstrations, cues, and step-by-step progressions"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.prek.stay-personal-space",
+      "subDomain": "movement-concepts",
+      "grade": "PreK",
+      "descriptor": "Stay on or near their own spot during group movement, keeping a bubble of space from others"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.prek.fast-slow-cues",
+      "subDomain": "movement-concepts",
+      "grade": "PreK",
+      "descriptor": "Change between fast and slow traveling when shown a picture or hand-signal cue"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.k.travel-three-directions",
+      "subDomain": "movement-concepts",
+      "grade": "K",
+      "descriptor": "Travel forward, backward, and sideways on cue while keeping eyes up and space clear"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.k.high-middle-low",
+      "subDomain": "movement-concepts",
+      "grade": "K",
+      "descriptor": "Move body or arms at high, middle, and low levels when a level is named or shown on a card"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.1.choose-follow-pathways",
+      "subDomain": "movement-concepts",
+      "grade": "1",
+      "descriptor": "Choose and follow straight, curved, and zigzag pathways to cross a space without touching others"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.1.match-tempo-travel",
+      "subDomain": "movement-concepts",
+      "grade": "1",
+      "descriptor": "Match traveling speed to a drumbeat or music tempo, changing when the tempo changes"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.1.strong-light-force",
+      "subDomain": "movement-concepts",
+      "grade": "1",
+      "descriptor": "Show strong and light force with the same action, such as rolling a ball hard and then softly"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.2.combine-concept-sequence",
+      "subDomain": "movement-concepts",
+      "grade": "2",
+      "descriptor": "Combine a direction, a level, and a pathway into one traveling sequence planned on cards first"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.2.mirror-match-partner",
+      "subDomain": "movement-concepts",
+      "grade": "2",
+      "descriptor": "Mirror and match a partner's movements, staying in time and at the same level"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.3.move-into-open-space",
+      "subDomain": "movement-concepts",
+      "grade": "3",
+      "descriptor": "Move into open space during a tag or keep-away game instead of following the crowd"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.3.transfer-weight-sequence",
+      "subDomain": "movement-concepts",
+      "grade": "3",
+      "descriptor": "Transfer weight smoothly between body parts or lean points in a rolling or balancing sequence"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.3.position-words-course",
+      "subDomain": "movement-concepts",
+      "grade": "3",
+      "descriptor": "Travel over, under, around, and through obstacle-course equipment following position words"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.4.create-space-cut",
+      "subDomain": "movement-concepts",
+      "grade": "4",
+      "descriptor": "Create space in a small game by making a sharp cut, pivot, or speed burst away from a defender"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.4.deny-space-goalside",
+      "subDomain": "movement-concepts",
+      "grade": "4",
+      "descriptor": "Reduce an attacker's space by staying between them and the goal or target"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.4.spread-passing-lanes",
+      "subDomain": "movement-concepts",
+      "grade": "4",
+      "descriptor": "Spread out to keep passing lanes open during a three-on-three practice game"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.5.read-play-position",
+      "subDomain": "movement-concepts",
+      "grade": "5",
+      "descriptor": "Position themselves in the field or court before a play based on where the ball is likely to go"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.5.switch-offense-defense",
+      "subDomain": "movement-concepts",
+      "grade": "5",
+      "descriptor": "Switch quickly between offense and defense roles when possession changes in a game"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.5.select-force-path",
+      "subDomain": "movement-concepts",
+      "grade": "5",
+      "descriptor": "Select the force and flight path (high lob, flat drive, soft drop) that fits the target distance"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.6.move-off-ball",
+      "subDomain": "movement-concepts",
+      "grade": "6",
+      "descriptor": "Create and use passing lanes in invasion games by moving when they do not have the ball"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.6.deep-short-placement",
+      "subDomain": "movement-concepts",
+      "grade": "6",
+      "descriptor": "Place shots to deep and short zones to move an opponent out of position in net games"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.6.read-opponent-body",
+      "subDomain": "movement-concepts",
+      "grade": "6",
+      "descriptor": "Read an opponent's body position to anticipate the next pass or shot before it happens"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.7.choose-pass-dribble-shoot",
+      "subDomain": "movement-concepts",
+      "grade": "7",
+      "descriptor": "Choose pass, dribble, or shoot based on defender position and explain the choice afterward"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.7.fast-break-transition",
+      "subDomain": "movement-concepts",
+      "grade": "7",
+      "descriptor": "Attack quickly after a turnover before the defense recovers, using the open lane"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.7.situational-fielding",
+      "subDomain": "movement-concepts",
+      "grade": "7",
+      "descriptor": "Shift fielding positions and back up throws based on the game situation and batter"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.8.transfer-tactics-categories",
+      "subDomain": "movement-concepts",
+      "grade": "8",
+      "descriptor": "Compare tactics that transfer across game categories and apply one in an unfamiliar game"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.8.diagnose-tactical-problem",
+      "subDomain": "movement-concepts",
+      "grade": "8",
+      "descriptor": "Identify a tactical problem from watching game play and propose an adjustment that fixes it"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.9.apply-biomechanics-cue",
+      "subDomain": "movement-concepts",
+      "grade": "9",
+      "descriptor": "Apply a movement principle (follow-through, force summation, stable base) to improve one skill"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.9.structure-practice-session",
+      "subDomain": "movement-concepts",
+      "grade": "9",
+      "descriptor": "Structure a practice with warm-up, focused drill, and game transfer for a chosen skill"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.10.measure-correction-video",
+      "subDomain": "movement-concepts",
+      "grade": "10",
+      "descriptor": "Use video or peer feedback to find one movement error and track the correction over two sessions"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.10.justify-match-plan",
+      "subDomain": "movement-concepts",
+      "grade": "10",
+      "descriptor": "Select and justify tactics for a match plan against a known opponent or course condition"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.11.prioritize-training-focus",
+      "subDomain": "movement-concepts",
+      "grade": "11",
+      "descriptor": "Analyze their own performance data or footage to choose the next training priority"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.11.adapt-to-constraints",
+      "subDomain": "movement-concepts",
+      "grade": "11",
+      "descriptor": "Adapt technique and tactics to constraints such as rule changes, equipment, or accessibility needs"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.12.coach-officiate-game",
+      "subDomain": "movement-concepts",
+      "grade": "12",
+      "descriptor": "Coach or officiate a small-sided game, applying rules, positioning, and tactical guidance"
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.12.decode-new-activity",
+      "subDomain": "movement-concepts",
+      "grade": "12",
+      "descriptor": "Break an unfamiliar activity into familiar movement concepts and build a plan to learn it"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.k.feel-fast-heartbeat",
+      "subDomain": "fitness",
+      "grade": "K",
+      "descriptor": "Place a hand on their chest after active play and point to the picture showing a fast heartbeat"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.k.stay-active-song",
+      "subDomain": "fitness",
+      "grade": "K",
+      "descriptor": "Stay active through a two-to-three-minute movement song or game in their own movement style"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.1.mark-body-signals",
+      "subDomain": "fitness",
+      "grade": "1",
+      "descriptor": "Mark on a picture chart how their body feels after activity: breathing, warmth, and energy"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.1.pick-muscle-work",
+      "subDomain": "fitness",
+      "grade": "1",
+      "descriptor": "Pick which pictured activities make muscles work hard (climbing, pushing, pulling) and try one"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.2.sort-fitness-helpers",
+      "subDomain": "fitness",
+      "grade": "2",
+      "descriptor": "Sort activity cards into heart helpers, muscle builders, and stretchers"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.2.track-active-week",
+      "subDomain": "fitness",
+      "grade": "2",
+      "descriptor": "Color in a tracker for each block of active play they complete across a week"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.3.compare-pulse-numbers",
+      "subDomain": "fitness",
+      "grade": "3",
+      "descriptor": "Count their pulse or use a monitor before and after activity and compare the two numbers"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.3.warmup-what-ready",
+      "subDomain": "fitness",
+      "grade": "3",
+      "descriptor": "Perform a simple warm-up and tell or show what it gets ready: heart, muscles, and joints"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.4.label-circuit-stations",
+      "subDomain": "fitness",
+      "grade": "4",
+      "descriptor": "Complete a fitness circuit and label each station with the fitness component it works"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.4.hold-safe-stretches",
+      "subDomain": "fitness",
+      "grade": "4",
+      "descriptor": "Hold safe stretches for major muscle groups after activity, breathing steadily throughout"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.5.self-assess-set-goal",
+      "subDomain": "fitness",
+      "grade": "5",
+      "descriptor": "Complete an age-appropriate fitness self-assessment and set one private, self-referenced goal"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.5.rate-intensity-talk-test",
+      "subDomain": "fitness",
+      "grade": "5",
+      "descriptor": "Rate activity intensity with a talk test or effort scale and sort activities by intensity level"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.6.describe-week-fitt",
+      "subDomain": "fitness",
+      "grade": "6",
+      "descriptor": "Describe one week of their own activity using the FITT parts: frequency, intensity, time, type"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.6.log-sixty-minutes",
+      "subDomain": "fitness",
+      "grade": "6",
+      "descriptor": "Keep a one-week activity log and mark where it meets the 60-minutes-a-day guideline"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.7.design-lead-warmup",
+      "subDomain": "fitness",
+      "grade": "7",
+      "descriptor": "Design and lead a warm-up with a pulse raiser, dynamic moves, and activity-specific prep"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.7.adjust-fitt-element",
+      "subDomain": "fitness",
+      "grade": "7",
+      "descriptor": "Adjust one FITT element to move toward a personal goal and record the change for two weeks"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.8.create-fitness-plan",
+      "subDomain": "fitness",
+      "grade": "8",
+      "descriptor": "Create a multi-week personal fitness plan built from activities they can access and enjoy"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.8.monitor-with-rpe",
+      "subDomain": "fitness",
+      "grade": "8",
+      "descriptor": "Monitor workouts with a rating-of-perceived-exertion scale and adjust intensity to match the plan"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.9.apply-training-principles",
+      "subDomain": "fitness",
+      "grade": "9",
+      "descriptor": "Apply overload, progression, and specificity to update their personal plan after a plateau"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.9.carry-out-plan-reflect",
+      "subDomain": "fitness",
+      "grade": "9",
+      "descriptor": "Carry out their fitness plan for a grading period and reflect on energy, mood, and progress"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.10.design-goal-sessions",
+      "subDomain": "fitness",
+      "grade": "10",
+      "descriptor": "Design separate training sessions for endurance, strength, and flexibility goals"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.10.interpret-health-referenced",
+      "subDomain": "fitness",
+      "grade": "10",
+      "descriptor": "Interpret their own assessment results against health-referenced standards, not appearance"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.11.evaluate-fitness-claims",
+      "subDomain": "fitness",
+      "grade": "11",
+      "descriptor": "Evaluate a fitness product, app, or trend claim using evidence and cost-benefit reasoning"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.11.plan-training-blocks",
+      "subDomain": "fitness",
+      "grade": "11",
+      "descriptor": "Plan training blocks that vary intensity and recovery across a season or semester"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.12.design-yearlong-wellness",
+      "subDomain": "fitness",
+      "grade": "12",
+      "descriptor": "Design a year-long wellness plan that fits their post-graduation schedule, budget, and access"
+    },
+    {
+      "id": "u.physical-education.aivo.fitness.12.counter-activity-barriers",
+      "subDomain": "fitness",
+      "grade": "12",
+      "descriptor": "Identify their likely barriers to staying active after school and pick workable counter-strategies"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.prek.take-turn-equipment",
+      "subDomain": "personal-social-responsibility",
+      "grade": "PreK",
+      "descriptor": "Take a turn with shared equipment and hand or pass it on when an adult signals"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.prek.stop-look-adult",
+      "subDomain": "personal-social-responsibility",
+      "grade": "PreK",
+      "descriptor": "Stop moving and look to the adult when the stop signal is given"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.k.follow-picture-rules",
+      "subDomain": "personal-social-responsibility",
+      "grade": "K",
+      "descriptor": "Follow two or three simple activity rules, shown with picture cues, during a group game"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.k.return-equipment-spot",
+      "subDomain": "personal-social-responsibility",
+      "grade": "K",
+      "descriptor": "Return equipment to its labeled spot when the activity ends"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.k.wait-for-turn",
+      "subDomain": "personal-social-responsibility",
+      "grade": "K",
+      "descriptor": "Wait in a line or on a spot for a turn without pushing in"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.1.rotate-without-reminders",
+      "subDomain": "personal-social-responsibility",
+      "grade": "1",
+      "descriptor": "Take turns and rotate stations without adult reminders"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.1.change-after-cue",
+      "subDomain": "personal-social-responsibility",
+      "grade": "1",
+      "descriptor": "Change a movement after one teacher cue, such as softer landing or eyes up"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.2.share-partner-task",
+      "subDomain": "personal-social-responsibility",
+      "grade": "2",
+      "descriptor": "Work with an assigned partner to finish a cooperative task, sharing roles and equipment"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.2.friendly-game-ending",
+      "subDomain": "personal-social-responsibility",
+      "grade": "2",
+      "descriptor": "Finish a game with a friendly ending routine (high-five, wave, or sign) whether they win or lose"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.3.fill-rotating-role",
+      "subDomain": "personal-social-responsibility",
+      "grade": "3",
+      "descriptor": "Fill a rotating role (leader, equipment helper, scorekeeper) in a small group activity"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.3.settle-disputes-signals",
+      "subDomain": "personal-social-responsibility",
+      "grade": "3",
+      "descriptor": "Use agreed words or signals to settle equipment and boundary disputes before calling the teacher"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.3.encourage-teammate",
+      "subDomain": "personal-social-responsibility",
+      "grade": "3",
+      "descriptor": "Give a specific compliment or encouragement sign to a teammate during play"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.4.pass-to-everyone",
+      "subDomain": "personal-social-responsibility",
+      "grade": "4",
+      "descriptor": "Choose inclusive actions, like passing to everyone, so all skill levels take part in the game"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.4.honest-self-calls",
+      "subDomain": "personal-social-responsibility",
+      "grade": "4",
+      "descriptor": "Make honest calls on their own fouls and lines in student-officiated games"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.5.show-activity-etiquette",
+      "subDomain": "personal-social-responsibility",
+      "grade": "5",
+      "descriptor": "Show the etiquette of a new activity, like waiting for a clear fairway or rotating courts, unprompted"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.5.adapt-game-everybody",
+      "subDomain": "personal-social-responsibility",
+      "grade": "5",
+      "descriptor": "Suggest and try a rule or equipment change so a game works for every body in the group"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.6.practice-without-supervision",
+      "subDomain": "personal-social-responsibility",
+      "grade": "6",
+      "descriptor": "Stay on task and keep practicing during station work without direct supervision"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.6.accept-official-calls",
+      "subDomain": "personal-social-responsibility",
+      "grade": "6",
+      "descriptor": "Accept officials' calls during play, using the agreed process to question one respectfully"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.7.lead-drill-station",
+      "subDomain": "personal-social-responsibility",
+      "grade": "7",
+      "descriptor": "Lead a warm-up or drill station for classmates, giving clear cues and feedback"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.7.strength-improvement-feedback",
+      "subDomain": "personal-social-responsibility",
+      "grade": "7",
+      "descriptor": "Give a peer one strength and one improvement cue after watching their practice trial"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.8.conflict-routine-play",
+      "subDomain": "personal-social-responsibility",
+      "grade": "8",
+      "descriptor": "Apply a conflict-resolution routine (pause, listen, restate, agree) during competitive play"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.8.design-inclusive-game",
+      "subDomain": "personal-social-responsibility",
+      "grade": "8",
+      "descriptor": "Design a game modification that keeps challenge while players with different needs compete together"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.9.compete-with-composure",
+      "subDomain": "personal-social-responsibility",
+      "grade": "9",
+      "descriptor": "Model rule-following and composure in competition, including when behind or provoked"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.9.mentor-newer-player",
+      "subDomain": "personal-social-responsibility",
+      "grade": "9",
+      "descriptor": "Mentor a newer or younger player through a skill, adjusting support to their pace"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.10.run-inclusive-session",
+      "subDomain": "personal-social-responsibility",
+      "grade": "10",
+      "descriptor": "Organize and run an inclusive activity session for a small group, handling setup and roles"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.10.self-evaluate-conduct",
+      "subDomain": "personal-social-responsibility",
+      "grade": "10",
+      "descriptor": "Evaluate their own behavior in competition with a rubric and set one conduct goal"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.11.sustain-leadership-role",
+      "subDomain": "personal-social-responsibility",
+      "grade": "11",
+      "descriptor": "Carry a sustained leadership role (captain, official, event helper) across several class sessions"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.11.advocate-access-need",
+      "subDomain": "personal-social-responsibility",
+      "grade": "11",
+      "descriptor": "Advocate for a teammate's access need, such as adapted equipment or a rule adjustment"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.12.plan-activity-event",
+      "subDomain": "personal-social-responsibility",
+      "grade": "12",
+      "descriptor": "Plan and help run a class or community activity event, covering roles, inclusion, and logistics"
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.12.join-activity-community",
+      "subDomain": "personal-social-responsibility",
+      "grade": "12",
+      "descriptor": "Evaluate how they will stay connected to activity communities after graduation and commit to one first step"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.k.sort-food-groups",
+      "subDomain": "nutrition",
+      "grade": "K",
+      "descriptor": "Sort picture cards of foods into simple groups like fruits, vegetables, and grains"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.k.choose-water-play",
+      "subDomain": "nutrition",
+      "grade": "K",
+      "descriptor": "Choose the water picture or get a drink of water after active play when offered choices"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.1.match-food-jobs",
+      "subDomain": "nutrition",
+      "grade": "1",
+      "descriptor": "Match pictured foods to what they help the body do: grow, move, or stay well"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.1.mark-tasting-chart",
+      "subDomain": "nutrition",
+      "grade": "1",
+      "descriptor": "Mark new foods they tasted this month on a class tasting chart"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.2.build-balanced-plate",
+      "subDomain": "nutrition",
+      "grade": "2",
+      "descriptor": "Build a pretend meal on a plate model using foods from several food groups"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.2.show-hunger-fullness",
+      "subDomain": "nutrition",
+      "grade": "2",
+      "descriptor": "Tell or show when their body feels hungry or full using a simple hunger scale"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.3.find-serving-size",
+      "subDomain": "nutrition",
+      "grade": "3",
+      "descriptor": "Find the serving size and servings-per-container on a food label"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.3.plan-water-timing",
+      "subDomain": "nutrition",
+      "grade": "3",
+      "descriptor": "Plan when to drink water before, during, and after a game or practice"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.4.time-food-activity",
+      "subDomain": "nutrition",
+      "grade": "4",
+      "descriptor": "Match meal and snack timing to activity, like eating a snack about an hour before practice"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.4.plan-recovery-snack",
+      "subDomain": "nutrition",
+      "grade": "4",
+      "descriptor": "Plan an after-activity snack that includes a carbohydrate and a protein they like"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.5.compare-two-labels",
+      "subDomain": "nutrition",
+      "grade": "5",
+      "descriptor": "Compare two similar products using label numbers for sugar, sodium, and fiber"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.5.plan-day-menu",
+      "subDomain": "nutrition",
+      "grade": "5",
+      "descriptor": "Plan one day of meals and snacks that includes all food groups and foods they enjoy"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.6.explain-energy-nutrients",
+      "subDomain": "nutrition",
+      "grade": "6",
+      "descriptor": "Explain how food fuels activity and growth, naming what carbohydrates, protein, and fat each do"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.6.plan-morning-fuel",
+      "subDomain": "nutrition",
+      "grade": "6",
+      "descriptor": "Describe how skipping meals can affect energy and focus, and plan a realistic morning option"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.7.test-ad-claims",
+      "subDomain": "nutrition",
+      "grade": "7",
+      "descriptor": "Evaluate an ad or influencer claim about a food or drink against its label evidence"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.7.water-versus-sports-drink",
+      "subDomain": "nutrition",
+      "grade": "7",
+      "descriptor": "Decide when water meets activity needs and when long, intense events change the choice"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.8.plan-game-day-meals",
+      "subDomain": "nutrition",
+      "grade": "8",
+      "descriptor": "Plan meals and snacks for a practice or game day, timing them around the activity"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.8.iron-calcium-sources",
+      "subDomain": "nutrition",
+      "grade": "8",
+      "descriptor": "Identify food sources of iron and calcium and explain why needs rise during adolescence"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.9.review-week-nonjudgment",
+      "subDomain": "nutrition",
+      "grade": "9",
+      "descriptor": "Review their own week of eating without judgment and note patterns in energy and hunger"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.9.build-hydration-plan",
+      "subDomain": "nutrition",
+      "grade": "9",
+      "descriptor": "Build a personal hydration plan for training in heat, including early signs of dehydration"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.10.judge-diet-evidence",
+      "subDomain": "nutrition",
+      "grade": "10",
+      "descriptor": "Evaluate a popular diet or supplement claim using evidence quality, not before-and-after photos"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.10.spot-harm-get-help",
+      "subDomain": "nutrition",
+      "grade": "10",
+      "descriptor": "Identify warning signs that eating or exercise habits are harming wellbeing and name confidential help options"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.11.plan-budget-culture-week",
+      "subDomain": "nutrition",
+      "grade": "11",
+      "descriptor": "Plan a week of meals that fits a set budget and honors family or cultural food traditions"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.11.prepare-simple-meal",
+      "subDomain": "nutrition",
+      "grade": "11",
+      "descriptor": "Prepare a simple balanced meal or snack using basic kitchen skills and safe food handling"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.12.design-adult-eating",
+      "subDomain": "nutrition",
+      "grade": "12",
+      "descriptor": "Design a realistic personal eating approach for life after graduation, including shopping and quick meals"
+    },
+    {
+      "id": "u.physical-education.aivo.nutrition.12.vet-information-sources",
+      "subDomain": "nutrition",
+      "grade": "12",
+      "descriptor": "Judge the credibility of nutrition information sources and pick two reliable ones to keep using"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.k.belly-breaths-cue",
+      "subDomain": "mental-emotional-health",
+      "grade": "K",
+      "descriptor": "Take three slow belly breaths following a visual cue card when feeling upset"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.k.point-feeling-body",
+      "subDomain": "mental-emotional-health",
+      "grade": "K",
+      "descriptor": "Point to where on a body outline they feel a named emotion like mad or excited"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.1.use-calm-space",
+      "subDomain": "mental-emotional-health",
+      "grade": "1",
+      "descriptor": "Use a calm-down space routine (choose a tool, use it, rejoin) with one adult prompt"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.1.chart-feelings-movement",
+      "subDomain": "mental-emotional-health",
+      "grade": "1",
+      "descriptor": "Mark on a chart how they feel before and after movement time"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.2.sort-easy-stressful",
+      "subDomain": "mental-emotional-health",
+      "grade": "2",
+      "descriptor": "Sort picture situations into feels-easy and feels-stressful piles for themselves"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.2.pick-calming-strategy",
+      "subDomain": "mental-emotional-health",
+      "grade": "2",
+      "descriptor": "Choose between two calming strategies (breathing, stretching, quiet counting) and use one when prompted"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.3.track-mood-activity",
+      "subDomain": "mental-emotional-health",
+      "grade": "3",
+      "descriptor": "Track mood and energy before and after active play for a week and describe the pattern"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.3.practice-asking-help",
+      "subDomain": "mental-emotional-health",
+      "grade": "3",
+      "descriptor": "Name their trusted adults and practice asking one for help with a worry"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.4.spot-stress-signals",
+      "subDomain": "mental-emotional-health",
+      "grade": "4",
+      "descriptor": "Identify their own early stress signals, like tight shoulders, stomachaches, or a short temper"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.4.swap-helpful-thought",
+      "subDomain": "mental-emotional-health",
+      "grade": "4",
+      "descriptor": "Replace an unhelpful thought with a practiced helpful phrase during a hard task"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.5.self-run-breathing",
+      "subDomain": "mental-emotional-health",
+      "grade": "5",
+      "descriptor": "Lead themselves through a short mindfulness or breathing routine before a test or game"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.5.map-support-network",
+      "subDomain": "mental-emotional-health",
+      "grade": "5",
+      "descriptor": "Map their support network of peers and adults for different kinds of problems"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.6.sort-coping-strategies",
+      "subDomain": "mental-emotional-health",
+      "grade": "6",
+      "descriptor": "Explain what stress does in the body and sort their own coping strategies into helpful and harmful"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.6.build-coping-menu",
+      "subDomain": "mental-emotional-health",
+      "grade": "6",
+      "descriptor": "Build a personal coping menu of five strategies and track which ones they actually use"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.7.know-when-seek-help",
+      "subDomain": "mental-emotional-health",
+      "grade": "7",
+      "descriptor": "Recognize when stress lasts too long or feels too strong and identify when to involve an adult"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.7.name-help-resources",
+      "subDomain": "mental-emotional-health",
+      "grade": "7",
+      "descriptor": "Explain why asking for mental health help is a strength and name school and community resources"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.8.connect-friend-help",
+      "subDomain": "mental-emotional-health",
+      "grade": "8",
+      "descriptor": "Respond to a friend showing distress by listening and connecting them with a trusted adult"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.8.set-media-boundary",
+      "subDomain": "mental-emotional-health",
+      "grade": "8",
+      "descriptor": "Analyze how social media comparison affects mood and set one personal boundary"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.9.plan-stress-week",
+      "subDomain": "mental-emotional-health",
+      "grade": "9",
+      "descriptor": "Create a stress-management plan for a demanding week that includes movement and sleep"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.9.adjust-sleep-habit",
+      "subDomain": "mental-emotional-health",
+      "grade": "9",
+      "descriptor": "Analyze their sleep pattern against teen guidelines and adjust one habit for two weeks"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.10.know-warning-signs",
+      "subDomain": "mental-emotional-health",
+      "grade": "10",
+      "descriptor": "Identify warning signs of depression, anxiety, and suicide risk and the immediate steps to get help"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.10.respond-peer-crisis",
+      "subDomain": "mental-emotional-health",
+      "grade": "10",
+      "descriptor": "Practice supportive responses for a peer in crisis: listen, stay, and tell a trusted adult or crisis line"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.11.protect-recovery-time",
+      "subDomain": "mental-emotional-health",
+      "grade": "11",
+      "descriptor": "Audit their weekly commitments and build a schedule that protects recovery time and sleep"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.11.test-media-change",
+      "subDomain": "mental-emotional-health",
+      "grade": "11",
+      "descriptor": "Evaluate their own media and phone habits against wellbeing research and run a one-week change test"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.12.build-wellbeing-plan",
+      "subDomain": "mental-emotional-health",
+      "grade": "12",
+      "descriptor": "Build a wellbeing plan for life after graduation covering movement, connection, sleep, and help resources"
+    },
+    {
+      "id": "u.physical-education.aivo.mental-emotional-health.12.locate-adult-services",
+      "subDomain": "mental-emotional-health",
+      "grade": "12",
+      "descriptor": "Locate mental health services they could use as an adult, including low-cost and crisis options"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.prek.stay-inside-boundaries",
+      "subDomain": "safety",
+      "grade": "PreK",
+      "descriptor": "Stay inside marked activity boundaries during play, checking for the cones or lines"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.prek.wait-go-signal",
+      "subDomain": "safety",
+      "grade": "PreK",
+      "descriptor": "Wait for the adult's go signal before getting on playground or gym equipment"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.k.follow-playground-pictures",
+      "subDomain": "safety",
+      "grade": "K",
+      "descriptor": "Follow playground rules shown in pictures: feet first on the slide, one at a time, hands to self"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.k.buckle-helmet-first",
+      "subDomain": "safety",
+      "grade": "K",
+      "descriptor": "Put on and buckle a helmet, with help as needed, before riding or rolling activities"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.1.stop-look-listen",
+      "subDomain": "safety",
+      "grade": "1",
+      "descriptor": "Stop, look left-right-left, and listen before crossing at a practice crosswalk"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.1.prep-sun-water",
+      "subDomain": "safety",
+      "grade": "1",
+      "descriptor": "Get ready for outdoor play with a hat or sunscreen routine, water bottle, and shade breaks"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.2.check-report-hazards",
+      "subDomain": "safety",
+      "grade": "2",
+      "descriptor": "Check equipment and space for hazards like wet floors or broken gear and report problems before playing"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.2.show-water-rules",
+      "subDomain": "safety",
+      "grade": "2",
+      "descriptor": "State and show water-safety rules: adult watching, feet-first entry, life jacket on boats"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.3.signal-shoulder-check",
+      "subDomain": "safety",
+      "grade": "3",
+      "descriptor": "Use hand signals and shoulder checks while riding or rolling on a practice course"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.3.take-heat-breaks",
+      "subDomain": "safety",
+      "grade": "3",
+      "descriptor": "Recognize when to take water and shade breaks during hot-weather activity"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.4.respond-minor-injury",
+      "subDomain": "safety",
+      "grade": "4",
+      "descriptor": "Respond to a minor injury: stop play, tell an adult, and apply pressure or ice as directed"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.4.practice-safe-landing",
+      "subDomain": "safety",
+      "grade": "4",
+      "descriptor": "Practice safe landing and falling techniques onto mats to protect the head and wrists"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.5.report-head-bumps",
+      "subDomain": "safety",
+      "grade": "5",
+      "descriptor": "Recognize concussion signs after a head bump and insist on reporting it to an adult"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.5.warmup-lowers-risk",
+      "subDomain": "safety",
+      "grade": "5",
+      "descriptor": "Prepare the body before vigorous activity with a gradual warm-up to lower injury risk"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.6.fit-protective-gear",
+      "subDomain": "safety",
+      "grade": "6",
+      "descriptor": "Select and fit the right protective gear for an activity, from pads to mouthguards"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.6.spot-heat-illness",
+      "subDomain": "safety",
+      "grade": "6",
+      "descriptor": "Identify signs of heat exhaustion in themselves or teammates and take cool-down steps"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.7.first-aid-minor",
+      "subDomain": "safety",
+      "grade": "7",
+      "descriptor": "Demonstrate first aid for minor cuts, sprains, and nosebleeds in a practice scenario"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.7.run-emergency-steps",
+      "subDomain": "safety",
+      "grade": "7",
+      "descriptor": "Carry out emergency action steps: check the scene, get adult help, call 911 with location details"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.8.hands-only-cpr",
+      "subDomain": "safety",
+      "grade": "8",
+      "descriptor": "Perform hands-only CPR steps on a manikin: check, call, push hard and fast in the center of the chest"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.8.walk-through-aed",
+      "subDomain": "safety",
+      "grade": "8",
+      "descriptor": "Locate the nearest AED and walk through its voice-prompted steps on a trainer"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.9.cpr-rate-depth",
+      "subDomain": "safety",
+      "grade": "9",
+      "descriptor": "Demonstrate adult hands-only CPR to assessment criteria on a manikin, including rate and depth"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.9.assess-activity-risks",
+      "subDomain": "safety",
+      "grade": "9",
+      "descriptor": "Assess the risks of a chosen activity and plan gear, rules, and conditions that lower them"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.10.first-aid-skill-checks",
+      "subDomain": "safety",
+      "grade": "10",
+      "descriptor": "Complete first-aid skill checks for bleeding, choking, and shock at certification level"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.10.apply-return-protocol",
+      "subDomain": "safety",
+      "grade": "10",
+      "descriptor": "Apply a return-to-play protocol after a suspected concussion, explaining each stage's purpose"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.11.plan-outdoor-safety",
+      "subDomain": "safety",
+      "grade": "11",
+      "descriptor": "Plan safety for a self-directed outdoor activity: route, weather, buddy, and communication"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.11.catch-overuse-signs",
+      "subDomain": "safety",
+      "grade": "11",
+      "descriptor": "Recognize overtraining and overuse warning signs and adjust training before injury"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.12.coordinate-bystander-response",
+      "subDomain": "safety",
+      "grade": "12",
+      "descriptor": "Act as a prepared bystander in simulated emergencies, coordinating help and care until responders arrive"
+    },
+    {
+      "id": "u.physical-education.aivo.safety.12.build-adult-safety-habits",
+      "subDomain": "safety",
+      "grade": "12",
+      "descriptor": "Build safety habits into their adult activity plan: equipment checks, spotters, and gear replacement"
+    }
+  ],
+  "gaps": []
+}

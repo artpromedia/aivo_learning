@@ -62,6 +62,19 @@ function errorMessage(t: ReturnType<typeof useTranslations>, code?: string) {
   return t("states.unavailable");
 }
 
+/** Receipt `detail.status` wire values (services/family-svc continuity effects)
+ * → reviewed copy; an unrecognised value renders the unknown label, never the
+ * code itself (gate UI-STR-03). */
+const EXTERNAL_STATUS_KEYS: Record<string, string> = {
+  active: "externalStatuses.active",
+  committed: "externalStatuses.committed",
+  dismissed: "externalStatuses.dismissed",
+  ended: "externalStatuses.ended",
+  failed: "externalStatuses.failed",
+  linked: "externalStatuses.linked",
+  unavailable: "externalStatuses.unavailable",
+};
+
 function previewLabel(t: ReturnType<typeof useTranslations>, value: string) {
   const keys: Record<string, string> = {
     profile_basics: "scopes.profile_basics",
@@ -342,7 +355,7 @@ export function ParentContinuityDetail() {
         : ["family_to_school_link", "school_programme_exit", "school_change"].includes(transition.kind)
           ? <Card><Heading>{t("headings.learningRecords")}</Heading><Text style={s.body}>{t(`effects.${transition.kind}.learning`)}</Text><Heading>{t("headings.sharingPermission")}</Heading><Text style={s.body}>{t(`effects.${transition.kind}.sharing`)}</Text></Card>
           : null}
-      <Card><Heading>{t("detail.receipts")}</Heading>{(transitionResult.data?.receipts ?? []).map((receipt) => <View key={receipt.id} style={s.row}><Text style={s.cardTitle}>{previewLabel(t, receipt.effectKind)}</Text><Text style={s.body}>{t("detail.outcome")}: {receipt.outcome}</Text>{typeof receipt.detail?.status === "string" ? <Text style={s.body}>{t("detail.externalStatus")}: {receipt.detail.status}</Text> : null}{receipt.outcome === "not_compensable" ? <Text style={s.error}>{t("errors.notCompensable")}</Text> : null}{receipt.effectKind === "affiliation_updated" && receipt.detail?.status === "unavailable" ? <Text style={s.body}>{t("detail.affiliationUnchanged")}</Text> : null}</View>)}</Card>
+      <Card><Heading>{t("detail.receipts")}</Heading>{(transitionResult.data?.receipts ?? []).map((receipt) => <View key={receipt.id} style={s.row}><Text style={s.cardTitle}>{previewLabel(t, receipt.effectKind)}</Text><Text style={s.body}>{t("detail.outcome")}: {receipt.outcome}</Text>{typeof receipt.detail?.status === "string" ? <Text style={s.body}>{t("detail.externalStatus")}: {t(EXTERNAL_STATUS_KEYS[receipt.detail.status] ?? "externalStatuses.unknown")}</Text> : null}{receipt.outcome === "not_compensable" ? <Text style={s.error}>{t("errors.notCompensable")}</Text> : null}{receipt.effectKind === "affiliation_updated" && receipt.detail?.status === "unavailable" ? <Text style={s.body}>{t("detail.affiliationUnchanged")}</Text> : null}</View>)}</Card>
       {transition.status === "committing" ? <Text style={s.body}>{t("detail.commitPending")}</Text> : null}
       {transition.status === "committed" ? <Text style={s.body}>{t("states.success")}</Text> : null}
       {transition.status === "failed" ? <View style={s.banner}><Text style={s.error}>{t("states.partial")}</Text><Text style={s.body}>{t("detail.commitFailed")}</Text></View> : null}

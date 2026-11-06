@@ -538,6 +538,7 @@ export function ParentContinuityDetailView({ learnerId, transitionId }: { learne
   if (readStatus === "loading") return <main className="mx-auto max-w-4xl px-4 py-6"><StatusCard title={t("states.loading")} /></main>;
   if (!envelope) return <main className="mx-auto max-w-4xl px-4 py-6"><StatusCard title={t(`states.${readStatus}`)} body={t("states.readUnavailable")} action={<ActionButton onClick={() => void readLatest()}>{t("actions.reload")}</ActionButton>} /></main>;
   const transition = envelope.transition;
+  const transitionStatus = transition.status;
   const preview = transition.preview;
   const hasPreview = transition.previewVersion > 0;
   const kind = transition.kind;
@@ -628,7 +629,7 @@ export function ParentContinuityDetailView({ learnerId, transitionId }: { learne
 
       {transition.status === "committing" || polling ? <StatusCard title={t("states.pending")} body={t("detail.commitPending")} /> : null}
       {transition.status === "failed" ? <StatusCard title={t("states.partial")} body={t("detail.commitFailed")} /> : null}
-      {TERMINAL_STATUSES.has(transition.status) && transition.status !== "failed" ? <StatusCard title={t("states.success")} body={t(`statuses.${transition.status}`)} /> : null}
+      {TERMINAL_STATUSES.has(transitionStatus) && transitionStatus !== "failed" ? <StatusCard title={t("states.success")} body={t(`statuses.${transitionStatus}`)} /> : null}
 
       <ReceiptList receipts={envelope.receipts ?? []} t={t} />
       <Link className="inline-flex min-h-11 items-center font-bold text-action underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity`}>{t("actions.backToOverview")}</Link>

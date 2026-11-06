@@ -4,6 +4,14 @@ Backend service that owns the lesson-session lifecycle: it creates
 sessions, calls the content generator, persists generated content, and
 records gradebook + learning-path updates.
 
+## Skill-graph serving
+
+Lesson sequencing and family-svc's automatic objective-mapping candidates
+use `@aivo/skill-graphs`' `SERVING_GRAPHS`, which excludes graphs marked
+`draft`. Draft graphs remain in `SEED_GRAPHS` for authoring, coverage and
+resolution of persisted skill references. The serving filter preserves
+existing non-draft graphs; it does not introduce an attestation requirement.
+
 ## Observability & guardrails (Sprint 0)
 
 The session-create flow depends on several downstream services. To

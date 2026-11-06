@@ -1,0 +1,230 @@
+{
+  "kind": "aivo.skill-id-crosswalk-adjudications/1",
+  "entries": {
+    "asha.speech.10.cohesion.2": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders: asha.school.syn.cohesion (exact construct - cohesive devices/repetition across discourse - but gradeBand 6 vs seed grade 10) and asha.speech.10.discourse (gradeBand 10 but broader 'organize extended explanations', not cohesion devices)."
+    },
+    "asha.speech.10.pragmatics.3": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders: asha.school.prag.repair (summary 'notice when someone doesn't understand me and try a different way' matches the pause-and-restate item, but gradeBand 3 vs 10) and asha.speech.9.audience (audience adaptation, gradeBand 9)."
+    },
+    "asha.speech.11.advocacy.1": {
+      "graphId": "asha.speech.11.self-advocacy",
+      "confidence": "high",
+      "evidence": "gradeBand 11 = seed grade 11; ASHA Self-Advocacy; 'communicate support needs' is the item's accommodation request (ask for directions in writing); seed topic 'advocacy' = catalogue 'self-advocacy'."
+    },
+    "asha.speech.11.advocacy.2": {
+      "graphId": "asha.speech.11.self-advocacy",
+      "confidence": "high",
+      "evidence": "gradeBand 11 = seed grade 11; ASHA Self-Advocacy; requesting a pause to confirm understanding is communicating a support need; same seed family as advocacy.1."
+    },
+    "asha.speech.11.discourse.3": {
+      "graphId": "unmapped",
+      "confidence": "medium",
+      "evidence": "No grade-11 discourse skill; asha.speech.10.discourse (gr 10) targets organizing explanations and asha.school.prag.persuade (gr 7) persuasion structure - neither is evidence citation/credibility."
+    },
+    "asha.speech.3.comprehension.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ccss.ela.3.rl.2: grade 3 and main-idea/central-message construct both match the item, but it is a reading/CCSS-ELA skill, not ASHA speech - cross-subject attachment needs a human call; no ASHA comprehension skill exists."
+    },
+    "asha.speech.3.grammar.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Irregular past tense at grade 3; ASHA grammar/syntax skills are plurals (asha.speech.1.grammar, gr 1) and subordinate clauses (asha.school.syn.complex, gr 5) - no verb-tense skill at any grade."
+    },
+    "asha.speech.3.vocabulary.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Multiple-meaning word disambiguation at grade 3; ASHA semantic skills are categories (K), opposites (gr 2), academic vocabulary in context (gr 4), figurative (gr 5) - none covers multi-meaning words."
+    },
+    "asha.speech.4.figurative.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender asha.school.sem.figurative: identical construct (idiom comprehension, ASHA SAL/Semantic) but gradeBand 5 vs seed grade 4."
+    },
+    "asha.speech.4.pragmatics.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Interpreting sarcasm from tone; no ASHA skill covers interpreting prosody/speaker intent - asha.school.prag.persp (gr 6) is production-side audience adjustment."
+    },
+    "asha.speech.4.vocabulary.1": {
+      "graphId": "asha.school.sem.word",
+      "confidence": "medium",
+      "evidence": "gradeBand 4 = seed grade 4; same ASHA SAL/Semantic strand; academic word meaning in sentence context - catalogue label is expressive ('use academic vocabulary') while the item is receptive, hence medium."
+    },
+    "asha.speech.5.comprehension.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Inference from a short narrative at grade 5; no comprehension/inference skill exists in the speech graph, and grade-5 reading skills (figurative language, point of view) do not match either."
+    },
+    "asha.speech.5.grammar.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Subject-verb agreement at grade 5; the only grade-5 ASHA syntax skill (asha.school.syn.complex) targets subordinate-clause sentences, a different construct."
+    },
+    "asha.speech.5.pragmatics.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Inferring feelings from flat prosody; no ASHA skill for interpreting tone/intent (same gap as asha.speech.4.pragmatics.1)."
+    },
+    "asha.speech.6.figurative-language.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender asha.school.sem.figurative: identical construct (idiom meaning) but gradeBand 5 vs seed grade 6."
+    },
+    "asha.speech.6.pragmatics.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders: asha.school.prag.repair (label 'repair' matches the apology item but its summary targets comprehension breakdowns, gradeBand 3) and asha.school.prag.persp (gradeBand 6 matches; construct is listener-perspective adjustment, not social repair)."
+    },
+    "asha.speech.6.vocabulary.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Shades-of-meaning intensity ordering at grade 6; no semantic-gradation skill exists (asha.speech.2.vocabulary covers opposites at gr 2, asha.school.sem.word academic vocab at gr 4)."
+    },
+    "asha.speech.7.figurative-language.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender asha.school.sem.figurative: identical construct (metaphor identification) but gradeBand 5 vs seed grade 7."
+    },
+    "asha.speech.7.grammar.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender asha.school.syn.complex: identical construct (complex sentence with subordinate clause; its summary even uses 'although') but gradeBand 5 vs seed grade 7."
+    },
+    "asha.speech.7.vocabulary.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Greek/Latin roots ('bio' = life) at grade 7; no morphology/roots skill exists anywhere in the catalogue."
+    },
+    "asha.speech.8.discourse.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender asha.school.prag.persuade: identical construct (structuring persuasive discourse with evidence) but gradeBand 7 vs seed grade 8."
+    },
+    "asha.speech.8.figurative-language.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender asha.school.sem.figurative: identical construct (simile identification) but gradeBand 5 vs seed grade 8 - a 3-grade gap; may belong in K12-2 authoring instead."
+    },
+    "asha.speech.8.pragmatics.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders: asha.speech.9.audience (identical register-by-audience construct, gradeBand 9) and asha.school.prag.persp (same construct at gradeBand 6); seed grade 8 sits between them."
+    },
+    "asha.speech.9.discourse.3": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders: asha.school.syn.cohesion (transition words are its named construct, gradeBand 6) and asha.speech.10.discourse (connected-ideas organization, gradeBand 10); seed grade 9 matches neither."
+    },
+    "coding.1.debugging": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender csta.1a.ap.14 (Debug a simple program, CSTA 1A-AP-14): construct identical and CSTA level 1A spans K-2, but catalogue gradeBand is K vs seed grade 1, and grade-1 depth skills (csta.depth.1.*) exist separately without debugging."
+    },
+    "coding.1.loops": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender csta.1a.ap.10 (programs with sequence and loops, CSTA 1A-AP-10): repeat-block construct matches and level 1A spans K-2, but catalogue gradeBand is K vs seed grade 1."
+    },
+    "coding.10.modularity": {
+      "graphId": "csta.3a-ap-17",
+      "confidence": "high",
+      "evidence": "gradeBand 10 = seed grade 10; CSTA 3A-AP-17; item and skill both describe decomposing a program into modules with well-defined interfaces."
+    },
+    "coding.10.security": {
+      "graphId": "csta.3a-ni-04",
+      "confidence": "high",
+      "evidence": "gradeBand 10 = seed grade 10; CSTA 3A-NI-04 cybersecurity; identifying phishing is a 'common security threat' per the skill summary."
+    },
+    "coding.11.data-structures": {
+      "graphId": "csta.3b-ap-12",
+      "confidence": "high",
+      "evidence": "gradeBand 11 = seed grade 11; CSTA 3B-AP-12; choosing a queue for FIFO ordering is exactly 'compare data structures and choose the right one for a problem'."
+    },
+    "coding.11.recursion": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No recursion skill anywhere in the catalogue; the only grade-11 coding skill is data-structure comparison (csta.3b-ap-12), a different construct."
+    },
+    "coding.12.complexity": {
+      "graphId": "csta.3b-ap-15",
+      "confidence": "high",
+      "evidence": "gradeBand 12 = seed grade 12; CSTA 3B-AP-15; O(n^2) pairwise-comparison analysis is 'analyze the time and space efficiency of algorithms'."
+    },
+    "coding.12.ethics": {
+      "graphId": "csta.3b-ic-25",
+      "confidence": "high",
+      "evidence": "gradeBand 12 = seed grade 12; CSTA 3B-IC-25; evaluating a biased hiring model is 'evaluate the ethical and policy implications of a computing system' (csta.2-ic-20 is the gr-8 variant, grade mismatch)."
+    },
+    "coding.2.conditionals": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No K-2 conditionals skill; the nearest (csta.1b-ap-10, loops/events/conditionals) sits at gradeBand 4 in CSTA level 1B (grades 3-5), outside grade 2's band."
+    },
+    "coding.2.events": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No K-2 events skill; event-driven programming first appears in csta.1b-ap-10 at gradeBand 4 (CSTA level 1B), outside grade 2's band."
+    },
+    "coding.3.loops": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender csta.1b-ap-10 (loops/events/conditionals, CSTA 1B-AP-10): loop tracing fits and level 1B spans grades 3-5, but catalogue gradeBand is 4 vs seed grade 3, and the grade-3 depth skills cover algorithms/variables/debugging, not loops."
+    },
+    "coding.4.conditionals": {
+      "graphId": "csta.1b-ap-10",
+      "confidence": "high",
+      "evidence": "gradeBand 4 = seed grade 4; CSTA 1B-AP-10; skill summary names conditionals ('use loops, events, and conditionals to build a program') and the item applies an IF-THEN rule."
+    },
+    "coding.5.variables": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders: csta.depth.3.ap.09 (exact construct - store and change a variable while the program runs; its ref CSTA 1B-AP-09 band covers grade 5, but gradeBand is 3) and csta.2-ap-13 (variables/lists, gradeBand 6); no grade-5 variables skill."
+    },
+    "coding.6.lists": {
+      "graphId": "csta.2-ap-13",
+      "confidence": "high",
+      "evidence": "gradeBand 6 = seed grade 6; CSTA 2-AP-13; zero-based list indexing falls under 'use variables and lists to store information in a program'."
+    },
+    "coding.7.functions": {
+      "graphId": "csta.2-ap-16",
+      "confidence": "high",
+      "evidence": "gradeBand 7 = seed grade 7; CSTA 2-AP-16; defining and calling greet(name) matches 'write reusable procedures (functions) to organize code'."
+    },
+    "coding.7.loops": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders: csta.2-ap-13 (gradeBand 6; the accumulator item exercises a variable and a list, but its focus is loop semantics) and csta.1b-ap-10 (loops, gradeBand 4); no grade-7 loops skill."
+    },
+    "coding.8.booleans": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No boolean-logic skill in the catalogue; grade-8 coding skills are systematic debugging and societal impacts, and the conditionals skill (csta.1b-ap-10) sits at gradeBand 4."
+    },
+    "coding.8.debugging": {
+      "graphId": "csta.2-ap-17",
+      "confidence": "high",
+      "evidence": "gradeBand 8 = seed grade 8; CSTA 2-AP-17; the off-by-one boundary bug matches 'test a program with edge cases and find bugs methodically'."
+    },
+    "coding.9.algorithms": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders: csta.3a-ap-15 (gradeBand 9 matches but construct is designing with composite data) and csta.3b-ap-15 (efficiency comparison matches the binary-search item but gradeBand 12); csta.depth.3.ap.08 (compare algorithms) is gradeBand 3."
+    },
+    "coding.9.dictionaries": {
+      "graphId": "csta.3a-ap-15",
+      "confidence": "high",
+      "evidence": "gradeBand 9 = seed grade 9; CSTA 3A-AP-15; dictionary lookup matches 'design an algorithm that uses lists, dictionaries, or objects'."
+    },
+    "coding.K.sequencing": {
+      "graphId": "csta.1a.ap.8",
+      "confidence": "high",
+      "evidence": "gradeBand K = seed grade K; CSTA 1A-AP-08; ordering everyday steps is exactly 'put steps in the right order' (csta.1a.ap.10 adds loops, so 1A-AP-08 is the unique sequencing fit)."
+    }
+  }
+}

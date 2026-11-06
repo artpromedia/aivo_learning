@@ -47,13 +47,20 @@ export type PrepareStatus =
   | "learner_inactive"
   | "content_variant_unavailable"
   /** A required support cannot be delivered on this device/task (recoverable; no session was created). */
-  | "support_unavailable";
+  | "support_unavailable"
+  /**
+   * The bank cannot measure the learner's enrolled grade, so no baseline can
+   * start: a lesson IS served (like "ready") at the enrolled grade's entry
+   * level, placement deferred until the bank covers the grade.
+   */
+  | "placement_deferred";
 
 /** prepare.status → initial UI state ("resume" lands on welcome with the resume offer). */
 export function uiStateForPrepareStatus(status: PrepareStatus): LessonShellUiState {
   switch (status) {
     case "ready":
     case "resume":
+    case "placement_deferred": // a served lesson, not a gate card
       return "welcome";
     case "baseline_required":
       return "baseline-required";

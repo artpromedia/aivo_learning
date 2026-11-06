@@ -9,7 +9,7 @@
  */
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -23,6 +23,10 @@ vi.mock("next-intl", () => {
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: vi.fn() }) }));
+const recordOnboardingConfirmations = vi.fn();
+vi.mock("@/lib/api", () => ({
+  recordOnboardingConfirmations: (...a: unknown[]) => recordOnboardingConfirmations(...a),
+}));
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: React.ReactNode }) => React.createElement("a", { href }, children),
 }));
@@ -33,12 +37,17 @@ import { SIGNUP_PLAN_STORAGE_KEY } from "@/lib/api/signupPlan";
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 
+beforeEach(() => {
+  recordOnboardingConfirmations.mockResolvedValue({ status: "success", data: { confirmations: [] } });
+});
+
 afterEach(() => {
   act(() => root?.unmount());
   container?.remove();
   root = null;
   container = null;
   push.mockReset();
+  recordOnboardingConfirmations.mockReset();
   window.sessionStorage.clear();
 });
 
@@ -94,5 +103,39 @@ describe("WelcomeScreen plan handoff", () => {
     await act(async () => button.click());
     expect(push).not.toHaveBeenCalled();
     expect(container!.textContent).toContain("consentMissing");
+    expect(recordOnboardingConfirmations).not.toHaveBeenCalled();
+  });
+});
+
+describe("WelcomeScreen confirmation records", () => {
+  it("stores each checkbox as its own versioned record — one post per kind, never merged", async () => {
+    await mount({ plan: null, carriedPlan: null, maskedEmail: null });
+    await consentAndContinue();
+    expect(recordOnboardingConfirmations).toHaveBeenCalledTimes(2);
+    const bodies = recordOnboardingConfirmations.mock.calls.map((c) => c[0]);
+    expect(bodies).toContainEqual([
+      { kind: "terms", documentVersion: expect.stringMatching(/^terms-[A-Za-z0-9._:+-]+$/) },
+    ]);
+    expect(bodies).toContainEqual([
+      { kind: "guardian_attestation", documentVersion: expect.stringMatching(/^guardian-attestation-[A-Za-z0-9._:+-]+$/) },
+    ]);
+    for (const body of bodies) expect(body).toHaveLength(1);
+    expect(push).toHaveBeenCalledWith("/parent/home");
+  });
+
+  it("stays on the screen with the error banner when a record fails, and a retry succeeds", async () => {
+    recordOnboardingConfirmations
+      .mockResolvedValueOnce({ status: "success", data: { confirmations: [] } })
+      .mockResolvedValueOnce({ status: "error", error: { code: "IDENTITY_UNAVAILABLE", message: "down", retryable: true } })
+      .mockResolvedValue({ status: "success", data: { confirmations: [] } });
+    await mount({ plan: null, carriedPlan: null, maskedEmail: null });
+    await consentAndContinue();
+    expect(push).not.toHaveBeenCalled();
+    expect(container!.textContent).toContain("confirmSaveError");
+    // The records are idempotent, so the same Continue retries safely.
+    const button = Array.from(container!.querySelectorAll("button")).find((b) => b.textContent?.includes("cta"))!;
+    await act(async () => button.click());
+    expect(recordOnboardingConfirmations).toHaveBeenCalledTimes(4);
+    expect(push).toHaveBeenCalledWith("/parent/home");
   });
 });

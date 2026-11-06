@@ -23,6 +23,7 @@ function SupportInbox({ learnerId }: { learnerId: string | null }) {
   const { entries, reload, acknowledge, ackState, loading, acknowledging } =
     useSupportRequests(learnerId ? [learnerId] : []);
   const entry = learnerId ? entries[learnerId] : undefined;
+  const entryStale = !!entry && entry.state !== "ready";
 
   return (
     <ParentPage
@@ -74,7 +75,7 @@ function SupportInbox({ learnerId }: { learnerId: string | null }) {
                   />
                 }
               />
-              {entry.state !== "ready" ? (
+              {entryStale ? (
                 <ListGroupRow title={t("supportRequests.stale")} />
               ) : null}
               {(["strengths", "preferences", "usefulSupports", "requests"] as const).flatMap((field) => {

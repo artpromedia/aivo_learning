@@ -38,6 +38,23 @@ const { canonicalizeSubject } = await import(
 
 const outPath = join(pkgRoot, "data", "catalogue.generated.json");
 
+// K12-1: sub-domain tags live in one reviewable sidecar per subject
+// (data/subdomain-tags/<subject>.json: {"tags": {"<skill id>": {"subDomain":
+// "...", "needsReview": true?}}}), joined here so the catalogue carries
+// them without editing thirty seed files; K12-2 inlines per skill.
+const tagsDir = join(pkgRoot, "data", "subdomain-tags");
+const subDomainTags = new Map();
+if (existsSync(tagsDir)) {
+  const { readdirSync } = await import("node:fs");
+  for (const file of readdirSync(tagsDir).sort()) {
+    if (!file.endsWith(".json")) continue;
+    const doc = JSON.parse(readFileSync(join(tagsDir, file), "utf8"));
+    for (const [id, tag] of Object.entries(doc.tags ?? {})) {
+      subDomainTags.set(id, tag);
+    }
+  }
+}
+
 const skills = new Map();
 const packSkills = new Map(); // canonical subject -> Set<skillId>
 
@@ -51,6 +68,7 @@ for (const graph of SEED_GRAPHS) {
       process.exit(1);
     }
     const id = normalizeCurriculumSkillId(skill.id);
+    const tag = subDomainTags.get(id) ?? subDomainTags.get(skill.id);
     const record = {
       id,
       subject,
@@ -60,6 +78,24 @@ for (const graph of SEED_GRAPHS) {
       prerequisites: [...(skill.prerequisites ?? [])]
         .map(normalizeCurriculumSkillId)
         .sort(),
+      // K12-1: alignment codes are facts the tutors and the universe
+      // join on — the exporter no longer drops them.
+      frameworkRefs: [...(skill.frameworkRefs ?? [])]
+        .map((ref) => ({
+          framework: ref.framework,
+          code: ref.code,
+          ...(ref.label ? { label: ref.label } : {}),
+        }))
+        .sort((a, b) => `${a.framework}|${a.code}`.localeCompare(`${b.framework}|${b.code}`)),
+      ...(skill.subDomain || tag?.subDomain
+        ? { subDomain: skill.subDomain ?? tag.subDomain }
+        : {}),
+      ...(tag?.needsReview ? { subDomainNeedsReview: true } : {}),
+      ...(skill.universeRefs?.length ? { universeRefs: [...skill.universeRefs].sort() } : {}),
+      ...(skill.evidenceStatements?.length
+        ? { evidenceStatements: [...skill.evidenceStatements] }
+        : {}),
+      ...(skill.entryPoint ? { entryPoint: true } : {}),
       source: `${graph.framework} — ${graph.source} (seed ${graph.id}, original id ${skill.id})`,
     };
     const existing = skills.get(id);

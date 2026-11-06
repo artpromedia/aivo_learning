@@ -1,4 +1,8 @@
 import * as React from "react";
+import { type ExactGrade } from "@/lib/onboarding/exact-grade";
+import { readDob, type DobFields, type DobProblem } from "@/lib/onboarding/dob";
+import { dobProblemOf } from "@/lib/onboarding/dob-errors";
+import { DobGradeNative, EMPTY_DOB, type SuggestionPlace } from "@mobile/components/onboarding/DobGradeNative";
 import { View, Text, Pressable, TextInput, Image, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { LinearGradient } from "expo-linear-gradient";
@@ -33,10 +37,7 @@ import { api, useResult } from "@mobile/shared";
 import type { BrainProfile } from "@mobile/shared";
 
 const CLOUD = require("@assets/cloud-coach.png");
-const GRADES: { key: string; label: string }[] = [
-  { key: "preK", label: "Pre-K (3–4)" }, { key: "k2", label: "K–2 (5–7)" }, { key: "g35", label: "3–5 (8–10)" },
-  { key: "g68", label: "6–8 (11–13)" }, { key: "g912", label: "9–12 (14–18)" },
-];
+/** FX05 parity: the exact enrolled grade, never a band rounded to its middle grade. */
 const IEPS: { key: string; label: string }[] = [
   { key: "yes", label: "Yes" }, { key: "no", label: "No" }, { key: "unsure", label: "Not sure" },
 ];
@@ -76,7 +77,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   const placeOk = outsideUs ? countryCode !== null : zip5 !== null;
   // The signed-in guardian is the respondent — their session role is what the
   // assessment submission's `relationship` is attributed to.
-  const { role } = useApp();
+  const { role, navigate } = useApp();
   // Fail-closed identity (RS-P1-04): onboarding only renders inside an
   // authenticated parent session, so a missing user is a fabricated session
   // and must throw to the ErrorBoundary — never issue backend calls with "".
@@ -87,9 +88,16 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   const entry: "full" | "invite" = initialLearnerId ? "invite" : "full";
   const [phase, setPhase] = React.useState<Phase>(initialLearnerId ? "assessment" : "addLearner");
   const [name, setName] = React.useState(initialName ?? "");
-  const [grade, setGrade] = React.useState<string | null>(null);
+  const [grade, setGrade] = React.useState<ExactGrade | null>(null);
+  const [dob, setDob] = React.useState<DobFields>(EMPTY_DOB);
+  const [serverDobProblem, setServerDobProblem] = React.useState<DobProblem | null>(null);
+  const dobState = readDob(dob);
+  const place: SuggestionPlace = outsideUs ? (countryCode ? { country: countryCode } : null) : zip5 ? { zipCode: zip5 } : null;
+  const canCreate = !!name.trim() && dobState.kind === "ok" && !serverDobProblem && !!grade && placeOk;
   const [iep, setIep] = React.useState<string | null>(null);
   const [learnerId, setLearnerId] = React.useState<string>(initialLearnerId ?? "");
+  // After a replayed save whose later edits could not be written: the stored name.
+  const [correctionNotice, setCorrectionNotice] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState(false);
   const pendingLearnerCreateRef = React.useRef<PendingLearnerCreate | null>(null);
@@ -187,16 +195,20 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   );
 
   const createLearner = async () => {
-    if (!name.trim() || !placeOk || busy) return;
+    if (!canCreate || busy) return;
     setBusy(true);
     setErr(false);
-    const { result: res, pending } = await submitLearnerCreate(pendingLearnerCreateRef.current, {
+    const { result: res, pending, unappliedCorrections } = await submitLearnerCreate(pendingLearnerCreateRef.current, {
       firstName: name.trim(),
+      ...(dobState.kind === "ok" ? { dateOfBirth: dobState.dateOfBirth } : {}),
       grade: grade ?? undefined,
       iep: iep ?? undefined,
       ...(outsideUs && countryCode ? { country: countryCode } : zip5 ? { zipCode: zip5, country: "US" } : {}),
     }, api.createLearner);
     pendingLearnerCreateRef.current = pending;
+    if (res.status === "success" && res.data && unappliedCorrections?.length) {
+      setCorrectionNotice(unappliedCorrections.includes("firstName") ? res.data.firstName : name.trim());
+    }
     if (res.status === "success" && res.data && !outsideUs && zip5) {
       const next = districtChoiceOf((await api.resolveAffiliation({ country: "US", postalCode: zip5, ...(grade ? { gradeLevel: grade } : {}) })).data);
       if (next.kind !== "none") {
@@ -212,7 +224,11 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     // assessment's education-context step is the single initial capture
     // surface (CTX non-duplication).
     if (res.status === "success" && res.data) { setLearnerId(res.data.id); advance("plan", res.data.id); }
-    else setErr(true);
+    else {
+      const dobProblem = res.status === "error" ? dobProblemOf(res.error) : null;
+      if (dobProblem) setServerDobProblem(dobProblem);
+      else setErr(true);
+    }
   };
 
   if (restoring) {
@@ -230,6 +246,19 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
         <Header onCancel={onCancel} />
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <StationBar phase={phase} stages={stationStages} />
+          {correctionNotice ? (
+            <View style={s.correctionBox} accessibilityLiveRegion="polite" testID="onboarding-corrections-not-applied">
+              <Text style={s.correctionText}>{tz("correctionsNotApplied", { name: correctionNotice })}</Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => navigate("learner-edit", { detail: { kind: "learner", id: learnerId, title: correctionNotice } })}
+                style={s.correctionLink}
+                testID="onboarding-corrections-review"
+              >
+                <Text style={s.correctionLinkText}>{tz("correctionsFix", { name: correctionNotice })}</Text>
+              </Pressable>
+            </View>
+          ) : null}
           <View style={s.card}>
             <PlanStep
               learnerId={learnerId}
@@ -330,7 +359,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
         <Pressable onPress={onCancel} testID="onboarding-maybe-later"><Text style={s.later}>{t("maybeLater")}</Text></Pressable>
       </View>
       <StationBar phase={phase} stages={stationStages} />
-      {choice.kind !== "none" ? (
+      {choice.kind === "pick" || choice.kind === "confirm" ? (
         <View style={s.card} testID="onboarding-district">
           <Text style={s.title}>{choice.kind === "pick" ? tz("districtTitle", { name: name.trim() }) : tz("confirmTitle", { name: name.trim() })}</Text>
           <Text style={s.sub}>{choice.kind === "pick" ? tz("districtBody", { name: name.trim() }) : tz("confirmBody")}</Text>
@@ -376,12 +405,6 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
         <Text style={s.label}>{t("firstNameLabel")}</Text>
         <TextInput testID="onboarding-learner-name-input" defaultValue={initialName ?? ""} onChangeText={setName} placeholder={t("firstNamePlaceholder")} placeholderTextColor={C.muted} clearButtonMode="while-editing" style={s.input} />
 
-        <Text style={s.label}>{t("gradeBandLabel")}</Text>
-        <View style={s.wrap}>{GRADES.map((g) => <Chip key={g.key} label={t(g.key)} active={grade === g.key} onPress={() => setGrade(g.key)} />)}</View>
-
-        <Text style={s.label}>{t("iepLabel")}</Text>
-        <View style={s.wrap}>{IEPS.map((o) => <Chip key={o.key} label={t(o.key)} active={iep === o.key} onPress={() => setIep(o.key)} />)}</View>
-
         <Text style={s.label}>{outsideUs ? tz("countryLabel") : tz("zipLabel")}</Text>
         {outsideUs ? (
           <TextInput testID="onboarding-country-input" defaultValue="" onChangeText={setCountry} maxLength={2} autoCapitalize="characters" autoComplete="country" placeholder={tz("countryPlaceholder")} placeholderTextColor={C.muted} style={s.input} />
@@ -394,12 +417,26 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
           <Text style={s.later}>{outsideUs ? tz("useUsZip") : tz("outsideUs")}</Text>
         </Pressable>
 
+        <DobGradeNative
+          who={who}
+          dob={dob}
+          onDob={(next) => { setDob(next); setServerDobProblem(null); }}
+          grade={grade}
+          onGrade={setGrade}
+          place={place}
+          serverDobProblem={serverDobProblem}
+        />
+        {name.trim() && dobState.kind === "ok" && !grade ? <Text style={s.sub}>{tz("gradeRequired")}</Text> : null}
+
+        <Text style={s.label}>{t("iepLabel")}</Text>
+        <View style={s.wrap}>{IEPS.map((o) => <Chip key={o.key} label={t(o.key)} active={iep === o.key} onPress={() => setIep(o.key)} />)}</View>
+
         <View style={s.privacy}>
           <Icon name="lock" size={14} color={C.teal} />
           <Text style={s.privacyText}>{t("privacy")}</Text>
         </View>
         {err ? <Text style={s.error}>{t("addError")}</Text> : null}
-        <Cta label={busy ? t("adding") : `${t("continueToPlan")}  →`} disabled={!name.trim() || !placeOk || busy} onPress={createLearner} />
+        <Cta label={busy ? t("adding") : `${t("continueToPlan")}  →`} disabled={!canCreate || busy} onPress={createLearner} />
       </View>
       )}
     </KeyboardAwareScrollView>
@@ -579,16 +616,16 @@ function StationBar({
     </View>
   );
 }
-function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+function Chip({ label, active, onPress, testID }: { label: string; active: boolean; onPress: () => void; testID?: string }) {
   return (
-    <Pressable onPress={onPress} style={[s.chip, active && { borderColor: C.primary, backgroundColor: C.primaryWash }]}>
+    <Pressable onPress={onPress} testID={testID} accessibilityRole="radio" accessibilityState={{ selected: active, checked: active }} aria-checked={active} accessibilityLabel={label} style={[s.chip, active && { borderColor: C.primary, backgroundColor: C.primaryWash }]}>
       <Text style={[s.chipText, active && { color: C.primary }]}>{label}</Text>
     </Pressable>
   );
 }
 function Cta({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
   return (
-    <Pressable onPress={disabled ? undefined : onPress} accessibilityRole="button" style={[s.cta, disabled && { opacity: 0.45 }, !disabled && shadowPurple(10)]}>
+    <Pressable onPress={disabled ? undefined : onPress} disabled={!!disabled} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} aria-disabled={!!disabled} style={[s.cta, disabled && { opacity: 0.45 }, !disabled && shadowPurple(10)]}>
       <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}><Text style={s.ctaText}>{label}</Text></LinearGradient>
     </Pressable>
   );
@@ -599,6 +636,10 @@ function Back({ onPress }: { onPress: () => void }) {
 }
 
 const s = StyleSheet.create({
+  correctionBox: { borderWidth: 1, borderColor: C.border, backgroundColor: C.primaryWash, borderRadius: 12, padding: 12, marginBottom: 12 },
+  correctionText: { fontSize: 14, color: C.ink, fontFamily: FONT.adultBold },
+  correctionLink: { minHeight: 44, justifyContent: "center" },
+  correctionLinkText: { fontSize: 14, color: C.ink, fontFamily: FONT.adultExtraBold, textDecorationLine: "underline" },
   scroll: { flexGrow: 1, padding: 18, paddingBottom: 36 },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 },
   later: { fontWeight: "800", fontSize: 13.5, color: C.muted },
@@ -610,7 +651,7 @@ const s = StyleSheet.create({
   label: { fontWeight: "800", fontSize: 13.5, color: C.ink2, marginTop: 16, marginBottom: 9 },
   input: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 15, color: C.ink, fontWeight: "600" },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
-  chip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11 },
+  chip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, minHeight: 44, justifyContent: "center" },
   chipText: { fontWeight: "800", fontSize: 13.5, color: C.ink2 },
   privacy: { flexDirection: "row", alignItems: "center", gap: 9, backgroundColor: C.tealWash, borderRadius: RADIUS.md, padding: 12, marginTop: 18 },
   privacyText: { flex: 1, fontSize: 12.5, color: C.teal, fontWeight: "600" },

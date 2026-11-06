@@ -3,3 +3,9 @@
 {"passage":"Improve a design from test results: I can use what I learned to make my design better.","aliases":["ngss.eng.3-5.ets1-3.iterate"]}
 {"passage":"Plan and run a fair test: I can plan a test that changes one thing at a time.","aliases":["ngss.eng.3-5.ets1-3.test"]}
 {"passage":"Document my work in an engineering notebook: I can sketch and write what I tried and what happened.","aliases":["ngss.eng.3-5.notebook"]}
+{"passage":"Compare solutions against criteria and constraints: I can compare several possible solutions by how well each one is likely to meet the problem's criteria and constraints.","aliases":["ngss.eng.depth.4.compare-solutions"]}
+{"passage":"Plan a fair test with controlled variables: I can plan a design test that changes one variable at a time and keeps the others the same, so the results tell me about my design.","aliases":["ngss.eng.depth.4.controlled-test"]}
+{"passage":"Consider where a prototype might fail: I can predict the likely failure points of a model or prototype and watch for them while testing.","aliases":["ngss.eng.depth.4.failure-points"]}
+{"passage":"Defend a chosen solution with evidence: I can explain which solution I chose and defend the choice with test evidence tied to the criteria and constraints.","aliases":["ngss.eng.depth.5.communicate-solution"]}
+{"passage":"Use test evidence to improve a prototype: I can use data from fair tests to decide which aspect of my model or prototype to improve next.","aliases":["ngss.eng.depth.5.evidence-improve"]}
+{"passage":"Carry a design through a full improvement cycle: I can take a design problem through defining it, building a prototype, testing fairly, and improving it at least once.","aliases":["ngss.eng.depth.5.full-cycle"]}
