@@ -289,6 +289,7 @@ export function deserializeNav(raw: string | null | undefined): NavState | null 
           rawDetail && typeof rawDetail.assessRole === "string" && ASSESS_INVITE_ROLES.has(rawDetail.assessRole)
             ? (rawDetail.assessRole as AssessInviteRole)
             : undefined;
+        const startAt = rawDetail?.startAt === "consent" ? "consent" : undefined;
         const rawIntent = (e as { intent?: unknown } | null | undefined)?.intent ?? null;
         if (parsed.v === 2 && rawIntent !== null && !isValidRouteIntent(rawIntent)) {
           // Tampered or structurally stale route context: collapse the whole
@@ -304,6 +305,7 @@ export function deserializeNav(raw: string | null | undefined): NavState | null 
                   id: rawDetail.id,
                   title: String(rawDetail.title ?? ""),
                   ...(assessRole ? { assessRole } : {}),
+                  ...(startAt ? { startAt } : {}),
                 }
               : null,
           stageTutor: typeof e?.stageTutor === "string" ? e.stageTutor : null,

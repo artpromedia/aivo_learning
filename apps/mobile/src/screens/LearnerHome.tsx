@@ -13,6 +13,7 @@ import { useTranslations, useLocale, type TFn } from "@mobile/i18n";
 import { relativeDay } from "@mobile/presentation";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { HolidayTodayCard } from "@mobile/components/HolidayTodayCard";
+import { DiscoveryReadyCard } from "@mobile/components/DiscoveryReadyCard";
 import { speak } from "@mobile/speak";
 import { TutorTileBox } from "@mobile/components/TutorTile";
 import { AssignedToYou } from "@mobile/components/assignedToYou";
@@ -217,6 +218,9 @@ function LearnerHomeBody({ tablet }: { tablet?: boolean }) {
           the server says a parent-approved plan is ACTIVE with items for
           today; otherwise the home stays exactly as it was. */}
       {learnerId ? <HolidayTodayCard learnerId={learnerId} /> : null}
+
+      {/* FD-1: a calm "Discovery is ready" card when the server says it can start. */}
+      {learnerId ? <DiscoveryReadyCard learnerId={learnerId} onStart={() => navigate("baseline")} /> : null}
 
       {isLoading ? (
         <Skeleton lines={4} />

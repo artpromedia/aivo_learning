@@ -17,11 +17,7 @@ jest.mock("@mobile/AppContext", () => {
 });
 
 jest.mock("@mobile/useData", () => ({
-  useData: (_loader: unknown, _deps: unknown, initialData: unknown) => ({
-    status: "success",
-    data: initialData === undefined ? [] : initialData,
-    reload: jest.fn(),
-  }),
+  useData: (...args: unknown[]) => require("./test-utils").mockUseData(...args),
   present: (data: unknown) => ({ status: "success", data }),
 }));
 

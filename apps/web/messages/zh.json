@@ -4510,6 +4510,12 @@
       "unavailableTitle": "这次复习还没准备好",
       "unavailableBody": "从今天的计划里选择其他内容吧——Aivo 会再带回这个复习。"
     },
+    "discoveryReady": {
+      "title": "探索已准备好",
+      "body": "我们来看看你已经会些什么。慢慢来，没有错误的答案。",
+      "cta": "开始探索",
+      "readAloud": "朗读"
+    },
     "discoveryProgress": {
       "label": "你的探索进度",
       "areas": {
@@ -6853,6 +6859,13 @@
         "support_plan": "支持计划",
         "other_authorized_evidence": "其他授权证据"
       },
+      "consent": {
+        "eyebrow": "探索之前",
+        "title": "需要监护人同意",
+        "body": "{learner}的探索会收集孩子自己的回答，因此需要家长或监护人先表示同意。",
+        "cta": "表示同意",
+        "reassurance": "只需一分钟，你可以清楚地看到自己同意的内容。"
+      },
       "blockers": {
         "notInvited": "有一位必需的团队成员尚未被邀请",
         "invitePending": "有一份邀请尚待接受",
@@ -6862,6 +6875,7 @@
         "suspended": "有一位必需团队成员的访问已暂停",
         "revoked": "有一位必需团队成员的访问已被移除",
         "documentMissing": "缺少一份必需文件",
+        "guardianConsent": "监护人尚未同意",
         "generic": "缺少一项必需内容"
       },
       "error": "基线就绪情况加载失败。",
@@ -22462,6 +22476,10 @@
         "syncPendingBadge": "尚未确认",
         "syncPendingBody": "我们已保存您的提交，正在发送给 Aivo 团队。在确认之前，它暂不计入 {name} 的设置——请稍后再来查看。",
         "checkAgain": "再查看一次",
+        "syncFailedTitle": "我们还没能发送你的回答",
+        "syncFailedBody": "你关于{name}的回答已保存，但还没有送达支持团队。请再发送一次。",
+        "sendAgain": "再次发送",
+        "sending": "正在发送…",
         "checking": "查看中…",
         "queuedTitle": "已保存在此设备上",
         "queuedBadge": "等待网络连接",
@@ -26090,6 +26108,24 @@
     }
   },
   "assessmentEcosystem": {
+    "nextSteps": {
+      "title": "接下来会怎样",
+      "loading": "正在查看探索进度…",
+      "unavailable": "暂时无法显示探索进度。你的回答已保存。",
+      "retry": "再次查看",
+      "counted": {
+        "required_confirmed": "你的意见已计入{name}探索所需的必填信息。",
+        "required_syncing": "你的意见是{name}探索所需的必填信息之一，确认后即可计入。",
+        "required_attention": "{name}的探索需要你的意见，但尚未确认。",
+        "optional": "你的意见已作为可选背景信息加入{name}的档案，绝不会耽误探索。",
+        "context_only": "你的意见丰富了{name}的学习档案，探索不需要等待它。"
+      },
+      "state": {
+        "ready": "已就绪：家庭可以开始探索。",
+        "waiting": "正在等待其他必填信息，之后家庭才能开始探索。",
+        "needs_decision": "正在等待家庭做出决定，之后才能开始探索。"
+      }
+    },
     "baseline": {
       "assentTitle": "{name}，想和我一起探索一些活动吗？",
       "assentSub": "没有分数，也没有错误答案——我只是在了解你喜欢怎样学习。",
@@ -26268,6 +26304,8 @@
       "continueCta": "继续",
       "syncFailedBlockedBody": "我们暂时无法确认与关爱团队记录的同步。您可以立即重试，也可以稍后再来——您的回答已安全保存。",
       "retrySync": "重试同步",
+      "checkSync": "再次查看",
+      "checkingSync": "正在查看…",
       "contextProjectionFailed": "无法将学习环境保存到您的家庭档案,因此未提交任何内容。请重试。",
       "sectionProgress": "第{step}部分，共{total}部分",
       "provenance": {
