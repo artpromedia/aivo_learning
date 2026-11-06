@@ -1,9 +1,8 @@
 # K12-3 draft item bank
 
-The draft item layer covers all 533 K–12 math universe entries, all K–12 science
-and engineering entries, all K–5 reading entries, and all K–12 art, coding,
-executive function, geography, life skills, music and physical education
-entries. Every Aivo-scope SEL and social studies skill also has drafts.
+The draft item layer covers all 4,222 K–12 universe entries in all 16
+subjects. Each of the 6,270 evidence statements has an easier, on-level and
+harder draft, which fills all 18,810 slots in the work order.
 All v3 records have provenance `ai_drafted` and reviewer `null`.
 Independent item checks support authoring coverage. Import, calibration and
 runtime delivery require separate decisions.
@@ -246,14 +245,47 @@ learner's own spelling. In coding tasks, use the given input and constraints,
 and accept a trace, diagram or equivalent pseudocode when it shows the
 required behavior.
 
+## Speech, world languages, social studies, SEL, reading and writing batch
+
+| Subject | New draft items | Newly complete universe entries at the item layer |
+|---|---:|---:|
+| Reading | 279 | 46 |
+| Social and emotional learning | 66 | 12 |
+| Social studies | 1,560 | 283 |
+| Speech | 453 | 151 |
+| World languages | 606 | 202 |
+| Writing | 36 | 6 |
+| Total | 3,000 | 700 |
+
+The batch fills the last 1,000 open evidence statements, from
+`aivo.speech.12.independent-voice-routine` to evidence 0 of `ccss.ela.7.ri.6`.
+It covers the remaining Aivo speech skills, all world-languages skills, the
+last Aivo writing skills, the C3 social studies and CASEL skills, the Grade
+1–6 CCSS speaking and listening skills, and Grade 6–7 CCSS reading. With it,
+the item layer is complete for every K–12 entry.
+
+The world-languages items are written for any target language, as the skills
+are. The learner prompt uses the instruction language, and each spoken or
+printed target-language stimulus is described by its meaning in the presenter
+material at the start of the scoring exemplar. Production exemplars may show
+one marked illustration in a named language, and the criteria can be scored in
+any target language. Culture items name a specific community and source.
+
+C3 items supply every source, map, account and data set in the prompt, with
+the maker, date and audience where the evidence asks the learner to weigh
+them. Local and policy cases use fictional places and supplied records, and
+real history keeps to well-established facts and attributed quotations.
+Speech items follow the response modes each statement names; where a
+statement makes production optional, the scored part is identification by
+pointing or AAC, and production is practised only with an SLP. CASEL and SEL
+items use rehearsed scenarios and offer a character in place of the learner.
+
 ## Work order
 
 `item-work-order.json` lists the current catalogue evidence and all 18,810
-v3 slots. The draft bank fills 15,810, leaving 3,000 open. The open slots are
-the 1,000 statements from `aivo.speech.12.independent-voice-routine` to
-evidence 0 of `ccss.ela.7.ri.6`. They cover the remaining speech, world
-languages, Aivo writing, C3 social studies, CASEL and Grade 6–7 reading
-skills. All in-scope K–12 universe entries now have skill-layer coverage.
+v3 slots. The draft bank fills all 18,810, with no open slots. All in-scope
+K–12 universe entries have skill-layer and item-layer coverage; the lesson
+layer (K12-4) is the remaining gap.
 PreK and ADULT rows fall outside this K–12 work order.
 
 An item key has the form `k12.v3.<skillId>.e<index>.<difficulty>`. The
