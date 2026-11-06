@@ -9,7 +9,8 @@ import { ParentPressable as Pressable } from "@mobile/components/mobile-parent";
  * Native mirror of web `WholeLearnerConsentSection` — per-topic parent choices
  * for sensitive health & SEL topics (docs/redesign/whole-learner-district-policy.md).
  * Same shared api client and the same `parent.privacy.wholeLearner` copy.
- * Not live yet ⇒ a calm "not available yet" line: these topics stay off.
+ * Until the routes ship (WHOLE_LEARNER_POLICY_API_SHIPPED) or whenever the
+ * API answers not-live, the section renders nothing: the topics stay off.
  */
 /** Reviewed copy per consent state; an unrecognised wire value renders the
  * localized unknown label, never the code itself (gate UI-STR-03). */
@@ -21,7 +22,11 @@ const STATE_KEYS: Record<string, string> = {
   rights_transferred: "state.rights_transferred",
 };
 
-export function WholeLearnerConsentSection({ learnerId, learnerName }: { learnerId: string; learnerName: string }) {
+export function WholeLearnerConsentSection(props: { learnerId: string; learnerName: string }) {
+  return api.WHOLE_LEARNER_POLICY_API_SHIPPED ? <WholeLearnerConsentControls {...props} /> : null;
+}
+
+function WholeLearnerConsentControls({ learnerId, learnerName }: { learnerId: string; learnerName: string }) {
   const t = useTranslations("parent.privacy.wholeLearner");
   const r = useResult(() => api.getWholeLearnerConsents(learnerId), [learnerId]);
   const [busy, setBusy] = React.useState<string | null>(null);
@@ -41,13 +46,13 @@ export function WholeLearnerConsentSection({ learnerId, learnerName }: { learner
     if (w.status === "success") r.reload();
   };
 
+  if (notLive) return null;
   return (
     <View style={s.box} testID={`wl-consent-${learnerId}`}>
       <Text style={s.title} accessibilityRole="header">{t("title")}</Text>
       <Text style={s.body}>{t("intro", { name: learnerName })}</Text>
       {r.status === "loading" ? <Text style={s.body}>{t("loading")}</Text> : null}
-      {notLive ? <Text style={s.body} testID={`wl-not-live-${learnerId}`}>{t("notLive", { name: learnerName })}</Text> : null}
-      {r.status === "error" && !notLive ? (
+      {r.status === "error" ? (
         <View style={s.row}>
           <Text style={[s.body, { flex: 1 }]}>{t("error")}</Text>
           <Pressable accessibilityRole="button" onPress={() => r.reload()} style={s.btn}>

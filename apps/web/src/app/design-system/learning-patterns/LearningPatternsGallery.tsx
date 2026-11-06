@@ -652,19 +652,7 @@ function LearningPatternsGalleryInner({
                 { id: "air", label: t("bins.air") },
               ].slice(0, preSymbolic ? 1 : supported ? 2 : 3)}
               singleSwitch={nonVerbal}
-              onCheck={(_correct, assignments) => setSortSelection(assignments)}
-              acceptedAssignments={[
-                Object.fromEntries(
-                  choices.map(({ id }) => [
-                    id,
-                    id === "dog" || id === "cat" || id === "frog"
-                      ? "land"
-                      : id === "fish" || id === "shark"
-                        ? "water"
-                        : "air",
-                  ]),
-                ),
-              ]}
+              onAssignmentsChange={setSortSelection}
             />
             {lowVerbal && (
               <p>
@@ -689,7 +677,6 @@ function LearningPatternsGalleryInner({
               register={register}
               items={items}
               order={currentOrder}
-              acceptedOrders={[items.map(({ id }) => id)]}
               onOrderChange={setSequence}
             />
           </>

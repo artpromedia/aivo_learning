@@ -161,6 +161,16 @@ describe("ScienceActivity", () => {
     ).toBe("true");
   });
 
+  it("names the scilab model figure from the catalog, not hard-coded English", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const messages = JSON.parse(fs.readFileSync(path.join(process.cwd(), "messages", "en.json"), "utf8"));
+    const figures = Object.values(messages.learningPatterns.science.figures as Record<string, string>);
+    mount("sci-scilab");
+    const figure = container.querySelector('[data-testid^="scilab-family-visual-"] svg[role="img"]');
+    expect(figures).toContain(figure?.getAttribute("aria-label"));
+  });
+
   it("uses learner-triggered steps when reduced motion is preferred", () => {
     mount("sci-scilab", { prefersReducedMotion: true });
     act(() => button("Run trial").click());

@@ -7,12 +7,14 @@
  * version may only tighten them, and the server is the authority on every
  * rule (this client never computes a legal outcome). Until identity-svc ships
  * the routes, a missing route (404) or an unconfigured service resolves to the
- * typed WHOLE_LEARNER_POLICY_NOT_LIVE error, which screens render as "not
- * available yet" — never an empty or approved-looking policy. An outage of a
- * live service stays a retryable error.
+ * typed WHOLE_LEARNER_POLICY_NOT_LIVE error, and screens are hidden behind
+ * WHOLE_LEARNER_POLICY_API_SHIPPED — never an empty or approved-looking
+ * policy. An outage of a live service stays a retryable error.
  */
 import type { Result } from "@/lib/contracts/types";
 import { viaService, viaServiceWrite } from "./wire/transport";
+
+export { WHOLE_LEARNER_POLICY_API_SHIPPED } from "./whole-learner-policy-shipped";
 
 export const WHOLE_LEARNER_POLICY_STEP_UP_SCOPE = "config:update";
 export const WHOLE_LEARNER_POLICY_NOT_LIVE = "WHOLE_LEARNER_POLICY_NOT_LIVE";
@@ -125,7 +127,7 @@ const POLICY_PATH = "/api/district/whole-learner/policy";
 function notLive<T>(): Promise<Result<T>> {
   return Promise.resolve({
     status: "error",
-    error: { code: WHOLE_LEARNER_POLICY_NOT_LIVE, message: "The policy service isn't live yet", ref: "AIVO-WL-POLICY" },
+    error: { code: WHOLE_LEARNER_POLICY_NOT_LIVE, message: "The policy service is unavailable", ref: "AIVO-WL-POLICY" },
   });
 }
 

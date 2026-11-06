@@ -82,7 +82,7 @@ describe("TeamBrainSection", () => {
     });
     expect(text).toContain("In review");
     expect(text).toContain("An updated profile is waiting for the family");
-    expect(text).not.toContain("isn't available yet");
+    expect(text).not.toContain("isn't available for this learner");
     expect(text).not.toContain("Approved");
   });
 
@@ -102,12 +102,12 @@ describe("TeamBrainSection", () => {
     expect(text).not.toContain("waiting for the family");
     expect(text).not.toContain("In review");
     expect(text).not.toContain("Approved");
-    expect(text).not.toContain("isn't available yet");
+    expect(text).not.toContain("isn't available for this learner");
   });
 
   it("no clone yet keeps the honest not-available card", async () => {
     const text = await renderWith(null);
-    expect(text).toContain("isn't available yet");
+    expect(text).toContain("isn't available for this learner");
     expect(text).not.toContain("In review");
   });
 });
