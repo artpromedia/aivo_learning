@@ -119,10 +119,13 @@ import type {
 export type {
   MainBrainFinding, FindingsReport, FindingType, MasteryEvidenceRow, BrainTask, TaskCenter,
   DistrictAdaptiveDaily, DistrictAdaptiveRow,
+  MasteryEvidencePage, SkillCatalogueFields, SkillListQuery, SkillListFilters, SkillFrameworkRef,
 } from "./main-brain";
 import type {
   MainBrainFinding, FindingsReport, MasteryEvidenceRow, TaskCenter, DistrictAdaptiveDaily,
+  MasteryEvidencePage, SkillListQuery,
 } from "./main-brain";
+import { skillListParams } from "./skill-list-params";
 import { apiUrl, authHeaders } from "./wire/base";
 import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire, type FocusEntitlementWire } from "./wire/billing";
 import type {
@@ -6897,6 +6900,38 @@ export const listMasteryEvidence = (
     `/api/learning/learners/${encodeURIComponent(learnerId)}/mastery-evidence${suffix}`,
     (w) => (Array.isArray(w?.evidence) ? w.evidence : []),
     () => unavailable<MasteryEvidenceRow[]>(
+      "LEARNING_SERVICE_UNAVAILABLE", "Skill evidence is unavailable right now.", "AIVO-LEARN-503"));
+};
+
+/**
+ * BK-F2: one page of mastery evidence with the server's paging envelope —
+ * pass `nextCursor` back as `cursor` for the next page. Filters (`subject`,
+ * `subDomain`, `grade`, `state`) and search (`q`) run server-side; every row
+ * carries the catalogue's readable `label` / `subDomain` / `gradeBand` /
+ * `frameworkRefs` (null for a skill the catalogue does not know).
+ */
+export const listMasteryEvidencePage = (learnerId: ID, query: SkillListQuery & { skill?: string } = {}) => {
+  const params = skillListParams(query);
+  const suffix = params.toString() ? `?${params.toString()}` : "";
+  type Wire = Partial<Omit<MasteryEvidencePage, "rows">> & { evidence?: MasteryEvidenceRow[] };
+  return viaService<Wire, MasteryEvidencePage>(
+    "learning",
+    `/api/learning/learners/${encodeURIComponent(learnerId)}/mastery-evidence${suffix}`,
+    (w) => {
+      const rows = Array.isArray(w?.evidence) ? w.evidence : [];
+      return {
+        rows,
+        state: w?.state === "ok" || w?.state === "empty" ? w.state : rows.length > 0 ? "ok" : "empty",
+        reason: w?.reason ?? null,
+        matched: typeof w?.matched === "number" ? w.matched : rows.length,
+        nextCursor: typeof w?.nextCursor === "string" ? w.nextCursor : null,
+        limit: typeof w?.limit === "number" ? w.limit : rows.length,
+        filters: w?.filters ?? null,
+        skillCatalogue: w?.skillCatalogue ?? null,
+        sourceAsOf: w?.sourceAsOf ?? null,
+      };
+    },
+    () => unavailable<MasteryEvidencePage>(
       "LEARNING_SERVICE_UNAVAILABLE", "Skill evidence is unavailable right now.", "AIVO-LEARN-503"));
 };
 

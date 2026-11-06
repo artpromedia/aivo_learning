@@ -19,7 +19,7 @@
  * Every route is learner-scoped via requireLearnerAccess.
  */
 import { FastifyInstance } from "fastify";
-import { and, asc, desc, eq, gte, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, gte, inArray, sql } from "drizzle-orm";
 import {
   adaptiveExplainabilityEvents,
   adaptiveLessonPlans,
@@ -44,6 +44,7 @@ import {
   buildDomainDetail,
   buildDomainSummary,
   buildSessionAdaptiveSummary,
+  skillTiles,
   summarizeConformance,
   type AcademicContextLike,
   type DomainInputs,
@@ -53,6 +54,21 @@ import {
   type SessionRowLike,
 } from "../services/adaptive-domain-view.js";
 import { deriveSkillEvidenceState } from "../services/skill-evidence-state.js";
+import { getSkillCatalogue } from "../services/skill-catalogue.js";
+import {
+  decodeEvidenceCursor,
+  encodeCursor,
+  hasFilters,
+  needsCatalogue,
+  pageTiles,
+  parseSkillListQuery,
+} from "../services/skill-list-query.js";
+import {
+  CURSOR_AT,
+  EVIDENCE_ORDER,
+  evidenceAfterCursor,
+  evidenceFilterConditions,
+} from "../services/mastery-evidence-page.js";
 import { getTutorShell } from "@aivo/lesson-shell";
 import {
   TUTOR_KEY_TO_SKU,
@@ -636,40 +652,57 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
   // C1 (mobile BrainInsights), additive: `evidence` is ALWAYS an array, and
   // the response says why it is empty — `state: "empty"` with `reason`
   // `no_evidence_recorded` (nothing measured for this learner yet) or
-  // `no_match_for_filter` (evidence exists, none matches subject/skill) —
+  // `no_match_for_filter` (evidence exists, none matches the filters) —
   // plus `readAt` and `sourceAsOf` (newest row's createdAt, null when none).
   // A failed read is 503 `temporarily_unavailable`, never `evidence: []`;
   // denials are typed (`learner_not_found`).
+  //
+  // BK-F2, additive (docs/adaptive-learning/bk-f2-readable-skills-design.md):
+  // every row carries the catalogue's label / subject / subDomain /
+  // gradeBand / frameworkRefs (null when the skill is not in the catalogue);
+  // keyset `cursor` paging (`nextCursor`, `matched`); filters `subject`,
+  // `subDomain`, `grade`, `state` and search `q`. No new parameter → the
+  // newest 50 rows, as before.
   app.get("/api/learning/learners/:learnerId/mastery-evidence", {
-    schema: { response: { 200: LOOSE, 401: LOOSE, 404: LOOSE, 503: LOOSE } },
+    schema: { response: { 200: LOOSE, 401: LOOSE, 404: LOOSE, 422: LOOSE, 503: LOOSE } },
   }, async (request, reply) => {
     const { learnerId } = request.params as { learnerId: string };
     const access = await requireLearnerAccessTyped(request, reply, db, learnerId);
     if (!access) return;
     reply.header("cache-control", "private, no-store");
-    const { subject, skill, limit } = request.query as {
-      subject?: string;
-      skill?: string;
-      limit?: string;
-    };
-    const max = Math.min(200, Math.max(1, Number(limit ?? 50) || 50));
-    const conditions = [eq(adaptiveMasteryEvidence.learnerId, learnerId)];
-    if (subject) {
-      conditions.push(
-        eq(adaptiveMasteryEvidence.subjectKey, canonicalSubjectKey(subject) ?? subject),
-      );
+    const parsed = parseSkillListQuery((request.query ?? {}) as Record<string, unknown>);
+    if (!parsed.ok) {
+      return reply.code(422).send({ error: "validation", code: parsed.code, ...(parsed.allowed ? { allowed: parsed.allowed } : {}) });
     }
-    if (skill) conditions.push(eq(adaptiveMasteryEvidence.skillId, skill));
-    let rows: Array<typeof adaptiveMasteryEvidence.$inferSelect>;
+    const query = parsed.value;
+    const cursor = query.cursor ? decodeEvidenceCursor(query.cursor) : null;
+    if (query.cursor && !cursor) return reply.code(422).send({ error: "validation", code: "invalid_cursor" });
+    const catalogue = getSkillCatalogue();
+    if (catalogue.state === "unavailable" && needsCatalogue(query.filters)) {
+      return reply.code(503).send({ error: "skill_catalogue_unavailable", code: "skill_catalogue_unavailable", retryable: false });
+    }
+    const filterConditions = [eq(adaptiveMasteryEvidence.learnerId, learnerId), ...evidenceFilterConditions(query, catalogue)];
+    const pageConditions = cursor ? [...filterConditions, evidenceAfterCursor(cursor)] : filterConditions;
+    const filtered = hasFilters(query.filters) || Boolean(cursor);
+    let rows: Array<typeof adaptiveMasteryEvidence.$inferSelect & { cursorAt: string }>;
+    let matched = 0;
     let anyForLearner = true;
     try {
-      rows = await db
-        .select()
-        .from(adaptiveMasteryEvidence)
-        .where(and(...conditions))
-        .orderBy(desc(adaptiveMasteryEvidence.createdAt))
-        .limit(max);
-      if (rows.length === 0 && (subject || skill)) {
+      const [pageRows, countRows] = await Promise.all([
+        db
+          .select({ ...getTableColumns(adaptiveMasteryEvidence), cursorAt: CURSOR_AT })
+          .from(adaptiveMasteryEvidence)
+          .where(and(...pageConditions))
+          .orderBy(...EVIDENCE_ORDER)
+          .limit(query.limit + 1),
+        db
+          .select({ n: sql<number>`count(*)::int` })
+          .from(adaptiveMasteryEvidence)
+          .where(and(...filterConditions)),
+      ]);
+      rows = pageRows;
+      matched = Number(countRows[0]?.n ?? 0);
+      if (rows.length === 0 && filtered) {
         const [probe] = await db
           .select({ id: adaptiveMasteryEvidence.id })
           .from(adaptiveMasteryEvidence)
@@ -683,15 +716,18 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       request.log?.warn?.({ err: (err as Error)?.message, learnerId }, "mastery evidence read failed");
       return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
     }
-    const newest = rows[0]?.createdAt ?? null;
+    const page = rows.slice(0, query.limit);
+    const last = page[page.length - 1];
+    const nextCursor = rows.length > query.limit && last ? encodeCursor({ t: last.cursorAt, id: last.id }) : null;
+    const newest = page[0]?.createdAt ?? null;
     return {
       contract: "mastery-evidence.v2",
-      state: rows.length > 0 ? "ok" : "empty",
-      reason: rows.length > 0 ? null : anyForLearner ? "no_match_for_filter" : "no_evidence_recorded",
+      state: page.length > 0 ? "ok" : "empty",
+      reason: page.length > 0 ? null : anyForLearner ? "no_match_for_filter" : "no_evidence_recorded",
       readAt: new Date().toISOString(),
       sourceAsOf: newest ? new Date(newest).toISOString() : null,
       learnerId,
-      evidence: rows.map((r: typeof adaptiveMasteryEvidence.$inferSelect) => ({
+      evidence: page.map((r) => ({
         id: r.id,
         subjectKey: r.subjectKey,
         skillId: r.skillId,
@@ -711,7 +747,13 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
         observedStateVersion: r.observedStateVersion,
         sourceSurface: r.sourceSurface,
         createdAt: r.createdAt?.toISOString?.() ?? null,
+        ...catalogue.fieldsFor(r.skillId),
       })),
+      limit: query.limit,
+      nextCursor,
+      matched,
+      filters: query.filters,
+      skillCatalogue: catalogue.state,
     };
   });
 
@@ -789,6 +831,73 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       learnerGradeLevel: await learnerGradeLevelOf(learnerId),
     });
     return buildDomainDetail(inputs);
+  });
+
+  // ---- BK-F2: one domain's skill tiles, paged / filtered / searchable ----
+  // The SAME tiles the detail builds (same loader, same skillTiles builder),
+  // each with the catalogue's label / subject / subDomain / gradeBand /
+  // frameworkRefs, so a long domain can be read a page at a time and grouped
+  // by sub-domain ("X of Y") without the client holding every skill.
+  app.get("/api/learning/learners/:learnerId/adaptive/domains/:tutorSlug/skills", {
+    schema: {
+      tags: ["Adaptive"],
+      operationId: "listAdaptiveDomainSkills",
+      summary: "One domain's skill tiles with catalogue labels and sub-domains: keyset paging, filters (subject, subDomain, grade, state) and search",
+      response: { 200: LOOSE, 401: LOOSE, 404: LOOSE, 422: LOOSE, 503: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { learnerId, tutorSlug } = request.params as { learnerId: string; tutorSlug: string };
+    if (!isTutorKey(tutorSlug)) {
+      return reply.code(404).send({ error: "unknown_tutor", code: "unknown_tutor" });
+    }
+    const access = await requireLearnerAccessTyped(request, reply, db, learnerId);
+    if (!access) return;
+    reply.header("cache-control", "private, no-store");
+    const parsed = parseSkillListQuery((request.query ?? {}) as Record<string, unknown>, { withSort: true });
+    if (!parsed.ok) {
+      return reply.code(422).send({ error: "validation", code: parsed.code, ...(parsed.allowed ? { allowed: parsed.allowed } : {}) });
+    }
+    const query = parsed.value;
+    const catalogue = getSkillCatalogue();
+    if (catalogue.state === "unavailable" && needsCatalogue(query.filters)) {
+      return reply.code(503).send({ error: "skill_catalogue_unavailable", code: "skill_catalogue_unavailable", retryable: false });
+    }
+    let inputs: DomainInputs;
+    try {
+      inputs = await loadDomainInputs(access, learnerId, tutorSlug, new Date(), {
+        learnerGradeLevel: await learnerGradeLevelOf(learnerId),
+      });
+    } catch (err) {
+      request.log?.warn?.({ err: (err as Error)?.message, learnerId, tutorSlug }, "domain skills read failed");
+      return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
+    }
+    const tiles = skillTiles({ ...inputs, catalogue });
+    const paged = pageTiles(tiles, query, { domainSubjectKey: inputs.subjectKey, tutorKey: tutorSlug, catalogue });
+    if (!paged.ok) return reply.code(422).send({ error: "validation", code: paged.code });
+    const { items, nextCursor, matched, groups } = paged.value;
+    return {
+      contract: "adaptive-domain-skills.v1",
+      learnerId,
+      tutorSlug,
+      subject: inputs.subject,
+      subjectKey: inputs.subjectKey,
+      state: items.length > 0 ? "ok" : "empty",
+      reason: items.length > 0 ? null : tiles.length > 0 ? "no_match_for_filter" : "no_evidence_recorded",
+      readAt: new Date().toISOString(),
+      skills: items,
+      limit: query.limit,
+      nextCursor,
+      matched,
+      sort: query.sort,
+      filters: query.filters,
+      groups,
+      evidenceWindow: {
+        rows: inputs.masteryRows.length,
+        rowLimit: DOMAIN_EVIDENCE_ROW_LIMIT,
+        truncated: inputs.masteryRows.length >= DOMAIN_EVIDENCE_ROW_LIMIT,
+      },
+      skillCatalogue: catalogue.state,
+    };
   });
 
   async function sessionSummaryFor(access: { tenantId: string }, learnerId: string, sessionRowRaw: any) {
@@ -1099,6 +1208,9 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
 
 }
 
+/** Newest evidence rows a domain's tiles and ledger are built from. */
+export const DOMAIN_EVIDENCE_ROW_LIMIT = 200;
+
 /**
  * The per-domain stored-truth loaders behind the Workstream 8 adult read
  * models, shared with the adult oversight read model (routes/adult-oversight)
@@ -1349,7 +1461,7 @@ export function createDomainInputLoaders(db: any) {
           eq(adaptiveMasteryEvidence.subjectKey, subjectKey),
         ))
         .orderBy(desc(adaptiveMasteryEvidence.createdAt))
-        .limit(200),
+        .limit(DOMAIN_EVIDENCE_ROW_LIMIT),
     ]);
     const sessionIds = (sessions as any[]).map((s) => s.id);
     const explanations = sessionIds.length
@@ -1432,6 +1544,8 @@ export function createDomainInputLoaders(db: any) {
         evidence: ecEvidence,
       },
       externalEvidence: await loadExternalEvidence(access, learnerId, tutorKey, subjectKey ?? null),
+      // BK-F2: tiles and ledger rows carry the catalogue's readable fields.
+      catalogue: getSkillCatalogue(),
       revisions:
         revision || proposed
           ? {

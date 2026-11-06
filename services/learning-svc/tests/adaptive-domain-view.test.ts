@@ -196,3 +196,43 @@ test("WS4: no claim / unapproved / withdrawn stays no_validated_scale_pinned", (
     assert.equal(d.estimate.exactGradeEquivalent.reason, "no_validated_scale_pinned");
   }
 });
+
+/* ---------------- BK-F2: readable catalogue fields on D ------------------ */
+
+test("BK-F2: tiles and ledger rows carry the catalogue label, subject, subDomain, gradeBand and frameworkRefs", async () => {
+  const { getSkillCatalogue } = await import("../src/services/skill-catalogue.js");
+  const d = buildDomainDetail(inputs({ catalogue: getSkillCatalogue() }));
+  assert.equal(d.skillCatalogue, "available");
+  const ratio = d.supported.find((t) => t.skillId === "ccss-math.6.RP.A.3")!;
+  assert.equal(ratio.label, "Use ratio and rate reasoning");
+  assert.equal(ratio.subject, "math");
+  assert.equal(ratio.subDomain, "ratios-proportional-relationships");
+  assert.equal(ratio.gradeBand, "6");
+  assert.deepEqual(ratio.frameworkRefs, [{ framework: "CCSS-Math", code: "6.RP.A.3" }]);
+  // The old tile fields are untouched.
+  assert.equal(ratio.standardCode, "6.RP.A.3");
+  assert.equal(ratio.state, "mastered_with_support");
+  for (const row of d.ledger) {
+    assert.equal(typeof row.label, "string", row.skillId);
+    assert.equal(row.subject, "math");
+    assert.ok(row.subDomain, row.skillId);
+  }
+  // The domain summary is unchanged by the catalogue.
+  assert.deepEqual(buildDomainSummary(inputs({ catalogue: getSkillCatalogue() })), buildDomainSummary(inputs()));
+});
+
+test("BK-F2: a skill the catalogue does not know keeps its fields and gets nulls; no catalogue → nulls + unavailable", async () => {
+  const { getSkillCatalogue } = await import("../src/services/skill-catalogue.js");
+  const rows = [...ROWS, { ...ROWS[0]!, id: "m9", skillId: "nova.legacy.unknown", standardCode: "AIVO.MATH.6.X" }];
+  const d = buildDomainDetail(inputs({ masteryRows: rows, catalogue: getSkillCatalogue() }));
+  const unknown = d.supported.find((t) => t.skillId === "nova.legacy.unknown")!;
+  assert.equal(unknown.standardCode, "AIVO.MATH.6.X");
+  assert.deepEqual(
+    { label: unknown.label, subject: unknown.subject, subDomain: unknown.subDomain, gradeBand: unknown.gradeBand, frameworkRefs: unknown.frameworkRefs },
+    { label: null, subject: null, subDomain: null, gradeBand: null, frameworkRefs: null },
+  );
+  const bare = buildDomainDetail(inputs());
+  assert.equal(bare.skillCatalogue, "unavailable");
+  assert.ok([...bare.independent, ...bare.supported].every((t) => t.label === null && t.frameworkRefs === null));
+  assert.ok(bare.ledger.every((r) => r.label === null && r.subDomain === null));
+});

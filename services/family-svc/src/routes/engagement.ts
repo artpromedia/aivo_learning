@@ -9,6 +9,7 @@ import {
 } from "../lib/learner-read-access.js";
 import { deriveBrainProfile } from "../lib/derive-brain-profile.js";
 import { normalizeMasteryPct } from "../lib/mastery.js";
+import { getSkillCatalogue, type CatalogueFrameworkRef } from "../lib/skill-catalogue.js";
 import { parentPlacementDeferral } from "../lib/placement-deferral.js";
 import {
   getLearnersByLearnerIdEngagementSchema,
@@ -190,6 +191,22 @@ async function loadEngagementAggregates(db: EngDb, learnerId: string, now: Date 
   };
 }
 
+/** One /mastery skill row: the legacy fields plus (BK-F2) the catalogue's
+ *  readable fields — null when the mastery key is not a catalogue skill id.
+ *  `subject` stays the legacy brain-state bucket; the catalogue's canonical
+ *  subject is `catalogueSubject`. */
+interface MasterySkillRow {
+  skill: string;
+  subject: string;
+  pct: number;
+  level: string;
+  label: string | null;
+  catalogueSubject: string | null;
+  subDomain: string | null;
+  gradeBand: string | null;
+  frameworkRefs: CatalogueFrameworkRef[] | null;
+}
+
 async function loadMastery(db: EngDb, learnerId: string) {
   const [brain] = await db
     .select({ masteryLevels: brainStates.masteryLevels })
@@ -197,8 +214,9 @@ async function loadMastery(db: EngDb, learnerId: string) {
     .where(eq(brainStates.learnerId, learnerId))
     .limit(1);
 
+  const catalogue = getSkillCatalogue();
   const levels = (brain?.masteryLevels ?? {}) as Record<string, Record<string, number> | number>;
-  const skills: { skill: string; subject: string; pct: number; level: string }[] = [];
+  const skills: MasterySkillRow[] = [];
   const bySubject: { subject: string; pct: number; level: string }[] = [];
   let total = 0;
   let count = 0;
@@ -217,7 +235,18 @@ async function loadMastery(db: EngDb, learnerId: string) {
       for (const [skill, raw] of Object.entries(val)) {
         if (typeof raw !== "number") continue;
         const pct = normalizeMasteryPct(raw);
-        skills.push({ skill, subject, pct: Math.round(pct), level: masteryLevel(pct) });
+        const fields = catalogue.fieldsFor(skill);
+        skills.push({
+          skill,
+          subject,
+          pct: Math.round(pct),
+          level: masteryLevel(pct),
+          label: fields.label,
+          catalogueSubject: fields.subject,
+          subDomain: fields.subDomain,
+          gradeBand: fields.gradeBand,
+          frameworkRefs: fields.frameworkRefs,
+        });
         sTotal += pct;
         sCount += 1;
         total += pct;
@@ -228,7 +257,7 @@ async function loadMastery(db: EngDb, learnerId: string) {
     }
   }
   const overallPct = count ? Math.round(total / count) : 0;
-  return { learnerId, overallPct, deltaPct: 0, skills, bySubject };
+  return { learnerId, overallPct, deltaPct: 0, skills, bySubject, skillCatalogue: catalogue.state };
 }
 
 async function loadLessonRuns(db: EngDb, learnerId: string) {
