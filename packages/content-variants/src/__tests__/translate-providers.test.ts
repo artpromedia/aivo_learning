@@ -10,6 +10,7 @@ import {
   BACK_TRANSLATE_PROMPT_VERSION,
   DRAFT_PROMPT_VERSION,
   FAKE_MODEL_ID,
+  GATEWAY_CAPS,
   GATEWAY_PATH,
   GATEWAY_SURFACE,
   ProviderUnavailable,
@@ -188,32 +189,61 @@ describe("gateway provider (fake fetch, no network)", () => {
 
 describe("gatewayPreflight", () => {
   const env = { AI_SVC_URL: "https://ai-svc.internal.test", INTERNAL_AI_TOKEN: "synthetic", AIVO_CONTENT_TRANSLATE_BUDGET_TENANT: "content-pipeline-budget" };
-  const admitting = AI_SVC_SOURCE.replace('SURFACES = ("web-brain", "brain-svc")', 'SURFACES = ("web-brain", "brain-svc", "content-pipeline")').replace(
-    'surface: Literal["web-brain", "brain-svc"]',
+  /** ai-svc as it was before decision 8: the surface is not admitted. */
+  const notAdmitting = AI_SVC_SOURCE.replace('SURFACES = ("web-brain", "brain-svc", "content-pipeline")', 'SURFACES = ("web-brain", "brain-svc")').replace(
     'surface: Literal["web-brain", "brain-svc", "content-pipeline"]',
+    'surface: Literal["web-brain", "brain-svc"]',
   );
+  /** Admitted, but not as a content surface (not synthetic, not closed to learner data). */
+  const notContent = AI_SVC_SOURCE.replace('CONTENT_SURFACES = ("content-pipeline",)', "CONTENT_SURFACES = ()");
 
-  it("reads the real ai-svc contract, which does not admit the pipeline's surface yet", () => {
+  it("reads the real ai-svc contract: the surface is admitted, as a content surface", () => {
     expect(readGatewayContract(AI_SVC_SOURCE)).toEqual({
       schemaVersion: "aivo.brain-generate.v1",
       purposes: ["tutor_turn", "iep_draft", "iep_notice", "brain_generic"],
-      surfaces: ["web-brain", "brain-svc"],
-      surfaceLiteral: ["web-brain", "brain-svc"],
+      surfaces: ["web-brain", "brain-svc", GATEWAY_SURFACE],
+      surfaceLiteral: ["web-brain", "brain-svc", GATEWAY_SURFACE],
+      contentSurfaces: [GATEWAY_SURFACE],
     });
-    const result = gatewayPreflight({ live: true, env, limitUnits: 5, contractSource: AI_SVC_SOURCE });
-    expect(result.ok).toBe(false);
-    expect(!result.ok && result.reasons).toEqual([expect.stringMatching(/does not admit the surface "content-pipeline"/)]);
   });
 
-  it("passes only with --live, the gateway configuration, a budget tenant, a limit and an admitting contract", () => {
-    expect(gatewayPreflight({ live: true, env, limitUnits: 5, contractSource: admitting })).toMatchObject({ ok: true, config: { baseUrl: env.AI_SVC_URL, budgetTenantId: "content-pipeline-budget" } });
-    const refused = gatewayPreflight({ live: false, env: {}, limitUnits: null, contractSource: null });
+  it("keeps the twin literals equal to ai-svc's", () => {
+    const literal = (name: string) => Number(new RegExp(`^${name}\\s*=\\s*([\\d_]+)`, "m").exec(AI_SVC_SOURCE)![1].replace(/_/g, ""));
+    expect(GATEWAY_CAPS).toEqual({
+      maxPromptChars: literal("MAX_PROMPT_CHARS"),
+      maxSystemChars: literal("MAX_SYSTEM_CHARS"),
+      maxTokens: literal("MAX_TOKENS_CEILING"),
+      maxTimeoutMs: literal("MAX_TIMEOUT_MS"),
+    });
+    expect(AI_SVC_SOURCE).toContain('prefix="/api/ai/brain"');
+    expect(AI_SVC_SOURCE).toContain('@router.post("/generate"');
+    expect(GATEWAY_PATH).toBe("/api/ai/brain/generate");
+  });
+
+  it("passes on this checkout's ai-svc with --live, the gateway configuration, a budget tenant and a limit", () => {
+    expect(gatewayPreflight({ live: true, env, limitUnits: 5, contractSource: AI_SVC_SOURCE })).toMatchObject({
+      ok: true,
+      config: { baseUrl: env.AI_SVC_URL, budgetTenantId: "content-pipeline-budget", selfHostedOnly: false },
+    });
+  });
+
+  it("still refuses without each of the other conditions", () => {
+    const refused = gatewayPreflight({ live: false, env: {}, limitUnits: null, contractSource: AI_SVC_SOURCE });
     expect(refused.ok).toBe(false);
-    expect(!refused.ok && refused.reasons.map((r) => r.split(" ")[0])).toEqual(["--live", "AI_SVC_URL", "INTERNAL_AI_TOKEN", "AIVO_CONTENT_TRANSLATE_BUDGET_TENANT", "--limit", "services/ai-svc/src/ai_svc/routes/brain_generate.py"]);
+    expect(!refused.ok && refused.reasons.map((r) => r.split(" ")[0])).toEqual(["--live", "AI_SVC_URL", "INTERNAL_AI_TOKEN", "AIVO_CONTENT_TRANSLATE_BUDGET_TENANT", "--limit"]);
+    const noCheckout = gatewayPreflight({ live: true, env, limitUnits: 5, contractSource: null });
+    expect(!noCheckout.ok && noCheckout.reasons).toEqual([expect.stringMatching(/brain_generate\.py was not found/)]);
+  });
+
+  it("refuses an ai-svc that does not admit the surface, or not as a content surface", () => {
+    const old = gatewayPreflight({ live: true, env, limitUnits: 5, contractSource: notAdmitting });
+    expect(!old.ok && old.reasons).toEqual([expect.stringMatching(/does not admit the surface "content-pipeline"/)]);
+    const plain = gatewayPreflight({ live: true, env, limitUnits: 5, contractSource: notContent });
+    expect(!plain.ok && plain.reasons).toEqual([expect.stringMatching(/not as a content surface/)]);
   });
 
   it("never falls back to the development token and never echoes a value", () => {
-    const result = gatewayPreflight({ live: true, env: { ...env, INTERNAL_AI_TOKEN: "", NODE_ENV: "development" }, limitUnits: 5, contractSource: admitting });
+    const result = gatewayPreflight({ live: true, env: { ...env, INTERNAL_AI_TOKEN: "", NODE_ENV: "development" }, limitUnits: 5, contractSource: AI_SVC_SOURCE });
     expect(result.ok).toBe(false);
     expect(JSON.stringify(result)).not.toContain(env.AI_SVC_URL);
   });

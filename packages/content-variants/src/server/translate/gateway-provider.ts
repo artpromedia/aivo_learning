@@ -19,11 +19,17 @@
  * The provider never retries. Anything but a served answer with a central
  * receipt is `ProviderUnavailable`, and those fields fail.
  *
- * A live run is refused unless `gatewayPreflight` passes: an explicit
- * `--live`, AI_SVC_URL, a token, a budget tenant, a unit limit, and an
- * ai-svc contract (read from this checkout) that admits the
- * `content-pipeline` surface. Today it does not (design note, open
- * decision 1).
+ * ai-svc admits this caller as the `content-pipeline` surface (decided by
+ * the owner; design note, decision 8). On that surface ai-svc routes the
+ * request as synthetic, program-authored traffic (the serving plane is told
+ * `trafficDataClass: synthetic`), and refuses a learner id, learner
+ * context, a consent assertion, a learner-bound purpose or a pinned model
+ * family before any gateway call. The body built here never sends any of
+ * them (`assertGatewayBody`).
+ *
+ * A live run is still refused unless `gatewayPreflight` passes: an explicit
+ * `--live`, AI_SVC_URL, a real token, a budget tenant, a unit limit, and an
+ * ai-svc contract (read from this checkout) that admits the surface.
  */
 import { randomUUID } from "node:crypto";
 import { ProviderUnavailable, type ProviderResult, type ProviderUsage, type TranslationProvider } from "./provider.js";
@@ -33,7 +39,7 @@ export const GATEWAY_PROVIDER_ID = "ai-svc-gateway";
 export const GATEWAY_SCHEMA_VERSION = "aivo.brain-generate.v1";
 export const GATEWAY_PATH = "/api/ai/brain/generate";
 export const GATEWAY_PURPOSE = "brain_generic";
-/** The caller label this pipeline needs ai-svc to admit (open decision 1). */
+/** The caller label ai-svc admits for this pipeline (brain_generate.py SURFACES, CONTENT_SURFACES). */
 export const GATEWAY_SURFACE = "content-pipeline";
 export const DRAFT_PROMPT_VERSION = "content-translate/v1";
 export const BACK_TRANSLATE_PROMPT_VERSION = "content-back-translate/v1";
@@ -59,6 +65,8 @@ export interface GatewayContract {
   purposes: string[];
   surfaces: string[];
   surfaceLiteral: string[];
+  /** Surfaces ai-svc routes as synthetic and closes to learner data. */
+  contentSurfaces: string[];
 }
 
 function quoted(list: string | undefined): string[] {
@@ -72,6 +80,7 @@ export function readGatewayContract(source: string): GatewayContract {
     purposes: quoted(/^PURPOSES\s*=\s*\(([^)]*)\)/m.exec(source)?.[1]),
     surfaces: quoted(/^SURFACES\s*=\s*\(([^)]*)\)/m.exec(source)?.[1]),
     surfaceLiteral: quoted(/^\s+surface:\s*Literal\[([^\]]*)\]/m.exec(source)?.[1]),
+    contentSurfaces: quoted(/^CONTENT_SURFACES\s*=\s*\(([^)]*)\)/m.exec(source)?.[1]),
   };
 }
 
@@ -108,7 +117,9 @@ export function gatewayPreflight(args: {
     if (contract.schemaVersion !== GATEWAY_SCHEMA_VERSION) reasons.push(`ai-svc's schema version is ${contract.schemaVersion ?? "unknown"}, not ${GATEWAY_SCHEMA_VERSION}`);
     if (!contract.purposes.includes(GATEWAY_PURPOSE)) reasons.push(`ai-svc's PURPOSES does not admit ${GATEWAY_PURPOSE}`);
     if (!contract.surfaces.includes(GATEWAY_SURFACE) || !contract.surfaceLiteral.includes(GATEWAY_SURFACE)) {
-      reasons.push(`ai-svc's brain-generate contract does not admit the surface "${GATEWAY_SURFACE}" (SURFACES and BrainGenerateRequest.surface); see open decision 1 of docs/i18n/kt2-translation-pipeline-design.md`);
+      reasons.push(`ai-svc's brain-generate contract does not admit the surface "${GATEWAY_SURFACE}" (SURFACES and BrainGenerateRequest.surface); this checkout's ai-svc is older than docs/i18n/kt2-translation-pipeline-design.md decision 8`);
+    } else if (!contract.contentSurfaces.includes(GATEWAY_SURFACE)) {
+      reasons.push(`ai-svc admits "${GATEWAY_SURFACE}" but not as a content surface (CONTENT_SURFACES): its traffic would not be routed as synthetic or closed to learner data`);
     }
   }
   if (reasons.length > 0) return { ok: false, reasons };

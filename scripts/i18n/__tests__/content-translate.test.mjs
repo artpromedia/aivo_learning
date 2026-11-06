@@ -16,6 +16,7 @@ import { collectEnglishUnits, importBuilt, runContentVariantsCheck } from "../co
 
 const cv = await importBuilt(REPO_ROOT, "packages/content-variants/dist/server/index.js");
 const { TARGET_LOCALES } = await importBuilt(REPO_ROOT, "packages/content-variants/dist/index.js");
+const { LOCALES } = await importBuilt(REPO_ROOT, "packages/i18n-contract/dist/index.js");
 const DATA = join(REPO_ROOT, "packages/content-variants/data");
 
 const temps = [];
@@ -47,6 +48,41 @@ function options(extra) {
   const parsed = parseArgs(extra);
   assert.equal(parsed.error, undefined);
   return parsed.options;
+}
+const LIVE_ENV = { AI_SVC_URL: "https://ai-svc.internal.test", INTERNAL_AI_TOKEN: "synthetic-token", AIVO_CONTENT_TRANSLATE_BUDGET_TENANT: "content-pipeline-budget" };
+
+/**
+ * A stub of ai-svc's brain-generate route (a fake `fetch`; nothing leaves the
+ * process). It answers per the aivo.brain-generate.v1 contract with the fake
+ * provider's pseudo-localization, so the live path runs end to end.
+ */
+function stubGateway() {
+  const names = Object.values(LOCALES)
+    .filter((l) => l.id !== "en")
+    .map((l) => [`${l.englishName} (${l.nativeName})`, l.id]);
+  const calls = [];
+  const impl = async (url, init) => {
+    const body = JSON.parse(init.body);
+    calls.push({ url, headers: init.headers, body });
+    const firstLine = body.prompt.split("\n")[0];
+    const locale = names.find(([name]) => firstLine.includes(name))[1];
+    const payload = JSON.parse(body.prompt.slice(body.prompt.lastIndexOf("\n") + 1));
+    const texts = {};
+    for (const f of payload.fields) {
+      texts[f.path] = body.prompt_version === "content-translate/v1" ? cv.fakeDraft(f.text, locale, f.keep) : cv.fakeBackTranslation(f.text, locale);
+    }
+    return new Response(
+      JSON.stringify({
+        schema_version: body.schema_version,
+        request_id: body.request_id,
+        text: JSON.stringify(texts),
+        attribution: { receipt_id: `rcpt-${calls.length}`, route: "self-hosted", model_family: "aivo-stub-1", model_version_hash: "hmac-sha256:stub" },
+        usage: { prompt_tokens: 100, completion_tokens: 40, cost_cents: 1 },
+      }),
+      { status: 200, headers: { "content-type": "application/json" } },
+    );
+  };
+  return { impl, calls };
 }
 function allVariants(dataDir) {
   return cv.readAllLocales(dataDir).flatMap((d) => d.files.map((f) => f.parsed.file));
@@ -142,14 +178,52 @@ describe("refusals", () => {
     };
     const bare = await runContentTranslate({ options: options(["--live"]), env: {}, fetchImpl });
     assert.equal(bare.ok, false);
-    assert.ok(bare.reasons.some((r) => /AI_SVC_URL/.test(r)));
-    assert.ok(bare.reasons.some((r) => /--limit/.test(r)));
-    const env = { AI_SVC_URL: "https://ai-svc.internal.test", INTERNAL_AI_TOKEN: "synthetic", AIVO_CONTENT_TRANSLATE_BUDGET_TENANT: "content-pipeline-budget" };
-    const configured = await runContentTranslate({ options: options(["--live", "--limit", "1"]), env, fetchImpl });
-    assert.equal(configured.ok, false);
-    assert.deepEqual(configured.reasons.length, 1);
-    assert.match(configured.reasons[0], /does not admit the surface "content-pipeline"/);
+    for (const want of [/AI_SVC_URL/, /INTERNAL_AI_TOKEN/, /AIVO_CONTENT_TRANSLATE_BUDGET_TENANT/, /--limit/]) {
+      assert.ok(bare.reasons.some((r) => want.test(r)), String(want));
+    }
+    // The surface is admitted now (decision 8): the contract is no longer a reason.
+    assert.equal(bare.reasons.some((r) => /surface/.test(r)), false);
+    const noLimit = await runContentTranslate({ options: options(["--live"]), env: LIVE_ENV, fetchImpl });
+    assert.deepEqual(noLimit.reasons, ["--limit <units> is required for a live run"]);
     assert.equal(calls, 0);
+  });
+
+  it("--live passes its preflight and drafts through the gateway contract (stub transport, no network, a copy of the data)", async () => {
+    const before = listFiles(DATA);
+    const dataDir = dataCopy();
+    const out = tempDir("kt2-out-");
+    const gateway = stubGateway();
+    const result = await runContentTranslate({ options: options(["--live", "--limit", "2", "--data-dir", dataDir, "--out", out]), env: LIVE_ENV, fetchImpl: gateway.impl });
+    assert.equal(result.ok, true, JSON.stringify(result.reasons));
+    assert.equal(result.mode, "live");
+    assert.ok(gateway.calls.length > 0);
+    for (const call of gateway.calls) {
+      assert.equal(call.url, `${LIVE_ENV.AI_SVC_URL}/api/ai/brain/generate`);
+      assert.equal(call.headers["x-tenant-id"], LIVE_ENV.AIVO_CONTENT_TRANSLATE_BUDGET_TENANT);
+      assert.equal(call.body.surface, "content-pipeline");
+      assert.equal(call.body.purpose, "brain_generic");
+      assert.equal(call.body.learner_id, null);
+      assert.equal(call.body.governed_context, null);
+      assert.equal(call.body.model_family, null);
+      assert.equal(call.body.third_party_ai_consent, false);
+    }
+    const variants = allVariants(dataDir).flatMap((f) => Object.values(f.units).flatMap((u) => Object.values(u.fields)));
+    assert.equal(variants.length, result.summary.totals.passed);
+    assert.ok(variants.length > 0);
+    for (const v of variants) {
+      assert.deepEqual([v.status, v.provider, v.model, v.reviewer, v.reviewedAt], ["machine_draft", "ai-svc:self-hosted", "aivo-stub-1", null, null]);
+    }
+    const check = await runContentVariantsCheck({ dataDir, strict: true });
+    assert.deepEqual(check.errors, []);
+    // A live run records its cost and volume in the data, where K-T0 reads it.
+    const { runs, issues } = cv.readTranslationRuns(dataDir);
+    assert.deepEqual(issues, []);
+    assert.equal(runs.length, 1);
+    assert.equal(runs[0].mode, "live");
+    assert.equal(runs[0].totals.costCents, gateway.calls.length);
+    assert.equal(cv.summarizeTranslationRuns(runs).totals.costCents, gateway.calls.length);
+    // The package's own data was not touched.
+    assert.deepEqual(listFiles(DATA), before);
   });
 
   it("rejects bad arguments", () => {
@@ -159,7 +233,7 @@ describe("refusals", () => {
     assert.match(parseArgs(["--limit"]).error, /needs a value/);
   });
 
-  it("CLI exits 0 on --plan, 1 on a refused --live, 2 on a usage error", () => {
+  it("CLI exits 0 on --plan, 1 on a refused --live (no configuration), 2 on a usage error", () => {
     const script = join(REPO_ROOT, "scripts/i18n/content-translate.mjs");
     const env = { ...process.env, AI_SVC_URL: "", INTERNAL_AI_TOKEN: "", AI_SVC_TOKEN: "" };
     const plan = spawnSync(process.execPath, [script, "--plan"], { encoding: "utf8", env });
