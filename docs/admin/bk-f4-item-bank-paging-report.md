@@ -1,7 +1,9 @@
 # BK-F4: Paging for the admin item bank, Gate B report
 
 - **Branch:** `claude/bk-f4-item-bank-paging`, started from `origin/main` at
-  `19996a54`.
+  `19996a54`. `origin/main` at `dc17e202` was then merged in (a merge
+  commit, no rebase): `main` had taken migration number 0384, so this
+  branch's migration is now **0385** (see "After merging main" below).
 - **Draft PR:** opened by the coordinator (not by this branch).
 - **Design note:** `bk-f4-item-bank-paging-design.md` (Gate A).
 - Nothing was merged or deployed. No feature flag, secret, environment or
@@ -36,7 +38,7 @@
   foreign cursor is `400 invalid_cursor`.
 
 **2. Filters (subject, grade, subDomain, review state, surface) and search**
-- **Columns:** migration `0384_domain_item_catalogue` (with its down file and
+- **Columns:** migration `0385_domain_item_catalogue` (with its down file and
   journal entry) adds nullable `subject`, `grade`, `sub_domain` and `surface`
   to `domain_items`, with index `(subject, grade, sub_domain)`. No existing
   row is rewritten; NULL means not recorded.
@@ -95,9 +97,10 @@ manifest must list every DB suite.
 
 ## Tests and commands
 
-All runs used this worktree against a local Postgres 16 (port 55434,
-throwaway databases), with dependencies built as CI builds them. The
-base-commit runs used the same worktree before any change.
+All runs used this worktree against a local Postgres 16 (throwaway
+databases), with dependencies built as CI builds them. The base-commit runs
+used the same worktree before any change. The table below is the run on
+the branch before `main` was merged in; the post-merge reruns follow it.
 
 | Check | Base `19996a54` | This branch |
 |---|---|---|
@@ -114,7 +117,7 @@ base-commit runs used the same worktree before any change.
 | `@aivo/db` `tsc --noEmit` | — | clean |
 | `pnpm --filter @aivo/db run db:check:down` | — | OK, all 402 migrations have a down file |
 | `tsx scripts/check-schema-drift.ts` | — | OK |
-| `verify-reversibility.mjs` with `K=1` (0384 up, down, up again, schema diffed against a fresh HEAD-1) | — | PASS |
+| `verify-reversibility.mjs` with `K=1` (the migration up, down, up again, schema diffed against a fresh HEAD-1; then numbered 0384) | — | PASS |
 | `@aivo/db` vitest: `schema-migration-parity`, `four-area-discovery-migrations`, `tutor-outcome-session-unique`, `learner-misconception-hypotheses-migration` (with `AIVO_TEST_DATABASE_URL`) | — | 25/25. Every drizzle column, the four new ones included, exists after migration. |
 | `node apps/web/scripts/extract-bff-calls.mjs --check` | platform-admin 213 sites ok | platform-admin 214 sites ok (the new calls resolve and are covered) |
 | `pnpm platform-admin:no-fixtures`, `pnpm admin:separation` | — | pass |
@@ -140,6 +143,52 @@ base-commit runs used the same worktree before any change.
 - **After `pnpm --filter "@aivo/family-svc^..." run build` and building
   `@aivo/audit-svc`:** both files pass, 6/6.
 
+### After merging main (`dc17e202`)
+
+**Merge.**
+- **Migration:** `main` added `0384_whole_learner_policy`. This branch's
+  migration is renamed to `0385_domain_item_catalogue` (forward and down
+  files) and journaled as idx 385, right after main's 0384 entry. The down
+  file, the drizzle schema comment and the Gate A note name 0385.
+- **Conflicts**, resolved keeping both sides:
+  - `_journal.json`: main's 0384, then 0385.
+  - `db-certification-manifest.json`: main's two whole-learner suites, then
+    `tests/domain-item-list-route.test.ts`.
+  - learning-svc `routes/domain-items.ts`: main's new `itemIssues` gate
+    (whole-learner and task-support), then this branch's catalogue-metadata
+    check.
+
+Reruns on the merged branch, fresh Postgres 16 with dependencies rebuilt:
+
+| Check | Result |
+|---|---|
+| `db:check:down` | OK, all 403 migrations have a down file |
+| `check-schema-drift.ts` | OK (812 tables) |
+| `verify-reversibility.mjs` with `K=2` | PASS: 0385 and main's 0384 rolled back, re-applied, schema identical |
+| `@aivo/db` schema parity and migration suites (4 files, with `AIVO_TEST_DATABASE_URL`) | 25/25; the four new columns exist after migration |
+| `db-certification.mjs check-manifest`; `db-certification.test.mjs` | ok; 97/97 |
+| `tsc --noEmit`: `@aivo/db`, learning-svc, admin-svc, platform-admin (4 GB) | all clean |
+| learning-svc `domain-item-list-query` / `domain-item-list-route` | 13/13; 11/11 |
+| learning-svc `domain-item-scoring`, `b13-safe-error-masking`, `task-support-runtime`, `banked-domain-answer-route` | 20/20, 2/2, 4/4, 3/3 |
+| learning-svc `whole-learner-item-bank-policy-topic` (main's; drives the merged create route) | 1/1 |
+| admin-svc full suite (Postgres) | 445/445 (see note) |
+| platform-admin `domain-items-client`, `ItemBankClient`, `grid-adapter` | 3 files, 14/14 |
+| BFF allowlist gate | ok (platform-admin 214 sites) |
+
+**Pre-existing on `main`, not caused by this branch.**
+- `whole-learner-policy-resolution.test.ts` and
+  `whole-learner-district-approval.test.ts` (both new on `main`) fail 10
+  cases here: their `seedFamily` inserts a JS `Date` into
+  `learners.date_of_birth`, a string-mode `date` column since 0382.
+- **Proof:** on a clean worktree of `origin/main` at `dc17e202`, against a
+  fresh migrated database, the same 10 cases fail (1 of 11 passes).
+- No file they exercise is touched by this branch.
+
+**Admin-svc note.** The first post-merge admin-svc run failed one case,
+`lead-intake-backfill-recovery`. The Postgres log shows `lead_submissions`
+briefly missing while suites ran concurrently. The file passed 2/2 alone,
+twice, and a full rerun passed 445/445.
+
 **Not run here:**
 - **`learning-migration-compatibility`:** needs Docker.
 - **The full web vitest suite:** this branch does not touch `apps/web`.
@@ -148,8 +197,9 @@ base-commit runs used the same worktree before any change.
 
 ## Operator steps (not performed)
 
-1. **Migration:** apply `0384_domain_item_catalogue` through the usual
-   migration workflow. If another PR lands `0384` first, renumber this one.
+1. **Migration:** apply `0385_domain_item_catalogue` through the usual
+   migration workflow, after `main`'s `0384_whole_learner_policy`. If
+   another PR lands `0385` first, renumber this one.
 2. **Deploy order:** ship platform-admin with, or before, learning-svc.
    - An old platform-admin build against the new learning-svc would see the
      first 50 rows instead of up to 500. That is the page default the prompt
