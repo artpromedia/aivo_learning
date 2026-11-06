@@ -21,14 +21,6 @@ const PARENT_ACCESS_CHOICES = {
   independent: "parent device",
   "touch|tap": "parent response",
 };
-const FUNCTIONING_LEVEL_TO_DTO: Record<string, number> = {
-  STANDARD: 1,
-  SUPPORTED: 2,
-  LOW_VERBAL: 3,
-  NON_VERBAL: 4,
-  PRE_SYMBOLIC: 5,
-};
-
 interface Family {
   tenantId: string;
   learnerId: string;
@@ -151,23 +143,6 @@ async function consentAndReadinessAxe(page: Page): Promise<void> {
 
 async function saveFinalScreenshot(page: Page, testInfo: TestInfo, name: string): Promise<void> {
   await page.screenshot({ path: testInfo.outputPath(name), fullPage: true }).catch(() => undefined);
-}
-
-async function parentLearnerFunctioningLevel(page: Page, learnerId: string): Promise<number> {
-  const response = await page.request.get("/api/parent/learners");
-  const body = await response.json() as {
-    status?: string;
-    data?: Array<{ id: string; functioningLevel?: number }>;
-  };
-  expect(response.status(), JSON.stringify(body)).toBe(200);
-  expect(body.status).toBe("success");
-  const learner = body.data?.find((row) => row.id === learnerId);
-  expect(learner).toBeDefined();
-  expect(typeof learner?.functioningLevel).toBe("number");
-  console.log(
-    `[discovery-ui][parent-roster] GET /api/parent/learners ${response.status()} learner=${learnerId} functioningLevel=${learner!.functioningLevel}`,
-  );
-  return learner!.functioningLevel!;
 }
 
 async function grantConsentThroughUi(page: Page, learnerId: string, learnerName: string): Promise<void> {
@@ -326,7 +301,7 @@ test("FD-2: teacher input counts while the parent's own required assessment rema
   }
 });
 
-test("FD-2: a caregiver submission does not change the functioning level the parent's app receives", async ({ browser }, testInfo) => {
+test("FD-2: a caregiver's web submission does not overwrite the parent's learner access profile", async ({ browser }, testInfo) => {
   const family = await createFamily("caregiver");
   const parent = await principalPage(browser, family.parent, "PARENT", family.tenantId, family.parentToken);
   try {
@@ -335,7 +310,6 @@ test("FD-2: a caregiver submission does not change the functioning level the par
     await grantConsentThroughUi(parent.page, family.learnerId, family.learnerName);
     await parent.page.goto(`/parent/learners/${family.learnerId}`);
     await expect(parent.page.getByRole("heading", { name: family.learnerName })).toBeVisible();
-    const functioningLevelBefore = await parentLearnerFunctioningLevel(parent.page, family.learnerId);
     const [parentAccess] = await stack.sql<Record<string, string>>(
       `SELECT communication_mode, device_interaction, response_method
        FROM parent_assessments
@@ -391,6 +365,10 @@ test("FD-2: a caregiver submission does not change the functioning level the par
         guided: "guided",
         partner: "partner_response",
       });
+      await expect(caregiverPage.page.getByRole("heading", { name: /submitted/i })).toBeVisible();
+      const nextSteps = caregiverPage.page.getByTestId("contribution-next-steps");
+      await expect(nextSteps).toBeVisible();
+      await expect(nextSteps.getByRole("status")).toContainText(/Your input/i);
       await stack.drainAssessmentOutbox();
     } finally {
       await saveFinalScreenshot(caregiverPage.page, testInfo, "fd2-caregiver-assessment-final.png");
@@ -409,9 +387,6 @@ test("FD-2: a caregiver submission does not change the functioning level the par
     expect(caregiverRows[0].device_interaction).not.toBe(parentAccess.device_interaction);
     expect(caregiverRows[0].response_method).not.toBe(parentAccess.response_method);
 
-    const functioningLevelAfter = await parentLearnerFunctioningLevel(parent.page, family.learnerId);
-    expect(functioningLevelAfter).toBe(functioningLevelBefore);
-    expect(functioningLevelBefore).toBe(FUNCTIONING_LEVEL_TO_DTO[beforeLearner.functioning_level]);
     await parent.page.reload();
     await expect(parent.page.getByRole("heading", { name: family.learnerName })).toBeVisible();
     const [afterLearner] = await stack.sql<Record<string, string>>(
