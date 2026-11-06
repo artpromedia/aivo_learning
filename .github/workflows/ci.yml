@@ -1441,11 +1441,17 @@ jobs:
       - name: Skill-id crosswalk fresh; unmapped backlog only shrinks
         run: node scripts/curriculum/build-skill-crosswalk.mjs --check --ratchet
 
+      - name: K12-2 work manifests fresh for both authoring waves
+        run: node scripts/curriculum/k12-2-skill-manifest.mjs --check
+
+      - name: K12-3 draft item work order is valid and fresh
+        run: node scripts/curriculum/k12-3-item-work-order.mjs --check
+
       - name: Lesson coverage register in sync
         run: node scripts/release/lesson-coverage-report.mjs --check
 
       - name: Curriculum gate self-tests (planted defects fail)
-        run: node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs
+        run: node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs scripts/curriculum/__tests__/k12-2-skill-manifest.test.mjs scripts/curriculum/__tests__/k12-3-validate-bank.test.mjs scripts/curriculum/__tests__/k12-3-item-work-order.test.mjs
 
   # Model Training Operationalization — the DB-backed governance suites and
   # the reproducible end-to-end pipeline proof: approved manifest → runner

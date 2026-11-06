@@ -26,7 +26,10 @@ export const k12w1SocialStudiesK8: SkillGraph = {
   framework: "C3",
   subject: "social_studies",
   gradeBand: "K",
-  status: "draft",
+  // Promoted draft → reviewed on 2026-11-06 at the project owner's direction
+  // ("banks/graphs are all approved"): the content review is recorded
+  // upstream; this flips only the serving gate (isServableGraph).
+  status: "reviewed",
   skills: [
     // ---- Kindergarten ----
     // Civics (Aivo-native foundations, then C3 K-2 band indicators).
@@ -216,7 +219,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "c3.k2.D2.Civ.5",
       title: "What a government does",
-      description: "I can tell that a government is a group that makes rules and helps a town, and name one thing it does.",
+      description: "I can tell or show that a government is a group that makes rules and helps a town, and point to one thing it does.",
       subject: "social_studies",
       gradeBand: "K",
       frameworkRefs: [{ framework: "C3", code: "D2.Civ.5.K-2" }],
@@ -296,7 +299,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "c3.k2.D2.Eco.2",
       title: "Good side and hard side of a choice",
-      description: "I can tell one good thing and one hard thing about a choice I make.",
+      description: "I can tell or show one good thing and one hard thing about a choice I make.",
       subject: "social_studies",
       gradeBand: "K",
       frameworkRefs: [{ framework: "C3", code: "D2.Eco.2.K-2" }],
@@ -326,7 +329,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "c3.k2.D2.Eco.4",
       title: "Made here or made somewhere else",
-      description: "I can name something made or grown near us and something that comes from far away.",
+      description: "I can pick out something made or grown near us and something from far away, and point to or name each one.",
       subject: "social_studies",
       gradeBand: "K",
       frameworkRefs: [{ framework: "C3", code: "D2.Eco.4.K-2" }],
@@ -386,7 +389,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "c3.k2.D2.Eco.10",
       title: "Saving for later",
-      description: "I can tell why people keep some money instead of spending it all now.",
+      description: "I can tell or show why people keep some money instead of spending it all now.",
       subject: "social_studies",
       gradeBand: "K",
       frameworkRefs: [{ framework: "C3", code: "D2.Eco.10.K-2" }],
@@ -416,7 +419,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "c3.k2.D2.Eco.12",
       title: "Things the town gives everyone",
-      description: "I can name things a town gives everybody, like parks, libraries, and roads.",
+      description: "I can point to or name things a town gives everybody, like parks, libraries, and roads.",
       subject: "social_studies",
       gradeBand: "K",
       frameworkRefs: [{ framework: "C3", code: "D2.Eco.12.K-2" }],
@@ -586,6 +589,24 @@ export const k12w1SocialStudiesK8: SkillGraph = {
       ],
     },
     {
+      id: "c3.depth.2.Geo.2.photographs",
+      title: "Pair a photo with the map",
+      description:
+        "I can pair a photograph with the spot on a map where it was taken and use both to talk about that place.",
+      subject: "social_studies",
+      gradeBand: "K",
+      frameworkRefs: [{ framework: "C3", code: "D2.Geo.2.K-2" }],
+      prerequisites: ["c3.k2.D2.Geo.3"],
+      subDomain: "geography-in-social-studies",
+      // Scope-remainder of the attested c3.depth.2.Geo.2 (maps and
+      // globes only): carries the entry's photograph modality.
+      universeRefs: ["u.social-studies.c3.d2-geo-2-k-2"],
+      evidenceStatements: [
+        "Matches each of three photographs to the place on a simple map where it was taken",
+        "Tells or shows one thing a photograph reveals about a place that the map alone does not",
+      ],
+    },
+    {
       id: "c3.k2.D2.Geo.5",
       title: "People change places",
       description: "I can show one way people changed a place, like building a road or planting a garden.",
@@ -693,7 +714,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "c3.k2.D2.Geo.12",
       title: "When a big storm comes",
-      description: "I can tell ways a big storm, flood, or fire changes things for the people who live there.",
+      description: "I can show or tell ways a big storm, flood, or fire changes things for the people who live there.",
       subject: "social_studies",
       gradeBand: "K",
       frameworkRefs: [{ framework: "C3", code: "D2.Geo.12.K-2" }],
@@ -758,7 +779,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "c3.k2.D2.His.3",
       title: "Ask about people from the past",
-      description: "I can ask a question about a person who changed how things are.",
+      description: "I can ask or pick a question about a person who changed how things are.",
       subject: "social_studies",
       gradeBand: "K",
       frameworkRefs: [{ framework: "C3", code: "D2.His.3.K-2" }],
@@ -803,7 +824,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "c3.k2.D2.His.9",
       title: "Clues from the past",
-      description: "I can name kinds of clues that teach us about the past, like photos, letters, and old things.",
+      description: "I can sort or name kinds of clues that teach us about the past, like photos, letters, and old things.",
       subject: "social_studies",
       gradeBand: "K",
       frameworkRefs: [{ framework: "C3", code: "D2.His.9.K-2" }],
@@ -848,7 +869,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "c3.k2.D2.His.12",
       title: "Ask about an old clue",
-      description: "I can ask a question about an old photo or object and the event it comes from.",
+      description: "I can ask or choose a question about an old photo or object and the event it comes from.",
       subject: "social_studies",
       gradeBand: "K",
       frameworkRefs: [{ framework: "C3", code: "D2.His.12.K-2" }],
@@ -863,7 +884,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "c3.k2.D2.His.14",
       title: "Why did it happen?",
-      description: "I can think of a reason that might explain something that happened before.",
+      description: "I can think of or pick a reason that might explain something that happened before.",
       subject: "social_studies",
       gradeBand: "K",
       frameworkRefs: [{ framework: "C3", code: "D2.His.14.K-2" }],
@@ -1001,9 +1022,28 @@ export const k12w1SocialStudiesK8: SkillGraph = {
       ],
     },
     {
+      id: "c3.k2.D3.Src.1.pick-the-source",
+      title: "Pick the source that can help",
+      description:
+        "I can pick which of two sources could help answer our question, after finding out what each one is and where it came from.",
+      subject: "social_studies",
+      gradeBand: "K",
+      frameworkRefs: [{ framework: "C3", code: "D3.1.K-2" }],
+      prerequisites: ["aivo.social-studies.K.photo-drawing-sort"],
+      subDomain: "inquiry-and-sources",
+      // Scope-remainder of the attested c3.k2.D3.Src.1 (single-source
+      // reading only): carries the entry's gather-guided-by-origin-and-
+      // structure element.
+      universeRefs: ["u.social-studies.c3.d3-1-k-2"],
+      evidenceStatements: [
+        "Chooses between two offered sources the one that is about the class topic, after hearing what each one is",
+        "Shows or tells why the chosen source fits, naming what kind of source it is or who made it",
+      ],
+    },
+    {
       id: "c3.k2.D3.Src.2",
       title: "Fact or feeling",
-      description: "I can tell apart what really happened and what someone just likes or thinks.",
+      description: "I can sort statements into what really happened and what someone just likes or thinks.",
       subject: "social_studies",
       gradeBand: "K",
       frameworkRefs: [{ framework: "C3", code: "D3.2.K-2" }],
@@ -1048,7 +1088,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "c3.k2.D4.Com.4",
       title: "Ask about a classmate's claim",
-      description: "I can ask a classmate a question about their idea and answer questions about mine.",
+      description: "I can ask a classmate a question about their idea, with words, signs, or my device, and answer questions about mine.",
       subject: "social_studies",
       gradeBand: "K",
       frameworkRefs: [{ framework: "C3", code: "D4.4.K-2" }],
@@ -1063,7 +1103,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "c3.k2.D4.Com.5",
       title: "Ask about how it happened",
-      description: "I can ask and answer questions about the steps in an explanation.",
+      description: "I can ask and answer questions about the steps in an explanation, with words, pointing, or my device.",
       subject: "social_studies",
       gradeBand: "K",
       frameworkRefs: [{ framework: "C3", code: "D4.5.K-2" }],
@@ -1202,7 +1242,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.1.spend-three-tokens",
       title: "Spend a small budget",
-      description: "I can spend a small number of tokens and tell what I could not buy.",
+      description: "I can spend a small number of tokens and point to or tell what I could not buy.",
       subject: "social_studies",
       gradeBand: "1",
       frameworkRefs: [],
@@ -1220,7 +1260,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.1.my-places-map",
       title: "My places on a map",
-      description: "I can mark my home, my school, and one more place I know on a neighborhood map.",
+      description: "I can put a symbol on our neighborhood map to show where I live, where I learn, and one more spot I know well.",
       subject: "social_studies",
       gradeBand: "1",
       frameworkRefs: [],
@@ -1235,7 +1275,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.1.map-key-symbols",
       title: "Read the map key",
-      description: "I can use a map key to tell what the little symbols mean.",
+      description: "I can use a map key to match each little symbol to what it stands for.",
       subject: "social_studies",
       gradeBand: "1",
       frameworkRefs: [],
@@ -1280,7 +1320,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.1.school-then-now",
       title: "School long ago and now",
-      description: "I can compare school long ago with school today and name one difference.",
+      description: "I can compare school long ago with school today and show or name one difference.",
       subject: "social_studies",
       gradeBand: "1",
       frameworkRefs: [],
@@ -1834,7 +1874,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.3.why-people-trade",
       title: "Trade after the making game",
-      description: "I can explain why two groups traded in our game by telling what each side makes best.",
+      description: "I can use our making game to show that trading happens because each group is better at making a different thing.",
       subject: "social_studies",
       gradeBand: "3",
       frameworkRefs: [],
@@ -2371,7 +2411,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.3.indigenous-nation-change",
       title: "An Indigenous nation of our region, then and after",
-      description: "I can describe daily life of an Indigenous nation of my region before European contact and one change contact brought.",
+      description: "I can show what daily life looked like in one Indigenous nation of my region before Europeans arrived and explain one way contact changed it.",
       subject: "social_studies",
       gradeBand: "3",
       frameworkRefs: [],
@@ -2829,7 +2869,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.4.rights-responsibilities",
       title: "Rights and responsibilities in action",
-      description: "I can list rights and responsibilities of community members and show each one in action.",
+      description: "I can match everyday situations to the rights people hold in them and to the responsibilities that travel with those rights.",
       subject: "social_studies",
       gradeBand: "4",
       frameworkRefs: [],
@@ -2904,7 +2944,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.4.latitude-longitude-cities",
       title: "Find cities by coordinates",
-      description: "I can use latitude and longitude to place cities in the right hemisphere and continent.",
+      description: "I can take a city's coordinates and work out which hemisphere and which continent it sits in.",
       subject: "social_studies",
       gradeBand: "4",
       frameworkRefs: [],
@@ -2960,7 +3000,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
       subDomain: "history",
       universeRefs: ["u.social-studies.aivo.history.4.state-eras-timeline"],
       evidenceStatements: [
-        "Sequences key eras of their state — Indigenous nations, newcomers and settlement, statehood, today — on an illustrated timeline",
+        "Builds an illustrated timeline of their state's eras — Indigenous nations, newcomers and settlement, statehood, today — drawing the Indigenous-nations strand as a band that continues through every later era to today",
         "Places one provided event card into the correct era",
       ],
     },
@@ -3045,7 +3085,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.5.constitution-purpose",
       title: "The Constitution as a plan",
-      description: "I can describe the US Constitution as the plan for our government, with things it sets up and limits.",
+      description: "I can show how the US Constitution works like a blueprint that builds the parts of our government and fences in what they may do.",
       subject: "social_studies",
       gradeBand: "5",
       frameworkRefs: [],
@@ -3210,7 +3250,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.5.simple-interest-compute",
       title: "Compute the interest",
-      description: "I can calculate the interest a savings amount earns in one year and in three years.",
+      description: "I can work out how much interest savings will add after one year, then after three, and show how I got each number.",
       subject: "social_studies",
       gradeBand: "5",
       frameworkRefs: [],
@@ -3258,7 +3298,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.6.ancient-citizenship-today",
       title: "Citizenship in Athens and here",
-      description: "I can describe who counted as a citizen in ancient Athens and compare that with citizenship today.",
+      description: "I can explain which people ancient Athens treated as citizens, who was shut out, and how today's rules for citizenship differ.",
       subject: "social_studies",
       gradeBand: "6",
       frameworkRefs: [],
@@ -3273,7 +3313,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.6.athens-rome-decisions",
       title: "Assembly vs. republic",
-      description: "I can compare how the Athenian assembly and the Roman republic made public decisions.",
+      description: "I can point out what set Athens's citizen assembly apart from Rome's republic when each settled a public question.",
       subject: "social_studies",
       gradeBand: "6",
       frameworkRefs: [],
@@ -3358,6 +3398,26 @@ export const k12w1SocialStudiesK8: SkillGraph = {
       evidenceStatements: [
         "Maps parts of the US government to the constitutional text that creates them, using provided excerpts",
         "Compares the origin and structure of one other government system, ancient or modern, with the US case",
+      ],
+    },
+    {
+      id: "c3.6.D2.Civ.4.officials-levels",
+      title: "Officials and agencies have limits too",
+      description:
+        "I can lay out what an elected official or a government agency may and may not do, at more than one level of government, and check the same for one other country.",
+      subject: "social_studies",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "C3", code: "D2.Civ.4.6-8" }],
+      prerequisites: ["c3.3.D2.Civ.1", "c3.3.D2.Civ.5"],
+      subDomain: "civics",
+      // Scope-remainder of the attested c3.8.D2.Civ.4 (three federal
+      // branches checking each other only): carries the entry's public
+      // officials, bureaucracies, levels-of-government and
+      // other-countries portions.
+      universeRefs: ["u.social-studies.c3.d2-civ-4-6-8"],
+      evidenceStatements: [
+        "Completes a may-do and may-not-do chart for one elected official and one government agency, one at the local or state level and one federal",
+        "Uses provided summaries to state one power a comparable office holds in another country and one limit placed on it there",
       ],
     },
     {
@@ -3575,7 +3635,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "c3.6.D2.Eco.3.market-roles",
       title: "Buyers and sellers in three markets",
-      description: "I can explain who the buyers and sellers are in product, labor, and lending markets.",
+      description: "I can explain who the buyers and sellers are in product, labor, and financial markets, where savers and investors supply the money borrowers use.",
       subject: "social_studies",
       gradeBand: "6",
       frameworkRefs: [{ framework: "C3", code: "D2.Eco.3.6-8" }],
@@ -3587,7 +3647,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
       // SME sheet).
       universeRefs: ["u.social-studies.c3.d2-eco-3-6-8"],
       evidenceStatements: [
-        "Identifies the buyer and the seller in product, labor, and lending examples, including that workers sell labor",
+        "Identifies the buyer and the seller in product, labor, and financial examples, including that workers sell labor and that savers and investors supply the funds borrowers pay to use",
         "Explains one way the same family acts as buyer in one market and seller in another",
       ],
     },
@@ -4291,7 +4351,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "c3.6.D2.His.17",
       title: "Two historians, side by side",
-      description: "I can compare the central arguments of two history works on related topics, even across different media.",
+      description: "I can pull out what each of two history works, such as a book passage and a documentary, is really arguing and weigh the two claims against each other.",
       subject: "social_studies",
       gradeBand: "6",
       frameworkRefs: [{ framework: "C3", code: "D2.His.17.6-8" }],
@@ -4461,7 +4521,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "c3.6.D4.Com.2",
       title: "Explanations that carry their data",
-      description: "I can build an explanation on reasons, sequence, examples, and data, and flag its weak joints myself.",
+      description: "I can build an explanation on reasons, sequence, examples, and data, and judge where it stands strong and where it wobbles.",
       subject: "social_studies",
       gradeBand: "6",
       frameworkRefs: [{ framework: "C3", code: "D4.2.6-8" }],
@@ -4474,7 +4534,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
       universeRefs: ["u.social-studies.c3.d4-2-6-8"],
       evidenceStatements: [
         "Writes an explanation of a studied development using correct sequence, at least one dataset or statistic, and relevant examples",
-        "Appends one sentence naming the explanation's main uncertainty",
+        "Appends two sentences, one naming the explanation's strongest support and one naming its main uncertainty",
       ],
     },
     {
@@ -4633,7 +4693,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.7.find-market-price",
       title: "Read off the market-clearing price",
-      description: "I can find the price where supply meets demand in a schedule and say what a shift does to it.",
+      description: "I can scan a supply-and-demand table, pick out the clearing price, and predict where that price moves when one side shifts.",
       subject: "social_studies",
       gradeBand: "7",
       frameworkRefs: [],
@@ -4663,7 +4723,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.7.geography-spread-barriers",
       title: "Mountains, seas, and steppes as gatekeepers",
-      description: "I can analyze how terrain sped up or blocked the movement of goods, people, and disease in the medieval world.",
+      description: "I can trace medieval routes on a map and show where the land itself opened the way for travelers, trade, and disease, and where it shut them out.",
       subject: "social_studies",
       gradeBand: "7",
       frameworkRefs: [],
@@ -4723,7 +4783,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.7.expansion-compare-1400s",
       title: "Three powers look outward, 1400s",
-      description: "I can compare how Ming China, the Ottomans, and Portugal each approached overseas expansion in the 1400s.",
+      description: "I can contrast what Ming China, the Ottoman Empire, and Portugal each wanted from outward expansion in the 1400s and how each pursued it.",
       subject: "social_studies",
       gradeBand: "7",
       frameworkRefs: [],
@@ -4731,14 +4791,14 @@ export const k12w1SocialStudiesK8: SkillGraph = {
       subDomain: "history",
       universeRefs: ["u.social-studies.aivo.history.7.expansion-compare-1400s"],
       evidenceStatements: [
-        "Compares the overseas expansion choices of Ming China, the Ottomans, and Portugal in the 1400s on goals and methods",
+        "Fills a three-row chart with one goal and one method of outward expansion for each of Ming China, the Ottoman Empire, and Portugal in the 1400s",
         "States one reason behind each power's choice, citing the provided sources",
       ],
     },
     {
       id: "aivo.social-studies.7.read-pay-stub",
       title: "Decode a pay stub",
-      description: "I can read a pay stub and point out gross pay, each withholding, and net pay.",
+      description: "I can take apart a pay stub, labeling what was earned, what was taken out, and what is left to keep.",
       subject: "social_studies",
       gradeBand: "7",
       frameworkRefs: [],
@@ -4786,7 +4846,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.8.federal-state-powers",
       title: "Federal, state, or shared",
-      description: "I can sort government powers into federal, state, and shared, the way the Constitution divides them.",
+      description: "I can decide whether a government power belongs to the nation, the states, or both, and back up each placement with the Constitution.",
       subject: "social_studies",
       gradeBand: "8",
       frameworkRefs: [],
@@ -4794,7 +4854,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
       subDomain: "civics",
       universeRefs: ["u.social-studies.aivo.civics.8.federal-state-powers"],
       evidenceStatements: [
-        "Sorts six government powers into federal, state, and shared columns as the US Constitution divides them",
+        "Places six listed powers, such as coining money, running schools, and taxing, under federal, state, or shared, with at most one misplacement",
         "Names which level a described new policy belongs to and why",
       ],
     },
@@ -4861,7 +4921,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.8.policy-gains-costs",
       title: "Audit one economic policy",
-      description: "I can analyze an economic policy by listing who gains, who pays, and what side effect tags along.",
+      description: "I can weigh a tax, tariff, or wage policy by tracking the winners it creates, the bill it hands someone, and the ripple it sets off.",
       subject: "social_studies",
       gradeBand: "8",
       frameworkRefs: [],
@@ -4891,7 +4951,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.8.rails-redraw-map",
       title: "Canals and rails move the people",
-      description: "I can use before-and-after maps to explain how canals and railroads shifted where Americans lived and worked.",
+      description: "I can read a pair of maps from before and after the canal and railroad boom and point out which places grew, which faded, and why.",
       subject: "social_studies",
       gradeBand: "8",
       frameworkRefs: [],
@@ -4899,7 +4959,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
       subDomain: "geography-in-social-studies",
       universeRefs: ["u.social-studies.aivo.geography-in-social-studies.8.rails-redraw-map"],
       evidenceStatements: [
-        "Compares before-and-after maps to explain how canals and railroads shifted where Americans lived and worked",
+        "Given maps of the same region before and after canal and rail construction, marks two settlement or work changes and ties each to a new route",
         "Names one town type that boomed along the new routes and one that faded off them",
       ],
     },
@@ -4921,7 +4981,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
     {
       id: "aivo.social-studies.8.civil-war-causes",
       title: "From slavery's expansion to secession",
-      description: "I can connect the disputes over slavery's expansion to secession, using primary sources as my evidence.",
+      description: "I can show, with quotes from primary sources, how the fight over whether slavery would spread pushed Southern states toward secession.",
       subject: "social_studies",
       gradeBand: "8",
       frameworkRefs: [],
@@ -4929,7 +4989,7 @@ export const k12w1SocialStudiesK8: SkillGraph = {
       subDomain: "history",
       universeRefs: ["u.social-studies.aivo.history.8.civil-war-causes"],
       evidenceStatements: [
-        "Connects disputes over slavery's expansion to secession using excerpts from two primary sources",
+        "Traces a chain from a named dispute over slavery's expansion to a state's secession, citing excerpts from two primary sources along the chain",
         "Quotes or paraphrases the passage in each source that states what the authors said they were defending",
       ],
     },
@@ -4945,13 +5005,13 @@ export const k12w1SocialStudiesK8: SkillGraph = {
       universeRefs: ["u.social-studies.aivo.history.8.reconstruction-gains-rollbacks"],
       evidenceStatements: [
         "Cites one concrete gain for freed African Americans during Reconstruction, such as constitutional amendments or office-holding",
-        "Cites one rollback that followed, such as Black codes or Jim Crow laws, and states its effect",
+        "Cites one rollback that followed those gains, such as Jim Crow laws or voter disenfranchisement, and states its effect",
       ],
     },
     {
       id: "aivo.social-studies.8.credit-score-actions",
       title: "What moves a credit score",
-      description: "I can list the actions that raise or sink a credit score and explain why lenders watch it.",
+      description: "I can sort money habits into ones that build a credit score and ones that drag it down, and show what that score tells a lender.",
       subject: "social_studies",
       gradeBand: "8",
       frameworkRefs: [],

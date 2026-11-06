@@ -88,7 +88,7 @@ class AgentTurnRequest(BaseModel):
     traffic_data_class: str | None = None
 
     @model_validator(mode="after")
-    def _response_language_is_the_explicit_locale(self) -> "AgentTurnRequest":
+    def _response_language_is_the_explicit_locale(self) -> AgentTurnRequest:
         self.locale = explicit_response_locale(self.response_language, self.locale)
         return self
 

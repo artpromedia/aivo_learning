@@ -107,6 +107,36 @@ const RESPONSE_CANONICAL: Record<string, string> = {
 };
 
 /**
+ * Knowledge states that are COMPLETE answers on an access question (BD-1
+ * item 1): "I'm not sure", "Not yet observed" and "Doesn't apply" map to the
+ * explicit canonical value "unknown" — never to a missing field. Before this
+ * mapping, a parent who honestly answered "I'm not sure" on communication
+ * mode produced a payload the canonical endpoint could never accept
+ * (`missing_access_profile_fields`, non-retryable), and readiness stayed
+ * blocked for good. The design promises nobody is forced to guess.
+ */
+const UNKNOWN_KNOWLEDGE_STATES = new Set(["unsure", "not_observed", "not_applicable"]);
+
+/** A declared knowledge state on the cell, when one is present. */
+function knowledgeOf(answers: Record<string, unknown>, key: string): string | null {
+  const raw = answers[key];
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+    const k = (raw as { k?: unknown }).k;
+    if (typeof k === "string" && k) return k;
+  }
+  return null;
+}
+
+/** The access-field value: the declared value, or "unknown" for an honest
+ *  unsure/not-observed/doesn't-apply knowledge state. */
+function accessField(answers: Record<string, unknown>, key: string): string | undefined {
+  const value = str(answers, key);
+  if (value) return value;
+  const k = knowledgeOf(answers, key);
+  return k !== null && UNKNOWN_KNOWLEDGE_STATES.has(k) ? "unknown" : undefined;
+}
+
+/**
  * Build the role-correct canonical endpoint + body. Pure — exported for tests.
  * Returns null when the payload cannot be built yet (e.g. parent/caregiver
  * missing the three required access fields) with the reason attached.
@@ -162,9 +192,12 @@ export function buildCanonicalSubmission(input: CanonicalDeliveryInput):
   }
 
   // parent | caregiver → canonical parent model with explicit relationship.
-  const communicationMode = str(input.answers, "communicationMode.mode");
-  const rawDevice = str(input.answers, "deviceInteraction.mode");
-  const rawResponse = str(input.answers, "responseMethod.method");
+  // An unsure/not-observed/doesn't-apply knowledge state is a COMPLETE answer
+  // and maps to the explicit "unknown" value (BD-1 item 1); only a field with
+  // neither a value nor a knowledge state is genuinely incomplete.
+  const communicationMode = accessField(input.answers, "communicationMode.mode");
+  const rawDevice = accessField(input.answers, "deviceInteraction.mode");
+  const rawResponse = accessField(input.answers, "responseMethod.method");
   const deviceInteraction = rawDevice ? (DEVICE_CANONICAL[rawDevice] ?? rawDevice) : undefined;
   const responseMethod = rawResponse ? (RESPONSE_CANONICAL[rawResponse] ?? rawResponse) : undefined;
   if (!communicationMode || !deviceInteraction || !responseMethod) {

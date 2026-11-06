@@ -63,6 +63,15 @@ export const assessmentBankItems = pgTable(
     itemKey: varchar("item_key", { length: 96 }).notNull(),
     subject: varchar("subject", { length: 48 }).notNull(),
     skillId: varchar("skill_id", { length: 128 }).notNull(),
+    /**
+     * The @aivo/skill-graphs catalogue id this item measures (migration 0387;
+     * BD-3). Filled by the import from the ADJUDICATED crosswalk's "mapped"
+     * entries only — needs_review and unmapped stay NULL, never guessed. A v3
+     * bank requires it on every item.
+     */
+    graphSkillId: varchar("graph_skill_id", { length: 160 }),
+    /** Graph sub-domain grouping (e.g. a CCSS math domain), when known. */
+    subDomain: varchar("sub_domain", { length: 96 }),
     gradeBand: varchar("grade_band", { length: 16 }),
     standardCode: varchar("standard_code", { length: 64 }),
     surface: varchar("surface", { length: 32 }).notNull().default("multiple_choice"),
@@ -108,5 +117,51 @@ export const assessmentBankItems = pgTable(
     uqItem: uniqueIndex("uq_assessment_bank_item").on(t.bankVersionId, t.itemKey),
     versionIdx: index("idx_assessment_bank_items_version").on(t.bankVersionId),
     subjectIdx: index("idx_assessment_bank_items_subject").on(t.bankVersionId, t.subject),
+  }),
+);
+
+/**
+ * Per-graph-skill baseline evidence (migration 0387; BD-3 item 3).
+ *
+ * One row per ANSWERED baseline item that carries a `graph_skill_id`:
+ * the outcome (correct | incorrect | skipped) plus the item's difficulty,
+ * written atomically inside the baseline finalize transaction by
+ * assessment-svc and read by learning-svc's lesson planner so the first
+ * lessons can target real missed skills. EVIDENCE, not mastery — the
+ * `baseline:<subject>` learner_skill_mastery anchors are untouched.
+ */
+export const baselineSkillEvidence = pgTable(
+  "baseline_skill_evidence",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    sessionId: uuid("session_id").notNull(),
+    subject: varchar("subject", { length: 48 }).notNull(),
+    graphSkillId: varchar("graph_skill_id", { length: 160 }).notNull(),
+    subDomain: varchar("sub_domain", { length: 96 }),
+    itemKey: varchar("item_key", { length: 96 }).notNull(),
+    /** correct | incorrect | skipped (a skip is never scored as wrong). */
+    outcome: varchar("outcome", { length: 16 }).notNull(),
+    difficulty: doublePrecision("difficulty"),
+    standardCode: varchar("standard_code", { length: 64 }),
+    bankVersion: varchar("bank_version", { length: 32 }),
+    source: varchar("source", { length: 32 }).notNull().default("baseline_v2"),
+    answeredAt: timestamp("answered_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    uqSessionItem: uniqueIndex("uq_baseline_skill_evidence_session_item").on(
+      t.sessionId,
+      t.itemKey,
+    ),
+    learnerSkillIdx: index("idx_baseline_skill_evidence_learner_skill").on(
+      t.learnerId,
+      t.graphSkillId,
+    ),
+    learnerSubjectIdx: index("idx_baseline_skill_evidence_learner_subject").on(
+      t.learnerId,
+      t.subject,
+    ),
   }),
 );

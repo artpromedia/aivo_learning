@@ -71,14 +71,16 @@ test("deterministic: validated 4.NBT.B.4 → confirmed standard mapping; unvalid
   assert.equal(short!.skillRefs[0]!.skillId, "ccss-math.4.NBT.B.4");
 
   // A grade-less fragment ("NBT.A.1", which the heuristic parser emits next
-  // to "3.NBT.A.1") must not match another grade's skill (2.NBT.A.1).
-  assert.equal(
-    deterministicMapping(
-      { id: "o5", text: "Place value", standards: [{ code: "NBT.A.1", validated: true }] },
-      { tenantId: null, subject: "math", grade: "3" },
-    ),
-    null,
+  // to "3.NBT.A.1") must not match another grade's skill (2.NBT.A.1). Since
+  // the 2026-11-06 graph promotion, grade 3 HAS its own NBT.A.1 skill
+  // (k12w1-math-k-8's ccss-math.3.NBT.A.1), so the fragment maps there —
+  // AT the class grade, never across grades.
+  const fragment = deterministicMapping(
+    { id: "o5", text: "Place value", standards: [{ code: "NBT.A.1", validated: true }] },
+    { tenantId: null, subject: "math", grade: "3" },
   );
+  assert.ok(fragment);
+  assert.deepEqual(fragment!.skillRefs, [{ graph: "k12w1-math-k-8", skillId: "ccss-math.3.NBT.A.1" }]);
 
   // No code, no match → the model step decides (null here).
   assert.equal(

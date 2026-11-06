@@ -12,7 +12,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import Fastify from "fastify";
 import { signJWT } from "@aivo/security";
-import { contributionSubmissionVersions, learners, learnerTherapists, therapistAssessments } from "@aivo/db";
+import {
+  adaptiveEventOutbox,
+  contributionSubmissionVersions,
+  learners,
+  learnerTherapists,
+  therapistAssessments,
+} from "@aivo/db";
 import { registerTherapistAssessmentRoutes } from "../src/routes/therapist-assessment.js";
 
 const TENANT = "11111111-1111-4111-8111-111111111111";
@@ -49,9 +55,15 @@ function fakeDb(rows: FakeRows) {
     select: () => ({ from: (table: unknown) => chain(rowsFor(table)) }),
     insert: (table: unknown) => ({
       values: (v: Record<string, unknown>) => {
-        // The submit path journals a contribution_submission_versions row in
-        // the same tx as the source insert — accept both tables.
+        // The submit path journals a contribution_submission_versions row and
+        // the canonical-completion outbox rows (BD-1 item 5) in the same tx
+        // as the source insert — accept all three tables.
         if (table === contributionSubmissionVersions) return Promise.resolve();
+        if (table === adaptiveEventOutbox) {
+          return {
+            onConflictDoNothing: () => ({ returning: async () => [{ id: "evt-1" }] }),
+          };
+        }
         assert.equal(table, therapistAssessments);
         inserted.push(v);
         return { returning: async () => [{ id: "ta-1", ...v }] };

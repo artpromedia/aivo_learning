@@ -2558,6 +2558,13 @@
         "support_plan": "Support plan",
         "other_authorized_evidence": "Other authorized evidence"
       },
+      "consent": {
+        "eyebrow": "Before discovery",
+        "title": "Guardian consent needed",
+        "body": "{learner}’s discovery collects their own answers, so a parent or guardian needs to give consent first.",
+        "cta": "Give consent",
+        "reassurance": "It takes a minute, and you can read exactly what you’re agreeing to."
+      },
       "blockers": {
         "notInvited": "A required team member hasn't been invited yet",
         "invitePending": "An invitation is still waiting to be accepted",
@@ -2567,6 +2574,7 @@
         "suspended": "A required team member's access is paused",
         "revoked": "A required team member's access was removed",
         "documentMissing": "A required document is missing",
+        "guardianConsent": "Guardian consent hasn’t been given yet",
         "generic": "A required input is missing"
       },
       "error": "Baseline readiness couldn't be loaded.",
@@ -8252,6 +8260,12 @@
       "footer": "Reviews are marked “remembered,” “almost there,” or “we’ll bring it back,” never pass/fail.",
       "unavailableTitle": "This review isn't ready",
       "unavailableBody": "Choose anything else from Today. Aivo will bring this back."
+    },
+    "discoveryReady": {
+      "title": "Discovery is ready",
+      "body": "Let’s find out what you already know. Take your time. There are no wrong answers.",
+      "cta": "Start discovery",
+      "readAloud": "Read this aloud"
     },
     "discoveryProgress": {
       "label": "Your Discovery progress",
@@ -23532,6 +23546,10 @@
         "syncPendingBadge": "Not confirmed yet",
         "syncPendingBody": "We’ve saved your submission and are sending it to the Aivo team. It doesn’t count toward {name}’s setup until it’s confirmed — check back in a moment.",
         "checkAgain": "Check again",
+        "syncFailedTitle": "We couldn’t send your answers yet",
+        "syncFailedBody": "Your answers for {name} are saved, but they haven’t reached the care team yet. Send them again.",
+        "sendAgain": "Send again",
+        "sending": "Sending…",
         "checking": "Checking…",
         "queuedTitle": "Saved on this device",
         "queuedBadge": "Waiting for a connection",
@@ -26110,6 +26128,24 @@
     }
   },
   "assessmentEcosystem": {
+    "nextSteps": {
+      "title": "What happens next",
+      "loading": "Checking where discovery stands…",
+      "unavailable": "We can’t show where discovery stands right now. Your answers are saved.",
+      "retry": "Refresh status",
+      "counted": {
+        "required_confirmed": "Your input counted toward the required inputs for {name}’s discovery.",
+        "required_syncing": "Your input is one of the required inputs for {name}’s discovery. It counts once it’s confirmed.",
+        "required_attention": "Your input is required for {name}’s discovery but hasn’t been confirmed yet.",
+        "optional": "Your input was shared as optional context for {name}’s profile. It never holds up discovery.",
+        "context_only": "Your input adds to {name}’s learning profile. Discovery doesn’t wait for it."
+      },
+      "state": {
+        "ready": "Ready: the family can start discovery.",
+        "waiting": "Waiting for other required inputs before the family can start discovery.",
+        "needs_decision": "Waiting for the family to make a decision before discovery can start."
+      }
+    },
     "baseline": {
       "assentTitle": "{name}, want to explore some activities with me?",
       "assentSub": "There are no grades and no wrong answers — I'm just learning how YOU like to work.",
@@ -26286,6 +26322,8 @@
       "continueCta": "Continue",
       "syncFailedBlockedBody": "We couldn't confirm the sync to the care-team record yet. Retry now, or come back later — your answers are safely saved.",
       "retrySync": "Retry sync",
+      "checkSync": "Check again",
+      "checkingSync": "Checking…",
       "coachReview": "Look everything over — you can edit any section. Submitting adds your perspective to the whole picture.",
       "coachDefault": "Only answer what you've seen yourself.",
       "contextProjectionFailed": "We couldn't save the learning context to your family profile, so nothing was submitted. Please try again.",

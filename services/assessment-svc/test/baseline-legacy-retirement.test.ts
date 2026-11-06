@@ -59,6 +59,9 @@ before(async () => {
       gradeLevel: "3",
     } as any)
     .returning();
+  // Guardian consent — readiness fails closed without it (BD-1 item 2).
+  const { grantGuardianConsent } = await import("./helpers/guardian-consent.js");
+  await grantGuardianConsent(db, { learnerId: learner.id, tenantId: tenant.id, parentId: parent.id });
   // Requirement-grade parent assessment so the flag-ON path clears the
   // readiness gate and exercises the actual generation branch.
   await db.insert(parentAssessments).values({

@@ -307,6 +307,7 @@ import {
   masteredSkillIdsFrom,
   snapshotScoresFrom,
 } from "../services/skill-evidence-state.js";
+import { loadBaselinePrerequisiteEvidence } from "../services/baseline-skill-evidence.js";
 import { PROGRESSION_POLICY } from "@aivo/pedagogy";
 import {
   authoredServeDecision,
@@ -2432,6 +2433,28 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           } catch (err) {
             request.log.warn({ event: "lesson_shell.entry_check_evidence_read_failed", err: String(err) }, "entry-check evidence unreadable; those prerequisites stay unknown (never assumed met)");
           }
+        }
+        // BD-3 item 4: per-graph-skill BASELINE evidence fills in where the
+        // completed sessions say nothing — right after discovery the session
+        // evidence is empty and the first objective used to walk down blindly
+        // from the subject band. Lowest precedence (sessions, then the entry
+        // check, then the baseline), and with no baseline rows this is a
+        // no-op: behaviour stays exactly today's.
+        try {
+          const fromBaseline = await loadBaselinePrerequisiteEvidence(db, {
+            learnerId,
+            subject: canonicalSubjectKey(identity.subject) ?? identity.subject,
+          });
+          for (const [id, st] of fromBaseline) {
+            if (!prerequisiteEvidence.has(id) || prerequisiteEvidence.get(id) === "unknown") {
+              prerequisiteEvidence.set(id, st);
+            }
+          }
+        } catch (err) {
+          request.log.warn(
+            { event: "lesson_shell.baseline_skill_evidence_read_failed", err: String(err) },
+            "baseline skill evidence unreadable; those skills stay unknown (never assumed met)",
+          );
         }
         const gapSkillIds = new Set([...prerequisiteEvidence].filter(([, st]) => st === "gap").map(([id]) => id));
         const planInput: Parameters<typeof planAdaptiveLesson>[0] = {

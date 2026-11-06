@@ -1,3 +1,30 @@
+{"passage":"Make a paperclip control: I can make a lamp turn on and off by swinging a metal tab across a gap.","aliases":["aivo.engineering.3.build-paperclip-switch"]}
+{"passage":"Find simple machines inside tools: I can spot the part of a tool that makes pushing, cutting, or turning easier.","aliases":["aivo.engineering.3.label-six-machines"]}
+{"passage":"Find the two bulb contacts: I can make a battery bulb glow by finding where both leads need to touch.","aliases":["aivo.engineering.3.light-first-bulb"]}
+{"passage":"Measure the pull along a ramp: I can use a force reading to compare two routes to the same shelf.","aliases":["aivo.engineering.3.measure-ramp-force"]}
+{"passage":"Use a plan while stacking: I can make a labeled drawing I can use to check each part of a finished tower.","aliases":["aivo.engineering.3.plan-then-build"]}
+{"passage":"Map load position to lever effort: I can move the load along a lever and see how much my pull changes.","aliases":["aivo.engineering.3.record-lever-force"]}
+{"passage":"Strengthen the first part that bends: I can find where a model starts to bend and make that spot stronger.","aliases":["aivo.engineering.3.reinforce-weak-point"]}
+{"passage":"Find which objects complete a circuit: I can use a test lamp to see which objects let current through.","aliases":["aivo.engineering.3.sort-conductors"]}
+{"passage":"Carry a test weight across a gap: I can make a stick deck reach across a measured gap and hold a load above it.","aliases":["aivo.engineering.3.span-stick-bridge"]}
+{"passage":"Put a different part in the middle: I can use the positions of my hand, pivot and load to make three kinds of lever.","aliases":["aivo.engineering.4.build-lever-classes"]}
+{"passage":"Map where a deck bends most: I can move one weight along a bridge and mark the position that bends it most.","aliases":["aivo.engineering.4.compare-load-positions"]}
+{"passage":"Follow two kinds of lamp paths: I can find which two-lamp layout can keep one lamp on when the other is removed.","aliases":["aivo.engineering.4.compare-series-parallel"]}
+{"passage":"Wire from a symbol drawing: I can turn a circuit drawing into a bulb I can control with a switch.","aliases":["aivo.engineering.4.draw-then-build"]}
+{"passage":"Isolate a bad part: I can find a single circuit fault without changing all the parts at once.","aliases":["aivo.engineering.4.find-circuit-fault"]}
+{"passage":"Share a load across two rope sections: I can use a moving pulley to reduce the force needed to lift a basket.","aliases":["aivo.engineering.4.halve-pull-pulley"]}
+{"passage":"Measure what a diagonal brace adds: I can compare how an open frame and a braced frame stand up to the same kind of push.","aliases":["aivo.engineering.4.measure-bracing-gain"]}
+{"passage":"Trade straw length for standing height: I can move a small set of straws between the base and upper levels to gain height.","aliases":["aivo.engineering.4.tallest-straw-tower"]}
+{"passage":"Trace the slope in a screw: I can show where a sloped strip goes when I wrap it around a cylinder.","aliases":["aivo.engineering.4.wrap-ramp-screw"]}
+{"passage":"Hand off a lift between two machines: I can link two devices so a small load can clear a barrier.","aliases":["aivo.engineering.5.build-compound-machine"]}
+{"passage":"Buy only what the bridge needs: I can change a bridge plan to stay within a budget and still carry its test load.","aliases":["aivo.engineering.5.build-to-budget"]}
+{"passage":"Predict a ramp's force reduction: I can use a ramp's measurements to predict the pull before I try it.","aliases":["aivo.engineering.5.compute-ramp-advantage"]}
+{"passage":"Plot a beam's bend as loads rise: I can turn a set of beam measurements into a graph that shows how the deck responds to weight.","aliases":["aivo.engineering.5.graph-beam-sag"]}
+{"passage":"Compare bridge performance per gram: I can check which model carries the most for the amount of material it uses.","aliases":["aivo.engineering.5.rank-bridge-types"]}
+{"passage":"Measure rope used per rise: I can track how much rope I pull while a pulley moves its load a shorter way.","aliases":["aivo.engineering.5.show-force-distance-trade"]}
+{"passage":"Reverse leads and inspect the result: I can find the parts that change what they do when my battery leads swap places.","aliases":["aivo.engineering.5.test-polarity"]}
+{"passage":"Test how coil turns affect pickup: I can change how many turns wrap an iron core and see what its magnetic pull can lift.","aliases":["aivo.engineering.5.wind-electromagnet"]}
+{"passage":"Use a contact as a signal: I can wire a board whose light tells me when a matching connection has closed.","aliases":["aivo.engineering.5.wire-quiz-board"]}
 {"passage":"Define a design problem with constraints: I can describe a problem to solve and the rules I have to follow.","aliases":["ngss.eng.3-5.ets1-1"]}
 {"passage":"Generate and compare possible solutions: I can think of more than one way to solve a problem and compare them.","aliases":["ngss.eng.3-5.ets1-2"]}
 {"passage":"Improve a design from test results: I can use what I learned to make my design better.","aliases":["ngss.eng.3-5.ets1-3.iterate"]}

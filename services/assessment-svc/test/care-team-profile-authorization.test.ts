@@ -132,6 +132,9 @@ async function seed(db: any) {
       gradeLevel: "7",
     } as any)
     .returning();
+  // Guardian consent — readiness fails closed without it (BD-1 item 2).
+  const { grantGuardianConsent } = await import("./helpers/guardian-consent.js");
+  await grantGuardianConsent(db, { learnerId: learner.id, tenantId: tA.id, parentId: parent.id });
   // Requirement-grade parent assessment so the baseline start gates admit runs.
   await db.insert(parentAssessments).values({
     tenantId: tA.id,

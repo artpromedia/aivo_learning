@@ -73,6 +73,15 @@ interface LoadedItem {
   itemKey: string;
   subject: string;
   skillId: string;
+  /**
+   * Skill-graph identity (BD-3): the @aivo/skill-graphs catalogue id this
+   * item measures (null = not adjudicated yet — never guessed), the graph
+   * sub-domain grouping, and the authored standards code (stored since the
+   * schema existed and previously DROPPED at this boundary).
+   */
+  graphSkillId: string | null;
+  subDomain: string | null;
+  standardCode: string | null;
   gradeBand: string | null;
   surface: string;
   prompt: string;
@@ -265,6 +274,9 @@ export async function loadFrozenBank(
     itemKey: r.itemKey,
     subject: r.subject,
     skillId: r.skillId,
+    graphSkillId: typeof r.graphSkillId === "string" && r.graphSkillId ? r.graphSkillId : null,
+    subDomain: typeof r.subDomain === "string" && r.subDomain ? r.subDomain : null,
+    standardCode: typeof r.standardCode === "string" && r.standardCode ? r.standardCode : null,
     gradeBand: r.gradeBand ?? null,
     surface: r.surface,
     prompt: r.prompt,
@@ -373,6 +385,11 @@ function toScored(item: LoadedItem, learnerGradeBand: string | null): ScoredBank
       ? `${item.calibrationMethod}@${item.calibrationRunId}`
       : item.calibrationMethod,
     ...(item.hints.length > 0 ? { hints: item.hints } : {}),
+    // Skill-graph identity (BD-3) — hash-excluded server-side metadata; the
+    // finalizer writes per-skill evidence from it.
+    ...(item.graphSkillId ? { graphSkillId: item.graphSkillId } : {}),
+    ...(item.subDomain ? { subDomain: item.subDomain } : {}),
+    ...(item.standardCode ? { standardCode: item.standardCode } : {}),
   };
 }
 

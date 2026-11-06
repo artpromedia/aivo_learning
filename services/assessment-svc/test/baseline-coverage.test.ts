@@ -7,7 +7,7 @@
  *      and one that covers grade 3 can — no floor is lowered, no coverage
  *      invented;
  *   2. the checked-in banks, measured: the approved v2 bank measures PreK-12,
- *      v1 alone cannot measure K or 6-12;
+ *      v1 alone cannot measure PreK, K or 6-12;
  *   3. the internal answer learning-svc gates on: `false` only on the bank's
  *      own refusal (or no servable bank in production), `null` whenever this
  *      service has no verdict to stand behind (dev seed, adult band, no grade);
@@ -114,7 +114,7 @@ test("an item served as a non-academic task or in another language never counts 
     assert.equal(r.measurable, false);
   }));
 
-test("the checked-in banks, measured: v2 (approved) measures PreK-12; v1 alone cannot measure K or 6-12", () =>
+test("the checked-in banks, measured: v2 (approved) measures PreK-12; v1 alone cannot measure PreK, K or 6-12", () =>
   withDefaultWindow(() => {
     const v2 = readBank("assessment-bank-v2.json");
     const v1 = readBank("assessment-bank-v1.json");
@@ -128,12 +128,16 @@ test("the checked-in banks, measured: v2 (approved) measures PreK-12; v1 alone c
       assert.equal(baselineCoverageForGrade(v2Items, g, { selection: "discovery-v1" }).measurable, true, `v2 discovery ${g}`);
     }
     const v1Unmeasurable = grades.filter((g) => !baselineCoverageForGrade(v1Items, g, { selection: "legacy" }).measurable);
-    assert.deepEqual(v1Unmeasurable, ["K", "Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11", "Grade 12"]);
-    // PreK is read as an unknown grade: the verdict says so instead of hiding it.
+    assert.deepEqual(v1Unmeasurable, ["PreK", "K", "Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11", "Grade 12"]);
+    // PreK parses as its OWN grade below K (BD-3 item 5) — the old null/
+    // "unknown grade" reading put the WHOLE K-12 bank in a PreK child's range.
+    // The window verdict now reads only K-2 items as near PreK; the /start
+    // route additionally diverts PreK to the interim observational session, so
+    // a PreK child is never served a scored K-12 item (pinned by
+    // baseline-grade-coverage.test.ts).
     const prek = baselineCoverageForGrade(v2Items, "PreK", { selection: "legacy" });
-    assert.equal(prek.parsedGrade, null);
-    assert.ok(prek.notes.some((n) => n.includes("unknown grade")));
-    assert.ok(prek.notes.some((n) => n.includes('no item tagged "PreK"')));
+    assert.equal(prek.parsedGrade, -1);
+    assert.ok(!prek.notes.some((n) => n.includes("unknown grade")));
   }));
 
 test("review state follows the importer's rule: one unreviewed item keeps a bank pending", () => {

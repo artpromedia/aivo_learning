@@ -4510,6 +4510,12 @@
       "unavailableTitle": "この復習はまだ準備できていません",
       "unavailableBody": "今日の画面からほかのものを選んでね — これはまたAivoが出してくれるよ。"
     },
+    "discoveryReady": {
+      "title": "たんけんのじゅんびができたよ",
+      "body": "いま知っていることを一緒に見てみよう。ゆっくりで大丈夫。まちがった答えはないよ。",
+      "cta": "たんけんをはじめる",
+      "readAloud": "読み上げる"
+    },
     "discoveryProgress": {
       "label": "たんけんのしんちょく",
       "areas": {
@@ -6853,6 +6859,13 @@
         "support_plan": "支援計画",
         "other_authorized_evidence": "その他の承認済み資料"
       },
+      "consent": {
+        "eyebrow": "たんけんの前に",
+        "title": "保護者の同意が必要です",
+        "body": "{learner}さんのたんけんでは本人の回答を集めるため、先に保護者の同意が必要です。",
+        "cta": "同意する",
+        "reassurance": "1分ほどで終わり、同意する内容をそのまま確認できます。"
+      },
       "blockers": {
         "notInvited": "必須のチームメンバーがまだ招待されていません",
         "invitePending": "招待がまだ承諾されていません",
@@ -6862,6 +6875,7 @@
         "suspended": "必須のチームメンバーのアクセスが一時停止中です",
         "revoked": "必須のチームメンバーのアクセスが削除されました",
         "documentMissing": "必須の書類が不足しています",
+        "guardianConsent": "保護者の同意がまだありません",
         "generic": "必須の入力が不足しています"
       },
       "error": "ベースライン準備状況を読み込めませんでした。",
@@ -22462,6 +22476,10 @@
         "syncPendingBadge": "未確認",
         "syncPendingBody": "送信内容を保存し、Aivoチームへ送っています。確認されるまでは{name}さんのセットアップにカウントされません — 少ししてからまたご確認ください。",
         "checkAgain": "もう一度確認",
+        "syncFailedTitle": "回答をまだ送信できていません",
+        "syncFailedBody": "{name}さんについての回答は保存されていますが、まだサポートチームに届いていません。もう一度送信してください。",
+        "sendAgain": "もう一度送信",
+        "sending": "送信中…",
         "checking": "確認中…",
         "queuedTitle": "この端末に保存済み",
         "queuedBadge": "接続待ち",
@@ -26090,6 +26108,24 @@
     }
   },
   "assessmentEcosystem": {
+    "nextSteps": {
+      "title": "このあとの流れ",
+      "loading": "たんけんの状況を確認しています…",
+      "unavailable": "現在、たんけんの状況を表示できません。回答は保存されています。",
+      "retry": "もう一度確認",
+      "counted": {
+        "required_confirmed": "あなたの回答は{name}さんのたんけんに必要な情報として反映されました。",
+        "required_syncing": "あなたの回答は{name}さんのたんけんに必要な情報の一つです。確認され次第、反映されます。",
+        "required_attention": "あなたの回答は{name}さんのたんけんに必要ですが、まだ確認されていません。",
+        "optional": "あなたの回答は{name}さんのプロフィールの任意の参考情報として共有されました。たんけんを妨げることはありません。",
+        "context_only": "あなたの回答は{name}さんの学習プロフィールに加えられます。たんけんはこれを待ちません。"
+      },
+      "state": {
+        "ready": "準備完了：ご家族はたんけんを始められます。",
+        "waiting": "ご家族がたんけんを始める前に、ほかの必要な情報を待っています。",
+        "needs_decision": "たんけんを始める前に、ご家族の判断を待っています。"
+      }
+    },
     "baseline": {
       "assentTitle": "{name}さん、いっしょにアクティビティをやってみない？",
       "assentSub": "成績も、まちがいもありません。あなたがどんなふうに学ぶのが好きか、知りたいだけです。",
@@ -26268,6 +26304,8 @@
       "continueCta": "次へ",
       "syncFailedBlockedBody": "ケアチームの記録との同期をまだ確認できていません。今すぐ再試行するか、後ほどお戻りください — 回答は安全に保存されています。",
       "retrySync": "同期を再試行",
+      "checkSync": "もう一度確認",
+      "checkingSync": "確認中…",
       "contextProjectionFailed": "学習コンテキストをご家族のプロフィールに保存できなかったため、送信されませんでした。もう一度お試しください。",
       "sectionProgress": "セクション{step}／{total}",
       "provenance": {

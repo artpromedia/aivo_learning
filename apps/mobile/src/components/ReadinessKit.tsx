@@ -190,6 +190,29 @@ export function ReadinessBanner({
   );
 }
 
+/**
+ * Guardian-consent blocker (FD-1): shown when the canonical projection carries
+ * `required_guardian_consent`, with one action that opens the consent step.
+ */
+export function GuardianConsentCard({
+  learnerName,
+  onGiveConsent,
+}: {
+  learnerName: string;
+  onGiveConsent: () => void;
+}) {
+  const t = useTranslations("parent.readiness.consent");
+  return (
+    <View style={[s.banner, { backgroundColor: C.card, borderColor: C.warmCardBorder }]} testID="readiness-guardian-consent">
+      <Text accessibilityRole="header" style={[s.bannerTitle, { color: C.warmInk }]}>{t("title")}</Text>
+      <Text style={[s.bannerBody, { color: C.warmInk }]}>{t("body", { learner: learnerName })}</Text>
+      <View style={{ marginTop: 12 }}>
+        <MobileButton label={t("cta")} onPress={onGiveConsent} testID="readiness-guardian-consent-cta" />
+      </View>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
   chip: {
     flexDirection: "row",

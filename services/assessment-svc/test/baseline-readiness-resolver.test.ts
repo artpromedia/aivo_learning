@@ -475,8 +475,8 @@ after(async () => {
   if (teardown) await teardown();
 });
 
-async function seedFamily() {
-  const { tenants, users, learners } = await import("@aivo/db");
+async function seedFamily(opts: { withConsent?: boolean } = {}) {
+  const { tenants, users, learners, consents } = await import("@aivo/db");
   const stamp = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
   const [tenant] = await db
     .insert(tenants)
@@ -506,6 +506,21 @@ async function seedFamily() {
       gradeLevel: "3",
     } as any)
     .returning();
+  // Guardian consent is part of the real onboarding journey (the web consent
+  // step mirrors to the governance ledger); readiness now fails closed
+  // without it (BD-1 item 2), so the fixture records it like onboarding does.
+  if (opts.withConsent !== false) {
+    await db.insert(consents).values({
+      tenantId: tenant.id,
+      subjectId: learner.id,
+      subjectType: "learner",
+      consentType: "child_data_collection",
+      granted: true,
+      actorId: parent.id,
+      actorRole: "parent",
+      method: "in_app_attestation",
+    } as any);
+  }
   return { tenant, parent, learnerUser, learner, mkUser };
 }
 
@@ -768,4 +783,84 @@ test("db: revoked teacher relationship invalidates satisfaction on the next eval
     revoked.readiness.blockers.some((b) => b.code === "required_relationship_revoked"),
     JSON.stringify(revoked.readiness.blockers),
   );
+});
+
+// ── guardian consent (BD-1 item 2) ──────────────────────────────────────────
+
+test("pure: missing guardian consent blocks start — even under an advisory start gate", () => {
+  const inputs = makeInputs({
+    parentAssessments: [parentRow()],
+    guardianConsent: { active: false },
+  });
+  for (const startGate of ["strict", "advisory"] as const) {
+    const { readiness } = evaluateBaselineReadiness(
+      { set: makeSet({ startGate }), requirements: [parentReq] },
+      inputs,
+    );
+    assert.equal(readiness.canStart, false, `startGate=${startGate}`);
+    assert.ok(
+      readiness.blockers.some((b) => b.code === "required_guardian_consent"),
+      JSON.stringify(readiness.blockers),
+    );
+    assert.equal(readiness.status, "waiting_for_required_inputs");
+    assert.ok(readiness.nextActions.some((a) => a.action === "record_consent"));
+    // Consent blocks START only; an already-started run still finalizes.
+    assert.equal(readiness.canFinalize, true);
+  }
+});
+
+test("pure: active guardian consent (and unevaluated consent) never blocks", () => {
+  const withConsent = evaluateBaselineReadiness(
+    { set: makeSet(), requirements: [parentReq] },
+    makeInputs({ parentAssessments: [parentRow()], guardianConsent: { active: true } }),
+  );
+  assert.equal(withConsent.readiness.canStart, true);
+  assert.equal(withConsent.readiness.status, "ready");
+
+  // Undefined = the caller did not evaluate consent (legacy/pure callers):
+  // today's behavior exactly.
+  const unevaluated = evaluateBaselineReadiness(
+    { set: makeSet(), requirements: [parentReq] },
+    makeInputs({ parentAssessments: [parentRow()] }),
+  );
+  assert.equal(unevaluated.readiness.canStart, true);
+  assert.ok(!unevaluated.readiness.blockers.some((b) => b.code === "required_guardian_consent"));
+});
+
+test("db: loader fails closed without a consent row; granting consent flips; revoking re-blocks", { skip: SKIP }, async () => {
+  const { parentAssessments, consents } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const { loadBaselineReadiness } = await import("../src/services/baseline-readiness.js");
+  const { tenant, parent, learner } = await seedFamily({ withConsent: false });
+  await db
+    .insert(parentAssessments)
+    .values(requirementGradeParentValues(tenant.id, learner.id, parent.id));
+
+  const blocked = await loadBaselineReadiness(db, { learnerId: learner.id });
+  assert.equal(blocked.readiness.canStart, false, "no consent row — fail closed");
+  assert.ok(
+    blocked.readiness.blockers.some((b) => b.code === "required_guardian_consent"),
+    JSON.stringify(blocked.readiness.blockers),
+  );
+
+  const [consent] = await db
+    .insert(consents)
+    .values({
+      tenantId: tenant.id,
+      subjectId: learner.id,
+      subjectType: "learner",
+      consentType: "child_data_collection",
+      granted: true,
+      actorId: parent.id,
+      actorRole: "parent",
+      method: "in_app_attestation",
+    } as any)
+    .returning();
+  const ready = await loadBaselineReadiness(db, { learnerId: learner.id });
+  assert.equal(ready.readiness.canStart, true, JSON.stringify(ready.readiness.blockers));
+
+  await db.update(consents).set({ revokedAt: new Date() }).where(eq(consents.id, consent.id));
+  const revoked = await loadBaselineReadiness(db, { learnerId: learner.id });
+  assert.equal(revoked.readiness.canStart, false);
+  assert.ok(revoked.readiness.blockers.some((b) => b.code === "required_guardian_consent"));
 });

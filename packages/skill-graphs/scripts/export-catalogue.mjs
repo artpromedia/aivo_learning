@@ -11,9 +11,8 @@
  *   `source` for auditability.
  * - Subjects are canonicalized to the 16 contract ids (canonicalizeSubject);
  *   a seed subject that cannot be canonicalized fails the export loudly.
- * - One `aivo_global`-scoped content pack per subject: platform-approved
- *   baseline coverage visible to every district until the district curates
- *   its own packs.
+ * - One `aivo_global`-scoped content pack per subject. The catalogue also
+ *   indexes draft skills for authoring and coverage accounting.
  *
  * Usage:
  *   node scripts/export-catalogue.mjs          # write data/catalogue.generated.json
@@ -127,7 +126,7 @@ const catalogue = {
   framework: "AIVO",
   note:
     "GENERATED from @aivo/skill-graphs SEED_GRAPHS by scripts/export-catalogue.mjs — do not edit by hand. " +
-    "Platform-approved baseline coverage for all 16 canonical subjects, served globally until a district curates its own packs.",
+    "Indexes all 16 canonical subjects, including draft skills for authoring and coverage accounting.",
   districts: [],
   skills: [...skills.keys()].sort().map((k) => skills.get(k)),
   contentPacks,

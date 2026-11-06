@@ -32,7 +32,8 @@ below.
 
 Scope: the 80 social-studies universe entries with grade K. 9 existing
 skills completed (annotation fields only; 3 in `c3-social-studies-k2`,
-6 in `social-studies-k12-depth`), 71 new draft skills (54 C3-backed,
+6 in `social-studies-k12-depth`), 73 new draft skills (56 C3-backed,
+of which 2 are scope-remainder variants of attested skills,
 17 Aivo-scope with empty frameworkRefs) in the new expansion graph
 `k12w1-social-studies-k-8`
 (`packages/skill-graphs/src/seeds/k12w1-social-studies-k-8.ts`).
@@ -45,14 +46,14 @@ No id, title, description, frameworkRefs or prerequisites were changed.
 | skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
 |---|---|---|---|---|---|---|---|
 | `c3.k2.D1.Q1` | `u.social-studies.c3.d1-1-k-2` | D1.1.K-2 | K | inquiry-and-sources | (none, EP) | asks/selects big question + personal reason; picks the question they most want answered | strand opener |
-| `c3.k2.D3.Src.1` | `u.social-studies.c3.d3-1-k-2` | D3.1.K-2 | K | inquiry-and-sources | c3.k2.D2.His.1 | finds one helpful piece of info in a provided source; picks the on-topic source of two | |
+| `c3.k2.D3.Src.1` | `u.social-studies.c3.d3-1-k-2` | D3.1.K-2 | K | inquiry-and-sources | c3.k2.D2.His.1 | finds one helpful piece of info in a provided source; tells/shows one thing the source teaches about long ago | **scope_conflict**: source selection guided by origin exceeds the attested single-source description; moved to remainder `c3.k2.D3.Src.1.pick-the-source` |
 | `c3.k2.D4.Com.1` | `u.social-studies.c3.d4-1-k-2` | D4.1.K-2 | K | inquiry-and-sources | c3.k2.D3.Src.1 | states/selects claim with one reason; pairs reason cards to claims | |
 | `c3.depth.1.His.1` | `u.social-studies.c3.d2-his-1-k-2` | D2.His.1.K-2 | K | history | (none, EP) | orders 3+ event cards on timeline; shows first and last | strand opener; skill sits at gradeBand 1 covering the K-grade band entry |
 | `c3.depth.1.Geo.1` | `u.social-studies.c3.d2-geo-1-k-2` | D2.Geo.1.K-2 | K | geography-in-social-studies | (none, EP) | draws/builds simple map, 3+ features; places picture labels on matching spots | strand opener; gradeBand 1 |
 | `c3.depth.1.Eco.1` | `u.social-studies.c3.d2-eco-1-k-2` | D2.Eco.1.K-2 | K | economics | (none, EP) | acts out sharing/turn-taking when items are scarce; tells why a choice was needed | strand opener; gradeBand 1 |
 | `c3.depth.2.Civ.1` | `u.social-studies.c3.d2-civ-1-k-2` | D2.Civ.1.K-2 | K | civics | (none, EP) | matches authority figures to responsibilities; shows who to go to for a problem | strand opener; gradeBand 2 |
 | `c3.depth.2.His.2` | `u.social-studies.c3.d2-his-2-k-2` | D2.His.2.K-2 | K | history | c3.depth.1.His.1 | sorts then/now pairs and names a difference; names one thing unchanged | gradeBand 2 |
-| `c3.depth.2.Geo.2` | `u.social-studies.c3.d2-geo-2-k-2` | D2.Geo.2.K-2 | K | geography-in-social-studies | c3.depth.1.Geo.1 | uses map + photo to tell two things about a place; finds same place in both | gradeBand 2 |
+| `c3.depth.2.Geo.2` | `u.social-studies.c3.d2-geo-2-k-2` | D2.Geo.2.K-2 | K | geography-in-social-studies | c3.depth.1.Geo.1 | uses simple map or globe to tell/show two things about a named place; points to near + far places and names a feature of each | gradeBand 2; **scope_conflict**: photograph modality exceeds the attested maps-and-globes description; moved to remainder `c3.depth.2.Geo.2.photographs` |
 
 ### New draft skills — expansion graph `k12w1-social-studies-k-8` (status draft, v0.1.0)
 
@@ -104,6 +105,7 @@ Aivo-scope skills have EMPTY frameworkRefs (code column shows `aivo`).
 | `c3.k2.D2.Geo.10` | `...c3.d2-geo-10-k-2` | D2.Geo.10.K-2 | K | geography-in-social-studies | Geo.5 | orders same-place pictures over time; points to new vs unchanged | |
 | `c3.k2.D2.Geo.11` | `...c3.d2-geo-11-k-2` | D2.Geo.11.K-2 | K | geography-in-social-studies | Geo.7 | marks product origin on world map (read-aloud support); matches items to origins | |
 | `c3.k2.D2.Geo.12` | `...c3.d2-geo-12-k-2` | D2.Geo.12.K-2 | K | geography-in-social-studies | Geo.4 | points to what people lost after storm/flood; matches helpers/supplies to needs | sme_accuracy: disaster content kept gentle for K (losses + helpers, no casualties) |
+| `c3.depth.2.Geo.2.photographs` | `...c3.d2-geo-2-k-2` | D2.Geo.2.K-2 | K | geography-in-social-studies | Geo.3 | matches photos to their map locations; tells/shows what the photo adds beyond the map | scope-remainder of attested c3.depth.2.Geo.2 (photograph modality) |
 | `aivo.social-studies.K.first-next-last-year` | `...aivo.history.k.first-next-last-year` | aivo | K | history | (none, EP) | orders 3 school-year pictures with first/next/last; inserts a new event | strand opener |
 | `aivo.social-studies.K.long-ago-today-objects` | `...aivo.history.k.long-ago-today-objects` | aivo | K | history | (none, EP) | sorts object pairs long-ago/today; points to long-ago partner of modern object | strand opener |
 | `aivo.social-studies.K.celebration-match` | `...aivo.history.k.celebration-match` | aivo | K | history | (none, EP) | matches celebrations to one practice each; shows one own-family/class practice | examples generic (candles, flags, lanterns); no culture named as exotic |
@@ -123,6 +125,7 @@ Aivo-scope skills have EMPTY frameworkRefs (code column shows `aivo`).
 | `c3.k2.D1.Q3` | `...c3.d1-3-k-2` | D1.3.K-2 | K | inquiry-and-sources | D1.Q2 | picks fact cards that belong with small question; tells one known fact | |
 | `c3.k2.D1.Q4` | `...c3.d1-4-k-2` | D1.4.K-2 | K | inquiry-and-sources | D1.Q3 | sorts questions helps/different-topic; places small questions under the big one | |
 | `c3.k2.D1.Q5` | `...c3.d1-5-k-2` | D1.5.K-2 | K | inquiry-and-sources | D1.Q4, photo-drawing-sort | matches question cards to source kinds; picks helpful source and says why | |
+| `c3.k2.D3.Src.1.pick-the-source` | `...c3.d3-1-k-2` | D3.1.K-2 | K | inquiry-and-sources | photo-drawing-sort | picks the on-topic source of two after hearing what each is; shows/tells why it fits by kind or maker | scope-remainder of attested c3.k2.D3.Src.1 (selection guided by origin) |
 | `c3.k2.D3.Src.2` | `...c3.d3-2-k-2` | D3.2.K-2 | K | inquiry-and-sources | photo-drawing-sort | sorts statements really-happened vs someone's-feeling; marks fact/opinion | |
 | `c3.k2.D4.Com.2` | `...c3.d4-2-k-2` | D4.2.K-2 | K | inquiry-and-sources | look-and-tally | explains finding with ordered steps; removes off-topic card | |
 | `c3.k2.D4.Com.3` | `...c3.d4-3-k-2` | D4.3.K-2 | K | inquiry-and-sources | D4.Com.2 | presents claim + reason in chosen format (drawing/spoken/AAC/slide); points to the reason | |
@@ -147,6 +150,17 @@ Aivo-scope skills have EMPTY frameworkRefs (code column shows `aivo`).
   (e.g. `D2.Eco.12` ← `D2.Civ.5` for government-provided services;
   `D4.Act.6` ← `D2.Civ.14`); an SME should confirm these orderings
   don't fight district pacing.
+- **scope_conflict trims (adversarial-review pass):** the `c3.k2.D3.Src.1`
+  and `c3.depth.2.Geo.2` annotations initially stretched evidence beyond
+  their attested descriptions (source selection guided by origin;
+  photograph modality). Both evidence sets were trimmed to the attested
+  scope and the stretched portions moved to the remainder drafts
+  `c3.k2.D3.Src.1.pick-the-source` and `c3.depth.2.Geo.2.photographs`;
+  both skills of each pair list the shared entry.
+- **AAC description pass (adversarial-review pass):** ~16 K/grade-1
+  descriptions that carried tell/name/ask-only verbs were reworded to
+  include a low-verbal alternative (point, show, sort, match, pick,
+  device); evidence statements were already modality-neutral.
 
 ## Grades 1-2
 
@@ -366,7 +380,7 @@ Prerequisite shorthand as in the grade-3 section.
 | `aivo.social-studies.4.latitude-longitude-cities` | 4 | geography-in-social-studies | aivo:3.continents-oceans-locate | places 5 cities by lat/long; N/S of equator, E/W of meridian | |
 | `aivo.social-studies.4.state-landforms-settlement` | 4 | geography-in-social-studies | aivo:3.location-shapes-settlement | names 2 landforms on state physical map; landform → settlement | |
 | `aivo.social-studies.4.change-environment-costs` | 4 | geography-in-social-studies | 3.D2.Geo.4 | describes dam/canal/irrigation change; one benefit + one cost | |
-| `aivo.social-studies.4.state-eras-timeline` | 4 | history | aivo:3.community-change-timeline, aivo:3.indigenous-nation-change | sequences state eras incl. Indigenous nations first; places event card | sme_accuracy: era names/cuts vary by state; "newcomers and settlement" framing kept neutral, Indigenous era is not framed as ended |
+| `aivo.social-studies.4.state-eras-timeline` | 4 | history | aivo:3.community-change-timeline, aivo:3.indigenous-nation-change | state eras timeline with the Indigenous-nations strand drawn as a band continuing through every later era to today; places event card | sme_accuracy: era names/cuts vary by state; "newcomers and settlement" framing kept neutral; evidence now encodes Indigenous continuity structurally (continuing band), not just in this flag |
 | `aivo.social-studies.4.push-pull-migration` | 4 | history | 3.D2.Geo.8 | one push + one pull factor for a regional migration; sorts factor cards | |
 | `aivo.social-studies.4.two-accounts-compare` | 4 | history | 3.D2.His.10 | one difference between two accounts of a state event; reason for difference | |
 | `aivo.social-studies.4.ad-tricks-spot` | 4 | personal-finance | 3.D3.Src.2 | spots 2 persuasion tricks in sample ads; restates just the facts | |
@@ -393,8 +407,8 @@ Scope: the 87 social-studies universe entries with grade 6 (the C3 6-8
 band sits at the band start). 5 existing skills in `c3-social-studies-3-8`
 completed (annotation fields only); **5 matched skills left untouched**
 because their attested descriptions do not teach the entry their code
-points at (details below); 85 new draft skills (69 C3-coded including
-2 scope-remainders/complements and 5 full-coverage replacements,
+points at (details below); 86 new draft skills (70 C3-coded including
+3 scope-remainders/complements and 5 full-coverage replacements,
 14 Aivo-scope, and the suffixed-id collision case) in
 `k12w1-social-studies-k-8`.
 
@@ -409,25 +423,25 @@ reviewer.**
 
 | entry / code | existing skill | decision | reason |
 |---|---|---|---|
-| `d2-civ-4-6-8` D2.Civ.4.6-8 | `c3.8.D2.Civ.4` | annotate | Branch checks-and-balances description honestly carries the powers-and-limits core. |
+| `d2-civ-4-6-8` D2.Civ.4.6-8 | `c3.8.D2.Civ.4` | annotate + remainder | Description teaches only the three federal branches checking each other; the entry's public-officials, bureaucracies, levels-of-government and other-countries portions are the new `c3.6.D2.Civ.4.officials-levels` (**scope_conflict**). |
 | `d2-eco-3-6-8` D2.Eco.3.6-8 | `c3.6.D2.Eco.3` | **leave untouched** | Description teaches ancient trade diffusion, not buyers/sellers in product, labor and financial markets. New full skill `c3.6.D2.Eco.3.market-roles`. |
 | `d2-eco-6-6-8` D2.Eco.6.6-8 | `c3.8.D2.Eco.6` | annotate + remainder | Description teaches prices/incentives as allocation signals; the shift mechanics are the new `c3.6.D2.Eco.6.supply-demand-shifts` (**scope_conflict**). |
 | `d2-geo-4-6-8` D2.Geo.4.6-8 | `c3.6.D2.Geo.4` | **leave untouched** | Description teaches thematic-map comparison, not culture/economy influencing environments and daily life. New full skill `c3.6.D2.Geo.4.culture-shapes-places`. |
 | `d2-geo-9-6-8` D2.Geo.9.6-8 | `c3.7.D2.Geo.9` | **leave untouched** | Description teaches global interconnections, not human-induced environmental change driving conflict/cooperation. New full skill `c3.6.D2.Geo.9`. |
 | `d2-his-5-6-8` D2.His.5.6-8 | `c3.8.D2.His.5` | **leave untouched** | Description teaches founding documents, not how/why perspectives changed over time. New full skill `c3.6.D2.His.5`. |
 | `d2-his-14-6-8` D2.His.14.6-8 | `c3.6.D2.His.2`, `c3.7.D2.His.4` | annotate both | Both descriptions (rise/fall cause-effect; multi-strand causes) honestly teach multiple causes and effects. |
-| `d3-2-6-8` D3.2.6-8 | `c3.7.D3.Src.2` | annotate + complement | Corroboration description covers part of credibility evaluation; the relevance/intended-use test is the new `c3.6.D3.Src.2` (**scope_conflict**). |
+| `d3-2-6-8` D3.2.6-8 | `c3.7.D3.Src.2` | annotate + complement | Corroboration description covers part of credibility evaluation; the relevance/intended-use test is the new `c3.6.D3.Src.2` (**scope_conflict**). Adversarial review notes corroboration never applies the entry's stated relevance/intended-use test; SME should re-examine whether this universeRef belongs on the corroboration skill at all (the entry stays honestly covered by `c3.6.D3.Src.2` either way). |
 | `d4-2-6-8` D4.2.6-8 | `c3.8.D4.Com.2` | **leave untouched** | Description teaches argument construction (D4.1 territory), not explanation construction. New full skill `c3.6.D4.Com.2`. |
 
 ### Skills completed in existing (attested) graphs — annotation fields only
 
 | skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
 |---|---|---|---|---|---|---|---|
-| `c3.8.D2.Civ.4` | `...d2-civ-4-6-8` | D2.Civ.4.6-8 | 6 | civics | c3.5.D2.Civ.2 | real example of each branch checking another; names checker vs checked | skill sits at gradeBand 8 covering the band entry |
+| `c3.8.D2.Civ.4` | `...d2-civ-4-6-8` | D2.Civ.4.6-8 | 6 | civics | c3.5.D2.Civ.2 | real example of each branch checking another; names checker vs checked | skill sits at gradeBand 8 covering the band entry; scope_conflict (see remainder `c3.6.D2.Civ.4.officials-levels`) |
 | `c3.8.D2.Eco.6` | `...d2-eco-6-6-8` | D2.Eco.6.6-8 | 6 | economics | c3.6.D2.Eco.3 | price change steers producers; prices decide who gets scarce good | scope_conflict (see remainder); gradeBand 8 |
 | `c3.6.D2.His.2` | `...d2-his-14-6-8` | D2.His.14.6-8 | 6 | history | c3.5.D2.His.3 | 2+ causes of rise/fall, cited; one effect and who felt it | |
 | `c3.7.D2.His.4` | `...d2-his-14-6-8` | D2.His.14.6-8 | 6 | history | c3.6.D2.His.2 | political+economic+social causes; two cause-effect pairs | gradeBand 7 |
-| `c3.7.D3.Src.2` | `...d3-2-6-8` | D3.2.6-8 | 6 | inquiry-and-sources | c3.5.D3.Src.1 | agree/differ list across sources; disagreement → needs more checking | scope_conflict (see complement); gradeBand 7 |
+| `c3.7.D3.Src.2` | `...d3-2-6-8` | D3.2.6-8 | 6 | inquiry-and-sources | c3.5.D3.Src.1 | agree/differ list across sources; disagreement → needs more checking | scope_conflict (see complement); gradeBand 7; SME to re-examine whether this universeRef belongs here (see scope-decision table) |
 
 ### New draft skills — expansion graph `k12w1-social-studies-k-8`
 
@@ -441,6 +455,7 @@ Prerequisite shorthand as before (`6.X` = `c3.6.X`).
 | `c3.6.D2.Civ.1` | D2.Civ.1.6-8 | civics | 3.D2.Civ.1 | powers/limits chart for citizens/party/interest group/media; actor per situation | |
 | `c3.6.D2.Civ.2` | D2.Civ.2.6-8 | civics | aivo:4.rights-responsibilities | matches 6 citizen roles to contributions; roles in scenario + duties | |
 | `c3.6.D2.Civ.3` | D2.Civ.3.6-8 | civics | 3.D2.Civ.3 | creator/why/effect for constitution, law, treaty; classifies agreements | |
+| `c3.6.D2.Civ.4.officials-levels` | D2.Civ.4.6-8 | civics | 3.D2.Civ.1, 3.D2.Civ.5 | may-do/may-not chart for an official + an agency at two levels; power + limit of a comparable office in another country | scope-remainder of attested c3.8.D2.Civ.4 |
 | `c3.6.D2.Civ.5` | D2.Civ.5.6-8 | civics | 3.D2.Civ.5, aivo:5.constitution-purpose | maps US parts to constitutional text; compares one other system | |
 | `c3.6.D2.Civ.6` | D2.Civ.6.6-8 | civics | 3.D2.Civ.6.benefits-challenges | party/charity/business shaping daily life; classifies + names a power | |
 | `c3.6.D2.Civ.7` | D2.Civ.7.6-8 | civics | 3.D2.Civ.7 | documents own virtue-showing action; principle-grounded response to dispute | |
@@ -456,7 +471,7 @@ Prerequisite shorthand as before (`6.X` = `c3.6.X`).
 | `aivo.social-studies.6.silk-road-exchange` | aivo | economics | 3.D2.Eco.14 | 2 goods + 1 idea on route map; effect of exchange on a society | |
 | `c3.6.D2.Eco.1` | D2.Eco.1.6-8 | economics | aivo:4.opportunity-cost-choice | effect on individuals/businesses/society; labels benefit vs cost | |
 | `c3.6.D2.Eco.2` | D2.Eco.2.6-8 | economics | aivo:4.opportunity-cost-choice, 3.D2.Eco.8 | benefit/cost table for two solutions; names main cost-bearer | |
-| `c3.6.D2.Eco.3.market-roles` | D2.Eco.3.6-8 | economics | aivo:5.market-day-prices | buyer/seller in product/labor/lending; family as both | full-coverage replacement (mismatch case) |
+| `c3.6.D2.Eco.3.market-roles` | D2.Eco.3.6-8 | economics | aivo:5.market-day-prices | buyer/seller in product/labor/financial markets (savers and investors supply funds borrowers use); family as both | full-coverage replacement (mismatch case) |
 | `c3.6.D2.Eco.4` | D2.Eco.4.6-8 | economics | aivo:4.competition-prices | price/wage direction under competition; uses the term correctly | |
 | `c3.6.D2.Eco.5` | D2.Eco.5.6-8 | economics | 3.D2.Eco.5 | counts barter vs money steps; names two transaction costs lowered | |
 | `c3.6.D2.Eco.6.supply-demand-shifts` | D2.Eco.6.6-8 | economics | aivo:5.market-day-prices | price+quantity direction after shift; ≤3-step cause-to-price chain | scope-remainder of attested c3.8.D2.Eco.6 |
@@ -513,7 +528,7 @@ Prerequisite shorthand as before (`6.X` = `c3.6.X`).
 | `c3.6.D3.Evi.3` | D3.3.6-8 | inquiry-and-sources | 3.D3.Evi.3 | evidence annotated with limitations; what strongest item can't prove | |
 | `c3.6.D3.Evi.4` | D3.4.6-8 | inquiry-and-sources | 3.D3.Evi.4 | claim + counterclaim with best evidence; strength + limit of both | |
 | `c3.6.D4.Com.1` | D4.1.6-8 | inquiry-and-sources | 3.D4.Com.1 | argument stating own limitation; concedes one point, defends another | |
-| `c3.6.D4.Com.2` | D4.2.6-8 | inquiry-and-sources | 3.D4.Com.2 | explanation with sequence + data; names main uncertainty | full-coverage replacement (mismatch case) |
+| `c3.6.D4.Com.2` | D4.2.6-8 | inquiry-and-sources | 3.D4.Com.2 | explanation with sequence + data; names strongest support + main uncertainty | full-coverage replacement (mismatch case) |
 | `c3.6.D4.Com.3` | D4.3.6-8 | inquiry-and-sources | 3.D4.Com.3 | two versions for two venues; form + emphasis adaptations explained | |
 | `c3.6.D4.Com.4` | D4.4.6-8 | inquiry-and-sources | 3.D4.Com.4 | critique on sources/logic/omissions; respectful register | |
 | `c3.6.D4.Com.5` | D4.5.6-8 | inquiry-and-sources | 3.D4.Com.5 | diagrams structure, marks unsupported jump; proposes repair | |
@@ -532,6 +547,30 @@ Prerequisite shorthand as before (`6.X` = `c3.6.X`).
 - Ancient-world content (Athens citizenship, law codes, Silk Road,
   river valleys) sticks to widely-taught claims; item writers should
   source any quoted rule or date rather than extend from the skill text.
+- **d2-civ-4-6-8 re-sliced (adversarial-review pass):** the earlier
+  "clean annotate" call on `c3.8.D2.Civ.4` undercovered the entry (the
+  attested description teaches only the three federal branches). The
+  officials/bureaucracies/levels/other-countries portion now lives in
+  the remainder draft `c3.6.D2.Civ.4.officials-levels`; both skills
+  list the entry.
+- **`c3.7.D3.Src.2` universeRef under re-examination:** its attested
+  corroboration description never applies the entry's relevance/
+  intended-use credibility test; arguably a sixth
+  code_match_content_mismatch. The entry remains honestly covered via
+  `c3.6.D3.Src.2` whichever way the SME rules.
+- **Descriptor-copy rewording (adversarial-review pass):** descriptions
+  that copied or closely tracked their universe descriptor were
+  reworded with changed structure and verbs
+  (`aivo.social-studies.6.ancient-citizenship-today`,
+  `8.rails-redraw-map`, `8.civil-war-causes`,
+  `7.expansion-compare-1400s`, `3.indigenous-nation-change`,
+  `8.federal-state-powers`, `c3.6.D2.His.17`, plus 12 borderline cases:
+  my-places-map, why-people-trade, rights-responsibilities,
+  latitude-longitude-cities, constitution-purpose,
+  simple-interest-compute, athens-rome-decisions, find-market-price,
+  geography-spread-barriers, read-pay-stub, policy-gains-costs,
+  credit-score-actions). Descriptor-conjugated evidence statements in
+  the same skills were rewritten to item-writable form.
 
 ## Grades 7-8
 
@@ -557,7 +596,7 @@ uncoverable.
 | `aivo.social-studies.7.two-maps-one-conclusion` | 7 | geography-in-social-studies | 6.D2.Geo.3 | overlay → one supported settlement conclusion; rejects unsupported one | |
 | `aivo.social-studies.7.spread-trace-map` | 7 | history | aivo:6.silk-road-exchange | traces spread (Islam / Silk Road / trans-Saharan) with dated markers; names carrier | sme_accuracy: religious spread described factually and respectfully, no valuation of beliefs |
 | `aivo.social-studies.7.black-death-effects` | 7 | history | aivo:7.spread-trace-map | cause of spread + 2 effects with population/wage evidence; before/after table | sme_accuracy: mortality framed statistically, age-appropriate |
-| `aivo.social-studies.7.expansion-compare-1400s` | 7 | history | aivo:7.geography-spread-barriers | Ming/Ottoman/Portugal expansion goals+methods; one reason each, cited | sme_accuracy: "Ming withdrawal" historiography simplified; items should cite sources |
+| `aivo.social-studies.7.expansion-compare-1400s` | 7 | history | aivo:7.geography-spread-barriers | Ming/Ottoman/Portugal outward-expansion goals+methods chart; one reason each, cited | sme_accuracy: "Ming withdrawal" historiography simplified; items should cite sources. Worded as "outward expansion" (not "overseas"): 15th-century Ottoman expansion was primarily land-based and littoral |
 | `aivo.social-studies.7.read-pay-stub` | 7 | personal-finance | aivo:6.scenario-budget | identifies gross, withholdings, net; why take-home < wage | |
 | `aivo.social-studies.7.debit-or-credit-when` | 7 | personal-finance | aivo:6.checking-vs-savings | debit vs credit per scenario (4); risk/benefit justification | |
 | `aivo.social-studies.7.credit-balance-cost` | 7 | personal-finance | aivo:6.compound-beats-simple | 3-month carried-balance cost at stated rate; vs paying off month one | |
@@ -571,7 +610,7 @@ uncoverable.
 | `aivo.social-studies.8.rails-redraw-map` | 8 | geography-in-social-studies | 6.D2.Geo.7 | before/after maps of canal+rail era; boom towns vs bypassed | |
 | `aivo.social-studies.8.constitution-from-articles` | 8 | history | aivo:5.constitution-purpose | 2 Articles weaknesses + constitutional fixes; matches 1780s crises | |
 | `aivo.social-studies.8.civil-war-causes` | 8 | history | 6.D2.His.16 | slavery's-expansion disputes → secession via 2 primary sources; quotes what authors defended | sme_accuracy: slavery kept central per the sources (secession declarations); no states-rights euphemism |
-| `aivo.social-studies.8.reconstruction-gains-rollbacks` | 8 | history | aivo:8.civil-war-causes | one concrete gain (amendments, office-holding); one rollback (Black codes, Jim Crow) + effect | sme_accuracy: violence behind rollbacks acknowledged age-appropriately |
+| `aivo.social-studies.8.reconstruction-gains-rollbacks` | 8 | history | aivo:8.civil-war-causes | one concrete gain (amendments, office-holding); one rollback that followed those gains (Jim Crow, disenfranchisement) + effect | sme_accuracy: violence behind rollbacks acknowledged age-appropriately. Black codes dropped as a "followed" example: they (1865-66) largely preceded the cited gains and helped trigger congressional Reconstruction |
 | `aivo.social-studies.8.credit-score-actions` | 8 | personal-finance | aivo:7.debit-or-credit-when | 3 raising + 3 lowering actions; why lenders track | |
 | `aivo.social-studies.8.loan-total-cost` | 8 | personal-finance | aivo:7.credit-balance-cost | total repayment from rate+term for 2 offers; defended pick | |
 | `aivo.social-studies.8.scam-red-flags` | 8 | personal-finance | aivo:4.ad-tricks-spot | red flags in 3 scam samples; safe next step | |
@@ -586,8 +625,8 @@ uncoverable.
 - Existing matched skills deliberately left untouched: 5
   (`code_match_content_mismatch`, grade-6 section) — their entries are
   covered by new full draft skills.
-- New draft skills in `k12w1-social-studies-k-8`: 312
-  (K 71, gr1 14, gr2 14, gr3 82, gr4 15, gr5 14, gr6 85, gr7 14, gr8 14),
-  of which 131 are Aivo-scope with empty frameworkRefs and 6 are
+- New draft skills in `k12w1-social-studies-k-8`: 315
+  (K 73, gr1 14, gr2 14, gr3 82, gr4 15, gr5 14, gr6 86, gr7 14, gr8 14),
+  of which 131 are Aivo-scope with empty frameworkRefs and 9 are
   scope-remainders/complements sharing an entry with an attested skill.
 - Everything is DRAFT, provenance `ai_drafted`, reviewer `null`.

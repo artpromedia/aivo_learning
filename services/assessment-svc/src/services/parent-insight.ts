@@ -49,6 +49,9 @@ export type InformantRelationship =
 /** Source of an insight: a human informant, or AIVO's own inference. */
 export type InsightSource = InformantRelationship | "aivo";
 
+// "unknown" is the explicit no-signal value (the adult answered "I'm not
+// sure / not observed / doesn't apply", BD-1 item 1): a complete answer that
+// every consumer reads as "no access signal — presentation defaults".
 export type CommunicationMode =
   | "verbal"
   | "mixed"
@@ -56,7 +59,8 @@ export type CommunicationMode =
   | "aac_device"
   | "limited_verbal"
   | "non_verbal"
-  | "pre_symbolic";
+  | "pre_symbolic"
+  | "unknown";
 
 export type DeviceInteraction =
   | "independent"
@@ -65,7 +69,8 @@ export type DeviceInteraction =
   | "switch_access"
   | "eye_gaze"
   | "partner_assisted"
-  | "hand_over_hand";
+  | "hand_over_hand"
+  | "unknown";
 
 export type ResponseMethod =
   | "typing"
@@ -73,7 +78,8 @@ export type ResponseMethod =
   | "touch_select"
   | "switch_scan"
   | "eye_gaze"
-  | "partner_response";
+  | "partner_response"
+  | "unknown";
 
 export type PreferredPace = "slow" | "steady" | "fast";
 

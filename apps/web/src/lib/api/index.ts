@@ -1456,6 +1456,8 @@ export interface BaselineReadiness {
   nextActions: Array<{ action: string; requirementId?: string }>;
   evaluatedAt: string;
   readinessVersion: string;
+  /** Where the learner's own discovery stands (absent on older assessment-svc). */
+  learnerDiscovery?: { state: "not_started" | "in_progress" | "complete" };
 }
 export const getBaselineReadiness = (learnerId: ID) =>
   viaService<BaselineReadiness, BaselineReadiness>(

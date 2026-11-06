@@ -1,0 +1,84 @@
+appId: com.aivo.mobile
+name: fd2-assessment-to-discovery
+tags:
+  - android
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_FD2_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_FD2_PARENT_PASSWORD}
+- runFlow:
+    file: ../helpers/reveal-learner-chip.yaml
+    env:
+      CHIP_LEARNER_ID: ${MAESTRO_FD2_READY_LEARNER_ID}
+- tapOn:
+    id: "learner-switch-chip-${MAESTRO_FD2_READY_LEARNER_ID}"
+    childOf:
+      id: "learner-switcher"
+- tapOn:
+    id: "act-check-assessment"
+- extendedWaitUntil:
+    visible:
+      id: "assessment-root"
+    timeout: 30000
+- tapOn:
+    text: "I'm not sure"
+    optional: true
+- tapOn:
+    text: "Continue"
+    optional: true
+- tapOn:
+    text: "I'm not sure"
+    optional: true
+- tapOn:
+    text: "Continue"
+    optional: true
+- tapOn:
+    text: "I'm not sure"
+    optional: true
+- tapOn:
+    text: "Continue"
+    optional: true
+- tapOn:
+    text: "Submit assessment"
+- extendedWaitUntil:
+    visible:
+      text: "Thank you — submitted."
+    timeout: 30000
+- tapOn:
+    text: "Go to my dashboard"
+    optional: true
+- tapOn:
+    id: "parent-home-baseline-readiness-cta"
+    optional: true
+- tapOn:
+    id: "nav-tab-more"
+- tapOn:
+    id: "more-item-care-team"
+- extendedWaitUntil:
+    visible:
+      id: "care-team-readiness-link"
+    timeout: 30000
+- tapOn:
+    id: "care-team-readiness-link"
+- extendedWaitUntil:
+    visible:
+      id: "readiness-ready"
+    timeout: 30000
+- tapOn:
+    id: "readiness-handoff-cta"
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-root"
+    timeout: 30000
+- tapOn:
+    id: "baseline-access-touch"
+- tapOn:
+    id: "baseline-start"
+- extendedWaitUntil:
+    visible:
+      id: "baseline-take-break"
+    timeout: 60000

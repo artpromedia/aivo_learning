@@ -50,11 +50,28 @@ test("object-shaped accommodation entries are read through their fields", () => 
 
 test("unrelated accommodations assert nothing (conservative, additive-only)", () => {
   const out = deriveAccessFromIepAccommodations([
-    "Extended time (1.5x)",
     "Preferential seating",
+    { accommodation: "Visual schedule posted" },
+  ]);
+  assert.deepEqual(out, {
+    requiresReadAloud: false,
+    requiresAAC: false,
+    extendedTime: false,
+    breaksPreferred: false,
+  });
+});
+
+test("pacing accommodations (BD-2): extended time and breaks derive from official phrasings", () => {
+  const out = deriveAccessFromIepAccommodations([
+    "Extended time (1.5x)",
     { accommodation: "Frequent breaks" },
   ]);
-  assert.deepEqual(out, { requiresReadAloud: false, requiresAAC: false });
+  assert.deepEqual(out, {
+    requiresReadAloud: false,
+    requiresAAC: false,
+    extendedTime: true,
+    breaksPreferred: true,
+  });
 });
 
 test("approved revision accessProfile drives read-aloud, AAC and response mode", () => {

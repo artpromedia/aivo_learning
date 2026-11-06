@@ -17,6 +17,13 @@ export const ccssWriting9To12: SkillGraph = {
       gradeBand: "9",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.9-10.1" }],
       prerequisites: [],
+      // Duplicate exact code is retained. Graph-local entry point: claim/evidence foundations are in K–8 writing outside this graph.
+      entryPoint: true,
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss-ela.w-9-10-1"],
+      evidenceStatements: [
+        "For a clear claim about a supplied issue, connect relevant evidence to the claim through reasoning that warrants the conclusion; distinguish the supporting detail from one that does not bear on the claim."
+      ],
     },
     {
       id: "ccss-writing.10.W.2",
@@ -26,6 +33,11 @@ export const ccssWriting9To12: SkillGraph = {
       gradeBand: "10",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.9-10.2" }],
       prerequisites: ["ccss-writing.9.W.1"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss-ela.w-9-10-2"],
+      evidenceStatements: [
+        "Arrange the parts of a complex topic into a coherent explanation and connect its main ideas clearly, using a visual or text plan before producing accessible written output."
+      ],
     },
     {
       id: "ccss-writing.11.W.5",
@@ -35,6 +47,11 @@ export const ccssWriting9To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.11-12.5" }],
       prerequisites: ["ccss-writing.10.W.2"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss-ela.w-11-12-5"],
+      evidenceStatements: [
+        "Given a draft and audience profile, revise its structure, evidence, and style and annotate how each change helps that audience understand the intended point."
+      ],
     },
     {
       id: "ccss-writing.12.W.8",
@@ -44,6 +61,12 @@ export const ccssWriting9To12: SkillGraph = {
       gradeBand: "12",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.11-12.8" }],
       prerequisites: ["ccss-writing.11.W.5"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss-ela.w-11-12-8"],
+      evidenceStatements: [
+        "Evaluate supplied sources for credibility and usefulness to a question, noting a strength and limitation of each, then combine selected findings into a coherent passage.",
+        "Distinguish the learner’s own reasoning from accurately represented borrowed material through faithful paraphrase or marked quotation and source attribution, without copying unmarked source language."
+      ],
     },
   ],
 };
@@ -298,5 +321,12 @@ export const ngssEngineeringK2: SkillGraph = {
     gradeBand: grade as "K" | "1" | "2",
     frameworkRefs: [{ framework: "NGSS-Engineering" as const, code: `K-2-ETS1-${index + 1}` }],
     prerequisites: index === 0 ? [] : [`ngss.engineering.${["K", "1"][index - 1]}.ETS1`],
+    ...[
+      {"subDomain": "defining-problems", "universeRefs": ["u.engineering.ngss.k-2-ets1-1"], "evidenceStatements": ["Choose or use an AAC question card to ask what a model carrier must do for a toy that keeps falling out."]},
+      {"subDomain": "developing-solutions", "universeRefs": ["u.engineering.ngss.k-2-ets1-2"], "evidenceStatements": ["Given a toy that needs to cross a gap, sketch one tool that could help, or place supplied shapes on a drawing surface to create the sketch."]},
+      {"subDomain": "testing-optimizing", "universeRefs": ["u.engineering.ngss.k-2-ets1-3"], "evidenceStatements": ["Match two paper boat test records to their boat pictures and point to one boat change supported by the results."]},
+    ][index],
+    // Graph-local entry point: K-level tool purpose starts this graph.
+    ...(index === 0 ? { entryPoint: true } : {}),
   })),
 };

@@ -206,6 +206,7 @@ describe("add learner — date of birth and grade suggestion", () => {
     await click(cta());
     expect(q("#ln-dob-error")?.textContent).toBe("Aivo supports learners up to age 22.");
     expect(q("#ln-dob-day")?.getAttribute("aria-invalid")).toBe("true");
+    expect(q("#ln-dob-year")?.getAttribute("aria-invalid")).toBe("true");
     expect(cta().disabled).toBe(true);
   });
 

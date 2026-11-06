@@ -67,6 +67,12 @@ async function seedLearner(): Promise<string> {
     INSERT INTO learners (id, tenant_id, user_id, parent_id, name, grade_level)
     VALUES (${learnerId}, ${tenantId}, ${userId}, ${parentId}, 'Test Learner', '3')`);
   // Requirement-grade parent assessment: satisfies the default readiness policy.
+  // Guardian consent — readiness fails closed without it (BD-1 item 2); the
+  // fixture records it the way real onboarding does.
+  await db.execute(sql`
+    INSERT INTO consents (tenant_id, subject_id, subject_type, consent_type, granted, actor_id, actor_role, method)
+    VALUES (${tenantId}, ${learnerId}, 'learner', 'child_data_collection', true, ${parentId}, 'parent', 'in_app_attestation')
+  `);
   await db.execute(sql`
     INSERT INTO parent_assessments
       (tenant_id, learner_id, submitted_by, submitter_relationship,
@@ -203,6 +209,7 @@ after(async () => {
     await db.execute(sql`DELETE FROM adaptive_baseline_sessions WHERE learner_id = ${learnerId}`);
     await db.execute(sql`DELETE FROM baseline_requirement_sets WHERE learner_id = ${learnerId}`);
     await db.execute(sql`DELETE FROM adaptive_event_outbox WHERE learner_id = ${learnerId}`);
+    await db.execute(sql`DELETE FROM consents WHERE subject_id = ${learnerId}`);
     await db.execute(sql`DELETE FROM parent_assessments WHERE learner_id = ${learnerId}`);
     await db.execute(sql`DELETE FROM learners WHERE id = ${learnerId}`);
   }

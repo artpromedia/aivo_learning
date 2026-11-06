@@ -317,7 +317,7 @@ class HomeworkChatRequest(BaseModel):
     instructional_context: dict | None = None
 
     @model_validator(mode="after")
-    def _response_language_is_the_explicit_locale(self) -> "HomeworkChatRequest":
+    def _response_language_is_the_explicit_locale(self) -> HomeworkChatRequest:
         self.locale = explicit_response_locale(self.response_language, self.locale)
         return self
 

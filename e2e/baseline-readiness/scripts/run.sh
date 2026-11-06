@@ -16,7 +16,7 @@
 #      Python brain-svc from it);
 #   4. builds the workspace dists the stack imports at runtime;
 #   5. runs the suite with E2E_BASELINE_STACK=1;
-#   6. enforces a RAN-COUNT FLOOR (BASELINE_READINESS_MIN_PASSED, default 16:
+#   6. enforces a RAN-COUNT FLOOR (BASELINE_READINESS_MIN_PASSED, default 20:
 #      every scenario in the spec) so a provisioning failure or a skip can
 #      never turn this gate into a green no-op;
 #   7. always stops the scratch cluster and removes its data directory.
@@ -30,7 +30,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$HERE/../../.." && pwd)"
 E2E_DIR="$REPO_ROOT/e2e"
-MIN_PASSED="${BASELINE_READINESS_MIN_PASSED:-16}"
+MIN_PASSED="${BASELINE_READINESS_MIN_PASSED:-20}"
 
 log() { echo "[baseline-readiness] $*"; }
 bail() {

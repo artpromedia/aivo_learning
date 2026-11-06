@@ -109,6 +109,12 @@ before(async () => {
   // Requirement-grade parent assessment (ADR 0014): completed + access trio
   // + primary-parent respondent — satisfies the system-default readiness
   // policy so the start/finalize gates admit these runs.
+  // Guardian consent — readiness fails closed without it (BD-1 item 2); the
+  // fixture records it the way real onboarding does.
+  await db.execute(sql`
+    INSERT INTO consents (tenant_id, subject_id, subject_type, consent_type, granted, actor_id, actor_role, method)
+    VALUES (${tenantId}, ${learnerId}, 'learner', 'child_data_collection', true, ${parentId}, 'parent', 'in_app_attestation')
+  `);
   await db.execute(sql`
     INSERT INTO parent_assessments
       (tenant_id, learner_id, submitted_by, submitter_relationship,
@@ -136,6 +142,7 @@ after(async () => {
   await db.execute(sql`DELETE FROM adaptive_event_outbox WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM brain_clone_job_events WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM brain_clone_jobs WHERE learner_id = ${learnerId}`);
+  await db.execute(sql`DELETE FROM consents WHERE subject_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM parent_assessments WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM brain_profile_changes WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM learners WHERE id = ${learnerId}`);

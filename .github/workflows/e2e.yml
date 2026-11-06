@@ -622,7 +622,7 @@ jobs:
   # without E2E_BASELINE_STACK=1, so the `api` project never executed it; this
   # job sets it and runs the spec through its own config. The runner FAILS
   # (never skips) on missing prerequisites, fails on any skipped test, and
-  # enforces a ran-count floor (BASELINE_READINESS_MIN_PASSED=16, every
+  # enforces a ran-count floor (BASELINE_READINESS_MIN_PASSED=20, every
   # scenario), so it can never become a green no-op.
   baseline-readiness:
     runs-on: ubuntu-latest
@@ -757,3 +757,58 @@ jobs:
           name: ix03-journeys-output
           path: e2e/ix03/output/
           if-no-files-found: ignore
+
+  # FD-2 — production-web UI journeys against real services and scratch PG16.
+  discovery-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      E2E_BASELINE_STACK: "1"
+      DISCOVERY_UI_MIN_PASSED: "4"
+      DISCOVERY_UI_SKIP_WEB_BUILD: "1"
+      REDIS_URL: redis://127.0.0.1:6379
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: services/brain-svc/requirements.txt
+
+      - name: Install root dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build lesson-shell workspace dependency
+        run: pnpm --filter @aivo/lesson-shell build
+
+      - name: Build production web
+        run: pnpm --filter @aivo/web build
+
+      - name: Install Playwright Chromium
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Discovery UI — production web and real services
+        run: pnpm e2e:discovery-ui

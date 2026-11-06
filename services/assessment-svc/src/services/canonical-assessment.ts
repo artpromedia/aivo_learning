@@ -65,6 +65,11 @@ export const CANONICAL_SECTIONS = [
   "concerns",
 ] as const;
 
+// "unknown" is the explicit no-signal value for an adult who answered
+// "I'm not sure / not observed / doesn't apply" on an access question (BD-1
+// item 1). It is a COMPLETE answer that never blocks a submission; every
+// presentation consumer treats it as "no access signal" and falls back to
+// defaults.
 export const COMMUNICATION_MODES: CommunicationMode[] = [
   "verbal",
   "mixed",
@@ -73,6 +78,7 @@ export const COMMUNICATION_MODES: CommunicationMode[] = [
   "limited_verbal",
   "non_verbal",
   "pre_symbolic",
+  "unknown",
 ];
 export const DEVICE_INTERACTIONS: DeviceInteraction[] = [
   "independent",
@@ -82,6 +88,7 @@ export const DEVICE_INTERACTIONS: DeviceInteraction[] = [
   "eye_gaze",
   "partner_assisted",
   "hand_over_hand",
+  "unknown",
 ];
 export const RESPONSE_METHODS: ResponseMethod[] = [
   "typing",
@@ -90,6 +97,7 @@ export const RESPONSE_METHODS: ResponseMethod[] = [
   "switch_scan",
   "eye_gaze",
   "partner_response",
+  "unknown",
 ];
 
 // --- raw readers (tolerant of both key conventions) -------------------------

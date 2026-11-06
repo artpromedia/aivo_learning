@@ -225,7 +225,8 @@ test("2. a CCSS-proxy state keeps the normal walk and the us-ccss cell", { skip:
     zipContext({ state: "VA", framework: "us-ccss", provenance: "ccss_proxy_for_va", stateStandardsIngested: false, contentSource: "ccss_catalogue", stateOrder: null }),
   );
   assert.equal(prov.stateStandard, undefined);
-  assert.equal((planRow.targetStandard as any).targetSkillId, "ccss-math.2.G.A.1", "the generic walk's pick");
+  // The promoted Wave-1 graph's generic grade-2 pick (2026-11-06).
+  assert.equal((planRow.targetStandard as any).targetSkillId, "ccss-math.2.MD.D.10", "the generic walk's pick");
   const qualification = (planRow.instructionContract as any).sources.qualification;
   assert.equal(qualification.cellRef, "aivo-tutor/math/K-2/en/US/us-ccss");
 });

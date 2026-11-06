@@ -26,6 +26,7 @@ import {
   adaptiveBaselineSessions,
   accessBarrierEvents,
   enqueueAdaptiveEvent,
+  teacherAssessments,
 } from "@aivo/db";
 import { ACCESS_BARRIER_KINDS, TUTOR_SUBJECTS } from "@aivo/aivo-intelligence-contracts";
 import { canonicalSubjectKey } from "@aivo/scoring";
@@ -37,10 +38,11 @@ import {
   persistReadinessSnapshot,
   BASELINE_PREREQ_ERROR,
   BRAIN_READINESS_RECHECK_PATH,
+  READINESS_BLOCKER_CODES,
 } from "../services/baseline-readiness.js";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { verifyJWT } from "@aivo/security";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { canAccessLearner } from "../lib/learner-access.js";
 import { PROFILE_READ_CACHE_CONTROL, authorizeRawProfileRead } from "../lib/profile-read-authorization.js";
@@ -90,7 +92,8 @@ import {
   loadBaselineAccessContext,
   type BaselineAccessContext,
 } from "../services/baseline-access-context.js";
-import { parseGrade } from "../services/baseline-bank-readiness.js";
+import { parseGrade, PREK_GRADE } from "../services/baseline-bank-readiness.js";
+import { completePrekObservationalBaseline } from "../services/prek-observational.js";
 import { adultCapabilityReport, isAdultGradeBand } from "../services/adult-capability.js";
 
 import {
@@ -569,6 +572,38 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // session row. advisory startGate lists blockers but never blocks.
       // ─────────────────────────────────────────────────────────────────
       const readinessCtx = await loadBaselineReadiness(db, { learnerId: learner.id });
+
+      // GUARDIAN CONSENT (BD-1 item 2 — defence in depth beside the web BFF's
+      // pre-collection gate). The readiness loader evaluated the canonical
+      // governance consent ledger; a missing consent blocks the start in
+      // EVERY start-gate mode (consent is a legal precondition, not policy),
+      // with a typed refusal the client routes to the consent step.
+      if (
+        readinessCtx.readiness.blockers.some(
+          (b) => b.code === READINESS_BLOCKER_CODES.guardianConsent,
+        )
+      ) {
+        baselineReadinessBlockedTotal.increment(1, {
+          reason: READINESS_BLOCKER_CODES.guardianConsent,
+        });
+        await emitAssessmentAudit({
+          db,
+          request: req,
+          eventType: "BASELINE_START_BLOCKED",
+          tenantId: learner.tenantId ?? null,
+          learnerId: learner.id,
+          resourceType: "guardian_consent",
+          details: { blocker: READINESS_BLOCKER_CODES.guardianConsent },
+        });
+        return reply.status(409).send({
+          error: "guardian_consent_required",
+          code: "guardian_consent_required",
+          action: "record_consent",
+          retryable: false,
+          readiness: readinessCtx.readiness,
+        });
+      }
+
       if (readinessCtx.set.startGate === "strict" && !readinessCtx.readiness.canStart) {
         for (const b of readinessCtx.readiness.blockers) {
           baselineReadinessBlockedTotal.increment(1, { reason: b.code });
@@ -647,6 +682,36 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           });
         }
       }
+      // PREK INTERIM OBSERVATIONAL ROUTE (BD-3 item 5; owner decision H-4 —
+      // the full play-based PreK discovery is BD-5). A PreK learner NEVER
+      // opens a scored K-12 bank run: before parseGrade knew PreK, the whole
+      // bank was "in range" and a 4-year-old drew grade 1–10 items. The
+      // session completes immediately as observational, placement is the
+      // honest PreK interim (delivery at K, every subject not_measured), and
+      // lessons can start straight away.
+      if (parseGrade(bankParams.gradeBand) === PREK_GRADE) {
+        let prekAccessContext: BaselineAccessContext | undefined;
+        try {
+          prekAccessContext = await loadBaselineAccessContext(
+            db,
+            learner.id,
+            learner.tenantId,
+            learner.parentId ?? null,
+          );
+        } catch (err: any) {
+          req.log?.warn?.({ err_message: err?.message }, "baseline_access_context_load_failed");
+        }
+        const prek = await completePrekObservationalBaseline(db, {
+          learner,
+          readinessCtx,
+          accessPreferences: body.accessPreferences,
+          accessContext: prekAccessContext,
+          request: req,
+          log: req.log,
+        });
+        return reply.send(prek);
+      }
+
       // A bank that cannot measure this learner's grade band is an explicit,
       // operator-actionable UNAVAILABLE state — never a silently mis-levelled
       // run. 503 (not 500): the deployment is misconfigured, not broken, and
@@ -775,6 +840,8 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // placement, matching the re-baseline pattern in learner-profile.ts.
       // Absent a prior baseline it stays undefined and the run starts at 0.
       let priorTheta: number | undefined;
+      let seedSource: "prior_measurement" | "enrolled_grade" | "teacher_reported_grade" | "none" =
+        "none";
       const [profileRow] = await db
         .select({ thetaPlacement: learnerProfiles.thetaPlacement })
         .from(learnerProfiles)
@@ -782,6 +849,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         .limit(1);
       if (profileRow && Number.isFinite(profileRow.thetaPlacement)) {
         priorTheta = profileRow.thetaPlacement;
+        seedSource = "prior_measurement";
       } else {
         // No prior measurement → seed from the ENROLLED grade on the bank's
         // difficulty ladder (b ≈ (grade-4)·0.55), so a 10th grader's first
@@ -789,11 +857,42 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         // STARTING HYPOTHESIS from a server-held enrollment record — standard
         // CAT practice, not a measurement input: the estimate walks freely
         // from it and the learner's responses alone determine the placement.
-        const grade = parseGrade(bankParams.gradeBand);
+        //
+        // BD-2 item 5: the TEACHER-REPORTED grade (the latest completed
+        // teacher assessment's gradeLevel) is the SECOND hypothesis — used
+        // only when the enrolled grade is absent/unparseable, and like the
+        // enrolled grade it seeds the starting point only, never a
+        // measurement. Which hypothesis seeded the run is logged.
+        let grade = parseGrade(bankParams.gradeBand);
+        if (grade !== null) {
+          seedSource = "enrolled_grade";
+        } else {
+          const [teacherRow] = await db
+            .select({ gradeLevel: teacherAssessments.gradeLevel })
+            .from(teacherAssessments)
+            .where(
+              and(
+                eq(teacherAssessments.learnerId, learner.id),
+                isNotNull(teacherAssessments.completedAt),
+                isNotNull(teacherAssessments.gradeLevel),
+              ),
+            )
+            .orderBy(desc(teacherAssessments.completedAt))
+            .limit(1);
+          const teacherGrade = parseGrade(teacherRow?.gradeLevel ?? null);
+          if (teacherGrade !== null) {
+            grade = teacherGrade;
+            seedSource = "teacher_reported_grade";
+          }
+        }
         if (grade !== null) {
           priorTheta = Math.max(-2.5, Math.min(3.5, (grade - 4) * 0.55));
         }
       }
+      req.log?.info?.(
+        { learner_id: learner.id, seed_source: seedSource },
+        "baseline_start_theta_seed_source",
+      );
 
       // ACCESS PREFERENCES — presentation only, never a measurement input.
       // A learner who asked for read-aloud is a light-reading learner for item
@@ -813,7 +912,15 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // the session either way.
       let accessContext = EMPTY_ACCESS_CONTEXT;
       try {
-        accessContext = await loadBaselineAccessContext(db, learner.id, learner.tenantId);
+        // learner.parentId activates the canonical-row tiers (BD-2 item 2 /
+        // owner decision H-2): presentation accommodations from adult answers
+        // apply at start, before any staff approval. Presentation only.
+        accessContext = await loadBaselineAccessContext(
+          db,
+          learner.id,
+          learner.tenantId,
+          learner.parentId ?? null,
+        );
       } catch (err: any) {
         req.log?.warn?.({ err_message: err?.message }, "baseline_access_context_load_failed");
       }

@@ -204,6 +204,16 @@ test("persisted navigation round-trips, and anything unrecognised is refused", (
   );
 });
 
+test("restored learner detail preserves the consent start intent", () => {
+  let s = initialNavState("home");
+  s = navigate(s, "learner-detail", PARENT_TABS, {
+    detail: { ...learner("l1", "Ada"), startAt: "consent" },
+  });
+
+  const restored = deserializeNav(serializeNav(s));
+  assert.equal(currentEntry(restored!).detail?.startAt, "consent");
+});
+
 test("a deserialized entry keeps only a well-formed learner detail", () => {
   const raw = JSON.stringify({
     v: 1,

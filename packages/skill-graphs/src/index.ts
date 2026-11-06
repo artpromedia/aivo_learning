@@ -118,6 +118,34 @@ export { k12w1ScienceK8 } from "./seeds/k12w1-science-k-8.js";
 export { k12w1SocialStudiesK8 } from "./seeds/k12w1-social-studies-k-8.js";
 export { k12w1SelK8 } from "./seeds/k12w1-sel-k-8.js";
 
+// K12-2 Wave 2: draft expansion graphs, registered before parallel authoring.
+export { k12w2ArtK8 } from "./seeds/k12w2-art-k-8.js";
+export { k12w2Art9To12 } from "./seeds/k12w2-art-9-12.js";
+export { k12w2CodingK8 } from "./seeds/k12w2-coding-k-8.js";
+export { k12w2Coding9To12 } from "./seeds/k12w2-coding-9-12.js";
+export { k12w2EngineeringK8 } from "./seeds/k12w2-engineering-k-8.js";
+export { k12w2Engineering9To12 } from "./seeds/k12w2-engineering-9-12.js";
+export { k12w2ExecutiveFunctionK8 } from "./seeds/k12w2-executive-function-k-8.js";
+export { k12w2ExecutiveFunction9To12 } from "./seeds/k12w2-executive-function-9-12.js";
+export { k12w2GeographyK8 } from "./seeds/k12w2-geography-k-8.js";
+export { k12w2Geography9To12 } from "./seeds/k12w2-geography-9-12.js";
+export { k12w2LifeK8 } from "./seeds/k12w2-life-k-8.js";
+export { k12w2Life9To12 } from "./seeds/k12w2-life-9-12.js";
+export { k12w2Math9To12 } from "./seeds/k12w2-math-9-12.js";
+export { k12w2MusicK8 } from "./seeds/k12w2-music-k-8.js";
+export { k12w2Music9To12 } from "./seeds/k12w2-music-9-12.js";
+export { k12w2PhysicalEducationK8 } from "./seeds/k12w2-physical-education-k-8.js";
+export { k12w2PhysicalEducation9To12 } from "./seeds/k12w2-physical-education-9-12.js";
+export { k12w2Reading9To12 } from "./seeds/k12w2-reading-9-12.js";
+export { k12w2Science9To12 } from "./seeds/k12w2-science-9-12.js";
+export { k12w2SocialStudies9To12 } from "./seeds/k12w2-social-studies-9-12.js";
+export { k12w2Sel9To12 } from "./seeds/k12w2-sel-9-12.js";
+export { k12w2SpeechK8 } from "./seeds/k12w2-speech-k-8.js";
+export { k12w2Speech9To12 } from "./seeds/k12w2-speech-9-12.js";
+export { k12w2WorldLanguagesK8 } from "./seeds/k12w2-world-languages-k-8.js";
+export { k12w2WorldLanguages9To12 } from "./seeds/k12w2-world-languages-9-12.js";
+export { k12w2Writing9To12 } from "./seeds/k12w2-writing-9-12.js";
+
 import { ccssMathKindergarten } from "./seeds/ccss-math-k.js";
 import { ccssMath1To8 } from "./seeds/ccss-math-1-8.js";
 import { ccssMath9To12 } from "./seeds/ccss-math-9-12.js";
@@ -196,6 +224,33 @@ import { k12w1ScienceK8 } from "./seeds/k12w1-science-k-8.js";
 import { k12w1SocialStudiesK8 } from "./seeds/k12w1-social-studies-k-8.js";
 import { k12w1SelK8 } from "./seeds/k12w1-sel-k-8.js";
 
+import { k12w2ArtK8 } from "./seeds/k12w2-art-k-8.js";
+import { k12w2Art9To12 } from "./seeds/k12w2-art-9-12.js";
+import { k12w2CodingK8 } from "./seeds/k12w2-coding-k-8.js";
+import { k12w2Coding9To12 } from "./seeds/k12w2-coding-9-12.js";
+import { k12w2EngineeringK8 } from "./seeds/k12w2-engineering-k-8.js";
+import { k12w2Engineering9To12 } from "./seeds/k12w2-engineering-9-12.js";
+import { k12w2ExecutiveFunctionK8 } from "./seeds/k12w2-executive-function-k-8.js";
+import { k12w2ExecutiveFunction9To12 } from "./seeds/k12w2-executive-function-9-12.js";
+import { k12w2GeographyK8 } from "./seeds/k12w2-geography-k-8.js";
+import { k12w2Geography9To12 } from "./seeds/k12w2-geography-9-12.js";
+import { k12w2LifeK8 } from "./seeds/k12w2-life-k-8.js";
+import { k12w2Life9To12 } from "./seeds/k12w2-life-9-12.js";
+import { k12w2Math9To12 } from "./seeds/k12w2-math-9-12.js";
+import { k12w2MusicK8 } from "./seeds/k12w2-music-k-8.js";
+import { k12w2Music9To12 } from "./seeds/k12w2-music-9-12.js";
+import { k12w2PhysicalEducationK8 } from "./seeds/k12w2-physical-education-k-8.js";
+import { k12w2PhysicalEducation9To12 } from "./seeds/k12w2-physical-education-9-12.js";
+import { k12w2Reading9To12 } from "./seeds/k12w2-reading-9-12.js";
+import { k12w2Science9To12 } from "./seeds/k12w2-science-9-12.js";
+import { k12w2SocialStudies9To12 } from "./seeds/k12w2-social-studies-9-12.js";
+import { k12w2Sel9To12 } from "./seeds/k12w2-sel-9-12.js";
+import { k12w2SpeechK8 } from "./seeds/k12w2-speech-k-8.js";
+import { k12w2Speech9To12 } from "./seeds/k12w2-speech-9-12.js";
+import { k12w2WorldLanguagesK8 } from "./seeds/k12w2-world-languages-k-8.js";
+import { k12w2WorldLanguages9To12 } from "./seeds/k12w2-world-languages-9-12.js";
+import { k12w2Writing9To12 } from "./seeds/k12w2-writing-9-12.js";
+
 /** All seed graphs that ship with this package, in registration order. */
 export const SEED_GRAPHS: readonly SkillGraph[] = [
   preKMathFoundations,
@@ -271,6 +326,33 @@ export const SEED_GRAPHS: readonly SkillGraph[] = [
   k12w1ScienceK8,
   k12w1SocialStudiesK8,
   k12w1SelK8,
+  // K12-2 Wave 2: all new content remains draft.
+  k12w2ArtK8,
+  k12w2Art9To12,
+  k12w2CodingK8,
+  k12w2Coding9To12,
+  k12w2EngineeringK8,
+  k12w2Engineering9To12,
+  k12w2ExecutiveFunctionK8,
+  k12w2ExecutiveFunction9To12,
+  k12w2GeographyK8,
+  k12w2Geography9To12,
+  k12w2LifeK8,
+  k12w2Life9To12,
+  k12w2Math9To12,
+  k12w2MusicK8,
+  k12w2Music9To12,
+  k12w2PhysicalEducationK8,
+  k12w2PhysicalEducation9To12,
+  k12w2Reading9To12,
+  k12w2Science9To12,
+  k12w2SocialStudies9To12,
+  k12w2Sel9To12,
+  k12w2SpeechK8,
+  k12w2Speech9To12,
+  k12w2WorldLanguagesK8,
+  k12w2WorldLanguages9To12,
+  k12w2Writing9To12,
 ];
 
 // Pure helpers live in their own modules so `./client` can offer them

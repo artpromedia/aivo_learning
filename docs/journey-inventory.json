@@ -17,8 +17,8 @@
       "teacher": 30,
       "therapist": 13
     },
-    "controls": 728,
-    "serviceWired": 519,
+    "controls": 731,
+    "serviceWired": 522,
     "nextLocal": 209,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
@@ -26,12 +26,12 @@
       "web": {
         "routes": 371,
         "apis": 286,
-        "controls": 728
+        "controls": 731
       },
       "platform-admin": {
         "routes": 81,
         "apis": 15,
-        "controls": 656
+        "controls": 655
       },
       "help-center": {
         "routes": 15,
@@ -48,7 +48,7 @@
       "routes": 467,
       "apis": 311,
       "screens": 107,
-      "controls": 1745
+      "controls": 1747
     }
   },
   "routes": [
@@ -1448,6 +1448,13 @@
           "auditWired": null
         },
         {
+          "name": "getBaselineReadiness",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness",
+          "auditWired": null
+        },
+        {
           "name": "getOrCreateParentAssessment",
           "wire": "next-local",
           "store": "web-bff",
@@ -2623,6 +2630,13 @@
       "persona": "learner",
       "controls": [
         {
+          "name": "getBaselineReadiness",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness",
+          "auditWired": null
+        },
+        {
           "name": "getLearner",
           "wire": "service",
           "store": "services/family-svc",
@@ -3566,6 +3580,13 @@
           "wire": "service",
           "store": "services/identity-svc",
           "path": "/api/users/learners/${encodeURIComponent(learnerId)}/affiliation",
+          "auditWired": null
+        },
+        {
+          "name": "getBaselineReadiness",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness",
           "auditWired": null
         },
         {
@@ -11251,14 +11272,6 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/platform/usage-trends?days=*",
-            "store": "services/admin-svc"
-          },
-          {
-            "name": "listDomainItems",
-            "kind": "read",
-            "wire": "bff-service",
-            "method": "GET",
-            "path": "admin/api/admin-svc/domain-items*",
             "store": "services/admin-svc"
           },
           {

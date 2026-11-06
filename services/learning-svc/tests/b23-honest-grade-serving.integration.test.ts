@@ -93,12 +93,29 @@ test("C1: an unbound serve's goal card names the served lesson's own objective, 
   assert.equal(qg?.status, "unqualified_practice");
 });
 
-test("BX01: a grade-3 Nova learner's first serve BINDS — comparing-fractions teaches the planner target", { skip: SKIP }, async () => {
+test("BX01→2026-11-06: a grade-3 Nova first serve stays HONEST — the promoted Wave-1 walk's first target has no authored lesson, so the card says practice", { skip: SKIP }, async () => {
+  // Before the 2026-11-06 graph promotion the grade-3 walk's first target was
+  // ccss-math.3.NF.A.1, which comparing-fractions declares, so the serve
+  // BOUND (kind objective). The promoted k12w1-math-k-8 graph enriches the
+  // grade-3 walk, its first target now precedes any authored lesson, and the
+  // band guard serves in-band content as honest practice — never an
+  // objective claim the lesson doesn't teach. (The bound path itself stays
+  // pinned by the K stage-handoff binding test below.)
   const fam = await seedFamily("3");
   const res = await prepare(fam, { tutorSlug: "nova", startFresh: true });
   assert.equal(res.body.status, "ready", JSON.stringify(res.body).slice(0, 400));
-  assert.equal(res.body.lessonGoal?.kind, "objective");
-  assert.equal(res.body.lessonGoal?.role, "target");
+  const goal = res.body.lessonGoal;
+  if (goal?.kind === "objective") {
+    // If a future authored lesson teaches the new first target, binding is
+    // the right outcome — but it must be a real target/bridge binding.
+    assert.ok(goal.role === "target" || goal.role === "bridge", JSON.stringify(goal));
+  } else {
+    assert.equal(goal?.kind, "practice", JSON.stringify(goal));
+    assert.equal(goal?.role, "unbound");
+    // The card claims only the SERVED lesson's own objective.
+    assert.equal(goal?.goal, res.body.lesson.objective);
+    assert.equal(res.body.servingQualification?.status, "unqualified_practice");
+  }
 });
 
 test("C2: a grade-12 Sage learner gets the honest no_lesson_for_grade state, never a grade-3 lesson", { skip: SKIP }, async () => {
