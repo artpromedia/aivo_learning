@@ -81,6 +81,19 @@ done
   -c "CREATE DATABASE ${SUITE_DB};" >/dev/null || bail "CREATE DATABASE failed"
 export E2E_BASELINE_DATABASE_URL="postgresql://${PG_SUPERUSER}@127.0.0.1:${PGPORT}/${SUITE_DB}"
 
+# The baseline stack boots the real Python brain-svc from its venv (same
+# provisioning as e2e/baseline-readiness, e2e/ix03 and e2e/learning-loop).
+BRAIN_VENV="$REPO_ROOT/services/brain-svc/.venv"
+if [ ! -x "$BRAIN_VENV/bin/python" ]; then
+  command -v python3 >/dev/null 2>&1 || bail "python3 unavailable for the brain-svc venv"
+  log "creating services/brain-svc/.venv"
+  (cd "$REPO_ROOT/services/brain-svc" \
+    && python3 -m venv .venv \
+    && .venv/bin/pip install -q -r requirements.txt) >"$SCRATCH/brain-venv.log" 2>&1 \
+    || { tail -30 "$SCRATCH/brain-venv.log"; bail "brain-svc venv provisioning failed"; }
+fi
+log "brain-svc venv ready"
+
 if [ ! -x "$E2E_DIR/node_modules/.bin/playwright" ]; then
   log "installing E2E dependencies"
   (cd "$E2E_DIR" && npm install --no-audit --no-fund) >"$SCRATCH/npm.log" 2>&1 \

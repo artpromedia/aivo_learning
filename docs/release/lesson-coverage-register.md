@@ -16,7 +16,7 @@ Intended capability, authored inventory and serving qualification are separate c
 | Cells with at least one authored in-span template | 72 |
 | Cells that are expected-unavailable (no authored template) | 136 |
 | Serving cells supported / evaluated-limited / unsupported | 0 / 3 / 205 |
-| Cells whose measured enforce-mode prepare is objective-bound (S) / refused (E) | 23 / 185 |
+| Cells whose measured enforce-mode prepare is objective-bound (S) / refused (E) | 38 / 170 |
 | Executed journeys recorded here | 0 |
 
 ## Authored grade coverage by domain
@@ -48,16 +48,16 @@ Source: `docs/release/coverage-matrix.json` (coverage-matrix/1). S objective-bou
 
 | Domain (tutor) | K | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| math (nova) | S/E | P/E | P/E | S/S | P/E | S/S | S/S | P/E | S/S | P/E | P/E | P/E | S/S |
-| reading (sage) | S/E | P/E | P/E | P/E | P/E | P/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E |
-| writing (sage) | S/E | P/E | P/E | P/E | P/E | P/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E |
+| math (nova) | S/E | P/E | P/E | S/S | S/S | S/S | S/S | S/S | S/S | P/E | S/S | P/E | S/S |
+| reading (sage) | S/E | P/E | P/E | S/E | S/S | P/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E |
+| writing (sage) | S/E | P/E | P/E | S/E | S/S | P/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E |
 | science (spark) | S/E | P/E | S/E | S/S | P/E | P/E | S/S | E/E | E/E | E/E | E/E | E/E | E/E |
-| social-studies (chrono) | S/E | P/E | P/E | P/E | P/E | P/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E |
-| coding (pixel) | S/E | P/E | P/E | P/E | P/E | P/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E |
+| social-studies (chrono) | S/E | P/E | P/E | S/S | S/S | S/S | S/S | E/E | E/E | E/E | E/E | E/E | E/E |
+| coding (pixel) | S/E | P/E | P/E | S/S | P/E | P/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E |
 | speech (echo) | S/E | P/E | P/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E |
-| social (harmony) | S/E | S/E | P/E | S/E | P/E | P/E | S/S | E/E | E/E | E/E | E/E | S/S | E/E |
+| social (harmony) | S/E | S/E | P/E | S/E | S/S | S/S | S/S | S/S | E/E | S/S | E/E | S/S | E/E |
 | geography (atlas) | S/E | P/E | P/E | S/E | S/E | P/E | E/E | E/E | E/E | S/S | E/E | E/E | E/E |
-| music (cadence) | S/E | P/E | P/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E |
+| music (cadence) | S/E | P/E | S/S | E/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E |
 | physical-education (vigor) | S/E | P/E | P/E | S/S | P/E | P/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E |
 | world-languages (lingua) | S/E | S/S | S/S | S/S | P/E | P/E | S/S | P/E | P/E | E/E | E/E | E/E | E/E |
 | engineering (forge) | S/E | S/E | S/S | S/S | P/E | P/E | E/E | E/E | E/E | E/E | E/E | E/E | E/E |

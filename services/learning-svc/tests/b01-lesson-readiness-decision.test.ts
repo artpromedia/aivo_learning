@@ -146,15 +146,18 @@ test("entitlement and consent gate as locked", () => {
 });
 
 test("a bound in-band template is ready with authored inventory", () => {
-  // Since the 2026-11-06 graph promotion the enriched grade-3 walk's FIRST
-  // target is a Wave-1 skill with no authored template, so the fresh default
-  // honestly reports practice_only (authored in-band inventory exists, the
-  // target is unbound)…
+  // The 2026-11-06 graph promotion put Wave-1 skills (no authored template)
+  // first in the enriched grade-3 walk; the owner's authored-lesson
+  // preference (skill-sequencer/4) restores the authored target, so the
+  // fresh default is ready with authored inventory again, as before the
+  // promotion…
   const fresh = decideLessonReadiness(input());
-  assert.equal(fresh.readinessV2.state, "practice_only");
-  // …and the bound-template decision is pinned by steering the walk to the
-  // authored comparing-fractions target (3.NF.A.1): everything else at or
-  // below grade 3 mastered ⇒ ready with authored inventory.
+  assert.equal(fresh.readinessV2.state, "ready");
+  assert.equal(fresh.readinessV2.inventory, "authored");
+  assert.ok(fresh.nextLessonTitle, "ready carries the bound lesson title");
+  // …and steering the walk to the authored comparing-fractions target
+  // (3.NF.A.1, everything else at or below grade 3 mastered) is ready with
+  // authored inventory too.
   const mastered = new Set<string>();
   for (const graph of graphsForSubject("math")) {
     for (const skill of graph.skills) {

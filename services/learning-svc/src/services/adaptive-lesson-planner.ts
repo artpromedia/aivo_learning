@@ -44,6 +44,7 @@ import {
 } from "@aivo/pedagogy";
 import { canonicalSubjectKey, gradeBandIndex, normalizeGradeBand } from "@aivo/scoring";
 import {
+  authoredLessonPreference,
   decideNextSkill,
   graphsForSubject,
   SEQUENCER_VERSION,
@@ -446,6 +447,10 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
         // with none is `teacher_objective_unbound` and never steers — not
         // even through its standard codes — so the default walk runs.
         ...focusSets,
+        // Owner decision 2026-11-06: in the generic walk, a skill this
+        // tutor has an authored lesson for comes first (lesson readiness
+        // passes the same predicate, so both agree on the target).
+        preferSkill: authoredLessonPreference(input.tutorSlug),
       });
   const skill = skillDecision.selected;
   const canonicalPath =

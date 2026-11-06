@@ -2,21 +2,21 @@
   "rows": [
     {
       "subject": "Math",
-      "subDomain": "Calculus (DEFERRED - owner decision)",
+      "subDomain": "Calculus",
       "band": "9 to 12",
-      "reason": "Calculus is deferred; this row does not claim implemented coverage.",
-      "decidedBy": "owner decision (final): calculus and AP statistics deferred",
-      "date": "2026-11-03",
-      "reviewBy": "2027-08-01"
+      "reason": "Calculus is in curriculum scope by the owner's 2026-11-05 decision (#397: 12 Aivo-scope draft skills in k12w2-math-9-12); no subject-screen pattern is designed or implemented for this row yet.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-06",
+      "reviewBy": "2027-02-01"
     },
     {
       "subject": "Math",
-      "subDomain": "AP Statistics (DEFERRED - owner decision)",
+      "subDomain": "AP Statistics",
       "band": "9 to 12",
-      "reason": "AP Statistics is deferred; this row does not claim implemented coverage.",
-      "decidedBy": "owner decision (final): calculus and AP statistics deferred",
-      "date": "2026-11-03",
-      "reviewBy": "2027-08-01"
+      "reason": "AP Statistics is in curriculum scope by the owner's 2026-11-05 decision (#397: 12 Aivo-scope draft skills in k12w2-math-9-12); no subject-screen pattern is designed or implemented for this row yet.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-06",
+      "reviewBy": "2027-02-01"
     },
     {
       "subject": "PE and health",
