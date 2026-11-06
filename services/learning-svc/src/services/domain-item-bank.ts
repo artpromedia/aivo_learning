@@ -22,8 +22,68 @@
  *      at >=30 attempts, p<0.10 or p>0.95 — flag only, never auto-retire).
  */
 import { and, desc, eq, sql } from "drizzle-orm";
-import { domainItems, domainItemResponses, domainItemStats, domainResponseReviews } from "@aivo/db";
+import {
+  WHOLE_LEARNER_LITERACY_SCHEMA,
+  WHOLE_LEARNER_SENSITIVE_TOPICS,
+  domainItems,
+  domainItemResponses,
+  domainItemStats,
+  domainResponseReviews,
+  isWholeLearnerSensitiveTopic,
+} from "@aivo/db";
 import { domainScorerFor, SCORER_VERSION, type DomainScoreResult } from "./domain-scorers.js";
+
+export interface WholeLearnerItemIssue {
+  code: "policy_topic_required" | "policy_topic_mismatch";
+  /** `payload.policyTopic` or `answerKey.payload.policyTopic`. */
+  path: string;
+  message: string;
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+
+/**
+ * BH-09 governance for health-literacy items (VIG-LIT@v1): a SENSITIVE card
+ * — any `sensitivity` other than "general"; a missing one is sensitive,
+ * never the other way — must name the district-policy topic the resolver
+ * gates it on (`policyTopic`, one of the six sensitive topics) in the
+ * learner-visible payload the step carries after hydration and, when the
+ * server-only answer key carries a payload, there too; the two must agree.
+ * A sensitive card the bank let through without a topic would only ever be
+ * withheld (`topic_unknown`), so it never reaches review or approval.
+ * Checked at create, submit and approve like the task-support validator;
+ * empty = valid. Every other schema: no issues.
+ */
+export function wholeLearnerItemIssues(row: { schema: string; payload: unknown; answerKey: unknown }): WholeLearnerItemIssue[] {
+  if (row.schema !== WHOLE_LEARNER_LITERACY_SCHEMA) return [];
+  const issues: WholeLearnerItemIssue[] = [];
+  const views: Array<[string, unknown]> = [
+    ["payload", row.payload],
+    ["answerKey.payload", isRecord(row.answerKey) ? row.answerKey.payload : undefined],
+  ];
+  const named = new Map<string, string>();
+  for (const [path, value] of views) {
+    if (!isRecord(value)) continue;
+    if (value.sensitivity === "general") continue;
+    if (isWholeLearnerSensitiveTopic(value.policyTopic)) {
+      named.set(path, value.policyTopic);
+      continue;
+    }
+    issues.push({
+      code: "policy_topic_required",
+      path: `${path}.policyTopic`,
+      message: `a sensitive ${WHOLE_LEARNER_LITERACY_SCHEMA} item must name its district-policy topic (one of ${WHOLE_LEARNER_SENSITIVE_TOPICS.join(", ")})`,
+    });
+  }
+  if (named.size === 2 && new Set(named.values()).size !== 1) {
+    issues.push({
+      code: "policy_topic_mismatch",
+      path: "answerKey.payload.policyTopic",
+      message: `policyTopic differs between payload (${named.get("payload")}) and answerKey.payload (${named.get("answerKey.payload")})`,
+    });
+  }
+  return issues;
+}
 
 
 export type DomainItemStatus = "draft" | "in_review" | "approved" | "retired";

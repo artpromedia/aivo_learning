@@ -53,6 +53,8 @@ export {
   IEP_INPUT_REQUEST_RECEIVE,
   SUGGESTION_CONTRIBUTE,
   SESSION_NOTE_CONTRIBUTE,
+  WHOLE_LEARNER_CONSENT_READ,
+  WHOLE_LEARNER_CONSENT_WRITE,
   authorizeLearnerRead,
   authorizeLearnerReadTiers,
   canReadLearner,

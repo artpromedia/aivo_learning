@@ -21,9 +21,17 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Pull requests share one group per ref, and a new push cancels the older run.
+# Pushes to main (and manual dispatches) get one group per commit and are never
+# cancelled: Build & Publish Artifacts builds every main commit, and Deploy —
+# Staging certifies a commit only when that commit's own CI run completed green
+# (verify-candidate-ci). A shared main group let a merge landing seconds later
+# cancel the earlier commit's CI (run 42198502662 for f090a1b8), so the earlier
+# commit's staging deploy could never be certified. A per-commit group also
+# avoids GitHub replacing a pending main run when a third commit queues.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Least privilege: every job only reads the repo.
 permissions:

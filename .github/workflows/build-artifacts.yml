@@ -260,7 +260,9 @@ jobs:
     # release gate is the post-image `certify` job against these exact digests.
     needs: [setup]
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # Room for two bounded build+push attempts (25 min each), the 2 min
+    # backoff between them, and the Trivy scan and digest upload.
+    timeout-minutes: 60
     permissions:
       contents: read
       packages: write # push images to GHCR
@@ -380,7 +382,11 @@ jobs:
         # GHCR's secondary rate limiter intermittently 403s a push (or the
         # login) under matrix bursts; continue-on-error + the retry step below
         # give it one backoff'd second chance before the leg fails for real.
+        # The step timeout turns a stalled build or push into a failure so the
+        # retry runs. Without it, recommendation-svc sat in this step until the
+        # job timeout (run 42198516605); the slowest leg normally takes ~15 min.
         continue-on-error: true
+        timeout-minutes: 25
         with:
           context: .
           file: ${{ matrix.component.dockerfile }}
@@ -403,6 +409,7 @@ jobs:
       - name: Build + push (retry after backoff)
         id: build-retry
         if: steps.build.outcome == 'failure'
+        timeout-minutes: 25
         uses: docker/build-push-action@v6
         with:
           context: .

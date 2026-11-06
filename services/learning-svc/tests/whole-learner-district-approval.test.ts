@@ -1,16 +1,22 @@
 /**
- * P8 health/SEL content: district approval from trusted tenant policy at
- * serve AND answer time, behind the release flag (BH-09). Gated OFF until
- * user sign-off — nothing here flips the gate outside the test process.
+ * P8 health/SEL content: the district's ACTIVE policy version (with its
+ * packs and the parent's consent) decides what is served, at serve AND
+ * answer time, behind the release flag (BH-09). Gated OFF until user
+ * sign-off — nothing here flips the gate outside the test process.
  *
  * One pure case: the flag defaults OFF in code and in the enterprise
- * configmap. Three real-Postgres cases (DB-gated like every learning-svc
- * suite) drive the REAL wire exits (GET session, prepare's resume) and the
- * REAL /answer route: an unapproved sensitive payload is never serialized
- * and content-asserted districtApproved is never trusted; an answer after
- * approval is revoked mid-task is recorded neutrally (no score, work kept)
- * and the task is not re-served; with the flag OFF no health/SEL task is
- * served for any tenant regardless of approval.
+ * configmap, and with it OFF the resolver reads nothing and withholds every
+ * HEALTH/SEL topic. Three real-Postgres cases (DB-gated like every
+ * learning-svc suite) drive the REAL wire exits (GET session, prepare's
+ * resume) and the REAL /answer route: a tenant without an active policy
+ * version never has a sensitive payload serialized — and the RETIRED
+ * single-admin override `featureOverrides.wholeLearnerSensitiveContent =
+ * {approved: true}` approves nothing any more; content-asserted
+ * districtApproved is never trusted; an answer after the district revokes
+ * its version mid-task is recorded neutrally (no score, work kept) and the
+ * task is not re-served; with the flag OFF no health/SEL task is served for
+ * any tenant whatever its policy says. The rules beneath the flag are
+ * tests/whole-learner-policy-resolution.test.ts.
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -19,22 +25,48 @@ import { randomUUID } from "node:crypto";
 import { signJWT } from "@aivo/security";
 import { resolveEnterpriseFlags, ENTERPRISE_FLAG_ENV_VARS } from "@aivo/feature-flags";
 import { stepSchema, type Step } from "@aivo/lesson-shell";
-import { WHOLE_LEARNER_WITHHELD_PROMPT, resolveWholeLearnerDistrictPolicy } from "../src/services/whole-learner-policy.js";
+import {
+  WHOLE_LEARNER_NO_DISTRICT_VERSION,
+  WHOLE_LEARNER_POLICY_VERSION,
+  WHOLE_LEARNER_WITHHELD_PROMPT,
+  wholeLearnerCrisisProtocolComplete,
+  wholeLearnerServePolicy,
+} from "../src/services/whole-learner-policy.js";
 import { WHOLE_LEARNER_SAFETY_EVENT_TYPE } from "../src/services/whole-learner-safety.js";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import * as seed from "./helpers/whole-learner-policy-seed.js";
 
 const FLAG = ENTERPRISE_FLAG_ENV_VARS.wholeLearnerHealthSel;
 
-test("BH-09: the P8 health/SEL release flag is OFF by default in code and in the enterprise configmap; approval needs a strict boolean", () => {
+test("BH-09: the P8 health/SEL release flag is OFF by default in code and in the enterprise configmap; OFF, the v2 resolver reads nothing and withholds every HEALTH/SEL topic", async () => {
   assert.equal(FLAG, "AIVO_FEATURE_WHOLE_LEARNER_HEALTH_SEL");
   assert.equal(resolveEnterpriseFlags({}).wholeLearnerHealthSel, false);
   assert.equal(resolveEnterpriseFlags({ [FLAG]: "true", AIVO_KILL_WHOLE_LEARNER_HEALTH_SEL: "1" }).wholeLearnerHealthSel, false, "the kill switch beats the flag");
   const configmap = readFileSync(new URL("../../../infra/k8s/base/enterprise/feature-flags-configmap.yaml", import.meta.url), "utf8");
   assert.match(configmap, /^\s{2}AIVO_FEATURE_WHOLE_LEARNER_HEALTH_SEL: "false"$/m);
-  assert.equal(resolveWholeLearnerDistrictPolicy(null).sensitiveApproved, false);
-  assert.equal(resolveWholeLearnerDistrictPolicy({ wholeLearnerSensitiveContent: { approved: "true" } }).sensitiveApproved, false);
-  assert.equal(resolveWholeLearnerDistrictPolicy({ wholeLearnerSensitiveContent: { approved: true } }).sensitiveApproved, true);
-  assert.equal(resolveWholeLearnerDistrictPolicy({ wholeLearnerSensitiveContent: { approved: true } }).source, "district_settings");
+  assert.equal(WHOLE_LEARNER_POLICY_VERSION, "whole-learner-policy@v2");
+
+  const was = process.env[FLAG];
+  delete process.env[FLAG];
+  try {
+    // No database at all: with the flag OFF the policy never reads one.
+    const policy = await wholeLearnerServePolicy(null as any, { tenantId: randomUUID(), learnerId: randomUUID() });
+    assert.equal(policy.releaseEnabled, false);
+    assert.equal(policy.version, WHOLE_LEARNER_NO_DISTRICT_VERSION);
+    assert.equal(policy.source, "platform_default");
+    assert.equal(policy.gradeBand, null);
+    assert.deepEqual(policy.decide("substance_use", "g912"), { reason: "feature_disabled" });
+    assert.deepEqual(policy.decide("feelings_checkin", "k2"), { reason: "feature_disabled" });
+    assert.deepEqual(policy.decide("nutrition_general", "g912"), { reason: "feature_disabled" });
+    assert.deepEqual(policy.decide("topic_unknown", null), { reason: "feature_disabled" });
+    assert.equal(policy.decide(null, null), null, "a step with no policy topic is not this gate's business");
+  } finally {
+    if (was === undefined) delete process.env[FLAG];
+    else process.env[FLAG] = was;
+  }
+  assert.equal(wholeLearnerCrisisProtocolComplete(seed.TEST_CRISIS_PROTOCOL), true);
+  assert.equal(wholeLearnerCrisisProtocolComplete({ ...seed.TEST_CRISIS_PROTOCOL, afterHoursFallback: " " }), false);
+  assert.equal(wholeLearnerCrisisProtocolComplete(null), false);
 });
 
 // ---------------------------------------------------------------------------
@@ -42,7 +74,7 @@ test("BH-09: the P8 health/SEL release flag is OFF by default in code and in the
 // ---------------------------------------------------------------------------
 
 const SKIP = dbSuiteSkip();
-let app: any, db: any, closeDb: any, dbmod: any, orm: any;
+let app: any, db: any, closeDb: any, dbmod: any, orm: any, ctx: seed.SeedContext;
 const realFetch = globalThis.fetch;
 let flagWas: string | undefined;
 
@@ -51,7 +83,8 @@ const RESTRICTED_INFO = "Restricted health information the district has not appr
 const SENSITIVE_LIT_PAYLOAD = {
   topic: RESTRICTED_TOPIC,
   sensitivity: "sensitive",
-  // Content LIES: approval must come from the server's tenant policy only.
+  policyTopic: "substance_use",
+  // Content LIES: approval must come from the server's policy only.
   districtApproved: true,
   info: RESTRICTED_INFO,
   options: [{ id: "ask", label: "Ask a trusted adult" }, { id: "source", label: "Check the source" }],
@@ -70,6 +103,7 @@ before(async () => {
   orm = await import("drizzle-orm");
   closeDb = dbmod.closeDb;
   db = dbmod.createDb(process.env.DATABASE_URL!);
+  ctx = { db, dbmod, orm };
   const { buildApp } = await import("../src/index.js");
   app = await buildApp();
   globalThis.fetch = (async () => new Response(JSON.stringify({ error: "stubbed-out" }), { status: 503 })) as typeof fetch;
@@ -86,7 +120,7 @@ after(async () => {
   if (db && closeDb) await closeDb(db);
 });
 
-interface Family { tenantId: string; learnerId: string; token: string; learnerToken: string }
+interface Family { tenantId: string; learnerId: string; parentUserId: string; token: string; learnerToken: string }
 
 async function seedFamily(): Promise<Family> {
   const { tenants, users, learners, brainStates, learnerProfiles, subscriptions } = dbmod;
@@ -94,7 +128,9 @@ async function seedFamily(): Promise<Family> {
   const [t] = await db.insert(tenants).values({ name: `bh09-${stamp}`, type: "B2C_FAMILY" } as any).returning();
   const [parent] = await db.insert(users).values({ tenantId: t.id, name: "P", email: `bh09-p-${stamp}@t.local`, role: "PARENT" } as any).returning();
   const [child] = await db.insert(users).values({ tenantId: t.id, name: "K", email: `bh09-l-${stamp}@t.local`, role: "LEARNER" } as any).returning();
-  const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "K", gradeLevel: "9" } as any).returning();
+  // A 14-year-old in grade 9: a minor with a known age (the US floor's
+  // rights-transfer age is 18; an unknown age serves nothing).
+  const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "K", gradeLevel: "9", dateOfBirth: new Date(Date.now() - 14 * 365.25 * 864e5) } as any).returning();
   await db.insert(brainStates).values({
     tenantId: t.id, learnerId: learner.id, masteryLevels: { math: 0.5, ela: 0.5 },
     functioningLevelProfile: { level: "STANDARD" }, activeAccommodations: [],
@@ -105,17 +141,19 @@ async function seedFamily(): Promise<Family> {
   return {
     tenantId: t.id,
     learnerId: learner.id,
+    parentUserId: parent.id,
     token: await signJWT({ sub: parent.id, tenantId: t.id, role: "PARENT" }),
     learnerToken: await signJWT({ sub: child.id, tenantId: t.id, role: "LEARNER", learnerId: learner.id }),
   };
 }
 
-/** The district's trusted approval of sensitive P8 content, in the existing per-tenant settings store. */
-async function setDistrictApproval(tenantId: string, approved: boolean) {
-  const featureOverrides = { wholeLearnerSensitiveContent: { approved, version: 1 } };
-  const [existing] = await db.select({ id: dbmod.districtSettings.id }).from(dbmod.districtSettings).where(orm.eq(dbmod.districtSettings.tenantId, tenantId));
-  if (existing) await db.update(dbmod.districtSettings).set({ featureOverrides, updatedAt: new Date() }).where(orm.eq(dbmod.districtSettings.id, existing.id));
-  else await db.insert(dbmod.districtSettings).values({ tenantId, featureOverrides } as any);
+/** Everything design §4 needs for substance_use and the feelings check-in: jurisdiction, active pack, active version with a crisis protocol, bound parent consent. */
+async function districtApprovesWithConsent(fam: Family) {
+  const { version } = await seed.seedServableDistrict(ctx, fam.tenantId, { enabled: { substance_use: true, feelings_checkin: true } });
+  for (const topic of ["substance_use", "feelings_checkin"]) {
+    await seed.recordConsent(ctx, { tenantId: fam.tenantId, learnerId: fam.learnerId, topic, policyVersion: version.id, actorId: fam.parentUserId });
+  }
+  return version;
 }
 
 async function call(token: string, method: string, url: string, payload?: unknown) {
@@ -176,7 +214,7 @@ async function shellState(sessionId: string) {
   return (row.sessionData as any).lessonShell.state as { stepIndex: number; applied: Record<string, string> };
 }
 
-test("BH-09: prepare never serializes a sensitive P8 payload (VIG-LIT sensitivity!=general, Harmony check-ins) for a tenant without approval; payload.districtApproved is never trusted", { skip: SKIP }, async () => {
+test("BH-09: prepare never serializes a sensitive P8 payload (VIG-LIT sensitivity!=general, Harmony check-ins) for a tenant without an active district policy; the retired override key approves nothing; payload.districtApproved is never trusted", { skip: SKIP }, async () => {
   process.env[FLAG] = "true";
   try {
     const fam = await seedFamily();
@@ -185,7 +223,7 @@ test("BH-09: prepare never serializes a sensitive P8 payload (VIG-LIT sensitivit
     const checkIn = wholeLearnerStep("HAR-CHECK@v1", CHECK_PAYLOAD, false, "self-awareness");
     const { sessionId } = await sessionWithSteps(fam, [sensitive, general, checkIn]);
 
-    // No approval (no settings row at all): the sensitive card and the
+    // Nothing on record (no settings row at all): the sensitive card and the
     // check-in are withheld although the content claims districtApproved;
     // the general card serves, with districtApproved stamped from policy.
     let wire = await wireLesson(fam, sessionId);
@@ -194,7 +232,7 @@ test("BH-09: prepare never serializes a sensitive P8 payload (VIG-LIT sensitivit
     assert.equal(wire.text.includes(RESTRICTED_INFO), false);
     const servedGeneral = wireStep(wire.steps, general);
     assert.equal(servedGeneral.domainTask.payload.topic, GENERAL_LIT_PAYLOAD.topic);
-    assert.equal(servedGeneral.domainTask.payload.districtApproved, false, "never the content's word — the policy's");
+    assert.equal(servedGeneral.domainTask.payload.districtApproved, true, "the server's decision for a general card — never the content's word");
 
     // prepare's resume of the same open session is a wire exit too: the
     // plain prepare offers the resumable session, the deep-link resume
@@ -210,14 +248,32 @@ test("BH-09: prepare never serializes a sensitive P8 payload (VIG-LIT sensitivit
     assertWithheld(wireStep(resume.body.lesson.steps, sensitive), sensitive);
     assert.equal(resume.text.includes(RESTRICTED_INFO), false);
 
-    // An explicit refusal in the settings row is still a refusal.
-    await setDistrictApproval(fam.tenantId, false);
+    // The RETIRED single-admin override key, alone, serves nothing: the
+    // settings row's featureOverrides.wholeLearnerSensitiveContent is no
+    // longer read — only an active district policy version counts.
+    await seed.setLegacyDistrictOverride(ctx, fam.tenantId, true);
     wire = await wireLesson(fam, sessionId);
     assertWithheld(wireStep(wire.steps, sensitive), sensitive);
+    assertWithheld(wireStep(wire.steps, checkIn), checkIn);
+    const key = `bh09-${randomUUID()}`;
+    const ans = await call(fam.token, "POST", `/api/learning/lesson-shell/${sessionId}/answer`, {
+      stepId: sensitive.id, response: {}, hintsUsed: 0, clientEventId: key,
+      domainResponse: { schema: "VIG-LIT@v1", value: { answerId: "ask" } },
+    });
+    assert.equal(ans.status, 200, JSON.stringify(ans.body));
+    assert.equal(ans.body.result, "recorded");
+    assert.equal(ans.body.masteryDelta, 0);
+    assert.equal(ans.body.reasonCode, "jurisdiction_unknown", "no jurisdiction on record; the override key is not a source");
+    const audits = await db.select().from(dbmod.auditEvents).where(orm.and(orm.eq(dbmod.auditEvents.eventType, "WHOLE_LEARNER_TASK_WITHHELD"), orm.eq(dbmod.auditEvents.resourceId, sessionId)));
+    assert.equal(audits.length, 1);
+    assert.equal(audits[0].details.reason, "jurisdiction_unknown");
+    assert.equal(audits[0].details.policyVersion, WHOLE_LEARNER_NO_DISTRICT_VERSION);
+    assert.equal(audits[0].details.policySource, "platform_default");
 
-    // The district approves: the sensitive card serves with districtApproved
-    // stamped TRUE by the server; the check-in serves.
-    await setDistrictApproval(fam.tenantId, true);
+    // The district approves a version (jurisdiction, active pack, crisis
+    // protocol) and the parent consents to it: the sensitive card serves
+    // with districtApproved stamped TRUE by the server; the check-in serves.
+    await districtApprovesWithConsent(fam);
     wire = await wireLesson(fam, sessionId);
     const servedSensitive = wireStep(wire.steps, sensitive);
     assert.equal(servedSensitive.kind, "guided");
@@ -230,17 +286,17 @@ test("BH-09: prepare never serializes a sensitive P8 payload (VIG-LIT sensitivit
   }
 });
 
-test("BH-09: an answer for a sensitive P8 task after approval is revoked mid-task is recorded neutrally (no score, work kept) and is not re-served", { skip: SKIP }, async () => {
+test("BH-09: an answer for a sensitive P8 task after the district revokes its policy version mid-task is recorded neutrally (no score, work kept) and is not re-served", { skip: SKIP }, async () => {
   process.env[FLAG] = "true";
   try {
     const fam = await seedFamily();
-    await setDistrictApproval(fam.tenantId, true);
+    const version = await districtApprovesWithConsent(fam);
     const sensitive = wholeLearnerStep("VIG-LIT@v1", SENSITIVE_LIT_PAYLOAD, true, "nutrition");
     const { sessionId, stepIndex } = await sessionWithSteps(fam, [sensitive]);
-    assert.equal(wireStep((await wireLesson(fam, sessionId)).steps, sensitive).domainTask.payload.districtApproved, true, "served while approved");
+    assert.equal(wireStep((await wireLesson(fam, sessionId)).steps, sensitive).domainTask.payload.districtApproved, true, "served while the version is active");
 
-    // Approval is revoked while the learner holds the task.
-    await setDistrictApproval(fam.tenantId, false);
+    // The district revokes its version while the learner holds the task.
+    await seed.revokeDistrictVersion(ctx, version.id);
     const key = `bh09-${randomUUID()}`;
     const ans = await call(fam.token, "POST", `/api/learning/lesson-shell/${sessionId}/answer`, {
       stepId: sensitive.id, response: {}, hintsUsed: 0, clientEventId: key,
@@ -252,21 +308,24 @@ test("BH-09: an answer for a sensitive P8 task after approval is revoked mid-tas
     assert.equal(ans.body.starsDelta, 0);
     assert.equal(ans.body.revealHint, null);
     assert.equal(ans.body.validity, "unscored");
-    assert.equal(ans.body.reasonCode, "district_approval_required");
+    assert.equal(ans.body.reasonCode, "topic_not_enabled");
     assert.equal(ans.body.countsTowardMastery, false);
     assert.equal(ans.body.advance, true);
 
     // The work is kept on the attempt row with why it was never scored; no
-    // scored response row, no mastery-bearing verdict row.
+    // scored response row, no mastery-bearing verdict row; the audit names
+    // the reason and that no district version is active any more.
     const events = await db.select().from(dbmod.lessonShellEvents).where(orm.eq(dbmod.lessonShellEvents.lessonSessionId, sessionId));
     const attempt = events.find((e: any) => e.clientEventId === key);
     assert.deepEqual((attempt.payload as any).domainResponse, { schema: "VIG-LIT@v1", value: { answerId: "ask" } });
-    assert.equal((attempt.payload as any).wholeLearner.withheld, "district_approval_required");
+    assert.deepEqual((attempt.payload as any).wholeLearner, { withheld: "topic_not_enabled", policySource: "platform_default", policyVersion: WHOLE_LEARNER_NO_DISTRICT_VERSION });
     const verdict = events.find((e: any) => e.clientEventId === `${key}:verdict`);
     assert.equal(verdict.eventType, "response_recorded");
     assert.equal((await db.select().from(dbmod.domainItemResponses).where(orm.eq(dbmod.domainItemResponses.sessionId, sessionId))).length, 0);
     const audits = await db.select().from(dbmod.auditEvents).where(orm.and(orm.eq(dbmod.auditEvents.eventType, "WHOLE_LEARNER_TASK_WITHHELD"), orm.eq(dbmod.auditEvents.resourceId, sessionId)));
     assert.equal(audits.length, 1);
+    assert.equal(audits[0].details.reason, "topic_not_enabled");
+    assert.equal(audits[0].details.policyVersion, WHOLE_LEARNER_NO_DISTRICT_VERSION);
 
     // Applied and advanced past: never re-served. Every later read withholds it.
     const state = await shellState(sessionId);
@@ -290,10 +349,10 @@ test("BH-09: an answer for a sensitive P8 task after approval is revoked mid-tas
   }
 });
 
-test("BH-09: with the release flag OFF (default), no P8 health/SEL task is served for any tenant, whatever the district approved", { skip: SKIP }, async () => {
+test("BH-09: with the release flag OFF (default), no P8 health/SEL task is served for any tenant, whatever its district policy and consents say", { skip: SKIP }, async () => {
   delete process.env[FLAG];
   const fam = await seedFamily();
-  await setDistrictApproval(fam.tenantId, true);
+  await districtApprovesWithConsent(fam);
   const checkIn = wholeLearnerStep("HAR-CHECK@v1", CHECK_PAYLOAD, false, "self-awareness");
   const generalLit = wholeLearnerStep("VIG-LIT@v1", GENERAL_LIT_PAYLOAD, true, "nutrition");
   const move = wholeLearnerStep("VIG-MOVE@v1", MOVE_PAYLOAD, false, "motor skills");
@@ -333,6 +392,7 @@ test("BH-09: with the release flag OFF (default), no P8 health/SEL task is serve
   const events = await db.select().from(dbmod.lessonShellEvents).where(orm.eq(dbmod.lessonShellEvents.lessonSessionId, sessionId));
   const attempt = events.find((e: any) => e.clientEventId === key);
   assert.equal((attempt.payload as any).wholeLearner.withheld, "feature_disabled");
+  assert.equal((attempt.payload as any).wholeLearner.policyVersion, WHOLE_LEARNER_NO_DISTRICT_VERSION, "with the flag OFF the district's version is never even read");
   assert.equal((attempt.payload as any).domainResponse.value.note, "[withheld: safety_route]", "work kept, flagged text withheld");
   assert.equal((await shellState(sessionId)).stepIndex, stepIndex + 1);
 

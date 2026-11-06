@@ -117,25 +117,24 @@ describe("stage workbench kit", () => {
     expect(onStep).toHaveBeenCalledWith(1);
   });
 
-  it("uses tap-then-place sorting and preserves an incorrect placement", async () => {
+  it("uses tap-then-place sorting and reports the placement without scoring it", async () => {
     const user = userEvent.setup();
-    const onCheck = vi.fn();
+    const onAssignmentsChange = vi.fn();
     render(
       <SortBins
         register="prek2"
         items={[{ id: "apple", label: "Apple" }]}
         bins={[{ id: "fruit", label: "Fruit" }]}
-        acceptedAssignments={[{ apple: "other" }]}
-        onCheck={onCheck}
+        onAssignmentsChange={onAssignmentsChange}
       />,
     );
     await user.click(screen.getByRole("button", { name: "Apple" }));
     await user.click(screen.getByRole("button", { name: "Fruit" }));
     const bin = screen.getByRole("button", { name: "Fruit" });
     expect(within(bin).getByText("Apple")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "check" }));
-    expect(onCheck).toHaveBeenCalledWith(false, { apple: "fruit" });
-    expect(screen.getByRole("status").textContent).toBe("tryAgain");
+    expect(onAssignmentsChange).toHaveBeenLastCalledWith({ apple: "fruit" });
+    expect(screen.queryByRole("button", { name: "check" })).toBeNull();
+    expect(screen.queryByText("tryAgain")).toBeNull();
   });
 
   it("keeps a low-verbal content glyph out of the accessible item name", () => {
@@ -144,24 +143,22 @@ describe("stage workbench kit", () => {
         register="g35"
         items={[{ id: "dog", label: "Dog", glyph: "●" }]}
         bins={[{ id: "land", label: "Lives on land" }]}
-        acceptedAssignments={[{ dog: "land" }]}
       />,
     );
     const item = screen.getByRole("button", { name: "Dog" });
     expect(within(item).getByText("●").getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("scans one highlighted choice with a single Next choice/Select pair and Check", async () => {
+  it("scans one highlighted choice with a single Next choice/Select pair", async () => {
     const user = userEvent.setup();
-    const onCheck = vi.fn();
+    const onAssignmentsChange = vi.fn();
     render(
       <SortBins
         register="g35"
         items={[{ id: "dog", label: "Dog" }]}
         bins={[{ id: "land", label: "Land" }]}
-        acceptedAssignments={[{ dog: "land" }]}
         singleSwitch
-        onCheck={onCheck}
+        onAssignmentsChange={onAssignmentsChange}
       />,
     );
     const dog = screen.getByRole("button", { name: "Dog" });
@@ -169,24 +166,23 @@ describe("stage workbench kit", () => {
     const select = screen.getByRole("button", { name: "scan.select" });
     expect(dog.getAttribute("aria-current")).toBe("true");
     expect(screen.getAllByRole("status")[0].textContent).toBe("scan.choiceHighlighted");
-    expect(screen.getAllByRole("button", { name: "check" })).toHaveLength(1);
     await user.click(select);
     await user.click(next);
     expect(screen.getByRole("button", { name: "Land" }).getAttribute("aria-current")).toBe("true");
     await user.click(select);
-    await user.click(screen.getByRole("button", { name: "check" }));
-    expect(onCheck).toHaveBeenCalledWith(true, { dog: "land" });
+    expect(onAssignmentsChange).toHaveBeenLastCalledWith({ dog: "land" });
+    expect(screen.queryByRole("button", { name: "check" })).toBeNull();
   });
 
-  it("allows an owning domain surface to provide the sole Check without changing default scoring", () => {
-    render(<Sequencer register="g35" items={[{ id: "a", label: "First" }]} order={["a"]} acceptedOrders={[["a"]]} onOrderChange={vi.fn()} showCheck={false} />);
+  it("never renders its own Check: the owning surface submits and the server scores", () => {
+    render(<Sequencer register="g35" items={[{ id: "a", label: "First" }]} order={["a"]} onOrderChange={vi.fn()} />);
     expect(screen.queryByRole("button", { name: "check" })).toBeNull();
     expect(screen.getByRole("button", { name: "First, 1" })).toBeTruthy();
   });
 
-  it("supports tap-tap sequencing and keyboard movement", async () => {
+  it("supports tap-tap sequencing and reports the new order", async () => {
     const user = userEvent.setup();
-    const onCheck = vi.fn();
+    const onOrderChange = vi.fn();
     function ControlledSequencer() {
       const [order, setOrder] = React.useState(["a", "b"]);
       return (
@@ -194,16 +190,17 @@ describe("stage workbench kit", () => {
           register="g35"
           items={[{ id: "a", label: "First" }, { id: "b", label: "Second" }]}
           order={order}
-          acceptedOrders={[["b", "a"]]}
-          onOrderChange={setOrder}
-          onCheck={onCheck}
+          onOrderChange={(next) => {
+            onOrderChange(next);
+            setOrder(next);
+          }}
         />
       );
     }
     render(<ControlledSequencer />);
     await user.click(screen.getByRole("button", { name: "First, 1" }));
     await user.click(screen.getByRole("button", { name: "Second, 2" }));
-    await user.click(screen.getByRole("button", { name: "check" }));
-    expect(onCheck).toHaveBeenCalledWith(true);
+    expect(onOrderChange).toHaveBeenLastCalledWith(["b", "a"]);
+    expect(screen.queryByRole("button", { name: "check" })).toBeNull();
   });
 });

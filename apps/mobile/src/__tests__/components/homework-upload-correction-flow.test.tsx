@@ -55,7 +55,7 @@ jest.mock("@mobile/components/homeworkJourney", () => ({
         reviewPickSubject: "Pick the right one and we'll start from there:",
         reviewRetake: "Retake or upload again",
         reviewTypeNewTask: "Type it as a new task",
-        reviewCorrectionUnavailable: "Changing the subject of an uploaded page isn't available yet.",
+        reviewCorrectionUnavailable: "You can't change the subject of an uploaded page.",
         reviewCorrectionStale: "This page changed while you were choosing.",
         reviewSubjectUnsupported: "That subject can't be used for this uploaded page.",
         reviewCorrectionFailure: "Couldn't change the subject of this page.",

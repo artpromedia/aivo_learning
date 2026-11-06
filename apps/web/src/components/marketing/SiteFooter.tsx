@@ -34,19 +34,23 @@ export async function SiteFooter() {
   // they add one more column — "Get the app" — so every public marketing page
   // exposes the app; when absent the grid simply has one column fewer.
   const storeLinks = resolveAppStoreLinks();
-  const columns = storeLinks.length > 0 ? "xl:grid-cols-[1.4fr_repeat(7,1fr)]" : "xl:grid-cols-[1.4fr_repeat(6,1fr)]";
+  const groups = NAV.filter((entry): entry is Extract<(typeof NAV)[number], { kind: "group" }> => entry.kind === "group");
+  // One track per rendered column (groups + "More" + optional "Get the app"),
+  // so no empty tracks push the row off-centre.
+  const linkColumns = groups.length + 1 + (storeLinks.length > 0 ? 1 : 0);
+  const gridStyle = { "--footer-cols": `1.4fr repeat(${linkColumns}, minmax(0, 1fr))` } as React.CSSProperties;
 
   return (
     <footer className="border-t border-subtle bg-footer">
       {/* xl pins brand + link groups to ONE row inside the 1200px container —
           auto-fit alone wraps "More" onto a second line; min() keeps 320px clean. */}
-      <div className={`mx-auto grid max-w-marketing-home grid-cols-[repeat(auto-fit,minmax(min(160px,100%),1fr))] gap-x-5 gap-y-7 px-6 pb-5 pt-12 ${columns}`}>
+      <div className={`mx-auto grid max-w-marketing-home grid-cols-[repeat(auto-fit,minmax(min(160px,100%),1fr))] gap-x-5 gap-y-7 px-6 pb-5 pt-12 xl:grid-cols-[var(--footer-cols)]`} style={gridStyle}>
         <div className="min-w-0">
           <AivoLogo className="h-[26px] w-auto" />
           <p className="mt-3 max-w-[240px] font-body text-sm leading-relaxed text-muted">{tf("tagline")}</p>
         </div>
 
-        {NAV.filter((entry): entry is Extract<(typeof NAV)[number], { kind: "group" }> => entry.kind === "group").map((group) => (
+        {groups.map((group) => (
           <div key={group.id}>
             <h2 className="mb-1 font-body text-xs font-extrabold text-ink">{t(`groups.${group.key}`)}</h2>
             <ul className="flex flex-col">

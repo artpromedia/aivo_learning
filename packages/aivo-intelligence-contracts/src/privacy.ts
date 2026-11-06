@@ -52,9 +52,24 @@ export function isPurposeActive(grant: PurposeGrant, at: string): boolean {
   return true;
 }
 
+/**
+ * Whole-learner (health & SEL) parent/student consent is one ledger type per
+ * district-policy topic — `whole_learner.<topic>` — resolved by PREFIX: every
+ * such type authorizes same-learner runtime personalization and nothing
+ * else (sensitive answers are never training or analytics data). Twin of
+ * data-governance-svc's consent-store rule.
+ */
+export const WHOLE_LEARNER_CONSENT_TYPE_PREFIX = "whole_learner.";
+const WHOLE_LEARNER_CONSENT_PURPOSES: readonly DataPurpose[] = ["runtime-personalization"];
+
 /** Purposes a consent type authorizes; empty for unknown types (fail closed). */
 export function purposesForConsentType(consentType: string): readonly DataPurpose[] {
-  return CONSENT_TYPE_PURPOSES[consentType] ?? [];
+  const exact = CONSENT_TYPE_PURPOSES[consentType];
+  if (exact) return exact;
+  if (consentType.startsWith(WHOLE_LEARNER_CONSENT_TYPE_PREFIX) && consentType.length > WHOLE_LEARNER_CONSENT_TYPE_PREFIX.length) {
+    return WHOLE_LEARNER_CONSENT_PURPOSES;
+  }
+  return [];
 }
 
 /**

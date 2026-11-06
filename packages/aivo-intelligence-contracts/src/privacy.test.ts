@@ -34,6 +34,17 @@ describe("data purposes (GL-A3-1/2)", () => {
     expect(purposesForConsentType("marketing_blast")).toEqual([]);
   });
 
+  it("whole_learner.<topic> consent types authorize runtime personalization only, by prefix", () => {
+    for (const type of ["whole_learner.feelings_checkin", "whole_learner.substance_use", "whole_learner.nutrition_general"]) {
+      expect(purposesForConsentType(type)).toEqual(["runtime-personalization"]);
+      expect(authorizedLearnerDataPurposes(type)).toEqual(["runtime-personalization"]);
+    }
+    // The bare prefix, a look-alike without the dot, and anything else stay closed.
+    expect(purposesForConsentType("whole_learner.")).toEqual([]);
+    expect(purposesForConsentType("whole_learner")).toEqual([]);
+    expect(purposesForConsentType("whole_learner_share")).toEqual([]);
+  });
+
   it("effective periods gate activity honestly", () => {
     const grant = purposeGrantFixture;
     expect(isPurposeActive(grant, "2026-08-01T00:00:00Z")).toBe(true);

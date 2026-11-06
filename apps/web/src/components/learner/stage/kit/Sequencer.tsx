@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useSelectThenPlace } from "@aivo/learner-ui";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
-import { sequenceAnswerCorrect, sequencerReducer } from "@aivo/lesson-shell";
+import { sequencerReducer } from "@aivo/lesson-shell";
 import { controlStyle, registerTarget, targetStyle } from "./kitStyles";
 
 export interface SequenceItem {
@@ -16,29 +16,23 @@ export interface SequencerProps {
   register: AgeBand;
   items: readonly SequenceItem[];
   order: readonly string[];
-  acceptedOrders: readonly (readonly string[])[];
   onOrderChange: (order: string[]) => void;
-  onCheck?: (correct: boolean) => void;
-  showCheck?: boolean;
 }
+
+/** Reports order only; the owning surface submits it and the server scores it. */
 
 export function Sequencer({
   register,
   items,
   order,
-  acceptedOrders,
   onOrderChange,
-  onCheck,
-  showCheck = true,
 }: SequencerProps) {
   const t = useTranslations("learner.lesson.stage.kit");
-  const [status, setStatus] = React.useState("");
   const interaction = useSelectThenPlace((itemId, targetId) => {
     const targetIndex = order.indexOf(targetId);
     if (targetIndex < 0) return;
     const next = sequencerReducer({ order, selectedId: itemId }, { type: "place", index: targetIndex });
     onOrderChange([...next.order]);
-    setStatus("");
   });
   const itemById = React.useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
   const move = (type: "move-up" | "move-down") => {
@@ -47,11 +41,6 @@ export function Sequencer({
       { type },
     );
     onOrderChange([...next.order]);
-  };
-  const check = () => {
-    const correct = sequenceAnswerCorrect(order, acceptedOrders);
-    setStatus(correct ? "" : t("tryAgain"));
-    onCheck?.(correct);
   };
 
   return (
@@ -103,11 +92,7 @@ export function Sequencer({
         <button type="button" style={{ ...controlStyle, minHeight: registerTarget(register) }} disabled={!interaction.selectedId} onClick={() => move("move-down")}>
           {t("moveDown")}
         </button>
-        {showCheck ? <button type="button" style={{ ...controlStyle, minHeight: registerTarget(register) }} onClick={check}>
-          {t("check")}
-        </button> : null}
       </div>
-      <p aria-live="polite" role="status">{status}</p>
     </section>
   );
 }

@@ -395,7 +395,6 @@ function renderMarkdown(report) {
       lines.push(`| ${subject} | ${grade} | ${cell.tutor} | ${cell.inGuardTemplates} |`);
     }
   }
-  lines.push("");
   return lines.join("\n") + "\n";
 }
 
