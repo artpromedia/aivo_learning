@@ -1,5 +1,6 @@
 /**
- * Family-learning-profile/2.0 projector (pure, no DB) —
+ * Family-learning-profile projector (pure, no DB; served as 2.1 = 2.0 plus
+ * `placementAreas`, BK-F3) —
  * services/family-profile-projection.ts `projectFamilyLearningProfile`.
  *
  * Pins, against the contracts Zod schema on every output:
@@ -23,10 +24,15 @@
  *   - no measured Speech section → communicationProfile null (the adult
  *     synthesis goes to reportedCommunication);
  *   - the shared web golden (packages/aivo-intelligence-contracts/schemas/
- *     golden/family-learning-profile-2.0.wire.json) IS this projector's
- *     output, and the route's closed serialization schema loses none of it.
+ *     golden/family-learning-profile-2.1.wire.json) IS this projector's
+ *     output, and the route's closed serialization schema loses none of it;
+ *   - 2.1 is additive: the same output without `placementAreas`, labelled
+ *     2.0, IS the frozen 2.0 golden (family-learning-profile-2.0.wire.json,
+ *     never regenerated) and passes the unchanged 2.0 schema;
+ *   - placement areas: the Discovery subjects read this view's own coverage,
+ *     other subjects their own placement or the served bank's items.
  *
- * Regenerate the golden after an intended wire change with
+ * Regenerate the 2.1 golden after an intended wire change with
  *   AIVO_UPDATE_FAMILY_VIEW_GOLDEN=1 npx tsx --test test/family-view-projection.test.ts
  */
 import { test } from "node:test";
@@ -40,11 +46,12 @@ import {
   findAcademicKeyPaths,
   legacyInferredCoverage,
   type DiscoveryBundleCoverage,
-  type FamilyLearningProfileViewV2,
+  type FamilyLearningProfileViewV2_1,
   type SubjectMeasurement,
 } from "@aivo/aivo-intelligence-contracts";
 import {
   familyLearningProfileViewV2Schema,
+  familyLearningProfileViewV2_1Schema,
   roleScopedPlacementSummarySchema,
 } from "@aivo/aivo-intelligence-contracts/schema";
 import { BASELINE_EVIDENCE_MAX_AGE_DAYS } from "@aivo/scoring";
@@ -63,6 +70,11 @@ import {
 } from "../src/services/family-profile-projection.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const GOLDEN_2_1 = join(
+  HERE,
+  "../../../packages/aivo-intelligence-contracts/schemas/golden/family-learning-profile-2.1.wire.json",
+);
+/** The frozen 2.0 server payload: never regenerated — 2.1 minus `placementAreas` must equal it. */
 const GOLDEN = join(
   HERE,
   "../../../packages/aivo-intelligence-contracts/schemas/golden/family-learning-profile-2.0.wire.json",
@@ -314,6 +326,13 @@ function synthesisRevision(overrides: Partial<FamilyProjectionRevision> = {}): F
   } as FamilyProjectionRevision;
 }
 
+/** The reviewed bank main serves (baseline-core@v2.0.0): its six item subjects, canonical. */
+const V2_SERVED_BANK = {
+  bankId: "baseline-core",
+  bankVersion: "v2.0.0",
+  subjects: ["math", "reading", "writing", "science", "social-studies", "social"],
+} as const;
+
 function input(overrides: Partial<FamilyLearningProfileInput> = {}): FamilyLearningProfileInput {
   return {
     revision: synthesisRevision(),
@@ -338,17 +357,18 @@ function input(overrides: Partial<FamilyLearningProfileInput> = {}): FamilyLearn
     ] as FamilyLearningProfileInput["bundleContributors"],
     authorization: { audience: "guardian", fingerprint: "a3f19c07d2b845e6" },
     now: NOW,
+    servedPlacementBank: V2_SERVED_BANK,
     ...overrides,
   };
 }
 
 /** Project and validate: every output must pass the contracts schema. */
-function project(i: FamilyLearningProfileInput, issues: ProjectionIssue[][] = []): FamilyLearningProfileViewV2 {
+function project(i: FamilyLearningProfileInput, issues: ProjectionIssue[][] = []): FamilyLearningProfileViewV2_1 {
   const view = projectFamilyLearningProfile(i, {
     onInvalidPersistedCoverage: (found) => issues.push(found),
     onInvalidMeasurementRecord: (_subject, found) => issues.push(found),
   });
-  const parsed = familyLearningProfileViewV2Schema.safeParse(view);
+  const parsed = familyLearningProfileViewV2_1Schema.safeParse(view);
   assert.ok(parsed.success, JSON.stringify(parsed.success ? null : parsed.error.issues, null, 2));
   return view;
 }
@@ -364,7 +384,7 @@ function keysDeep(value: unknown, out = new Set<string>()): Set<string> {
   return out;
 }
 
-const placementOf = (view: FamilyLearningProfileViewV2, key: string) => {
+const placementOf = (view: FamilyLearningProfileViewV2_1, key: string) => {
   const p = view.academicPlacements.find((x) => x.subjectKey === key);
   assert.ok(p, `placement ${key}`);
   return p;
@@ -372,7 +392,8 @@ const placementOf = (view: FamilyLearningProfileViewV2, key: string) => {
 
 test("2.0 shape: the rich synthesis revision validates, keeps 1.0 fields and carries the additive block", () => {
   const view = project(input());
-  assert.equal(view.familyViewVersion, "family-learning-profile/2.0");
+  // Served as 2.1 (BK-F3): every 2.0 field below is unchanged.
+  assert.equal(view.familyViewVersion, "family-learning-profile/2.1");
   assert.equal(view.revisionId, REVISION_ID);
   assert.equal(view.normalizedAssessmentBand, "7");
   assert.equal(view.exactEnrolledGrade, "7");
@@ -434,8 +455,8 @@ test("2.0 shape: the rich synthesis revision validates, keeps 1.0 fields and car
 test("the shared web golden IS this projector's output, and the closed response schema loses none of it", async () => {
   const view = project(input());
   const json = `${JSON.stringify(view, null, 2)}\n`;
-  if (process.env.AIVO_UPDATE_FAMILY_VIEW_GOLDEN === "1") writeFileSync(GOLDEN, json);
-  assert.equal(readFileSync(GOLDEN, "utf8"), json, "golden drifted from the projector — regenerate it (see header)");
+  if (process.env.AIVO_UPDATE_FAMILY_VIEW_GOLDEN === "1") writeFileSync(GOLDEN_2_1, json);
+  assert.equal(readFileSync(GOLDEN_2_1, "utf8"), json, "golden drifted from the projector — regenerate it (see header)");
 
   // Serialize through the route's closed response schema (fast-json-stringify).
   const Fastify = (await import("fastify")).default;
@@ -454,6 +475,80 @@ test("the shared web golden IS this projector's output, and the closed response 
     assert.deepEqual(JSON.parse(res.body), JSON.parse(json));
   } finally {
     await app.close();
+  }
+});
+
+test("2.1 is additive: without placementAreas, labelled 2.0, the output IS the frozen 2.0 golden and passes the 2.0 schema", () => {
+  const { placementAreas: _rows, ...rest } = project(input());
+  const asV2 = { ...rest, familyViewVersion: "family-learning-profile/2.0" };
+  assert.equal(readFileSync(GOLDEN, "utf8"), `${JSON.stringify(asV2, null, 2)}\n`, "a 2.0 field changed (2.1 must be additive)");
+  assert.ok(familyLearningProfileViewV2Schema.safeParse(asV2).success);
+  // ...and the unchanged 2.0 schema still refuses the 2.1 payload itself.
+  assert.equal(familyLearningProfileViewV2Schema.safeParse(project(input())).success, false);
+});
+
+const rowsOf = (view: FamilyLearningProfileViewV2_1) =>
+  view.placementAreas.areas.map((a) => [a.subject, a.state, a.reason, a.placementSubjectKey]);
+
+test("placement areas: Discovery subjects read this view's own coverage, others their own placement (v2 bank)", () => {
+  const view = project(input());
+  assert.equal(view.placementAreas.version, "placement-areas/1");
+  assert.deepEqual(view.placementAreas.servedBank, { bankId: "baseline-core", bankVersion: "v2.0.0" });
+  assert.deepEqual(rowsOf(view), [
+    ["math", "provisional", "stopped_stable", "math"],
+    ["reading", "sufficient", "stopped_precise", "reading"],
+    // writing is its OWN subdomain's state, never the ELA roll-up or reading's
+    ["writing", "provisional", "stopped_item_cap", "writing"],
+    ["science", "provisional", "placement_evidence", "science"],
+    ["social-studies", "provisional", "placement_evidence", "social-studies"],
+    ["speech", "unsupported", "no_reviewed_speech_tasks", null],
+    // the academic `social` placement is never an SEL result: SEL's coverage, no key
+    ["social", "provisional", "adult_observation_only", null],
+  ]);
+  const ela = view.placementAreas.areas.filter((a) => a.discoveryArea === "ela").map((a) => a.subdomain);
+  assert.deepEqual(ela, ["reading", "writing"]);
+  // The four Discovery areas are untouched — placement areas are never a fifth one.
+  assert.deepEqual(view.discovery.areas.map((a) => a.key), [...DISCOVERY_AREA_KEYS]);
+});
+
+test("placement areas follow the legacy rule when the revision carries no persisted coverage", () => {
+  const view = project(input({ measuredFrom: null, revision: synthesisRevision({ discoveryCoverage: null }) }));
+  const byKey = new Map(view.discovery.areas.map((a) => [a.key, a]));
+  const rows = new Map(view.placementAreas.areas.map((a) => [a.subject, a]));
+  assert.equal(rows.get("math")?.state, byKey.get("math")?.state);
+  assert.equal(rows.get("math")?.reason, "legacy_placement_inferred");
+  assert.equal(rows.get("speech")?.state, "not_started");
+  assert.equal(rows.get("social")?.reason, "legacy_academic_items_only");
+  assert.equal(rows.get("social")?.placementSubjectKey, null);
+});
+
+test("no served bank: only the Discovery subjects and placed subjects are reported, never a bank-only one", () => {
+  const unknown = project(input({ servedPlacementBank: null }));
+  assert.equal(unknown.placementAreas.servedBank, null);
+  assert.deepEqual(
+    unknown.placementAreas.areas.map((a) => a.subject),
+    ["math", "reading", "writing", "science", "social-studies", "speech", "social"],
+  );
+  const bare = project(
+    input({ servedPlacementBank: null, measuredFrom: null, revision: synthesisRevision({ academicPlacements: {}, discoveryCoverage: null }) }),
+  );
+  assert.deepEqual(bare.placementAreas.areas.map((a) => a.subject), ["math", "reading", "writing", "speech", "social"]);
+  assert.ok(bare.placementAreas.areas.every((a) => a.state === "not_started"));
+});
+
+test("a 16-subject served bank: every bank subject is reported, an unplaced one as no_placement_yet", () => {
+  const SUBJECTS16 = [
+    "math", "reading", "writing", "science", "social-studies", "coding", "speech", "social", "geography",
+    "music", "physical-education", "world-languages", "engineering", "executive-function", "life", "art",
+  ];
+  const view = project(input({ servedPlacementBank: { bankId: "baseline-core", bankVersion: "v3.0.0", subjects: SUBJECTS16 } }));
+  assert.deepEqual(view.placementAreas.areas.map((a) => a.subject), SUBJECTS16);
+  const unplaced = view.placementAreas.areas.filter((a) => a.reason === "no_placement_yet").map((a) => a.subject);
+  assert.deepEqual(unplaced, ["coding", "geography", "music", "physical-education", "world-languages", "engineering", "executive-function", "life", "art"]);
+  for (const a of view.placementAreas.areas.filter((x) => x.reason === "no_placement_yet")) {
+    assert.equal(a.state, "not_started");
+    assert.equal(a.placementSubjectKey, null);
+    assert.equal(a.discoveryArea, null);
   }
 });
 
@@ -991,7 +1086,7 @@ test("a stored section that fails its schema is reported (paths and codes), neve
   const view = projectFamilyLearningProfile(input({ revision: drifted }), {
     onInvalidProfileSection: (section, issues) => sections.push([section, issues]),
   });
-  assert.ok(familyLearningProfileViewV2Schema.safeParse(view).success);
+  assert.ok(familyLearningProfileViewV2_1Schema.safeParse(view).success);
   assert.equal(view.communicationProfile, null);
   assert.equal(view.reportedCommunication, null);
   assert.deepEqual(sections.map(([s]) => s).sort(), ["reportedCommunication", "speechProfile"]);

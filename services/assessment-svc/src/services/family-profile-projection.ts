@@ -4,7 +4,7 @@
  * learner_adaptive_profiles revision lives here, so the family view and the
  * care-team view can never derive areas, supports or dates two ways.
  *
- *   projectFamilyLearningProfile  GET …/profile/family-view     → FamilyLearningProfileViewV2
+ *   projectFamilyLearningProfile  GET …/profile/family-view     → FamilyLearningProfileViewV2_1
  *   projectCareTeamView           GET …/profile/care-team-view  → RoleScopedPlacementSummary
  *
  * Pure: no I/O, no clock beyond the `now` it is handed. Built by ALLOWLIST —
@@ -37,14 +37,22 @@
  *     never by reusing reading's value; an umbrella `ela` placement is the
  *     historical READING key, exactly as the legacy rule reads it;
  *   - Speech and SEL never carry a class target or instructional start.
+ *
+ * Placement areas (family view 2.1, BK-F3): one row per reported SUBJECT,
+ * built by the contracts' `derivePlacementAreas` over the SAME Discovery
+ * coverage and placements this view carries, plus the served bank's
+ * placement subjects the route hands in. They sit beside the four areas and
+ * never become a fifth one.
  */
 import {
   CARE_TEAM_ROLES,
   DISCOVERY_AREA_KEYS,
-  FAMILY_VIEW_VERSION_2,
+  FAMILY_VIEW_VERSION_2_1,
   OMITTED_GROUPS,
   OPERATIONAL_GRADE_BANDS,
+  PLACEMENT_AREAS_VERSION,
   SEL_SKILL_KEYS,
+  derivePlacementAreas,
   discoveryAreaForSubject,
   isCountedCoverageState,
   legacyInferredCoverage,
@@ -56,11 +64,13 @@ import {
   type DiscoveryBundleCoverage,
   type EvidenceSufficiencyLevel,
   type FamilyAcademicPlacementV2,
-  type FamilyLearningProfileViewV2,
+  type FamilyLearningProfileViewV2_1,
   type FamilyPlacementSource,
   type FamilyViewAudience,
   type GuardianReviewStatus,
   type MeasurementClaim,
+  type PlacementAreaBank,
+  type PlacementAreas,
   type ProfessionalReviewStatus,
   type ReportedCommunication,
   type RoleScopedAreaSummary,
@@ -644,6 +654,13 @@ export interface FamilyLearningProfileInput {
   bundleContributors: readonly FamilyBundleContributor[] | null;
   authorization: { audience: string; fingerprint: string };
   now: Date;
+  /**
+   * The bank the baseline serves now and the subjects it holds placement
+   * items for (services/placement-area-bank.ts). Null / absent: the area set
+   * is unknown, so only the Discovery subjects and placed subjects are
+   * reported — a bank-only subject is never invented.
+   */
+  servedPlacementBank?: (PlacementAreaBank & { subjects: readonly string[] }) | null;
 }
 
 export interface FamilyProjectionOptions extends Omit<CareTeamProjectionOptions, "measuredFrom"> {
@@ -934,6 +951,30 @@ function familyDiscovery(
   });
 }
 
+/* ---------------------------- Placement areas --------------------------- */
+
+/**
+ * The 2.1 placement areas: THE contracts rule over this view's own Discovery
+ * coverage and projected placements, with the served bank's subjects. The
+ * Discovery subjects read the very coverage the view carries, so the two can
+ * never disagree (the 2.1 schema checks it too).
+ */
+function familyPlacementAreas(
+  discovery: DiscoveryBundleCoverage,
+  placements: readonly FamilyAcademicPlacementV2[],
+  bank: FamilyLearningProfileInput["servedPlacementBank"],
+): PlacementAreas {
+  return {
+    version: PLACEMENT_AREAS_VERSION,
+    servedBank: bank ? { bankId: bank.bankId, bankVersion: bank.bankVersion } : null,
+    areas: derivePlacementAreas({
+      discoveryAreas: discovery.areas,
+      placements,
+      bankSubjects: bank ? bank.subjects : null,
+    }),
+  };
+}
+
 /* ---------------------------------- SEL --------------------------------- */
 
 type AdultSelRole = Exclude<SelSourceRole, "learner">;
@@ -1086,15 +1127,16 @@ function isoOrThrow(value: Date | string): string {
 }
 
 /**
- * The guardian's family-learning-profile/2.0 view of the governing revision.
- * The result must pass the contracts `familyLearningProfileViewV2Schema`
- * before it is sent (the route validates it, then serializes it through a
- * closed response schema).
+ * The guardian's family-learning-profile/2.1 view of the governing revision:
+ * the 2.0 view (every field unchanged) plus `placementAreas`. The result must
+ * pass the contracts `familyLearningProfileViewV2_1Schema` before it is sent
+ * (the route validates it, then serializes it through a closed response
+ * schema).
  */
 export function projectFamilyLearningProfile(
   input: FamilyLearningProfileInput,
   options: FamilyProjectionOptions = {},
-): FamilyLearningProfileViewV2 {
+): FamilyLearningProfileViewV2_1 {
   const { revision, learner, now } = input;
   const synthesis = record(revision.synthesisProfile);
   // Measurement dates and coverage come from the revision that MEASURED the
@@ -1107,13 +1149,14 @@ export function projectFamilyLearningProfile(
     projectFamilyPlacement(key, raw, { measuredAt, now, onInvalid: options.onInvalidMeasurementRecord }),
   );
 
+  const discovery = familyDiscovery(revision, measurement, options.onInvalidPersistedCoverage);
   const onInvalidSection = options.onInvalidProfileSection;
   const pending = input.newerRevisions.newestPending;
   const ack = input.acknowledgement;
   const createdAt = isoOrThrow(revision.createdAt);
 
   return {
-    familyViewVersion: FAMILY_VIEW_VERSION_2,
+    familyViewVersion: FAMILY_VIEW_VERSION_2_1,
     learnerId: learner.id,
     revisionId: revision.id,
     profileVersion: revision.profileVersion,
@@ -1169,7 +1212,7 @@ export function projectFamilyLearningProfile(
     professionalReviewStatus: professionalReviewStatusFor(revision),
     newerPendingRevision: pending ? { revisionId: pending.id, profileVersion: pending.profileVersion } : null,
     assessment: measuredAt ? { assessedAt: measuredAt, ...(startedAt ? { startedAt } : {}) } : null,
-    discovery: familyDiscovery(revision, measurement, options.onInvalidPersistedCoverage),
+    discovery,
     newerRevisions: {
       newestPending: pending
         ? { revisionId: pending.id, profileVersion: pending.profileVersion, createdAt: isoOrThrow(pending.createdAt) }
@@ -1180,5 +1223,6 @@ export function projectFamilyLearningProfile(
       audience: input.authorization.audience as FamilyViewAudience,
       fingerprint: input.authorization.fingerprint,
     },
+    placementAreas: familyPlacementAreas(discovery, academicPlacements, input.servedPlacementBank),
   };
 }

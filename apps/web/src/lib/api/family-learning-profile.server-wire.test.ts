@@ -17,7 +17,13 @@
  *   - the same revision served as 1.0 (no 2.0 keys, the adult-reported
  *     communication shape on `communicationProfile`) still renders the legacy
  *     path: the contracts legacy coverage rule, no typed sections, 1.0 band
- *     labels — and the retained 1.0 tile display is identical for both.
+ *     labels — and the retained 1.0 tile display is identical for both;
+ *   - family-learning-profile/2.1 (BK-F3, the projector's current output,
+ *     family-learning-profile-2.1.wire.json): every reader written for 2.0
+ *     gives identical results for the 2.0 and 2.1 payloads, and
+ *     `placementAreasOf` reads the served rows from 2.1 and, from the 2.0
+ *     payload, only what that server reported — the same rows the 2.1
+ *     server sends for those subjects.
  */
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
@@ -26,13 +32,18 @@ import {
   DISCOVERY_AREA_KEYS,
   legacyInferredCoverage,
   type FamilyLearningProfileViewV2,
+  type FamilyLearningProfileViewV2_1,
 } from "@aivo/aivo-intelligence-contracts";
-import { familyLearningProfileViewV2Schema } from "@aivo/aivo-intelligence-contracts/schema";
+import {
+  familyLearningProfileViewV2Schema,
+  familyLearningProfileViewV2_1Schema,
+} from "@aivo/aivo-intelligence-contracts/schema";
 import { familyViewSections, type FamilyLearningProfileView } from "./family-learning-profile";
 import {
   discoveryAreasFor,
   discoveryCoverageCount,
   isEvidenceStale,
+  placementAreasOf,
   placementLevelDisplay,
   precisionLabelFor,
   subdomainRows,
@@ -43,6 +54,13 @@ const GOLDEN = path.resolve(
   "../../../../../packages/aivo-intelligence-contracts/schemas/golden/family-learning-profile-2.0.wire.json",
 );
 const golden = JSON.parse(fs.readFileSync(GOLDEN, "utf8")) as FamilyLearningProfileViewV2;
+const GOLDEN_2_1 = path.resolve(
+  __dirname,
+  "../../../../../packages/aivo-intelligence-contracts/schemas/golden/family-learning-profile-2.1.wire.json",
+);
+const golden21 = JSON.parse(fs.readFileSync(GOLDEN_2_1, "utf8")) as FamilyLearningProfileViewV2_1;
+/** The 2.1 payload as the web client receives it. */
+const served21 = golden21 as unknown as FamilyLearningProfileView;
 
 /** The payload as the web client receives it (the BFF passes the body through). */
 const served2 = golden as unknown as FamilyLearningProfileView;
@@ -190,5 +208,60 @@ describe("the same revision from a 1.0 server", () => {
     for (const p of golden.academicPlacements) {
       expect(placementLevelDisplay(byKey(served2, p.subjectKey))).toEqual(placementLevelDisplay(byKey(v1, p.subjectKey)));
     }
+  });
+});
+
+describe("assessment-svc family-learning-profile/2.1 payload (BK-F3)", () => {
+  it("is a valid contracts 2.1 view, and exactly the 2.0 payload plus placementAreas", () => {
+    expect(familyLearningProfileViewV2_1Schema.safeParse(golden21).success).toBe(true);
+    expect(golden21.familyViewVersion).toBe("family-learning-profile/2.1");
+    const { placementAreas: _rows, familyViewVersion: _v, ...rest21 } = golden21;
+    const { familyViewVersion: _v2, ...rest20 } = golden;
+    expect(rest21).toEqual(rest20);
+  });
+
+  it("a reader written for 2.0 gives identical results for the 2.0 and 2.1 payloads", () => {
+    expect(familyViewSections(served21)).toEqual(familyViewSections(served2));
+    expect(discoveryAreasFor(served21)).toEqual(discoveryAreasFor(served2));
+    expect(discoveryCoverageCount(discoveryAreasFor(served21))).toBe(discoveryCoverageCount(discoveryAreasFor(served2)));
+    expect(subdomainRows(served21)).toEqual(subdomainRows(served2));
+    for (const p of golden.academicPlacements) {
+      expect(precisionLabelFor(byKey(served21, p.subjectKey))).toEqual(precisionLabelFor(byKey(served2, p.subjectKey)));
+      expect(placementLevelDisplay(byKey(served21, p.subjectKey))).toEqual(placementLevelDisplay(byKey(served2, p.subjectKey)));
+      expect(isEvidenceStale(byKey(served21, p.subjectKey))).toBe(isEvidenceStale(byKey(served2, p.subjectKey)));
+    }
+  });
+
+  it("a 2.0 reader whose discovery is unusable still treats a 2.1 view as 2.x, never as a 1.0 legacy revision", () => {
+    const rows = discoveryAreasFor({ ...served21, discovery: { broken: true } as never });
+    expect(rows.every((r) => r.state === null && r.basis === "not_reported")).toBe(true);
+  });
+
+  it("placementAreasOf reads the served rows from 2.1", () => {
+    const view = placementAreasOf(served21);
+    expect(view.basis).toBe("served");
+    expect(view.servedBank).toEqual(golden21.placementAreas.servedBank);
+    expect(view.areas).toEqual(golden21.placementAreas.areas);
+  });
+
+  it("from the 2.0 payload it reports only what that server reported — the same rows 2.1 sends for those subjects", () => {
+    const derived = placementAreasOf(served2);
+    expect(derived.basis).toBe("derived");
+    expect(derived.servedBank).toBeNull();
+    const served = new Map(golden21.placementAreas.areas.map((a) => [a.subject, a]));
+    for (const row of derived.areas) expect(row).toEqual(served.get(row.subject));
+    // A subject only the served bank holds (no placement) is not reported by a 2.0 server.
+    const bankOnly = golden21.placementAreas.areas.filter((a) => a.reason === "no_placement_yet").map((a) => a.subject);
+    for (const subject of bankOnly) expect(derived.areas.some((a) => a.subject === subject)).toBe(false);
+  });
+
+  it("from the 1.0 payload it applies the legacy rule, and never gives SEL or Speech a level", () => {
+    const derived = placementAreasOf(servedAsV1());
+    expect(derived.basis).toBe("derived");
+    const rows = new Map(derived.areas.map((a) => [a.subject, a]));
+    expect(rows.get("math")).toMatchObject({ state: "provisional", reason: "legacy_placement_inferred", placementSubjectKey: "math" });
+    expect(rows.get("science")).toMatchObject({ state: "provisional", reason: "legacy_placement_inferred" });
+    expect(rows.get("social")?.placementSubjectKey).toBeNull();
+    expect(rows.get("speech")?.placementSubjectKey).toBeNull();
   });
 });

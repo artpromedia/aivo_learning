@@ -1,0 +1,1026 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.7.0/PlacementAreas.schema.json",
+  "contractVersion": "1.7.0",
+  "$ref": "#/definitions/PlacementAreas",
+  "definitions": {
+    "PlacementAreas": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "const": "placement-areas/1"
+        },
+        "servedBank": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "bankId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "bankVersion": {
+                  "$ref": "#/definitions/PlacementAreas/properties/servedBank/anyOf/0/properties/bankId"
+                }
+              },
+              "required": [
+                "bankId",
+                "bankVersion"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "areas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "type": "string",
+                "enum": [
+                  "math",
+                  "reading",
+                  "writing",
+                  "science",
+                  "social-studies",
+                  "coding",
+                  "speech",
+                  "social",
+                  "geography",
+                  "music",
+                  "physical-education",
+                  "world-languages",
+                  "engineering",
+                  "executive-function",
+                  "life",
+                  "art"
+                ]
+              },
+              "discoveryArea": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "math",
+                      "ela",
+                      "speech",
+                      "sel"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "subdomain": {
+                "type": "string",
+                "enum": [
+                  "reading",
+                  "writing"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "not_started",
+                  "assessing",
+                  "sufficient",
+                  "provisional",
+                  "insufficient",
+                  "inaccessible",
+                  "unsupported",
+                  "deferred"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "section_pending",
+                  "section_active",
+                  "paused_below_minimum",
+                  "stopped_precise",
+                  "stopped_stable",
+                  "stopped_item_cap",
+                  "bank_exhausted",
+                  "floor_bound",
+                  "ceiling_bound",
+                  "finalized_early",
+                  "skip_streak",
+                  "access_barrier",
+                  "no_items_for_grade",
+                  "no_items_for_access_path",
+                  "no_items_for_language",
+                  "no_reviewed_speech_tasks",
+                  "no_age_appropriate_sel_tasks",
+                  "learner_tasks_only",
+                  "adult_observation_only",
+                  "learner_and_adult_evidence",
+                  "external_evidence_governed",
+                  "awaiting_external_evidence",
+                  "deferred_by_adult",
+                  "legacy_placement_inferred",
+                  "legacy_academic_items_only",
+                  "placement_evidence",
+                  "no_placement_yet"
+                ]
+              },
+              "placementSubjectKey": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/PlacementAreas/properties/servedBank/anyOf/0/properties/bankId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "subject",
+              "discoveryArea",
+              "state",
+              "reason",
+              "placementSubjectKey"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "version",
+        "servedBank",
+        "areas"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "properties": {
+            "areas": {
+              "items": {
+                "allOf": [
+                  {
+                    "$comment": "The math row's area follows its subject.",
+                    "if": {
+                      "properties": {
+                        "subject": {
+                          "const": "math"
+                        }
+                      },
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    "then": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "discoveryArea": {
+                              "const": "math"
+                            }
+                          },
+                          "required": [
+                            "discoveryArea"
+                          ]
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "subdomain"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "The reading row's area follows its subject.",
+                    "if": {
+                      "properties": {
+                        "subject": {
+                          "const": "reading"
+                        }
+                      },
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    "then": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "discoveryArea": {
+                              "const": "ela"
+                            }
+                          },
+                          "required": [
+                            "discoveryArea"
+                          ]
+                        },
+                        {
+                          "allOf": [
+                            {
+                              "properties": {
+                                "subdomain": {
+                                  "const": "reading"
+                                }
+                              },
+                              "required": [
+                                "subdomain"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "The writing row's area follows its subject.",
+                    "if": {
+                      "properties": {
+                        "subject": {
+                          "const": "writing"
+                        }
+                      },
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    "then": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "discoveryArea": {
+                              "const": "ela"
+                            }
+                          },
+                          "required": [
+                            "discoveryArea"
+                          ]
+                        },
+                        {
+                          "allOf": [
+                            {
+                              "properties": {
+                                "subdomain": {
+                                  "const": "writing"
+                                }
+                              },
+                              "required": [
+                                "subdomain"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "The science row's area follows its subject.",
+                    "if": {
+                      "properties": {
+                        "subject": {
+                          "const": "science"
+                        }
+                      },
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    "then": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "discoveryArea": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "discoveryArea"
+                          ]
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "subdomain"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "The social-studies row's area follows its subject.",
+                    "if": {
+                      "properties": {
+                        "subject": {
+                          "const": "social-studies"
+                        }
+                      },
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    "then": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "discoveryArea": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "discoveryArea"
+                          ]
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "subdomain"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "The coding row's area follows its subject.",
+                    "if": {
+                      "properties": {
+                        "subject": {
+                          "const": "coding"
+                        }
+                      },
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    "then": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "discoveryArea": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "discoveryArea"
+                          ]
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "subdomain"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "The speech row's area follows its subject.",
+                    "if": {
+                      "properties": {
+                        "subject": {
+                          "const": "speech"
+                        }
+                      },
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    "then": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "discoveryArea": {
+                              "const": "speech"
+                            }
+                          },
+                          "required": [
+                            "discoveryArea"
+                          ]
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "subdomain"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "The social row's area follows its subject.",
+                    "if": {
+                      "properties": {
+                        "subject": {
+                          "const": "social"
+                        }
+                      },
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    "then": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "discoveryArea": {
+                              "const": "sel"
+                            }
+                          },
+                          "required": [
+                            "discoveryArea"
+                          ]
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "subdomain"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "The geography row's area follows its subject.",
+                    "if": {
+                      "properties": {
+                        "subject": {
+                          "const": "geography"
+                        }
+                      },
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    "then": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "discoveryArea": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "discoveryArea"
+                          ]
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "subdomain"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "The music row's area follows its subject.",
+                    "if": {
+                      "properties": {
+                        "subject": {
+                          "const": "music"
+                        }
+                      },
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    "then": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "discoveryArea": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "discoveryArea"
+                          ]
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "subdomain"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "The physical-education row's area follows its subject.",
+                    "if": {
+                      "properties": {
+                        "subject": {
+                          "const": "physical-education"
+                        }
+                      },
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    "then": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "discoveryArea": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "discoveryArea"
+                          ]
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "subdomain"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "The world-languages row's area follows its subject.",
+                    "if": {
+                      "properties": {
+                        "subject": {
+                          "const": "world-languages"
+                        }
+                      },
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    "then": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "discoveryArea": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "discoveryArea"
+                          ]
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "subdomain"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "The engineering row's area follows its subject.",
+                    "if": {
+                      "properties": {
+                        "subject": {
+                          "const": "engineering"
+                        }
+                      },
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    "then": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "discoveryArea": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "discoveryArea"
+                          ]
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "subdomain"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "The executive-function row's area follows its subject.",
+                    "if": {
+                      "properties": {
+                        "subject": {
+                          "const": "executive-function"
+                        }
+                      },
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    "then": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "discoveryArea": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "discoveryArea"
+                          ]
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "subdomain"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "The life row's area follows its subject.",
+                    "if": {
+                      "properties": {
+                        "subject": {
+                          "const": "life"
+                        }
+                      },
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    "then": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "discoveryArea": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "discoveryArea"
+                          ]
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "subdomain"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "The art row's area follows its subject.",
+                    "if": {
+                      "properties": {
+                        "subject": {
+                          "const": "art"
+                        }
+                      },
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    "then": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "discoveryArea": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "discoveryArea"
+                          ]
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "subdomain"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "An out-of-blueprint row carries only its own reasons; a Discovery row a coverage reason.",
+                    "if": {
+                      "properties": {
+                        "discoveryArea": {
+                          "type": "null"
+                        }
+                      },
+                      "required": [
+                        "discoveryArea"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "reason": {
+                          "enum": [
+                            "placement_evidence",
+                            "no_placement_yet"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "reason"
+                      ]
+                    },
+                    "else": {
+                      "properties": {
+                        "reason": {
+                          "enum": [
+                            "section_pending",
+                            "section_active",
+                            "paused_below_minimum",
+                            "stopped_precise",
+                            "stopped_stable",
+                            "stopped_item_cap",
+                            "bank_exhausted",
+                            "floor_bound",
+                            "ceiling_bound",
+                            "finalized_early",
+                            "skip_streak",
+                            "access_barrier",
+                            "no_items_for_grade",
+                            "no_items_for_access_path",
+                            "no_items_for_language",
+                            "no_reviewed_speech_tasks",
+                            "no_age_appropriate_sel_tasks",
+                            "learner_tasks_only",
+                            "adult_observation_only",
+                            "learner_and_adult_evidence",
+                            "external_evidence_governed",
+                            "awaiting_external_evidence",
+                            "deferred_by_adult",
+                            "legacy_placement_inferred",
+                            "legacy_academic_items_only"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "reason"
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "placement_evidence is a placed subject's evidence level.",
+                    "if": {
+                      "properties": {
+                        "reason": {
+                          "const": "placement_evidence"
+                        }
+                      },
+                      "required": [
+                        "reason"
+                      ]
+                    },
+                    "then": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "state": {
+                              "enum": [
+                                "sufficient",
+                                "provisional",
+                                "insufficient"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ]
+                        },
+                        {
+                          "properties": {
+                            "placementSubjectKey": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "placementSubjectKey"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "no_placement_yet is not_started with no placement.",
+                    "if": {
+                      "properties": {
+                        "reason": {
+                          "const": "no_placement_yet"
+                        }
+                      },
+                      "required": [
+                        "reason"
+                      ]
+                    },
+                    "then": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "state": {
+                              "const": "not_started"
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ]
+                        },
+                        {
+                          "properties": {
+                            "placementSubjectKey": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "placementSubjectKey"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "An academic speech/sel placement is never a Speech or SEL result.",
+                    "if": {
+                      "properties": {
+                        "discoveryArea": {
+                          "enum": [
+                            "speech",
+                            "sel"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "discoveryArea"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "placementSubjectKey": {
+                          "type": "null"
+                        }
+                      },
+                      "required": [
+                        "placementSubjectKey"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The Discovery subjects are always reported.",
+          "allOf": [
+            {
+              "properties": {
+                "areas": {
+                  "contains": {
+                    "properties": {
+                      "subject": {
+                        "const": "math"
+                      }
+                    },
+                    "required": [
+                      "subject"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "areas"
+              ]
+            },
+            {
+              "properties": {
+                "areas": {
+                  "contains": {
+                    "properties": {
+                      "subject": {
+                        "const": "reading"
+                      }
+                    },
+                    "required": [
+                      "subject"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "areas"
+              ]
+            },
+            {
+              "properties": {
+                "areas": {
+                  "contains": {
+                    "properties": {
+                      "subject": {
+                        "const": "writing"
+                      }
+                    },
+                    "required": [
+                      "subject"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "areas"
+              ]
+            },
+            {
+              "properties": {
+                "areas": {
+                  "contains": {
+                    "properties": {
+                      "subject": {
+                        "const": "speech"
+                      }
+                    },
+                    "required": [
+                      "subject"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "areas"
+              ]
+            },
+            {
+              "properties": {
+                "areas": {
+                  "contains": {
+                    "properties": {
+                      "subject": {
+                        "const": "social"
+                      }
+                    },
+                    "required": [
+                      "subject"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "areas"
+              ]
+            }
+          ]
+        },
+        {
+          "$comment": "Without a served bank no subject is reported as no_placement_yet.",
+          "if": {
+            "properties": {
+              "servedBank": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "servedBank"
+            ]
+          },
+          "then": {
+            "properties": {
+              "areas": {
+                "items": {
+                  "properties": {
+                    "reason": {
+                      "not": {
+                        "const": "no_placement_yet"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
