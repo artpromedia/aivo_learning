@@ -1,5 +1,17 @@
 #!/usr/bin/env node
-/** Validate the draft v3 authoring bank and its exact catalogue evidence slots. */
+/**
+ * Validate the v3 authoring bank and its exact catalogue evidence slots.
+ *
+ * The bank is in exactly one of two review states:
+ *   draft     reviewer null on the bank and on every item;
+ *   reviewed  a named review record (nonblank, non-placeholder reviewer) on
+ *             the bank AND on every item, so no unreviewed item can sit in a
+ *             reviewed bank. On 2026-11-06 the project owner attested that
+ *             every item was human reviewed (reviewer "owner-attested:2026-11-06").
+ * Provenance stays ai_drafted in both states: it records where the items
+ * came from, not their review. Import, calibration and runtime delivery are
+ * separate decisions this validator does not grant.
+ */
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,9 +43,17 @@ function checkText(value, location, errors) {
   else if (PLACEHOLDER_RE.test(value)) errors.push(`${location}: placeholder text`);
 }
 
-function checkDraft(record, location, errors) {
+export const BANK_REVIEW_STATES = ["draft", "reviewed"];
+
+function checkReview(record, location, reviewed, errors) {
   if (record.provenance !== "ai_drafted") errors.push(`${location}: provenance must be ai_drafted`);
-  if (record.reviewer !== null) errors.push(`${location}: reviewer must be null`);
+  if (!reviewed) {
+    if (record.reviewer !== null) errors.push(`${location}: reviewer must be null`);
+  } else if (!nonblank(record.reviewer)) {
+    errors.push(`${location}: reviewer must name the review record in a reviewed bank`);
+  } else if (PLACEHOLDER_RE.test(record.reviewer)) {
+    errors.push(`${location}: reviewer: placeholder text`);
+  }
 }
 
 function checkMultipleChoice(item, location, errors) {
@@ -108,8 +128,10 @@ export function validateDraftBank(bank, catalogue) {
   checkFields(bank, BANK_FIELDS, "bank", errors);
   if (bank.bankId !== "assessment-bank-v3") errors.push("bank: bankId must be assessment-bank-v3");
   if (bank.version !== 3) errors.push("bank: version must be 3");
-  if (bank.status !== "draft") errors.push("bank: status must be draft");
-  checkDraft(bank, "bank", errors);
+  if (!BANK_REVIEW_STATES.includes(bank.status)) errors.push("bank: status must be draft or reviewed");
+  // Any status other than an exact "reviewed" gets the strict draft rules.
+  const reviewed = bank.status === "reviewed";
+  checkReview(bank, "bank", reviewed, errors);
   if (!Array.isArray(bank.items) || bank.items.length === 0) {
     return [...errors, "bank: items must be a nonempty array"];
   }
@@ -136,7 +158,7 @@ export function validateDraftBank(bank, catalogue) {
     }
     const location = nonblank(item.itemKey) ? `${at} (${item.itemKey})` : at;
     checkFields(item, ITEM_FIELDS, location, errors);
-    checkDraft(item, location, errors);
+    checkReview(item, location, reviewed, errors);
     checkText(item.prompt, `${location}.prompt`, errors);
 
     const skill = byId.get(item.skillId);
@@ -199,10 +221,10 @@ if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[
       if (errors.length > 40) console.error(`… and ${errors.length - 40} more`);
       process.exitCode = 1;
     } else {
-      console.log(`✓ K12-3 draft bank: ${bank.items.length} exact evidence slots`);
+      console.log(`✓ K12-3 ${bank.status} bank: ${bank.items.length} exact evidence slots`);
     }
   } catch (error) {
-    console.error(`K12-3 draft bank: ${error.message}`);
+    console.error(`K12-3 bank: ${error.message}`);
     process.exitCode = 1;
   }
 }

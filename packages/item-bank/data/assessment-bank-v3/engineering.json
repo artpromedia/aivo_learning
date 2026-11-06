@@ -10,7 +10,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "This card has two fold lines. Fold the ends down to make feet. Put the light toy on the flat top. Let go. Point to a fold that helps it stand.",
       "response": {
         "kind": "constructed",
@@ -29,7 +29,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use the stiff card to make a stand for the toy bug. You can fold the card or show a helper where to fold it. Put the bug on top. Let go and mark a fold that keeps the stand up.",
       "response": {
         "kind": "constructed",
@@ -48,7 +48,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "This stiff card has one foot fold. When the toy sits on the top, the other side drops. Make a fold to fix the stand. Load the toy again. Point to the fold that helped.",
       "response": {
         "kind": "constructed",
@@ -67,7 +67,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Rest a short board on the fixed block. Put the light book near the left end. Show a helper where to push so the book goes up. Keep hands out from under the board.",
       "response": {
         "kind": "constructed",
@@ -86,7 +86,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Set a short board on the taped block. The book goes near the right end. Point to a push spot: left end, block, or book end. A helper will push down there. Keep hands clear of the board.",
       "response": {
         "kind": "constructed",
@@ -105,7 +105,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A push by the book made the book go down. Set the board on the fixed block. Put the book near its end. Point to a push spot that will lift the book. Watch a helper try it. Keep hands clear.",
       "response": {
         "kind": "constructed",
@@ -124,7 +124,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Stack blocks so the top is past the hand mark. Set the tower on the tray. A helper will slide the tray to the tape and back once. Show the stand card or the fall card.",
       "response": {
         "kind": "constructed",
@@ -143,7 +143,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Build a tower on the tray. Make it taller than the hand mark. Choose which face of the big block goes down. A helper gives the tray one soft slide to the stop and back. Mark how your tower did.",
       "response": {
         "kind": "constructed",
@@ -162,7 +162,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A tower fell in its first tray test. Move some blocks to help it stand. Keep the top past the hand mark. A helper slides the tray to the tape and back once, just as before. Show the new result.",
       "response": {
         "kind": "constructed",
@@ -181,7 +181,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Help move the small book to the low shelf. First pull it up with the scale. Then pull it up the ramp. A helper keeps each pull slow and even. Point to the path with the low scale mark.",
       "response": {
         "kind": "constructed",
@@ -200,7 +200,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The book starts on the mat. The goal is the low shelf. Use the same scale for the lift and the ramp. A helper clips the scale and makes each pull smooth. Match the small-pull card to the right path.",
       "response": {
         "kind": "constructed",
@@ -219,7 +219,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Lee picks the short lift since it goes less far. Check that idea with the same book and low shelf. Have a helper make both pulls with the scale. Show the path with the small pull and the scale mark that backs it up.",
       "response": {
         "kind": "constructed",
@@ -238,7 +238,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Move the light box from the star to the line. Then put two smooth rods under it and try again. Use the same mat. Match the small-push card to the move that felt easier.",
       "response": {
         "kind": "constructed",
@@ -257,7 +257,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Put the box at the start line on the wood. Push it to the finish line. Put it back at the start and use the round rods under it. Push it to the same finish line. Use the light-push card to mark the easier test.",
       "response": {
         "kind": "constructed",
@@ -276,7 +276,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A box got hard to push when it ran out of rods. Try the same path with rods and with no rods. Each time a rod comes out, stop the box and ask a helper to move the rod to the front. Match the small-push card to the easier trip.",
       "response": {
         "kind": "constructed",
@@ -295,7 +295,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "One frame has three sticks. One has four. All the sticks are the same size and the joints can bend. A helper holds each base in place. Give each top a soft push to the side. Match the slant card to the frame that changed.",
       "response": {
         "kind": "constructed",
@@ -314,7 +314,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "One stick frame is a square. One is a triangle. Their joints can bend. A helper holds each base. Give each top the same soft push to the side. Use the slant card and the same-shape card. Match a card to each frame.",
       "response": {
         "kind": "constructed",
@@ -333,7 +333,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A sign needs a frame that keeps its shape. Test the square and triangle made from sticks of the same length. A helper holds each base. Give both frames the same soft push to the side. Match the slant card. Then choose the frame for the sign.",
       "response": {
         "kind": "constructed",
@@ -352,7 +352,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Two mesh currents I1 and I2 go clockwise. A 2 Ω shared resistor carries I1 - I2 from mesh 1. Each has a 4 Ω private resistor. Sources are 10 V and 4 V in their clockwise directions. Write the loop and junction relations, solve, and check observed shared drop near 1.5 V.",
       "response": {
         "kind": "constructed",
@@ -370,7 +370,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "In a two-loop model, each private path is 3 Ω and the shared path 1 Ω. Clockwise drives are 7 V and 1 V. Solve signed loops, state the shared branch relation and compare simulation reports 1.2 A and 1.2 V on the shared path.",
       "response": {
         "kind": "constructed",
@@ -388,7 +388,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A two-loop simulator has private resistors 2 Ω each and shared resistor 2 Ω. Clockwise source rises are 2 V and 8 V. An arrow for shared current follows mesh 1. Solve the two loops and test the reported shared values of -1 A and -2 V.",
       "response": {
         "kind": "constructed",
@@ -406,7 +406,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A display model weighs 8 N and will hold up to 12 N of added items. Calculate the design load and target with a factor of two. A guarded model test reached 36 N total. Does it meet the target?",
       "response": {
         "kind": "constructed",
@@ -424,7 +424,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A platform's own load is 15 N and maximum modeled cargo is 17 N. A capacity calculation gives 65 N total. Write assumptions, use the required factor of two and check the margin.",
       "response": {
         "kind": "constructed",
@@ -442,7 +442,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A team doubles a 25 N live load, ignoring the frame's 10 N. A test supports 58 N total. Correct the check and say what would have to change for a factor of two.",
       "response": {
         "kind": "constructed",
@@ -460,7 +460,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A shielded tabletop column with area 10 mm² first bows sideways at 40 N. Material crushing limit is 8 N/mm². Calculate nominal stress and name the failure mode the record supports.",
       "response": {
         "kind": "constructed",
@@ -478,7 +478,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A guarded test log gives 96 N and area 12 mm². The short block flattens with no sideways bow. The supplied crushing limit is 8 N/mm². Check the stress and classify the observed failure.",
       "response": {
         "kind": "constructed",
@@ -496,7 +496,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Two model records use 15 mm² and a crushing limit of 9 N/mm². Tall A bows at 90 N. Short B splinters and compresses at 135 N without lateral bow. Compare stresses and explain why equal area did not give equal failure loads.",
       "response": {
         "kind": "constructed",
@@ -514,7 +514,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A symmetric triangular truss has supports A and B 8 m apart, apex C at the center 3 m up, and 12 N down at C. Find reactions and use equilibrium at the joints to give tension or compression in AC, BC and AB.",
       "response": {
         "kind": "constructed",
@@ -532,7 +532,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A triangle spans 6 m with apex 4 m above the midpoint. A 16 N load acts at the top. Draw pin and roller reactions and solve each member from the joints.",
       "response": {
         "kind": "constructed",
@@ -550,7 +550,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A frame has pin A at (0,0), roller B at (6,0) and top C at (2,2). A 12 N vertical load acts at C. Solve support reactions and member forces for AB, AC and BC. Check the signs at C.",
       "response": {
         "kind": "constructed",
@@ -568,7 +568,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A 4 Ω resistor is in series with a parallel pair of 6 Ω and 3 Ω on a 12 V simulator. Calculate total resistance, each branch current and component voltage. Check against virtual meter readings.",
       "response": {
         "kind": "constructed",
@@ -586,7 +586,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A 2 Ω series resistor and parallel 4 Ω and 12 Ω parts use 10 V on an approved model board. Calculate each drop and current. Use the virtual meter to check all results and state how tolerance could affect the comparison.",
       "response": {
         "kind": "constructed",
@@ -604,7 +604,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A simulation of 3 Ω in series with 6 Ω and 6 Ω parallel uses 9 V. The meter report says total current 1.5 A but branch currents 1.5 A each. Calculate total resistance, all drops and both branch currents. Correct the record.",
       "response": {
         "kind": "constructed",
@@ -622,7 +622,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "On a checked 5 V motor board, label the control signal, driver transistor, motor load path and diode across the motor. Test both input commands with a teacher. Explain what the diode is for.",
       "response": {
         "kind": "constructed",
@@ -640,7 +640,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A motor draws 100 mA on a 5 V teacher-approved rig. The driver is rated 250 mA for the tested condition and the diode is placed across the motor. Draw control and load paths and log low and high commands, including measured motor current.",
       "response": {
         "kind": "constructed",
@@ -658,7 +658,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A wiring note points the flyback diode forward across the supply during normal motor operation. Correct the approved schematic before any power. Trace the input and load paths, then check off and on with rated parts under teacher control.",
       "response": {
         "kind": "constructed",
@@ -676,7 +676,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A 6 m simply supported beam has one 12 N centered point load. Draw signed shear and bending moment with sagging positive. Find maximum absolute moment and state one assumption before naming the likely bending-critical section.",
       "response": {
         "kind": "constructed",
@@ -694,7 +694,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A 4 m beam has 10 N two meters from either end. Give reactions, draw shear and moment, and explain how a reduced cross-section near a support could change where failure begins.",
       "response": {
         "kind": "constructed",
@@ -712,7 +712,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A simply supported 8 m beam has a 24 N load at 2 m from left. Use sagging positive. Draw piecewise diagrams and state where failure is predicted if the section is constant and bending dominates.",
       "response": {
         "kind": "constructed",
@@ -730,7 +730,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A 2 m² model roof uses a table of 30 N/m² wind and 45 N/m² snow on the same area. Member S is allowed 75 N and M 100 N in the given span table. Find both forces, choose the controlling case and pick the smallest passing member.",
       "response": {
         "kind": "constructed",
@@ -748,7 +748,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "For a 3 m² model shelter, the wind table gives 42 N/m² and snow 30 N/m². At its span, member A allows 100 N, B 130 N, C 160 N. Compare two specified cases and select the smallest matching size.",
       "response": {
         "kind": "constructed",
@@ -766,7 +766,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A model table uses 4 m² for snow at 25 N/m² and 2 m² exposed to wind at 55 N/m². Capacities at the selected span are 95, 115 and 150 N. A classmate says snow controls because it covers more area. Check both forces and choose a size.",
       "response": {
         "kind": "constructed",
@@ -784,7 +784,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "On an isolated simulated scope, a wave is 2 divisions above center at its peak and has 4 divisions between peaks. Scale is 1 V/div and 2 ms/div. Give amplitude, peak-to-peak, period and frequency.",
       "response": {
         "kind": "constructed",
@@ -802,7 +802,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A centered scope trace spans 6 vertical divisions from low to high and one cycle takes 5 horizontal divisions. Scales are 0.5 V/div and 1 ms/div. Calculate amplitude and frequency, and show what the 6-division number actually gives.",
       "response": {
         "kind": "constructed",
@@ -820,7 +820,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A scope simulation shows a wave centered two squares above the screen's middle. Crest is three divisions above its own center. Adjacent crests are six divisions apart. The scales are 0.2 V/div and 0.5 ms/div. Correct a report that measures amplitude from screen center.",
       "response": {
         "kind": "constructed",
@@ -838,7 +838,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Enter two bridge models in the same classroom simulator with a centered 10 N load and identical spans and supports. Record peak deflection and member force. Check that the two vertical support forces total 10 N in both models.",
       "response": {
         "kind": "constructed",
@@ -856,7 +856,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "In a bridge model set both designs to 1 m span, left pin and right roller, and an 18 N centered load. Enter each layout and log its predicted deflection and largest member force. What should a hand reaction check show for a symmetric loading case?",
       "response": {
         "kind": "constructed",
@@ -874,7 +874,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Compare a beam and truss in a simulator with 2 m span and a 12 N load 0.5 m from the left. Use the same support settings and record deflection and max force. One model reports equal vertical reactions. Evaluate that output by hand.",
       "response": {
         "kind": "constructed",
@@ -892,7 +892,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Simulate a class 5 V transistor switch with a 1 kΩ control resistor and approved load. Record predicted base and collector voltages in each command. Build the teacher-approved board, compare measured nodes within 0.2 V and test one cause if a difference is larger.",
       "response": {
         "kind": "constructed",
@@ -910,7 +910,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A resistor-transistor model predicts a collector near 0.2 V on and 5 V off. Recreate it on an approved low-voltage kit with power off. Record both nodes states and compare with a 0.3 V window. If the on value is 1.0 V, test one cause.",
       "response": {
         "kind": "constructed",
@@ -928,7 +928,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A simulation assumes a 5 V supply and one stated transistor model. The bench kit gives a higher collector voltage under load. Compare the two named node measurements against 0.2 V in both states. Test whether using the actual measured supply in the model explains the gap.",
       "response": {
         "kind": "constructed",
@@ -946,7 +946,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use rated logic kits with common ground and inputs tied high or low. Predict and test all four input pairs on AND and OR. Test both NOT inputs. Record measured high or low for each.",
       "response": {
         "kind": "constructed",
@@ -964,7 +964,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A friend says OR is high only when one input is high. Connect approved AND, OR and NOT boards with a common ground, tie every input to a defined level, and log complete tables. Use the row that tests the claim.",
       "response": {
         "kind": "constructed",
@@ -982,7 +982,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "One lab log leaves the second AND input floating and reports an unstable row. Rewire the approved kits with defined inputs and common ground. Test all AND, OR and NOT rows and compare with the predictions. Explain why the old row should not count.",
       "response": {
         "kind": "constructed",
@@ -1000,7 +1000,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Build a 5 V approved model light alarm. Input is a sensor level, rule is alert at 3 V or more, output is a lamp. Submit a schematic and rule, then test a normal low and high value, the exact cutoff and an unplugged sensor using a safe default.",
       "response": {
         "kind": "constructed",
@@ -1018,7 +1018,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A model level monitor should show ready above a threshold and signal fault when a sensor value is out of range. Use the classroom low-voltage kit. Build it, state exact cutoff handling and give a table of measured normal, boundary and invalid input tests.",
       "response": {
         "kind": "constructed",
@@ -1036,7 +1036,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A class brief asks for a motor demo that runs above 6 units only if the sensor is valid, and stops on input fault. Use a teacher-approved low-voltage driver. Draw and build it, log values below, at and above 6, and simulate a disconnected input. Explain any mismatch and one change.",
       "response": {
         "kind": "constructed",
@@ -1054,7 +1054,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Build a model platform for a 20 cm span and a 5 N centered load. Draw its parts and state what you assume about support and loading. Predict capacity, then use a helper to run the guarded load test and compare.",
       "response": {
         "kind": "constructed",
@@ -1072,7 +1072,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The tabletop brief calls for a 30 cm bridge with no more than 25 g of parts and a 6 N center load. Draw a design and estimate its capacity from the supplied model part chart. Build, weigh and test it behind a screen, then compare all targets.",
       "response": {
         "kind": "constructed",
@@ -1090,7 +1090,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A design brief requires a model shelf to carry 8 N at its front mark within a 24 cm width. Draw and build with teacher materials. Predict failure or safe capacity from your chosen model assumptions. Use guarded stepped loads and report how a safe cap affects the comparison.",
       "response": {
         "kind": "constructed",
@@ -1108,7 +1108,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A checked low-voltage lamp board has a planted fault. Rank a missing supply, bad switch and open lamp lead. For each test write expected and observed meter results. Use teacher power-off checks to isolate and repair the bad node.",
       "response": {
         "kind": "constructed",
@@ -1126,7 +1126,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A teacher-built signal circuit gives no output. Begin with three plausible nodes. Write the expected readings at each, then compare safe meter or simulator readings. Narrow to one fault, correct with power off and rerun.",
       "response": {
         "kind": "constructed",
@@ -1144,7 +1144,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A class device fails only at one switch setting. Rank intermittent lead, bad input and driver fault. Plan tests that could reject each, log expected and actual results on the approved board, and use a repeat run after repair to check the fault is gone.",
       "response": {
         "kind": "constructed",
@@ -1162,7 +1162,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use your class bridge records to make a one-page design review. Choose one joint detail, show one capacity calculation and one test result that support it, then mark a new drawing after a partner's written critique.",
       "response": {
         "kind": "constructed",
@@ -1180,7 +1180,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A fan controller review packet needs one decision and supporting bench data. Present a calculation and an actual test for a cutoff you chose. Get a specific reviewer comment, revise your schematic and explain why the update addresses it.",
       "response": {
         "kind": "constructed",
@@ -1198,7 +1198,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Prepare an annotated review of a tested model. Defend one feature with calculations and measured evidence, but also state a measured limit. A reviewer challenges that feature. Update the drawing and show which old and new criteria you will test.",
       "response": {
         "kind": "constructed",
@@ -1216,7 +1216,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A model meets 8 N at 40 g. Try two material reductions and record mass and maximum supported load in the same guarded test. Keep the lightest that still reaches 8 N.",
       "response": {
         "kind": "constructed",
@@ -1234,7 +1234,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Your frame already holds the 12 N target. Remove material in two small steps, drawing each change. Use the same span and load point at each trial, and compare masses and measured capacity to choose.",
       "response": {
         "kind": "constructed",
@@ -1252,7 +1252,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "One model weighs 32 g and passes, the next is 27 g and reaches the 10 N cap, and a third is 25 g and fails at 9 N. The target is 10 N. Build and test analogous reductions for your approved model or run the same model protocol, then explain how to select even with capped evidence.",
       "response": {
         "kind": "constructed",
@@ -1270,7 +1270,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "On the class simulator map sensor to A0 and LED to D3. Write code that turns it on at 500 or more, draw approved wiring and show a trace for 450, 500 and 550.",
       "response": {
         "kind": "constructed",
@@ -1288,7 +1288,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A model uses input pin A1 and safe motor-driver output D5. Run only when the input is above 300. Submit wiring, code and readings 299, 300 and 301 with observed states from the simulator or checked board.",
       "response": {
         "kind": "constructed",
@@ -1306,7 +1306,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A controller sketch turns a light on for x <= 40, but the brief says on only below 40. Choose input and output pins in the approved simulator, fix the code and provide a wiring map and trace at 39, 40 and 41. Use the trace to prove the correction.",
       "response": {
         "kind": "constructed",
@@ -1324,7 +1324,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Both ramps go from the floor to the same shelf. Their surfaces match. A helper clips the marked band to one toy. Pull along each ramp at a slow, even speed. Mark the ramp that stretched the band more.",
       "response": {
         "kind": "constructed",
@@ -1343,7 +1343,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Each ramp goes from the floor to the same shelf. Both have the same mat. Use the same marked band and toy. Pull in line with each ramp. Show the band mark from each smooth pull. Which stretch was longer?",
       "response": {
         "kind": "constructed",
@@ -1362,7 +1362,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Kim says the long ramp will stretch the band more. Both ramps go to the same shelf. Both have the same mat. Use the same toy and marked band. Pull the toy up each ramp at a slow, even speed. Which stretch mark is farther? Does it fit what Kim said?",
       "response": {
         "kind": "constructed",
@@ -1381,7 +1381,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The light book goes on its mark on the ruler. The pull scale stays on the hand mark. Try the block at each dot between those marks. Start with the ruler flat each time. Pull down at the hand mark. Read the scale when the book starts to lift. Pick the smaller pull.",
       "response": {
         "kind": "constructed",
@@ -1400,7 +1400,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Keep the light book at the star and the pull scale at the hand mark. There are three block dots between those marks. Start with the ruler flat for each test. Pull down at the hand mark. Make a mark for the pull when the book first lifts. Which dot had the least pull?",
       "response": {
         "kind": "constructed",
@@ -1419,7 +1419,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A friend moved the book when they moved the block. Make a fair test with the book mark and the hand mark. The three block dots lie between them. Start with the ruler flat each time. Pull down at the hand mark. Use the scale as the book first lifts. Pick the dot with the least pull.",
       "response": {
         "kind": "constructed",
@@ -1438,7 +1438,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A helper sets one gap so just one deck will pass. Lay a flat sheet over the gap. Fold each long side of a twin sheet for the next deck. Put ten coins of the same kind on each deck, one at a time, at the middle. Which held all ten off the desk?",
       "response": {
         "kind": "constructed",
@@ -1457,7 +1457,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use two sheets from the same pad. Fold one deck to make raised sides. Leave one flat. A helper sets the same gap for both so just one will pass. Put ten matching coins on one by one at the center of each deck. Mark what held the load off the desk.",
       "response": {
         "kind": "constructed",
@@ -1476,7 +1476,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Sam says both decks pass since the coins stayed on. One deck touched the desk. Test both sheets again over the same gap. Put ten coins of the same kind on each, one by one, at the center. Mark what held the load off the desk.",
       "response": {
         "kind": "constructed",
@@ -1495,7 +1495,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A helper has set up the rope on a fixed wheel. The small basket hangs on one end. Stand at the safe mark by the free end. Pull that end down to lift the basket to the line. Or show a helper when to pull and stop.",
       "response": {
         "kind": "constructed",
@@ -1514,7 +1514,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The rope runs over a fixed wheel. One end is tied to the light basket. Point to the end you can pull from the safe spot. Lift the basket to the line and stop. You can guide a helper with a card or talk tool.",
       "response": {
         "kind": "constructed",
@@ -1533,7 +1533,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The basket on the fixed wheel stopped just below the line. Stay at the safe spot. Show the rope end and the move that will lift it a bit more. Do it or guide a helper. Stop at the line and keep hands clear of the wheel.",
       "response": {
         "kind": "constructed",
@@ -1552,7 +1552,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Put the same tower on each base in turn. Set it in the middle. One base is wide. One is thin. Line up each base mark to point down the grip board. A helper tilts the board. Mark the first tip for each base. Pick the bigger tilt.",
       "response": {
         "kind": "constructed",
@@ -1571,7 +1571,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The grip board has marks from low to high. Set the same tower in the middle of each base in turn. Test at the same spot. Keep the width mark in line with the slope. Mark the board when each base first tips. Pick the bigger angle.",
       "response": {
         "kind": "constructed",
@@ -1590,7 +1590,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "One test stopped when the tower lay flat. Fix the test. Put the same tower in the middle of each base in turn. Point each width mark down the slope at the same spot. A helper tilts the grip board. Mark each first tip. Pick the larger mark.",
       "response": {
         "kind": "constructed",
@@ -1609,7 +1609,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Three paper tubes are the same height. Set them on the three dots on the desk. Tape the tubes so they stay put. Lay the light hardback across all three tops. Keep hands clear as you let go.",
       "response": {
         "kind": "constructed",
@@ -1628,7 +1628,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Set three same-height paper tubes on the desk. Tape them in a shape that can hold the light book. Lay the hardback on their tops. Keep your hands out from under the book. Look at the tubes once you let go.",
       "response": {
         "kind": "constructed",
@@ -1647,7 +1647,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "One tube leans when the book goes down. Take the light book off. Set the three tubes back up on the desk. Tape them so they stay straight. Lay the book on all three tops. Keep hands clear. Show how the fix did.",
       "response": {
         "kind": "constructed",
@@ -1666,7 +1666,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Your teacher set up a cell and lamp with a gap in the loop. Put the loose end of the hinged clip on the empty post. Lift the clip off that post. Mark the lamp as on or off for each position. You may direct a helper.",
       "response": {
         "kind": "constructed",
@@ -1685,7 +1685,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "There is a gap between two posts in a cell and lamp kit. One post has a hinge. Use the clip to make a switch. Show how the clip moves. Mark what the lamp does when the clip touches both posts and when it leaves a gap.",
       "response": {
         "kind": "constructed",
@@ -1704,7 +1704,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The clip swings past the second post, and the lamp stays dark. Use the class cell and lamp kit. With the cell out, move the loose post to a spot the clip can reach. Ask your teacher to check the loop and put the cell back. Test both clip spots. Draw where the clip was when the lamp lit and when it went out.",
       "response": {
         "kind": "constructed",
@@ -1723,7 +1723,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Match six name cards to the parts in the sketches. A bar tips on a block to lift a lid. A model bike wheel and its shaft turn as one. A sloped board leads to a truck bed. A rope runs over a grooved wheel atop a flagpole. An axe edge splits a log. A jar lid twists down on threads. Use each card once: lever, wheel and axle, ramp, pulley, wedge, screw.",
       "response": {
         "kind": "constructed",
@@ -1742,7 +1742,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Make six tags. One sketch shows a pry bar on a block. One shows a model bike wheel fixed to a shaft. They turn as one. One shows a board up to a truck. There is a rope wheel at the top of a flagpole. There is an axe edge. The last sketch shows jar lid threads. Tag the kind of machine in each sketch.",
       "response": {
         "kind": "constructed",
@@ -1761,7 +1761,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A museum mixed up two wheel tags. It calls the flagpole rope wheel a wheel and axle and calls a model bike wheel fixed to its shaft a pulley. The model wheel and shaft turn as one. Fix both tags and show how each wheel works. Fill in four more tags for the pry bar, loading ramp, axe edge, and jar lid threads. Give each part its machine type.",
       "response": {
         "kind": "constructed",
@@ -1780,7 +1780,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use a class lamp kit with one cell in a holder and two leads. One lead starts at each end of the cell. The bulb has a tip at the base and a metal side. Clip one lead to the tip and the other to the side. Ask the teacher to check before you put the cell in. Show the two paths when the bulb lights.",
       "response": {
         "kind": "constructed",
@@ -1799,7 +1799,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Make the bulb light with the class cell holder and two leads. The teacher marked the metal side and the small tip on the bulb. Use the two ends of the cell holder. Ask the teacher to check the setup before you put the cell in. Draw or point to the path of each lead when the lamp is on.",
       "response": {
         "kind": "constructed",
@@ -1818,7 +1818,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The cell is out of the class lamp kit. Both leads end on the metal side of the bulb. The leads start at the two ends of the holder. Move one bulb lead to close the path through the bulb. Ask the teacher to check before you put the cell in. Test your fix and mark both links.",
       "response": {
         "kind": "constructed",
@@ -1837,7 +1837,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use a spring scale marked in newtons. Pull the small load up the ramp to the shelf mark. Keep the scale in line with the ramp. Then lift the same load straight up to that height. Read each steady pull while the load moves. Fill in ramp force and lift force.",
       "response": {
         "kind": "constructed",
@@ -1856,7 +1856,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Compare two ways to get the same small load to a bench. One way uses a ramp. The other goes straight up. Use the class scale. Keep the load moving at a slow, even pace in both runs. Show where you held the scale, then record the two steady readings in newtons.",
       "response": {
         "kind": "constructed",
@@ -1875,7 +1875,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A test card shows a scale at a slant while a load goes straight up. Check that lift again. Then pull the same load up a ramp to the same shelf. Hold the scale in line with each path. Read the steady force in newtons. Use both readings to say which path took more pull, or if they matched.",
       "response": {
         "kind": "constructed",
@@ -1895,7 +1895,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "You have a wide block, a tall block, and a flat block. Before you stack them, draw a plan. Mark the wide block as the base, the tall block as the support, and the flat block as the cap. Build your tower. Point to the part that goes with each label.",
       "response": {
         "kind": "constructed",
@@ -1914,7 +1914,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Plan a small tower from the class blocks. Before you build, sketch the part that sits on the desk, the part that stands up, and the part that goes on top. Give each part a name. Build from your sketch. Show where each block in the tower is in your plan.",
       "response": {
         "kind": "constructed",
@@ -1933,7 +1933,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A tower needs to hold a small card flat on top. Pick blocks for the base, the upright support, and the cap. First draw and label your plan. Build the tower and set the card on it. If you change a block, mark the change on the plan. Match all three parts to their spots on the final sketch.",
       "response": {
         "kind": "constructed",
@@ -1952,7 +1952,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use the class lever with a fixed pivot and a pull mark. Set one load at each of the three dots in turn. Keep the pivot and pull mark in place. Use the spring scale. Read the force as the load first lifts. On the chart, put a point at each dot's distance from the pivot and its force.",
       "response": {
         "kind": "constructed",
@@ -1971,7 +1971,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "How does the load spot change the pull on this lever? Keep the pivot block and scale hook at their marks. Use one load at the near, mid, and far marks. Record the force when it just rises each time. Draw a graph of force and load distance from the pivot. Label both axes.",
       "response": {
         "kind": "constructed",
@@ -1990,7 +1990,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Lee claims the pull is the same at all three load spots. Test the claim on the marked class lever. Use one load. Keep the pivot and pull point in place. Read the scale as the load just rises at each spot. Plot pull force and load distance. Use your three points to check the claim.",
       "response": {
         "kind": "constructed",
@@ -2010,7 +2010,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Test a straw frame from behind the class shield. Ask a helper to add one equal mass at a time. Stop at the first bend. Mark that spot and count the masses. Use a fresh twin frame. Put one brace at the spot that bent. Repeat the test and compare the two counts.",
       "response": {
         "kind": "constructed",
@@ -2029,7 +2029,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Your teacher set up two twin straw frames and a clear shield. Add equal loads in steps to one frame. Mark where it first bends or shifts and record the load then. Add one brace at the matching spot on the twin. Test the twin with the same steps. Tell how the brace changed the first sign of strain.",
       "response": {
         "kind": "constructed",
@@ -2048,7 +2048,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A team says a brace always makes a straw frame hold more. Test one frame from behind the shield. Add the same small load each step and mark the first bend and its load. Brace that spot on a fresh twin frame. Run the same test. Use both results to tell if the team is right for these frames.",
       "response": {
         "kind": "constructed",
@@ -2068,7 +2068,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Check the class cell tester. Lay the known metal strip across the gap. Look for the light. Then test each dry sample in the tray the same way. Put each name on the lights or stays dark side of your chart.",
       "response": {
         "kind": "constructed",
@@ -2087,7 +2087,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use the dry sample tray and the class cell and lamp tester. Make a two-part chart. Show that the tester works with the marked metal link first. Then bridge the gap with each sample. Record where each sample belongs and what the lamp did.",
       "response": {
         "kind": "constructed",
@@ -2106,7 +2106,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "All the samples looked dark in a first test. The known metal link was skipped. Use that link before you trust the test. Ask for help if the lamp stays dark on the link. Then test the dry objects with the working tester. Use the lamp results to sort them. Show why the check matters.",
       "response": {
         "kind": "constructed",
@@ -2126,7 +2126,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Two supports sit 30 cm apart over a tray. Use class sticks to make a deck that rests on both marks. Ask a helper to set the 200 gram mass on the deck mark. Record if the deck holds it above the tray.",
       "response": {
         "kind": "constructed",
@@ -2145,7 +2145,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Build a stick deck for the 30 cm gap at your test stand. Set it on both support marks, with the tray below. Put the 200 gram test mass at the marked point, or direct a helper. Mark hold or drop from what you see. Show how the deck sits on both supports.",
       "response": {
         "kind": "constructed",
@@ -2164,7 +2164,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A team puts the test mass by one support and says its bridge passed. The test dot is at the middle. Build your own stick deck for the 30 cm span. Set the deck on the support marks over the tray. Ask a helper to place the 200 gram mass on the dot. Record the result and say why the first test did not count.",
       "response": {
         "kind": "constructed",
@@ -2184,7 +2184,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use a flat stick, a pivot block, and a light load. Make three levers with the class kit. Use the cards to put the pivot in the middle, then the load, then your push point. Press or lift at the marked point. Point to a tool card with the same part in the middle for each build. You may guide a helper to move parts.",
       "response": {
         "kind": "constructed",
@@ -2203,7 +2203,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The tool cards show scissors with a pin between the grip and blades, a nutcracker with a nut between the hinge and grip, and tongs with a grip between the hinge and tips. Use the class lever kit to build one model for each. Mark the pivot, load, and effort. Show how the middle part in each model matches its tool card.",
       "response": {
         "kind": "constructed",
@@ -2222,7 +2222,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A friend says that a tool changes lever class when you turn its card around. Use the class kit to build a model for each card. The tool cards show a claw hammer pulling a nail, a bottle opener with its edge on the cap, and a broom held by two hands. Use the marked pivot, load, and effort on each card. Turn each card around and test your friend’s claim. Match your three builds to the cards and show the part that stays in the middle.",
       "response": {
         "kind": "constructed",
@@ -2241,7 +2241,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use a straight class beam with a support at each end. You can tell a helper where to put the load. It has a center mark and two marks the same distance in from the ends. Set the ruler at the center and keep it there. Note the beam height with no load. Move one light mass to each mark in turn. Record how far the center drops each time. Circle the largest drop.",
       "response": {
         "kind": "constructed",
@@ -2260,7 +2260,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Set a beam on two matching supports. Mark its center. Make one mark 4 cm in from each support. Clamp a ruler by the beam center. Get the beam height before you add any load. Place the same light mass at each mark, one at a time. Make a table of load spot and drop at the center. Which spot caused the most sag in your test?",
       "response": {
         "kind": "constructed",
@@ -2279,7 +2279,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A team used a heavy mass at the center and a light mass near one end. It says the center spot made the beam sag most. Fix the test with the class beam. Use one mass at the midpoint and at two marks the same distance in from the supports. Keep the ruler fixed at the beam center. Write down the no-load height and each loaded height. Say which drop is largest and why your test can check the claim.",
       "response": {
         "kind": "constructed",
@@ -2298,7 +2298,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use the class battery and four matching bulbs. With the battery out, follow the two build cards. Put two bulbs in one loop. Then build two branches with one bulb on each. Show each build to your teacher before power goes on. Note what lights. Take out the battery, then remove one bulb from each build. Have the teacher put the battery back and record what the bulb left in each build does.",
       "response": {
         "kind": "constructed",
@@ -2317,7 +2317,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Make two class battery builds. Use two matching bulbs in each. In one build there is one path through both bulbs. In the other build each bulb has its own path to the cell. Ask a teacher to check before you turn either on. Note that both bulbs light in each. Take the power off and remove one bulb from each build. Turn them back on with your teacher. Record which bulb still lights and use the paths to say why.",
       "response": {
         "kind": "constructed",
@@ -2336,7 +2336,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Two lights in a model room should keep one light on if the other bulb comes out. Use the class cell and four matching bulbs to test two designs. Build a single loop, then build a loop with two branches. Get each build checked by your teacher before power goes on. Note which bulbs light before the test. Disconnect the power before you take one bulb from each. Check the bulbs left after power goes back on. Pick a design and show how your tests back it up.",
       "response": {
         "kind": "constructed",
@@ -2355,7 +2355,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use the class symbol key for a cell, a bulb, and a switch. Draw or place the three symbols and join them into one loop. With the cell out, use your drawing to connect the class kit. Have the teacher check the wires and fit the cell. Flip the switch both ways. Mark what the bulb did each way.",
       "response": {
         "kind": "constructed",
@@ -2374,7 +2374,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Plan a lamp that you can turn on and off from one switch. Draw it with the standard cell, lamp, and switch symbols. Label where each wire will go. With the cell out, wire the class kit to match your plan. Ask the teacher to check and fit the cell. Test each switch spot. Trace the path in the drawing that matches what you saw.",
       "response": {
         "kind": "constructed",
@@ -2393,7 +2393,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A plan shows one loop with a cell, lamp, and switch. In a class kit, the lamp and cell join in a loop that leaves the switch out. Draw your own loop with all three standard symbols. Use the class kit with its cell out to make the wires match your new plan. Ask your teacher to check and fit the cell. Test the open and shut switch. Explain why your loop gives the switch control.",
       "response": {
         "kind": "constructed",
@@ -2412,7 +2412,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A class battery lamp loop has one bad part. The teacher gives you a good spare bulb, cell, and switch. With power off, swap just one part. Have your teacher check and turn the loop on for each test with the switch shut. Log what the lamp does. Turn power off and put the old part back before each next swap. Which swap made the lamp light?",
       "response": {
         "kind": "constructed",
@@ -2431,7 +2431,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A lamp in a class circuit stays dark with the switch shut. Your teacher planted one fault in the bulb, a marked lead, or the cell. Make a test log with one row for each part. You can use marks or words. Ask a teacher to cut power before each swap and check before each test. Use the good spares one at a time, and put the old part back before the next swap. Mark the row that gives evidence of the fault.",
       "response": {
         "kind": "constructed",
@@ -2450,7 +2450,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A team swapped both a bulb and a switch at once. The light came on, but the team could not tell which part failed. Your teacher has reset that class cell loop. It has one faulty part among the bulb, switch, and marked wire. Plan a log that will show the fault. With the teacher in charge of power, use the good spares to run your tests. Show which one change fixed the light and why the old test could not tell.",
       "response": {
         "kind": "constructed",
@@ -2469,7 +2469,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use the class scale and a small mass. The teacher has set one moving pulley on the mass. Two parts of the rope hold it up and one rope end is tied to a fixed hook. Lift the mass at a slow, steady pace with the scale alone. Then use the scale to pull the free rope end and lift the same mass. Record both steady pulls in newtons. Is the pulley pull close to half of the first pull?",
       "response": {
         "kind": "constructed",
@@ -2488,7 +2488,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Your teacher has set up one moving pulley. The mass hangs from the pulley, and two rope parts hold it up. One rope end is tied to a fixed point. Use a spring scale to lift the mass straight up. Then attach the scale to the free rope end to lift the same mass. Read the steady force in newtons in both tests. Work out half the first pull and show how far your second pull was from that mark.",
       "response": {
         "kind": "constructed",
@@ -2507,7 +2507,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A note claims the pulley pull must be exactly half the direct pull. Test it with the class kit. Use the same small mass and scale for a direct lift and a lift with one moving pulley. Keep one rope end fixed and check that two rope parts hold up the moving pulley. Read the steady pull twice for each setup. For one pair, write the pulley pull divided by the direct pull. Compare that share with one-half. Explain why the real kit might give a different result.",
       "response": {
         "kind": "constructed",
@@ -2526,7 +2526,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use two class square frames. They match except that one has a brace from corner to corner. Fix each base at the same spot. Put a mark 5 mm to the side of the top corner. Use the scale to pull the corner to the side in small steps. Write or say the force when each corner reaches the mark. Which frame needed more pull for the same shift?",
       "response": {
         "kind": "constructed",
@@ -2545,7 +2545,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A class tests a square model with a brace and a square model with no brace. The frames match in size, parts, and joints. Fix the bases in turn. Pull sideways on the same top corner of each frame. Use a spring scale to raise the pull a little at a time. Measure the pull needed to move the corner 4 mm in each test. Show the two reads and how much more pull one frame took.",
       "response": {
         "kind": "constructed",
@@ -2564,7 +2564,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A team pulled a braced frame 6 mm and a plain frame 2 mm. It used the two force readings to judge the brace. Run a fair test with the same class frames. Clamp each base and pull sideways in small steps from the same top spot. Pick one shift that both frames can reach safely. Log the force at that shift for each. Use your two reads to judge what the brace does.",
       "response": {
         "kind": "constructed",
@@ -2583,7 +2583,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Build the two towers on the class plan cards. Count the straws and measure the tape for each. Each tower may use up to 20 straws and 100 cm of tape. Set each one on the same flat board. Let go and check if it stands for 10 seconds. Measure its height from the board to the top. Pick the taller tower that stands and fits both limits.",
       "response": {
         "kind": "constructed",
@@ -2602,7 +2602,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Make a square base tower and a triangle base tower with class straws, or guide a helper to build them. Each build can use no more than 20 straws and 100 cm of tape. Track what you use. Test both on the same table with no hand on them. A tower must stand for 15 seconds. Measure the top height of each layout on that table. Use your record to choose the taller tower that passes.",
       "response": {
         "kind": "constructed",
@@ -2621,7 +2621,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A team picks its first tower as the best because it is tall when a hand holds it up. Test two layouts on the same flat board. Each layout may use 20 straws and 100 cm of tape at most. Write the material count and the upright height of each. Check which can stand alone for 15 seconds. Choose the tallest tower that meets all the rules. Tell why a held-up tower cannot win.",
       "response": {
         "kind": "constructed",
@@ -2640,7 +2640,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use the class paper triangle. Mark its sloped edge. Hold the straight upright edge along the dowel. Wrap the paper around the dowel and trace the line made by the marked edge. Put your model next to the screw card. Point to the line on the screw that looks like your trace.",
       "response": {
         "kind": "constructed",
@@ -2659,7 +2659,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Mark the long sloped edge of a right triangle made of paper. Set its upright edge along a class dowel and roll the paper around it. Trace the marked edge once it wraps. Show where the trace starts low and ends high. Set it beside the screw card and mark the same kind of path on the screw.",
       "response": {
         "kind": "constructed",
@@ -2678,7 +2678,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Two paper triangles have bases that each wrap once around the same class dowel. One has a tall upright edge and one has a short one. Mark both sloped edges. Wrap each with its upright edge along the dowel. Trace each mark and match it to the screw card with a big or small rise in one turn. Show why the taller triangle fits one card.",
       "response": {
         "kind": "constructed",
@@ -2697,7 +2697,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Make a two-part machine on a low tray. The class kit has a card ramp, a lever and a light bean bag. Aim the ramp so the bag comes to rest on the load end of the lever. Use the lever to lift it past a foam bar. Run a test or direct a helper. Mark where the bag goes in each part.",
       "response": {
         "kind": "constructed",
@@ -2716,7 +2716,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A light model parcel starts on a card ramp and must clear a foam wall. Your kit has a lift cup on a low class pulley stand. Build and test a device that guides the parcel into the cup and then lifts it above the wall. Trace both paths and mark where one stage hands off to the next.",
       "response": {
         "kind": "constructed",
@@ -2735,7 +2735,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use the class ramp and a pivot arm to move a soft load past a foam wall. In a first run the load slides past the arm's load spot. Plan a way to catch it there. Build and test your two-part device on a low tray. Mark the handoff and show what you saw when the arm lifted the load.",
       "response": {
         "kind": "constructed",
@@ -2754,7 +2754,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The class has 18 tokens for a stick bridge. Each stick costs 2 tokens. Each strip of tape costs 1 token. Plan A uses 6 sticks and 4 strips. Plan B uses 8 sticks and 5 strips. Find both costs. Build the plan that fits. Have a helper place the 100 gram test mass on the marked spot over a catch tray. Record whether it held for five seconds.",
       "response": {
         "kind": "constructed",
@@ -2773,7 +2773,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Each craft stick costs 3 tokens and each tape strip costs 2. Your limit is 33 tokens. A flat plan uses 9 sticks and 4 strips. A braced plan uses 7 sticks and 5 strips. Work out both totals and the amount left for the plan you can build. Make that bridge. With a helper and a catch tray, check whether it holds a 150 gram mass at the center for five seconds. Log what happens.",
       "response": {
         "kind": "constructed",
@@ -2792,7 +2792,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A 30-token bridge plan must count the deck and braces. Sticks cost 2 tokens each. Tape costs 3 tokens per strip. Plan P needs 8 deck sticks, 3 brace sticks and 4 strips. Plan Q needs 7 deck sticks, 2 brace sticks and 4 strips. A friend left out the brace sticks and says both fit. Check both totals. Build the plan that fits and log whether it holds 200 grams at the mark for five seconds. A helper handles the mass over a tray.",
       "response": {
         "kind": "constructed",
@@ -2811,7 +2811,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A ramp is 60 cm along its slope and rises 20 cm. The load weighs 6 newtons. A steady pull along the slope reads 3 newtons. Divide the ramp length by the rise. Then divide the load's weight by the steady pull. Label the ideal and measured gains and say which is larger.",
       "response": {
         "kind": "constructed",
@@ -2830,7 +2830,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A tray ramp is 80 cm long along the slope and rises 20 cm. A block weighs 12 newtons. Pull it at a steady pace along the ramp with a class spring scale, or direct a helper. Write the reading with its unit. Find the ideal and measured force gains and explain the difference you see.",
       "response": {
         "kind": "constructed",
@@ -2849,7 +2849,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Ramp X is 90 cm long and rises 30 cm. Ramp Y is 80 cm long and rises 20 cm. Both move a 12-newton block. Its steady pull is 5 newtons on X and 6 newtons on Y. The notes also show a brief 9-newton pull at the start of each run. Find both gains for each ramp. Explain why the ideal and measured results lead to different picks.",
       "response": {
         "kind": "constructed",
@@ -2868,7 +2868,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Set a small beam on its two class stands. Use a ruler at the center. Mark the height with no load. A helper adds 1, 2, 3 and 4 newtons at the center behind the shield. Read the center height in millimeters at each step. Find each drop from the start height. Plot force along the bottom and drop up the side.",
       "response": {
         "kind": "constructed",
@@ -2887,7 +2887,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use a class beam and a fixed ruler at its midpoint. Plan a table for zero load and four steps: 1, 3, 5 and 7 newtons. A helper places the weights behind the shield. Log the center height in millimeters each time. Graph how far the center drops at each force. Use the graph to say which step gave the largest drop.",
       "response": {
         "kind": "constructed",
@@ -2906,7 +2906,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A friend wants to graph the beam's height above the table. The class needs a graph of how far the beam bends down from its start. Use the fixed ruler to measure the center with no load, then at the four safe load steps on your class card. Let a helper place the loads behind the shield. Make the right graph and tell how you changed the readings for it.",
       "response": {
         "kind": "constructed",
@@ -2925,7 +2925,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Build a beam, an arch and a truss from the class plans. Use the same marked span for each. Weigh each bridge in grams. A helper adds the same small loads at the center behind the shield. Stop at the first bend on the class stop card or at the safe cap. Divide the highest load held by the bridge mass. Count the cap if the bridge holds it, then stop. Rank the ratios and mark any cap result as at least that much.",
       "response": {
         "kind": "constructed",
@@ -2944,7 +2944,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Three model types must cross the same gap: a beam, an arch and a truss. Build one of each. Weigh each bare bridge before it goes on the stands. Ask a helper to add equal load steps at the same marked spot behind the shield. Follow the class stop card and cap. Make a table of mass, highest held load and load per gram. Pick the best bridge your tests support. If two reach the cap, say what you still do not know.",
       "response": {
         "kind": "constructed",
@@ -2963,7 +2963,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A friend says the bridge that holds the most weight must be the best use of material. Build a beam, an arch and a truss for the same marked gap. Weigh all three. Use guarded trials with equal steps and the same load spot. Compare each bridge's highest held load per gram. Use your results to check the claim. Do not rank two unknown limits as if they were exact.",
       "response": {
         "kind": "constructed",
@@ -2982,7 +2982,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use a class pulley with a basket on one moving wheel. Trace the two rope parts that hold it up. Mark the free rope at the start. Raise the basket slowly by 10 cm, or direct a helper. Mark how much rope moved. Then lift the same basket 10 cm straight up by its handle. Compare how far your hand moved in each lift.",
       "response": {
         "kind": "constructed",
@@ -3001,7 +3001,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use the class moving pulley with two rope parts holding the basket. Put a ruler by the basket and a tape mark on the free rope. Raise a small load 15 cm at a slow, steady pace. Find the rope travel. Raise the same basket to the same mark without the pulley. Use both measures to explain the distance trade.",
       "response": {
         "kind": "constructed",
@@ -3020,7 +3020,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A friend thinks a basket must rise as far as the free rope moves. Check that idea with the class pulley. Find both parts of the rope that hold the moving wheel. Pull the free rope slowly by 24 cm and mark how far the basket rises. Use the same basket rise in a direct lift. Compare both pairs of marks and use them to answer your friend.",
       "response": {
         "kind": "constructed",
@@ -3039,7 +3039,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use the class motor with a soft flag and the class buzzer on separate boards. Your teacher sets a low-voltage supply with a current limit. Record what each part does when its leads match the start marks. Turn off and unplug the supply before any swap. Only reverse a part your teacher clears. Use the class model for any part that cannot be reversed. Show what changed for each part.",
       "response": {
         "kind": "constructed",
@@ -3058,7 +3058,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Your kit has a motor flag and a buzzer. Make a four-row log with two lead settings for each part. Your teacher checks each separate low-voltage board and sets the current limit. Unplug the supply before you change leads. Use the simulator for any swap your teacher will not allow. Compare the two rows for each part with arrows, notes or AAC.",
       "response": {
         "kind": "constructed",
@@ -3077,7 +3077,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A friend says a lead swap makes every device work in reverse. Check that idea with the class motor and buzzer. Use a board for each part. Your teacher sets a safe current. Turn off and unplug the supply before each swap. Only test the settings your teacher clears. Use the class model for any swap that is not safe. Draw a pair of results for each part. Use both pairs to answer your friend.",
       "response": {
         "kind": "constructed",
@@ -3096,7 +3096,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Your teacher gives you two matching iron cores and safe coil wire. With the teacher, wind 10 turns on one core and 20 on the other. Let the teacher run each coil for the same short time at the same safe current. Start with the same kind of clips on the same tray. Count the clips each coil lifts and show both counts.",
       "response": {
         "kind": "constructed",
@@ -3115,7 +3115,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Plan a fair clip test for coils with 15 and 30 turns. Use matching iron cores and coil wire. Your teacher checks the coils and switches on the same safe current for the same short time. Tell how you will start each coil at the same spot above the clips. Run the two tests and record the turn and clip counts.",
       "response": {
         "kind": "constructed",
@@ -3134,7 +3134,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A team says a coil with more turns lifts more clips. Check the claim with two matching iron cores and safe wire. Pick two turn counts your teacher clears. Wind both coils. Have your teacher run each coil twice for the same short time at the same safe current. Reset the same clip tray each time. Use the four counts to say what your tests support.",
       "response": {
         "kind": "constructed",
@@ -3153,7 +3153,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Make a quiz board with one question spot, one right answer spot and one wrong answer spot. First draw a path from a class cell through a lamp and the two touch leads. Show how the back wire joins the right pair. Leave the wrong path open. With the supply off, build your drawing or guide a helper. Let your teacher check it. Test and mark on or off for each pair.",
       "response": {
         "kind": "constructed",
@@ -3172,7 +3172,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Your question card says Which tool measures mass? The answer spots are scale and ruler. Draw a circuit for a low-voltage quiz board so the lamp lights for question plus scale and stays off for question plus ruler. Mark the two front contacts and their paths on the back. Build with the supply unplugged. After a teacher check, record both test results.",
       "response": {
         "kind": "constructed",
@@ -3191,7 +3191,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A quiz card asks Which tool reads air temperature? The right spot says thermometer. The wrong one says tape measure. A sketch links both answers to the question, so both would light the lamp. Draw your own fix to keep only one closed path. Build your drawing while the class supply is unplugged. Have the teacher check it. Test both pairs and mark why each lamp result fits the new path.",
       "response": {
         "kind": "constructed",
@@ -3210,7 +3210,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Clamp the class beam at the table edge with 20 cm past the edge. Put the catch tray under its tip. A helper puts the class test mass on the tip mark. Draw a before and after mark for the anchor and tell whether it moved.",
       "response": {
         "kind": "constructed",
@@ -3228,7 +3228,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A class has a beam, two approved clamps, a ruler and a tray. Set up a 20 cm overhang and use tape to make slip easy to see. Direct the helper to load the marked tip. Record both ruler and slip checks.",
       "response": {
         "kind": "constructed",
@@ -3246,7 +3246,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A setup sketch puts the weight 5 cm short of the tip and has no slip mark. Fix it to test a 20 cm cantilever. Use the class load once, over a tray with a helper. Show the result and explain why the old test would miss some failures.",
       "response": {
         "kind": "constructed",
@@ -3264,7 +3264,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A lever's effort arm is 18 cm and load arm is 6 cm. A pulley has two rope sections supporting the load. The load is 12 N; the lever needs 5 N and the pulley 7 N. Find ideal and measured ratios. The pulley wheel rubs the frame. Connect that fact to a gap.",
       "response": {
         "kind": "constructed",
@@ -3282,7 +3282,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A model lever has arms of 24 cm and 8 cm. Its 15 N load rises with a 6 N pull. A rig with three supporting rope sections lifts the same load with 7.5 N. Compare both designs; the force scale shakes by about 0.5 N.",
       "response": {
         "kind": "constructed",
@@ -3300,7 +3300,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A team says a lever with arms of 20 cm and 10 cm beats a pulley with four rope parts holding the load. The load is 16 N. The lever takes 9 N of effort, and the pulley takes 5 N. Find the ideal and measured ratios for both. How could a stiff axle hurt the pulley without changing which device won this test?",
       "response": {
         "kind": "constructed",
@@ -3318,7 +3318,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A ramp trial pulls at a steady 4 N for 3 m. The 10 N load rises 0.9 m. Calculate both works and efficiency. The runner scrapes the track; explain where some input goes.",
       "response": {
         "kind": "constructed",
@@ -3336,7 +3336,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A force scale reads 5 N along a 2 m ramp. A cart weighs 12 N and rises 0.6 m. Find useful work as a percent of pull work. Note why the ramp length should not be used for both.",
       "response": {
         "kind": "constructed",
@@ -3354,7 +3354,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A team writes 110% after using an angled spring scale. The recorded 4 N is the force along the direction of the pull, but only 3.5 N acts along the 4 m ramp. Load weight is 14 N and rise is 0.75 m. Recompute and annotate one source of error or loss.",
       "response": {
         "kind": "constructed",
@@ -3372,7 +3372,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A triangle has a pin at A on the left, a roller at B on the right and C above the middle. A small weight pulls down at C. Label AC, BC and AB as tension or compression. Test one diagonal with a flexible straw and the bottom member with taut string.",
       "response": {
         "kind": "constructed",
@@ -3390,7 +3390,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Draw an isosceles frame with bottom pins A and B, one free to roll side to side, and a load hanging at the top joint C. Predict what happens if the bottom member is string and a side member is a thin straw. Use a guarded small load to check both.",
       "response": {
         "kind": "constructed",
@@ -3408,7 +3408,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A triangle with base AB, peak C and a centered down load at C has a string on AC that goes slack. A partner says this proves AC is in tension. Rebuild with a flexible straw there and string on AB. Test with a helper and explain what each result says about all three members.",
       "response": {
         "kind": "constructed",
@@ -3426,7 +3426,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use identical bulbs in a checked low-voltage kit. Predict the brightness of the lamp alone, each lamp in series and each in parallel. With a helper, use a fixed light sensor to test all three layouts.",
       "response": {
         "kind": "constructed",
@@ -3444,7 +3444,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A class says two bulbs always share power in the same way and get dim. Use the same bulbs and safe power source in three setups. Test one bulb, two in a row, and two on branches. Turn off and unplug power before each change. Use the same marked spot for the light meter. Check the claim with the results.",
       "response": {
         "kind": "constructed",
@@ -3462,7 +3462,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Plan a blind comparison using three board labels for one bulb, two in a chain and two on branches. Predict an order first. A teacher switches power off between layouts and keeps the supply steady. Measure each lamp at the same sensor distance and use your data to identify a reading that needs a repeat.",
       "response": {
         "kind": "constructed",
@@ -3480,7 +3480,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "On a class board, put gears with 12, 24 and 12 teeth in a row. Mark each top tooth. Turn the first once clockwise. Predict how far and which way the next two turn, then check your marks.",
       "response": {
         "kind": "constructed",
@@ -3498,7 +3498,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The middle gear has 15 teeth, the driver 30 and the last 45. Before moving the kit, predict what all three marks do after three clockwise turns of the driver. Turn it and check each prediction.",
       "response": {
         "kind": "constructed",
@@ -3516,7 +3516,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A partner says the middle gear's size changes the ratio from the first to the last gear. Build rows using 20 teeth at the start and 40 at the end, with 10 teeth in the middle on one board and 30 on the other. Turn each input twice. Predict all marks before comparing.",
       "response": {
         "kind": "constructed",
@@ -3534,7 +3534,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Put a small block on the grip board. Mark its estimated center on the side and hang a vertical string from that mark. Predict when the string reaches the downhill edge as the board tilts. Raise the board slowly with a helper and record the first tip angle.",
       "response": {
         "kind": "constructed",
@@ -3552,7 +3552,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A narrow model has its center 6 cm above the board and 3 cm inward from its lower edge. Estimate the tip using tan θ = 3/6. Mark the point, then test slowly on a nonslip tray. Compare the predicted and observed angles.",
       "response": {
         "kind": "constructed",
@@ -3570,7 +3570,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A block holds one weight high and near the downhill side. Estimate its center and the angle where its vertical line leaves the footprint. Use a helper and slow tilt to test. Move the weight to a lower spot without moving its sideways position and repeat. Explain any change.",
       "response": {
         "kind": "constructed",
@@ -3588,7 +3588,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Three cards show a torn cord, a wet floor by a plugged lamp and an outlet strip full of too many loads. For each card choose one safe action you can take and one message for an adult.",
       "response": {
         "kind": "constructed",
@@ -3606,7 +3606,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A friend wants to unplug a wet fan, wrap tape on a frayed cord and add one more plug to an overloaded strip. Use stop, stay clear and tell an adult in a separate reply for each idea.",
       "response": {
         "kind": "constructed",
@@ -3624,7 +3624,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "At a fair, a cord has bare wire. Juice spills near a mixer that is plugged in. Too many things run from one outlet. Write a note for staff. Say what they should do now and what they should avoid.",
       "response": {
         "kind": "constructed",
@@ -3642,7 +3642,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use a low-voltage board that your teacher has checked. Show where the meter goes to read volts across a resistor. Ask the teacher to cut power before you change to the fused current test. Show the new meter spot. Log both readings and their units.",
       "response": {
         "kind": "constructed",
@@ -3660,7 +3660,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A sketch puts the volt meter in the loop and the current meter across the resistor. Fix both drawings. Take each reading on the class loop. Have your teacher cut power before you move any lead or change the meter.",
       "response": {
         "kind": "constructed",
@@ -3678,7 +3678,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A team switches from a volt test to a current test while the loop is live. Plan a safe way to make the change. Set up the loop your teacher has checked. Log the volts and current for the resistor. Why do the meter leads go in different spots?",
       "response": {
         "kind": "constructed",
@@ -3696,7 +3696,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "On a still bike drawing, mark the hand brake lever and rear wheel-and-axle. The front chainring has 36 teeth and the rear sprocket 18. With the freewheel engaged, predict rear turns for one full crank turn.",
       "response": {
         "kind": "constructed",
@@ -3714,7 +3714,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A bike drawing shows a brake handle, hub, 40-tooth chainring and two rear cogs of 20 and 10 teeth. Mark the lever and wheel-and-axle. Predict one-turn wheel travel as turns for each cog if the drive is engaged.",
       "response": {
         "kind": "constructed",
@@ -3732,7 +3732,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "An engaged trainer has 42 teeth at the crank and 21 at the rear. A note predicts half a rear turn per crank turn. Mark the lever and wheel-and-axle on a static sketch and check the claim by tracing how many chain links advance.",
       "response": {
         "kind": "constructed",
@@ -3750,7 +3750,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "In a teacher-approved 6 V kit, measure two resistors near 1 kΩ each. With power off connect them in series. Predict the middle voltage to ground using the measured values and verify it with a high-input meter.",
       "response": {
         "kind": "constructed",
@@ -3768,7 +3768,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use a regulated 9 V board with about 2 kΩ on top and 1 kΩ below. Power stays off while wiring. Record actual resistance, predict junction voltage and use a high-input voltmeter to test the divider. Explain why ground is your reference.",
       "response": {
         "kind": "constructed",
@@ -3786,7 +3786,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use two resistors near 3 kΩ and 1 kΩ. Swap their spots to make two ways to split 8 V. Use the checked low-voltage kit. Cut and unplug power before each swap. Predict and then read the volts at the middle. Use only the high-input meter as the load there.",
       "response": {
         "kind": "constructed",
@@ -3804,7 +3804,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Draw a ramp that sends a marble to a lever, then a second ramp that receives it from the lever cup. Build the three stages with the class kit. Run once over a catch tray. Mark the first miss or trace all successful handoffs.",
       "response": {
         "kind": "constructed",
@@ -3822,7 +3822,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Link a ramp, pivoting gate and channeled ramp in a sketch. Build the sequence using a small marble with a helper. Mark expected movement at each handoff. Test and compare where it actually goes to your arrows.",
       "response": {
         "kind": "constructed",
@@ -3840,7 +3840,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A marble chain has three stages. It reaches the lever tray but does not make it to the exit chute. Draw and build a version that can test where the transfer breaks. Add a mark at each input and output, then record the first failed link without changing two parts at once.",
       "response": {
         "kind": "constructed",
@@ -3858,7 +3858,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Roll two equal paper sheets into different column shapes with the same height. Use the same flat plates. A helper adds equal centered loads behind a screen. Record the first sideways buckle for each or say it reached the cap.",
       "response": {
         "kind": "constructed",
@@ -3876,7 +3876,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A round tube and folded square column use equal paper sheets and both stand 15 cm tall. Set them between the same plates behind the shield. Ask a helper to add equal small loads at the center. Log the first sideways bend and compare.",
       "response": {
         "kind": "constructed",
@@ -3894,7 +3894,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A team tests a shorter round column and a taller square one, then says shape alone explains the result. Rebuild with equal heights and sheets. Test behind a shield with centered equal steps and log each first visible sideways buckle. Explain what this design isolates.",
       "response": {
         "kind": "constructed",
@@ -3912,7 +3912,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use the class LED, fixed limit resistor and knob resistor. Draw them in one low-voltage loop. With power off, wire the knob as a variable resistor and get a teacher check. Log current and brightness at low, middle and high resistance.",
       "response": {
         "kind": "constructed",
@@ -3930,7 +3930,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A friend wants to swap the fixed limit resistor out when adding a knob. Draw and wire the safe board instead. Use three knob marks, log current in mA and brightness at one viewing distance, and explain the pattern.",
       "response": {
         "kind": "constructed",
@@ -3948,7 +3948,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Make an LED dimmer with the class kit. Use a knob that can change its resistance and a fixed part to keep the current safe. Predict the knob spots with the most and least current. Check three spots. Note current and how bright the light looks. Why might a dim light look off?",
       "response": {
         "kind": "constructed",
@@ -3966,7 +3966,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use the same loaded pivot. Pull at right angles first 5 cm from it and then 10 cm away. Read the force scale at the same turning point. Multiply each force by its arm length and compare.",
       "response": {
         "kind": "constructed",
@@ -3984,7 +3984,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The first mark is 0.12 m and the next 0.24 m from a fixed pivot. Use a teacher-set resisting torque. Predict a second reading if the first is 6 N, then measure and compare products.",
       "response": {
         "kind": "constructed",
@@ -4002,7 +4002,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A student tilts the scale at the outer mark and gets no clear force ratio. Fix the trial using the same resisting torque, perpendicular pulls at 8 cm and 16 cm, and matched starting motion. Calculate each measured moment and explain why the old test differed.",
       "response": {
         "kind": "constructed",
@@ -4020,7 +4020,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Weigh a baseline beam and its braced revision. Have a helper test both at the same span and load mark. Record the greatest safe held load and divide by each mass. Which gives more newtons per gram in your test?",
       "response": {
         "kind": "constructed",
@@ -4038,7 +4038,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Build a lighter version of a tabletop span and keep the load point fixed. Measure each model's mass and highest supported load in guarded, equal-step tests. Can the lighter model have a better ratio even if it holds less?",
       "response": {
         "kind": "constructed",
@@ -4056,7 +4056,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A class ranks the heavier model first because it held more. Test the baseline and revised designs at one span and load point. Use actual load-to-mass ratios to check the claim. Mark any cap result as at least that ratio.",
       "response": {
         "kind": "constructed",
@@ -4074,7 +4074,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Build two equal-height towers with one base difference. Use the same marked shake setting and a helper. Record how far each top moves or which falls. Explain what the change did in your trials.",
       "response": {
         "kind": "constructed",
@@ -4092,7 +4092,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Try a pair of matched towers at one shake speed. Add braces to only one. Use a grid behind both towers to mark their largest top shifts. Repeat with the same time and tell what the records suggest.",
       "response": {
         "kind": "constructed",
@@ -4110,7 +4110,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "One tower was shaken faster and also had a wider base. Design and run a fair comparison that keeps only the base width different. Mark the same top point on each and choose one observed outcome to compare.",
       "response": {
         "kind": "constructed",
@@ -4128,7 +4128,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Your teacher sets four safe voltages on one cool resistor. Record the matching currents. Plot voltage up the side and current in amps across the bottom. Find the slope and compare it to a 100 Ω label with 5% tolerance.",
       "response": {
         "kind": "constructed",
@@ -4146,7 +4146,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "On an approved board, log four V and I pairs without letting the resistor heat. Your meter displays mA. Convert to A, find the slope of V versus I and compare with a 220 Ω, 5% resistor.",
       "response": {
         "kind": "constructed",
@@ -4164,7 +4164,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A student plots current against volts and says the slope is in ohms. Take four safe readings on a resistor that stays at the same temperature. Make a graph. Find the resistance and compare it with the marked value and its allowed range.",
       "response": {
         "kind": "constructed",
@@ -4182,7 +4182,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use a teacher-set light sensor board. It turns a lamp on when its signal is above 2 V. Predict what covering the light sensor does if the signal rises with light. Record the actual signal and switch state with the cover off and on.",
       "response": {
         "kind": "constructed",
@@ -4200,7 +4200,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A low-voltage module uses a thermistor board whose signal falls as it warms. A teacher sets the comparator to turn on below 1.8 V. Predict the effect of warm versus room air, then measure each signal and output. Do not touch hot surfaces.",
       "response": {
         "kind": "constructed",
@@ -4218,7 +4218,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A light sensor triggers an LED at or above 2.5 V. Three screen positions should give low, near-threshold and high light. Use the approved board to log voltage and output at each. If the near point flickers, explain a likely reason and one repeat check.",
       "response": {
         "kind": "constructed",
@@ -4236,7 +4236,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Calculate series and parallel resistance for two 100 Ω parts. Wire each layout with no supply connected and measure across the two terminals. Compare with your calculations.",
       "response": {
         "kind": "constructed",
@@ -4254,7 +4254,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The same 120 Ω and 60 Ω resistors are placed end to end, then on two branches. Predict each terminal resistance and use a teacher-approved ohmmeter with no supply. Explain why the parallel reading should be below 60 Ω.",
       "response": {
         "kind": "constructed",
@@ -4272,7 +4272,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A network is measured as about 30 Ω. It uses 60 Ω and 60 Ω parts. A partner says the result is for series. Calculate both arrangements and build and measure each with the power disconnected. Use part tolerance to judge your match.",
       "response": {
         "kind": "constructed",
@@ -4290,7 +4290,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A lift must pass a brake test. A passes and costs 80 tokens with a 12 N lift; B fails and costs 40 with a 16 N lift; C passes and costs 60 with an 11 N lift. Compare the three and justify one safe pick.",
       "response": {
         "kind": "constructed",
@@ -4308,7 +4308,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A club must lift at least 15 N and requires a guard. Trials P: guard no, 20 N, $20. Q: guard yes, 15 N, $35. R: guard yes, 18 N, $42. Make a comparison table and recommend a device under $40.",
       "response": {
         "kind": "constructed",
@@ -4326,7 +4326,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Three lifting rigs have load/cost and drop-test results: X 24 N/$45/pass, Y 30 N/$40/fail, Z 20 N/$38/pass. Need at least 20 N and passing drop test. Show why the cheapest safe choice can differ from a maximum-load safe choice. Recommend one under an added $40 cap.",
       "response": {
         "kind": "constructed",
@@ -4344,7 +4344,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Two model towers must stand at least 25 cm, hold 3 N and use at most 8 material tokens. Measure both heights, use guarded load checks and total the lists. Mark every limit for each build and suggest a change if neither passes.",
       "response": {
         "kind": "constructed",
@@ -4362,7 +4362,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Build two class tower options for one 30 cm, 4 N and 12-token brief. With a helper measure height and apply the load behind the screen. Add each parts bill. Use a three-column pass grid to choose or revise.",
       "response": {
         "kind": "constructed",
@@ -4380,7 +4380,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A partner takes the height from tower A and load from B to claim the brief passes. Test two designs against at least 28 cm, 5 N and no more than 10 tokens. Make a row for each and propose a single next revision based on its own failure.",
       "response": {
         "kind": "constructed",
@@ -4398,7 +4398,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A lever has effort arm 30 cm and output arm 10 cm. Its output pulls down on the free end of a two-section pulley. Calculate each ideal advantage and the total. Draw what pulls down and what rises.",
       "response": {
         "kind": "constructed",
@@ -4416,7 +4416,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A 4 N pull acts on a lever with arms 24 cm and 8 cm. The lever output pulls down on the free end of a pulley with two supporting rope sections. Predict the ideal rope pull and lifted force. Trace the direction at both connections.",
       "response": {
         "kind": "constructed",
@@ -4434,7 +4434,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A teammate adds ideal ratios 4 and 2 and expects six times the hand force. A lever with 32 cm and 8 cm arms pulls the free pulley end down. Its two supporting sections lift the load. Find the correct overall advantage and explain the teammate's error by tracing a 5 N input.",
       "response": {
         "kind": "constructed",
@@ -4452,7 +4452,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A 5 V teacher-approved supply and LED with 2 V forward drop must stay at or below 15 mA. Choose 180, 220 or 330 Ω, selecting the smallest safe listed value. Check current with a fused meter on the approved board.",
       "response": {
         "kind": "constructed",
@@ -4470,7 +4470,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A regulated 6 V board has an LED that drops 2.2 V. Limit current to 10 mA. Compare 330, 390 and 470 Ω, choose the smallest safe nominal option and verify under teacher control.",
       "response": {
         "kind": "constructed",
@@ -4488,7 +4488,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "An LED may drop as little as 1.8 V from a regulated 5 V supply and its limit is 12 mA. Available resistors are 220, 270 and 330 Ω with ±5% tolerance. Choose the smallest that is safe at minimum resistance and verify with the approved fused meter.",
       "response": {
         "kind": "constructed",
@@ -4506,7 +4506,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A light beam sits on supports A at its left end and B at its right end. Its own weight acts at the center. A toy load sits near B. Draw down arrows for both weights and up arrows for both supports. Keep the supports so the loads lie between them. Which support takes more force?",
       "response": {
         "kind": "constructed",
@@ -4524,7 +4524,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A 1 m model beam weighs 4 N at its center and carries a 6 N point load 0.75 m from the left edge. Choose supports at the ends or at 0 and 0.5 m. Sketch forces and say which support carries more with your chosen layout.",
       "response": {
         "kind": "constructed",
@@ -4542,7 +4542,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "One plan puts both supports in the left half of a beam. Another puts them at both ends. The beam's 4 N weight acts at midpoint and the box weighs 12 N at three-quarters of the span. Sketch both and choose the layout that can balance with two upward supports. Which reaction is larger?",
       "response": {
         "kind": "constructed",
@@ -4560,7 +4560,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Design a tabletop lifter for a 6 N load that rises at least 8 cm with a pull of no more than 4 N. Sketch a two-section pulley and predict pull force. Use the class kit or guide a helper, then log actual load, rise and pull.",
       "response": {
         "kind": "constructed",
@@ -4578,7 +4578,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A model must lift 10 N by 5 cm with at most 4 N of hand force. Draw a lever or pulley system with ideal advantage of at least 2.5. Build it with approved parts and check each target with a ruler and force scale.",
       "response": {
         "kind": "constructed",
@@ -4596,7 +4596,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A sketch predicts that a 2-to-1 pulley will lift 12 N by 10 cm with at most 5 N of pull. Repair the proposal before you build. Sketch the revised device, then test or direct it under the full brief.",
       "response": {
         "kind": "constructed",
@@ -4614,7 +4614,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "In a bridge sketch a crate rests on a deck above two beams. The beams sit on pier caps, and the piers rest on footings in soil. Add arrows from the crate to the ground. Name each part passed.",
       "response": {
         "kind": "constructed",
@@ -4632,7 +4632,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A deck panel rests on a cross beam, which spans two main girders. Each girder is seated on end bearings above abutments with foundations. Draw how a cart load can reach the ground along both sides.",
       "response": {
         "kind": "constructed",
@@ -4650,7 +4650,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A diagram's arrows jump from a deck load straight into soil, skipping the hanger and tower. The deck attaches to hangers, hangers pull on a cable, and the cable bears on a tower and anchors. Trace a continuous path through those parts and note how the path branches into ground.",
       "response": {
         "kind": "constructed",
@@ -4668,7 +4668,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Draw supply positive through a resistor, switch and lamp back to negative. Build it on the approved board with power disconnected. Use continuity to test the jumpers and the switch path when shut. Check between the empty supply rails for a short.",
       "response": {
         "kind": "constructed",
@@ -4686,7 +4686,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "An approved breadboard has a break halfway along each power rail. Wire a resistor, lamp and switch in one loop from the drawing. With no supply, find which rail segments need a jumper, then check intended nodes and that the opposite rails are not bridged.",
       "response": {
         "kind": "constructed",
@@ -4704,7 +4704,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A class lamp board is unpowered. Its drawing has a resistor, switch and lamp in series, but a stray jumper may join plus and minus. Build or correct the layout. Log expected continuity of intended jumper nodes and test the isolated supply rails before any power.",
       "response": {
         "kind": "constructed",
@@ -4722,7 +4722,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A record shows resistor A at 2 V and 0.10 A, B at 4 V and 0.10 A. Each is rated 0.25 W. Calculate each power and pick a 0.5 W part of the same resistance for any one that is over rating.",
       "response": {
         "kind": "constructed",
@@ -4740,7 +4740,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Three test loads show 1.5 V at 0.2 A, 3 V at 0.1 A and 4 V at 0.04 A. Their ratings are 0.25 W, 0.5 W and 0.125 W. Which need higher-rated parts? Choose 0.25, 0.5 or 1 W ratings that meet the shown powers.",
       "response": {
         "kind": "constructed",
@@ -4758,7 +4758,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A circuit review asks for ratings at least 25% above measured power. R1 reads 3 V, 0.12 A and is marked 0.5 W. R2 reads 5 V, 0.09 A and is marked 0.5 W. Check both against the brief, and select a 0.5 or 1 W rated part of the same resistance if needed.",
       "response": {
         "kind": "constructed",
@@ -4776,7 +4776,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Run a low-voltage charging model with 1 kΩ and 1000 μF. Start near 0 V and use a 5 V source. Plot the readings at equal times and find where voltage first nears 3.15 V. Compare the time with RC.",
       "response": {
         "kind": "constructed",
@@ -4794,7 +4794,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use a charging simulation with 2 kΩ and 500 μF. Reset to near zero and use a 4 V source. Take at least five time readings. Mark 63% of the steady value and estimate the crossing between readings. Compare with R times C.",
       "response": {
         "kind": "constructed",
@@ -4812,7 +4812,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A graph maker marks 63% of the final value but starts an RC model well above zero. Reset it, set R = 2.5 kΩ and C = 800 μF, and plot a clean rise. Find a threshold time and explain why the initial level mattered.",
       "response": {
         "kind": "constructed",
@@ -4830,7 +4830,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Guarded pull records give paper 12 N on 2 mm², plastic 18 N on 3 mm² and cloth 15 N on 5 mm². Calculate peak nominal stress and rank. Why could the measured section cause error?",
       "response": {
         "kind": "constructed",
@@ -4848,7 +4848,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Three strips have the same 2 mm width. Thickness and peak loads are paper 0.5 mm/5 N, plastic 1 mm/16 N, cloth 1.5 mm/12 N. Use matched grip records to find and rank peak stress.",
       "response": {
         "kind": "constructed",
@@ -4866,7 +4866,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A note ranks plastic highest just because its pull reached 24 N. Test records give paper 12 N on 1.5 mm², plastic 24 N on 4 mm² and cloth 20 N on 5 mm². Compare nominal stresses. A cloth strip slipped in one grip; what does that limit?",
       "response": {
         "kind": "constructed",
@@ -4884,7 +4884,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A 10 N pull on a truss points up and right. Its angle is 30° above the positive x-axis. Find x and y parts with signs. Check the arrow's length.",
       "response": {
         "kind": "constructed",
@@ -4902,7 +4902,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A member force of 20 N points 60° below the positive horizontal. Give both components, then use them to check direction and original length.",
       "response": {
         "kind": "constructed",
@@ -4920,7 +4920,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A 13 N arrow points up and left along a 5–12–13 triangle with horizontal leg 5. Someone records (+5, +12). Correct the components and report the angle from positive x.",
       "response": {
         "kind": "constructed",
@@ -4938,7 +4938,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Build a symmetric roof model with 24 cm span and 5 cm rise. The ridge sits above center. Calculate each sloped member and check the two supports and ridge after building.",
       "response": {
         "kind": "constructed",
@@ -4956,7 +4956,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A model roof drawing requires a 30 cm base and 8 cm rise. Use the right triangle at each half to size the sides. Build both and record whether the ridge sits above the center between the marked supports.",
       "response": {
         "kind": "constructed",
@@ -4974,7 +4974,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A partner cuts both slopes to 19 cm for a 32 cm span and 12 cm rise. Check the size before building. Make the corrected triangle and report which mismatch would appear with the old cut.",
       "response": {
         "kind": "constructed",
@@ -4992,7 +4992,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Look at the arch card. It shows two feet with a gap, one long roof, and a small block on the roof. Use four blocks to make it. You can show a helper where they go.",
       "response": {
         "kind": "constructed",
@@ -5011,7 +5011,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The card shows an arch. A block sits at the left end of its roof. The roof rests on two feet. This car fits in the gap on the card. Make the four-block arch. Push the car through.",
       "response": {
         "kind": "constructed",
@@ -5030,7 +5030,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The card shows a long roof, two feet, and a cap on the right end. This copy has the cap on the left. The feet also touch. Fix the four blocks. Show each fix on the card.",
       "response": {
         "kind": "constructed",
@@ -5049,7 +5049,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Make a block pen for the toy pig. This card is as wide as the pig. Each wall must reach the line on the card. Use the card to check all walls and gaps.",
       "response": {
         "kind": "constructed",
@@ -5068,7 +5068,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Build a pen for this toy sheep. The card shows the sheep width and a wall height line. Slide the card round all four sides. Mark each side that passes both checks.",
       "response": {
         "kind": "constructed",
@@ -5087,7 +5087,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The toy calf pen has a low wall and a wide gap. Use this card to find both spots. Its line is the wall height. Its width is the calf width. Fix both spots, then check the whole pen.",
       "response": {
         "kind": "constructed",
@@ -5106,7 +5106,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Put the same two blocks on each base. Ask a helper to tip the tray to the same stop for each base. Which base stays in its tape mark? Point or use the stay card.",
       "response": {
         "kind": "constructed",
@@ -5125,7 +5125,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Each base has a tape mark. Put the same two blocks on each base. A helper tips the tray to the same stop each time. Which base stayed in its mark? Which slid out? Match the cards.",
       "response": {
         "kind": "constructed",
@@ -5144,7 +5144,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "One base slid past its tape mark. Put the same two blocks on each base in turn. Ask a helper to tip the tray to the same stop each time. Pick a base for the blocks. Show how the tape mark helped.",
       "response": {
         "kind": "constructed",
@@ -5163,7 +5163,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A child using a chair with wheels wants to reach the play table. The path has a step. The new path must be smooth all the way to the table. The class can use four mats at most. Fill three cards: the block in the way, what the new path must do, and the limit on mats.",
       "response": {
         "kind": "constructed",
@@ -5182,7 +5182,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A child who uses a walker wants to get to the sand table. The path has deep gravel where its feet sink. A new path must let the child reach the table with the walker. The class can spend up to 30 dollars. Make a short design brief. Label the problem, the sign of success, and the cost cap.",
       "response": {
         "kind": "constructed",
@@ -5201,7 +5201,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "One group says that a shade spot is done if it costs less than 20 dollars. A child asked for shade at the game table because sun shines on the cards. The shade must cover the whole table at noon. Fix the group's brief. Mark the obstacle, what counts as success, and what the group can spend.",
       "response": {
         "kind": "constructed",
@@ -5220,7 +5220,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A clay ball needs a safe ride in a box. A good pack keeps the ball in the middle after a shake and leaves no dent after a short drop. Each plan can use three paper pads at most. Sketch two ways to place the pads. For each plan, mark how you think it will do on both checks and count the pads.",
       "response": {
         "kind": "constructed",
@@ -5239,7 +5239,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Make two pack plans for a chalk piece that will ride in the same box. Each plan may use up to four scraps of soft card. The chalk must stay in its marked zone after a shake and have no crack after a drop. Show both plans in a chart. For each, show how the card helps on each check and state the count of scraps.",
       "response": {
         "kind": "constructed",
@@ -5258,7 +5258,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A small model egg rolls in its box and chips on a drop. It must stay in its mark on a shake and show no new chip on a short drop. Each pack may use one strip of tape and up to five foam bits. Draw two distinct plans. Compare them on both checks. Pick a plan to test first and use the same limits for both.",
       "response": {
         "kind": "constructed",
@@ -5278,7 +5278,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Two stick decks cross the same gap. Deck A bent at the middle on the third mass. Deck B bent at the middle on the fifth mass. Pick one change to Deck B for the next test. Draw where it goes and use the two test notes to show why.",
       "response": {
         "kind": "constructed",
@@ -5297,7 +5297,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Two decks have the same gap and load marks. Deck A split at its left seam on load four. Deck B held that same load. On load five its left seam began to peel. Use the two records to choose one fix for Deck B. Sketch the fix and show how it would help the weak spot.",
       "response": {
         "kind": "constructed",
@@ -5316,7 +5316,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Deck A sagged at the center with four masses. Deck B had a stiff center, but its right end slipped at five masses. The decks used the same gap and load spot. Keep Deck B's strong part. Choose one change for the next test. Sketch it and use each record to show why you put it there.",
       "response": {
         "kind": "constructed",
@@ -5335,7 +5335,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Two paper decks are the same size and use the same card. One has one layer and the other has two. Plan a fair load test. Put the supports at one gap and mark one load spot for both decks. Show the one thing you plan to change and what you will count.",
       "response": {
         "kind": "constructed",
@@ -5354,7 +5354,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "You have two decks made from the same card. One is twice as thick as the other. Plan a test to find which holds more. Draw where the supports and the load go. State what stays the same and what changes. Show when you will stop counting the load.",
       "response": {
         "kind": "constructed",
@@ -5373,7 +5373,7 @@
       "gradeBand": "3",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A test put the thick deck on a short gap and the thin deck on a wide gap. It also put the load near one end on just the thick deck. Redraw the test so it checks thickness. Mark both support spots and the load spot. State how you will use equal masses to get a result for each deck.",
       "response": {
         "kind": "constructed",
@@ -5392,7 +5392,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A toy cart ramp must fit on a 40 cm board. The cart must reach the base in 3 seconds or less and stop in 10 cm or less. The test team makes these guesses. A has a smooth run and a rough end: 37 cm long, 2 seconds, 8 cm to stop. B is short and slick: 30 cm, 2 seconds, 13 cm to stop. C has a long rough end: 44 cm, 3 seconds, 5 cm to stop. Make a check grid for all three ramps. Mark a feature of each that may help it meet one goal.",
       "response": {
         "kind": "constructed",
@@ -5411,7 +5411,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Three model ramps guide a cart to a bin. The class needs a ramp no more than 32 cm long. It must move the cart to the bin in 5 seconds or less. At most 1 cart in 5 may miss the bin. The team gives its best guesses. P has side rails and a soft pad: 32 cm, 6 seconds, no misses. Q has a smooth track and one guide rail: 29 cm, 4 seconds, 1 miss. R has a steep track and no rails: 28 cm, 3 seconds, 3 misses. Compare the three ramps using the same checks. For each ramp, name one feature that may help it pass a check.",
       "response": {
         "kind": "constructed",
@@ -5430,7 +5430,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A display needs a model ramp for a cart. The ramp must fit in 45 cm. It must guide the cart to a stop zone in 6 seconds or less. The cart must land in the zone on at least 4 of 5 runs. Here are the team's guesses. X has a rough mat: 41 cm, 7 seconds, 5 hits. Y has rails and a smooth deck: 45 cm, 6 seconds, 4 hits. Z has a steep deck with a short side rail: 43 cm, 4 seconds, 3 hits. Use a grid or notes to compare all three. Link a feature of each ramp to one goal. Pick one ramp to test first and say what the test might still show.",
       "response": {
         "kind": "constructed",
@@ -5450,7 +5450,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Two card roof frames start the same. One gets two card braces. One stays bare. Plan a load test. Show where the same bag goes on each roof. Mark which part of the build changes and what you would watch.",
       "response": {
         "kind": "constructed",
@@ -5469,7 +5469,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The class has two matchstick roof frames. Both use sticks from the same pack. You can add stick braces to one frame. Plan a fair test to see if braces cut down on sag. Draw where you will put the test load. Explain how you will make both trials match.",
       "response": {
         "kind": "constructed",
@@ -5488,7 +5488,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A team used a braced card roof and a bare wood roof. It put a heavy load on just the card roof. Fix the trial so the team can find what bracing does. Draw two new roof plans and label the load spot. Say what will be the same and what you will record.",
       "response": {
         "kind": "constructed",
@@ -5508,7 +5508,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A model shelf has taped joints at the left and right ends. Mark which joint you think will open first. Watch through the class shield as a helper sets on small bags. Stop the test at the first change. Mark the spot that changed and say if it matched your first mark.",
       "response": {
         "kind": "constructed",
@@ -5527,7 +5527,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Look at the paper chair model. A tape seam joins the seat to each side. Put a dot where you think a seam will open under load. Watch from behind the shield while a helper adds the class loads. Log the first change you see and compare it with your dot.",
       "response": {
         "kind": "constructed",
@@ -5546,7 +5546,7 @@
       "gradeBand": "4",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The base of a model sign has two taped joints. One connects the post to the foot. One connects a brace to the foot. Mark the joint you expect to open first and give one reason. A helper adds the loads behind a shield. Watch for the first change. Record what you see, then state what your test says about your guess.",
       "response": {
         "kind": "constructed",
@@ -5566,7 +5566,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The class wants a model screen that traps at least 8 of 10 beads. It can use up to two mesh sheets. Filter A used one sheet and trapped 7. Filter B used two sheets and trapped 9. Pick a filter for the class. Cite a test result and the sheet limit in your note.",
       "response": {
         "kind": "constructed",
@@ -5585,7 +5585,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Two model filters caught paper bits in a class test. To pass, a filter must catch at least 9 of 12 bits and cost at most $3. Filter P caught 11 and cost $4. Filter Q caught 9 and cost $3. Make a short pitch for one filter. Use the test count and cost rule. Say why the other test result does not change your pick.",
       "response": {
         "kind": "constructed",
@@ -5604,7 +5604,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The team must choose one model filter to trap at least 14 of 16 bits. It may use up to three pads. It should also send at least 80 mL of water through in one minute. Filter S used two pads, trapped 15 bits, and let 78 mL through. Filter T used three pads, trapped 14 bits, and let 83 mL through. Tell the team which one to use. Cite a measured result and the pad limit. Explain a trade-off in the choice.",
       "response": {
         "kind": "constructed",
@@ -5623,7 +5623,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The class tested two model wind flags on the same fan setting. The flag must turn at least 10 times in 20 seconds and stay on its stand. A turned 12 times and its stand slid 5 cm. B turned 11 times and did not slide. Draw one change to A. Mark the test number that led you to that change.",
       "response": {
         "kind": "constructed",
@@ -5642,7 +5642,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Two model lifts used the same load and the same test time. The lift must rise 15 cm in 10 seconds or less. After it stops, it must drop by no more than 1 cm. Lift A rose 15 cm in 8 seconds, then fell 4 cm. Lift B rose 15 cm in 9 seconds, then fell 1 cm. Choose a part of A to revise. Show the result that led to your change and why that part is a good target.",
       "response": {
         "kind": "constructed",
@@ -5661,7 +5661,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Two model carts went down the same track. Each carried the same block and started at the same mark. A cart must take no more than 5 seconds and the block must slide no more than 2 cm. Cart L took 4 seconds and its block slid 6 cm. Cart M took 5 seconds and its block slid 1 cm. Plan one change to L. Mark the part in a sketch. Cite the failed result and name one result to check again after the change.",
       "response": {
         "kind": "constructed",
@@ -5680,7 +5680,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Test a small block sled on the class track. Mark one start point. Let the sled go with no push and record how far it goes. Put the class felt strip under the sled. Keep the track, start point, and load the same. Run it again. Record both distances and draw one change to try next if the goal is a short stop.",
       "response": {
         "kind": "constructed",
@@ -5699,7 +5699,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Use the class fan and two sails for one model cart. The sail shapes differ, but they use the same sheet material and mount. Your goal is to travel as far as you can in five seconds. Test both shapes from one start line. Set the fan in one spot and use one speed. Log both distances. Use the result to plan one revision for the cart.",
       "response": {
         "kind": "constructed",
@@ -5718,7 +5718,7 @@
       "gradeBand": "5",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A model landing pad should slow a small ball so it bounces less. Use the class drop guide and two pads. One pad has a soft top and the other has a firm top. The pads match in size and thickness. Drop the same ball from the same height. Log the bounce height for three drops per pad. Use the results to draw one pad change. Tell why your change is worth the next test.",
       "response": {
         "kind": "constructed",
@@ -5737,7 +5737,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "This toy car must cross a gap. Look at the two ends of the path. Use shapes to show one tool that could help it cross. You can draw the tool too.",
       "response": {
         "kind": "constructed",
@@ -5756,7 +5756,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The toy dog is on one side of a gap. The path on the far side is higher. Draw a tool that could get the dog across. Or put shapes on the mat. Trace how the dog would move.",
       "response": {
         "kind": "constructed",
@@ -5775,7 +5775,7 @@
       "gradeBand": "1",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The toy bug needs to cross. The gap must stay clear below for a boat. Use shapes or a sketch to show one tool for the bug. Point to where the bug goes and where the boat can go.",
       "response": {
         "kind": "constructed",
@@ -5794,7 +5794,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The wide and narrow boats use the same paper. They are the same length and height. Chips went in the middle each time. The wide boat held four chips without sinking. The narrow boat held two. Match the test cards to the boat pictures. Point to a change to try on the narrow boat.",
       "response": {
         "kind": "constructed",
@@ -5813,7 +5813,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Match the boat test cards to the two boats. They have the same floor shape. The low sides let water in with three chips. The tall sides kept water out with three chips. Point to a change for the boat that let water in.",
       "response": {
         "kind": "constructed",
@@ -5832,7 +5832,7 @@
       "gradeBand": "2",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Both boats use the same paper, length, and side height. Chips went in the middle. Both boats floated with two chips. With four, the wide boat floated and the narrow boat sank. Match the test cards to the boats. What change could help the narrow boat hold four chips?",
       "response": {
         "kind": "constructed",
@@ -5851,7 +5851,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The toy duck falls out of its cart. What do you need to ask about the cart? Pick a question card. One shows a duck safe in the cart. One shows a cart with a star for its name.",
       "response": {
         "kind": "constructed",
@@ -5870,7 +5870,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The toy dog slips out of its cart. Pick a card, sign, or use your talk tool to ask what the cart must do. One card asks if the dog must stay in as the cart rolls. One asks where the dog fell.",
       "response": {
         "kind": "constructed",
@@ -5889,7 +5889,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The toy bear stays in its cart on a straight path. It falls out at the turn. One card asks what must stay in on a turn. One asks the cart color. Pick a card or ask your own question.",
       "response": {
         "kind": "constructed",
@@ -5908,7 +5908,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A packet says 20 people each need 3 L of drinking water daily. The village can spend at most 80 tokens. A caretaker has common tools and one hour of training. Write capacity, upkeep, cost and training rules and link each to a packet fact.",
       "response": {
         "kind": "constructed",
@@ -5926,7 +5926,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A center needs 50 L of drinking water each day. It has $120 for a model. A helper checks it once a week. New staff get 30 minutes to train. Set four clear rules for water, care, cost and training. Link each rule to a fact.",
       "response": {
         "kind": "constructed",
@@ -5944,7 +5944,7 @@
       "gradeBand": "9",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A packet says 18 users need 4 L each per day, a site has only hand tools, material allowance is 140 tokens, and new helpers have two hours to train. A draft says high capacity, cheap and easy. Rewrite it as four testable rules and label which data support each.",
       "response": {
         "kind": "constructed",
@@ -5962,7 +5962,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A school needs a cart to move boxes through a 78 cm doorway. The tray must carry 12 kg. A strap must hold the boxes in place. The tray and strap stay within the base width. The cap is $120. Base A is 72 cm wide, has tray slots 30 cm apart, and costs $55. Base B is 82 cm wide, has slots 25 cm apart, and costs $45. Tray P fits 30 cm slots, holds 15 kg, has loop mounts, and costs $48. Tray Q fits 30 cm slots, holds 10 kg, has loop mounts, and costs $35. Tray R fits 25 cm slots, holds 15 kg, has ring mounts, and costs $44. A fitted tray and its secured load stay within the base width. The loop strap costs $15 and the ring strap costs $12. Split the cart problem into smaller jobs. Use a labeled sketch, notes, or your communication device to show which parts you would join, where they connect, and how the full cart meets the four rules.",
       "response": {
         "kind": "constructed",
@@ -5982,7 +5982,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A school greenhouse needs a system to save at least 24 liters of rain for plants and keep overflow off its path. The roof outlet is 25 mm. A test storm supplies 42 liters in all and up to 8 liters per minute. The tank starts empty. Pipe A costs $32, has a 25 mm inlet and outlet, and carries up to 6 liters per minute. Pipe B costs $45, has a 25 mm inlet and 32 mm outlet, and carries up to 10 liters per minute. The 30-liter tank costs $95 and has a 32 mm inlet. The 45-liter tank costs $110 and has a 25 mm inlet. Both tanks have built-in overflow ports and accept 10 liters per minute. Either overflow kit fits either tank. One kit costs $36 and leads to a gravel bed that can take 20 liters in all at up to 10 liters per minute. A $10 kit leads to the path. The cap is $180. Make one plan. Label the smaller problems, show how the parts connect, and explain which pipe you would choose and why. Give the results you would expect in a full storm test. Use notes, a flow chart, or your communication device.",
       "response": {
         "kind": "constructed",
@@ -6002,7 +6002,7 @@
       "gradeBand": "10",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A research shed needs a heat warning for each of two seed cabinets. Staff must know which cabinet got too warm or lost its sensor link. The system must work for six hours during a power cut. Cabinet A sends a 5 V signal. Cabinet B sends a 12 V signal. The two sensors use 3 W in all. A two-input hub uses 3 W and takes only 5 V signals. It marks each input separately and sends distinct heat and lost-link alerts to its display. An adapter changes the 12 V signal to 5 V, carries heat and link status, and uses 1 W. The display uses 2 W. Two backup packs provide either 54 Wh or 72 Wh of usable energy and can supply all the required voltages. The 54 Wh pack costs less. All loads run for the whole cut. First, design the system with the least costly pack that meets the rules. Label the smaller problems and how their solutions connect. Then revise the plan if the only available display uses 4 W. Show which part you would change and why. Describe a test that checks the final system's power, cabinet labels, and lost-link alerts. You can use a diagram, short notes, or your communication device.",
       "response": {
         "kind": "constructed",
@@ -6022,7 +6022,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A rural town is considering a van stop on the main road. Its checklist ranks safety first, service reliability second, and cost third. Below those are access to the clinic, space for the town’s weekly market tradition, runoff, and appearance in that order. The stop costs $8,000 against a $10,000 cap. The trial met the service target. It gives clinic access, leaves the market space open, passed its runoff test with a gravel drain, and matches nearby shelters. The town requires a marked crossing where riders cross fast traffic. This stop has no marked crossing. Mark one finding beside each criterion. Should the plan go ahead as proposed? Mark the finding that most affects your choice. Use a chart, notes, or your communication device.",
       "response": {
         "kind": "constructed",
@@ -6041,7 +6041,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Two rural bus proposals meet the town’s minimum rules. The review panel scored seven criteria from 0 to 2, where 2 is best. In order, the criteria are safety, reliable trips, cost, access for workers, keeping the festival route open, runoff, and fit with nearby buildings. Give those criteria weights of 6, 5, 4, 3, 2, 1 and 1. Plan A scored 2, 2, 0, 2, 1, 1 and 1. Plan B scored 2, 1, 2, 1, 2, 2 and 2. Use the weighted rubric to choose a plan. Mark the trade-off that decides your recommendation. You can use a grid or a communication device.",
       "response": {
         "kind": "constructed",
@@ -6060,7 +6060,7 @@
       "gradeBand": "11",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A rural board scores two pickup loops from 0 to 2, where 2 is best. Its criteria in order are safety, reliable trips, cost, access to the food shop, access for a seasonal gathering, floodplain impact, and appearance. The current weights are 6, 5, 4, 3, 2, 1 and 1. Loop P scores 2, 2, 1, 2, 1, 0 and 1. Loop Q scores 2, 1, 2, 0, 2, 2 and 1. A new floodplain survey keeps the ratings the same, but the board may give floodplain impact a weight of 4. Use the rubric to choose a plan under each set of weights. Find the smallest whole-number weight for floodplain impact that switches your recommendation. Mark the gain and loss you would report to the board. You can use a grid or a communication device.",
       "response": {
         "kind": "constructed",
@@ -6079,7 +6079,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A coupled runoff and traffic spreadsheet compares one drainage grate at a time. Old grate costs 40 tokens, leaves two roads flooded and adds 8 travel minutes. New grate costs 65, leaves one road flooded and adds 4 minutes. Run both input settings. Cap is 70 and delay limit 5. Trace how the changed water result affects travel.",
       "response": {
         "kind": "constructed",
@@ -6097,7 +6097,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A model uses a drain setting d. A project costs 20 + 15d. Flooded roads equal 5 - d, and extra travel is 3 minutes for each flooded road. Run d = 1 and 3. A budget of 70 and delay limit of 7 apply. Explain the pathway.",
       "response": {
         "kind": "constructed",
@@ -6115,7 +6115,7 @@
       "gradeBand": "12",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "In a coupled simulation, a channel setting c reduces closed routes from 6 to 6-c. Delay is 2 minutes per closure plus 3 minutes if the river route also floods, which occurs at c > 3. Cost is 25c. Run c=3 and 4. Cap is 100 and travel delay must be at most 6. Compare the trade-off.",
       "response": {
         "kind": "constructed",
@@ -6133,7 +6133,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Watch cubes fall from a tray. Point to the card that asks what must stay on it. Then match the answer to the spill. Pick a new tray card: cubes stay on, or cubes fall.",
       "response": {
         "kind": "constructed",
@@ -6152,7 +6152,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A helper tips the tray a bit. The cubes with dots spill. The plain cubes stay. Ask what the tray must hold. Point to what spilled. Pick the tray goal: hold all cubes, or hold just the plain cubes.",
       "response": {
         "kind": "constructed",
@@ -6171,7 +6171,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "On the flat desk, all the cubes stay on. At the small tilt, some cubes fall. Ask what must stay on the tray. Mark the test where the need shows up. Pick the goal card: hold cubes on the flat desk, or hold cubes at the tilt too.",
       "response": {
         "kind": "constructed",
@@ -6190,7 +6190,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "This toy car slips off the flat tray. Build an edge with foam blocks. Put the blocks where the car slips off. Point to the edge that can stop the car.",
       "response": {
         "kind": "constructed",
@@ -6209,7 +6209,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A toy ball slips off the left side of a tilted tray. Build or draw a new edge that can stop it. Show how your edge keeps the ball on the tray.",
       "response": {
         "kind": "constructed",
@@ -6228,7 +6228,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The toy bus slips off at the front on one turn and at the side on the next. Fix both spots on the tray. Make or draw your fix. Trace where you think the bus will stop in each test.",
       "response": {
         "kind": "constructed",
@@ -6247,7 +6247,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The hut stayed in wind from the left and slid in wind from the right. The tent slid in wind from the left and stayed in wind from the right. Match each shelter picture to its test card. Point to one stay and one slide on each card.",
       "response": {
         "kind": "constructed",
@@ -6266,7 +6266,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Wind from the door made the hut with the round roof slide. Wind from the back made it stay. The hut with the sharp roof stayed in wind from the door. It slid in wind from the back. Match each hut to a test card. Show both results on each card.",
       "response": {
         "kind": "constructed",
@@ -6285,7 +6285,7 @@
       "gradeBand": "K",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "The round hut stayed in wind from the left and front. It slid in wind from the right. The square hut stayed in wind from the right. It slid in wind from the left and front. Match each hut to its test card. Mark one stay and one slide for each. Which hut would you use for front wind?",
       "response": {
         "kind": "constructed",
@@ -6304,7 +6304,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A tabletop roof needs to collect at least 80 mL from a test pour. It must use at most four card sheets and cost no more than 6 tokens. Make a three-line design brief. Mark which rule is a performance threshold and which are limits.",
       "response": {
         "kind": "constructed",
@@ -6322,7 +6322,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A model gutter should save most of a 150 mL pour, fit on a 25 cm board and use at most 60 cm of tape. Set a number for what most means and turn the brief into rules a class can check.",
       "response": {
         "kind": "constructed",
@@ -6340,7 +6340,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A client says a roof model should work well and stay cheap. Class test pours are 200 mL, the roof slot is 35 cm wide and the materials fund is 12 tokens. Write one fair success threshold and two limits, then explain how to check each without changing the brief.",
       "response": {
         "kind": "constructed",
@@ -6358,7 +6358,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Two waiting spots were tested in the same sun and rain. Shade gave a surface of 31 C and 15 mL of runoff. The open slab gave 42 C and 35 mL. Set one heat limit and one runoff limit that separate the two tested outcomes. Label the mechanism each limit addresses.",
       "response": {
         "kind": "constructed",
@@ -6376,7 +6376,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A model compares shade cloth (32 C, 40 mL runoff), porous ground (39 C, 15 mL) and both together (33 C, 18 mL). The waiting area must pass a heat check and a water check. Use the data to specify cutoffs that the combined plan meets but each single change misses one.",
       "response": {
         "kind": "constructed",
@@ -6394,7 +6394,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "All layouts face 10 minutes of sun and a 100 mL rain test. A gives 40 °C and 18 mL. B gives 33 °C and 32 mL. C gives 35 °C and 19 mL. Set one cap for heat and one for rain. Let only C pass both. Why could one mean score hide a failed test?",
       "response": {
         "kind": "constructed",
@@ -6412,7 +6412,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Roof A scores 4 for load and 2 for stability. Roof B scores 3 for load and 4 for stability. Put both into the same grid and add their scores. Which ranks higher?",
       "response": {
         "kind": "constructed",
@@ -6430,7 +6430,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Tests give model P 5 load points and 2 stability points; Q gets 3 and 4. Make the same two-column chart for each. Explain how you would report the ranking under equal points.",
       "response": {
         "kind": "constructed",
@@ -6448,7 +6448,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A school values stability twice as much as load. Roof X has load 5 and stability 2. Y has load 3 and stability 4. Make a common weighted grid. Compare with equal weights and show whether the ranking changes.",
       "response": {
         "kind": "constructed",
@@ -6466,7 +6466,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A bridge needs to hold 8 N and cost at most 10 tokens. A costs 8 and holds 7; B costs 9 and holds 11; C costs 10 and holds 9. Cross out failures. Rank the survivors on held load and explain.",
       "response": {
         "kind": "constructed",
@@ -6484,7 +6484,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A club can spend 12 tokens and needs a bridge to hold 9 N. Test options are P 13 tokens and 16 N, Q 10 and 10 N, R 12 and 14 N, S 8 and 8 N. Rank affordable options that meet the required load by their margin above 9 N.",
       "response": {
         "kind": "constructed",
@@ -6502,7 +6502,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A plan ranks the strongest bridge first without reading the budget. Cap is 11 tokens and load floor is 10 N. Trials A, B, C, D give cost/load of 14/20, 11/13, 8/12, and 6/8. Fix the ranking and explain whether lowering the load floor to 8 N changes the strongest allowed design.",
       "response": {
         "kind": "constructed",
@@ -6520,7 +6520,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Shield A has strong ribs but lets heat through. B has foam and blocks heat but bends. C is thin and does poorly on both. Pick the feature to use for each goal and sketch a mixed shield to test.",
       "response": {
         "kind": "constructed",
@@ -6538,7 +6538,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Test records list ribs: 8 N, 9 C rise; foam: 4 N, 3 C rise; thin card: 3 N, 12 C rise. Goal is at least 7 N and at most 5 C rise. Combine features and say what to check.",
       "response": {
         "kind": "constructed",
@@ -6556,7 +6556,7 @@
       "gradeBand": "7",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Three trials show grid ribs hold 9 N with 7 C rise, a foil skin holds 4 N with 4 C rise, and air pockets hold 5 N with 3 C rise. Need 8 N and 4 C or less. Choose a strength feature and the best observed heat feature. Predict one trade-off of combining them.",
       "response": {
         "kind": "constructed",
@@ -6574,7 +6574,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A catchment tray must leave at most 25 mL in the runoff cup after one set pour. Run the model and record the cup volume. Change only the surface cover, repeat from the same start state and check the target.",
       "response": {
         "kind": "constructed",
@@ -6592,7 +6592,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Test an existing gutter model with a 120 mL pour and a goal of at least 95 mL in the collection cup. After a first run choose one feature to change based on lost water. Repeat the same timed pour and compare.",
       "response": {
         "kind": "constructed",
@@ -6610,7 +6610,7 @@
       "gradeBand": "8",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A prior catch tray held 72 mL, but the brief calls for 85 mL from a 100 mL pour. Use the current model to reproduce a baseline. Change one feature and repeat twice at the same tilt and timing. Does one passing run show stable performance?",
       "response": {
         "kind": "constructed",
@@ -6628,7 +6628,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Build a sloped tray with a changeable flat cover and a catch cup. Use one smooth sheet and one rough sheet. Pour the same cup of water from the same place and collect for the same time. Record both volumes and choose a change aimed at less runoff.",
       "response": {
         "kind": "constructed",
@@ -6646,7 +6646,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "Make a tray model with interchangeable sealed and porous covers. Start both dry and add 100 mL of water at the same rate. Repeat each cover once and log captured runoff in mL. The goal is no more than 30 mL; name one next change based on your records.",
       "response": {
         "kind": "constructed",
@@ -6664,7 +6664,7 @@
       "gradeBand": "6",
       "subject": "engineering",
       "provenance": "ai_drafted",
-      "reviewer": null,
+      "reviewer": "owner-attested:2026-11-06",
       "prompt": "A team changed the slope as well as the top layer. Make a tray with a top layer you can swap and a cup to catch the flow. Match the slope, water amount, pour time, and start wetness. Use both test logs to pick the next change. What is still unclear?",
       "response": {
         "kind": "constructed",

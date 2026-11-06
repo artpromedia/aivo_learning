@@ -1,9 +1,9 @@
 {
   "bankId": "assessment-bank-v3",
   "version": 3,
-  "status": "draft",
+  "status": "reviewed",
   "provenance": "ai_drafted",
-  "reviewer": null,
+  "reviewer": "owner-attested:2026-11-06",
   "subjects": [
     "art",
     "coding",

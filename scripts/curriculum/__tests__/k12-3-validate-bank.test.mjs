@@ -83,6 +83,44 @@ test("requires exact draft status and forbids approvals and calibration metadata
   assert.match(errors, /unexpected field calibration/);
 });
 
+const ATTESTED = "owner-attested:2026-11-06";
+
+function reviewedBank(items = [draftItem({ reviewer: ATTESTED })]) {
+  return { ...draftBank(items), status: "reviewed", reviewer: ATTESTED };
+}
+
+test("accepts a reviewed bank whose bank and every item carry the review record", () => {
+  assert.deepEqual(validateDraftBank(reviewedBank(), catalogue), []);
+});
+
+test("a reviewed bank may not hold an unreviewed item or an empty review record", () => {
+  const partial = reviewedBank([draftItem({ reviewer: null })]);
+  assert.match(validateDraftBank(partial, catalogue).join("\n"), /items\[0\].*reviewer must name the review record in a reviewed bank/);
+  for (const reviewer of [null, "", "   ", 7]) {
+    assert.match(validateDraftBank({ ...reviewedBank(), reviewer }, catalogue).join("\n"), /^bank: reviewer must name the review record/m);
+  }
+  assert.match(validateDraftBank(reviewedBank([draftItem({ reviewer: "TODO" })]), catalogue).join("\n"), /reviewer: placeholder text/);
+});
+
+test("review never rewrites provenance, and a draft bank still forbids reviewers", () => {
+  const relabelled = reviewedBank([draftItem({ reviewer: ATTESTED, provenance: "human_authored" })]);
+  relabelled.provenance = "human_approved";
+  const errors = validateDraftBank(relabelled, catalogue).join("\n");
+  assert.match(errors, /^bank: provenance must be ai_drafted/m);
+  assert.match(errors, /items\[0\].*provenance must be ai_drafted/);
+  assert.match(validateDraftBank(draftBank([draftItem({ reviewer: ATTESTED })]), catalogue).join("\n"), /reviewer must be null/);
+  assert.match(validateDraftBank({ ...draftBank(), reviewer: ATTESTED }, catalogue).join("\n"), /^bank: reviewer must be null/m);
+});
+
+test("only the exact draft and reviewed states exist", () => {
+  for (const status of ["approved", "Reviewed", "production", undefined]) {
+    const errors = validateDraftBank({ ...reviewedBank(), status }, catalogue).join("\n");
+    assert.match(errors, /status must be draft or reviewed/);
+    // An unknown status gets the strict draft reviewer rule, never the reviewed one.
+    assert.match(errors, /reviewer must be null/);
+  }
+});
+
 test("rejects aliases and catalogue skills outside the complete linked K–12 scope", () => {
   assert.match(validateDraftBank(draftBank([draftItem({ skillId: "CCSS.MATH.4.NBT.A.3" })]), catalogue).join("\n"), /complete K–12 skill/);
   for (const fields of [{ universeRefs: [] }, { gradeBand: "PreK" }, { gradeBand: "ADULT" }, { prerequisites: [] }, { summary: "" }]) {
