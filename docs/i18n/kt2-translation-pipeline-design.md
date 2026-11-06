@@ -158,8 +158,9 @@ need. The script writes files that an operator commits for review.
    review), oldest first. Within a wave, units go by domain order and id.
 3. **Draft** (step 2), unit by unit. For each unit, all nine target
    locales are drafted before the next unit starts (step 6). Requests are
-   chunked per unit and locale (at most 25 fields or 6,000 English
-   characters), to stay inside the gateway's caps.
+   chunked per unit and locale (at most 20 fields or 3,000 English
+   characters), so the prompt and the answer stay inside the gateway's caps
+   (32,000 prompt characters, 4,096 completion tokens).
 4. **Check** (step 3) every draft (section 4). The back-translation call is
    made only for drafts that passed the other checks.
 5. **Save** (steps 4 and 5):
@@ -212,8 +213,9 @@ and checks that every string is either:
 - a glossary term.
 
 A back-translation request may carry only the draft text just produced for
-that unit and path. Both providers call the assertion before doing
-anything. The gateway body always sends `learner_id: null`,
+that unit and path. The run calls the assertion before every provider
+call, whichever provider it is. The gateway provider also checks its wire
+body (`assertGatewayBody`): it always sends `learner_id: null`,
 `governed_context: null` and `third_party_ai_consent: false`. Tests assert
 all of this on the wire body.
 
@@ -302,11 +304,13 @@ pass.
 | `glossary` | glossary spans (do-not-translate terms, tutor and brand names) appear verbatim. A domain term whose locale slot is `{ text, status: "approved" \| "published" }` must be used where the English uses the term. No slot is filled today, so the second half has nothing to enforce yet. |
 | `length` | display width (East Asian wide and fullwidth characters and emoji count 2, combining marks 0) is at most `max(factor × English width, English width + slack)`. Short fields (labels, choices, titles, chips, or English of 3 words or fewer) use 1.6 and 12; prose uses 2.0 and 24. |
 | `reading_level` | estimated for the target language; see below. |
-| `language` | the draft is in the target language: for zh, ja, ko, ar and hi, at least half the letters outside protected spans are in the locale's script; for es, fr, de and pt, a draft identical to English fails unless it is in `IDENTICAL_ALLOWED` or has fewer than two words outside protected spans. |
+| `language` | the draft is in the target language, measured on the letters outside protected spans, not counting Greek letters (maths notation; no target locale is Greek) or, for zh, ja, ko, ar and hi, Latin tokens of 3 letters or fewer that the English has verbatim (cm, kg, DNA). For zh, ja, ko, ar and hi, at least half the counted letters are in the locale's script, when the English has 4 or more counted letters. For es, fr, de and pt, a draft identical to English fails unless it is in `IDENTICAL_ALLOWED` or has fewer than two words outside protected spans. |
 | `back_translation` | the draft translated back to English through the same provider is compared with the English: F1 over content-word stems, numbers included, must be at least 0.4 when the English has 3 or more content words. |
 
 `language` is not in the prompt's list. It is needed because a draft that
 echoes the English passes the back-translation check with similarity 1.
+It does not catch an echo made only of short words ("Tap the dog") in a
+non-Latin locale.
 
 **Reading level, per locale.** Fields under 8 English words are
 `not_applicable`, because these formulas are meaningless on short strings.
@@ -330,8 +334,10 @@ The rule:
   bound, at least 1, as in `k12-quality-check.mjs`.
 - For every locale, the draft fails if it has fewer sentences than an
   English text of two or more sentences (sentences merged).
-- For ja, the draft fails if more than 35% of its Japanese characters are
-  kanji in a unit for grade 6 or below, or more than 50% above it.
+- For ja, the draft fails if its kanji share (kanji over kanji and kana)
+  is above the limit for the unit's lowest grade: 0.30 for grades 1–2,
+  0.40 for 3–4, 0.50 for 5–6 and 0.60 above. Children learn kanji grade by
+  grade, so early-grade text is mostly kana.
 
 **Limits, stated plainly.** Syllables come from vowel-cluster heuristics.
 French silent e, Spanish hiatus and German compounds are approximate.
@@ -372,8 +378,9 @@ the same interface, so the fake makes it testable.
     "provider": "ai-svc-gateway",
     "startedAt": "…", "finishedAt": "…",
     "limits": { "units": 20, "maxCostCents": null, "selfHostedOnly": false },
+    "stoppedBy": "limit",
     "totals": {
-      "unitsQueued": 0, "unitsDrafted": 0, "skipped": { "english_review_unrecorded": 0 },
+      "units": 0, "unitsQueued": 0, "skipped": { "english_review_unrecorded": 0 },
       "fieldDrafts": 0, "passed": 0, "failed": 0, "failedByCheck": {}, "markedStale": 0,
       "draftCalls": 0, "backTranslationCalls": 0, "sourceCharacters": 0,
       "promptTokens": 0, "completionTokens": 0, "costCents": 0, "reviewWrites": 0
@@ -381,14 +388,17 @@ the same interface, so the fake makes it testable.
     "cells": [
       { "locale": "es", "subject": "math", "layer": "items", "domain": "items",
         "units": 0, "fieldDrafts": 0, "passed": 0, "failed": 0, "markedStale": 0,
-        "sourceCharacters": 0, "promptTokens": 0, "completionTokens": 0, "costCents": 0 }
+        "draftCalls": 0, "backTranslationCalls": 0, "sourceCharacters": 0,
+        "promptTokens": 0, "completionTokens": 0, "costCents": 0 }
     ]
   }
   ```
 
   Tokens and cost come only from the gateway's `usage`; the fake reports
   zero. A dry run writes its summary only to the output directory, so the
-  data directory holds live runs only.
+  data directory holds live runs only. `stoppedBy` is `limit`, `max_cost`,
+  `provider_refused` (a 4xx from the gateway, which every later call would
+  meet) or null.
 - **Integration point for K-T0** (step 7): `@aivo/content-variants/server`
   exports:
   - `readTranslationRuns(dataDir?)`: every valid summary, plus issues for
@@ -487,7 +497,7 @@ Exit codes:
     `english_review_unrecorded` and marking-required units skipped.
   - A dry run with `--limit` into a temp copy of the data writes valid
     files that pass `content-variants-check`, with no reviewer set.
-  - A second run drafts nothing.
+  - A second run redrafts nothing the first run saved.
   - `--write` against the package's own data is refused.
   - `--live` is refused without its flag, configuration and contract.
 
