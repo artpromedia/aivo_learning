@@ -129,6 +129,11 @@ function measurement(subjectKey: string, overrides: Partial<SubjectMeasurement> 
   };
 }
 
+/** K-T4: the same record, naming the language its items were served in. */
+function measuredIn(m: SubjectMeasurement, language: string): SubjectMeasurement {
+  return { ...m, lineage: { ...m.lineage, measuredInLanguage: language } };
+}
+
 /** A calibrated point (test-only artifact) with sufficient evidence. */
 const readingPointMeasurement = measurement("reading", {
   standardError: 0.3,
@@ -212,7 +217,8 @@ function synthesisRevision(overrides: Partial<FamilyProjectionRevision> = {}): F
     assessmentMethod: "adaptive-baseline-2pl/elo-sgd-3pl/1.0.0",
     calibrationVersion: "baseline-core@v2.0.0",
     academicPlacements: {
-      math: placement({ confidence: null, measurement: measurement("math") }),
+      // K-T4: measured in Spanish (synthetic) — the language reaches the report.
+      math: placement({ confidence: null, measurement: measuredIn(measurement("math"), "es") }),
       reading: placement({
         confidence: null,
         calibration: "point",
@@ -425,6 +431,13 @@ test("2.0 shape: the rich synthesis revision validates, keeps 1.0 fields and car
   assert.equal(writing.bandLabel, "3-5", "the 1.0 field is unchanged");
   assert.equal(writing.precisionReason, "no_validated_cut_scores");
 
+  // K-T4: each placement says the language it was measured in — the record's
+  // own (math, es), English for a record or row written before K-T4.
+  assert.equal(math.measuredInLanguage, "es");
+  assert.equal(reading.measuredInLanguage, "en");
+  assert.equal(writing.measuredInLanguage, "en");
+  assert.equal(placementOf(view, "science").measuredInLanguage, "en");
+
   // The adult-reported synthesis moved off communicationProfile.
   assert.equal(view.communicationProfile, null, "no measured Speech section exists");
   assert.equal(view.reportedCommunication?.aacAvailable, true);
@@ -455,6 +468,23 @@ test("the shared web golden IS this projector's output, and the closed response 
   } finally {
     await app.close();
   }
+});
+
+test("K-T4: an unmeasured placement says no language; every placement is measured in exactly one", () => {
+  const view = project(
+    input({
+      revision: synthesisRevision({
+        academicPlacements: {
+          math: placement({ bandLabel: null, currentIndependentLevel: null, measurement: undefined }),
+          reading: placement({ confidence: null, measurement: measuredIn(readingPointMeasurement, "es") }),
+        },
+      }),
+    }),
+  );
+  assert.equal(placementOf(view, "math").precision.kind, "unmeasured");
+  assert.equal(placementOf(view, "math").measuredInLanguage, null);
+  assert.equal(placementOf(view, "reading").measuredInLanguage, "es");
+  for (const p of view.academicPlacements) assert.ok("measuredInLanguage" in p, p.subjectKey);
 });
 
 test("θ, SE, information and lineage never reach the family wire", () => {

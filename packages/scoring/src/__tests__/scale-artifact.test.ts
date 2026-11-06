@@ -254,6 +254,41 @@ describe("isArtifactApplicable", () => {
       expect(isArtifactApplicable(testOnlyArtifact(), ctx(over))).toBe(false);
     });
   }
+
+  // K-T4: a scale study is never pooled across languages.
+  describe("an artifact that names no language", () => {
+    const languageFree = (): ValidatedScaleArtifact => {
+      const r = validateScaleArtifact(
+        resign({ ...raw(), applicability: { ...raw().applicability, contentLanguages: null } }),
+        TEST_CTX,
+      );
+      if (!r.ok) throw new Error(`fixture invalid: ${r.errors.join(", ")}`);
+      return r.artifact;
+    };
+
+    it("covers a measurement in the source language, and one whose language was never recorded", () => {
+      expect(isArtifactApplicable(languageFree(), ctx({ contentLanguage: "en" }))).toBe(true);
+      expect(isArtifactApplicable(languageFree(), ctx({ contentLanguage: null }))).toBe(true);
+    });
+
+    it("never covers a measurement in another language", () => {
+      expect(scaleArtifactApplicabilityProblems(languageFree(), ctx({ contentLanguage: "es" }))).toEqual([
+        "content_language_not_covered",
+      ]);
+    });
+
+    it("a measurement in another language needs an artifact that lists that language", () => {
+      const r = validateScaleArtifact(
+        resign({ ...raw(), applicability: { ...raw().applicability, contentLanguages: ["es"] } }),
+        TEST_CTX,
+      );
+      if (!r.ok) throw new Error(r.errors.join(", "));
+      expect(isArtifactApplicable(r.artifact, ctx({ contentLanguage: "es" }))).toBe(true);
+      expect(scaleArtifactApplicabilityProblems(r.artifact, ctx({ contentLanguage: "en" }))).toEqual([
+        "content_language_not_covered",
+      ]);
+    });
+  });
 });
 
 describe("resolveMeasurementClaim — a point only when everything holds", () => {

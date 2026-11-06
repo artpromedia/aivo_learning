@@ -45,14 +45,21 @@ export {
   missingLocaleManifests,
   parseLocaleManifest,
   parseVariantFile,
+  placementStateProblems,
   unclassifiedFields,
   validateLocaleVariants,
   type LocaleValidation,
   type ParsedVariantFile,
   type UnitsByDomain,
 } from "./validate.js";
-export { REVIEWED_ONLY_DOMAINS, resolveUnit, resolveUnitGroup, servingGateFromDecision } from "./resolve.js";
-export { markStale, reviewWrites, type ReviewWrite, type StaleChange } from "./maintain.js";
+export {
+  REVIEWED_ONLY_DOMAINS,
+  resolvePlacementItem,
+  resolveUnit,
+  resolveUnitGroup,
+  servingGateFromDecision,
+} from "./resolve.js";
+export { PLACEMENT_PATH, markStale, reviewWrites, type ReviewWrite, type StaleChange } from "./maintain.js";
 export {
   DEFAULT_DATA_DIR,
   createVariantStore,

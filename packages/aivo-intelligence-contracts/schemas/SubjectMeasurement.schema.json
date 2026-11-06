@@ -412,6 +412,10 @@
                 "enrolled_grade_ladder",
                 "legacy_unrecorded"
               ]
+            },
+            "measuredInLanguage": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
             }
           },
           "required": [

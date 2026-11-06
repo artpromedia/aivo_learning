@@ -2719,6 +2719,8 @@ export const subjectMeasurementSchema = z
         bankContentHash: id.nullable(),
         seed: z.number().finite(),
         seedSource: z.enum(MEASUREMENT_SEED_SOURCES),
+        /* K-T4: absent on records written before K-T4 (all English). */
+        measuredInLanguage: languageCode.optional(),
       })
       .strict(),
   })
@@ -2922,6 +2924,8 @@ export const familyAcademicPlacementV2Schema = z
     subdomain: z.enum(ELA_SUBDOMAIN_KEYS).optional(),
     source: z.enum(FAMILY_PLACEMENT_SOURCES),
     baselineScope: z.enum(BASELINE_SCOPES),
+    /* K-T4: the language the placement was measured in; null when nothing was measured. */
+    measuredInLanguage: languageCode.nullable().optional(),
   })
   .strict()
   /* A legacy umbrella `ela` key is the historical READING key (same rule as legacyInferredCoverage). */

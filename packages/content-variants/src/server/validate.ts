@@ -7,12 +7,16 @@
  * origin without provider and model; a unit in two shards; a variant on a
  * field that is not translatable; a machine draft or reviewed variant in a
  * unit whose marking is not confirmed; a protected span missing from a
- * current variant.
+ * current variant. K-T4, item units: a missing or malformed placement block
+ * (review state, per-locale calibration; `placementStateProblems`), and a
+ * `reviewed` placement item with a field that is not reviewed
+ * (`placement_review_incomplete`).
  *
  * Warnings: a variant whose `sourceHash` no longer matches the English but
- * is not marked `stale` (`stale_unmarked`; `markStale` fixes it), and a
+ * is not marked `stale` (`stale_unmarked`; `markStale` fixes it), a
  * variant whose unit or path no longer exists (`orphan_unit`,
- * `orphan_field`).
+ * `orphan_field`), and a placement review made against older English
+ * (`placement_review_stale`).
  *
  * Nothing here writes or sets a reviewer.
  */
@@ -20,6 +24,8 @@ import {
   CONTENT_DOMAINS,
   CONTENT_VARIANTS_SCHEMA,
   LOCALE_MANIFEST_SCHEMA,
+  PLACEMENT_CALIBRATION_STATUSES,
+  PLACEMENT_REVIEW_STATES,
   SOURCE_LOCALE,
   TARGET_LOCALES,
   VARIANT_ORIGINS,
@@ -28,10 +34,14 @@ import {
   type ContentUnit,
   type FieldVariant,
   type LocaleManifest,
+  type PlacementCalibration,
+  type PlacementItemState,
+  type UnitVariants,
   type VariantFile,
   type VariantIssue,
 } from "../types.js";
 import { isCanonicalFieldPath } from "../field-path.js";
+import { calibrationLabel } from "../placement.js";
 import { SOURCE_HASH_PATTERN } from "./hash.js";
 import { missingProtectedSpans } from "./protect.js";
 import { SHARD_NAME, isIsoTime, isRecord, nonBlank } from "./util.js";
@@ -66,6 +76,69 @@ export function fieldVariantProblems(value: unknown): string[] {
   if (value.status === "machine_draft") {
     if (value.origin !== "machine") problems.push("a machine_draft variant has origin machine");
     if (value.reviewer !== null || value.reviewedAt !== null) problems.push("a machine_draft variant has no reviewer");
+  }
+  return problems;
+}
+
+const PLACEMENT_KEYS = ["reviewState", "reviewer", "reviewedAt", "reviewedUnitHash", "calibration"] as const;
+const UNCALIBRATED_KEYS = ["status", "locale", "label"] as const;
+const CALIBRATED_KEYS = ["status", "locale", "label", "difficulty", "sampleSize", "runId", "calibratedAt"] as const;
+
+function keyProblems(value: Record<string, unknown>, keys: readonly string[], prefix: string): string[] {
+  const problems: string[] = [];
+  for (const key of Object.keys(value)) if (!keys.includes(key)) problems.push(`unexpected key ${prefix}${key}`);
+  for (const key of keys) if (!(key in value)) problems.push(`missing key ${prefix}${key}`);
+  return problems;
+}
+
+/**
+ * Shape and review rules of an item unit's `placement` block (K-T4), in the
+ * variant file of `locale` (empty = valid). The calibration must be this
+ * locale's own: a statistic from another language is refused.
+ */
+export function placementStateProblems(value: unknown, locale: string): string[] {
+  if (!isRecord(value)) return ["placement must be an object"];
+  const problems = keyProblems(value, PLACEMENT_KEYS, "");
+  if (!(PLACEMENT_REVIEW_STATES as readonly unknown[]).includes(value.reviewState)) {
+    problems.push(`placement.reviewState must be one of ${PLACEMENT_REVIEW_STATES.join(", ")}`);
+  }
+  if (value.reviewer !== null && !nonBlank(value.reviewer)) problems.push("placement.reviewer must be null or a non-empty string");
+  if (value.reviewedAt !== null && !isIsoTime(value.reviewedAt)) problems.push("placement.reviewedAt must be null or an ISO-8601 time");
+  if (value.reviewedUnitHash !== null && (typeof value.reviewedUnitHash !== "string" || !SOURCE_HASH_PATTERN.test(value.reviewedUnitHash))) {
+    problems.push("placement.reviewedUnitHash must be null or sha256:<64 hex>");
+  }
+  if (value.reviewState === "draft" && (value.reviewer !== null || value.reviewedAt !== null || value.reviewedUnitHash !== null)) {
+    problems.push("a draft placement item has no reviewer, reviewedAt or reviewedUnitHash");
+  }
+  if (value.reviewState === "reviewed" && (!nonBlank(value.reviewer) || !isIsoTime(value.reviewedAt) || typeof value.reviewedUnitHash !== "string")) {
+    problems.push("a reviewed placement item needs the reviewer, reviewedAt and reviewedUnitHash the review console records");
+  }
+  const calibration = value.calibration;
+  if (!isRecord(calibration)) {
+    problems.push("placement.calibration must be an object");
+    return problems;
+  }
+  if (!(PLACEMENT_CALIBRATION_STATUSES as readonly unknown[]).includes(calibration.status)) {
+    problems.push(`placement.calibration.status must be one of ${PLACEMENT_CALIBRATION_STATUSES.join(", ")}`);
+    return problems;
+  }
+  const status = calibration.status as PlacementCalibration["status"];
+  problems.push(...keyProblems(calibration, status === "calibrated" ? CALIBRATED_KEYS : UNCALIBRATED_KEYS, "placement.calibration."));
+  if (calibration.locale !== locale) {
+    problems.push(`placement.calibration.locale must be ${locale}: a statistic from another language is never used`);
+  }
+  if (calibration.label !== calibrationLabel(status, locale)) {
+    problems.push(`placement.calibration.label must be "${calibrationLabel(status, locale)}"`);
+  }
+  if (status === "calibrated") {
+    if (typeof calibration.difficulty !== "number" || !Number.isFinite(calibration.difficulty)) {
+      problems.push("placement.calibration.difficulty must be a finite number");
+    }
+    if (!Number.isInteger(calibration.sampleSize) || (calibration.sampleSize as number) < 1) {
+      problems.push("placement.calibration.sampleSize must be an integer of at least 1");
+    }
+    if (!nonBlank(calibration.runId)) problems.push("placement.calibration.runId must be a non-empty string");
+    if (!isIsoTime(calibration.calibratedAt)) problems.push("placement.calibration.calibratedAt must be an ISO-8601 time");
   }
   return problems;
 }
@@ -113,10 +186,34 @@ export function parseVariantFile(
 
   let rejected = 0;
   const units: VariantFile["units"] = {};
+  // K-T4: an item unit also carries its placement block (required there, and
+  // nowhere else). A unit whose block fails is left out whole: its text
+  // would serve without the review state that decides placement.
+  const isItems = expected.domain === "items";
+  const unitKeys = isItems ? ["fields", "placement"] : ["fields"];
   for (const [unitId, unit] of Object.entries(raw.units)) {
-    if (!isRecord(unit) || !isRecord(unit.fields) || Object.keys(unit).some((k) => k !== "fields")) {
-      err("unit_shape", "a unit entry is { fields: { <path>: variant } }", unitId);
+    if (!isRecord(unit) || !isRecord(unit.fields) || Object.keys(unit).some((k) => !unitKeys.includes(k))) {
+      err(
+        "unit_shape",
+        isItems
+          ? "an item unit entry is { fields: { <path>: variant }, placement: { … } }"
+          : "a unit entry is { fields: { <path>: variant } }",
+        unitId,
+      );
       continue;
+    }
+    let placement: PlacementItemState | undefined;
+    if (isItems) {
+      if (!("placement" in unit)) {
+        err("placement_missing", "an item unit records its placement review state and calibration (initialPlacementState)", unitId);
+        continue;
+      }
+      const problems = placementStateProblems(unit.placement, expected.locale);
+      if (problems.length > 0) {
+        for (const problem of problems) err("placement_shape", problem, unitId);
+        continue;
+      }
+      placement = unit.placement as PlacementItemState;
     }
     const fields: Record<string, FieldVariant> = {};
     for (const [path, variant] of Object.entries(unit.fields)) {
@@ -133,7 +230,9 @@ export function parseVariantFile(
       }
       fields[path] = variant as FieldVariant;
     }
-    units[unitId] = { fields };
+    const entry: UnitVariants = { fields };
+    if (placement) entry.placement = placement;
+    units[unitId] = entry;
   }
   return {
     parsed: {
@@ -167,6 +266,8 @@ export interface LocaleValidation {
   issues: VariantIssue[];
   /** Per domain: units with variants and variants by status (stale counts hash mismatches too). */
   stats: Record<ContentDomain, { units: number; machine_draft: number; reviewed: number; stale: number }>;
+  /** K-T4: item units by placement review state and calibration status. */
+  placement: { draft: number; reviewed: number; uncalibrated: number; calibrated: number };
 }
 
 function emptyStats(): LocaleValidation["stats"] {
@@ -185,6 +286,7 @@ export function validateLocaleVariants(args: {
 }): LocaleValidation {
   const issues: VariantIssue[] = [];
   const stats = emptyStats();
+  const placementStats: LocaleValidation["placement"] = { draft: 0, reviewed: 0, uncalibrated: 0, calibrated: 0 };
   const seen = new Map<string, string>();
   const warn = args.strict ? "error" : "warning";
 
@@ -260,9 +362,58 @@ export function validateLocaleVariants(args: {
           });
         }
       }
+      if (unitVariants.placement) {
+        issues.push(...placementCrossCheck(unit, unitVariants, warn, base));
+        placementStats[unitVariants.placement.reviewState] += 1;
+        placementStats[unitVariants.placement.calibration.status] += 1;
+      }
     }
   }
-  return { locale: args.locale, issues, stats };
+  return { locale: args.locale, issues, stats, placement: placementStats };
+}
+
+/**
+ * K-T4: a placement item may be `reviewed` only when every translatable
+ * English field has a current reviewed variant (error), and only for the
+ * English it was reviewed against (`reviewedUnitHash`; a warning like
+ * `stale_unmarked`, error with --strict — the resolver refuses it at serve
+ * time either way).
+ */
+function placementCrossCheck(
+  unit: ContentUnit,
+  variants: UnitVariants,
+  warn: "error" | "warning",
+  base: { locale: string; domain: ContentDomain; file: string },
+): VariantIssue[] {
+  const placement = variants.placement!;
+  if (placement.reviewState !== "reviewed") return [];
+  const issues: VariantIssue[] = [];
+  const unreviewed = unit.fields
+    .filter((f) => f.role === "translatable")
+    .filter((f) => {
+      const v = variants.fields[f.path];
+      return !v || v.status !== "reviewed" || v.sourceHash !== f.sourceHash;
+    })
+    .map((f) => f.path);
+  if (unreviewed.length > 0) {
+    issues.push({
+      code: "placement_review_incomplete",
+      severity: "error",
+      detail: `a reviewed placement item needs a current reviewed variant for every translatable field; not reviewed: ${unreviewed.join(", ")}`,
+      ...base,
+      unitId: unit.unitId,
+    });
+  }
+  if (placement.reviewedUnitHash !== unit.unitSourceHash) {
+    issues.push({
+      code: "placement_review_stale",
+      severity: warn,
+      detail: "the English item changed after its placement review; it serves English until it is reviewed again",
+      ...base,
+      unitId: unit.unitId,
+    });
+  }
+  return issues;
 }
 
 /** Every target locale must ship a manifest (the scaffold). */

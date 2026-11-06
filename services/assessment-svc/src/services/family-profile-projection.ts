@@ -81,6 +81,7 @@ import {
   subjectMeasurementSchema,
 } from "@aivo/aivo-intelligence-contracts/schema";
 import { BASELINE_EVIDENCE_MAX_AGE_DAYS } from "@aivo/scoring";
+import { measuredInLanguageOf } from "./measured-in-language.js";
 import {
   DISCOVERY_COVERAGE_BLUEPRINT_V1,
   DISCOVERY_COVERAGE_BLUEPRINT_V1_HASH,
@@ -891,6 +892,10 @@ function projectFamilyPlacement(
     ...(area === "ela" ? { subdomain: assignment?.subdomain ?? "reading" } : {}),
     source,
     baselineScope: area !== null ? "in_blueprint" : "out_of_blueprint",
+    // K-T4: the language the placement was measured in, so the report can
+    // say so — the record's, English for a pre-K-T4 measurement, null when
+    // nothing was measured.
+    measuredInLanguage: claim.kind === "unmeasured" ? null : measuredInLanguageOf(measurement, true),
   };
 }
 

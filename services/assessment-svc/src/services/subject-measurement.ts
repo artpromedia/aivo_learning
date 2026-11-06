@@ -130,6 +130,14 @@ export interface MeasurementBankFacts {
   bankVersion: string;
   bankContentHash: string | null;
   contentLanguage: string | null;
+  /**
+   * K-T4: the language each canonical subject's items were served in
+   * (`measuredInLanguageBySubject`). A subject absent here was measured in
+   * `contentLanguage`. Recorded on the lineage and used for the scale
+   * artifact's language rule, so a study in one language never lends a
+   * claim to a measurement in another.
+   */
+  measuredInLanguageBySubject?: Readonly<Record<string, string>>;
 }
 
 export interface BuildSubjectMeasurementsInput {
@@ -167,6 +175,7 @@ export function buildSubjectMeasurements(input: BuildSubjectMeasurementsInput): 
   };
   for (const [subjectKey, estimate] of Object.entries(input.estimates)) {
     if (!isAcademicPlacementSubject(subjectKey)) continue;
+    const measuredInLanguage = input.bank.measuredInLanguageBySubject?.[subjectKey] ?? input.bank.contentLanguage;
     const assignment = discoveryAreaForSubject(subjectKey);
     const area = assignment && (assignment.area === "math" || assignment.area === "ela") ? assignment.area : null;
     const subdomain = area === "ela" ? assignment?.subdomain : undefined;
@@ -190,7 +199,7 @@ export function buildSubjectMeasurements(input: BuildSubjectMeasurementsInput): 
         estimatorVersion: estimate.estimatorVersion,
       },
       artifact,
-      context,
+      context: { ...context, contentLanguage: measuredInLanguage },
       enrolledBand: input.enrolledBand,
     };
     const claim: MeasurementClaim = resolveMeasurementClaimDetail(claimInput).claim;
@@ -262,6 +271,7 @@ export function buildSubjectMeasurements(input: BuildSubjectMeasurementsInput): 
         bankContentHash: input.bank.bankContentHash,
         seed: SUBJECT_ESTIMATE_SEED,
         seedSource: SUBJECT_ESTIMATE_SEED_SOURCE,
+        ...(measuredInLanguage ? { measuredInLanguage } : {}),
       },
     };
     const record: PersistedSubjectEstimate = operational ? { ...common, operational } : { ...common, operational: null };

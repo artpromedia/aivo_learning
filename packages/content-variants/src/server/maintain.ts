@@ -7,9 +7,14 @@
  *   reviewer it did not have, so a pipeline run can prove it set no
  *   reviewer and marked nothing reviewed. Only the review console writes
  *   those fields. Re-drafting a stale text clears its reviewer, which is
- *   allowed.
+ *   allowed. K-T4: it also lists an item's placement block that became
+ *   `reviewed` or gained a reviewer, and a per-locale calibration that was
+ *   recorded.
  */
-import type { ContentUnit, FieldVariant, VariantFile } from "../types.js";
+import type { ContentUnit, FieldVariant, PlacementItemState, VariantFile } from "../types.js";
+
+/** The `path` a placement-block review write is reported under. */
+export const PLACEMENT_PATH = "$placement";
 
 export interface StaleChange {
   unitId: string;
@@ -68,9 +73,34 @@ export function reviewWrites(before: readonly VariantFile[], after: readonly Var
       for (const [path, variant] of Object.entries(unit.fields)) previous.set(key(file.locale, file.domain, unitId, path), variant);
     }
   }
+  const previousPlacement = new Map<string, PlacementItemState>();
+  for (const file of before) {
+    for (const [unitId, unit] of Object.entries(file.units)) {
+      if (unit.placement) previousPlacement.set(key(file.locale, file.domain, unitId, PLACEMENT_PATH), unit.placement);
+    }
+  }
   const writes: ReviewWrite[] = [];
   for (const file of after) {
     for (const [unitId, unit] of Object.entries(file.units)) {
+      // K-T4: the item-level placement review and the per-locale calibration
+      // are written only by the review console and the reviewed calibration
+      // step, never by a pipeline run.
+      if (unit.placement) {
+        const old = previousPlacement.get(key(file.locale, file.domain, unitId, PLACEMENT_PATH));
+        const p = unit.placement;
+        if (p.reviewState === "reviewed" && old?.reviewState !== "reviewed") {
+          writes.push({ locale: file.locale, unitId, path: PLACEMENT_PATH, detail: `placement became reviewed (was ${old?.reviewState ?? "absent"})` });
+        } else if (
+          (p.reviewer !== null && p.reviewer !== (old?.reviewer ?? null)) ||
+          (p.reviewedAt !== null && p.reviewedAt !== (old?.reviewedAt ?? null)) ||
+          (p.reviewedUnitHash !== null && p.reviewedUnitHash !== (old?.reviewedUnitHash ?? null))
+        ) {
+          writes.push({ locale: file.locale, unitId, path: PLACEMENT_PATH, detail: "placement reviewer, reviewedAt or reviewedUnitHash set" });
+        }
+        if (p.calibration.status === "calibrated" && JSON.stringify(p.calibration) !== JSON.stringify(old?.calibration ?? null)) {
+          writes.push({ locale: file.locale, unitId, path: `${PLACEMENT_PATH}.calibration`, detail: "a per-locale calibration was recorded" });
+        }
+      }
       for (const [path, variant] of Object.entries(unit.fields)) {
         const old = previous.get(key(file.locale, file.domain, unitId, path));
         const wasReviewed = old?.status === "reviewed";
