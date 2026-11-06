@@ -40,7 +40,7 @@ export function UnknownActivityFallback({ step, surface, kind, tutor, phase, awa
   }, [surface, kind, sceneId]);
 
   const primary = cn(
-    "inline-flex min-h-12 items-center justify-center rounded-xl px-6 font-heading font-bold text-white transition disabled:opacity-60",
+    "inline-flex min-h-12 items-center justify-center rounded-xl px-6 font-heading font-bold text-action-fg transition disabled:opacity-60",
     largeText ? "text-xl" : "text-base",
     FOCUS_RING,
   );

@@ -155,7 +155,17 @@ describe("GET /api/lti/deeplinking/activities", () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({ activities: [], total: 0 });
     const search = await tool.inject({ method: "GET", url: url("&q=skill-check"), headers: { authorization: await teacherBearer() } });
-    expect(search.json()).toMatchObject({ activities: [], total: 0 });
+    expect(search.statusCode).toBe(200);
+    const body = search.json() as { activities: Array<{ activityType: string; activityId: string }> };
+    expect(body.activities).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        activityType: "skill_practice",
+        activityId: "aivo.physical-education.10.first-aid-skill-checks",
+      }),
+    ]));
+    expect(body.activities.every((activity) =>
+      activity.activityType !== "assessment" && !activity.activityId.startsWith("skill-check:"),
+    )).toBe(true);
   });
 
   it("requires the session's AIVO teacher in the session's tenant", async () => {
