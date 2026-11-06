@@ -3312,6 +3312,7 @@
         }
       },
       "sceneNeedsStage": "Esta actividad se juega en el Escenario grande: ábrela en una computadora o pantalla más grande para jugar esta parte.",
+      "activityFallback": "Esta actividad aún no se puede abrir aquí. Tu lugar está guardado para que puedas volver.",
       "explainer": {
         "offerTitle": "Un vistazo rápido antes de empezar",
         "offerBadge": "un minuto y medio, aprox.",

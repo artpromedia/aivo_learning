@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View } from "react-native";
-import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
+import type { ClientBandActivity, ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import { resolveRegister, type AgeBand } from "@aivo/learner-ui/presentation";
 import type { AnswerRequest, AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell";
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
@@ -72,6 +72,71 @@ export interface BandActivityNativeProps {
 
 const silentSound = { cue: () => undefined };
 
+type NativeBandShared = {
+  scene: ClientSceneSpec;
+  tutor: TutorShellIdentity;
+  awaitingNext: boolean;
+  ladder: ReturnType<typeof useSupportLadderCore>;
+  t: ReturnType<typeof useTranslations>;
+  sound: typeof silentSound;
+  register: NonNullable<ReturnType<typeof resolveRegister>["register"]>;
+  prefersReducedMotion?: boolean;
+  singleSwitch?: boolean;
+  level: NonNullable<BandActivityNativeProps["level"]>;
+};
+
+/**
+ * One native renderer per band kind in the content-pack union: a new kind
+ * fails typecheck here until it has a native renderer, and the lesson-shell
+ * gate reads the same map, so gate and renderer cannot drift.
+ */
+const NATIVE_BAND_RENDERERS: { [K in ClientBandActivity["kind"]]: (p: NativeBandShared) => React.ReactNode } = {
+  mathlab: (p) => <MathBandActivityNative key={p.scene.sceneId} {...p} />,
+  novaMath: (p) => <NovaMathBandNative {...p} />,
+  fracline: (p) => <FractionLineNative {...p} />,
+  angle: (p) => <AngleToolNative {...p} />,
+  balance: (p) => <BalanceAlgebraNative {...p} />,
+  coordplot: (p) => <CoordinatePlaneNative {...p} />,
+  evidence: (p) => <EvidenceHighlighterNative {...p} />,
+  funcgraph: (p) => <FunctionGrapherNative {...p} />,
+  timeline: (p) => <TimelineNative {...p} />,
+  casefile: (p) => <CasefileNative {...p} />,
+  classify: (p) => <ClassifyNative {...p} />,
+  mapgrid: (p) => <MapGridNative {...p} />,
+  datachart: (p) => <DataChartTaskNative {...p} />,
+  flow: (p) => <FlowDiagramNative {...p} />,
+  program: (p) => <PixelProgramNative {...p} />,
+  algoviz: (p) => <AlgoVizNative {...p} />,
+  fairtest: (p) => <FairTestLabNative {...p} />,
+  particles: (p) => <ParticlesNative {...p} />,
+  atoms: (p) => <AtomsNative {...p} />,
+  forces: (p) => <ForcesNative {...p} />,
+  wave: (p) => <WaveNative {...p} />,
+  circuit: (p) => <CircuitNative {...p} />,
+  linkdiagram: (p) => <LinkDiagramNative {...p} />,
+  labeldiagram: (p) => <LabelDiagramNative {...p} />,
+  design: (p) => <DesignLoopNative {...p} />,
+  lever: (p) => <LeverNative {...p} />,
+  orbit: (p) => <OrbitNative {...p} />,
+  punnett: (p) => <PunnettNative {...p} />,
+  observe: (p) => <ObserveNative {...p} />,
+  compose: (p) => <ComposeNative {...p} />,
+  organizer: (p) => <OrganizerNative {...p} />,
+  trace: (p) => <TraceNative {...p} />,
+  soundbox: (p) => <SoundboxNative {...p} />,
+  reader: (p) => <ReaderNative {...p} />,
+  annotate: (p) => <AnnotateNative {...p} />,
+  listen: (p) => <ListenNative {...p} />,
+  rehearse: (p) => <RehearseNative {...p} />,
+  converse: (p) => <ConverseNative {...p} />,
+};
+
+export const BAND_ACTIVITY_KINDS = Object.keys(NATIVE_BAND_RENDERERS) as ReadonlyArray<ClientBandActivity["kind"]>;
+
+export function isNativeBandActivityKind(kind: unknown): kind is ClientBandActivity["kind"] {
+  return typeof kind === "string" && Object.prototype.hasOwnProperty.call(NATIVE_BAND_RENDERERS, kind);
+}
+
 export function BandActivityNative(props: BandActivityNativeProps) {
   const { scene, learnerAgeBand, singleSwitch, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending, prefersReducedMotion, level = "STANDARD" } = props;
   const reg = resolveRegister({ learnerAge: learnerAgeBand ?? null, contentBand: scene.band });
@@ -103,99 +168,8 @@ export function BandActivityNative(props: BandActivityNativeProps) {
     level,
   };
 
-  let activity: React.ReactNode = null;
-  switch (scene.bandActivity?.kind) {
-    case "mathlab":
-      activity = <MathBandActivityNative key={scene.sceneId} {...shared} />;
-      break;
-    case "novaMath":
-      activity = <NovaMathBandNative {...shared} />;
-      break;
-    case "fracline":
-      activity = <FractionLineNative {...shared} />;
-      break;
-    case "angle":
-      activity = <AngleToolNative {...shared} />;
-      break;
-    case "balance":
-      activity = <BalanceAlgebraNative {...shared} />;
-      break;
-    case "coordplot":
-      activity = <CoordinatePlaneNative {...shared} />;
-      break;
-    case "evidence":
-      activity = <EvidenceHighlighterNative {...shared} />;
-      break;
-    case "funcgraph":
-      activity = <FunctionGrapherNative {...shared} />;
-      break;
-    case "timeline":
-      activity = <TimelineNative {...shared} />;
-      break;
-    case "casefile":
-      activity = <CasefileNative {...shared} />;
-      break;
-    case "classify":
-      activity = <ClassifyNative {...shared} />;
-      break;
-    case "mapgrid":
-      activity = <MapGridNative {...shared} />;
-      break;
-    case "datachart":
-      activity = <DataChartTaskNative {...shared} />;
-      break;
-    case "flow":
-      activity = <FlowDiagramNative {...shared} />;
-      break;
-    case "program":
-      activity = <PixelProgramNative {...shared} />;
-      break;
-    case "algoviz":
-      activity = <AlgoVizNative {...shared} />;
-      break;
-    case "fairtest": activity = <FairTestLabNative {...shared} />; break;
-    case "particles": activity = <ParticlesNative {...shared} />; break;
-    case "atoms": activity = <AtomsNative {...shared} />; break;
-    case "forces": activity = <ForcesNative {...shared} />; break;
-    case "wave": activity = <WaveNative {...shared} />; break;
-    case "circuit": activity = <CircuitNative {...shared} />; break;
-    case "linkdiagram": activity = <LinkDiagramNative {...shared} />; break;
-    case "labeldiagram": activity = <LabelDiagramNative {...shared} />; break;
-    case "design": activity = <DesignLoopNative {...shared} />; break;
-    case "lever": activity = <LeverNative {...shared} />; break;
-    case "orbit": activity = <OrbitNative {...shared} />; break;
-    case "punnett": activity = <PunnettNative {...shared} />; break;
-    case "observe": activity = <ObserveNative {...shared} />; break;
-    case "compose":
-      activity = <ComposeNative {...shared} />;
-      break;
-    case "organizer":
-      activity = <OrganizerNative {...shared} />;
-      break;
-    case "trace":
-      activity = <TraceNative {...shared} />;
-      break;
-    case "soundbox":
-      activity = <SoundboxNative {...shared} />;
-      break;
-    case "reader":
-      activity = <ReaderNative {...shared} />;
-      break;
-    case "annotate":
-      activity = <AnnotateNative {...shared} />;
-      break;
-    case "listen":
-      activity = <ListenNative {...shared} />;
-      break;
-    case "rehearse":
-      activity = <RehearseNative {...shared} />;
-      break;
-    case "converse":
-      activity = <ConverseNative {...shared} />;
-      break;
-    default:
-      return null;
-  }
+  const kind = scene.bandActivity?.kind;
+  const activity = isNativeBandActivityKind(kind) ? NATIVE_BAND_RENDERERS[kind](shared) : null;
 
   return (
     <View style={{ width: "100%" }}>

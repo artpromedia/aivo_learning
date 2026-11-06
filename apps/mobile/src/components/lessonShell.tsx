@@ -33,9 +33,10 @@ import { CodeGridNative } from "@mobile/components/stage/CodeGridNative";
 import { InkCanvasNative } from "@mobile/components/stage/InkCanvasNative";
 import { RhythmPadsNative } from "@mobile/components/stage/RhythmPadsNative";
 import { StageSceneNative } from "@mobile/components/stage/StageSceneNative";
-import { BandActivityNative } from "@mobile/components/stage/band/BandActivityNative";
+import { BandActivityNative, isNativeBandActivityKind } from "@mobile/components/stage/band/BandActivityNative";
 import { ScienceActivityNative } from "@mobile/components/stage/band/science/ScienceActivityNative";
-import { BAND_ACTIVITY_KINDS } from "@mobile/components/stage/band/bandActivityKinds";
+import { reportError } from "@mobile/crashReport";
+import { UNKNOWN_ACTIVITY_ERROR_NAME, unknownActivityAction, unknownActivityMessage, type UnknownActivitySurface } from "@/lib/lesson-shell/unknown-activity";
 import { useTranslations } from "@mobile/i18n";
 import { classAlignmentOf, goalObjectiveRole } from "@mobile/lib/whyLessonChip";
 
@@ -175,7 +176,35 @@ function canRenderBandActivity(scene: ClientSceneSpec): boolean {
       activity.sentences.every((sentence) => typeof sentence === "string" && sentence.length > 0)
     );
   }
-  return (BAND_ACTIVITY_KINDS as readonly string[]).includes(activity.kind);
+  return isNativeBandActivityKind(activity.kind);
+}
+
+const reportedUnknownKinds = new Set<string>();
+
+/** Anonymous, once per kind per app run: content identifiers only, no learner data. */
+function reportUnknownActivity(surface: UnknownActivitySurface, kind: unknown, sceneId?: string | null): void {
+  const message = unknownActivityMessage(surface, kind, sceneId);
+  if (reportedUnknownKinds.has(message)) return;
+  reportedUnknownKinds.add(message);
+  const error = new Error(message);
+  error.name = UNKNOWN_ACTIVITY_ERROR_NAME;
+  error.stack = "";
+  reportError(error, { scope: "lesson-shell" });
+}
+
+/**
+ * FE-S1: a step or band kind this build cannot render never leaves a blank
+ * screen. The step's own choices render as usual; otherwise the scene
+ * fallback card offers the scene's input, Next (unscored) or Save & exit.
+ */
+function UnknownActivityCard(props: StepActivityProps & { surface: UnknownActivitySurface; kind: unknown }) {
+  const { surface, kind, ...rest } = props;
+  const sceneId = rest.step.scene?.sceneId ?? null;
+  React.useEffect(() => {
+    reportUnknownActivity(surface, kind, sceneId);
+  }, [surface, kind, sceneId]);
+  if (unknownActivityAction(rest.step).kind === "choices") return <ChoiceList {...rest} />;
+  return <SceneFallbackCard {...rest} />;
 }
 
 export function StepActivity(rawProps: StepActivityProps) {
@@ -191,6 +220,8 @@ export function StepActivity(rawProps: StepActivityProps) {
       rawProps.onAnswer(response, inputMode === "tap" ? pickMode : inputMode, opts),
   };
   const { step } = props;
+  // Read before the switch narrows `step` to `never` in the default branch.
+  const stepKind: unknown = step.kind;
   switch (step.kind) {
     case "welcome":
       return <WelcomeCard {...props} />;
@@ -290,6 +321,9 @@ export function StepActivity(rawProps: StepActivityProps) {
           />
         );
       }
+      if (step.scene?.bandActivity && !isNativeBandActivityKind(step.scene.bandActivity.kind)) {
+        return <UnknownActivityCard {...props} surface="band" kind={step.scene.bandActivity.kind} />;
+      }
       return <SceneFallbackCard {...props} />;
     case "pads":
       if (step.scene && step.scene.answer.kind === "echo") {
@@ -331,7 +365,7 @@ export function StepActivity(rawProps: StepActivityProps) {
       }
       return <SceneFallbackCard {...props} />;
     default:
-      return null;
+      return <UnknownActivityCard {...props} surface="step" kind={stepKind} />;
   }
 }
 
@@ -622,9 +656,7 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, reveal, o
   const prompt = promptFor(step, renderProfile) || scene?.prompt || "";
   const support = phase === "support";
 
-  if (!scene || !answer) return null;
-
-  if (answer.kind === "choice") {
+  if (answer?.kind === "choice") {
     const question = answer.question;
     // The right option is known here ONLY through the support verdict's
     // reveal (the scene evaluator compares options as strings, so match the
@@ -668,7 +700,7 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, reveal, o
     );
   }
 
-  if (answer.kind === "count" || answer.kind === "range") {
+  if (answer?.kind === "count" || answer?.kind === "range") {
     const submitEntry = () => {
       if (entry === "" || awaitingNext) return;
       void onAnswer({ sceneResponse: { value: entry } }, "tap");
@@ -704,7 +736,7 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, reveal, o
     );
   }
 
-  if (answer.kind === "none") {
+  if (answer?.kind === "none") {
     const acknowledge = () => {
       if (awaitingNext) return;
       void onAnswer({ sceneResponse: {} }, "tap");

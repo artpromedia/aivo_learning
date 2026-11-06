@@ -7029,6 +7029,7 @@
         }
       },
       "sceneNeedsStage": "This activity plays on the big Stage, open it on a computer or bigger screen to play this part.",
+      "activityFallback": "This activity can't open here yet. Your place is saved, so you can come back to it.",
       "explainer": {
         "offerTitle": "A quick look before we start",
         "offerBadge": "about 1½ minutes",
