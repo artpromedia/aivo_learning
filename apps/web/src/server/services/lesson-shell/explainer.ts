@@ -23,7 +23,7 @@ import {
   type ExplainerScript,
 } from "@aivo/lesson-media";
 import { readBooleanFromSource, resolveEnterpriseFlags } from "@aivo/feature-flags";
-import type { LessonExplainerDescriptor, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { LessonExplainerDescriptor, TutorShellIdentity } from "@aivo/lesson-shell/server";
 import type { ShellSessionData } from "./store";
 
 export const LESSON_EXPLAINER_KILL_ENV = "AIVO_KILL_LESSON_EXPLAINERS";

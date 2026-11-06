@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { cancelUnitFractions, convertUnit, UNIT_TABLE } from "@aivo/lesson-shell";
+import { cancelUnitFractions, convertUnit, UNIT_TABLE } from "@aivo/lesson-shell/client";
 import { QuantityInput, ScienceCheck, ScienceFrame } from "./SciencePrimitives";
 import type { SciencePatternProps } from "./types";
 

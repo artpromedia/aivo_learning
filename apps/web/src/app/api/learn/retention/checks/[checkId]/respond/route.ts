@@ -14,7 +14,7 @@
  */
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
-import type { Step } from "@aivo/lesson-shell";
+import type { Step } from "@aivo/lesson-shell/server";
 import type { ReviewOutcome } from "@aivo/adaptive-states";
 import { authorizeLearnerRead, fail, guard, ok } from "@/server/core/http";
 import { appendAudit } from "@/server/core/audit";

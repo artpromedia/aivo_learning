@@ -1,7 +1,7 @@
 "use client";
 
-import type { SceneBandActivity } from "@aivo/content-pack";
-import { atomBalance } from "@aivo/content-pack";
+import type { SceneBandActivity } from "@aivo/content-pack/client";
+import { atomBalance } from "@aivo/content-pack/client";
 import { Stepper } from "../kit/Stepper";
 import { registerTarget } from "../kit/kitStyles";
 import { P4ActivityWorkbench, type P4ActivityWorkbenchProps } from "./P4ActivityWorkbench";

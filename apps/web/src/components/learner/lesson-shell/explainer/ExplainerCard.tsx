@@ -31,7 +31,7 @@ import { useTranslations } from "next-intl";
 import { Play } from "lucide-react";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { TutorAvatar } from "@/components/brand/TutorAvatar";
-import type { LessonExplainerDescriptor, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { LessonExplainerDescriptor, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import type { ExplainerViewState } from "@/lib/lesson-shell/useLessonSession";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle, tutorInk } from "../identity";

@@ -15,7 +15,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { AACScanRoot, AACTargetProvider, useAACTarget } from "@aivo/aac-bridge";
-import type { ResponseMethod } from "@aivo/lesson-shell";
+import type { ResponseMethod } from "@aivo/lesson-shell/client";
 import { AacQuickBar, AnnounceOnce, StateBanner, type SessionChipState } from "@aivo/learner-ui";
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import { cn } from "@/lib/cn";

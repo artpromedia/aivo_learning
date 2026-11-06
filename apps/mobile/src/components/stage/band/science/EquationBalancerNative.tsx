@@ -1,7 +1,7 @@
 import { useScienceTranslations } from "../mathMessagesNative";
 import * as React from "react";
 import { Text, View } from "react-native";
-import { atomCounts } from "@aivo/lesson-shell";
+import { atomCounts } from "@aivo/lesson-shell/client";
 import { NativeScienceCheck, NativeScienceFrame, NativeScienceStepper } from "./SciencePrimitivesNative";
 import type { NativeScienceProps } from "./types";
 

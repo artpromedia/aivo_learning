@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useTranslations } from "@mobile/i18n";
-import { WHOLE_LEARNER_PAYLOAD_SCHEMAS, WHOLE_LEARNER_SCHEMAS, type WholeLearnerSchema } from "@aivo/lesson-shell";
+import { WHOLE_LEARNER_PAYLOAD_SCHEMAS, WHOLE_LEARNER_SCHEMAS, type WholeLearnerSchema } from "@aivo/lesson-shell/client";
 import type { DomainTaskCtx } from "./lessonShellDomain";
 import { Text } from "./lessonShellWholeLearnerShared";
 import { CheckIn, CalmGuide, Scenario, GoalPlanner } from "./lessonShellWholeLearnerHarmony";

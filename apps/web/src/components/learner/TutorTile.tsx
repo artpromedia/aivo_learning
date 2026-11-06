@@ -11,7 +11,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { TUTOR_TILES, getTutorShell, type TutorKey } from "@aivo/lesson-shell";
+import { TUTOR_TILES, getTutorShell, type TutorKey } from "@aivo/lesson-shell/client";
 
 /** The manifest's reserved art box alone (art → initial-on-tint fallback;
  *  a broken image falls back the same way). Decorative — the parent surface

@@ -8,7 +8,7 @@ import {
   describeCanvasState,
   moveCanvasCursor,
   type CanvasCursorAction,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/client";
 import { targetStyle } from "./kitStyles";
 
 export interface InteractiveCanvasProps {

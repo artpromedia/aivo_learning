@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
-import { dataTableToSeries, describeChart, type DataRow } from "@aivo/lesson-shell";
+import { dataTableToSeries, describeChart, type DataRow } from "@aivo/lesson-shell/client";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import { useKitTranslations } from "./kitNativeUi";
 

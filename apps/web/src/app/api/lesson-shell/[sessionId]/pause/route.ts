@@ -2,7 +2,7 @@
  * POST /api/lesson-shell/:sessionId/pause — save a resumable partial session
  * (7-day window). Mirrors learning-svc's pause route.
  */
-import { pauseForExit, RESUME_WINDOW_DAYS } from "@aivo/lesson-shell";
+import { pauseForExit, RESUME_WINDOW_DAYS } from "@aivo/lesson-shell/server";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";

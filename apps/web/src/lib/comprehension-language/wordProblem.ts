@@ -3,7 +3,7 @@
  * the in-progress (partial) response, the bar-model editor fields and the
  * response method the learner actually used. Nothing here judges the work.
  */
-import type { WordProblemResponse } from "@aivo/lesson-shell";
+import type { WordProblemResponse } from "@aivo/lesson-shell/client";
 
 export type WpWork = Partial<WordProblemResponse>;
 export type Bar = NonNullable<NonNullable<WordProblemResponse["represent"]>["bar"]>;

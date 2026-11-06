@@ -18,7 +18,7 @@ import {
   type TaskUnderstanding,
   type TensePayload,
   type WordProblemPayload,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/client";
 
 export { isTaskSupportSchema };
 export type { SentencePayload, SupportDescriptor, TaskBinding, TensePayload, WordProblemPayload };

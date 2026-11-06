@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { WHOLE_LEARNER_PAYLOAD_SCHEMAS, WHOLE_LEARNER_SCHEMAS, type WholeLearnerSchema } from "@aivo/lesson-shell";
+import { WHOLE_LEARNER_PAYLOAD_SCHEMAS, WHOLE_LEARNER_SCHEMAS, type WholeLearnerSchema } from "@aivo/lesson-shell/client";
 import type { DomainTaskCtx } from "../index";
 import { CheckIn, CalmGuide, Scenario, GoalPlanner } from "./harmony";
 import { RoutineBuilder, TimeBar, Allocator, ChangeTray, SortBins } from "./compass";

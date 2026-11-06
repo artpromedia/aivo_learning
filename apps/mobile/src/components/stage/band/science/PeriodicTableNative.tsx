@@ -1,7 +1,7 @@
 import { useScienceTranslations } from "../mathMessagesNative";
 import * as React from "react";
 import { ScrollView, Text, View } from "react-native";
-import { ELEMENTS } from "@aivo/lesson-shell";
+import { ELEMENTS } from "@aivo/lesson-shell/client";
 import { KitNativeButton } from "../../kit/kitNativeUi";
 import {
   NativeScienceCheck,

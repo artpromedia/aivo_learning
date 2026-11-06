@@ -6,7 +6,7 @@
  * can use it without importing the hook (they render under a mocked hook in
  * tests, and a pure function has no business being mockable anyway).
  */
-import type { AnswerRequest, ResponseMethod } from "@aivo/lesson-shell";
+import type { AnswerRequest, ResponseMethod } from "@aivo/lesson-shell/client";
 
 /**
  * The input mode an answer given through the CURRENT response method reports.

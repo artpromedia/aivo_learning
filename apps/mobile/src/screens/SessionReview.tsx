@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { ParentPressable as Pressable, ParentResultBoundary } from "@mobile/components/mobile-parent";
-import type { SessionSummary } from "@aivo/lesson-shell";
+import type { SessionSummary } from "@aivo/lesson-shell/client";
 import { getLessonShellSummary } from "@/lib/api/lesson-shell";
 import { C, FONT, TARGET } from "@mobile/theme";
 import { useApp, useRouteIntent } from "@mobile/AppContext";

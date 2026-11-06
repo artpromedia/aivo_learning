@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
-import { formatLocaleNumber, stepperReducer } from "@aivo/lesson-shell";
+import { formatLocaleNumber, stepperReducer } from "@aivo/lesson-shell/client";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import { KitNativeButton, useKitTranslations } from "./kitNativeUi";
 

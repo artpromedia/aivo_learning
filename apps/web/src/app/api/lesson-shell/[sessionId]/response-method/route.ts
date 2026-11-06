@@ -21,7 +21,7 @@ import {
   tickClock,
   type LessonShellState,
   type ResponseMethod,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/server";
 import { authorize, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";

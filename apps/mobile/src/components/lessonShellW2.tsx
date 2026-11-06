@@ -39,7 +39,7 @@ import * as React from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import type { ResponseMethod, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ResponseMethod, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import type {
   LessonShellPresentation,
   SupportRepresentation,

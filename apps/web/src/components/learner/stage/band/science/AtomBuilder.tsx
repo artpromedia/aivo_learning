@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { SCIENCE_NOTATION } from "@aivo/lesson-shell";
-import { elementByAtomicNumber } from "@aivo/lesson-shell";
+import { SCIENCE_NOTATION } from "@aivo/lesson-shell/client";
+import { elementByAtomicNumber } from "@aivo/lesson-shell/client";
 import {
   QuantityInput,
   ScienceCheck,

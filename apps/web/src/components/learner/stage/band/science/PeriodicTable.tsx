@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { ELEMENTS } from "@aivo/lesson-shell";
+import { ELEMENTS } from "@aivo/lesson-shell/client";
 import { ScienceCheck, ScienceFrame } from "./SciencePrimitives";
 import type { SciencePatternProps } from "./types";
 

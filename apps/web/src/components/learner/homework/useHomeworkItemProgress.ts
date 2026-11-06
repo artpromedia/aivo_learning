@@ -25,7 +25,7 @@ import {
   type HomeworkItemProgress,
   type HomeworkItemState,
   type HomeworkJourneySummary,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/client";
 import * as api from "@/lib/api";
 
 /**

@@ -23,7 +23,7 @@
  * assertCanReadLearner before invoking these readers.
  */
 import { and, desc, eq, gte } from "drizzle-orm";
-import { getTutorShell } from "@aivo/lesson-shell";
+import { getTutorShell } from "@aivo/lesson-shell/server";
 import type { SourceEnvelope, TutorRef } from "@aivo/adaptive-states";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";

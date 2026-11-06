@@ -5,7 +5,7 @@ import { Medal, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { getLearnerLevels } from "@/lib/api";
 import { useLevelCopy } from "@/lib/levels/useLevelCopy";
-import { type SessionSummary, type TutorShellIdentity } from "@aivo/lesson-shell";
+import { type SessionSummary, type TutorShellIdentity } from "@aivo/lesson-shell/client";
 import type { SyncState } from "@/lib/lesson-shell/readiness";
 import { Button } from "@/components/primitives/Button";
 import { cn } from "@/lib/cn";

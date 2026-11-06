@@ -16,11 +16,9 @@ import {
   P5_SCIENCE_SCENES,
   LITERACY_GALLERY_FIXTURES,
   LITERACY_SCENES,
-  projectSceneForClient,
-  type ClientSceneSpec,
-  type SceneSpec,
-} from "@aivo/content-pack";
-import { numericAnswerCorrect, SCIENCE_MODEL_IDS, WHOLE_LEARNER_SCHEMAS, type ClientStep, type Step, type TutorShellIdentity } from "@aivo/lesson-shell";
+} from "@aivo/content-pack/gallery";
+import { projectSceneForClient, type ClientSceneSpec, type SceneSpec } from "@aivo/content-pack/client";
+import { numericAnswerCorrect, SCIENCE_MODEL_IDS, WHOLE_LEARNER_SCHEMAS, type ClientStep, type Step, type TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { DomainTaskPanel } from "@/components/learner/lesson-shell/domain";
 import {
   WorkbenchFrame,

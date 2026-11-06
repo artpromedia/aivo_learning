@@ -12,7 +12,7 @@
  * (AdaptationExplainabilityCard) renders nothing — a quiet surface, never a
  * parent-facing error.
  */
-import { taskEvidenceReceiptSchema, type TaskEvidenceReceipt } from "@aivo/lesson-shell";
+import { taskEvidenceReceiptSchema, type TaskEvidenceReceipt } from "@aivo/lesson-shell/client";
 import type { Result } from "@/lib/contracts/types";
 import { viaService, viaServiceWrite } from "./wire/transport";
 

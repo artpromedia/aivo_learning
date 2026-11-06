@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import type { SceneBandActivity } from "@aivo/content-pack";
-import { fairTestCheck } from "@aivo/content-pack";
+import type { SceneBandActivity } from "@aivo/content-pack/client";
+import { fairTestCheck } from "@aivo/content-pack/client";
 import { registerTarget } from "../kit/kitStyles";
 import { P4ActivityWorkbench, type P4ActivityWorkbenchProps } from "./P4ActivityWorkbench";
 import { DataTableChart } from "../kit/DataTableChart";

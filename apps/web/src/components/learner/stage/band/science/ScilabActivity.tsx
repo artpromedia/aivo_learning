@@ -7,7 +7,7 @@ import {
   getScienceModel,
   initialScienceModelState,
   SCIENCE_NOTATION,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/client";
 import {
   DataTableChart,
   ModelNote,

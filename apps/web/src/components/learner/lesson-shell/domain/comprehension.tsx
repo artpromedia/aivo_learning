@@ -29,7 +29,7 @@ import type {
   TaskUnderstanding,
   TensePayload,
   WordProblemPayload,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/client";
 import type { DomainTaskCtx } from "./index";
 import {
   bindingOf,

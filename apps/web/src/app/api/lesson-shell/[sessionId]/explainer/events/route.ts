@@ -10,7 +10,7 @@
  */
 import { and, eq } from "drizzle-orm";
 import { explainerEventRequestSchema } from "@aivo/lesson-media";
-import { ATTEMPT_KEY_INVALID_MESSAGE, isValidAttemptKey } from "@aivo/lesson-shell";
+import { ATTEMPT_KEY_INVALID_MESSAGE, isValidAttemptKey } from "@aivo/lesson-shell/server";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";

@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack/client";
+import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
-import { describeSequenceTrayState, sequenceTrayReducer, createSequenceTrayState, isRtlLang } from "@aivo/lesson-shell";
+import { describeSequenceTrayState, sequenceTrayReducer, createSequenceTrayState, isRtlLang } from "@aivo/lesson-shell/client";
 import { primaryButtonStyle, tileStyle } from "../kit/kitStyles";
 import type { SupportLadder } from "../band/useSupportLadder";
 

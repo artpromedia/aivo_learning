@@ -1,4 +1,4 @@
-import type { AnswerReveal, Lesson, RenderProfile, Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerReveal, Lesson, RenderProfile, Step, TutorShellIdentity } from "@aivo/lesson-shell/client";
 
 /**
  * The product tour's synthetic learner (D02).

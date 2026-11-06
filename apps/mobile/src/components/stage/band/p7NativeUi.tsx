@@ -9,7 +9,7 @@ import {
 import { NATIVE_TOKENS as T } from "@aivo/design-tokens";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
-import { parseLocaleNumber } from "@aivo/lesson-shell";
+import { parseLocaleNumber } from "@aivo/lesson-shell/client";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { LocaleNumberInputNative } from "../kit/LocaleNumberInputNative";
 import type { BandRendererNativeProps } from "./bandNativeUi";

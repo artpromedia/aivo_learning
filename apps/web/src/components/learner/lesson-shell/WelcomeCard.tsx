@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
-import type { ClientLesson, RenderProfile, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientLesson, RenderProfile, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, PRIMARY_CTA_STYLE, ringStyle, tutorInk } from "./identity";
 

@@ -16,7 +16,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ChevronLeft } from "lucide-react";
-import type { SessionSummary } from "@aivo/lesson-shell";
+import type { SessionSummary } from "@aivo/lesson-shell/client";
 import { getLessonShellSummary } from "@/lib/api/lesson-shell";
 import { readContentProvenance } from "@/lib/lesson/source-label";
 import { SourceLabel } from "@/components/lesson/SourceLabel";

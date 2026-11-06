@@ -22,8 +22,8 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { CircleDot, Volume2 } from "lucide-react";
 import { TutorAvatar } from "@/components/brand/TutorAvatar";
-import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack";
-import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack/client";
+import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { STAGE_MOTION } from "@aivo/brand";
 import { REGISTER_PROFILES, resolveRegister, type AgeBand } from "@aivo/learner-ui/presentation";
 import {

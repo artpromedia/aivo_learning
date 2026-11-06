@@ -7,7 +7,7 @@ import { Icon } from "@mobile/icons";
 import { MobileField, MobileHeader, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { api } from "@mobile/shared";
 import type { HomeworkAssignment, LearnerEngagement, LessonRun } from "@mobile/shared";
-import { getTutorShell } from "@aivo/lesson-shell";
+import { getTutorShell } from "@aivo/lesson-shell/client";
 import type { TutorKey } from "@aivo/billing-entitlements";
 import { confirmHomeworkIntake, lessonShellHomeworkIntake, rejectHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
 import { correctHomeworkAssignment, type HomeworkCorrection } from "@/lib/api/homework-correction";

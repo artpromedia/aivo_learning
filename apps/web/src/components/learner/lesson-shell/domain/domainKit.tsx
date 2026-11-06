@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
-import { domainLevelForMode, domainSurfaceVariant, type DomainSurfaceVariant } from "@aivo/lesson-shell";
+import { domainLevelForMode, domainSurfaceVariant, type DomainSurfaceVariant } from "@aivo/lesson-shell/client";
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import type { DomainTaskCtx } from "./index";
 import { WorkbenchFrame } from "../../stage/kit/WorkbenchFrame";
