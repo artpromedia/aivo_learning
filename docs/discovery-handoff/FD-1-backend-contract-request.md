@@ -4,7 +4,11 @@ The FD-1 frontend (web and mobile) is built and **fails closed** until the
 items below ship. Claude's names win: if BD-1 picks different names, the
 frontend adopts them in a follow-up and this file is retired.
 
-## 1. Guardian-consent readiness blocker (BD-1 item 2)
+## 1. Guardian-consent readiness blocker (BD-1 item 2) — SHIPPED in PR #397
+
+Claude's BD-1 uses the same code (`BASELINE_READINESS_BLOCKER_CODES.guardianConsent`
+in `@aivo/events`). The frontend also maps the `/start` 409
+`guardian_consent_required` to the consent step.
 
 - `GET /api/assessments/baseline/:learnerId/readiness` adds a blocker
   `{ code: "required_guardian_consent" }` to `blockers[]` while the learner
@@ -24,7 +28,7 @@ Until it ships, these surfaces show nothing new. The consent step itself
 already works (`/onboarding/baseline-adaptive?...&step=consent` on web; the
 runner's consent phase on mobile).
 
-## 2. Learner self-read of readiness (FD-1 item 3)
+## 2. Learner self-read of readiness (FD-1 item 3) — STILL OPEN after PR #397
 
 Today `readAccessFor` returns `null` (403) for `role === "LEARNER"`.
 
@@ -57,3 +61,12 @@ a missing `learnerDiscovery` renders nothing.
 - Mobile `accessPreferences` on `/start`: mobile now sends
   `{ responseMode?, readAloud }` exactly as the web runner does. assessment-svc
   already accepts the field.
+
+## 4. FD-3 needs an adult read of `baseline_skill_evidence` (open)
+
+BD-3 writes per-skill evidence, but no route serves it to parents or teachers.
+FD-3 needs:
+- `GET /api/assessments/baseline/:learnerId/skill-evidence`;
+- grouped per subject → sub_domain;
+- items `{ graphSkillId, skillName, outcome, measuredIn }`;
+- each subject's `method` (`measured` | `observed` | `first_lessons`).
