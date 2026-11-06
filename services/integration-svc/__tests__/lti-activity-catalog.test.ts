@@ -17,6 +17,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TUTOR_CATALOG, ALL_TUTOR_KEYS } from "../../../packages/billing-entitlements/src/tutors.js";
+import { SEED_GRAPHS } from "../../../packages/skill-graphs/src/index.js";
 import {
   normalizeCurriculumSkillId,
   SERVING_GRAPHS,
@@ -143,22 +144,30 @@ describe("LTI activity catalogue snapshot", () => {
   });
 
   it("keeps draft graph skills out of the picker and launch assignments", () => {
+    // The MECHANISM: every skill of every graph still marked draft is absent
+    // from the picker and resolves to nothing. After the 2026-11-06 owner
+    // promotion (draft → reviewed) no checked-in graph is draft, so the loop
+    // guards future draft authoring rather than today's seeds.
+    const draftSkillIds = SEED_GRAPHS.filter((g) => g.status === "draft").flatMap((g) =>
+      g.skills.map((s) => s.id),
+    );
+    for (const id of draftSkillIds) {
+      expect(resolveCatalogActivity("skill_practice", id), id).toBeNull();
+    }
+
+    // The former draft canary was PROMOTED with its graph and is now
+    // legitimately offered and assignable — pinning the promotion end-to-end.
     const activityId = "aivo.physical-education.10.first-aid-skill-checks";
     const catalogue = JSON.parse(readFileSync(SKILL_CATALOGUE, "utf8")) as {
       skills: Array<{ id: string }>;
     };
     expect(catalogue.skills.some((skill) => skill.id === activityId)).toBe(true);
-    expect(listCatalogActivities({ activityType: "skill_practice", q: activityId })).toEqual({
-      activities: [],
-      total: 0,
-    });
-    expect(resolveCatalogActivity("skill_practice", activityId)).toBeNull();
-
+    expect(resolveCatalogActivity("skill_practice", activityId)).not.toBeNull();
     const parsed = parseLaunchAssignmentClaims({
       [AGS_ENDPOINT_CLAIM]: { lineitem: "https://lms.example/api/lti/courses/1/line_items/7" },
       [CUSTOM_CLAIM]: { aivo_activity_type: "skill_practice", aivo_activity_id: activityId },
     });
-    expect(planLaunchAssignment(parsed, { lineitemAllowed: true })).toEqual({ kind: "none" });
+    expect(planLaunchAssignment(parsed, { lineitemAllowed: true })).not.toEqual({ kind: "none" });
   });
 
   // Skill checks wait on a server-scored skill check: assessment-svc posts

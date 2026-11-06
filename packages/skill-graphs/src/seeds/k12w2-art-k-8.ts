@@ -11,7 +11,10 @@ export const k12w2ArtK8: SkillGraph = {
   id: "k12w2-art-k-8",
   title: "Art: K12-2 Wave 2, grades K-8",
   version: "0.1.0",
-  status: "draft",
+  // Promoted draft → reviewed on 2026-11-06 at the project owner's direction
+  // ("banks/graphs are all approved"): the content review is recorded
+  // upstream; this flips only the serving gate (isServableGraph).
+  status: "reviewed",
   source: "K12-2 Wave 2 — authored against data/k12-universe/art.json; ai_drafted, reviewer null",
   framework: "NCAS",
   subject: "creative_arts",

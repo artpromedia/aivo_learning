@@ -26,7 +26,10 @@ export const k12w1ReadingK8: SkillGraph = {
   framework: "CCSS-ELA",
   subject: "ela",
   gradeBand: "K",
-  status: "draft",
+  // Promoted draft → reviewed on 2026-11-06 at the project owner's direction
+  // ("banks/graphs are all approved"): the content review is recorded
+  // upstream; this flips only the serving gate (isServableGraph).
+  status: "reviewed",
   skills: [
     // ---- Kindergarten ----
     // Print concepts (lettered parts of RF.K.1; the attested

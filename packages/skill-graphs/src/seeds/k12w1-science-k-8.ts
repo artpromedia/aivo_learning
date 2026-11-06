@@ -38,7 +38,10 @@ export const k12w1ScienceK8: SkillGraph = {
   framework: "NGSS",
   subject: "science",
   gradeBand: "K",
-  status: "draft",
+  // Promoted draft → reviewed on 2026-11-06 at the project owner's direction
+  // ("banks/graphs are all approved"): the content review is recorded
+  // upstream; this flips only the serving gate (isServableGraph).
+  status: "reviewed",
   skills: [
     // ---- Kindergarten ----
     // Science practices (Aivo-native scope; no framework code is invented).

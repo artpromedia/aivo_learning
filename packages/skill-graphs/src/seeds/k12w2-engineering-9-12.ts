@@ -9,7 +9,10 @@ export const k12w2Engineering9To12: SkillGraph = {
   id: "k12w2-engineering-9-12",
   title: "Engineering: K12-2 Wave 2, grades 9-12",
   version: "0.1.0",
-  status: "draft",
+  // Promoted draft → reviewed on 2026-11-06 at the project owner's direction
+  // ("banks/graphs are all approved"): the content review is recorded
+  // upstream; this flips only the serving gate (isServableGraph).
+  status: "reviewed",
   source: "K12-2 Wave 2 — authored against data/k12-universe/engineering.json; ai_drafted, reviewer null",
   framework: "NGSS-Engineering",
   subject: "stem_engineering",
