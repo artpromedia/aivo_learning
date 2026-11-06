@@ -4752,7 +4752,7 @@ Readiness: not evaluated (run under tsx to exercise decideLessonReadiness).
 
 ## Translation coverage (K-T0)
 
-Source language: `en`. English source units: 1946 skill texts, 321 placement items, 59 authored lessons (unattributed to a subject: 0 items, 2 lessons).
+Source language: `en`. English source units: 4485 skill texts, 19131 placement items, 59 authored lessons (unattributed to a subject: 0 items, 2 lessons).
 
 Localized variants: none: no localized variant store exists yet (K-T1 adds it), so every unit counts as missing.
 
@@ -4760,36 +4760,36 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 
 | locale | L-2 setting | missing | machine draft | stale | reviewed | of | record mismatches |
 |---|---|---|---|---|---|---|---|
-| ar | reviewed_only | 2326 | 0 | 0 | 0 | 2326 | 0 |
-| de | reviewed_only | 2326 | 0 | 0 | 0 | 2326 | 0 |
-| es | reviewed_only | 2326 | 0 | 0 | 0 | 2326 | 0 |
-| fr | reviewed_only | 2326 | 0 | 0 | 0 | 2326 | 0 |
-| hi | reviewed_only | 2326 | 0 | 0 | 0 | 2326 | 0 |
-| ja | reviewed_only | 2326 | 0 | 0 | 0 | 2326 | 0 |
-| ko | reviewed_only | 2326 | 0 | 0 | 0 | 2326 | 0 |
-| pt | reviewed_only | 2326 | 0 | 0 | 0 | 2326 | 0 |
-| zh | reviewed_only | 2326 | 0 | 0 | 0 | 2326 | 0 |
+| ar | reviewed_only | 23675 | 0 | 0 | 0 | 23675 | 0 |
+| de | reviewed_only | 23675 | 0 | 0 | 0 | 23675 | 0 |
+| es | reviewed_only | 23675 | 0 | 0 | 0 | 23675 | 0 |
+| fr | reviewed_only | 23675 | 0 | 0 | 0 | 23675 | 0 |
+| hi | reviewed_only | 23675 | 0 | 0 | 0 | 23675 | 0 |
+| ja | reviewed_only | 23675 | 0 | 0 | 0 | 23675 | 0 |
+| ko | reviewed_only | 23675 | 0 | 0 | 0 | 23675 | 0 |
+| pt | reviewed_only | 23675 | 0 | 0 | 0 | 23675 | 0 |
+| zh | reviewed_only | 23675 | 0 | 0 | 0 | 23675 | 0 |
 
 <details><summary>ar: per subject</summary>
 
 | subject | record | skill text | items | lessons |
 |---|---|---|---|---|
-| math | UNAVAILABLE | 309 / 0 / 0 / 0 of 309 | 82 / 0 / 0 / 0 of 82 | 8 / 0 / 0 / 0 of 8 |
-| reading | UNAVAILABLE | 341 / 0 / 0 / 0 of 341 | 81 / 0 / 0 / 0 of 81 | 4 / 0 / 0 / 0 of 4 |
-| writing | UNAVAILABLE | 328 / 0 / 0 / 0 of 328 | 45 / 0 / 0 / 0 of 45 | 0 / 0 / 0 / 0 of 0 |
-| science | UNAVAILABLE | 195 / 0 / 0 / 0 of 195 | 50 / 0 / 0 / 0 of 50 | 4 / 0 / 0 / 0 of 4 |
-| social-studies | UNAVAILABLE | 371 / 0 / 0 / 0 of 371 | 41 / 0 / 0 / 0 of 41 | 4 / 0 / 0 / 0 of 4 |
-| coding | UNAVAILABLE | 28 / 0 / 0 / 0 of 28 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| speech | UNAVAILABLE | 33 / 0 / 0 / 0 of 33 | 0 / 0 / 0 / 0 of 0 | 3 / 0 / 0 / 0 of 3 |
-| social | UNAVAILABLE | 149 / 0 / 0 / 0 of 149 | 22 / 0 / 0 / 0 of 22 | 4 / 0 / 0 / 0 of 4 |
-| geography | UNAVAILABLE | 22 / 0 / 0 / 0 of 22 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| music | UNAVAILABLE | 27 / 0 / 0 / 0 of 27 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| physical-education | UNAVAILABLE | 28 / 0 / 0 / 0 of 28 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| world-languages | UNAVAILABLE | 26 / 0 / 0 / 0 of 26 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| engineering | UNAVAILABLE | 24 / 0 / 0 / 0 of 24 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| executive-function | UNAVAILABLE | 14 / 0 / 0 / 0 of 14 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| life | UNAVAILABLE | 29 / 0 / 0 / 0 of 29 | 0 / 0 / 0 / 0 of 0 | 0 / 0 / 0 / 0 of 0 |
-| art | UNAVAILABLE | 22 / 0 / 0 / 0 of 22 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
+| math | UNAVAILABLE | 500 / 0 / 0 / 0 of 500 | 3085 / 0 / 0 / 0 of 3085 | 8 / 0 / 0 / 0 of 8 |
+| reading | UNAVAILABLE | 459 / 0 / 0 / 0 of 459 | 2655 / 0 / 0 / 0 of 2655 | 4 / 0 / 0 / 0 of 4 |
+| writing | UNAVAILABLE | 336 / 0 / 0 / 0 of 336 | 2061 / 0 / 0 / 0 of 2061 | 0 / 0 / 0 / 0 of 0 |
+| science | UNAVAILABLE | 252 / 0 / 0 / 0 of 252 | 1337 / 0 / 0 / 0 of 1337 | 4 / 0 / 0 / 0 of 4 |
+| social-studies | UNAVAILABLE | 502 / 0 / 0 / 0 of 502 | 2555 / 0 / 0 / 0 of 2555 | 4 / 0 / 0 / 0 of 4 |
+| coding | UNAVAILABLE | 133 / 0 / 0 / 0 of 133 | 747 / 0 / 0 / 0 of 747 | 4 / 0 / 0 / 0 of 4 |
+| speech | UNAVAILABLE | 261 / 0 / 0 / 0 of 261 | 684 / 0 / 0 / 0 of 684 | 3 / 0 / 0 / 0 of 3 |
+| social | UNAVAILABLE | 209 / 0 / 0 / 0 of 209 | 1006 / 0 / 0 / 0 of 1006 | 4 / 0 / 0 / 0 of 4 |
+| geography | UNAVAILABLE | 256 / 0 / 0 / 0 of 256 | 702 / 0 / 0 / 0 of 702 | 4 / 0 / 0 / 0 of 4 |
+| music | UNAVAILABLE | 249 / 0 / 0 / 0 of 249 | 666 / 0 / 0 / 0 of 666 | 4 / 0 / 0 / 0 of 4 |
+| physical-education | UNAVAILABLE | 227 / 0 / 0 / 0 of 227 | 597 / 0 / 0 / 0 of 597 | 4 / 0 / 0 / 0 of 4 |
+| world-languages | UNAVAILABLE | 228 / 0 / 0 / 0 of 228 | 606 / 0 / 0 / 0 of 606 | 4 / 0 / 0 / 0 of 4 |
+| engineering | UNAVAILABLE | 124 / 0 / 0 / 0 of 124 | 360 / 0 / 0 / 0 of 360 | 4 / 0 / 0 / 0 of 4 |
+| executive-function | UNAVAILABLE | 196 / 0 / 0 / 0 of 196 | 546 / 0 / 0 / 0 of 546 | 4 / 0 / 0 / 0 of 4 |
+| life | UNAVAILABLE | 308 / 0 / 0 / 0 of 308 | 837 / 0 / 0 / 0 of 837 | 0 / 0 / 0 / 0 of 0 |
+| art | UNAVAILABLE | 245 / 0 / 0 / 0 of 245 | 687 / 0 / 0 / 0 of 687 | 4 / 0 / 0 / 0 of 4 |
 
 </details>
 
@@ -4797,22 +4797,22 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 
 | subject | record | skill text | items | lessons |
 |---|---|---|---|---|
-| math | UNAVAILABLE | 309 / 0 / 0 / 0 of 309 | 82 / 0 / 0 / 0 of 82 | 8 / 0 / 0 / 0 of 8 |
-| reading | UNAVAILABLE | 341 / 0 / 0 / 0 of 341 | 81 / 0 / 0 / 0 of 81 | 4 / 0 / 0 / 0 of 4 |
-| writing | UNAVAILABLE | 328 / 0 / 0 / 0 of 328 | 45 / 0 / 0 / 0 of 45 | 0 / 0 / 0 / 0 of 0 |
-| science | UNAVAILABLE | 195 / 0 / 0 / 0 of 195 | 50 / 0 / 0 / 0 of 50 | 4 / 0 / 0 / 0 of 4 |
-| social-studies | UNAVAILABLE | 371 / 0 / 0 / 0 of 371 | 41 / 0 / 0 / 0 of 41 | 4 / 0 / 0 / 0 of 4 |
-| coding | UNAVAILABLE | 28 / 0 / 0 / 0 of 28 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| speech | UNAVAILABLE | 33 / 0 / 0 / 0 of 33 | 0 / 0 / 0 / 0 of 0 | 3 / 0 / 0 / 0 of 3 |
-| social | UNAVAILABLE | 149 / 0 / 0 / 0 of 149 | 22 / 0 / 0 / 0 of 22 | 4 / 0 / 0 / 0 of 4 |
-| geography | UNAVAILABLE | 22 / 0 / 0 / 0 of 22 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| music | UNAVAILABLE | 27 / 0 / 0 / 0 of 27 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| physical-education | UNAVAILABLE | 28 / 0 / 0 / 0 of 28 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| world-languages | UNAVAILABLE | 26 / 0 / 0 / 0 of 26 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| engineering | UNAVAILABLE | 24 / 0 / 0 / 0 of 24 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| executive-function | UNAVAILABLE | 14 / 0 / 0 / 0 of 14 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| life | UNAVAILABLE | 29 / 0 / 0 / 0 of 29 | 0 / 0 / 0 / 0 of 0 | 0 / 0 / 0 / 0 of 0 |
-| art | UNAVAILABLE | 22 / 0 / 0 / 0 of 22 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
+| math | UNAVAILABLE | 500 / 0 / 0 / 0 of 500 | 3085 / 0 / 0 / 0 of 3085 | 8 / 0 / 0 / 0 of 8 |
+| reading | UNAVAILABLE | 459 / 0 / 0 / 0 of 459 | 2655 / 0 / 0 / 0 of 2655 | 4 / 0 / 0 / 0 of 4 |
+| writing | UNAVAILABLE | 336 / 0 / 0 / 0 of 336 | 2061 / 0 / 0 / 0 of 2061 | 0 / 0 / 0 / 0 of 0 |
+| science | UNAVAILABLE | 252 / 0 / 0 / 0 of 252 | 1337 / 0 / 0 / 0 of 1337 | 4 / 0 / 0 / 0 of 4 |
+| social-studies | UNAVAILABLE | 502 / 0 / 0 / 0 of 502 | 2555 / 0 / 0 / 0 of 2555 | 4 / 0 / 0 / 0 of 4 |
+| coding | UNAVAILABLE | 133 / 0 / 0 / 0 of 133 | 747 / 0 / 0 / 0 of 747 | 4 / 0 / 0 / 0 of 4 |
+| speech | UNAVAILABLE | 261 / 0 / 0 / 0 of 261 | 684 / 0 / 0 / 0 of 684 | 3 / 0 / 0 / 0 of 3 |
+| social | UNAVAILABLE | 209 / 0 / 0 / 0 of 209 | 1006 / 0 / 0 / 0 of 1006 | 4 / 0 / 0 / 0 of 4 |
+| geography | UNAVAILABLE | 256 / 0 / 0 / 0 of 256 | 702 / 0 / 0 / 0 of 702 | 4 / 0 / 0 / 0 of 4 |
+| music | UNAVAILABLE | 249 / 0 / 0 / 0 of 249 | 666 / 0 / 0 / 0 of 666 | 4 / 0 / 0 / 0 of 4 |
+| physical-education | UNAVAILABLE | 227 / 0 / 0 / 0 of 227 | 597 / 0 / 0 / 0 of 597 | 4 / 0 / 0 / 0 of 4 |
+| world-languages | UNAVAILABLE | 228 / 0 / 0 / 0 of 228 | 606 / 0 / 0 / 0 of 606 | 4 / 0 / 0 / 0 of 4 |
+| engineering | UNAVAILABLE | 124 / 0 / 0 / 0 of 124 | 360 / 0 / 0 / 0 of 360 | 4 / 0 / 0 / 0 of 4 |
+| executive-function | UNAVAILABLE | 196 / 0 / 0 / 0 of 196 | 546 / 0 / 0 / 0 of 546 | 4 / 0 / 0 / 0 of 4 |
+| life | UNAVAILABLE | 308 / 0 / 0 / 0 of 308 | 837 / 0 / 0 / 0 of 837 | 0 / 0 / 0 / 0 of 0 |
+| art | UNAVAILABLE | 245 / 0 / 0 / 0 of 245 | 687 / 0 / 0 / 0 of 687 | 4 / 0 / 0 / 0 of 4 |
 
 </details>
 
@@ -4820,22 +4820,22 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 
 | subject | record | skill text | items | lessons |
 |---|---|---|---|---|
-| math | UNAVAILABLE | 309 / 0 / 0 / 0 of 309 | 82 / 0 / 0 / 0 of 82 | 8 / 0 / 0 / 0 of 8 |
-| reading | UNAVAILABLE | 341 / 0 / 0 / 0 of 341 | 81 / 0 / 0 / 0 of 81 | 4 / 0 / 0 / 0 of 4 |
-| writing | UNAVAILABLE | 328 / 0 / 0 / 0 of 328 | 45 / 0 / 0 / 0 of 45 | 0 / 0 / 0 / 0 of 0 |
-| science | UNAVAILABLE | 195 / 0 / 0 / 0 of 195 | 50 / 0 / 0 / 0 of 50 | 4 / 0 / 0 / 0 of 4 |
-| social-studies | UNAVAILABLE | 371 / 0 / 0 / 0 of 371 | 41 / 0 / 0 / 0 of 41 | 4 / 0 / 0 / 0 of 4 |
-| coding | UNAVAILABLE | 28 / 0 / 0 / 0 of 28 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| speech | UNAVAILABLE | 33 / 0 / 0 / 0 of 33 | 0 / 0 / 0 / 0 of 0 | 3 / 0 / 0 / 0 of 3 |
-| social | UNAVAILABLE | 149 / 0 / 0 / 0 of 149 | 22 / 0 / 0 / 0 of 22 | 4 / 0 / 0 / 0 of 4 |
-| geography | UNAVAILABLE | 22 / 0 / 0 / 0 of 22 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| music | UNAVAILABLE | 27 / 0 / 0 / 0 of 27 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| physical-education | UNAVAILABLE | 28 / 0 / 0 / 0 of 28 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| world-languages | UNAVAILABLE | 26 / 0 / 0 / 0 of 26 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| engineering | UNAVAILABLE | 24 / 0 / 0 / 0 of 24 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| executive-function | UNAVAILABLE | 14 / 0 / 0 / 0 of 14 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| life | UNAVAILABLE | 29 / 0 / 0 / 0 of 29 | 0 / 0 / 0 / 0 of 0 | 0 / 0 / 0 / 0 of 0 |
-| art | UNAVAILABLE | 22 / 0 / 0 / 0 of 22 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
+| math | UNAVAILABLE | 500 / 0 / 0 / 0 of 500 | 3085 / 0 / 0 / 0 of 3085 | 8 / 0 / 0 / 0 of 8 |
+| reading | UNAVAILABLE | 459 / 0 / 0 / 0 of 459 | 2655 / 0 / 0 / 0 of 2655 | 4 / 0 / 0 / 0 of 4 |
+| writing | UNAVAILABLE | 336 / 0 / 0 / 0 of 336 | 2061 / 0 / 0 / 0 of 2061 | 0 / 0 / 0 / 0 of 0 |
+| science | UNAVAILABLE | 252 / 0 / 0 / 0 of 252 | 1337 / 0 / 0 / 0 of 1337 | 4 / 0 / 0 / 0 of 4 |
+| social-studies | UNAVAILABLE | 502 / 0 / 0 / 0 of 502 | 2555 / 0 / 0 / 0 of 2555 | 4 / 0 / 0 / 0 of 4 |
+| coding | UNAVAILABLE | 133 / 0 / 0 / 0 of 133 | 747 / 0 / 0 / 0 of 747 | 4 / 0 / 0 / 0 of 4 |
+| speech | UNAVAILABLE | 261 / 0 / 0 / 0 of 261 | 684 / 0 / 0 / 0 of 684 | 3 / 0 / 0 / 0 of 3 |
+| social | UNAVAILABLE | 209 / 0 / 0 / 0 of 209 | 1006 / 0 / 0 / 0 of 1006 | 4 / 0 / 0 / 0 of 4 |
+| geography | UNAVAILABLE | 256 / 0 / 0 / 0 of 256 | 702 / 0 / 0 / 0 of 702 | 4 / 0 / 0 / 0 of 4 |
+| music | UNAVAILABLE | 249 / 0 / 0 / 0 of 249 | 666 / 0 / 0 / 0 of 666 | 4 / 0 / 0 / 0 of 4 |
+| physical-education | UNAVAILABLE | 227 / 0 / 0 / 0 of 227 | 597 / 0 / 0 / 0 of 597 | 4 / 0 / 0 / 0 of 4 |
+| world-languages | UNAVAILABLE | 228 / 0 / 0 / 0 of 228 | 606 / 0 / 0 / 0 of 606 | 4 / 0 / 0 / 0 of 4 |
+| engineering | UNAVAILABLE | 124 / 0 / 0 / 0 of 124 | 360 / 0 / 0 / 0 of 360 | 4 / 0 / 0 / 0 of 4 |
+| executive-function | UNAVAILABLE | 196 / 0 / 0 / 0 of 196 | 546 / 0 / 0 / 0 of 546 | 4 / 0 / 0 / 0 of 4 |
+| life | UNAVAILABLE | 308 / 0 / 0 / 0 of 308 | 837 / 0 / 0 / 0 of 837 | 0 / 0 / 0 / 0 of 0 |
+| art | UNAVAILABLE | 245 / 0 / 0 / 0 of 245 | 687 / 0 / 0 / 0 of 687 | 4 / 0 / 0 / 0 of 4 |
 
 </details>
 
@@ -4843,22 +4843,22 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 
 | subject | record | skill text | items | lessons |
 |---|---|---|---|---|
-| math | UNAVAILABLE | 309 / 0 / 0 / 0 of 309 | 82 / 0 / 0 / 0 of 82 | 8 / 0 / 0 / 0 of 8 |
-| reading | UNAVAILABLE | 341 / 0 / 0 / 0 of 341 | 81 / 0 / 0 / 0 of 81 | 4 / 0 / 0 / 0 of 4 |
-| writing | UNAVAILABLE | 328 / 0 / 0 / 0 of 328 | 45 / 0 / 0 / 0 of 45 | 0 / 0 / 0 / 0 of 0 |
-| science | UNAVAILABLE | 195 / 0 / 0 / 0 of 195 | 50 / 0 / 0 / 0 of 50 | 4 / 0 / 0 / 0 of 4 |
-| social-studies | UNAVAILABLE | 371 / 0 / 0 / 0 of 371 | 41 / 0 / 0 / 0 of 41 | 4 / 0 / 0 / 0 of 4 |
-| coding | UNAVAILABLE | 28 / 0 / 0 / 0 of 28 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| speech | UNAVAILABLE | 33 / 0 / 0 / 0 of 33 | 0 / 0 / 0 / 0 of 0 | 3 / 0 / 0 / 0 of 3 |
-| social | UNAVAILABLE | 149 / 0 / 0 / 0 of 149 | 22 / 0 / 0 / 0 of 22 | 4 / 0 / 0 / 0 of 4 |
-| geography | UNAVAILABLE | 22 / 0 / 0 / 0 of 22 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| music | UNAVAILABLE | 27 / 0 / 0 / 0 of 27 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| physical-education | UNAVAILABLE | 28 / 0 / 0 / 0 of 28 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| world-languages | UNAVAILABLE | 26 / 0 / 0 / 0 of 26 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| engineering | UNAVAILABLE | 24 / 0 / 0 / 0 of 24 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| executive-function | UNAVAILABLE | 14 / 0 / 0 / 0 of 14 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| life | UNAVAILABLE | 29 / 0 / 0 / 0 of 29 | 0 / 0 / 0 / 0 of 0 | 0 / 0 / 0 / 0 of 0 |
-| art | UNAVAILABLE | 22 / 0 / 0 / 0 of 22 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
+| math | UNAVAILABLE | 500 / 0 / 0 / 0 of 500 | 3085 / 0 / 0 / 0 of 3085 | 8 / 0 / 0 / 0 of 8 |
+| reading | UNAVAILABLE | 459 / 0 / 0 / 0 of 459 | 2655 / 0 / 0 / 0 of 2655 | 4 / 0 / 0 / 0 of 4 |
+| writing | UNAVAILABLE | 336 / 0 / 0 / 0 of 336 | 2061 / 0 / 0 / 0 of 2061 | 0 / 0 / 0 / 0 of 0 |
+| science | UNAVAILABLE | 252 / 0 / 0 / 0 of 252 | 1337 / 0 / 0 / 0 of 1337 | 4 / 0 / 0 / 0 of 4 |
+| social-studies | UNAVAILABLE | 502 / 0 / 0 / 0 of 502 | 2555 / 0 / 0 / 0 of 2555 | 4 / 0 / 0 / 0 of 4 |
+| coding | UNAVAILABLE | 133 / 0 / 0 / 0 of 133 | 747 / 0 / 0 / 0 of 747 | 4 / 0 / 0 / 0 of 4 |
+| speech | UNAVAILABLE | 261 / 0 / 0 / 0 of 261 | 684 / 0 / 0 / 0 of 684 | 3 / 0 / 0 / 0 of 3 |
+| social | UNAVAILABLE | 209 / 0 / 0 / 0 of 209 | 1006 / 0 / 0 / 0 of 1006 | 4 / 0 / 0 / 0 of 4 |
+| geography | UNAVAILABLE | 256 / 0 / 0 / 0 of 256 | 702 / 0 / 0 / 0 of 702 | 4 / 0 / 0 / 0 of 4 |
+| music | UNAVAILABLE | 249 / 0 / 0 / 0 of 249 | 666 / 0 / 0 / 0 of 666 | 4 / 0 / 0 / 0 of 4 |
+| physical-education | UNAVAILABLE | 227 / 0 / 0 / 0 of 227 | 597 / 0 / 0 / 0 of 597 | 4 / 0 / 0 / 0 of 4 |
+| world-languages | UNAVAILABLE | 228 / 0 / 0 / 0 of 228 | 606 / 0 / 0 / 0 of 606 | 4 / 0 / 0 / 0 of 4 |
+| engineering | UNAVAILABLE | 124 / 0 / 0 / 0 of 124 | 360 / 0 / 0 / 0 of 360 | 4 / 0 / 0 / 0 of 4 |
+| executive-function | UNAVAILABLE | 196 / 0 / 0 / 0 of 196 | 546 / 0 / 0 / 0 of 546 | 4 / 0 / 0 / 0 of 4 |
+| life | UNAVAILABLE | 308 / 0 / 0 / 0 of 308 | 837 / 0 / 0 / 0 of 837 | 0 / 0 / 0 / 0 of 0 |
+| art | UNAVAILABLE | 245 / 0 / 0 / 0 of 245 | 687 / 0 / 0 / 0 of 687 | 4 / 0 / 0 / 0 of 4 |
 
 </details>
 
@@ -4866,22 +4866,22 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 
 | subject | record | skill text | items | lessons |
 |---|---|---|---|---|
-| math | UNAVAILABLE | 309 / 0 / 0 / 0 of 309 | 82 / 0 / 0 / 0 of 82 | 8 / 0 / 0 / 0 of 8 |
-| reading | UNAVAILABLE | 341 / 0 / 0 / 0 of 341 | 81 / 0 / 0 / 0 of 81 | 4 / 0 / 0 / 0 of 4 |
-| writing | UNAVAILABLE | 328 / 0 / 0 / 0 of 328 | 45 / 0 / 0 / 0 of 45 | 0 / 0 / 0 / 0 of 0 |
-| science | UNAVAILABLE | 195 / 0 / 0 / 0 of 195 | 50 / 0 / 0 / 0 of 50 | 4 / 0 / 0 / 0 of 4 |
-| social-studies | UNAVAILABLE | 371 / 0 / 0 / 0 of 371 | 41 / 0 / 0 / 0 of 41 | 4 / 0 / 0 / 0 of 4 |
-| coding | UNAVAILABLE | 28 / 0 / 0 / 0 of 28 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| speech | UNAVAILABLE | 33 / 0 / 0 / 0 of 33 | 0 / 0 / 0 / 0 of 0 | 3 / 0 / 0 / 0 of 3 |
-| social | UNAVAILABLE | 149 / 0 / 0 / 0 of 149 | 22 / 0 / 0 / 0 of 22 | 4 / 0 / 0 / 0 of 4 |
-| geography | UNAVAILABLE | 22 / 0 / 0 / 0 of 22 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| music | UNAVAILABLE | 27 / 0 / 0 / 0 of 27 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| physical-education | UNAVAILABLE | 28 / 0 / 0 / 0 of 28 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| world-languages | UNAVAILABLE | 26 / 0 / 0 / 0 of 26 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| engineering | UNAVAILABLE | 24 / 0 / 0 / 0 of 24 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| executive-function | UNAVAILABLE | 14 / 0 / 0 / 0 of 14 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| life | UNAVAILABLE | 29 / 0 / 0 / 0 of 29 | 0 / 0 / 0 / 0 of 0 | 0 / 0 / 0 / 0 of 0 |
-| art | UNAVAILABLE | 22 / 0 / 0 / 0 of 22 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
+| math | UNAVAILABLE | 500 / 0 / 0 / 0 of 500 | 3085 / 0 / 0 / 0 of 3085 | 8 / 0 / 0 / 0 of 8 |
+| reading | UNAVAILABLE | 459 / 0 / 0 / 0 of 459 | 2655 / 0 / 0 / 0 of 2655 | 4 / 0 / 0 / 0 of 4 |
+| writing | UNAVAILABLE | 336 / 0 / 0 / 0 of 336 | 2061 / 0 / 0 / 0 of 2061 | 0 / 0 / 0 / 0 of 0 |
+| science | UNAVAILABLE | 252 / 0 / 0 / 0 of 252 | 1337 / 0 / 0 / 0 of 1337 | 4 / 0 / 0 / 0 of 4 |
+| social-studies | UNAVAILABLE | 502 / 0 / 0 / 0 of 502 | 2555 / 0 / 0 / 0 of 2555 | 4 / 0 / 0 / 0 of 4 |
+| coding | UNAVAILABLE | 133 / 0 / 0 / 0 of 133 | 747 / 0 / 0 / 0 of 747 | 4 / 0 / 0 / 0 of 4 |
+| speech | UNAVAILABLE | 261 / 0 / 0 / 0 of 261 | 684 / 0 / 0 / 0 of 684 | 3 / 0 / 0 / 0 of 3 |
+| social | UNAVAILABLE | 209 / 0 / 0 / 0 of 209 | 1006 / 0 / 0 / 0 of 1006 | 4 / 0 / 0 / 0 of 4 |
+| geography | UNAVAILABLE | 256 / 0 / 0 / 0 of 256 | 702 / 0 / 0 / 0 of 702 | 4 / 0 / 0 / 0 of 4 |
+| music | UNAVAILABLE | 249 / 0 / 0 / 0 of 249 | 666 / 0 / 0 / 0 of 666 | 4 / 0 / 0 / 0 of 4 |
+| physical-education | UNAVAILABLE | 227 / 0 / 0 / 0 of 227 | 597 / 0 / 0 / 0 of 597 | 4 / 0 / 0 / 0 of 4 |
+| world-languages | UNAVAILABLE | 228 / 0 / 0 / 0 of 228 | 606 / 0 / 0 / 0 of 606 | 4 / 0 / 0 / 0 of 4 |
+| engineering | UNAVAILABLE | 124 / 0 / 0 / 0 of 124 | 360 / 0 / 0 / 0 of 360 | 4 / 0 / 0 / 0 of 4 |
+| executive-function | UNAVAILABLE | 196 / 0 / 0 / 0 of 196 | 546 / 0 / 0 / 0 of 546 | 4 / 0 / 0 / 0 of 4 |
+| life | UNAVAILABLE | 308 / 0 / 0 / 0 of 308 | 837 / 0 / 0 / 0 of 837 | 0 / 0 / 0 / 0 of 0 |
+| art | UNAVAILABLE | 245 / 0 / 0 / 0 of 245 | 687 / 0 / 0 / 0 of 687 | 4 / 0 / 0 / 0 of 4 |
 
 </details>
 
@@ -4889,22 +4889,22 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 
 | subject | record | skill text | items | lessons |
 |---|---|---|---|---|
-| math | UNAVAILABLE | 309 / 0 / 0 / 0 of 309 | 82 / 0 / 0 / 0 of 82 | 8 / 0 / 0 / 0 of 8 |
-| reading | UNAVAILABLE | 341 / 0 / 0 / 0 of 341 | 81 / 0 / 0 / 0 of 81 | 4 / 0 / 0 / 0 of 4 |
-| writing | UNAVAILABLE | 328 / 0 / 0 / 0 of 328 | 45 / 0 / 0 / 0 of 45 | 0 / 0 / 0 / 0 of 0 |
-| science | UNAVAILABLE | 195 / 0 / 0 / 0 of 195 | 50 / 0 / 0 / 0 of 50 | 4 / 0 / 0 / 0 of 4 |
-| social-studies | UNAVAILABLE | 371 / 0 / 0 / 0 of 371 | 41 / 0 / 0 / 0 of 41 | 4 / 0 / 0 / 0 of 4 |
-| coding | UNAVAILABLE | 28 / 0 / 0 / 0 of 28 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| speech | UNAVAILABLE | 33 / 0 / 0 / 0 of 33 | 0 / 0 / 0 / 0 of 0 | 3 / 0 / 0 / 0 of 3 |
-| social | UNAVAILABLE | 149 / 0 / 0 / 0 of 149 | 22 / 0 / 0 / 0 of 22 | 4 / 0 / 0 / 0 of 4 |
-| geography | UNAVAILABLE | 22 / 0 / 0 / 0 of 22 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| music | UNAVAILABLE | 27 / 0 / 0 / 0 of 27 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| physical-education | UNAVAILABLE | 28 / 0 / 0 / 0 of 28 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| world-languages | UNAVAILABLE | 26 / 0 / 0 / 0 of 26 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| engineering | UNAVAILABLE | 24 / 0 / 0 / 0 of 24 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| executive-function | UNAVAILABLE | 14 / 0 / 0 / 0 of 14 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| life | UNAVAILABLE | 29 / 0 / 0 / 0 of 29 | 0 / 0 / 0 / 0 of 0 | 0 / 0 / 0 / 0 of 0 |
-| art | UNAVAILABLE | 22 / 0 / 0 / 0 of 22 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
+| math | UNAVAILABLE | 500 / 0 / 0 / 0 of 500 | 3085 / 0 / 0 / 0 of 3085 | 8 / 0 / 0 / 0 of 8 |
+| reading | UNAVAILABLE | 459 / 0 / 0 / 0 of 459 | 2655 / 0 / 0 / 0 of 2655 | 4 / 0 / 0 / 0 of 4 |
+| writing | UNAVAILABLE | 336 / 0 / 0 / 0 of 336 | 2061 / 0 / 0 / 0 of 2061 | 0 / 0 / 0 / 0 of 0 |
+| science | UNAVAILABLE | 252 / 0 / 0 / 0 of 252 | 1337 / 0 / 0 / 0 of 1337 | 4 / 0 / 0 / 0 of 4 |
+| social-studies | UNAVAILABLE | 502 / 0 / 0 / 0 of 502 | 2555 / 0 / 0 / 0 of 2555 | 4 / 0 / 0 / 0 of 4 |
+| coding | UNAVAILABLE | 133 / 0 / 0 / 0 of 133 | 747 / 0 / 0 / 0 of 747 | 4 / 0 / 0 / 0 of 4 |
+| speech | UNAVAILABLE | 261 / 0 / 0 / 0 of 261 | 684 / 0 / 0 / 0 of 684 | 3 / 0 / 0 / 0 of 3 |
+| social | UNAVAILABLE | 209 / 0 / 0 / 0 of 209 | 1006 / 0 / 0 / 0 of 1006 | 4 / 0 / 0 / 0 of 4 |
+| geography | UNAVAILABLE | 256 / 0 / 0 / 0 of 256 | 702 / 0 / 0 / 0 of 702 | 4 / 0 / 0 / 0 of 4 |
+| music | UNAVAILABLE | 249 / 0 / 0 / 0 of 249 | 666 / 0 / 0 / 0 of 666 | 4 / 0 / 0 / 0 of 4 |
+| physical-education | UNAVAILABLE | 227 / 0 / 0 / 0 of 227 | 597 / 0 / 0 / 0 of 597 | 4 / 0 / 0 / 0 of 4 |
+| world-languages | UNAVAILABLE | 228 / 0 / 0 / 0 of 228 | 606 / 0 / 0 / 0 of 606 | 4 / 0 / 0 / 0 of 4 |
+| engineering | UNAVAILABLE | 124 / 0 / 0 / 0 of 124 | 360 / 0 / 0 / 0 of 360 | 4 / 0 / 0 / 0 of 4 |
+| executive-function | UNAVAILABLE | 196 / 0 / 0 / 0 of 196 | 546 / 0 / 0 / 0 of 546 | 4 / 0 / 0 / 0 of 4 |
+| life | UNAVAILABLE | 308 / 0 / 0 / 0 of 308 | 837 / 0 / 0 / 0 of 837 | 0 / 0 / 0 / 0 of 0 |
+| art | UNAVAILABLE | 245 / 0 / 0 / 0 of 245 | 687 / 0 / 0 / 0 of 687 | 4 / 0 / 0 / 0 of 4 |
 
 </details>
 
@@ -4912,22 +4912,22 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 
 | subject | record | skill text | items | lessons |
 |---|---|---|---|---|
-| math | UNAVAILABLE | 309 / 0 / 0 / 0 of 309 | 82 / 0 / 0 / 0 of 82 | 8 / 0 / 0 / 0 of 8 |
-| reading | UNAVAILABLE | 341 / 0 / 0 / 0 of 341 | 81 / 0 / 0 / 0 of 81 | 4 / 0 / 0 / 0 of 4 |
-| writing | UNAVAILABLE | 328 / 0 / 0 / 0 of 328 | 45 / 0 / 0 / 0 of 45 | 0 / 0 / 0 / 0 of 0 |
-| science | UNAVAILABLE | 195 / 0 / 0 / 0 of 195 | 50 / 0 / 0 / 0 of 50 | 4 / 0 / 0 / 0 of 4 |
-| social-studies | UNAVAILABLE | 371 / 0 / 0 / 0 of 371 | 41 / 0 / 0 / 0 of 41 | 4 / 0 / 0 / 0 of 4 |
-| coding | UNAVAILABLE | 28 / 0 / 0 / 0 of 28 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| speech | UNAVAILABLE | 33 / 0 / 0 / 0 of 33 | 0 / 0 / 0 / 0 of 0 | 3 / 0 / 0 / 0 of 3 |
-| social | UNAVAILABLE | 149 / 0 / 0 / 0 of 149 | 22 / 0 / 0 / 0 of 22 | 4 / 0 / 0 / 0 of 4 |
-| geography | UNAVAILABLE | 22 / 0 / 0 / 0 of 22 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| music | UNAVAILABLE | 27 / 0 / 0 / 0 of 27 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| physical-education | UNAVAILABLE | 28 / 0 / 0 / 0 of 28 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| world-languages | UNAVAILABLE | 26 / 0 / 0 / 0 of 26 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| engineering | UNAVAILABLE | 24 / 0 / 0 / 0 of 24 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| executive-function | UNAVAILABLE | 14 / 0 / 0 / 0 of 14 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| life | UNAVAILABLE | 29 / 0 / 0 / 0 of 29 | 0 / 0 / 0 / 0 of 0 | 0 / 0 / 0 / 0 of 0 |
-| art | UNAVAILABLE | 22 / 0 / 0 / 0 of 22 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
+| math | UNAVAILABLE | 500 / 0 / 0 / 0 of 500 | 3085 / 0 / 0 / 0 of 3085 | 8 / 0 / 0 / 0 of 8 |
+| reading | UNAVAILABLE | 459 / 0 / 0 / 0 of 459 | 2655 / 0 / 0 / 0 of 2655 | 4 / 0 / 0 / 0 of 4 |
+| writing | UNAVAILABLE | 336 / 0 / 0 / 0 of 336 | 2061 / 0 / 0 / 0 of 2061 | 0 / 0 / 0 / 0 of 0 |
+| science | UNAVAILABLE | 252 / 0 / 0 / 0 of 252 | 1337 / 0 / 0 / 0 of 1337 | 4 / 0 / 0 / 0 of 4 |
+| social-studies | UNAVAILABLE | 502 / 0 / 0 / 0 of 502 | 2555 / 0 / 0 / 0 of 2555 | 4 / 0 / 0 / 0 of 4 |
+| coding | UNAVAILABLE | 133 / 0 / 0 / 0 of 133 | 747 / 0 / 0 / 0 of 747 | 4 / 0 / 0 / 0 of 4 |
+| speech | UNAVAILABLE | 261 / 0 / 0 / 0 of 261 | 684 / 0 / 0 / 0 of 684 | 3 / 0 / 0 / 0 of 3 |
+| social | UNAVAILABLE | 209 / 0 / 0 / 0 of 209 | 1006 / 0 / 0 / 0 of 1006 | 4 / 0 / 0 / 0 of 4 |
+| geography | UNAVAILABLE | 256 / 0 / 0 / 0 of 256 | 702 / 0 / 0 / 0 of 702 | 4 / 0 / 0 / 0 of 4 |
+| music | UNAVAILABLE | 249 / 0 / 0 / 0 of 249 | 666 / 0 / 0 / 0 of 666 | 4 / 0 / 0 / 0 of 4 |
+| physical-education | UNAVAILABLE | 227 / 0 / 0 / 0 of 227 | 597 / 0 / 0 / 0 of 597 | 4 / 0 / 0 / 0 of 4 |
+| world-languages | UNAVAILABLE | 228 / 0 / 0 / 0 of 228 | 606 / 0 / 0 / 0 of 606 | 4 / 0 / 0 / 0 of 4 |
+| engineering | UNAVAILABLE | 124 / 0 / 0 / 0 of 124 | 360 / 0 / 0 / 0 of 360 | 4 / 0 / 0 / 0 of 4 |
+| executive-function | UNAVAILABLE | 196 / 0 / 0 / 0 of 196 | 546 / 0 / 0 / 0 of 546 | 4 / 0 / 0 / 0 of 4 |
+| life | UNAVAILABLE | 308 / 0 / 0 / 0 of 308 | 837 / 0 / 0 / 0 of 837 | 0 / 0 / 0 / 0 of 0 |
+| art | UNAVAILABLE | 245 / 0 / 0 / 0 of 245 | 687 / 0 / 0 / 0 of 687 | 4 / 0 / 0 / 0 of 4 |
 
 </details>
 
@@ -4935,22 +4935,22 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 
 | subject | record | skill text | items | lessons |
 |---|---|---|---|---|
-| math | UNAVAILABLE | 309 / 0 / 0 / 0 of 309 | 82 / 0 / 0 / 0 of 82 | 8 / 0 / 0 / 0 of 8 |
-| reading | UNAVAILABLE | 341 / 0 / 0 / 0 of 341 | 81 / 0 / 0 / 0 of 81 | 4 / 0 / 0 / 0 of 4 |
-| writing | UNAVAILABLE | 328 / 0 / 0 / 0 of 328 | 45 / 0 / 0 / 0 of 45 | 0 / 0 / 0 / 0 of 0 |
-| science | UNAVAILABLE | 195 / 0 / 0 / 0 of 195 | 50 / 0 / 0 / 0 of 50 | 4 / 0 / 0 / 0 of 4 |
-| social-studies | UNAVAILABLE | 371 / 0 / 0 / 0 of 371 | 41 / 0 / 0 / 0 of 41 | 4 / 0 / 0 / 0 of 4 |
-| coding | UNAVAILABLE | 28 / 0 / 0 / 0 of 28 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| speech | UNAVAILABLE | 33 / 0 / 0 / 0 of 33 | 0 / 0 / 0 / 0 of 0 | 3 / 0 / 0 / 0 of 3 |
-| social | UNAVAILABLE | 149 / 0 / 0 / 0 of 149 | 22 / 0 / 0 / 0 of 22 | 4 / 0 / 0 / 0 of 4 |
-| geography | UNAVAILABLE | 22 / 0 / 0 / 0 of 22 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| music | UNAVAILABLE | 27 / 0 / 0 / 0 of 27 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| physical-education | UNAVAILABLE | 28 / 0 / 0 / 0 of 28 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| world-languages | UNAVAILABLE | 26 / 0 / 0 / 0 of 26 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| engineering | UNAVAILABLE | 24 / 0 / 0 / 0 of 24 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| executive-function | UNAVAILABLE | 14 / 0 / 0 / 0 of 14 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| life | UNAVAILABLE | 29 / 0 / 0 / 0 of 29 | 0 / 0 / 0 / 0 of 0 | 0 / 0 / 0 / 0 of 0 |
-| art | UNAVAILABLE | 22 / 0 / 0 / 0 of 22 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
+| math | UNAVAILABLE | 500 / 0 / 0 / 0 of 500 | 3085 / 0 / 0 / 0 of 3085 | 8 / 0 / 0 / 0 of 8 |
+| reading | UNAVAILABLE | 459 / 0 / 0 / 0 of 459 | 2655 / 0 / 0 / 0 of 2655 | 4 / 0 / 0 / 0 of 4 |
+| writing | UNAVAILABLE | 336 / 0 / 0 / 0 of 336 | 2061 / 0 / 0 / 0 of 2061 | 0 / 0 / 0 / 0 of 0 |
+| science | UNAVAILABLE | 252 / 0 / 0 / 0 of 252 | 1337 / 0 / 0 / 0 of 1337 | 4 / 0 / 0 / 0 of 4 |
+| social-studies | UNAVAILABLE | 502 / 0 / 0 / 0 of 502 | 2555 / 0 / 0 / 0 of 2555 | 4 / 0 / 0 / 0 of 4 |
+| coding | UNAVAILABLE | 133 / 0 / 0 / 0 of 133 | 747 / 0 / 0 / 0 of 747 | 4 / 0 / 0 / 0 of 4 |
+| speech | UNAVAILABLE | 261 / 0 / 0 / 0 of 261 | 684 / 0 / 0 / 0 of 684 | 3 / 0 / 0 / 0 of 3 |
+| social | UNAVAILABLE | 209 / 0 / 0 / 0 of 209 | 1006 / 0 / 0 / 0 of 1006 | 4 / 0 / 0 / 0 of 4 |
+| geography | UNAVAILABLE | 256 / 0 / 0 / 0 of 256 | 702 / 0 / 0 / 0 of 702 | 4 / 0 / 0 / 0 of 4 |
+| music | UNAVAILABLE | 249 / 0 / 0 / 0 of 249 | 666 / 0 / 0 / 0 of 666 | 4 / 0 / 0 / 0 of 4 |
+| physical-education | UNAVAILABLE | 227 / 0 / 0 / 0 of 227 | 597 / 0 / 0 / 0 of 597 | 4 / 0 / 0 / 0 of 4 |
+| world-languages | UNAVAILABLE | 228 / 0 / 0 / 0 of 228 | 606 / 0 / 0 / 0 of 606 | 4 / 0 / 0 / 0 of 4 |
+| engineering | UNAVAILABLE | 124 / 0 / 0 / 0 of 124 | 360 / 0 / 0 / 0 of 360 | 4 / 0 / 0 / 0 of 4 |
+| executive-function | UNAVAILABLE | 196 / 0 / 0 / 0 of 196 | 546 / 0 / 0 / 0 of 546 | 4 / 0 / 0 / 0 of 4 |
+| life | UNAVAILABLE | 308 / 0 / 0 / 0 of 308 | 837 / 0 / 0 / 0 of 837 | 0 / 0 / 0 / 0 of 0 |
+| art | UNAVAILABLE | 245 / 0 / 0 / 0 of 245 | 687 / 0 / 0 / 0 of 687 | 4 / 0 / 0 / 0 of 4 |
 
 </details>
 
@@ -4958,21 +4958,21 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 
 | subject | record | skill text | items | lessons |
 |---|---|---|---|---|
-| math | UNAVAILABLE | 309 / 0 / 0 / 0 of 309 | 82 / 0 / 0 / 0 of 82 | 8 / 0 / 0 / 0 of 8 |
-| reading | UNAVAILABLE | 341 / 0 / 0 / 0 of 341 | 81 / 0 / 0 / 0 of 81 | 4 / 0 / 0 / 0 of 4 |
-| writing | UNAVAILABLE | 328 / 0 / 0 / 0 of 328 | 45 / 0 / 0 / 0 of 45 | 0 / 0 / 0 / 0 of 0 |
-| science | UNAVAILABLE | 195 / 0 / 0 / 0 of 195 | 50 / 0 / 0 / 0 of 50 | 4 / 0 / 0 / 0 of 4 |
-| social-studies | UNAVAILABLE | 371 / 0 / 0 / 0 of 371 | 41 / 0 / 0 / 0 of 41 | 4 / 0 / 0 / 0 of 4 |
-| coding | UNAVAILABLE | 28 / 0 / 0 / 0 of 28 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| speech | UNAVAILABLE | 33 / 0 / 0 / 0 of 33 | 0 / 0 / 0 / 0 of 0 | 3 / 0 / 0 / 0 of 3 |
-| social | UNAVAILABLE | 149 / 0 / 0 / 0 of 149 | 22 / 0 / 0 / 0 of 22 | 4 / 0 / 0 / 0 of 4 |
-| geography | UNAVAILABLE | 22 / 0 / 0 / 0 of 22 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| music | UNAVAILABLE | 27 / 0 / 0 / 0 of 27 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| physical-education | UNAVAILABLE | 28 / 0 / 0 / 0 of 28 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| world-languages | UNAVAILABLE | 26 / 0 / 0 / 0 of 26 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| engineering | UNAVAILABLE | 24 / 0 / 0 / 0 of 24 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| executive-function | UNAVAILABLE | 14 / 0 / 0 / 0 of 14 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
-| life | UNAVAILABLE | 29 / 0 / 0 / 0 of 29 | 0 / 0 / 0 / 0 of 0 | 0 / 0 / 0 / 0 of 0 |
-| art | UNAVAILABLE | 22 / 0 / 0 / 0 of 22 | 0 / 0 / 0 / 0 of 0 | 4 / 0 / 0 / 0 of 4 |
+| math | UNAVAILABLE | 500 / 0 / 0 / 0 of 500 | 3085 / 0 / 0 / 0 of 3085 | 8 / 0 / 0 / 0 of 8 |
+| reading | UNAVAILABLE | 459 / 0 / 0 / 0 of 459 | 2655 / 0 / 0 / 0 of 2655 | 4 / 0 / 0 / 0 of 4 |
+| writing | UNAVAILABLE | 336 / 0 / 0 / 0 of 336 | 2061 / 0 / 0 / 0 of 2061 | 0 / 0 / 0 / 0 of 0 |
+| science | UNAVAILABLE | 252 / 0 / 0 / 0 of 252 | 1337 / 0 / 0 / 0 of 1337 | 4 / 0 / 0 / 0 of 4 |
+| social-studies | UNAVAILABLE | 502 / 0 / 0 / 0 of 502 | 2555 / 0 / 0 / 0 of 2555 | 4 / 0 / 0 / 0 of 4 |
+| coding | UNAVAILABLE | 133 / 0 / 0 / 0 of 133 | 747 / 0 / 0 / 0 of 747 | 4 / 0 / 0 / 0 of 4 |
+| speech | UNAVAILABLE | 261 / 0 / 0 / 0 of 261 | 684 / 0 / 0 / 0 of 684 | 3 / 0 / 0 / 0 of 3 |
+| social | UNAVAILABLE | 209 / 0 / 0 / 0 of 209 | 1006 / 0 / 0 / 0 of 1006 | 4 / 0 / 0 / 0 of 4 |
+| geography | UNAVAILABLE | 256 / 0 / 0 / 0 of 256 | 702 / 0 / 0 / 0 of 702 | 4 / 0 / 0 / 0 of 4 |
+| music | UNAVAILABLE | 249 / 0 / 0 / 0 of 249 | 666 / 0 / 0 / 0 of 666 | 4 / 0 / 0 / 0 of 4 |
+| physical-education | UNAVAILABLE | 227 / 0 / 0 / 0 of 227 | 597 / 0 / 0 / 0 of 597 | 4 / 0 / 0 / 0 of 4 |
+| world-languages | UNAVAILABLE | 228 / 0 / 0 / 0 of 228 | 606 / 0 / 0 / 0 of 606 | 4 / 0 / 0 / 0 of 4 |
+| engineering | UNAVAILABLE | 124 / 0 / 0 / 0 of 124 | 360 / 0 / 0 / 0 of 360 | 4 / 0 / 0 / 0 of 4 |
+| executive-function | UNAVAILABLE | 196 / 0 / 0 / 0 of 196 | 546 / 0 / 0 / 0 of 546 | 4 / 0 / 0 / 0 of 4 |
+| life | UNAVAILABLE | 308 / 0 / 0 / 0 of 308 | 837 / 0 / 0 / 0 of 837 | 0 / 0 / 0 / 0 of 0 |
+| art | UNAVAILABLE | 245 / 0 / 0 / 0 of 245 | 687 / 0 / 0 / 0 of 687 | 4 / 0 / 0 / 0 of 4 |
 
 </details>
