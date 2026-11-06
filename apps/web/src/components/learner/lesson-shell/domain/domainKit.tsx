@@ -395,7 +395,8 @@ export function DomainTextField({
     <label style={{ display: "grid", gap: `var(--register-${register}-gap)` }}>
       <span style={{ fontSize: `var(--register-${register}-type-label)` }}>{label}</span>
       <input
-        type={type}
+        type="text"
+        inputMode={type === "number" ? "decimal" : undefined}
         data-testid={testId}
         disabled={disabled}
         aria-label={label}

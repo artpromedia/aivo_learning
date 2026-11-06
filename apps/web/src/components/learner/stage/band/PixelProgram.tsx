@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { parseLocaleNumber } from "@aivo/lesson-shell";
 import { parsePixelText, printPixelText, runPixelProgram, type PixelExpr, type PixelProgram as Program, type PixelStmt } from "@aivo/content-pack/scene-client";
 import { targetStyle, controlStyle } from "../kit/kitStyles";
 import { Preview } from "./p7Preview";
@@ -50,7 +51,11 @@ export function PixelProgram(props: P7Props) {
   const [assigned, setAssigned] = React.useState<Record<string, string | number>>({});
   const [preview, setPreview] = React.useState<ReturnType<typeof runPixelProgram> | null>(null);
   const [previewKey, setPreviewKey] = React.useState(0);
-  const [inputs, setInputs] = React.useState<Record<string, number>>({});
+  const [inputText, setInputText] = React.useState<Record<string, string>>({});
+  const inputs = React.useMemo(() => Object.fromEntries(Object.entries(inputText).map(([name, raw]) => {
+    const parsed = parseLocaleNumber(raw);
+    return [name, parsed.ok ? parsed.value : 0];
+  })), [inputText]);
   if (!activity) return null;
   const textEditor = activity.editor === "text" && props.level !== "NON_VERBAL";
   const parsed = textEditor ? parsePixelText(text) : { ok: true as const, program };
@@ -96,7 +101,7 @@ export function PixelProgram(props: P7Props) {
         </div>
       </div>}
     </>}
-    {activity.inputs?.map(name => <label dir="ltr" key={name}>{ui.t("input", { value: name })}<input aria-label={ui.t("input", { value: name })} type="number" className={focus} style={{ ...targetStyle(props.register), ...controlStyle }} value={inputs[name] ?? 0} onChange={e => setInputs(p => ({ ...p, [name]: Number(e.target.value) }))} /></label>)}
+    {activity.inputs?.map(name => <label dir="ltr" key={name}>{ui.t("input", { value: name })}<input aria-label={ui.t("input", { value: name })} type="text" inputMode="decimal" placeholder="0" className={focus} style={{ ...targetStyle(props.register), ...controlStyle }} value={inputText[name] ?? ""} onChange={e => { const value = e.target.value; setInputText(p => ({ ...p, [name]: value })); }} /></label>)}
     {activity.tests && <div className="p7-tests-viewport max-w-full overflow-auto" tabIndex={0} role="region" aria-label={ui.t("testPreview")}><table dir="ltr" className="p7-tests"><thead><tr><th scope="col">{ui.t("testInput")}</th><th scope="col">{ui.t("testExpected")}</th><th scope="col">{ui.t("testPreview")}</th></tr></thead><tbody>{activity.tests.map(test => {
       const run = preview && parsed.ok ? runPixelProgram(activity, parsed.program, test.inputs) : null;
       const pass = run && !run.error && (!activity.world || run.reachedGoal) && (!test.expectSay || JSON.stringify(run.said) === JSON.stringify(test.expectSay));
