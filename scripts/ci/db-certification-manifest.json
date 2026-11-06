@@ -1326,6 +1326,10 @@
         {
           "file": "tests/whole-learner-item-bank-policy-topic.test.ts",
           "minCases": 1
+        },
+        {
+          "file": "tests/domain-item-list-route.test.ts",
+          "minCases": 11
         }
       ]
     },
