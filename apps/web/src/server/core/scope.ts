@@ -27,6 +27,10 @@ async function syncTeacherLinks(db: Db, actor: Actor): Promise<TeacherScopeSyncO
 
 async function syncGuardianLearners(db: Db, actor: Actor): Promise<boolean> {
   if (!isReadScopedRole(actor.role)) return false;
+  if (actor.role === "caregiver") {
+    const { syncCaregiverLearnersFromFamilySvc } = await import("../services/family/caregiver-scope-sync");
+    return syncCaregiverLearnersFromFamilySvc(db, actor);
+  }
   const { syncGuardianLearnersFromFamilySvc } = await import("../services/family/guardian-scope-sync");
   return syncGuardianLearnersFromFamilySvc(db, actor);
 }
@@ -65,10 +69,8 @@ export async function assertCanReadLearner(db: Db, actor: Actor, learnerId: stri
     if (!learner && outcome === "synced") [learner] = await findLearner();
   }
   if (isReadScopedRole(actor.role)) {
-    // Same topology gap for guardians: a legacy-era learner (or a parent whose
-    // sessions never ran the invite-handoff mirror — the Clerk exchange path
-    // runs none) may exist only in family-svc; a guardian miss consults the
-    // canonical family roster once, mirrors, and retries.
+    // The parent roster and caregiver grants have distinct family-svc
+    // authorities; mirror the matching one on a local guardian miss.
     let guarded = (learner?.guardianIds ?? []).includes(actor.id);
     if (!guarded && (await syncGuardianLearners(db, actor))) {
       [learner] = await findLearner();
