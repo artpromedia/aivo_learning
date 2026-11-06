@@ -10,7 +10,7 @@
 import * as React from "react";
 import { Image as ImageIcon, ListChecks, Sparkles, Volume2, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { LessonGoal, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { LessonGoal, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { BridgeCopy } from "@/components/adaptive/BridgeCopy";
 import { classAlignmentOf, goalObjectiveRole } from "./WhyLessonChip";
 

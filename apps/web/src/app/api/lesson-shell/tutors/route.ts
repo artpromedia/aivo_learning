@@ -3,7 +3,7 @@
  * mode). Backend-authoritative registry metadata; mirrors learning-svc's
  * /api/learning/lesson-shell/tutors.
  */
-import { listTutorShells, HOMEWORK_SHELL } from "@aivo/lesson-shell";
+import { listTutorShells, HOMEWORK_SHELL } from "@aivo/lesson-shell/server";
 import { authorize, ok, guard } from "@/server/core/http";
 import { NextResponse } from "next/server";
 

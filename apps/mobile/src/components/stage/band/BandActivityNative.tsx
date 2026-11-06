@@ -2,7 +2,7 @@ import * as React from "react";
 import { View } from "react-native";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import { resolveRegister, type AgeBand } from "@aivo/learner-ui/presentation";
-import type { AnswerRequest, AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerRequest, AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { useSupportLadderCore, type StuckSupport, type UseSupportLadderCoreInput } from "@/components/learner/stage/band/useSupportLadderCore";
 import { useTranslations } from "@mobile/i18n";

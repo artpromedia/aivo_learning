@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Pressable, Text, View } from "react-native";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import { useTranslations, type TFn } from "@mobile/i18n";

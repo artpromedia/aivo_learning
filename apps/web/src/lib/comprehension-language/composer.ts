@@ -6,7 +6,7 @@
  * at most once; the response is the ordered instance ids. Unlike the free AAC
  * board this is a language-form editor, never a communication surface.
  */
-import type { LanguageTaskResponse, SentenceToken } from "@aivo/lesson-shell";
+import type { LanguageTaskResponse, SentenceToken } from "@aivo/lesson-shell/client";
 
 export interface TokenInstance {
   instanceId: string;

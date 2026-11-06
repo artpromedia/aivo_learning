@@ -37,6 +37,9 @@
       "@aivo/scratch-pad": [
         "../../packages/scratch-pad/src/index"
       ],
+      "@aivo/lesson-shell/client": [
+        "../../packages/lesson-shell/src/client"
+      ],
       "@aivo/lesson-shell": [
         "../../packages/lesson-shell/src/index"
       ],

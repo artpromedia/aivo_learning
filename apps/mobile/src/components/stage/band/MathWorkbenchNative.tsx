@@ -3,7 +3,7 @@ import { Pressable, Text, TextInput, View } from "react-native";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import { functionFormula, geometryDimensions, initialMathWork, mathControls, mathRows, notationText, summarizeData, type MathWorkbench, type Notation } from "../../../../../../packages/content-pack/src/math-workbench";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
-import { parseLocaleNumber } from "@aivo/lesson-shell";
+import { parseLocaleNumber } from "@aivo/lesson-shell/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useLocale } from "@mobile/i18n";

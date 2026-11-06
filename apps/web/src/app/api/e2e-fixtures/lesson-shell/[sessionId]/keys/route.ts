@@ -14,7 +14,7 @@
  * absent route, exactly like the mutating fixture siblings.
  */
 import { NextResponse } from "next/server";
-import { correctAnswerFor, type RawAnswer } from "@aivo/lesson-shell";
+import { correctAnswerFor, type RawAnswer } from "@aivo/lesson-shell/server";
 import { getDb } from "@/server/db/client";
 import { fixtureRequestAllowed } from "@/server/core/fixture-gate";
 import { getShellSession, shellOf } from "@/server/services/lesson-shell/store";

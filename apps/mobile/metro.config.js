@@ -2,6 +2,7 @@
 // shared src/lib + messages, while resolving node_modules from this app first.
 const { getDefaultConfig } = require("expo/metro-config");
 const path = require("path");
+const { assertClientModule } = require("./metro.server-only");
 
 const projectRoot = __dirname;
 const workspaceRoot = path.resolve(projectRoot, "../..");
@@ -28,8 +29,16 @@ const singletonPath = (name) => path.resolve(projectRoot, "node_modules", name);
 // their sources import siblings as "./x.js". Metro resolves specifiers verbatim,
 // so retry relative .js specifiers extensionless (→ .ts) when the literal path
 // doesn't exist. Real .js files still win because the literal path is tried first.
+//
+// BK-F1: every resolution then passes assertClientModule, which fails the
+// export if it lands on a server-only module of @aivo/skill-graphs,
+// @aivo/content-pack or @aivo/lesson-shell (seed graphs, seeded packs, seed
+// scenes, the lesson template registry, the answer key, the package roots).
 const defaultResolveRequest = config.resolver.resolveRequest;
-config.resolver.resolveRequest = (context, moduleName, platform) => {
+config.resolver.resolveRequest = (context, moduleName, platform) =>
+  assertClientModule(resolveWithFallback(context, moduleName, platform), moduleName, context.originModulePath);
+
+function resolveWithFallback(context, moduleName, platform) {
   const resolve = defaultResolveRequest ?? context.resolveRequest;
   const bare = moduleName.startsWith("@")
     ? moduleName.split("/").slice(0, 2).join("/")
@@ -46,6 +55,6 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     }
     throw e;
   }
-};
+}
 
 module.exports = config;

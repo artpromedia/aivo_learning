@@ -17,7 +17,7 @@ import type {
   SupportDeliveryReport,
   SupportDeliveryReportResponse,
   SupportReconcileResponse,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/client";
 import type { ExpandedExplainerDescriptor } from "@aivo/lesson-media";
 import type { Result } from "@/lib/contracts/types";
 import { apiUrl } from "./wire/base";

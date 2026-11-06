@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { AnswerResponse, TaskBinding } from "@aivo/lesson-shell";
+import type { AnswerResponse, TaskBinding } from "@aivo/lesson-shell/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import { isAnswerNotSent } from "@/lib/lesson-shell/answerOutcome";

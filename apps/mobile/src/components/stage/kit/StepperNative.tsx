@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
-import { stepperReducer } from "@aivo/lesson-shell";
+import { stepperReducer } from "@aivo/lesson-shell/client";
 import { KitNativeButton, useKitTranslations } from "./kitNativeUi";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 

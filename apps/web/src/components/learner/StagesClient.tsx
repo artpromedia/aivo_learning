@@ -36,7 +36,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { getTutorShell } from "@aivo/lesson-shell";
+import { getTutorShell } from "@aivo/lesson-shell/client";
 import { TutorTileBox } from "@/components/learner/TutorTile";
 import { TutorAvatar } from "@aivo/learner-ui";
 import type { LessonRun, Result, Tutor } from "@/lib/contracts/types";

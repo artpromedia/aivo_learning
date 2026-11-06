@@ -30,7 +30,7 @@ import {
   type AnswerResult,
   type LessonShellState,
   type Step,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/server";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { duplicateAnswerResponse, type ShellSessionData } from "./store";

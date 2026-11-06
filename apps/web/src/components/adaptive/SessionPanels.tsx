@@ -17,7 +17,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ASSISTANCE_KINDS, COMPOSITION_METHODS, EVIDENCE_DIMENSIONS, TASK_DEMANDS } from "@aivo/lesson-shell";
+import { ASSISTANCE_KINDS, COMPOSITION_METHODS, EVIDENCE_DIMENSIONS, TASK_DEMANDS } from "@aivo/lesson-shell/client";
 import { getLearnerTaskEvidence } from "@/lib/api/adaptive-learning";
 import { useResult } from "@/lib/api/useResult";
 import type { SessionAdaptiveSummary } from "@/lib/api/adaptive-learning";

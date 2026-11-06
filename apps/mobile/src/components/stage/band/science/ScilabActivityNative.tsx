@@ -14,7 +14,7 @@ import {
   initialScienceModelState,
   SCIENCE_MODEL_IDS,
   SCIENCE_NOTATION,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/client";
 import { KitNativeButton } from "../../kit/kitNativeUi";
 import {
   NativeScienceCheck,

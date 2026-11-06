@@ -9,7 +9,7 @@
  * reconcile is covered here by active_seconds, which already carries the
  * final pause-aware clock).
  */
-import { buildSessionSummary, getTutorShell, tickClock, type TutorShellDefinition } from "@aivo/lesson-shell";
+import { buildSessionSummary, getTutorShell, tickClock, type TutorShellDefinition } from "@aivo/lesson-shell/server";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";

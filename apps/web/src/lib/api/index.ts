@@ -142,7 +142,7 @@ import {
   unreadableFeed as unreadableRoleTaskFeed,
   type RoleTaskFeed as RoleTaskFeedWire,
 } from "@aivo/role-tasks";
-import type { HomeworkItemEvent, HomeworkItemProgress } from "@aivo/lesson-shell";
+import type { HomeworkItemEvent, HomeworkItemProgress } from "@aivo/lesson-shell/client";
 import type { HomeworkRung } from "@/lib/contracts/types";
 import type { LessonCompletionObservation } from "@aivo/aivo-intelligence-contracts";
 import { buildCompletionRequestBody, type CompletionStats } from "@/lib/tutor-stage/completionObservation";

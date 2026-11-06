@@ -11,8 +11,8 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
-import type { ClientSceneSpec } from "@aivo/content-pack";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientSceneSpec } from "@aivo/content-pack/client";
+import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
 import type { SupportLadder } from "./useSupportLadder";

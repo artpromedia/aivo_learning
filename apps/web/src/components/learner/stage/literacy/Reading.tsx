@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack";
-import { normalizeReadingSettings, type ReadingSettings, isRtlLang } from "@aivo/lesson-shell";
+import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack/client";
+import { normalizeReadingSettings, type ReadingSettings, isRtlLang } from "@aivo/lesson-shell/client";
 import { primaryButtonStyle, tileStyle } from "../kit/kitStyles";
 import type { LiteracyProps } from "./Compose";
 import type { SupportLadder } from "../band/useSupportLadder";

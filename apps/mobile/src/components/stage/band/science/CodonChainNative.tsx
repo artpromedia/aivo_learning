@@ -1,7 +1,7 @@
 import * as React from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useTranslations } from "@mobile/i18n";
-import { SCIENCE_NOTATION } from "@aivo/lesson-shell";
+import { SCIENCE_NOTATION } from "@aivo/lesson-shell/client";
 import { KitNativeButton } from "../../kit/kitNativeUi";
 import {
   NativeScienceCheck,

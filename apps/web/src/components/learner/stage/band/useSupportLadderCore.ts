@@ -38,8 +38,8 @@
  */
 import * as React from "react";
 import { Handshake, Heart, Leaf, Lightbulb, RefreshCw, Star, WifiOff } from "lucide-react";
-import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack";
-import type { AnswerResponse, AnswerReveal } from "@aivo/lesson-shell";
+import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack/client";
+import type { AnswerResponse, AnswerReveal } from "@aivo/lesson-shell/client";
 import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 
 /** The three rungs of the "I'm stuck" walk (design `stuck()`). */

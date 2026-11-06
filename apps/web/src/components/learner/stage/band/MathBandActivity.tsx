@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import type { ClientSceneSpec } from "@aivo/content-pack";
+import type { ClientSceneSpec } from "@aivo/content-pack/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { MathWorkbench } from "./MathWorkbench";
 import type { SupportLadder } from "./useSupportLadder";

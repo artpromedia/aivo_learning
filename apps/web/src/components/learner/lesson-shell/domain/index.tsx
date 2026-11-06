@@ -22,7 +22,7 @@ import {
   type DomainSurfaceVariant,
   type TaskBinding,
   type TaskSupportResumeState,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/client";
 import { TS_SCHEMAS } from "@/lib/comprehension-language/contract";
 import type { LessonSessionActions } from "@/lib/lesson-shell/useLessonSession";
 import { SentenceBuilderSurface, TenseTimeSurface, WordProblemSurface } from "./comprehension";

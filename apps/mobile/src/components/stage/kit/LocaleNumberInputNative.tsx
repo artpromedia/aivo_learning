@@ -1,6 +1,6 @@
 import { Text, TextInput, View } from "react-native";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
-import { parseLocaleNumber } from "@aivo/lesson-shell";
+import { parseLocaleNumber } from "@aivo/lesson-shell/client";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import { useKitTranslations } from "./kitNativeUi";
 

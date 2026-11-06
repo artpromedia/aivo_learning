@@ -25,7 +25,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { RESPONSE_METHODS, type ResponseMethod } from "@aivo/lesson-shell";
+import { RESPONSE_METHODS, type ResponseMethod } from "@aivo/lesson-shell/client";
 import { focusTrapDialogProps, useFocusTrap } from "@aivo/overlay-kit";
 import { cn } from "@/lib/cn";
 import type { RepresentationState } from "@/lib/lesson-shell/representations";

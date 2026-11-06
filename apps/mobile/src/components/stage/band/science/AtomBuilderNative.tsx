@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { useTranslations } from "@mobile/i18n";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
-import { elementByAtomicNumber } from "@aivo/lesson-shell";
+import { elementByAtomicNumber } from "@aivo/lesson-shell/client";
 import { NativeScienceCheck, NativeScienceFrame, NativeScienceStepper } from "./SciencePrimitivesNative";
 import type { NativeScienceProps } from "./types";
 

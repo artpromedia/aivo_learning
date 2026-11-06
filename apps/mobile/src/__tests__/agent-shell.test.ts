@@ -95,9 +95,10 @@ test("AgentOfferSheet: 56px button floor, safe-area padding, reduced-motion fade
 
 test("AgentStatusLine: approved sentences only, ~4s, single polite channel, never a spinner", () => {
   const shell = read("apps/mobile/src/components/lessonShell.tsx");
-  // The status registry is the closed vocabulary from @aivo/lesson-shell, 
-  // no local copy of provider text, no renamed action kinds.
-  assert.match(shell, /AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind \} from "@aivo\/lesson-shell"/);
+  // The status registry is the closed vocabulary from @aivo/lesson-shell
+  // (its client entry since BK-F1), no local copy of provider text, no
+  // renamed action kinds.
+  assert.match(shell, /AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind \} from "@aivo\/lesson-shell\/client"/);
   assert.match(shell, /export const AGENT_STATUS_VISIBLE_MS = 4000;/);
   // One polite channel per platform: Android live region + the iOS announce
   // util (the RecoveryCard/StateKit pattern), no double announce.

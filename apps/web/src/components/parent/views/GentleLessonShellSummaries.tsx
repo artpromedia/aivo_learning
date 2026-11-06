@@ -15,7 +15,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { CloudSun, HeartHandshake, Lightbulb, Timer } from "lucide-react";
-import type { SessionSummary } from "@aivo/lesson-shell";
+import type { SessionSummary } from "@aivo/lesson-shell/client";
 import { listLessonShellSummaries } from "@/lib/api/lesson-shell";
 import { cn } from "@/lib/cn";
 

@@ -1,4 +1,4 @@
-import type { ClientCapabilities } from "@aivo/lesson-shell";
+import type { ClientCapabilities } from "@aivo/lesson-shell/client";
 
 /**
  * What THIS client can actually deliver, declared to prepare/reconcile so the

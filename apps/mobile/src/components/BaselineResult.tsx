@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, ActivityIndicator, StyleSheet } from "react-native";
-import { getTutorShell } from "@aivo/lesson-shell";
+import { getTutorShell } from "@aivo/lesson-shell/client";
 import { describeLevel, normalizeLevelBand } from "@aivo/learner-ui/level-vocabulary";
 import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { Icon } from "@mobile/icons";

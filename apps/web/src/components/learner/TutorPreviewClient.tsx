@@ -32,7 +32,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { TutorAvatar as SharedTutorAvatar } from "@/components/brand/TutorAvatar";
-import { getTutorShell, type ShellArchetype } from "@aivo/lesson-shell";
+import { getTutorShell, type ShellArchetype } from "@aivo/lesson-shell/client";
 import { TutorAvatar } from "@aivo/learner-ui";
 import * as api from "@/lib/api";
 import {

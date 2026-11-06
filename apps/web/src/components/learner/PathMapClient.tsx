@@ -8,7 +8,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { getTutorShell } from "@aivo/lesson-shell";
+import { getTutorShell } from "@aivo/lesson-shell/client";
 import { getThemePack } from "@aivo/stage-engine";
 import * as api from "@/lib/api";
 import type { Result } from "@/lib/contracts/types";

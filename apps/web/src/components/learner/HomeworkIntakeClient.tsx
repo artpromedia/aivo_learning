@@ -38,7 +38,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { StateBanner, UnavailableCard } from "@aivo/learner-ui";
-import { getTutorShell } from "@aivo/lesson-shell";
+import { getTutorShell } from "@aivo/lesson-shell/client";
 import { confirmHomeworkIntake, lessonShellHomeworkIntake, rejectHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
 import { correctHomeworkAssignment, type HomeworkCorrection } from "@/lib/api/homework-correction";
 import { AssignedToYou } from "@/components/learner/assignments/AssignedToYou";

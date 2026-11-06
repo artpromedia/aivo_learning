@@ -1,12 +1,12 @@
 import * as React from "react";
 import { AppState, View, Text, Pressable, Image, ScrollView, StyleSheet } from "react-native";
-import { getTutorShell } from "@aivo/lesson-shell";
+import { getTutorShell } from "@aivo/lesson-shell/client";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, LearnerUsageInfo, LessonRun, Tutor, TutorLevel } from "@mobile/shared";
 import { describeLevel } from "@aivo/learner-ui/level-vocabulary";
 import { listLessonShellTutors } from "@/lib/api/lesson-shell";
-import type { TutorShellDefinition } from "@aivo/lesson-shell";
+import type { TutorShellDefinition } from "@aivo/lesson-shell/client";
 import { useApp, useLearnerApiId, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";

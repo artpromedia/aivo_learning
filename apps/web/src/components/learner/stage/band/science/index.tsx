@@ -3,7 +3,7 @@
 import * as React from "react";
 import { resolveRegister } from "@aivo/learner-ui/presentation";
 import { useTranslations } from "next-intl";
-import type { SceneResponse } from "@aivo/content-pack";
+import type { SceneResponse } from "@aivo/content-pack/client";
 import type { BandActivityProps } from "../index";
 import { BandSupportRail } from "../BandSupportRail";
 import { useSupportLadder } from "../useSupportLadder";

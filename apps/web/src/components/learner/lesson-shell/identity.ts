@@ -7,7 +7,7 @@
  */
 import type * as React from "react";
 import { CONTRAST_AA_NORMAL, TUTOR_THEMES, contrastRatio } from "@aivo/brand";
-import type { ClientStep, RenderProfile, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientStep, RenderProfile, TutorShellIdentity } from "@aivo/lesson-shell/client";
 
 /** Neutral brand skin used while the tutor identity is still loading. */
 export function tutorOrFallback(tutor: TutorShellIdentity | null, tutorSlug: string): TutorShellIdentity {

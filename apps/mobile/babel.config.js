@@ -32,11 +32,20 @@ module.exports = function babelConfig(api) {
             "@aivo/grade-placement": "../../packages/grade-placement/src/index",
             // Learner Stage: the pure scene engine + the SceneSpec contract,
             // mapped to their source DIRECTORIES so subpath imports
-            // (@aivo/content-pack/scene-spec, @aivo/stage-engine/scene-engine)
-            // resolve. Never import the bare @aivo/content-pack index in RN
-            // code - it pulls node:crypto via the pack-digest module.
+            // (@aivo/content-pack/client, @aivo/content-pack/scene-spec,
+            // @aivo/stage-engine/scene-engine) resolve. Never import the bare
+            // @aivo/content-pack index in RN code: it loads the seeded packs,
+            // the skill-graph seeds and the pack-digest module. Mobile code
+            // uses @aivo/content-pack/client, and metro.server-only.js fails
+            // the Metro export if a server-only module is reached (BK-F1).
             "@aivo/content-pack": "../../packages/content-pack/src",
             "@aivo/stage-engine": "../../packages/stage-engine/src",
+            // The client entry first: module-resolver takes the first key that
+            // matches, and the bare entry below points at a FILE, so it would
+            // rewrite "@aivo/lesson-shell/client" to ".../src/index/client".
+            // The bare root carries the lesson template registry and the
+            // answer key; mobile code imports the client entry (BK-F1).
+            "@aivo/lesson-shell/client": "../../packages/lesson-shell/src/client",
             "@aivo/lesson-shell": "../../packages/lesson-shell/src/index",
             "@aivo/pedagogy": "../../packages/pedagogy/src/index",
             // Pure scoring functions; its only runtime dependency is the already-aliased intelligence contract.

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { SCIENCE_UNIT_NOTATION } from "@aivo/lesson-shell";
+import { SCIENCE_UNIT_NOTATION } from "@aivo/lesson-shell/client";
 import {
   ScienceCheck,
   ScienceFrame,

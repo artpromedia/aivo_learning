@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
-import { parseLocaleNumber } from "@aivo/lesson-shell";
+import { parseLocaleNumber } from "@aivo/lesson-shell/client";
 import { LocaleNumberInput } from "../kit";
 import { controlStyle, registerSurface, targetStyle } from "../kit/kitStyles";
 import type { SupportLadder } from "./useSupportLadder";

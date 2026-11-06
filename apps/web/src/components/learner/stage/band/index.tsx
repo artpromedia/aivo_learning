@@ -13,8 +13,8 @@
  * `another`, never back to the hint the learner already has.
  */
 import * as React from "react";
-import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack/client";
+import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { resolveRegister, type AgeBand } from "@aivo/learner-ui/presentation";
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { AngleTool } from "./AngleTool";

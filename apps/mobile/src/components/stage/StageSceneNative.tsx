@@ -32,7 +32,7 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { speakStageText } from "./stageSpeech";
-import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";

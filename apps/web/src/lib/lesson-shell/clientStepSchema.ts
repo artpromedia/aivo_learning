@@ -1,5 +1,5 @@
-import { sceneBandActivitySchema, sceneSpecSchema } from "@aivo/content-pack";
-import { choiceSchema, stepSchema } from "@aivo/lesson-shell";
+import { sceneBandActivitySchema, sceneSpecSchema } from "@aivo/content-pack/client";
+import { choiceSchema, stepSchema } from "@aivo/lesson-shell/client";
 import { z } from "zod";
 import { servedSurfaceIdSchema } from "@/lib/tutor-stage/surfaceScoring";
 

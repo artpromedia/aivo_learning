@@ -15,7 +15,7 @@
  */
 import * as React from "react";
 import { AccessibilityInfo, View, Text, Pressable, StyleSheet, useWindowDimensions } from "react-native";
-import type { LessonExplainerDescriptor, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { LessonExplainerDescriptor, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import {
   cueAt,
   globalCues,

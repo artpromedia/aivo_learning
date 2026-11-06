@@ -13,7 +13,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { getTutorShell } from "@aivo/lesson-shell";
+import { getTutorShell } from "@aivo/lesson-shell/client";
 import * as api from "@/lib/api";
 import type { HomeworkAssignment } from "@/lib/contracts/types";
 import type { HomeworkCapturePresentation } from "@/components/home/contract";
