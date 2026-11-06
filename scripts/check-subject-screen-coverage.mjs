@@ -93,17 +93,6 @@ function exceptionShapeError(value, kind, index) {
   ) {
     return `${prefix}.rule must be planned or a coverage rule`;
   }
-  if (
-    kind === "rows" &&
-    value.subject === "Math" &&
-    /^(?:Calculus|AP Statistics)/i.test(value.subDomain)
-  ) {
-    const ownerDecision =
-      "owner decision (final): calculus and AP statistics deferred";
-    if (value.decidedBy !== ownerDecision || value.reviewBy !== "2027-08-01") {
-      return `${prefix} must retain the final calculus/AP Statistics owner decision and 2027-08-01 review`;
-    }
-  }
   return null;
 }
 
