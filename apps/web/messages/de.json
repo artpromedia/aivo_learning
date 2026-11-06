@@ -3649,7 +3649,8 @@
       "savedWorkTeacherReview": "Deine Arbeit ist gespeichert. Eine Lehrkraft schaut sie sich an.",
       "placementDeferred": {
         "note": "Fangen wir hier an. Dein genau passendes Niveau finden wir etwas später."
-      }
+      },
+      "voiceUnavailable": "Vorlesen ist auf diesem Gerät auf {language} nicht verfügbar. Der Text bleibt auf dem Bildschirm."
     },
     "scratchPad": {
       "toolbarLabel": "Zeichenwerkzeuge",

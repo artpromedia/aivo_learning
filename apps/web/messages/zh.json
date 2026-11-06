@@ -3649,7 +3649,8 @@
       "savedWorkTeacherReview": "。。",
       "placementDeferred": {
         "note": "我们先从这里开始。稍后我们会找到最适合你的水平。"
-      }
+      },
+      "voiceUnavailable": "此设备上暂不支持用{language}朗读。文字仍会显示在屏幕上。"
     },
     "scratchPad": {
       "toolbarLabel": "绘图工具",

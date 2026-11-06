@@ -32,12 +32,6 @@ import { WHOLE_LEARNER_NO_DISTRICT_VERSION, WHOLE_LEARNER_WITHHELD_PROMPT } from
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import * as seed from "./helpers/whole-learner-policy-seed.js";
 
-// learners.date_of_birth is a calendar-day string column (migration 0382,
-// date(..., { mode: "string" })): write YYYY-MM-DD, never a JS Date, whose
-// toString() form ("Tue Nov 06 2012 … (Coordinated Universal Time)")
-// Postgres rejects.
-const dobYearsAgo = (years: number) => new Date(Date.now() - years * 365.25 * 864e5).toISOString().slice(0, 10);
-
 const FLAG = ENTERPRISE_FLAG_ENV_VARS.wholeLearnerHealthSel;
 const SKIP = dbSuiteSkip();
 let app: any, db: any, closeDb: any, dbmod: any, orm: any, ctx: seed.SeedContext;
@@ -97,7 +91,7 @@ async function seedFamily(): Promise<Family> {
   const [child] = await db.insert(users).values({ tenantId: t.id, name: "K", email: `wlp-l-${stamp}@t.local`, role: "LEARNER" } as any).returning();
   // A 14-year-old in grade 9: a minor with a known age (an unknown age with
   // a rights-transfer age on the floor serves nothing — acceptance 6 below).
-  const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "K", gradeLevel: "9", dateOfBirth: dobYearsAgo(14) } as any).returning();
+  const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "K", gradeLevel: "9", dateOfBirth: new Date(Date.now() - 14 * 365.25 * 864e5).toISOString().slice(0, 10) } as any).returning();
   await db.insert(brainStates).values({
     tenantId: t.id, learnerId: learner.id, masteryLevels: { math: 0.5, ela: 0.5 },
     functioningLevelProfile: { level: "STANDARD" }, activeAccommodations: [],
@@ -296,7 +290,7 @@ test("acceptance 6: past the rights-transfer age only the student's own consent 
   const { version } = await seed.seedServableDistrict(ctx, fam.tenantId, { enabled: { substance_use: true } });
   const lit = wholeLearnerStep("VIG-LIT@v1", sensitiveLit("substance_use"), true, "nutrition");
   const { sessionId } = await sessionWithSteps(fam, [lit]);
-  await setLearnerFacts(fam, { gradeLevel: "12", dateOfBirth: dobYearsAgo(21) });
+  await setLearnerFacts(fam, { gradeLevel: "12", dateOfBirth: new Date(Date.now() - 21 * 365.25 * 864e5).toISOString().slice(0, 10) });
 
   // Only the parent's row: withheld — the rights transferred to the student (US federal floor: 18).
   await consentAll(fam, ["substance_use"], version.id, "parent");
@@ -315,7 +309,7 @@ test("acceptance 6: past the rights-transfer age only the student's own consent 
   assertWithheld(wireStep(wire.steps, lit), lit, "age unknown");
 
   // A minor: the parent's row counts, the student's alone would not.
-  await setLearnerFacts(fam, { dateOfBirth: dobYearsAgo(12) });
+  await setLearnerFacts(fam, { dateOfBirth: new Date(Date.now() - 12 * 365.25 * 864e5).toISOString().slice(0, 10) });
   wire = await wireLesson(fam, sessionId);
   assertServed(wireStep(wire.steps, lit), lit, "minor with a parent grant");
 });

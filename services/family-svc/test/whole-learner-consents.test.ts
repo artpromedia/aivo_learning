@@ -178,9 +178,7 @@ async function tokenFor(claims: Record<string, unknown>): Promise<string> {
   return signJWT(claims as any, "10m");
 }
 
-// learners.date_of_birth is a calendar-day string column (migration 0382,
-// date(..., { mode: "string" })): return YYYY-MM-DD, never a JS Date, whose
-// toString() form Postgres rejects on insert.
+/** A YYYY-MM-DD calendar day, the shape `learners.date_of_birth` stores since migration 0382. */
 function yearsAgo(years: number, extraDays = 0): string {
   const d = new Date();
   d.setUTCFullYear(d.getUTCFullYear() - years);

@@ -36,12 +36,6 @@ import { WHOLE_LEARNER_SAFETY_EVENT_TYPE } from "../src/services/whole-learner-s
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import * as seed from "./helpers/whole-learner-policy-seed.js";
 
-// learners.date_of_birth is a calendar-day string column (migration 0382,
-// date(..., { mode: "string" })): write YYYY-MM-DD, never a JS Date, whose
-// toString() form ("Tue Nov 06 2012 … (Coordinated Universal Time)")
-// Postgres rejects.
-const dobYearsAgo = (years: number) => new Date(Date.now() - years * 365.25 * 864e5).toISOString().slice(0, 10);
-
 const FLAG = ENTERPRISE_FLAG_ENV_VARS.wholeLearnerHealthSel;
 
 test("BH-09: the P8 health/SEL release flag is OFF by default in code and in the enterprise configmap; OFF, the v2 resolver reads nothing and withholds every HEALTH/SEL topic", async () => {
@@ -136,7 +130,7 @@ async function seedFamily(): Promise<Family> {
   const [child] = await db.insert(users).values({ tenantId: t.id, name: "K", email: `bh09-l-${stamp}@t.local`, role: "LEARNER" } as any).returning();
   // A 14-year-old in grade 9: a minor with a known age (the US floor's
   // rights-transfer age is 18; an unknown age serves nothing).
-  const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "K", gradeLevel: "9", dateOfBirth: dobYearsAgo(14) } as any).returning();
+  const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "K", gradeLevel: "9", dateOfBirth: new Date(Date.now() - 14 * 365.25 * 864e5).toISOString().slice(0, 10) } as any).returning();
   await db.insert(brainStates).values({
     tenantId: t.id, learnerId: learner.id, masteryLevels: { math: 0.5, ela: 0.5 },
     functioningLevelProfile: { level: "STANDARD" }, activeAccommodations: [],
