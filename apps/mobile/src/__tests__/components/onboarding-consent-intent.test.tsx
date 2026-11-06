@@ -1,5 +1,5 @@
 import * as React from "react";
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 
 const mockGetItem = jest.fn(async () => null);
 jest.mock("@mobile/AppContext", () => ({
@@ -16,6 +16,7 @@ jest.mock("@mobile/lib/secureStorage", () => ({
 jest.mock("@/lib/api", () => ({
   ...jest.requireActual("@/lib/api"),
   getConsentStatus: jest.fn(),
+  getBrainProfile: jest.fn(),
 }));
 jest.mock("@/lib/api/onboarding-projection", () => ({
   ...jest.requireActual("@/lib/api/onboarding-projection"),
@@ -34,6 +35,7 @@ import { Onboarding } from "@mobile/screens/Onboarding";
 import * as api from "@/lib/api";
 
 const consentStatusMock = api.getConsentStatus as unknown as jest.Mock;
+const brainProfileMock = api.getBrainProfile as unknown as jest.Mock;
 
 describe("Onboarding consent start intent", () => {
   beforeEach(() => {
@@ -73,5 +75,23 @@ describe("Onboarding consent start intent", () => {
     expect(await screen.findByTestId("onboarding-assessment-form")).toBeTruthy();
     expect(screen.queryByTestId("baseline-consent-attest")).toBeNull();
     expect(mockGetItem).toHaveBeenCalled();
+  });
+
+  it("returns to the caller when consent is declined from the direct blocker entry", async () => {
+    const onCancel = jest.fn();
+    render(
+      <Onboarding
+        onDone={jest.fn()}
+        onCancel={onCancel}
+        initialLearnerId="learner-1"
+        initialName="Maya"
+        startAt="consent"
+      />,
+    );
+
+    fireEvent.press(await screen.findByTestId("baseline-consent-not-now"));
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(brainProfileMock).not.toHaveBeenCalled();
   });
 });

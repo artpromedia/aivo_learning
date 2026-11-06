@@ -341,10 +341,10 @@ export function Onboarding({
       <View style={{ flex: 1, backgroundColor: C.card }}>
         <Header onCancel={onCancel} />
         <StationBar phase={phase} stages={stationStages} pad />
-        <Baseline
-          learnerId={learnerId}
+        <Baseline learnerId={learnerId}
           name={who}
           onComplete={() => advance("review", learnerId)}
+          onConsentDeclined={startAtConsent ? onCancel : undefined}
           initialPhase={startAtConsent ? "guardianConsent" : undefined}
         />
       </View>

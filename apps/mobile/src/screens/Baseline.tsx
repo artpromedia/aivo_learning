@@ -81,12 +81,14 @@ export function Baseline({
   learnerId,
   name,
   onComplete,
+  onConsentDeclined,
   audience = "parent",
   initialPhase,
 }: {
   learnerId: string;
   name: string;
   onComplete: () => void;
+  onConsentDeclined?: () => void;
   /** FX01: whose copy the "here is where you start" screen uses. */
   audience?: "learner" | "parent";
   initialPhase?: "guardianConsent";
@@ -365,7 +367,7 @@ export function Baseline({
               disabled={!attested || consentBusy}
               testID="baseline-consent-grant"
             />
-            <MobileButton label={tae("consentGate.notNow")} onPress={onComplete} variant="outline" testID="baseline-consent-not-now" />
+            <MobileButton label={tae("consentGate.notNow")} onPress={() => (onConsentDeclined ?? onComplete)()} variant="outline" testID="baseline-consent-not-now" />
           </MobileCard>
         </View>
       </MobileThemeProvider>
