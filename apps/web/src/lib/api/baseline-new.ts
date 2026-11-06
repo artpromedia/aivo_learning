@@ -201,6 +201,9 @@ export const BASELINE_FINALIZE_FAILED = "finalize_failed";
 /** 409 from the BFF consent gate: the guardian has not consented yet (COPPA). */
 export const COPPA_CONSENT_REQUIRED = "COPPA_CONSENT_REQUIRED";
 
+/** 409 from assessment-svc /start itself when no guardian consent is on file (BD-1). */
+export const GUARDIAN_CONSENT_REQUIRED = "guardian_consent_required";
+
 /** 409: the learner's enrolled grade cannot anchor a canonical profile —
  *  recoverable by setting the grade, then retrying the same session. */
 export const BASELINE_GRADE_UNRESOLVABLE = "baseline_grade_unresolvable";
@@ -322,7 +325,14 @@ export const startAdaptiveBaseline = async (
   if (res.status === "error" && res.error) {
     const d = res.error.details as { code?: unknown; error?: { code?: unknown } | unknown } | undefined;
     const nested = d && typeof d.error === "object" && d.error ? (d.error as { code?: unknown }).code : undefined;
-    if (d?.code === COPPA_CONSENT_REQUIRED || nested === COPPA_CONSENT_REQUIRED) {
+    // assessment-svc's own defence-in-depth refusal (BD-1) is the same
+    // missing consent: 409 `guardian_consent_required` / action record_consent.
+    const svc = d?.code ?? (typeof d?.error === "string" ? d.error : undefined);
+    if (
+      d?.code === COPPA_CONSENT_REQUIRED ||
+      nested === COPPA_CONSENT_REQUIRED ||
+      svc === GUARDIAN_CONSENT_REQUIRED
+    ) {
       return { status: "error", error: { ...res.error, code: COPPA_CONSENT_REQUIRED } };
     }
   }

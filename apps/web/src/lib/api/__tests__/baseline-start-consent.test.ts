@@ -22,6 +22,7 @@ describe("startAdaptiveBaseline consent gate", () => {
   it.each([
     ["the BFF envelope", { status: "error", error: { code: COPPA_CONSENT_REQUIRED, message: "consent", ref: "AIVO-BFF-COPPA-409" } }],
     ["a flat body", { code: COPPA_CONSENT_REQUIRED, message: "Guardian consent required" }],
+    ["assessment-svc's own BD-1 refusal", { error: "guardian_consent_required", code: "guardian_consent_required", action: "record_consent" }],
   ])("types %s as COPPA_CONSENT_REQUIRED", async (_label, body) => {
     fetchMock.mockResolvedValue(respond(409, body));
     const res = await startAdaptiveBaseline("l-ada");

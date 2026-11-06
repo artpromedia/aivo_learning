@@ -104,3 +104,31 @@ describe("mobile baseline consent ordering", () => {
     expect(grantMock).not.toHaveBeenCalled();
   });
 });
+
+describe("mobile baseline access check (FD-1, web parity)", () => {
+  it("sends the learner's chosen response mode and read-aloud setting on start", async () => {
+    consentStatusMock.mockResolvedValue(status(true));
+    render(<Baseline learnerId="l-ada" name="Ada" onComplete={jest.fn()} />);
+    await waitFor(() => expect(consentStatusMock).toHaveBeenCalled());
+    fireEvent.press(screen.getByTestId("baseline-access-partner"));
+    fireEvent.press(screen.getByTestId("baseline-read-aloud-always"));
+    await waitFor(() => {
+      fireEvent.press(screen.getByTestId("baseline-start"));
+      expect(startMock).toHaveBeenCalled();
+    });
+    expect(startMock).toHaveBeenCalledWith("l-ada", {
+      accessPreferences: { responseMode: "partner", readAloud: "always" },
+    });
+  });
+
+  it("never invents a response mode the learner didn't choose", async () => {
+    consentStatusMock.mockResolvedValue(status(true));
+    render(<Baseline learnerId="l-ada" name="Ada" onComplete={jest.fn()} />);
+    await waitFor(() => expect(consentStatusMock).toHaveBeenCalled());
+    await waitFor(() => {
+      fireEvent.press(screen.getByTestId("baseline-start"));
+      expect(startMock).toHaveBeenCalled();
+    });
+    expect(startMock).toHaveBeenCalledWith("l-ada", { accessPreferences: { readAloud: "onRequest" } });
+  });
+});

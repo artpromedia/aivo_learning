@@ -68,6 +68,7 @@ vi.mock("@/components/learner/LearnerHomeV2", () => ({
   LearnerHomeV2: ({ userId }: { userId: string }) =>
     React.createElement("div", { "data-testid": "home-v2", "data-user": userId }, "home-v2"),
 }));
+vi.mock("@/components/learner/DiscoveryReadyCard", () => ({ DiscoveryReadyCard: () => null }));
 vi.mock("@/components/home", () => ({
   HomeSkeleton: () => React.createElement("div", { "data-testid": "skeleton" }, "loading"),
 }));

@@ -21,6 +21,8 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { ReadinessBanner } from "@/components/parent/readiness/ReadinessBanner";
 import { ReadinessGateList } from "@/components/parent/readiness/ReadinessGateList";
 import { ReadinessHistory } from "@/components/parent/readiness/ReadinessHistory";
+import { GuardianConsentCard } from "@/components/parent/readiness/GuardianConsentCard";
+import { hasGuardianConsentBlocker } from "@/lib/readiness/model";
 
 export default function ReadinessCenterPage() {
   const { learnerId } = useParams<{ learnerId: string }>();
@@ -68,6 +70,8 @@ export default function ReadinessCenterPage() {
       </header>
 
       <ReadinessBanner readiness={readiness} learnerName={name} onStartBaseline={() => void startBaseline()} />
+
+      {hasGuardianConsentBlocker(readiness) ? <GuardianConsentCard learnerId={learnerId} learnerName={name} /> : null}
 
       <p className="mt-2 text-xs font-semibold text-muted">
         {t("asOf", { time: format.dateTime(new Date(readiness.evaluatedAt), { dateStyle: "medium", timeStyle: "short" }) })}

@@ -68,4 +68,5 @@ export * from "./support-wire.js";
 export * from "./oversight-wire.js";
 export * from "./templates/explanation-extensions.js";
 export * from "./workbench/index.js";
+export * from "./bidi.js";
 export * from "./science/index.js";

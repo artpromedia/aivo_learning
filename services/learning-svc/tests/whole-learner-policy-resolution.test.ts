@@ -91,7 +91,7 @@ async function seedFamily(): Promise<Family> {
   const [child] = await db.insert(users).values({ tenantId: t.id, name: "K", email: `wlp-l-${stamp}@t.local`, role: "LEARNER" } as any).returning();
   // A 14-year-old in grade 9: a minor with a known age (an unknown age with
   // a rights-transfer age on the floor serves nothing — acceptance 6 below).
-  const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "K", gradeLevel: "9", dateOfBirth: new Date(Date.now() - 14 * 365.25 * 864e5) } as any).returning();
+  const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "K", gradeLevel: "9", dateOfBirth: new Date(Date.now() - 14 * 365.25 * 864e5).toISOString().slice(0, 10) } as any).returning();
   await db.insert(brainStates).values({
     tenantId: t.id, learnerId: learner.id, masteryLevels: { math: 0.5, ela: 0.5 },
     functioningLevelProfile: { level: "STANDARD" }, activeAccommodations: [],
@@ -110,7 +110,7 @@ async function seedFamily(): Promise<Family> {
 }
 
 /** The learner facts the resolver reads (grade band, age), changed after the session exists so prepare is unaffected. */
-async function setLearnerFacts(fam: Family, facts: { gradeLevel?: string | null; dateOfBirth?: Date | null }) {
+async function setLearnerFacts(fam: Family, facts: { gradeLevel?: string | null; dateOfBirth?: string | null }) {
   await db.update(dbmod.learners).set(facts).where(orm.eq(dbmod.learners.id, fam.learnerId));
 }
 
@@ -290,7 +290,7 @@ test("acceptance 6: past the rights-transfer age only the student's own consent 
   const { version } = await seed.seedServableDistrict(ctx, fam.tenantId, { enabled: { substance_use: true } });
   const lit = wholeLearnerStep("VIG-LIT@v1", sensitiveLit("substance_use"), true, "nutrition");
   const { sessionId } = await sessionWithSteps(fam, [lit]);
-  await setLearnerFacts(fam, { gradeLevel: "12", dateOfBirth: new Date(Date.now() - 21 * 365.25 * 864e5) });
+  await setLearnerFacts(fam, { gradeLevel: "12", dateOfBirth: new Date(Date.now() - 21 * 365.25 * 864e5).toISOString().slice(0, 10) });
 
   // Only the parent's row: withheld — the rights transferred to the student (US federal floor: 18).
   await consentAll(fam, ["substance_use"], version.id, "parent");
@@ -309,7 +309,7 @@ test("acceptance 6: past the rights-transfer age only the student's own consent 
   assertWithheld(wireStep(wire.steps, lit), lit, "age unknown");
 
   // A minor: the parent's row counts, the student's alone would not.
-  await setLearnerFacts(fam, { dateOfBirth: new Date(Date.now() - 12 * 365.25 * 864e5) });
+  await setLearnerFacts(fam, { dateOfBirth: new Date(Date.now() - 12 * 365.25 * 864e5).toISOString().slice(0, 10) });
   wire = await wireLesson(fam, sessionId);
   assertServed(wireStep(wire.steps, lit), lit, "minor with a parent grant");
 });
