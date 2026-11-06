@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 vi.mock("@/lib/auth/session", () => ({
   getSession: vi.fn(async () => ({
@@ -20,8 +20,8 @@ import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
 import { assertCanReadLearner } from "../core/scope";
 import { learners } from "../db/schema";
 import {
-  resetCaregiverScopeSyncTtl,
-  syncCaregiverLearnersFromFamilySvc,
+  caregiverHasAcceptedGrant,
+  resetCaregiverAccessListCache,
 } from "../services/family/caregiver-scope-sync";
 import { resetGuardianScopeSyncTtl } from "../services/family/guardian-scope-sync";
 
@@ -42,7 +42,8 @@ afterEach(() => {
   if (originalFamilyUrl === undefined) delete process.env[ENV_KEY];
   else process.env[ENV_KEY] = originalFamilyUrl;
   vi.unstubAllGlobals();
-  resetCaregiverScopeSyncTtl();
+  vi.restoreAllMocks();
+  resetCaregiverAccessListCache();
   resetGuardianScopeSyncTtl();
 });
 
@@ -58,8 +59,12 @@ function grant(
   return { learnerId, relationship, status };
 }
 
-function accessList(learnersInList: unknown[]) {
-  return { learners: learnersInList, endedGrants: [] };
+function endedGrant(learnerId: string) {
+  return { learnerId, endedAt: "2026-07-30T12:00:00.000Z", reason: "revoked" as const };
+}
+
+function accessList(learnersInList: unknown[], endedGrants: unknown[] = []) {
+  return { learners: learnersInList, endedGrants };
 }
 
 function stubAccessList(body: unknown, status = 200) {
@@ -76,121 +81,150 @@ async function localLearner(id: string) {
   return row;
 }
 
-describe("syncCaregiverLearnersFromFamilySvc", () => {
-  it("mirrors an accepted caregiver grant and authorizes the scope miss with the caller bearer", async () => {
+describe("caregiverHasAcceptedGrant", () => {
+  it("authorizes an accepted grant without changing guardianIds or creating a local learner", async () => {
     process.env[ENV_KEY] = FAMILY_URL;
-    const actor = caregiver("caregiver-sync-accepted");
-    const learnerId = "caregiver-sync-accepted-learner";
-    const fetchSpy = stubAccessList(accessList([grant(learnerId)]));
+    const actor = caregiver("caregiver-grant-accepted");
+    const learnerId = "caregiver-grant-accepted-learner";
+    const missingLearnerId = "caregiver-grant-accepted-no-local-row";
+    await db.insert(learners).values({
+      id: learnerId,
+      tenantId: T,
+      firstName: "Existing",
+      lastName: "Learner",
+      guardianIds: ["existing-parent"],
+    });
+    const fetchSpy = stubAccessList(accessList([grant(learnerId), grant(missingLearnerId)]));
 
     expect(await assertCanReadLearner(db, actor, learnerId)).toBe(true);
+    expect((await localLearner(learnerId))?.guardianIds).toEqual(["existing-parent"]);
+    expect(await assertCanReadLearner(db, actor, missingLearnerId)).toBe(true);
+    expect(await localLearner(missingLearnerId)).toBeUndefined();
 
-    const mirrored = await localLearner(learnerId);
-    expect(mirrored?.firstName).toBe("Learner");
-    expect(mirrored?.guardianIds).toEqual([actor.id]);
     const [input, init] = fetchSpy.mock.calls[0]!;
     expect(String(input)).toBe(ACCESS_URL);
     expect(new Headers(init?.headers).get("authorization")).toBe(`Bearer ${ownToken}`);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
-  it.each(["PENDING", "REVOKED", "EXPIRED", "SUSPENDED"])(
-    "does not authorize a %s caregiver entry",
-    async (status) => {
-      process.env[ENV_KEY] = FAMILY_URL;
-      const actor = caregiver(`caregiver-sync-${status.toLowerCase()}`);
-      const learnerId = `caregiver-sync-${status.toLowerCase()}-learner`;
-      stubAccessList(accessList([grant(learnerId, "caregiver", status)]));
-
-      expect(await assertCanReadLearner(db, actor, learnerId)).toBe(false);
-      expect(await localLearner(learnerId)).toBeUndefined();
-    },
-  );
-
-  it("does not authorize an accepted non-caregiver relationship", async () => {
+  it("denies on the next check after a cached grant expires and family-svc reports revocation", async () => {
     process.env[ENV_KEY] = FAMILY_URL;
-    const actor = caregiver("caregiver-sync-parent-link");
-    const learnerId = "caregiver-sync-parent-link-learner";
-    stubAccessList(accessList([grant(learnerId, "parent")]));
+    const actor = caregiver("caregiver-grant-revoked");
+    const learnerId = "caregiver-grant-revoked-learner";
+    const now = vi.spyOn(Date, "now").mockReturnValue(100_000);
+    let body: unknown = accessList([grant(learnerId)]);
+    const fetchSpy = vi.fn(async () => new Response(JSON.stringify(body), { status: 200 }));
+    vi.stubGlobal("fetch", fetchSpy);
+
+    expect(await assertCanReadLearner(db, actor, learnerId)).toBe(true);
+    body = accessList([], [endedGrant(learnerId)]);
+    now.mockReturnValue(160_001);
+
+    expect(await assertCanReadLearner(db, actor, learnerId)).toBe(false);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("removes an ended learner's caregiver id while preserving other guardian ids", async () => {
+    process.env[ENV_KEY] = FAMILY_URL;
+    const actor = caregiver("caregiver-ended-membership");
+    const learnerId = "caregiver-ended-membership-learner";
+    await db.insert(learners).values({
+      id: learnerId,
+      tenantId: T,
+      firstName: "Existing",
+      lastName: "Learner",
+      guardianIds: ["another-parent", actor.id, "second-guardian"],
+    });
+    stubAccessList(accessList([], [endedGrant(learnerId)]));
+
+    expect(await caregiverHasAcceptedGrant(db, actor, learnerId)).toBe(false);
+    expect((await localLearner(learnerId))?.guardianIds).toEqual(["another-parent", "second-guardian"]);
+  });
+
+  it.each([
+    { relationship: "caregiver", status: "PENDING" },
+    { relationship: "caregiver", status: "SUSPENDED" },
+    { relationship: "teacher", status: "ACCEPTED" },
+  ])("denies relationship=$relationship status=$status", async ({ relationship, status }) => {
+    process.env[ENV_KEY] = FAMILY_URL;
+    const actor = caregiver(`caregiver-grant-denied-${relationship}-${status}`);
+    const learnerId = `caregiver-grant-denied-${relationship}-${status}-learner`;
+    stubAccessList(accessList([grant(learnerId, relationship, status)]));
 
     expect(await assertCanReadLearner(db, actor, learnerId)).toBe(false);
     expect(await localLearner(learnerId)).toBeUndefined();
   });
 
-  it("fails closed on an upstream error or network failure without changing local state", async () => {
+  it("denies on upstream and network errors without caching the failure", async () => {
     process.env[ENV_KEY] = FAMILY_URL;
-    const actor = caregiver("caregiver-sync-fail-closed");
-    const learnerId = "caregiver-sync-fail-closed-learner";
-    await db.insert(learners).values({
-      id: learnerId,
-      tenantId: T,
-      firstName: "Existing",
-      lastName: "Learner",
-      guardianIds: ["existing-parent"],
-    });
-
-    stubAccessList(accessList([grant(learnerId)]), 500);
-    expect(await assertCanReadLearner(db, actor, learnerId)).toBe(false);
-    expect((await localLearner(learnerId))?.guardianIds).toEqual(["existing-parent"]);
-
-    vi.stubGlobal("fetch", vi.fn(async () => {
-      throw new Error("ECONNREFUSED");
-    }));
-    expect(await assertCanReadLearner(db, actor, learnerId)).toBe(false);
-    expect((await localLearner(learnerId))?.guardianIds).toEqual(["existing-parent"]);
-  });
-
-  it("suppresses a second successful list request within the 60-second TTL", async () => {
-    process.env[ENV_KEY] = FAMILY_URL;
-    const actor = caregiver("caregiver-sync-ttl");
-    const fetchSpy = stubAccessList(accessList([grant("caregiver-sync-ttl-learner")]));
-
-    expect(await syncCaregiverLearnersFromFamilySvc(db, actor)).toBe(true);
-    expect(await syncCaregiverLearnersFromFamilySvc(db, actor)).toBe(false);
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it("appends to existing guardianIds without replacing them", async () => {
-    process.env[ENV_KEY] = FAMILY_URL;
-    const actor = caregiver("caregiver-sync-additive");
-    const learnerId = "caregiver-sync-additive-learner";
-    await db.insert(learners).values({
-      id: learnerId,
-      tenantId: T,
-      firstName: "Existing",
-      lastName: "Learner",
-      guardianIds: ["existing-parent"],
-    });
-    stubAccessList(accessList([grant(learnerId)]));
-
-    expect(await syncCaregiverLearnersFromFamilySvc(db, actor)).toBe(true);
-    expect((await localLearner(learnerId))?.guardianIds).toEqual(["existing-parent", actor.id]);
-  });
-
-  it("uses caregiver grants on a caregiver scope miss, not on a parent scope miss", async () => {
-    process.env[ENV_KEY] = FAMILY_URL;
-    const parent: Actor = { id: "parent-scope-sync-miss", role: "parent", tenantId: T };
-    const learnerId = "parent-scope-sync-miss-learner";
-    await db.insert(learners).values({
-      id: learnerId,
-      tenantId: T,
-      firstName: "Parent",
-      lastName: "Learner",
-      guardianIds: ["other-parent"],
-    });
-    const fetchSpy = vi.fn(async (input: RequestInfo | URL) => {
-      const url = String(input);
-      if (url === `${FAMILY_URL}/api/family/activity-feed/${parent.id}`) {
-        return new Response(JSON.stringify({ learners: [] }), { status: 200 });
-      }
-      return new Response(JSON.stringify(accessList([])), { status: 200 });
+    const actor = caregiver("caregiver-grant-fail-closed");
+    const learnerId = "caregiver-grant-fail-closed-learner";
+    let attempts = 0;
+    const fetchSpy = vi.fn(async () => {
+      attempts += 1;
+      if (attempts === 1) return new Response("upstream error", { status: 500 });
+      if (attempts === 2) throw new Error("ECONNREFUSED");
+      return new Response(JSON.stringify(accessList([grant(learnerId)])), { status: 200 });
     });
     vi.stubGlobal("fetch", fetchSpy);
 
-    expect(await assertCanReadLearner(db, parent, learnerId)).toBe(false);
+    expect(await caregiverHasAcceptedGrant(db, actor, learnerId)).toBe(false);
+    expect(await caregiverHasAcceptedGrant(db, actor, learnerId)).toBe(false);
+    expect(await caregiverHasAcceptedGrant(db, actor, learnerId)).toBe(true);
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+  });
+
+  it.each([
+    { label: "positive", expected: true, learners: [grant("caregiver-grant-ttl-positive-learner")] },
+    { label: "negative", expected: false, learners: [] },
+  ])("caches a $label parsed list for the 60-second TTL", async ({ label, expected, learners: list }) => {
+    process.env[ENV_KEY] = FAMILY_URL;
+    const actor = caregiver(`caregiver-grant-ttl-${label}`);
+    const learnerId = `caregiver-grant-ttl-${label}-learner`;
+    const fetchSpy = stubAccessList(accessList(list));
+
+    expect(await caregiverHasAcceptedGrant(db, actor, learnerId)).toBe(expected);
+    expect(await caregiverHasAcceptedGrant(db, actor, learnerId)).toBe(expected);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
-    expect(String(fetchSpy.mock.calls[0]?.[0])).toBe(
-      `${FAMILY_URL}/api/family/activity-feed/${parent.id}`,
-    );
-    expect(fetchSpy).not.toHaveBeenCalledWith(ACCESS_URL, expect.anything());
+  });
+
+  it("uses the caregiver grant endpoint for a caregiver miss and the parent roster for a parent miss", async () => {
+    process.env[ENV_KEY] = FAMILY_URL;
+    const actor = caregiver("caregiver-scope-dispatch");
+    const learnerId = "caregiver-scope-dispatch-learner";
+    const fetchSpy = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url === ACCESS_URL) return new Response(JSON.stringify(accessList([grant(learnerId)])), { status: 200 });
+      return new Response(JSON.stringify({ learners: [] }), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+
+    expect(await assertCanReadLearner(db, actor, learnerId)).toBe(true);
+    expect(String(fetchSpy.mock.calls[0]?.[0])).toBe(ACCESS_URL);
+
+    resetCaregiverAccessListCache();
+    const parent: Actor = { id: "parent-scope-dispatch", role: "parent", tenantId: T };
+    const parentLearnerId = "parent-scope-dispatch-learner";
+    expect(await assertCanReadLearner(db, parent, parentLearnerId)).toBe(false);
+    expect(String(fetchSpy.mock.calls[1]?.[0])).toBe(`${FAMILY_URL}/api/family/activity-feed/${parent.id}`);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("continues to allow an existing guardianIds hit without contacting family-svc", async () => {
+    process.env[ENV_KEY] = FAMILY_URL;
+    const actor = caregiver("caregiver-scope-local-hit");
+    const learnerId = "caregiver-scope-local-hit-learner";
+    await db.insert(learners).values({
+      id: learnerId,
+      tenantId: T,
+      firstName: "Existing",
+      lastName: "Learner",
+      guardianIds: [actor.id],
+    });
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+
+    expect(await assertCanReadLearner(db, actor, learnerId)).toBe(true);
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

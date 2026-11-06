@@ -1,10 +1,8 @@
-/**
- * Caregiver grant mirror — adds accepted family-svc caregiver grants to the
- * web-local learner guardian scope used by assessment and learner reads.
- */
-import { and, eq } from "drizzle-orm";
+/** Caregiver grant lookup — family-svc is the authority for caregiver access. */
+import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { learners } from "../../db/schema";
+import type { Actor } from "../../core/rbac";
 
 interface AccessibleLearner {
   learnerId: string;
@@ -23,14 +21,19 @@ interface EndedGrant {
   reason: "revoked" | "expired";
 }
 
-const SYNC_TTL_MS = 60_000;
-const lastSyncAt = new Map<string, number>();
-
-export function resetCaregiverScopeSyncTtl(): void {
-  lastSyncAt.clear();
+interface CachedAccessList {
+  fetchedAt: number;
+  response: AccessibleLearnersResponse;
 }
 
-function parseAccessibleLearners(value: unknown): AccessibleLearnersResponse | null {
+const ACCESS_LIST_TTL_MS = 60_000;
+const accessListByActor = new Map<string, CachedAccessList>();
+
+export function resetCaregiverAccessListCache(): void {
+  accessListByActor.clear();
+}
+
+function parseAccessList(value: unknown): AccessibleLearnersResponse | null {
   if (!value || typeof value !== "object") return null;
   const record = value as { learners?: unknown; endedGrants?: unknown };
   const endedGrants = record.endedGrants;
@@ -94,71 +97,70 @@ async function resolveCallerBearer(): Promise<string | null> {
   }
 }
 
-async function applyCaregiverGrants(
+async function removeEndedCaregiverMemberships(
   db: Db,
-  actor: { id: string; tenantId: string },
-  accessible: AccessibleLearner[],
+  actor: Actor,
+  endedGrants: EndedGrant[],
 ): Promise<void> {
-  const acceptedCaregivers = accessible.filter(
-    (item) => item.relationship === "caregiver" && item.status === "ACCEPTED",
-  );
-  if (acceptedCaregivers.length === 0) return;
-
-  await db.transaction(async (tx) => {
-    for (const item of acceptedCaregivers) {
-      await tx
-        .insert(learners)
-        .values({
-          id: item.learnerId,
-          tenantId: actor.tenantId,
-          firstName: "Learner",
-          lastName: "",
-          guardianIds: [actor.id],
-        })
-        .onConflictDoNothing();
-
-      const [row] = await tx
-        .select({ guardianIds: learners.guardianIds })
-        .from(learners)
-        .where(and(eq(learners.id, item.learnerId), eq(learners.tenantId, actor.tenantId)))
-        .limit(1);
-      if (row && !(row.guardianIds ?? []).includes(actor.id)) {
-        await tx
-          .update(learners)
-          .set({ guardianIds: [...(row.guardianIds ?? []), actor.id] })
-          .where(and(eq(learners.id, item.learnerId), eq(learners.tenantId, actor.tenantId)));
-      }
-    }
-  });
+  for (const grant of endedGrants) {
+    await db
+      .update(learners)
+      .set({ guardianIds: sql`array_remove(${learners.guardianIds}, ${actor.id})` })
+      .where(
+        and(
+          eq(learners.id, grant.learnerId),
+          eq(learners.tenantId, actor.tenantId),
+          sql`${actor.id} = ANY(${learners.guardianIds})`,
+        ),
+      );
+  }
 }
 
-export async function syncCaregiverLearnersFromFamilySvc(
-  db: Db,
-  actor: { id: string; tenantId: string },
-): Promise<boolean> {
-  const now = Date.now();
-  const last = lastSyncAt.get(actor.id);
-  if (last && now - last < SYNC_TTL_MS) return false;
-
+async function fetchAccessList(actor: Actor): Promise<AccessibleLearnersResponse | null> {
   try {
     const { serviceBaseUrl, buildUpstreamUrl } = await import("@/lib/services/registry");
     const base = serviceBaseUrl("family");
-    if (!base) return false;
+    if (!base) return null;
 
     const token = await resolveCallerBearer();
-    if (!token) return false;
+    if (!token) return null;
 
     const response = await fetch(buildUpstreamUrl(base, ["api", "access", "learners"], ""), {
       headers: { authorization: `Bearer ${token}`, accept: "application/json" },
     });
-    if (!response.ok) return false;
+    if (!response.ok) return null;
 
-    const accessible = parseAccessibleLearners(await response.json());
-    if (!accessible) return false;
+    const accessList = parseAccessList(await response.json());
+    if (!accessList) return null;
+    return accessList;
+  } catch {
+    return null;
+  }
+}
 
-    await applyCaregiverGrants(db, actor, accessible.learners);
-    lastSyncAt.set(actor.id, Date.now());
-    return true;
+export async function caregiverHasAcceptedGrant(
+  db: Db,
+  actor: Actor,
+  learnerId: string,
+): Promise<boolean> {
+  if (actor.role !== "caregiver") return false;
+
+  const cached = accessListByActor.get(actor.id);
+  const isCached = Boolean(cached && Date.now() - cached.fetchedAt < ACCESS_LIST_TTL_MS);
+  const accessList = isCached ? cached!.response : await fetchAccessList(actor);
+  if (!accessList) return false;
+
+  try {
+    await removeEndedCaregiverMemberships(db, actor, accessList.endedGrants);
+    if (!isCached) {
+      accessListByActor.set(actor.id, { fetchedAt: Date.now(), response: accessList });
+    }
+    return accessList.learners.some(
+      (item) =>
+        item.learnerId === learnerId &&
+        item.relationship === "caregiver" &&
+        item.status === "ACCEPTED",
+    );
   } catch {
     return false;
   }
