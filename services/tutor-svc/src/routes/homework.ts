@@ -8,6 +8,7 @@ import {
   homeworkIntakes,
   homeworkSessions,
   idempotencyKeys,
+  languageProfiles,
   learners,
   lookupGoverningProfile,
   authorizeLearnerRead,
@@ -39,7 +40,16 @@ import {
   type ClientAnswerWithholding,
 } from "../lib/answer-withholding.js";
 import { loadInterestProfileWire } from "../lib/interestLoader.js";
-import { fetchBrainContext, getFunctioningLevel, brainIdentityFrom } from "../lib/brain.js";
+import {
+  brainIdentityFrom,
+  fetchBrainContextDetailed,
+  homeworkFunctioningLevel,
+  homeworkProfileStateOf,
+} from "../lib/brain.js";
+import {
+  buildHomeworkLearnerContext,
+  homeworkLearnerContextView,
+} from "../lib/homework-learner-context.js";
 import { governedRefusal, refusalForLookup, resolveGovernedInstructionalContext } from "../lib/instructional-context.js";
 import type { SubjectInstructionalContext } from "@aivo/aivo-intelligence-contracts";
 import {
@@ -296,7 +306,10 @@ export function normalizeHomeworkProblem(
   if (p == null || typeof p !== "object") return { itemNumber: String(position), text: "" };
   const row = p as Record<string, unknown>;
   const num = row.problem_number ?? row.number ?? position;
-  const text = String(row.adapted || row.original || row.problem_text || row.text || "").trim();
+  // HW-1 step 3: Classroom Sync companion rows ({id, prompt}) are read too.
+  const text = String(
+    row.adapted || row.original || row.problem_text || row.text || row.prompt || "",
+  ).trim();
   return { itemNumber: String(num), text };
 }
 
@@ -351,6 +364,106 @@ const SUBJECT_TO_SKU: Record<string, string> = {
   HISTORY: "ADDON_TUTOR_HISTORY",
   CODING: "ADDON_TUTOR_CODING",
 };
+
+/**
+ * HW-1 step 4: the neutral homework persona ai-svc serves when no subject
+ * tutor resolves (detected "OTHER", or a subject without a tutor). The
+ * pre-HW-1 fallback was the Math tutor for every such item.
+ */
+export const HOMEWORK_GENERAL_PERSONA_SKU = "HOMEWORK_GENERAL";
+
+/**
+ * HW-1 e: a typed OCR failure for the client. ai-svc answers the reading
+ * model's failures as `{detail: {error: {code, retryable, message}}}`; any
+ * other non-OK reply is reported as the generic retryable failure. Never a
+ * READY assignment with zero problems.
+ */
+export function homeworkOcrFailure(
+  status: number,
+  bodyText: string,
+): { status: 400 | 429 | 502; body: Record<string, unknown> } {
+  let ocr: { code: string; retryable: boolean; message: string; reason?: string } = {
+    code: "ocr_unavailable",
+    retryable: true,
+    message: "We couldn't read this photo. Try again or type it.",
+  };
+  try {
+    const parsed = JSON.parse(bodyText) as { detail?: { error?: Record<string, unknown> } };
+    const err = parsed?.detail?.error;
+    if (err && typeof err.code === "string" && err.code.startsWith("ocr_")) {
+      ocr = {
+        code: err.code,
+        retryable: err.retryable === true,
+        message: typeof err.message === "string" ? err.message : ocr.message,
+        ...(typeof err.reason === "string" ? { reason: err.reason } : {}),
+      };
+    }
+  } catch {
+    /* non-JSON upstream body: keep the generic typed failure */
+  }
+  // Every reading failure keeps tutor-svc's 502 ("OCR processing failed"):
+  // the shipped web and mobile clients map exactly that status to the
+  // "couldn't read this photo" screen (HomeworkIntakeClient / Homework.tsx).
+  // The typed reason rides in the body (`ocr.code`) for HF-1. Tenant (400)
+  // and budget (429) refusals keep their own status.
+  return {
+    status: status === 429 ? 429 : status === 400 ? 400 : 502,
+    body: {
+      error: "OCR processing failed",
+      code: "homework_ocr_failed",
+      ocr,
+      // HF-1: the two actions the client offers.
+      actions: ["retry", "type_instead"],
+    },
+  };
+}
+
+/**
+ * HW-3 / HW-4.1: the learner's instruction language from the language store
+ * (never the device locale). Best-effort: null when unreadable.
+ */
+async function loadInstructionLanguage(db: any, learnerId: string): Promise<string | null> {
+  try {
+    const [row] = await db
+      .select({
+        preferred: languageProfiles.preferredInstructionLanguage,
+        primary: languageProfiles.primaryLanguage,
+      })
+      .from(languageProfiles)
+      .where(eq(languageProfiles.learnerId, learnerId))
+      .limit(1);
+    const value = row?.preferred || row?.primary;
+    return typeof value === "string" && value.trim() ? value.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * HW-3: break cadence (minutes) from the access plan's break policy:
+ * frequent → 5, standard → 10, minimal → none (breaks on request only). No
+ * plan → none: the break button stays available either way.
+ */
+export function homeworkBreakCadenceMinutes(ctx: { access_plan: Record<string, unknown> | null }): number | null {
+  const policy = ctx.access_plan?.breakPolicy;
+  if (policy === "frequent") return 5;
+  if (policy === "standard") return 10;
+  return null;
+}
+
+export function isHomeworkBreakDue(input: {
+  cadenceMinutes: number | null;
+  startedAt: Date | string | null;
+  lastBreakPromptAt: string | null;
+  now: Date;
+}): boolean {
+  if (!input.cadenceMinutes) return false;
+  const since = input.lastBreakPromptAt ?? input.startedAt;
+  if (!since) return false;
+  const t = new Date(since).getTime();
+  if (Number.isNaN(t)) return false;
+  return input.now.getTime() - t >= input.cadenceMinutes * 60_000;
+}
 
 /**
  * R08: resolve the tutor from REAL subject facts — the detected subject
@@ -717,8 +830,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         });
 
         if (!ocrRes.ok) {
-          const err = await ocrRes.text();
-          return reply.code(502).send({ error: "OCR processing failed", detail: err });
+          const failure = homeworkOcrFailure(ocrRes.status, await ocrRes.text());
+          return reply.code(failure.status).send(failure.body);
         }
 
         const ocrData: any = await ocrRes.json();
@@ -758,8 +871,11 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           }
         }
 
-        const brainContext = await fetchBrainContext(learnerId);
-        const functioningLevel = getFunctioningLevel(brainContext);
+        // HW-1 step 2: the profile STATE is kept — an unreadable profile is
+        // taught at SUPPORTED and reported, never read as "least support".
+        const brainFetch = await fetchBrainContextDetailed(learnerId);
+        const functioningLevel = homeworkFunctioningLevel(brainFetch);
+        const profileState = homeworkProfileStateOf(brainFetch.state);
 
         // Four-area Discovery P04: resolve the ONE per-subject instructional
         // context for the canonicalised detected subject and adapt against IT
@@ -776,6 +892,16 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           if (governed.status === "governed") instructionalContext = governed.context;
         }
 
+        // HW-3: the ONLY learner data ai-svc receives for this adaptation.
+        const learnerContext = buildHomeworkLearnerContext({
+          learnerId,
+          tenantId: uploadTenantId,
+          fetched: brainFetch,
+          subject: detectedSubject.toLowerCase(),
+          instructionalContext,
+          instructionLanguage: await loadInstructionLanguage(db, learnerId),
+        });
+
         let adaptedProblems: any[] = [];
         if (ocrData.problems && ocrData.problems.length > 0) {
           try {
@@ -784,7 +910,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN },
               body: JSON.stringify({
                 extracted_problems: ocrData.problems,
-                brain_context: brainContext,
+                brain_context: learnerContext,
+                functioning_level: functioningLevel,
+                profile_state: profileState,
                 subject: detectedSubject.toLowerCase(),
                 tenant_id: uploadTenantId,
                 instructional_context: instructionalContext,
@@ -878,6 +1006,11 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             recognition: {
               engine: "ai-svc:/api/ai/homework/ocr",
               engineVersion: ocrData.engine_version ?? null,
+              // HW-1: which Aivo reading-model deployment read the page.
+              model: ocrData.model ?? null,
+              deploymentId: ocrData.deployment_id ?? null,
+              modelVersion: ocrData.model_version ?? null,
+              confirmThreshold: ocrData.confirm_threshold ?? null,
               confidence: ocrData.detected_subject?.confidence ?? null,
             },
           },
@@ -917,7 +1050,16 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             // B03: version contract fields.
             version: 1,
             artifactId,
+            // HW-1 d: problems read below the confidence threshold are shown
+            // for the child or adult to confirm, fix, retake or type — never
+            // guessed. Each stored problem row carries needs_confirmation.
+            needsConfirmationCount: Number(ocrData.needs_confirmation_count ?? 0),
+            confirmThreshold: ocrData.confirm_threshold ?? null,
+            // HW-1 step 2: approved | stale | unavailable.
+            profileState,
           },
+          // HW-3: presentation-only projection of the learner context.
+          learnerContext: homeworkLearnerContextView(learnerContext),
         };
         if (uploadIdemKey) {
           await homeworkIdempotencyStore(db, {
@@ -1383,7 +1525,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       // AIVO-P1-11: record which approved brain/profile revision this homework
       // session adapts from (all-null when degraded, never fabricated).
-      const brainIdentity = brainIdentityFrom(await fetchBrainContext(learnerId));
+      const startBrainFetch = await fetchBrainContextDetailed(learnerId);
+      const brainIdentity = brainIdentityFrom(startBrainFetch.context);
       // GEN-ED Phase 7 (migration 0182): resolve the active curriculum once at
       // session creation and persist its provenance. The assignment's own
       // content still drives homework_context; curriculum_focus reports the
@@ -1658,26 +1801,26 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       // this message submits an answer to check (see deriveRung for the
       // mapping). Sent as homework_context.rung / hint_count.
       const hintCount = homeworkHintCount(existingMessages, currentItemNumber);
-      const rung = deriveRung({
-        hintCount,
-        learnerSubmittedAnswer: learnerSubmittedAnswer(message, {
-          analysis: existingMessages[existingMessages.length - 1]?.analysis ?? null,
-          expectedAnswer: currentItem?.expectedAnswer ?? null,
-          problemText: currentItem?.text ?? null,
-          choices: currentItem?.choices ?? null,
-        }),
+      const submittedAnswer = learnerSubmittedAnswer(message, {
+        analysis: existingMessages[existingMessages.length - 1]?.analysis ?? null,
+        expectedAnswer: currentItem?.expectedAnswer ?? null,
+        problemText: currentItem?.text ?? null,
+        choices: currentItem?.choices ?? null,
       });
+      // Re-derived below with the learner's ladder policy (HW-3 step 4).
+      let rung = deriveRung({ hintCount, learnerSubmittedAnswer: submittedAnswer });
       // With no resolved item, the learner's own message is the problem the
       // validator scans (same rule ai-svc applies to tutor chat).
       const withholdingProblemText = currentItem?.text || currentProblemText || String(message);
 
-      const brainContext = await fetchBrainContext(session.learnerId);
-      const functioningLevel = getFunctioningLevel(brainContext);
-      // BX07 (d): the learner's scored interests ride in brain_context for the
-      // prompt's optional themes block — read from the learner's own stored
-      // signals; absent when nothing could be read.
+      // HW-1 step 2 / HW-3: keep the profile STATE; the learner context below
+      // is built from it and is the only learner data ai-svc receives.
+      const brainFetch = await fetchBrainContextDetailed(session.learnerId);
+      const functioningLevel = homeworkFunctioningLevel(brainFetch);
+      const profileState = homeworkProfileStateOf(brainFetch.state);
+      // BX07 (d): the learner's scored interests (topics only in the context).
       const interestProfile = await loadInterestProfileWire(db, session.learnerId);
-      if (interestProfile) (brainContext as any).interest_profile = interestProfile;
+      let curriculumFocus: unknown;
 
       const focusSubject =
         HOMEWORK_SUBJECT_TO_FOCUS[(assignment?.detectedSubject || "OTHER").toUpperCase()] ||
@@ -1687,12 +1830,12 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       // only while the WS4 legacy-fallback flag is still on.
       const curriculumContext = await fetchCurriculumContext(session.learnerId, focusSubject);
       if (isAuthoritativeCurriculumContext(curriculumContext)) {
-        (brainContext as any).curriculum_focus = toCurriculumFocus(curriculumContext);
+        curriculumFocus = toCurriculumFocus(curriculumContext);
       } else if (legacyUploadsFallbackEnabled()) {
         try {
           const focus = await getActiveCurriculumFocus(db, session.learnerId, focusSubject);
           if (focus) {
-            (brainContext as any).curriculum_focus = focus;
+            curriculumFocus = focus;
             logger.info("tutor_legacy_curriculum_focus_used", {
               learnerId: session.learnerId,
               subject: focusSubject,
@@ -1745,15 +1888,114 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         }
       }
 
+      // HW-3: the governed, minimised learner context for this turn.
+      const learnerContext = buildHomeworkLearnerContext({
+        learnerId: session.learnerId,
+        tenantId: msgTenantId,
+        fetched: brainFetch,
+        subject: focusSubject,
+        instructionalContext,
+        instructionLanguage: await loadInstructionLanguage(db, session.learnerId),
+        interestProfile,
+        curriculumFocus,
+      });
+      // HW-3 step 5: the profile changed since this assignment was adapted.
+      // Re-adapt it under the CURRENT profile so the chat and the screen use
+      // the same text (the pre-HW-3 path silently fell back to the original
+      // text in the chat while the screen still showed the old adaptation).
+      // A failed re-adaptation keeps that fallback and reports it.
+      let readaptedProblems: unknown[] | null = null;
+      if (adaptationStale && assignment) {
+        const sourceProblems = Array.isArray(assignment.extractedProblems)
+          ? (assignment.extractedProblems as unknown[])
+          : [];
+        if (sourceProblems.length > 0) {
+          try {
+            const adaptRes = await fetch(`${AI_SVC_URL}/api/ai/homework/adapt`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN },
+              body: JSON.stringify({
+                extracted_problems: sourceProblems,
+                brain_context: learnerContext,
+                functioning_level: functioningLevel,
+                profile_state: profileState,
+                subject: focusSubject,
+                tenant_id: msgTenantId,
+                instructional_context: instructionalContext,
+              }),
+            });
+            if (adaptRes.ok) {
+              const adaptData: any = await adaptRes.json();
+              const rows = Array.isArray(adaptData?.adapted_problems) ? adaptData.adapted_problems : [];
+              if (rows.length > 0) {
+                const stored = withholdAnswerInGuides(withServerAnswerKeys(rows), { record: true });
+                await db
+                  .update(homeworkAssignments)
+                  .set({
+                    adaptedProblems: stored,
+                    homeworkMode: functioningLevel,
+                    profileRevisionId: instructionalContext?.governedProfileRevisionId ?? null,
+                    instructionalContext: instructionalContext ?? null,
+                    instructionalContextFingerprint: instructionalContext?.fingerprint ?? null,
+                  })
+                  .where(eq(homeworkAssignments.id, assignment.id));
+                (assignment as { adaptedProblems: unknown }).adaptedProblems = stored;
+                readaptedProblems = stored;
+                adaptationStale = false;
+              }
+            }
+          } catch (err) {
+            logger.warn("homework re-adaptation after a profile change failed; original text used", {
+              err: String(err),
+              sessionId,
+            });
+          }
+        }
+      }
+
+      // HW-3 step 4: the help ladder is keyed to the learner's access plan
+      // (hint policy, examples required) and support level / band — the rung
+      // derived above used the default thresholds.
+      // Only an APPROVED profile keys the ladder: the SUPPORTED fallback for
+      // an unreadable profile is a presentation default, not an assessed
+      // need, so it never brings the worked example sooner.
+      rung = deriveRung({
+        hintCount,
+        learnerSubmittedAnswer: submittedAnswer,
+        policy: profileState !== "approved" ? null : {
+          hintPolicy: (learnerContext.access_plan?.hintPolicy as string | undefined) ?? null,
+          examplesRequired: (learnerContext.access_plan?.examplesRequired as number | undefined) ?? null,
+          functioningLevel: learnerContext.functioning_level_profile.level,
+          deliveryBand: learnerContext.delivery_band.band,
+        },
+      });
+
+      // HW-3 / HF-2: break prompts on the plan's cadence, not only a button.
+      // Elapsed time since the session started or the last break prompt.
+      const breakCadence = homeworkBreakCadenceMinutes(learnerContext);
+      const runtimeState = ((session as { runtimeState?: unknown }).runtimeState ?? {}) as Record<string, unknown>;
+      const breakDue = isHomeworkBreakDue({
+        cadenceMinutes: breakCadence,
+        startedAt: session.startedAt ?? null,
+        lastBreakPromptAt: typeof runtimeState.lastBreakPromptAt === "string" ? runtimeState.lastBreakPromptAt : null,
+        now: new Date(),
+      });
+
+      // HW-4.1: reply in the learner's instruction language; the device
+      // locale is only a fallback when no instruction language is known.
+      const deviceLocale = typeof locale === "string" && locale ? locale : undefined;
+      const replyLocale = learnerContext.instruction_language ?? deviceLocale;
+
       try {
         const res = await fetch(`${AI_SVC_URL}/api/ai/homework/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN },
           body: JSON.stringify({
-            tutor_sku: session.tutorSku || "ADDON_TUTOR_MATH",
+            tutor_sku: session.tutorSku || HOMEWORK_GENERAL_PERSONA_SKU,
             learner_id: session.learnerId,
             functioning_level: functioningLevel,
-            brain_context: brainContext,
+            profile_state: profileState,
+            brain_context: learnerContext,
             instructional_context: instructionalContext,
             homework_context: assignment
               ? {
@@ -1777,13 +2019,15 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
                   current_choices: currentItem?.choices ?? null,
                   rung,
                   hint_count: hintCount,
+                  // HW-3: the server decides when a break is offered.
+                  break_due: breakDue,
                   ...(existingMessages[existingMessages.length - 1]?.analysis
                     ? { latest_analysis: existingMessages[existingMessages.length - 1].analysis }
                     : {}),
                 }
               : {},
             messages: existingMessages.map((m: any) => ({ role: m.role, content: m.content })),
-            locale: typeof locale === "string" && locale ? locale : undefined,
+            locale: replyLocale,
           }),
         });
 
@@ -1862,7 +2106,13 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
         await db
           .update(homeworkSessions)
-          .set({ messages: existingMessages })
+          .set({
+            messages: existingMessages,
+            // HW-3: the break cadence restarts from this prompt.
+            ...(breakDue
+              ? { runtimeState: { ...runtimeState, lastBreakPromptAt: new Date().toISOString() } }
+              : {}),
+          })
           .where(eq(homeworkSessions.id, sessionId));
 
         const [hwLearnerTenant] = await db
@@ -1912,6 +2162,20 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           // The help-ladder rung (reread | prompt | scaffold | review_chat)
           // the server derived for this reply; the ladder card labels it.
           rung,
+          // HW-1 step 2 / HW-3: approved | stale | unavailable, and the
+          // presentation-only learner context this turn was given under.
+          profileState,
+          learnerContext: homeworkLearnerContextView(learnerContext),
+          // HW-3 / HF-2: a gentle break prompt is due on the plan's cadence.
+          breakPrompt: { due: breakDue, cadenceMinutes: breakCadence },
+          // HW-3 step 5 / HF-1: the screen refreshes to the SAME text the chat
+          // used. readapted → the new rows; adaptationStale → the original
+          // text is in use (re-adaptation could not be made).
+          ...(readaptedProblems ? { readapted: true, adaptedProblems: stripAnswerKeys(readaptedProblems) } : {}),
+          adaptationStale,
+          // HW-3: how the reply was presented (step size, choices) and
+          // whether it held to the learner's step contract.
+          ...(data.presentation ? { presentation: data.presentation } : {}),
           ...(usage ? { usage } : {}),
         };
       } catch (err: any) {

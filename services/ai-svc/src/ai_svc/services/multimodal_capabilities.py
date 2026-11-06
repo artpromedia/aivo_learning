@@ -26,6 +26,7 @@ plane's `gateInstructionalLocale` — an engine listing a language pack is
 an availability fact, not a content certification, and this payload
 labels it that way.
 """
+
 from __future__ import annotations
 
 import logging
@@ -122,6 +123,15 @@ def _detect_absent(kind: str, binaries: tuple[str, ...]) -> dict[str, Any]:
     return result
 
 
+def _owned_ocr_configured() -> bool:
+    """Whether this deployment routes aivo-vision to the Aivo gateway at all.
+    Configured is not served: the gateway still applies binding, scorecard
+    and admission checks per request."""
+    from .self_hosted_route import gateway_url, self_hosted_models
+
+    return bool(gateway_url()) and "aivo-vision" in self_hosted_models()
+
+
 def capabilities_payload() -> dict[str, Any]:
     """The complete discovery document. Detected + configured, never asserted."""
     # Imported here so the module stays importable without the vendor SDK
@@ -140,10 +150,14 @@ def capabilities_payload() -> dict[str, Any]:
         "modalities": {
             "ocr": {
                 "local": detect_local_ocr(),
-                "hosted": {
-                    "inUse": len(VISION_MODEL_PRIORITY) > 0,
-                    "models": list(VISION_MODEL_PRIORITY),
-                    "egress": "hosted-vendor",
+                # HW-1 / owner decision HW-D1: homework photos are read ONLY by
+                # the Aivo-hosted reading model through the Aivo gateway. No
+                # hosted vendor serves OCR and none is a fallback.
+                "hosted": {"inUse": False, "models": [], "egress": None},
+                "owned": {
+                    "model": "aivo-vision",
+                    "egress": "aivo-model-gateway",
+                    "configured": _owned_ocr_configured(),
                 },
                 # Camera/document capture — purpose-specific consent where
                 # tenant policy requires it, gated BEFORE capture.

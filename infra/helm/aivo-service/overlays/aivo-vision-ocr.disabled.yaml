@@ -1,0 +1,52 @@
+# HW-1 (owner decision HW-D1): the Aivo-hosted homework reading model.
+#
+# DISABLED BY DEFAULT. This overlay is NOT referenced by any deploy workflow
+# and matches none of the `values-*.yaml` globs CI or deploys read. An
+# operator merges the relevant blocks into the environment's values files
+# ONLY after the steps in docs/runbooks/homework-ocr-aivo-vision.md:
+#   1. the owner has picked the model from the bake-off (ml/evals/homework_ocr),
+#   2. its record is in ml/model-registry with a pinned revision, licence and
+#      checksum,
+#   3. a canary/production `aivo-vision` binding with a real-data scorecard
+#      is registered in model-serving-svc,
+#   4. the GPU/CPU runtime is deployed in-namespace.
+# Deploying the model and the GPU are human steps; nothing here turns them on.
+#
+# The photo never leaves Aivo: ai-svc → model-serving-svc (workload-
+# authenticated gateway, binding + scorecard + admission + kill switch) →
+# the private OCR runtime below. There is no public URL and no third-party host.
+
+aiSvc:
+  env:
+    # Add aivo-vision to the self-hosted set (keep the existing entries).
+    # AIVO_SELF_HOSTED_MODELS: "aivo-tutor,aivo-reasoner,aivo-vision"
+    # Per-problem confirmation threshold chosen in the bake-off (0 < t <= 1).
+    # AIVO_OCR_CONFIRM_THRESHOLD: "0.75"
+    # Gateway call bounds for one page.
+    # AIVO_OCR_TIMEOUT_SECONDS: "45"
+    # AIVO_OCR_MAX_NEW_TOKENS: "1024"
+    # AIVO_OCR_COST_CENTS: "1"
+
+modelServingSvc:
+  env:
+    # The in-namespace OCR runtime (vLLM OpenAI-compatible server behind the
+    # ml/runtime adapter, same topology as the tutor/reasoner balancers).
+    # AIVO_MODEL_RUNTIME_AIVO_VISION_URL: "http://aivo-runtime-balancer-vision.<namespace>.svc.cluster.local:9090"
+    # Hop token for that runtime (from the secret store, never inline):
+    # AIVO_MODEL_RUNTIME_AIVO_VISION_TOKEN: <external-secret ref>
+    # Kill switch (instant pause without a redeploy):
+    # AIVO_MODEL_KILL_SWITCH: "aivo-vision"
+
+aivoVisionRuntime:
+  enabled: false
+  # replicas: 1
+  # image: <pinned runtime image digest>
+  # model:
+  #   registryRecord: ml/model-registry/aivo-vision.json
+  #   servedModelName: aivo-vision
+  #   maxModelLen: 8192
+  #   maxImageBytes: 4194304
+  # resources:
+  #   gpu: 1            # bake-off records the GPU/CPU need per candidate
+  # storage:
+  #   images: none      # the runtime never writes request images to disk

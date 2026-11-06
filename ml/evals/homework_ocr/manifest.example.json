@@ -1,0 +1,16 @@
+[
+  {
+    "id": "printed-addition-01",
+    "image": "worksheets/printed-addition-01.png",
+    "mime": "image/png",
+    "category": "printed",
+    "expected_problems": ["3 + 4 = ?", "12 - 5 = ?"]
+  },
+  {
+    "id": "math-fractions-01",
+    "image": "worksheets/math-fractions-01.png",
+    "mime": "image/png",
+    "category": "math",
+    "expected_problems": ["Add $\\frac{3}{4} + \\frac{1}{4}$", "What is $2^3$?"]
+  }
+]

@@ -6,7 +6,7 @@ import hmac
 import json
 import logging
 import os
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
@@ -32,6 +32,13 @@ from ..services.budget_caps import (
     tenant_budget_required_envelope,
 )
 from ..services.chat_safety import injection_redirect, safe_chat_fallback
+from ..services.homework_presentation import (
+    check_step_contract,
+    correction_block,
+    derive_step_contract,
+    homework_access_plan,
+    render_step_contract,
+)
 from ..services.injection_guard import detect_prompt_injection
 from ..services.instructional_context import (
     receipt_view,
@@ -56,7 +63,7 @@ from ..vision.homework_adapter import (
     adapt_homework,
     self_hosted_completion,
 )
-from ..vision.ocr_processor import process_ocr
+from ..vision.ocr_processor import OcrFailed, process_ocr
 from ..vision.upload_validation import validate_upload
 
 logger = logging.getLogger("ai-svc.homework")
@@ -90,7 +97,8 @@ def _problem_entry_fields(p: Any, position: int, adaptation_stale: bool) -> tupl
 
     Adapted rows carry problem_number/adapted/original; raw OCR rows (the
     supported fallback after a failed adaptation) carry number/problem_text
-    or text; a bare string is a last-resort fallback row. The pre-fix reader
+    or text; Classroom Sync companion rows (HW-1 step 3) carry id/prompt; a
+    bare string is a last-resort fallback row. The pre-fix reader
     knew only the adapted shape, so a raw OCR "number: 7" row could never be
     the current item.
     """
@@ -100,9 +108,23 @@ def _problem_entry_fields(p: Any, position: int, adaptation_stale: bool) -> tupl
         return str(position), ""
     num = p.get("problem_number", p.get("number", position))
     if adaptation_stale:
-        text = p.get("original") or p.get("adapted") or p.get("problem_text") or p.get("text") or ""
+        text = (
+            p.get("original")
+            or p.get("adapted")
+            or p.get("problem_text")
+            or p.get("text")
+            or p.get("prompt")
+            or ""
+        )
     else:
-        text = p.get("adapted") or p.get("original") or p.get("problem_text") or p.get("text") or ""
+        text = (
+            p.get("adapted")
+            or p.get("original")
+            or p.get("problem_text")
+            or p.get("text")
+            or p.get("prompt")
+            or ""
+        )
     return str(num), str(text)
 
 
@@ -149,6 +171,15 @@ _RUNG_GUIDANCE = {
         "student's — never the student's own problem."
     ),
 }
+
+
+def _presentation_outcome(first_violations: list[str], served_violations: list[str]) -> str:
+    """pass (first reply followed the contract) | rewrite (the regeneration
+    fixed it) | violated (what was served still breaks it — reported, never
+    hidden)."""
+    if not first_violations:
+        return OUTCOME_PASS if not served_violations else "violated"
+    return OUTCOME_REWRITE if not served_violations else "violated"
 
 
 def _non_negative_int(value: Any) -> int:
@@ -267,6 +298,34 @@ router = APIRouter(
 )
 
 
+ProfileState = Literal["approved", "stale", "unavailable"]
+
+#: HW-1 step 2: a missing profile must never read as "needs least support".
+#: When the approved profile could not be read, the help is given at the
+#: most-supported presentation the platform has for typed homework.
+MOST_SUPPORTED_LEVEL = "SUPPORTED"
+_SUPPORT_ORDER = ("STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC")
+_PROFILE_NOTICE = (
+    "## Learner profile not available (server-reported)\n"
+    "This learner's approved profile could not be read for this turn. Do not assume they "
+    "need little support. Use the SUPPORTED presentation: short sentences, one small step "
+    "at a time, a concrete example before anything abstract, and a check-in after each step."
+)
+
+
+def _effective_functioning_level(level: str | None, profile_state: str | None) -> str:
+    """The level to teach at. Without an approved profile, never below
+    SUPPORTED; a caller-sent level that is already MORE supported is kept."""
+    lvl = str(level or "STANDARD").upper()
+    if lvl not in _SUPPORT_ORDER:
+        lvl = "STANDARD"
+    if profile_state in (None, "approved"):
+        return lvl
+    if _SUPPORT_ORDER.index(lvl) < _SUPPORT_ORDER.index(MOST_SUPPORTED_LEVEL):
+        return MOST_SUPPORTED_LEVEL
+    return lvl
+
+
 class OCRRequest(BaseModel):
     image_base64: str | None = None
     text_input: str | None = None
@@ -288,6 +347,10 @@ class AdaptRequest(BaseModel):
     # upstream for the canonicalised detected subject. Keeps the original
     # objective; adds a soft reading-band check.
     instructional_context: dict | None = None
+    # HW-1 step 2: whether the approved profile was read. Anything but
+    # "approved" adapts at the most-supported presentation (SUPPORTED).
+    profile_state: ProfileState | None = None
+    functioning_level: str | None = None
 
 
 class HomeworkChatRequest(BaseModel):
@@ -311,6 +374,8 @@ class HomeworkChatRequest(BaseModel):
     # (appended UNtruncated, unlike the persona). When homework_context reports
     # a stale adaptation, the original problems are used.
     instructional_context: dict | None = None
+    # HW-1 step 2: "approved" | "stale" | "unavailable" — see _PROFILE_NOTICE.
+    profile_state: ProfileState | None = None
 
 
 _HOMEWORK_AGENT_SYSTEM_PROMPT = """You are the AIVO Homework Helper — a patient, encouraging tutor that helps students work through their homework.
@@ -372,9 +437,21 @@ async def homework_ocr(body: OCRRequest):
         raise HTTPException(status_code=400, detail=tenant_budget_required_envelope(e)) from e
     except BudgetExceeded as e:
         raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
+    except OcrFailed as e:
+        # HW-1 e: a reading failure is TYPED and never swallowed — the client
+        # shows "We couldn't read this photo. Try again or type it." The
+        # pre-HW-1 path returned 200 with the failure text as the page.
+        logger.warning("OCR failed: %s", e.code)
+        status = 503 if e.code == "ocr_unavailable" else 422
+        raise HTTPException(status_code=status, detail={"error": e.envelope()}) from e
     except Exception as e:
-        logger.error("OCR failed: %s", e)
-        raise HTTPException(status_code=500, detail=f"OCR processing failed: {e!s}") from e
+        logger.error("OCR failed: %s", type(e).__name__)
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "error": OcrFailed("ocr_unavailable", retryable=True, reason="internal").envelope()
+            },
+        ) from e
 
 
 @router.post("/adapt")
@@ -389,6 +466,11 @@ async def adapt_homework_route(body: AdaptRequest):
             subject=body.subject,
             tenant_id=body.tenant_id,
             instructional_context=body.instructional_context,
+            functioning_level=(
+                _effective_functioning_level(body.functioning_level, body.profile_state)
+                if body.functioning_level or body.profile_state
+                else None
+            ),
         )
         return result.to_dict()
     except TenantBudgetRequired as e:
@@ -403,6 +485,8 @@ async def adapt_homework_route(body: AdaptRequest):
 
 @router.post("/chat")
 async def homework_chat(body: HomeworkChatRequest):
+    # HW-1 step 2: never below SUPPORTED without an approved profile.
+    effective_level = _effective_functioning_level(body.functioning_level, body.profile_state)
     # Four-area Discovery P04: a present instructional context drives the
     # readability gate (its reading demand), routing (its delivery band) and the
     # prompt block; a conflicting top-level brain_context.delivery_level is
@@ -417,15 +501,36 @@ async def homework_chat(body: HomeworkChatRequest):
     if gate_ctx.state == "absent" and strict_mode():
         raise HTTPException(status_code=422, detail="instructional_context required")
 
+    # HW-3: the governed access plan — from the minimised learner context
+    # tutor-svc sends, else the per-subject instructional context. Before HW-3
+    # this path read brain_context.access_plan only, which homework never set,
+    # so the plan block was empty and the quality gate got None.
+    access_plan = homework_access_plan(body.brain_context, gate_ctx.ctx)
+    prompt_brain = dict(body.brain_context)
+    if access_plan:
+        prompt_brain["access_plan"] = access_plan
+    band_info = body.brain_context.get("delivery_band")
+    delivery_band = (
+        band_info.get("band") if isinstance(band_info, dict) and band_info.get("band") else None
+    ) or (str(gate_ctx.routing_band) if gate_ctx.ctx else None)
+    step_contract = derive_step_contract(
+        access_plan, delivery_band=delivery_band, functioning_level=effective_level
+    )
+    # Enforced (one regeneration) when the contract comes from the learner's
+    # plan, band or level; the plain default is rendered, not enforced.
+    enforce_contract = step_contract.step_size_source != "default" or step_contract.choice_based
+    break_due = bool(body.homework_context.get("break_due"))
+
     # BX07: the FULL persona (accommodations, sensory adjustments, IEP goals,
     # access plan) reaches the model — the pre-BX07 500-character cut dropped
     # every block after the persona header. The instructional context block is
     # appended after it, also untruncated.
     tutor_system = build_tutor_system_prompt(
         tutor_sku=body.tutor_sku,
-        brain_context=body.brain_context,
-        functioning_level=body.functioning_level,
+        brain_context=prompt_brain,
+        functioning_level=effective_level,
         locale=body.locale,
+        surface="homework",
     )
 
     # Injection guard, always on: homework input is user-controlled text
@@ -554,6 +659,13 @@ async def homework_chat(body: HomeworkChatRequest):
         rung_block=_render_rung_block(rung, hint_count),
     )
 
+    if body.profile_state in ("stale", "unavailable"):
+        system_prompt += "\n" + _PROFILE_NOTICE
+
+    # HW-3: the step contract (step size, choice count, breaks) — derived from
+    # the plan, never invented over it.
+    system_prompt += "\n" + render_step_contract(step_contract, break_due=break_due)
+
     # Append the instructional context UNtruncated: reading demand, measured
     # level or 'not assessed', and Speech/SEL supports always reach the model.
     if gate_ctx.ctx:
@@ -591,7 +703,7 @@ async def homework_chat(body: HomeworkChatRequest):
             brain_context=body.brain_context,
             homework_context=body.homework_context,
             messages=body.messages,
-            functioning_level=body.functioning_level,
+            functioning_level=effective_level,
             locale=body.locale,
             learner_id=body.brain_context.get("learner_id") or body.learner_id,
             delivery_level=str(gate_ctx.routing_band),
@@ -621,10 +733,10 @@ async def homework_chat(body: HomeworkChatRequest):
         return run_quality_gate(
             content=content,
             delivery_level=str(gate_ctx.gate_level),
-            functioning_level=body.functioning_level,
+            functioning_level=effective_level,
             sensory_profile=body.brain_context.get("sensory_profile"),
             accommodations=body.brain_context.get("active_accommodations"),
-            access_plan=body.brain_context.get("access_plan"),
+            access_plan=access_plan,
             tutor_sku=body.tutor_sku,
             model_used=result.get("model"),
             learner_id=body.brain_context.get("learner_id") or body.learner_id,
@@ -690,6 +802,7 @@ async def homework_chat(body: HomeworkChatRequest):
         retry_state["served"] = retry
         return str(retry["content"])
 
+    presentation_state: dict[str, Any] = {"violations": []}
     enforced: EnforcedReply
     if failed & _HARD_GATES:
         # Unsafe output never reaches a child and is never re-rolled (same rule
@@ -728,6 +841,24 @@ async def homework_chat(body: HomeworkChatRequest):
             enforced = await enforce_answer_withholding(
                 retried, None, surface=_SURFACE, locale=resolved_locale, **withholding_inputs
             )
+    elif (
+        enforce_contract
+        and check_step_contract(str(result["content"]), step_contract)
+        and check_reply(result["content"], **withholding_inputs).ok
+    ):
+        # HW-3: the reply broke the learner's step contract (too big a step,
+        # wrong number of choices for an AAC/partner learner). ONE
+        # regeneration with a correction; the retry is still held to
+        # answer-withholding. If it cannot be made, the first reply is served
+        # and the violation is reported (presentation_outcome).
+        violations = check_step_contract(str(result["content"]), step_contract)
+        presentation_state["violations"] = violations
+        logger.warning("homework_chat: step contract broken (%s) — one regeneration", violations)
+        retried = await regenerate(correction_block(step_contract, violations))
+        candidate = retried if retried is not None else str(result["content"])
+        enforced = await enforce_answer_withholding(
+            candidate, None, surface=_SURFACE, locale=resolved_locale, **withholding_inputs
+        )
     else:
         if failed:
             # Remaining soft failures (compliance) are served but logged.
@@ -779,7 +910,7 @@ async def homework_chat(body: HomeworkChatRequest):
         input_summary=learner_message,
         output=served_text,
         learner_profile_summary={
-            "functioningLevel": body.functioning_level,
+            "functioningLevel": effective_level,
             "accommodations": body.brain_context.get("active_accommodations") or [],
         },
         policy_mode="enforce",
@@ -849,4 +980,18 @@ async def homework_chat(body: HomeworkChatRequest):
         "answer_withholding": enforced.receipt_view(),
         # BX07 task d: the readability gate's outcome this turn.
         "readability_outcome": readability_outcome,
+        # HW-3: the step contract this reply was held to, and whether it held.
+        "presentation": {
+            "step_size": step_contract.step_size,
+            "step_size_source": step_contract.step_size_source,
+            "choice_based": step_contract.choice_based,
+            "choice_count": step_contract.choice_count,
+            "enforced": enforce_contract,
+            "outcome": _presentation_outcome(
+                presentation_state["violations"],
+                check_step_contract(served_text, step_contract) if enforce_contract else [],
+            ),
+        },
+        "break_prompt": break_due,
+        "profile_state": body.profile_state,
     }

@@ -1,12 +1,16 @@
 import type { SensoryProfile } from "./self-regulation-recommender.js";
 
+/**
+ * HW-2 step 3: ONE functioning-level vocabulary — the platform enum
+ * (packages/db functioningLevelEnum / homeworkModeEnum). The homework-svc-only
+ * DEVELOPING / GRADE_LEVEL / ADVANCED names are deleted; nothing read them.
+ */
 export type FunctioningLevel =
-  | "NON_VERBAL"
+  | "STANDARD"
+  | "SUPPORTED"
   | "LOW_VERBAL"
-  | "PRE_SYMBOLIC"
-  | "DEVELOPING"
-  | "GRADE_LEVEL"
-  | "ADVANCED";
+  | "NON_VERBAL"
+  | "PRE_SYMBOLIC";
 
 export interface HomeworkProfile {
   functioningLevel?: FunctioningLevel;

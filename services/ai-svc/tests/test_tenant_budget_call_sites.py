@@ -43,7 +43,11 @@ from ai_svc.services.budget_caps import (
 )
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "ai_svc"
-GATEWAY_FUNCS = frozenset({"generate_completion", "generate_chat_completion"})
+# HW-1: the Aivo-hosted homework reading model entry egresses the learner's
+# photo too, so it is held to the same "names tenant_id=" rule.
+GATEWAY_FUNCS = frozenset(
+    {"generate_completion", "generate_chat_completion", "read_homework_image"}
+)
 DEV_TOKEN = "dev-tutor-svc-internal"
 TENANT = "tenant-callsite-test"
 
@@ -360,10 +364,14 @@ JPEG_B64 = __import__("base64").b64encode(b"\xff\xd8\xff\xe0" + b"\x00" * 16).de
 
 
 def test_homework_ocr_image_refuses_without_tenant_but_text_needs_none(monkeypatch):
-    async def never(**_kwargs):
+    import ai_svc.vision.aivo_ocr as aivo_ocr_mod
+
+    async def never(*_args, **_kwargs):
         raise AssertionError("vision model must not be reached without a tenant")
 
-    monkeypatch.setattr(ocr_mod, "generate_completion", never)
+    # HW-1: the reading model is reached only through the Aivo gateway POST in
+    # aivo_ocr; stub that transport so ANY model call fails the test.
+    monkeypatch.setattr(aivo_ocr_mod.httpx.AsyncClient, "post", never)
     client = _client(homework_mod.router)
     res = client.post(
         "/api/ai/homework/ocr",
@@ -383,11 +391,20 @@ def test_homework_ocr_image_refuses_without_tenant_but_text_needs_none(monkeypat
 
 def test_homework_ocr_image_passes_the_tenant(monkeypatch):
     calls: list[dict] = []
-    monkeypatch.setattr(
-        ocr_mod,
-        "generate_completion",
-        _recording_gateway(calls, '{"printed_text": "2+2", "problems": []}'),
-    )
+
+    async def recording_read(**kwargs):
+        calls.append(kwargs)
+        return ocr_mod.OcrReading(
+            text="1) 2+2 = ?",
+            lines=None,
+            truncated=False,
+            model="aivo-vision",
+            deployment_id="dep-1",
+            artifact_digest=None,
+            model_version=None,
+        )
+
+    monkeypatch.setattr(ocr_mod, "read_homework_image", recording_read)
 
     async def no_subject(_text):
         return None

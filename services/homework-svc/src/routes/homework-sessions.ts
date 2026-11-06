@@ -260,13 +260,26 @@ export function registerHomeworkSessionRoutes(
     // homework before. Unsupported material (no extractable text, e.g. the
     // content lives in an attachment) is a specific recoverable state, not
     // an empty workspace and not an unrelated photo-upload screen.
-    let companionProblems: Array<{ id: string; prompt: string; subject?: string }> = [];
+    // HW-1 step 3: rows are written in the shape every homework reader
+    // understands — `number` + `original` (the web problem list and
+    // tutor-svc read adapted/problem_text/original/text) — and keep `id` +
+    // `prompt` for backwards compatibility. `adapted` is absent until the
+    // single homework path adapts companion work (HW-2).
+    let companionProblems: Array<{
+      id: string;
+      number: number;
+      original: string;
+      prompt: string;
+      subject?: string;
+    }> = [];
     if (sourceContext) {
       const { splitIntoProblems } = await import("../services/homework-ocr.js");
       companionProblems = splitIntoProblems(sourceContext.description ?? "")
         .filter((problem) => problem.prompt.trim().length >= 3)
-        .map((problem) => ({
+        .map((problem, index) => ({
           id: problem.id,
+          number: index + 1,
+          original: problem.prompt,
           prompt: problem.prompt,
           ...(sourceContext!.subject ? { subject: sourceContext!.subject } : {}),
         }));

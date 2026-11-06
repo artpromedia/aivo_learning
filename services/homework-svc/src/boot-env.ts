@@ -5,9 +5,9 @@ import type { BootEnvContract } from "@aivo/security";
  * before the server binds a port; fatal in production/staging).
  *
  * DATABASE_URL is intentionally absent: server.ts already refuses to boot
- * without it in production and that guard stays authoritative. OCR engine
- * credentials (Vision/Textract/Tesseract) are opt-in by design — the
- * orchestrator registers whichever engines have credentials.
+ * without it in production and that guard stays authoritative. No OCR
+ * credentials exist: hosted vendor engines were deleted (HW-1, HW-D1) and the
+ * only local engine, Tesseract, is opt-in via OCR_TESSERACT=on.
  */
 export const bootEnvContract: BootEnvContract = {
   service: "homework-svc",
