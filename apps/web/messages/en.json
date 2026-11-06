@@ -33032,5 +33032,24 @@
         "Kr": "krypton"
       }
     }
+  },
+  "subjectNames": {
+    "math": "Math",
+    "reading": "Reading",
+    "writing": "Writing",
+    "science": "Science",
+    "socialStudies": "Social Studies",
+    "coding": "Coding",
+    "speech": "Speech",
+    "social": "Social-Emotional Learning",
+    "geography": "Geography",
+    "music": "Music",
+    "physicalEducation": "Physical Education",
+    "worldLanguages": "World Languages",
+    "engineering": "Engineering",
+    "executiveFunction": "Executive Function",
+    "life": "Life Skills",
+    "art": "Art",
+    "readingWriting": "Reading & Writing"
   }
 }

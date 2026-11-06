@@ -33034,5 +33034,24 @@
         "Kr": "氪"
       }
     }
+  },
+  "subjectNames": {
+    "math": "数学",
+    "reading": "阅读",
+    "writing": "写作",
+    "science": "科学",
+    "socialStudies": "社会研究",
+    "coding": "编程",
+    "speech": "口语表达",
+    "social": "社交情感学习",
+    "geography": "地理",
+    "music": "音乐",
+    "physicalEducation": "体育",
+    "worldLanguages": "世界语言",
+    "engineering": "工程",
+    "executiveFunction": "执行功能",
+    "life": "生活技能",
+    "art": "美术",
+    "readingWriting": "阅读与写作"
   }
 }

@@ -33034,5 +33034,24 @@
         "Kr": "Krypton"
       }
     }
+  },
+  "subjectNames": {
+    "math": "Mathematik",
+    "reading": "Lesen",
+    "writing": "Schreiben",
+    "science": "Naturwissenschaften",
+    "socialStudies": "Gesellschaftskunde",
+    "coding": "Programmieren",
+    "speech": "Sprache",
+    "social": "Sozial-emotionales Lernen",
+    "geography": "Geografie",
+    "music": "Musik",
+    "physicalEducation": "Sport",
+    "worldLanguages": "Fremdsprachen",
+    "engineering": "Technik",
+    "executiveFunction": "Exekutive Funktionen",
+    "life": "Lebenskompetenzen",
+    "art": "Kunst",
+    "readingWriting": "Lesen & Schreiben"
   }
 }

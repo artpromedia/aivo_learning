@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { subjectDisplayName } from "@/lib/subjects/canonical";
 import {
   ShieldCheck,
   Calendar,
@@ -152,17 +153,10 @@ function buildReportLines(
   return lines;
 }
 
-// Known Subject union values (contracts/types.ts) — the tutors.subjects catalog
-// has a label for each; anything else falls back to the raw subject string.
-const KNOWN_SUBJECTS: ReadonlySet<string> = new Set([
-  "math", "ela", "science", "history", "coding", "speech", "sel",
-  "geography", "music", "pe", "languages", "stem", "life_skills", "creative",
-]);
-
 export function ReportsView() {
   const t = useTranslations("parent.reports");
   const tc = useTranslations("common");
-  const ts = useTranslations("tutors.subjects");
+  const tsn = useTranslations("subjectNames");
   const { activeLearner } = useParentLearners();
   const { toast } = useToast();
   const id = activeLearner?.id ?? "";
@@ -236,7 +230,7 @@ export function ReportsView() {
     };
     return [...(lessons.data ?? [])].sort((a, b) => at(b) - at(a)).slice(0, 4);
   }, [lessons.data]);
-  const subjectLabel = (s: string) => (KNOWN_SUBJECTS.has(s) ? ts(s) : s);
+  const subjectLabel = (s: string) => subjectDisplayName(s, tsn);
   const plainCopy = (l: LessonRun): { title: string; body: string } => {
     if (l.status === "completed") {
       return {

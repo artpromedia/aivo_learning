@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { subjectDisplayName } from "@/lib/subjects/canonical";
 import { TrendingUp } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -25,7 +26,7 @@ const SUBJECT_COLOR: Record<string, string> = {
  */
 export function ParentProgressPanel({ learnerId }: { learnerId: string }) {
   const t = useTranslations("parent.learnerProfile.progress");
-  const ts = useTranslations("tutors.subjects");
+  const tsn = useTranslations("subjectNames");
   const tm = useTranslations("common.mastery");
   const tc = useTranslations("common");
   const mastery = useResult(() => api.getMasteryMap(learnerId), [learnerId]);
@@ -69,7 +70,7 @@ export function ParentProgressPanel({ learnerId }: { learnerId: string }) {
             return (
               <div key={x.subject}>
                 <div className="mb-1.5 flex justify-between text-sm">
-                  <span className="font-bold text-ink">{ts(x.subject)}</span>
+                  <span className="font-bold text-ink">{subjectDisplayName(x.subject, tsn)}</span>
                   <span className="font-extrabold" style={{ color }}>{x.pct}% · {tm(x.level)}</span>
                 </div>
                 <div className="h-[9px] overflow-hidden rounded-full bg-[#F1ECE2]">
@@ -87,7 +88,7 @@ export function ParentProgressPanel({ learnerId }: { learnerId: string }) {
             <TrendingUp className="size-[18px]" aria-hidden /> {t("growthTitle")}
           </div>
           <p className="text-sm leading-relaxed text-ink-2">
-            {t("growthBody", { subject: ts(strongest.subject), pct: m.overallPct, delta: deltaStr })}
+            {t("growthBody", { subject: subjectDisplayName(strongest.subject, tsn), pct: m.overallPct, delta: deltaStr })}
           </p>
         </div>
         <Card>

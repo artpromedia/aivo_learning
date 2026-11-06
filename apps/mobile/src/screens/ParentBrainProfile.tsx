@@ -21,6 +21,7 @@ import { getProgressToGradeLevel, type ProgressToGradeLevel } from "@/lib/api/ad
 import { useApp, useLearnerApiId, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { normalizeSubjectId } from "@/lib/subjects/canonical";
 import { EmptyState, OfflineBanner, SyncPendingBadge } from "@mobile/components/StateKit";
 import { Tag } from "@mobile/components/ui";
 import { ParentPressable as Pressable, ParentResultPanel, resultState, type ParentResult, ParentCard } from "@mobile/components/mobile-parent";
@@ -477,7 +478,7 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
           <Text style={st.sectionTitle}>{tr("title")}</Text>
           <Text style={st.sectionNote}>{tr("note")}</Text>
           {progressSubjects.map((subject) => {
-            const key = subjectLabelKey(subject.subjectKey);
+            const key = subjectLabelKey(normalizeSubjectId(subject.subjectKey) ?? subject.subjectKey);
             return (
               <View key={subject.subjectKey} style={st.subjectRow}>
                 <Text style={st.subjectName}>{key ? tr(key) : subject.subjectKey}</Text>

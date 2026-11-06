@@ -12,6 +12,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { SUBJECT_IDS, SUBJECT_NAME_KEYS, subjectDisplayName } from "@/lib/subjects/canonical";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { useResult } from "@/lib/api/useResult";
 import {
@@ -52,7 +53,6 @@ const LIVE_STATUSES = new Set(["DRAFT", "APPROVED", "ACTIVE", "PAUSED"]);
 const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday"];
 const WEEKEND = ["saturday", "sunday"];
 const ALL_DAYS = [...WEEKDAYS, ...WEEKEND];
-const SUBJECTS = ["math", "reading", "writing", "science"] as const;
 const FOCUS_MODES = ["review", "maintain", "prepare", "balanced"] as const;
 
 /** §F Q2 → recommendation focus (rest_only never reaches the recommender). */
@@ -131,6 +131,7 @@ function PreferencesForm({
   onPreview: (preview: HolidayPlanPreview, prefs: Partial<HolidayPreferences>) => void;
 }) {
   const t = useTranslations("parent.holiday");
+  const tsn = useTranslations("subjectNames");
   const errorText = useErrorText();
   const { toast } = useToast();
   const [days, setDays] = React.useState<string[]>([...WEEKDAYS]);
@@ -149,7 +150,7 @@ function PreferencesForm({
     maxMinutesPerDay: minutes,
     restDays,
     emphasizeSubjects: subjects,
-    excludeSubjects: SUBJECTS.filter((s) => !subjects.includes(s)),
+    excludeSubjects: SUBJECT_IDS.filter((s) => !subjects.includes(s)),
     focus,
   };
 
@@ -243,9 +244,9 @@ function PreferencesForm({
 
       <p className="mt-4  font-extrabold uppercase tracking-wide text-muted">{t("wizard.subjectsLabel")}</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        {SUBJECTS.map((s) => (
+        {SUBJECT_IDS.map((s) => (
           <button key={s} type="button" className={chip(subjects.includes(s))} aria-pressed={subjects.includes(s)} onClick={() => toggle(subjects, s, setSubjects)}>
-            {t(`subjects.${s}`)}
+            {tsn(SUBJECT_NAME_KEYS[s])}
           </button>
         ))}
       </div>
@@ -362,6 +363,7 @@ function PreviewView({
 
 function DayList({ days, renderActions }: { days: HolidayPlanDay[]; renderActions?: (a: HolidayActivity) => React.ReactNode }) {
   const t = useTranslations("parent.holiday");
+  const tsn = useTranslations("subjectNames");
   return (
     <ol className="mt-4 flex flex-col gap-2.5">
       {days.map((d) => (
@@ -376,7 +378,7 @@ function DayList({ days, renderActions }: { days: HolidayPlanDay[]; renderAction
             <ul className="mt-1.5 flex flex-col gap-1.5">
               {d.activities.map((a) => (
                 <li key={a.id} className="flex flex-wrap items-center gap-x-2.5 gap-y-1  font-semibold text-muted-strong">
-                  <span className="font-extrabold text-ink">{a.objectiveText || t(`subjects.${a.subject}` as never) || a.subject}</span>
+                  <span className="font-extrabold text-ink">{a.objectiveText || subjectDisplayName(a.subject, tsn)}</span>
                   <span>{t("day.activityMeta", { subject: a.subject, type: a.activityType, minutes: a.minutes })}</span>
                   {a.optional && <span className="rounded-pill bg-surface px-2 py-0.5  font-extrabold text-muted-strong">{t("day.optional")}</span>}
                   {a.status !== "planned" && <span className="rounded-pill bg-emerald-50 px-2 py-0.5  font-extrabold text-emerald-700">{t(`itemStatus.${a.status}`)}</span>}

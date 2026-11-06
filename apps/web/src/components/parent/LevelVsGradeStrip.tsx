@@ -15,7 +15,7 @@ import { useResult } from "@/lib/api/useResult";
 import { getProgressToGradeLevel } from "@/lib/api/adaptive-learning";
 import { listPendingProfileRecommendations } from "@/lib/api/recommendation-approvals";
 import { useLevelCopy } from "@/lib/levels/useLevelCopy";
-import { humanizeSubjectKey, subjectTutorLeaf } from "@/lib/levels/subjectName";
+import { subjectDisplayName } from "@/lib/subjects/canonical";
 
 export function LevelVsGradeStrip({
   learnerId,
@@ -28,7 +28,7 @@ export function LevelVsGradeStrip({
   recommendationsHref?: string;
 }) {
   const t = useTranslations("levels.strip");
-  const ts = useTranslations("tutors.subjects");
+  const tsn = useTranslations("subjectNames");
   const format = useFormatter();
   const levelCopy = useLevelCopy("parent");
   const levels = useResult(() => getProgressToGradeLevel(learnerId), [learnerId]);
@@ -38,10 +38,7 @@ export function LevelVsGradeStrip({
     recs.status === "success" &&
     (recs.data ?? []).some((r) => r.type === "delivery_level_change");
 
-  const subjectName = (key: string) => {
-    const leaf = subjectTutorLeaf(key);
-    return leaf ? ts(leaf) : humanizeSubjectKey(key);
-  };
+  const subjectName = (key: string) => subjectDisplayName(key, tsn);
 
   let body: React.ReactNode;
   if (levels.status === "loading") {

@@ -48,6 +48,7 @@ function requestStatusChip(
 
 export function RequestsInbox({ onStart }: { onStart: (request: CurriculumRequest) => void }) {
   const t = useTranslations("teacher.curriculum");
+  const tsn = useTranslations("subjectNames");
   const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
@@ -120,7 +121,7 @@ export function RequestsInbox({ onStart }: { onStart: (request: CurriculumReques
                   )}
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                  <Badge tone="teal" dot>{subjectLabel(req.subject, t)}</Badge>
+                  <Badge tone="teal" dot>{subjectLabel(req.subject, t, tsn)}</Badge>
                   {req.courseName && <Badge tone="neutral">{req.courseName}</Badge>}
                   {req.academicYear && <Badge tone="neutral">{req.academicYear}</Badge>}
                 </div>

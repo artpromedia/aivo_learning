@@ -9,6 +9,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { SUBJECT_IDS, SUBJECT_NAME_KEYS, type SubjectId } from "@/lib/subjects/canonical";
 import { useResult } from "@/lib/api/useResult";
 import { getTeacherWillTeach, type WillTeachRow } from "@/lib/api/will-teach";
 import { Card } from "@/components/primitives/Card";
@@ -18,7 +19,6 @@ import { StatusBadge } from "@/components/curriculum-truth/StatusBadge";
 import type { StateCode } from "@/components/curriculum-truth/states";
 import { cn } from "@/lib/cn";
 
-const SUBJECTS = ["math", "reading", "writing", "science"] as const;
 
 function rowState(r: WillTeachRow["resolution"]): StateCode {
   if (r.degradationReason === "no_authoritative_curriculum_source") return "NO_AUTHORITATIVE_SOURCE";
@@ -34,7 +34,8 @@ function rowState(r: WillTeachRow["resolution"]): StateCode {
 
 export function WillTeachClient() {
   const t = useTranslations("teacher.willTeach");
-  const [subject, setSubject] = React.useState<(typeof SUBJECTS)[number]>("math");
+  const tsn = useTranslations("subjectNames");
+  const [subject, setSubject] = React.useState<SubjectId>("math");
   const result = useResult(() => getTeacherWillTeach(subject), [subject]);
 
   return (
@@ -43,7 +44,7 @@ export function WillTeachClient() {
       <p className="mt-1 text-sm font-semibold text-muted">{t("subtitle")}</p>
 
       <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label={t("subjectLabel")}>
-        {SUBJECTS.map((s) => (
+        {SUBJECT_IDS.map((s) => (
           <button
             key={s}
             type="button"
@@ -57,7 +58,7 @@ export function WillTeachClient() {
                 : "border-default bg-card text-muted-strong hover:bg-surface",
             )}
           >
-            {t(`subjects.${s}`)}
+            {tsn(SUBJECT_NAME_KEYS[s])}
           </button>
         ))}
       </div>

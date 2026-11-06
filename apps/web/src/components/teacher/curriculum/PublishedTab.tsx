@@ -39,6 +39,7 @@ function historyChain(
 
 export function PublishedTab() {
   const t = useTranslations("teacher.curriculum");
+  const tsn = useTranslations("subjectNames");
   const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
@@ -97,7 +98,7 @@ export function PublishedTab() {
                       {v.title}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                      <Badge tone="teal" dot>{subjectLabel(v.subject, t)}</Badge>
+                      <Badge tone="teal" dot>{subjectLabel(v.subject, t, tsn)}</Badge>
                       {v.gradeLevel && <Badge tone="neutral">{v.gradeLevel}</Badge>}
                       {v.academicYear && <Badge tone="neutral">{v.academicYear}</Badge>}
                       <Badge tone="neutral">v{v.versionNumber}</Badge>

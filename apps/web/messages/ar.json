@@ -33034,5 +33034,24 @@
         "Kr": "الكريبتون"
       }
     }
+  },
+  "subjectNames": {
+    "math": "الرياضيات",
+    "reading": "القراءة",
+    "writing": "الكتابة",
+    "science": "العلوم",
+    "socialStudies": "الدراسات الاجتماعية",
+    "coding": "البرمجة",
+    "speech": "النطق",
+    "social": "التعلّم الاجتماعي العاطفي",
+    "geography": "الجغرافيا",
+    "music": "الموسيقى",
+    "physicalEducation": "التربية البدنية",
+    "worldLanguages": "لغات العالم",
+    "engineering": "الهندسة",
+    "executiveFunction": "الوظائف التنفيذية",
+    "life": "مهارات الحياة",
+    "art": "الفنون",
+    "readingWriting": "القراءة والكتابة"
   }
 }

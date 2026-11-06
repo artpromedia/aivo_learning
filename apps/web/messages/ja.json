@@ -33034,5 +33034,24 @@
         "Kr": "クリプトン"
       }
     }
+  },
+  "subjectNames": {
+    "math": "算数・数学",
+    "reading": "読解",
+    "writing": "作文",
+    "science": "理科",
+    "socialStudies": "社会科",
+    "coding": "プログラミング",
+    "speech": "スピーチ",
+    "social": "社会情動学習",
+    "geography": "地理",
+    "music": "音楽",
+    "physicalEducation": "体育",
+    "worldLanguages": "世界の言語",
+    "engineering": "エンジニアリング",
+    "executiveFunction": "実行機能",
+    "life": "ライフスキル",
+    "art": "美術",
+    "readingWriting": "読み書き"
   }
 }

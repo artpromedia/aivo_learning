@@ -33034,5 +33034,24 @@
         "Kr": "크립톤"
       }
     }
+  },
+  "subjectNames": {
+    "math": "수학",
+    "reading": "읽기",
+    "writing": "쓰기",
+    "science": "과학",
+    "socialStudies": "사회",
+    "coding": "코딩",
+    "speech": "말하기",
+    "social": "사회정서학습",
+    "geography": "지리",
+    "music": "음악",
+    "physicalEducation": "체육",
+    "worldLanguages": "세계 언어",
+    "engineering": "공학",
+    "executiveFunction": "실행 기능",
+    "life": "생활 기술",
+    "art": "미술",
+    "readingWriting": "읽기와 쓰기"
   }
 }
