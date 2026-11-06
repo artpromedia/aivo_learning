@@ -1,7 +1,8 @@
 # K12-3 draft item bank
 
 The draft item layer covers all 533 K–12 math universe entries, all K–12 science
-and engineering entries, and all K–5 reading entries.
+and engineering entries, all K–5 reading entries, and all K–12 art,
+executive function, geography and life skills entries.
 All v3 records have provenance `ai_drafted` and reviewer `null`.
 Independent item checks support authoring coverage. Import, calibration and
 runtime delivery require separate decisions.
@@ -143,7 +144,6 @@ annotate a model or use AAC when that response shows the required evidence.
 | Total | 3,000 | 557 |
 
 The batch fills three difficulty slots for each of 1,000 evidence statements.
-The Grade 3 writing entry for CCSS W.3.8 still has open slots.
 
 For decoding, present the printed target without supplying its pronunciation.
 When learners point or use AAC, use unlabeled images or plausible spoken
@@ -157,10 +157,35 @@ punctuation or letter formation when the item assesses that feature. A helper
 may record the learner's choices without supplying them. Use selection when
 the evidence calls for identifying or comparing a form.
 
+## Art, executive function, geography, life skills, music and writing batch
+
+| Subject | New draft items | Newly complete universe entries at the item layer |
+|---|---:|---:|
+| Art | 687 | 223 |
+| Executive function | 546 | 182 |
+| Geography | 702 | 234 |
+| Life skills | 837 | 279 |
+| Music | 225 | 75 |
+| Writing | 3 | 1 |
+| Total | 3,000 | 994 |
+
+The batch fills the remaining Grade 3 CCSS W.3.8 note-sorting triplet, then
+follows the work order by canonical skill ID. All 1,000 selected evidence
+statements have an easier, on-level and harder draft. Music has 441 open slots.
+
+Prepare the materials, maps, cards, records or audio specified by each task.
+Use presenter setup in the scoring exemplar to prepare materials and clips.
+Keep the setup and exemplar in the scoring view for those items.
+Offer an accessible presentation of the same source data. Learners can direct
+a helper when the evidence is a choice or plan. When the evidence is a
+performance, use adapted tools that record the learner's own action. Use
+fictional records and safe simulations for life skills tasks involving
+personal information, money or emergencies.
+
 ## Work order
 
 `item-work-order.json` lists the current catalogue evidence and all 18,810
-v3 slots. The draft bank fills 6,810, leaving 12,000 open. All in-scope K–12
+v3 slots. The draft bank fills 9,810, leaving 9,000 open. All in-scope K–12
 universe entries now have skill-layer coverage.
 PreK and ADULT rows fall outside this K–12 work order.
 
