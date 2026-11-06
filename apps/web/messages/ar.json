@@ -3649,7 +3649,8 @@
       "savedWorkTeacherReview": "عملك محفوظ. سيلقي معلم نظرة عليه.",
       "placementDeferred": {
         "note": "لنبدأ من هنا. سنجد مستواك المناسب تمامًا بعد قليل."
-      }
+      },
+      "voiceUnavailable": "القراءة بصوت عالٍ غير متاحة بلغة {language} على هذا الجهاز. تبقى الكلمات على الشاشة."
     },
     "scratchPad": {
       "toolbarLabel": "أدوات الرسم",

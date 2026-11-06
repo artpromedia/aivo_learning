@@ -7400,7 +7400,8 @@
       "savedWorkTeacherReview": "Your work is saved. A teacher will take a look.",
       "placementDeferred": {
         "note": "Let’s start here. We’ll find your just-right level a bit later."
-      }
+      },
+      "voiceUnavailable": "Read-aloud isn't available in {language} on this device. The words stay on screen."
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",

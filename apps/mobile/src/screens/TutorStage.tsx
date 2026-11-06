@@ -11,6 +11,7 @@ import { LOCALE_NATIVE_NAMES } from "@aivo/i18n-contract";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { VoiceUnavailableNotice } from "@mobile/components/VoiceUnavailableNotice";
 import { DomainTaskPanel } from "@mobile/components/lessonShellDomain";
 import { isTaskSupportSchema, readAloudPermitted } from "@/lib/comprehension-language/contract";
 import { BackToHome } from "@mobile/components/LearnerBits";
@@ -1366,6 +1367,11 @@ export function TutorStage() {
           </Text>
         </View>
       ) : null}
+      <VoiceUnavailableNotice
+        lang={session.languageState?.servedLocale ?? null}
+        enabled={inLesson && !!session.step && readAloudPermitted(session.step)}
+        languageName={languageDisplayName}
+      />
       {/* W2 §4.3 stage roadmap, phone/tablet-portrait shape: the top segment bar,
           driven by the SHARED contract. The tablet landscape side rail renders
           inside the body's rail column. */}

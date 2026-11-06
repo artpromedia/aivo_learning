@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Volume2 } from "lucide-react";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import { isolateMathRuns, type TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, tutorInk } from "./identity";
 
@@ -41,7 +41,8 @@ export function TutorPromptBubble({
   readingWord = -1,
 }: TutorPromptBubbleProps) {
   const t = useTranslations("learner.lesson");
-  const words = React.useMemo(() => text.split(/\s+/).filter(Boolean), [text]);
+  const shownText = React.useMemo(() => isolateMathRuns(text), [text]);
+  const words = React.useMemo(() => shownText.split(/\s+/).filter(Boolean), [shownText]);
   return (
     <div
       className="relative overflow-hidden rounded-lg bg-white px-5 py-[18px] shadow-[0_8px_22px_rgba(60,40,110,0.06)]"
@@ -62,7 +63,7 @@ export function TutorPromptBubble({
             {readingWord >= 0 ? (
               <>
                 {/* Screen readers get the whole sentence; the sweep is visual only. */}
-                <span className="sr-only">{text}</span>
+                <span className="sr-only">{shownText}</span>
                 <span aria-hidden>
                   {words.map((word, i) => (
                     <span
@@ -76,7 +77,7 @@ export function TutorPromptBubble({
                 </span>
               </>
             ) : (
-              text
+              shownText
             )}
           </h2>
         </div>
