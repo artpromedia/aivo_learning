@@ -5,8 +5,8 @@
     "skills": 4235,
     "statements": 6270,
     "slots": 18810,
-    "drafted": 3540,
-    "missing": 15270,
+    "drafted": 3681,
+    "missing": 15129,
     "skillLayerBlockedEntries": 0,
     "unmappedLegacyIds": 209
   },
@@ -201,7 +201,7 @@
       "skills": 12,
       "statements": 12,
       "slots": 36,
-      "drafted": 9
+      "drafted": 36
     },
     "engineering|5": {
       "skills": 12,
@@ -825,7 +825,7 @@
       "skills": 19,
       "statements": 38,
       "slots": 114,
-      "drafted": 0
+      "drafted": 114
     },
     "science|5": {
       "skills": 17,
@@ -6300,9 +6300,9 @@
           "index": 0,
           "text": "Build three tabletop lever layouts with pivot, load and effort in the middle respectively, and match them to tool diagrams with the same middle part.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.4.build-lever-classes.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.4.build-lever-classes.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.4.build-lever-classes.e0.harder"
           }
         }
       ]
@@ -6319,9 +6319,9 @@
           "index": 0,
           "text": "Measure vertical deflection from a fixed ruler with the same mass at the midpoint and at equal offsets near each support of a symmetric beam, then identify the largest measured sag.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.4.compare-load-positions.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.4.compare-load-positions.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.4.compare-load-positions.e0.harder"
           }
         }
       ]
@@ -6338,9 +6338,9 @@
           "index": 0,
           "text": "Construct one single-path and one branch-path circuit with matched lamps, remove one lamp in each with power off, then compare the remaining lamp after reconnecting power.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.4.compare-series-parallel.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.4.compare-series-parallel.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.4.compare-series-parallel.e0.harder"
           }
         }
       ]
@@ -6357,9 +6357,9 @@
           "index": 0,
           "text": "Use standard cell, lamp and switch symbols with connection lines for one loop, then wire a low-voltage build matching each drawn connection and test both switch positions.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.4.draw-then-build.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.4.draw-then-build.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.4.draw-then-build.e0.harder"
           }
         }
       ]
@@ -6376,9 +6376,9 @@
           "index": 0,
           "text": "In a low-voltage lamp circuit with one planted fault, log results as you replace each suspected part with a known good one, one at a time, and identify the change that restores the lamp.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.4.find-circuit-fault.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.4.find-circuit-fault.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.4.find-circuit-fault.e0.harder"
           }
         }
       ]
@@ -6395,9 +6395,9 @@
           "index": 0,
           "text": "With one moving pulley supported by two rope sections and a fixed anchor, compare steady spring-scale readings with a direct lift of the same mass and compare the observed ratio with the ideal one-half.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.4.halve-pull-pulley.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.4.halve-pull-pulley.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.4.halve-pull-pulley.e0.harder"
           }
         }
       ]
@@ -6414,9 +6414,9 @@
           "index": 0,
           "text": "Increment a horizontal load on an otherwise matched pair of square frames and report the force needed to reach the same sideways deflection in each.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.4.measure-bracing-gain.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.4.measure-bracing-gain.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.4.measure-bracing-gain.e0.harder"
           }
         }
       ]
@@ -6433,9 +6433,9 @@
           "index": 0,
           "text": "Measure the upright height of two tower layouts under the same setup. Pick the taller stable layout after checking each uses no more than 20 straws and 100 centimeters of tape.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.4.tallest-straw-tower.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.4.tallest-straw-tower.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.4.tallest-straw-tower.e0.harder"
           }
         }
       ]
@@ -6452,9 +6452,9 @@
           "index": 0,
           "text": "Mark the sloped edge of a paper triangle, wrap its vertical edge along a dowel, and trace the marked edge as a helix next to a screw-thread diagram.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.4.wrap-ramp-screw.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.4.wrap-ramp-screw.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.4.wrap-ramp-screw.e0.harder"
           }
         }
       ]
@@ -29538,18 +29538,18 @@
           "index": 0,
           "text": "Chooses the right tool and unit to measure mass, volume, length, or temperature for a given task",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.4.choose-tools-and-units.e0.easier",
+            "on_level": "k12.v3.aivo.science.4.choose-tools-and-units.e0.on_level",
+            "harder": "k12.v3.aivo.science.4.choose-tools-and-units.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Records each measurement with its unit and explains or shows why the chosen tool fit the job",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.4.choose-tools-and-units.e1.easier",
+            "on_level": "k12.v3.aivo.science.4.choose-tools-and-units.e1.on_level",
+            "harder": "k12.v3.aivo.science.4.choose-tools-and-units.e1.harder"
           }
         }
       ]
@@ -29566,18 +29566,18 @@
           "index": 0,
           "text": "Plans an investigation naming the one variable to change and listing the conditions kept the same",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.4.plan-a-fair-test.e0.easier",
+            "on_level": "k12.v3.aivo.science.4.plan-a-fair-test.e0.on_level",
+            "harder": "k12.v3.aivo.science.4.plan-a-fair-test.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Spots the unfairness in a flawed plan, such as two things changing at once, and fixes it",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.4.plan-a-fair-test.e1.easier",
+            "on_level": "k12.v3.aivo.science.4.plan-a-fair-test.e1.on_level",
+            "harder": "k12.v3.aivo.science.4.plan-a-fair-test.e1.harder"
           }
         }
       ]
@@ -29594,18 +29594,18 @@
           "index": 0,
           "text": "Revises a drawn model after making new observations",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.4.revise-a-model.e0.easier",
+            "on_level": "k12.v3.aivo.science.4.revise-a-model.e0.on_level",
+            "harder": "k12.v3.aivo.science.4.revise-a-model.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Labels or tells what changed in the model and the observation that caused the change",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.4.revise-a-model.e1.easier",
+            "on_level": "k12.v3.aivo.science.4.revise-a-model.e1.on_level",
+            "harder": "k12.v3.aivo.science.4.revise-a-model.e1.harder"
           }
         }
       ]
@@ -29622,18 +29622,18 @@
           "index": 0,
           "text": "Explains how specific values in a data table support or fail to support a classmate's claim",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.4.weigh-a-classmates-claim.e0.easier",
+            "on_level": "k12.v3.aivo.science.4.weigh-a-classmates-claim.e0.on_level",
+            "harder": "k12.v3.aivo.science.4.weigh-a-classmates-claim.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Suggests what extra data would settle the claim when the table is not enough",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.4.weigh-a-classmates-claim.e1.easier",
+            "on_level": "k12.v3.aivo.science.4.weigh-a-classmates-claim.e1.on_level",
+            "harder": "k12.v3.aivo.science.4.weigh-a-classmates-claim.e1.harder"
           }
         }
       ]
@@ -95370,18 +95370,18 @@
           "index": 0,
           "text": "Puts rock-layer cards or diagrams in order from oldest to newest and tells how they show change over time",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ess1-1.e0.easier",
+            "on_level": "k12.v3.ngss.4-ess1-1.e0.on_level",
+            "harder": "k12.v3.ngss.4-ess1-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses a fossil found in a layer, such as a shell high in a canyon wall, as evidence for how the place once looked",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ess1-1.e1.easier",
+            "on_level": "k12.v3.ngss.4-ess1-1.e1.on_level",
+            "harder": "k12.v3.ngss.4-ess1-1.e1.harder"
           }
         }
       ]
@@ -95398,18 +95398,18 @@
           "index": 0,
           "text": "Observes rock or mineral samples before and after freeze-thaw cycles, shaking in a jar, or dripping weak acid, and records how the pieces cracked, crumbled, or wore down",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ess2-1.e0.easier",
+            "on_level": "k12.v3.ngss.4-ess2-1.e0.on_level",
+            "harder": "k12.v3.ngss.4-ess2-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Measures or compares the size, mass, or surface of samples before and after a weathering test and matches each change to its cause",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ess2-1.e1.easier",
+            "on_level": "k12.v3.ngss.4-ess2-1.e1.on_level",
+            "harder": "k12.v3.ngss.4-ess2-1.e1.harder"
           }
         }
       ]
@@ -95426,18 +95426,18 @@
           "index": 0,
           "text": "Runs a tray or stream-table test and records how moving water, ice, wind, or plant roots carried loose material away",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ess2-1.erosion.e0.easier",
+            "on_level": "k12.v3.ngss.4-ess2-1.erosion.e0.on_level",
+            "harder": "k12.v3.ngss.4-ess2-1.erosion.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Measures or compares how much material moved under different conditions, such as faster water or a steeper slope, and matches each rate difference to its cause",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ess2-1.erosion.e1.easier",
+            "on_level": "k12.v3.ngss.4-ess2-1.erosion.e1.on_level",
+            "harder": "k12.v3.ngss.4-ess2-1.erosion.e1.harder"
           }
         }
       ]
@@ -95454,18 +95454,18 @@
           "index": 0,
           "text": "Marks or traces on a map where mountain ranges, volcanoes, earthquake zones, or ocean trenches cluster",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ess2-2.e0.easier",
+            "on_level": "k12.v3.ngss.4-ess2-2.e0.on_level",
+            "harder": "k12.v3.ngss.4-ess2-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Describes one pattern the map shows, such as volcanoes ringing an ocean",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ess2-2.e1.easier",
+            "on_level": "k12.v3.ngss.4-ess2-2.e1.on_level",
+            "harder": "k12.v3.ngss.4-ess2-2.e1.harder"
           }
         }
       ]
@@ -95482,18 +95482,18 @@
           "index": 0,
           "text": "Builds a chart from research showing energy sources, whether each is renewable, and one environmental effect of using it",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ess3-1.e0.easier",
+            "on_level": "k12.v3.ngss.4-ess3-1.e0.on_level",
+            "harder": "k12.v3.ngss.4-ess3-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Cites the sources used and compares two energy sources on one environmental effect",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ess3-1.e1.easier",
+            "on_level": "k12.v3.ngss.4-ess3-1.e1.on_level",
+            "harder": "k12.v3.ngss.4-ess3-1.e1.harder"
           }
         }
       ]
@@ -95510,18 +95510,18 @@
           "index": 0,
           "text": "Generates at least two solutions that reduce a chosen natural hazard's impact on people",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ess3-2.e0.easier",
+            "on_level": "k12.v3.ngss.4-ess3-2.e0.on_level",
+            "harder": "k12.v3.ngss.4-ess3-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Compares the solutions against shared criteria, such as cost and protection, and shows the comparison",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ess3-2.e1.easier",
+            "on_level": "k12.v3.ngss.4-ess3-2.e1.on_level",
+            "harder": "k12.v3.ngss.4-ess3-2.e1.harder"
           }
         }
       ]
@@ -95538,18 +95538,18 @@
           "index": 0,
           "text": "Matches structures, such as thorns, heart, roots, or wings, to the survival, growth, behavior, or reproduction job each does",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ls1-1.e0.easier",
+            "on_level": "k12.v3.ngss.4-ls1-1.e0.on_level",
+            "harder": "k12.v3.ngss.4-ls1-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "States a claim about one structure's job and supports it with observed or researched evidence",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ls1-1.e1.easier",
+            "on_level": "k12.v3.ngss.4-ls1-1.e1.on_level",
+            "harder": "k12.v3.ngss.4-ls1-1.e1.harder"
           }
         }
       ]
@@ -95566,18 +95566,18 @@
           "index": 0,
           "text": "Builds or completes a model tracing a stimulus from a sense organ to the brain to a response, such as pulling a hand from heat",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ls1-2.e0.easier",
+            "on_level": "k12.v3.ngss.4-ls1-2.e0.on_level",
+            "harder": "k12.v3.ngss.4-ls1-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses the model to compare two responses, such as an instant reaction and a remembered choice",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ls1-2.e1.easier",
+            "on_level": "k12.v3.ngss.4-ls1-2.e1.on_level",
+            "harder": "k12.v3.ngss.4-ls1-2.e1.harder"
           }
         }
       ]
@@ -95594,18 +95594,18 @@
           "index": 0,
           "text": "Explains, after rolling the same ball at different speeds into a cup or block, that the faster ball moved the target farther because it carried more energy",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ps3-1.e0.easier",
+            "on_level": "k12.v3.ngss.4-ps3-1.e0.on_level",
+            "harder": "k12.v3.ngss.4-ps3-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses observations from two collisions to state, write, or select which moving object had more energy and the evidence for it",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ps3-1.e1.easier",
+            "on_level": "k12.v3.ngss.4-ps3-1.e1.on_level",
+            "harder": "k12.v3.ngss.4-ps3-1.e1.harder"
           }
         }
       ]
@@ -95622,18 +95622,18 @@
           "index": 0,
           "text": "Records observations from stations where sound, light, heat, or an electric circuit makes something happen at a distance",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ps3-2.e0.easier",
+            "on_level": "k12.v3.ngss.4-ps3-2.e0.on_level",
+            "harder": "k12.v3.ngss.4-ps3-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses two of the recorded observations as evidence that energy moved from one place to another",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ps3-2.e1.easier",
+            "on_level": "k12.v3.ngss.4-ps3-2.e1.on_level",
+            "harder": "k12.v3.ngss.4-ps3-2.e1.harder"
           }
         }
       ]
@@ -95650,18 +95650,18 @@
           "index": 0,
           "text": "Asks a question and makes a prediction about what will change when two objects collide, such as marbles or carts",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ps3-3.e0.easier",
+            "on_level": "k12.v3.ngss.4-ps3-3.e0.on_level",
+            "harder": "k12.v3.ngss.4-ps3-3.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "After the collision, describes where the energy appears to have gone — into motion, sound, heat, or shape change",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ps3-3.e1.easier",
+            "on_level": "k12.v3.ngss.4-ps3-3.e1.on_level",
+            "harder": "k12.v3.ngss.4-ps3-3.e1.harder"
           }
         }
       ]
@@ -95678,18 +95678,18 @@
           "index": 0,
           "text": "Builds and tests a device that converts energy, such as a rubber-band car or a simple circuit lighting a bulb",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ps3-4.e0.easier",
+            "on_level": "k12.v3.ngss.4-ps3-4.e0.on_level",
+            "harder": "k12.v3.ngss.4-ps3-4.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Names the energy form going in and the form coming out, and improves the device after a test",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ps3-4.e1.easier",
+            "on_level": "k12.v3.ngss.4-ps3-4.e1.on_level",
+            "harder": "k12.v3.ngss.4-ps3-4.e1.harder"
           }
         }
       ]
@@ -95706,18 +95706,18 @@
           "index": 0,
           "text": "Builds a wave model with a rope, spring, or water tray and points out amplitude (height) and wavelength (spacing)",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ps4-1.e0.easier",
+            "on_level": "k12.v3.ngss.4-ps4-1.e0.on_level",
+            "harder": "k12.v3.ngss.4-ps4-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses the model to show that waves can make a floating object move or bob in place",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ps4-1.e1.easier",
+            "on_level": "k12.v3.ngss.4-ps4-1.e1.on_level",
+            "harder": "k12.v3.ngss.4-ps4-1.e1.harder"
           }
         }
       ]
@@ -95734,18 +95734,18 @@
           "index": 0,
           "text": "Draws or builds a model tracing light from a source, off an object, and into the eye",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ps4-2.e0.easier",
+            "on_level": "k12.v3.ngss.4-ps4-2.e0.on_level",
+            "harder": "k12.v3.ngss.4-ps4-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses the model to explain why the object cannot be seen when the light path is blocked or absent",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ps4-2.e1.easier",
+            "on_level": "k12.v3.ngss.4-ps4-2.e1.on_level",
+            "harder": "k12.v3.ngss.4-ps4-2.e1.harder"
           }
         }
       ]
@@ -95762,18 +95762,18 @@
           "index": 0,
           "text": "Designs a way to send a short message using a pattern, such as light flashes, drum beats, or symbols",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ps4-3.e0.easier",
+            "on_level": "k12.v3.ngss.4-ps4-3.e0.on_level",
+            "harder": "k12.v3.ngss.4-ps4-3.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Compares two pattern solutions against the same criteria, such as speed and accuracy, and picks one with reasons",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.4-ps4-3.e1.easier",
+            "on_level": "k12.v3.ngss.4-ps4-3.e1.on_level",
+            "harder": "k12.v3.ngss.4-ps4-3.e1.harder"
           }
         }
       ]

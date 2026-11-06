@@ -47540,8 +47540,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.4-ess1-1#0:easier, ngss.4-ess1-1#0:on_level, ngss.4-ess1-1#0:harder, ngss.4-ess1-1#1:easier, ngss.4-ess1-1#1:on_level, ngss.4-ess1-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -47569,8 +47568,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.4-ess2-1#0:easier, ngss.4-ess2-1#0:on_level, ngss.4-ess2-1#0:harder, ngss.4-ess2-1#1:easier, ngss.4-ess2-1#1:on_level, ngss.4-ess2-1#1:harder +6 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -47597,8 +47595,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.4-ess2-2#0:easier, ngss.4-ess2-2#0:on_level, ngss.4-ess2-2#0:harder, ngss.4-ess2-2#1:easier, ngss.4-ess2-2#1:on_level, ngss.4-ess2-2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -47625,8 +47622,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.4-ess3-1#0:easier, ngss.4-ess3-1#0:on_level, ngss.4-ess3-1#0:harder, ngss.4-ess3-1#1:easier, ngss.4-ess3-1#1:on_level, ngss.4-ess3-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -47653,8 +47649,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.4-ess3-2#0:easier, ngss.4-ess3-2#0:on_level, ngss.4-ess3-2#0:harder, ngss.4-ess3-2#1:easier, ngss.4-ess3-2#1:on_level, ngss.4-ess3-2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -47681,8 +47676,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.4-ls1-1#0:easier, ngss.4-ls1-1#0:on_level, ngss.4-ls1-1#0:harder, ngss.4-ls1-1#1:easier, ngss.4-ls1-1#1:on_level, ngss.4-ls1-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -47709,8 +47703,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.4-ls1-2#0:easier, ngss.4-ls1-2#0:on_level, ngss.4-ls1-2#0:harder, ngss.4-ls1-2#1:easier, ngss.4-ls1-2#1:on_level, ngss.4-ls1-2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -47737,8 +47730,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.4-ps3-1#0:easier, ngss.4-ps3-1#0:on_level, ngss.4-ps3-1#0:harder, ngss.4-ps3-1#1:easier, ngss.4-ps3-1#1:on_level, ngss.4-ps3-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -47765,8 +47757,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.4-ps3-2#0:easier, ngss.4-ps3-2#0:on_level, ngss.4-ps3-2#0:harder, ngss.4-ps3-2#1:easier, ngss.4-ps3-2#1:on_level, ngss.4-ps3-2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -47793,8 +47784,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.4-ps3-3#0:easier, ngss.4-ps3-3#0:on_level, ngss.4-ps3-3#0:harder, ngss.4-ps3-3#1:easier, ngss.4-ps3-3#1:on_level, ngss.4-ps3-3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -47821,8 +47811,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.4-ps3-4#0:easier, ngss.4-ps3-4#0:on_level, ngss.4-ps3-4#0:harder, ngss.4-ps3-4#1:easier, ngss.4-ps3-4#1:on_level, ngss.4-ps3-4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -47849,8 +47838,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.4-ps4-1#0:easier, ngss.4-ps4-1#0:on_level, ngss.4-ps4-1#0:harder, ngss.4-ps4-1#1:easier, ngss.4-ps4-1#1:on_level, ngss.4-ps4-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -47877,8 +47865,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.4-ps4-2#0:easier, ngss.4-ps4-2#0:on_level, ngss.4-ps4-2#0:harder, ngss.4-ps4-2#1:easier, ngss.4-ps4-2#1:on_level, ngss.4-ps4-2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -47905,8 +47892,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.4-ps4-3#0:easier, ngss.4-ps4-3#0:on_level, ngss.4-ps4-3#0:harder, ngss.4-ps4-3#1:easier, ngss.4-ps4-3#1:on_level, ngss.4-ps4-3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -47933,8 +47919,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.4.choose-tools-and-units#0:easier, aivo.science.4.choose-tools-and-units#0:on_level, aivo.science.4.choose-tools-and-units#0:harder, aivo.science.4.choose-tools-and-units#1:easier, aivo.science.4.choose-tools-and-units#1:on_level, aivo.science.4.choose-tools-and-units#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -47961,8 +47946,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.4.plan-a-fair-test#0:easier, aivo.science.4.plan-a-fair-test#0:on_level, aivo.science.4.plan-a-fair-test#0:harder, aivo.science.4.plan-a-fair-test#1:easier, aivo.science.4.plan-a-fair-test#1:on_level, aivo.science.4.plan-a-fair-test#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -47989,8 +47973,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.4.revise-a-model#0:easier, aivo.science.4.revise-a-model#0:on_level, aivo.science.4.revise-a-model#0:harder, aivo.science.4.revise-a-model#1:easier, aivo.science.4.revise-a-model#1:on_level, aivo.science.4.revise-a-model#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -48017,8 +48000,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.4.weigh-a-classmates-claim#0:easier, aivo.science.4.weigh-a-classmates-claim#0:on_level, aivo.science.4.weigh-a-classmates-claim#0:harder, aivo.science.4.weigh-a-classmates-claim#1:easier, aivo.science.4.weigh-a-classmates-claim#1:on_level, aivo.science.4.weigh-a-classmates-claim#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108592,8 +108574,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.4.compare-series-parallel#0:easier, aivo.engineering.4.compare-series-parallel#0:on_level, aivo.engineering.4.compare-series-parallel#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108620,8 +108601,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.4.draw-then-build#0:easier, aivo.engineering.4.draw-then-build#0:on_level, aivo.engineering.4.draw-then-build#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108648,8 +108628,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.4.find-circuit-fault#0:easier, aivo.engineering.4.find-circuit-fault#0:on_level, aivo.engineering.4.find-circuit-fault#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108676,8 +108655,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.4.build-lever-classes#0:easier, aivo.engineering.4.build-lever-classes#0:on_level, aivo.engineering.4.build-lever-classes#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108704,8 +108682,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.4.halve-pull-pulley#0:easier, aivo.engineering.4.halve-pull-pulley#0:on_level, aivo.engineering.4.halve-pull-pulley#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108732,8 +108709,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.4.wrap-ramp-screw#0:easier, aivo.engineering.4.wrap-ramp-screw#0:on_level, aivo.engineering.4.wrap-ramp-screw#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108760,8 +108736,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.4.compare-load-positions#0:easier, aivo.engineering.4.compare-load-positions#0:on_level, aivo.engineering.4.compare-load-positions#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108788,8 +108763,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.4.measure-bracing-gain#0:easier, aivo.engineering.4.measure-bracing-gain#0:on_level, aivo.engineering.4.measure-bracing-gain#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108816,8 +108790,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.4.tallest-straw-tower#0:easier, aivo.engineering.4.tallest-straw-tower#0:on_level, aivo.engineering.4.tallest-straw-tower#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,

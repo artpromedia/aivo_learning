@@ -1208,6 +1208,519 @@
       }
     },
     {
+      "itemKey": "k12.v3.aivo.engineering.4.build-lever-classes.e0.easier",
+      "skillId": "aivo.engineering.4.build-lever-classes",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use a flat stick, a pivot block, and a light load. Make three levers with the class kit. Use the cards to put the pivot in the middle, then the load, then your push point. Press or lift at the marked point. Point to a tool card with the same part in the middle for each build. You may guide a helper to move parts.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I put the pivot in the middle for the seesaw card. I put the load in the middle for the wheelbarrow card. I put the push point in the middle for the tweezers card.",
+        "criteria": [
+          "Builds or directs the build of all three layouts with the three different middle parts.",
+          "Marks or demonstrates the effort at the correct point on each build and matches each to the tool with the same part in the middle."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.build-lever-classes.e0.on_level",
+      "skillId": "aivo.engineering.4.build-lever-classes",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The tool cards show scissors with a pin between the grip and blades, a nutcracker with a nut between the hinge and grip, and tongs with a grip between the hinge and tips. Use the class lever kit to build one model for each. Mark the pivot, load, and effort. Show how the middle part in each model matches its tool card.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My scissors model has the pivot in the middle. My nutcracker model has the nut load in the middle. My tongs model has the hand effort in the middle.",
+        "criteria": [
+          "Builds all three tabletop layouts or directs a helper to build them.",
+          "Correctly marks the pivot, load, and effort for each model and matches its middle part to the tool diagram."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.build-lever-classes.e0.harder",
+      "skillId": "aivo.engineering.4.build-lever-classes",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A friend says that a tool changes lever class when you turn its card around. Use the class kit to build a model for each card. The tool cards show a claw hammer pulling a nail, a bottle opener with its edge on the cap, and a broom held by two hands. Use the marked pivot, load, and effort on each card. Turn each card around and test your friend’s claim. Match your three builds to the cards and show the part that stays in the middle.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I match the hammer to my pivot-middle build, the opener to my load-middle build, and the broom to my effort-middle build. Turning a card around swaps the ends, but keeps the same part in the middle.",
+        "criteria": [
+          "Builds one model of each lever class with the correct middle part and matches each to its labeled diagram.",
+          "Shows that reversing the drawing keeps the pivot, load, or effort in the middle for the respective tool."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.compare-load-positions.e0.easier",
+      "skillId": "aivo.engineering.4.compare-load-positions",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use a straight class beam with a support at each end. You can tell a helper where to put the load. It has a center mark and two marks the same distance in from the ends. Set the ruler at the center and keep it there. Note the beam height with no load. Move one light mass to each mark in turn. Record how far the center drops each time. Circle the largest drop.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My center drops were 2 mm for the left mark, 5 mm for the center mark, and 2 mm for the right mark. The center load gave my largest drop.",
+        "criteria": [
+          "Uses the same mass at all three marks on a symmetric supported beam, with the ruler fixed at the measurement point.",
+          "Records all three drops from the unloaded reading and identifies the largest observed drop or reports a tie if supported by the measurements."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.compare-load-positions.e0.on_level",
+      "skillId": "aivo.engineering.4.compare-load-positions",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Set a beam on two matching supports. Mark its center. Make one mark 4 cm in from each support. Clamp a ruler by the beam center. Get the beam height before you add any load. Place the same light mass at each mark, one at a time. Make a table of load spot and drop at the center. Which spot caused the most sag in your test?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My unloaded height was 24 mm. The heights were 22 mm with the load on the left, 18 mm at the center, and 23 mm on the right. My drops were 2, 6, and 1 mm. The center load gave the most sag.",
+        "criteria": [
+          "Places the load at the midpoint and at equal inward offsets from the two supports without moving the ruler or changing the mass.",
+          "Uses the unloaded reading and all three loaded readings to compute and label the drops, then identifies the largest observed drop."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.compare-load-positions.e0.harder",
+      "skillId": "aivo.engineering.4.compare-load-positions",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team used a heavy mass at the center and a light mass near one end. It says the center spot made the beam sag most. Fix the test with the class beam. Use one mass at the midpoint and at two marks the same distance in from the supports. Keep the ruler fixed at the beam center. Write down the no-load height and each loaded height. Say which drop is largest and why your test can check the claim.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I hold mass, supports, beam, and ruler spot fixed. My beam center starts at 32 mm. Its heights with the load left, center, and right are 30, 26, and 30 mm, so the drops are 2, 6, and 2 mm. The center spot has the most sag in my test. I changed only the load spot.",
+        "criteria": [
+          "Corrects the test by holding the load mass, beam, supports, and fixed measurement point constant.",
+          "Records and compares vertical drops for the three required load positions and explains why the new measurements isolate the load position."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.compare-series-parallel.e0.easier",
+      "skillId": "aivo.engineering.4.compare-series-parallel",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use the class battery and four matching bulbs. With the battery out, follow the two build cards. Put two bulbs in one loop. Then build two branches with one bulb on each. Show each build to your teacher before power goes on. Note what lights. Take out the battery, then remove one bulb from each build. Have the teacher put the battery back and record what the bulb left in each build does.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Both bulbs light at first in each circuit. After one bulb comes out, the one left in the loop stays dark. The one left on its own branch still lights.",
+        "criteria": [
+          "Builds or directs both specified low-voltage circuits with matching lamps, with the power off while making changes.",
+          "Records the remaining lamp response after teacher-checked power is restored in each build and compares the two results."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.compare-series-parallel.e0.on_level",
+      "skillId": "aivo.engineering.4.compare-series-parallel",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Make two class battery builds. Use two matching bulbs in each. In one build there is one path through both bulbs. In the other build each bulb has its own path to the cell. Ask a teacher to check before you turn either on. Note that both bulbs light in each. Take the power off and remove one bulb from each build. Turn them back on with your teacher. Record which bulb still lights and use the paths to say why.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Both bulbs lit before removal in both builds. The one-path bulb goes out because the removed bulb breaks the only loop. The branch bulb stays lit because its own path to the cell is still closed.",
+        "criteria": [
+          "Makes the single-path and branch-path builds with matching lamps, and disconnects power before removing lamps.",
+          "Confirms both lamps initially lit in each build, compares the observed remaining lamp in both tests and explains the contrast by tracing the open and closed paths."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.compare-series-parallel.e0.harder",
+      "skillId": "aivo.engineering.4.compare-series-parallel",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two lights in a model room should keep one light on if the other bulb comes out. Use the class cell and four matching bulbs to test two designs. Build a single loop, then build a loop with two branches. Get each build checked by your teacher before power goes on. Note which bulbs light before the test. Disconnect the power before you take one bulb from each. Check the bulbs left after power goes back on. Pick a design and show how your tests back it up.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Both bulbs lit before removal in both builds. I pick the branch build. Its other bulb stayed on when I took one bulb out, because the branch with that bulb still had a closed path. The lamp in the single loop went dark when I removed its partner.",
+        "criteria": [
+          "Builds and safely tests both layouts with matched lamps, using teacher-checked battery power and making removals while unpowered.",
+          "Confirms both lamps initially lit in each build, chooses the design from both recorded outcomes and identifies the path that keeps the remaining bulb lit."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.draw-then-build.e0.easier",
+      "skillId": "aivo.engineering.4.draw-then-build",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use the class symbol key for a cell, a bulb, and a switch. Draw or place the three symbols and join them into one loop. With the cell out, use your drawing to connect the class kit. Have the teacher check the wires and fit the cell. Flip the switch both ways. Mark what the bulb did each way.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My drawing joins cell to switch to bulb and back to the cell. I made those three links in the kit. With the switch shut the bulb lit. With the switch open it went out.",
+        "criteria": [
+          "Draws the standard symbols and a single loop, and makes or directs a teacher-checked low-voltage build matching the drawn connections.",
+          "Tests and records both switch positions and their observed lamp results."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.draw-then-build.e0.on_level",
+      "skillId": "aivo.engineering.4.draw-then-build",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Plan a lamp that you can turn on and off from one switch. Draw it with the standard cell, lamp, and switch symbols. Label where each wire will go. With the cell out, wire the class kit to match your plan. Ask the teacher to check and fit the cell. Test each switch spot. Trace the path in the drawing that matches what you saw.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My drawing goes from the cell to the lamp, on to the switch, and back to the cell. I made each link in that order. The shut switch lets the bulb light. The open switch makes a gap and the bulb goes out.",
+        "criteria": [
+          "Draws a single complete loop using standard symbols and matches the three drawn connections to the unpowered build.",
+          "With teacher-checked power, tests and records both positions and shows where opening the switch breaks the path."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.draw-then-build.e0.harder",
+      "skillId": "aivo.engineering.4.draw-then-build",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A plan shows one loop with a cell, lamp, and switch. In a class kit, the lamp and cell join in a loop that leaves the switch out. Draw your own loop with all three standard symbols. Use the class kit with its cell out to make the wires match your new plan. Ask your teacher to check and fit the cell. Test the open and shut switch. Explain why your loop gives the switch control.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I put the switch in the same path as the lamp and cell. The kit now has one path from the cell through the switch and lamp back to the cell. It lit with the switch shut and went dark when the switch made a gap.",
+        "criteria": [
+          "Draws a correct standard-symbol single loop and changes the unpowered kit to match every drawn connection.",
+          "Tests both switch positions with teacher-checked power and uses the observed results to explain why the switch controls the lamp."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.find-circuit-fault.e0.easier",
+      "skillId": "aivo.engineering.4.find-circuit-fault",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class battery lamp loop has one bad part. The teacher gives you a good spare bulb, cell, and switch. With power off, swap just one part. Have your teacher check and turn the loop on for each test with the switch shut. Log what the lamp does. Turn power off and put the old part back before each next swap. Which swap made the lamp light?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I tested the spare bulb, cell, and switch in turn. The spare bulb and cell left the lamp dark. It lit with the spare switch. I marked the switch as the bad part.",
+        "criteria": [
+          "Makes or directs single known-good substitutions and restores the original part between tests, with teacher-controlled low-voltage power.",
+          "Logs the result for each candidate part and identifies the substitution that restored the lamp. Accepts the fault found in the supplied setup."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.find-circuit-fault.e0.on_level",
+      "skillId": "aivo.engineering.4.find-circuit-fault",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A lamp in a class circuit stays dark with the switch shut. Your teacher planted one fault in the bulb, a marked lead, or the cell. Make a test log with one row for each part. You can use marks or words. Ask a teacher to cut power before each swap and check before each test. Use the good spares one at a time, and put the old part back before the next swap. Mark the row that gives evidence of the fault.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My log shows bulb swap: dark, lead swap: lit, cell swap: dark. I replaced just one part in each test. The lead swap lit the lamp, so the old lead was the fault.",
+        "criteria": [
+          "Tests each suspect with a known-good replacement as the only change, restoring the original part between tests and disconnecting power for each swap.",
+          "Uses the lamp outcome in each log row to identify the original faulty part."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.find-circuit-fault.e0.harder",
+      "skillId": "aivo.engineering.4.find-circuit-fault",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team swapped both a bulb and a switch at once. The light came on, but the team could not tell which part failed. Your teacher has reset that class cell loop. It has one faulty part among the bulb, switch, and marked wire. Plan a log that will show the fault. With the teacher in charge of power, use the good spares to run your tests. Show which one change fixed the light and why the old test could not tell.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I test each spare on its own with the other old parts in place. The lamp stays dark with the spare bulb and wire. It lights with the spare switch, so that swap finds the fault. The first test changed two parts and could not show which change mattered.",
+        "criteria": [
+          "Plans and logs a separate teacher-supervised low-voltage trial for each suspected part using known-good spares and power off during swaps.",
+          "Names the one substitution that restores the lamp and explains why the two-part swap cannot isolate the fault."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.halve-pull-pulley.e0.easier",
+      "skillId": "aivo.engineering.4.halve-pull-pulley",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use the class scale and a small mass. The teacher has set one moving pulley on the mass. Two parts of the rope hold it up and one rope end is tied to a fixed hook. Lift the mass at a slow, steady pace with the scale alone. Then use the scale to pull the free rope end and lift the same mass. Record both steady pulls in newtons. Is the pulley pull close to half of the first pull?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My first pull was 4 N and my pulley pull was 2.1 N. Half of 4 N is 2 N. The pulley pull was close to half.",
+        "criteria": [
+          "Records steady spring-scale readings for direct lift and a moving pulley with two supporting rope sections using the same mass.",
+          "Compares the observed pulley reading with one-half of the direct reading without assuming that the apparatus must give an exact half."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.halve-pull-pulley.e0.on_level",
+      "skillId": "aivo.engineering.4.halve-pull-pulley",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Your teacher has set up one moving pulley. The mass hangs from the pulley, and two rope parts hold it up. One rope end is tied to a fixed point. Use a spring scale to lift the mass straight up. Then attach the scale to the free rope end to lift the same mass. Read the steady force in newtons in both tests. Work out half the first pull and show how far your second pull was from that mark.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I read 6 N for the lift without a pulley and 3.5 N for the pulley lift. Half the first pull is 3 N. The second reading is 0.5 N above the half mark.",
+        "criteria": [
+          "Records steady direct and pulley forces using the same load and the specified two-rope-section setup.",
+          "Calculates half the direct force, reports the observed difference, and uses it to compare the measured and ideal ratios."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.halve-pull-pulley.e0.harder",
+      "skillId": "aivo.engineering.4.halve-pull-pulley",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A note claims the pulley pull must be exactly half the direct pull. Test it with the class kit. Use the same small mass and scale for a direct lift and a lift with one moving pulley. Keep one rope end fixed and check that two rope parts hold up the moving pulley. Read the steady pull twice for each setup. For one pair, write the pulley pull divided by the direct pull. Compare that share with one-half. Explain why the real kit might give a different result.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My direct readings were 6.0 N and 6.0 N. The pulley readings were 3.4 N and 3.5 N. The first pulley pull divided by the first direct pull is 3.4 ÷ 6.0, about 0.57. That is a bit above one-half. Friction at the pulley may add to the pull.",
+        "criteria": [
+          "Checks the two supporting rope sections and records repeated steady forces for both setups using the same mass.",
+          "Uses the actual readings to compare the measured ratio with one-half and gives a plausible reason if they differ, such as pulley weight, friction, or scale precision."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.measure-bracing-gain.e0.easier",
+      "skillId": "aivo.engineering.4.measure-bracing-gain",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use two class square frames. They match except that one has a brace from corner to corner. Fix each base at the same spot. Put a mark 5 mm to the side of the top corner. Use the scale to pull the corner to the side in small steps. Write or say the force when each corner reaches the mark. Which frame needed more pull for the same shift?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My plain frame reached the mark at 1 N. My frame with a brace reached it at 3 N. The frame with a brace took more force to bend the same amount.",
+        "criteria": [
+          "Increments a horizontal load on the matched frames with the base secured and the force applied at the same location.",
+          "Records both forces at the same sideways deflection and compares them using the observed readings."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.measure-bracing-gain.e0.on_level",
+      "skillId": "aivo.engineering.4.measure-bracing-gain",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class tests a square model with a brace and a square model with no brace. The frames match in size, parts, and joints. Fix the bases in turn. Pull sideways on the same top corner of each frame. Use a spring scale to raise the pull a little at a time. Measure the pull needed to move the corner 4 mm in each test. Show the two reads and how much more pull one frame took.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The frame with no brace needed 1.5 N. The frame with a brace needed 2.5 N. Both shifted 4 mm. The frame with a brace needed 1.0 N more.",
+        "criteria": [
+          "Applies incremental horizontal forces to the otherwise matched frames at the same point and uses a fixed deflection target.",
+          "Reports both threshold forces with units and computes the observed difference."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.measure-bracing-gain.e0.harder",
+      "skillId": "aivo.engineering.4.measure-bracing-gain",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team pulled a braced frame 6 mm and a plain frame 2 mm. It used the two force readings to judge the brace. Run a fair test with the same class frames. Clamp each base and pull sideways in small steps from the same top spot. Pick one shift that both frames can reach safely. Log the force at that shift for each. Use your two reads to judge what the brace does.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I test both at a 4 mm shift. The plain frame takes 1 N, and the braced one takes 2.5 N. The brace adds 1.5 N to the pull needed for that shift. The first test compared two different shifts.",
+        "criteria": [
+          "Sets a common safe lateral deflection and measures the force for each matched frame with comparable incremental loading and fixed setup.",
+          "Bases the conclusion on the two measured forces at the shared deflection and explains why different target shifts do not give the needed comparison."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.tallest-straw-tower.e0.easier",
+      "skillId": "aivo.engineering.4.tallest-straw-tower",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Build the two towers on the class plan cards. Count the straws and measure the tape for each. Each tower may use up to 20 straws and 100 cm of tape. Set each one on the same flat board. Let go and check if it stands for 10 seconds. Measure its height from the board to the top. Pick the taller tower that stands and fits both limits.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My square tower was 34 cm tall. It stood for 10 seconds and used 16 straws and 80 cm of tape. My tall tripod was 39 cm, stood for 10 seconds, and used 19 straws and 90 cm of tape. I pick the tripod.",
+        "criteria": [
+          "Records straw and tape use for both builds and checks both against the specified caps.",
+          "Checks both builds on the same setup for standing without support, measures height, and selects the tallest qualifying build."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.tallest-straw-tower.e0.on_level",
+      "skillId": "aivo.engineering.4.tallest-straw-tower",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Make a square base tower and a triangle base tower with class straws, or guide a helper to build them. Each build can use no more than 20 straws and 100 cm of tape. Track what you use. Test both on the same table with no hand on them. A tower must stand for 15 seconds. Measure the top height of each layout on that table. Use your record to choose the taller tower that passes.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My square build stood and was 42 cm tall with 20 straws and 98 cm of tape. My triangle build stood and was 37 cm tall with 14 straws and 88 cm of tape. I pick the square build because both pass and it is taller.",
+        "criteria": [
+          "Makes or directs both tower layouts, records their dimensions and materials, and applies the same setup and stability rule.",
+          "Uses both material caps and the stability results to select the tallest eligible layout, or reports that neither qualifies when the observations support it."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.tallest-straw-tower.e0.harder",
+      "skillId": "aivo.engineering.4.tallest-straw-tower",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team picks its first tower as the best because it is tall when a hand holds it up. Test two layouts on the same flat board. Each layout may use 20 straws and 100 cm of tape at most. Write the material count and the upright height of each. Check which can stand alone for 15 seconds. Choose the tallest tower that meets all the rules. Tell why a held-up tower cannot win.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My first tower was 47 cm but tipped when I let go. It used 20 straws and 92 cm of tape. My second was 41 cm, stood for 15 seconds, and used 18 straws and 96 cm of tape. The second wins because it passes the stand-alone and material rules.",
+        "criteria": [
+          "Documents the material totals, height, and same-setup stability test for both layouts.",
+          "Selects the tallest build meeting all criteria and uses the observed stability check to explain why unsupported stability matters."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.wrap-ramp-screw.e0.easier",
+      "skillId": "aivo.engineering.4.wrap-ramp-screw",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use the class paper triangle. Mark its sloped edge. Hold the straight upright edge along the dowel. Wrap the paper around the dowel and trace the line made by the marked edge. Put your model next to the screw card. Point to the line on the screw that looks like your trace.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I put the upright edge along the dowel and wrap the paper. The marked slope goes around the dowel while it climbs. It looks like a turn of the screw thread.",
+        "criteria": [
+          "Marks the sloped edge and wraps the paper with the vertical edge aligned to the dowel axis.",
+          "Traces the marked edge as a rising spiral around the dowel and matches it to the thread on the screw diagram."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.wrap-ramp-screw.e0.on_level",
+      "skillId": "aivo.engineering.4.wrap-ramp-screw",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Mark the long sloped edge of a right triangle made of paper. Set its upright edge along a class dowel and roll the paper around it. Trace the marked edge once it wraps. Show where the trace starts low and ends high. Set it beside the screw card and mark the same kind of path on the screw.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I trace the edge as it climbs around the dowel. On the screw card I mark one thread turn that also goes around the shaft while it climbs.",
+        "criteria": [
+          "Orients and wraps the marked triangle correctly and traces the sloped edge on the wrapped model.",
+          "Identifies the resulting change in height as the line goes around and matches that path to a thread on the diagram."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.4.wrap-ramp-screw.e0.harder",
+      "skillId": "aivo.engineering.4.wrap-ramp-screw",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two paper triangles have bases that each wrap once around the same class dowel. One has a tall upright edge and one has a short one. Mark both sloped edges. Wrap each with its upright edge along the dowel. Trace each mark and match it to the screw card with a big or small rise in one turn. Show why the taller triangle fits one card.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Both traces rise as they go around the dowel. The tall triangle climbs more in one turn, so I match it to the card whose thread rises more in one turn. The short triangle matches the card with the smaller rise.",
+        "criteria": [
+          "Marks, wraps, and traces both triangles with their vertical edges parallel to the dowel axis.",
+          "Uses the different height gains over one turn to match the traces to the two screw-thread diagrams."
+        ]
+      }
+    },
+    {
       "itemKey": "k12.v3.aivo.engineering.k.copy-structure-model.e0.easier",
       "skillId": "aivo.engineering.k.copy-structure-model",
       "evidenceStatement": 0,
@@ -5458,6 +5971,462 @@
         "criteria": [
           "Records both predictions before their respective tests and runs both observations.",
           "Marks whether each prediction held and links each mark to where the water actually went."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.choose-tools-and-units.e0.easier",
+      "skillId": "aivo.science.4.choose-tools-and-units",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "You need to check if a leaf fits on a card that is 12 centimeters long. Pick a tool and unit to measure the leaf from tip to stem. The tools are a ruler, a cup with marks, and a scale. Tell how you chose.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I use the ruler and measure in centimeters so I can compare the two lengths.",
+        "criteria": [
+          "Selects the ruler to measure length.",
+          "Uses centimeters so the leaf and card lengths can be compared."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.choose-tools-and-units.e0.on_level",
+      "skillId": "aivo.science.4.choose-tools-and-units",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class wants to mix 75 milliliters of water with 20 grams of sand. It has a cup marked in milliliters, a scale marked in grams, and a ruler marked in centimeters. Pick a tool for each job. Say which unit you would read on each.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I use the marked cup and read milliliters for the water. I use the scale and read grams for the sand.",
+        "criteria": [
+          "Pairs the marked cup and milliliters with the volume of water.",
+          "Pairs the scale and grams with the mass of sand."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.choose-tools-and-units.e0.harder",
+      "skillId": "aivo.science.4.choose-tools-and-units",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class needs to tell if a tank got at least 2 degrees C warmer. It also needs to check if a 14 centimeter strip will fit in a 15 centimeter slot. One thermometer has marks every 5 degrees C. The other has marks every 1 degree C. One ruler has marks every 5 centimeters. The other has marks every 1 centimeter. Pick a tool and unit for each job. Tell why those marks help.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I choose the thermometer with marks every 1 degree C, so I can compare readings for a change of 2 degrees C. I use the ruler with 1 centimeter marks to read lengths in centimeters and compare 14 with 15.",
+        "criteria": [
+          "Selects both tools with 1-unit marks and gives degrees C and centimeters for the readings.",
+          "Explains how the finer marks help compare the two small differences."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.choose-tools-and-units.e1.easier",
+      "skillId": "aivo.science.4.choose-tools-and-units",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A marked cup has a line at 40 mL. The bottom of the water curve is at that line. Write or mark the amount of water with its unit. Tell why the cup is a good tool for the job.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I record 40 mL. The marked cup shows the volume of water inside it.",
+        "criteria": [
+          "Records 40 mL.",
+          "Connects the markings on the cup to measuring water volume."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.choose-tools-and-units.e1.on_level",
+      "skillId": "aivo.science.4.choose-tools-and-units",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A leaf starts at the 3 cm mark on a ruler and ends at 11 cm. The air thermometer points to 19 degrees C. Make a record with both measurements and their units. Tell why each tool fits its job.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Leaf length: 8 cm because 11 minus 3 is 8. Air temperature: 19 degrees C. The ruler marks show how long the leaf is. The thermometer measures how warm the air is.",
+        "criteria": [
+          "Records 8 cm for leaf length and 19 degrees C for air temperature.",
+          "Connects the ruler to length and the thermometer to temperature."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.choose-tools-and-units.e1.harder",
+      "skillId": "aivo.science.4.choose-tools-and-units",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A scale reads 14 g with a dry tray on it. The scale reads 46 g with the tray and pebbles on it. Sam writes that the pebbles have a mass of 46 with no unit. Fix the note so it gives just the mass of the pebbles. Explain why the scale fits the job and why you used both readings.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The pebbles have a mass of 32 g. A scale measures mass. The 46 g is for the tray and pebbles. I take away the 14 g tray mass.",
+        "criteria": [
+          "Records 32 g after subtracting the tray reading.",
+          "Explains that a scale measures mass and why the tray must be accounted for."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.plan-a-fair-test.e0.easier",
+      "skillId": "aivo.science.4.plan-a-fair-test",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "You want to find out if a toy cart rolls farther from a high ramp than from a low ramp. You have one cart and a ramp that can be set at two heights. Tell what you will change. Name two things you will keep the same and what you will measure.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I change the ramp height. I keep the same cart and release it without a push from the same mark on the ramp. I measure how far it rolls on the floor from the end of the ramp.",
+        "criteria": [
+          "Names ramp height as the change and roll distance as the result to measure.",
+          "Names at least two controls, such as the cart, release mark, floor or release method."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.plan-a-fair-test.e0.on_level",
+      "skillId": "aivo.science.4.plan-a-fair-test",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class thinks small bits of sugar will dissolve in water faster than one lump. Plan a test with one lump in one cup and the same mass of sugar bits in a second cup. Say what changes. Name three things that must match and what you will time.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I change the size of the sugar pieces. I keep the sugar mass, water volume and water temperature the same. I stir both in the same way or leave both alone. I time how long it takes for each sample to dissolve.",
+        "criteria": [
+          "Changes piece size while keeping sugar mass and at least two other relevant conditions fixed.",
+          "Times the same dissolving outcome in both cups."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.plan-a-fair-test.e0.harder",
+      "skillId": "aivo.science.4.plan-a-fair-test",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team wants to know if the size of a sail changes how far a toy boat travels in ten seconds. It can also change the fan speed. Write a plan for a fair test. Show what you would change, what you would keep the same and how you would check if the result happens again.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I test two sail sizes with the same shape and material. I keep the fan speed and spot, boat, water level and start line the same. I measure the distance in ten seconds and do more than one run for each size.",
+        "criteria": [
+          "Varies sail size alone and describes controls for wind, boat and start conditions.",
+          "Measures distance over the same time and repeats both sail conditions."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.plan-a-fair-test.e1.easier",
+      "skillId": "aivo.science.4.plan-a-fair-test",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Kai wants to see if adding more layers makes a paper pad hold more water. A pad with one layer is made of tissue. A pad with three layers is made of thick paper. What makes this test unfair? Fix the plan.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Both the type of paper and the number of layers change. Use the same kind and size of paper for both pads, and change only the layer count.",
+        "criteria": [
+          "Identifies paper type as the extra change.",
+          "Fixes the plan to vary layer count while keeping paper type and piece size the same."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.plan-a-fair-test.e1.on_level",
+      "skillId": "aivo.science.4.plan-a-fair-test",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team wants to find out if warm water makes salt dissolve faster. It stirs the warm cup and leaves the cool cup still. What is wrong with the plan? Show one way to run a fair test and say what result to measure.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Stirring and water temperature both change. I would leave both cups still, use equal amounts of the same salt and water, and time how long the salt takes to dissolve.",
+        "criteria": [
+          "Identifies stirring as an extra variable and holds it the same.",
+          "Changes temperature alone with matched amounts and measures time to dissolve."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.plan-a-fair-test.e1.harder",
+      "skillId": "aivo.science.4.plan-a-fair-test",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two paper planes have the same shape. A team wants to test whether adding a clip to the nose changes flight distance. It throws the plane with a clip from a high mark and the plane with no clip from a low mark. It tests each plane once. Fix the plan so the clip is the only planned change and one unusual throw has less effect.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I use the same plane with and without the clip, or two matching planes. I launch from the same mark and height in the same way. I measure distance from the launch line and do several runs with and without the clip.",
+        "criteria": [
+          "Identifies unequal launch height as a confound and matches launch conditions and plane design.",
+          "Tests both clip conditions more than once and measures distance in the same way."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.revise-a-model.e0.easier",
+      "skillId": "aivo.science.4.revise-a-model",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A picture shows rain hitting a roof and falling straight from the edge. In a test with a model roof, you see water run down the roof, into a gutter and out at the left end. Change the picture or tell a helper what to draw so it shows the path you saw.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I draw a gutter under the roof edge. I add arrows down the roof, into the gutter and out at the left end.",
+        "criteria": [
+          "Adds the gutter to the roof model.",
+          "Revises the arrows to show the observed water path."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.revise-a-model.e0.on_level",
+      "skillId": "aivo.science.4.revise-a-model",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A model shows water in a pond and dots of water falling from a lid. No arrows go up. Watch the class tray with warm water and a cool lid. Drops form on the lid before any drops fall. Revise the model to show how the drops get there and how water returns to the pond.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I add an arrow from the water surface up to the lid for water vapor. I show liquid drops forming at the lid and falling back into the pond.",
+        "criteria": [
+          "Adds an upward path from the water surface to the lid and indicates vapor or evaporation.",
+          "Represents drops forming at the lid and the return path for liquid water."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.revise-a-model.e0.harder",
+      "skillId": "aivo.science.4.revise-a-model",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A drawn model shows seeds from a plant spreading the same distance on all sides. In three wind tests, more seeds land to the right than to the left. A short wall to the right of the plant catches some seeds on its near side. A few go over it. Revise the drawing so it matches both observations. Show where seeds are likely to land in the model.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I draw most seed paths to the right. I mark many seeds on the near side of the wall and a few paths over it to the far side.",
+        "criteria": [
+          "Revises the model from equal spread to a greater concentration on the right.",
+          "Represents the wall catching some seeds and a few passing over it."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.revise-a-model.e1.easier",
+      "skillId": "aivo.science.4.revise-a-model",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A model of a hill first shows rain flowing over the whole slope. In a class test, the water cuts one thin path down the middle. The new drawing shows an arrow down that path. Label the change and tell what the class saw that led to it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The arrow now shows water flowing in one path. The class saw a thin channel form down the middle.",
+        "criteria": [
+          "Identifies the change from broad flow to one path.",
+          "Connects the change to the observed channel."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.revise-a-model.e1.on_level",
+      "skillId": "aivo.science.4.revise-a-model",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A lamp model first puts a tall shadow on the same side as the lamp. In three tests, the shadow appears on the far side of a block each time the lamp moves. The new model shows the shadow across the block from the lamp. Mark what changed. Use a test result to explain why the new model shows the shadow there.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The shadow was moved to the side away from the lamp. Each time we moved the lamp, the shadow was on the far side of the block.",
+        "criteria": [
+          "Identifies the move to the side opposite the lamp.",
+          "Cites the observed lamp and shadow locations as the reason."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.revise-a-model.e1.harder",
+      "skillId": "aivo.science.4.revise-a-model",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A food web model first shows a bird eating only beetles. Over two days a class sees that bird eat beetles and caterpillars. A note says another kind of bird eats seeds, but this bird was not seen eating seeds. Name the change to make to the first model. Label the observation that calls for the change. Say what the seed note adds to this bird model, if anything.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I add a feeding link from caterpillars to this bird and keep the beetle link. The class saw this bird eat caterpillars. The seed note is about another kind of bird, so it does not give a reason to add a seed link here.",
+        "criteria": [
+          "Adds the caterpillar link, citing the observation of this bird eating caterpillars.",
+          "Keeps the beetle link and distinguishes the seed note from evidence about this bird."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.weigh-a-classmates-claim.e0.easier",
+      "skillId": "aivo.science.4.weigh-a-classmates-claim",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team gave equal cups of water to two model fields. The table shows soil washed out. Bare field: 18 g. Field with grass: 5 g. Mara says grass helped keep soil in the field. Do the results back her claim for this test? Point to or name the numbers you used.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Yes. The field with grass lost 5 g and the bare field lost 18 g. Less soil washed out of the field with grass.",
+        "criteria": [
+          "Identifies 5 g and 18 g from the table.",
+          "Explains how less soil loss in the grass model supports the claim for the test."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.weigh-a-classmates-claim.e0.on_level",
+      "skillId": "aivo.science.4.weigh-a-classmates-claim",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Jo says the paper boat that held the most cubes on the first run also held the most on every run. The table lists runs 1, 2 and 3. Boat A held 8, 4 and 7 cubes. Boat B held 6, 9 and 5 cubes. Does the table back the whole claim? Use two pairs of values in your answer.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A held more in run 1, with 8 compared with 6. But B held more in run 2, with 9 compared with 4. A did not lead every run.",
+        "criteria": [
+          "Identifies which boat led run 1 using both values.",
+          "Uses 4 and 9 in run 2 as a counterexample to the claim."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.weigh-a-classmates-claim.e0.harder",
+      "skillId": "aivo.science.4.weigh-a-classmates-claim",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The class measures how far a cart rolls after it starts on three slopes. The table lists two runs per slope. Low: 20 cm and 22 cm. Mid: 28 cm and 24 cm. High: 26 cm and 34 cm. Ben says every high slope run went farther than every mid slope run. Use the best pair of values to check Ben’s claim. Explain how the rest of the high slope data fit your answer.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The high slope run of 26 cm is shorter than the mid slope run of 28 cm, so the claim fails. The high slope did reach 34 cm in its other run. One long run does not show that every high run was longer.",
+        "criteria": [
+          "Identifies 26 cm versus 28 cm as a counterexample.",
+          "Recognizes that 34 cm is the longest recorded run without treating it as proof of an every-run claim."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.weigh-a-classmates-claim.e1.easier",
+      "skillId": "aivo.science.4.weigh-a-classmates-claim",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A table shows a plant in one pot in the sun grew 4 cm. It has no entry for a pot in shade. Lia claims the plant in sun grew more than a plant in shade. What extra measurement would help check her claim? Tell how you would make it a fair match.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I would measure how much a plant of the same kind in shade grew over the same number of days, with the same amount of water.",
+        "criteria": [
+          "Calls for growth in a shade condition.",
+          "Matches time and at least one relevant condition, such as plant kind or water."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.weigh-a-classmates-claim.e1.on_level",
+      "skillId": "aivo.science.4.weigh-a-classmates-claim",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A table shows a tall stack tipped when a class put a load near the edge. A short stack stayed up with the load in the middle. Eli says stack height caused the difference. What new test data would help check that claim? Explain what must match.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I would record whether tall and short stacks tip with the same load in the same place on each top. I would also keep the base size and blocks the same so height is the change.",
+        "criteria": [
+          "Recognizes that the load spot differs in the current data.",
+          "Requests comparable tall and short stack results with matched load, load position and other design conditions."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.4.weigh-a-classmates-claim.e1.harder",
+      "skillId": "aivo.science.4.weigh-a-classmates-claim",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team claims a dark cloth warms more than a light cloth in sun and in shade. The table shows one test in sun. The dark cloth went from 20 to 28 degrees C. The light cloth went from 20 to 24 degrees C. There are no shade tests. What extra data would let the class check the shade part of the claim? Say how to compare the new data and why more than one trial may help.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I would record the start and end temperature of both cloths in shade for the same length of time, using the same kind and size of cloth. I would compare how much each warmed and repeat both shade tests to see if the difference happens again.",
+        "criteria": [
+          "Requests matched start and end measurements for both cloth colors in shade over the same time.",
+          "Compares the temperature changes and explains why repeating both shade tests checks whether the pattern repeats."
         ]
       }
     },
@@ -65271,6 +66240,1716 @@
         "criteria": [
           "Gives separate observable pass rules for retention and opening.",
           "Explains a mixed result that shows why testing both rules matters."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess1-1.e0.easier",
+      "skillId": "ngss.4-ess1-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A cliff has three flat rock layers. The layers are still in the order they formed. The bottom layer has pebbles. The middle has thin sand beds. The top has dark mud. List the layers from oldest to newest. Name one change you can see in the kinds of bits that built the layers.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The pebble layer is oldest, then the sand beds, then the mud. Over time the kinds of bits changed from large pebbles to finer sand and mud.",
+        "criteria": [
+          "Orders pebbles, sand beds, then mud from oldest to newest.",
+          "Describes a supported change in the deposited material."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess1-1.e0.on_level",
+      "skillId": "ngss.4-ess1-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Four cards mark layers in a flat stack that has not turned over. Card P is above R and below Q. Card S is below R. S has shells, R has sand, P has mud and Q has pebbles. Put the cards in order from oldest to newest. Tell how the cards show that what piled up at the site changed.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The order is S, R, P, Q. A layer with shells formed before the sand, then mud formed, and a layer with pebbles formed last.",
+        "criteria": [
+          "Uses relative positions to place S, R, P and Q in the correct order.",
+          "Explains a change in the kinds of materials or remains in the layers."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess1-1.e0.harder",
+      "skillId": "ngss.4-ess1-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two nearby cuts show flat rock layers that have not turned over. Cut A has red mud at the base, a thin ash bed, then sand. Cut B has red mud at the base, the same ash bed from one ash fall, then dark mud, then pebbles. A card for sand sits above the ash on the left of your chart. Put the Cut B cards below or above the shared ash mark. List the age order in each cut and name a change at Cut B after the ash fell.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Cut A goes red mud, ash, sand. Cut B goes red mud, ash, dark mud, pebbles. I line up the ash beds. At Cut B, dark mud piled up after the ash and pebbles piled up later.",
+        "criteria": [
+          "Aligns the shared ash event and gives both correct oldest-to-newest sequences.",
+          "Describes the change from dark mud to pebbles after ash at Cut B."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess1-1.e1.easier",
+      "skillId": "ngss.4-ess1-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A rock layer in a dry cliff holds many shells. A fossil guide says these shells came from animals that lived in the sea. What was likely at this spot when the layer formed? Use the shells as evidence.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The spot was likely under sea water when the layer formed. The layer holds many shells of animals that lived in the sea.",
+        "criteria": [
+          "Infers a marine setting when the layer formed.",
+          "Uses fossil shells and the guide’s habitat information as evidence."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess1-1.e1.on_level",
+      "skillId": "ngss.4-ess1-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A layer in a low hill has fossil roots that branch down into old soil. A guide says the roots match land plants. A stream now runs next to the hill. Use the roots to tell what was likely at that spot when the layer formed. Explain why the stream today does not answer the question by itself.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Land plants likely grew in soil at that spot. The roots branch down into the old soil and match land plants. The stream shows what is nearby now, not where the roots grew long ago.",
+        "criteria": [
+          "Infers a vegetated land setting using roots in old soil and the guide.",
+          "Distinguishes current conditions from evidence in the old layer."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess1-1.e1.harder",
+      "skillId": "ngss.4-ess1-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A canyon wall has two flat layers. The lower layer holds many fossil clams that the guide says lived in sea water. The upper layer holds fossil stumps with roots in old soil. Some pebbles in the upper layer have bits of old shell in them. Which fossils best show the setting of each layer? Tell how the setting changed. Use the note that pebbles can carry older bits of rock and shell.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The lower clams point to sea water. The rooted stumps point to land with plants in the upper layer. The spot changed from a sea setting to land. Shell bits inside pebbles could have come from an older layer, so they do not show that the stumps grew under sea water.",
+        "criteria": [
+          "Infers a marine setting below and a vegetated land setting above using the respective fossils.",
+          "Explains why shell bits carried in pebbles do not outweigh rooted stumps as evidence about the upper layer."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess2-1.e0.easier",
+      "skillId": "ngss.4-ess2-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Look at the two class photos of a rock chip. The first photo is from before the chip was shaken in a jar of water. The next is from after the test. Use words or marks to record one change you can see in the chip. Point out the spot in each photo. If you see no change, say what you looked for.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "For a chip with a change, I mark its sharp tip before the shake and the worn tip after. If the tip still looks the same, I mark it in both photos and record no change there.",
+        "criteria": [
+          "Compares the same visible part of the chip in both photos.",
+          "Accurately records an observed change or a checked feature with no visible change."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess2-1.e0.on_level",
+      "skillId": "ngss.4-ess2-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Water froze in a crack in a rock. It thawed and froze a few times. Look at the class photos from before and after the test. Make one note for each photo. Mark any change in the crack or in bits of rock near it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Before: a thin crack with no loose bits by it. After: a wider crack and one loose bit near the end. I mark the crack in both views. I would record no visible change if that is what the photos show.",
+        "criteria": [
+          "Records a distinct before and after observation about the crack or nearby loose bits.",
+          "Locates the observation on the sample or photos and reports change only if visible."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess2-1.e0.harder",
+      "skillId": "ngss.4-ess2-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A teacher shows before and after close photos of two chalk rock chips. One got the same number of drops of vinegar as the other got water. Each pair of photos is labeled with its test liquid. Compare the same spots in each pair. Make a short record of any pits, worn spots or loose bits. Say what the photos do and do not show about each chip.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I mark the same part of each chip in both views and write what I see. For example, I might record new pits at the vinegar drop spot and no new pits at the water drop spot. The photos only show surface changes that can be seen at that scale.",
+        "criteria": [
+          "Makes separate, accurate before-and-after records for both chips.",
+          "Locates observed wear or reports no visible change without claiming that an unseen change did or did not occur."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess2-1.e1.easier",
+      "skillId": "ngss.4-ess2-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A rock chip had a wide corner before a shake test. Its corner measured 3 cm across. After the chip shook in water with other chips, the same corner measured 2 cm across. Tell how much smaller the corner got. Name what in the test could wear down that corner.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The corner got 1 cm smaller. Other chips could hit or rub the corner as the jar shook.",
+        "criteria": [
+          "Reports a decrease of 1 cm.",
+          "Links the change to contact with other chips during shaking."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess2-1.e1.on_level",
+      "skillId": "ngss.4-ess2-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two rock chips have cracks of the same width at the start. Each gets water in the crack. A teacher freezes and thaws chip A six times. Chip B stays above freezing. A’s crack changes from 1 mm to 4 mm. B’s crack stays at 1 mm. Compare the changes. What part of the test can explain the difference?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A’s crack got 3 mm wider. B’s crack did not get wider. Water froze in A’s crack and took up more space, which could push the rock apart.",
+        "criteria": [
+          "Reports a 3 mm increase for A and no recorded increase for B.",
+          "Links the difference to water freezing and expanding in the crack."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess2-1.e1.harder",
+      "skillId": "ngss.4-ess2-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Three dry chips of chalk rock start at 10 g each. A teacher leaves A in plain water and B in vinegar. A and B sit for the same time. The teacher shakes C in plain water with pebbles for the same time. After the chips dry, A is 10 g with the same surface. B is 8 g with small pits. C is 9 g with worn corners. Compare each chip with its start. Link the different results for B and C to what acted on them.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A has no measured change. B lost 2 g and got pits when vinegar reacted with the chalk. C lost 1 g and its corners wore as the pebbles rubbed or hit it. The pits and worn corners are evidence of different processes in these tests.",
+        "criteria": [
+          "Records the mass and surface comparison for all three chips.",
+          "Links pitting and mass loss in B to contact with vinegar and worn corners and mass loss in C to contact with pebbles."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess2-1.erosion.e0.easier",
+      "skillId": "ngss.4-ess2-1.erosion",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Put loose sand at the high end of a sloped tray. Mark its start spot. Put an empty cup at the low end. Pour a small cup of water from above the sand, or tell a helper how to do it. Mark where you find sand after the run. Show what moved it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I marked the sand at the top. After the pour I found grains in the cup at the bottom. The water carried the grains down the tray.",
+        "criteria": [
+          "Runs or directs a tray test with water flowing past loose sand and a way to see where it goes.",
+          "Records the start and observed end locations and links any movement to the water flow. An example location is illustrative, so use the learner’s observed result."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess2-1.erosion.e0.on_level",
+      "skillId": "ngss.4-ess2-1.erosion",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Spread a thin patch of loose soil across a sloped tray. Mark three check spots: above the patch, just below it, and in a cup at the end. Use a cup of water to make a flow from the top. You may direct a helper. Make a before and after record for the three spots. Use it to show where soil moved.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Before the run I saw no soil at the three check spots. After it, the upper spot was still clear. I saw soil just below the patch and fine grains in the cup. The flow moved soil from the patch toward the cup.",
+        "criteria": [
+          "Runs or directs a flow test across the soil and makes a before and after record for all three spots.",
+          "Traces actual soil movement from the source using specific observations and connects it to the direction of flow."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess2-1.erosion.e0.harder",
+      "skillId": "ngss.4-ess2-1.erosion",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class sees tan water in a catch cup and claims sand reached the cup. Check that claim in a tray test. Mark the sand source and the start of a dry catch cup. Pour clear water past the sand. Once the flow stops, let the cup sit. Record where you see grains in the tray and cup. Explain what the grains tell you that the water color alone did not.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I started with an empty cup and a sand patch. After the pour I saw a streak below the patch and grains on the bottom of the cup after it sat. The grains show that loose material moved into the cup. Tan water alone did not show that sand grains reached it.",
+        "criteria": [
+          "Runs or directs the test and records direct signs of displaced grains in the tray and catch cup.",
+          "Distinguishes the direct grain evidence from the weaker clue of cloudy or colored water, using the actual observations. Accepts a result that finds no grains in the cup when the record supports it."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess2-1.erosion.e1.easier",
+      "skillId": "ngss.4-ess2-1.erosion",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "In a model test, the class pours water over sand for ten seconds on each of two trays. The trays match and hold the same kind and amount of sand. Both pours use the same amount of water. The mild slope moves 2 grams of sand. The steep slope moves 6 grams. Which tray lost more sand in the same time? Use both amounts and tell what changed.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The steep tray lost more sand in ten seconds. It lost 6 grams and the mild tray lost 2 grams. The slope changed.",
+        "criteria": [
+          "Compares 6 grams with 2 grams for the same time and chooses the steep tray.",
+          "Identifies the change in slope as the tested cause of the different amount moved."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess2-1.erosion.e1.on_level",
+      "skillId": "ngss.4-ess2-1.erosion",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two equal trays start with the same amount of sand. Water runs for 20 seconds in each test. The slow flow setting moves 3 grams on its first run and 4 on its next run. The fast setting moves 8 grams, then 9 grams. The slope stays the same. Make a short comparison that uses both sets of results. Link the difference to the change in the test.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The slow flow moved 3 and 4 grams in 20 seconds. The fast flow moved 8 and 9 grams in 20 seconds. The fast flow moved more sand in the same time in both runs. The flow setting changed while the slope stayed the same.",
+        "criteria": [
+          "Compares both sets at the common duration rather than selecting a single favorable run.",
+          "Links the greater movement per 20 seconds to the fast flow setting with slope held constant."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess2-1.erosion.e1.harder",
+      "skillId": "ngss.4-ess2-1.erosion",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class weighs sand moved in each tray test. Each run lasts 30 seconds and starts with the same amount and type of sand. A low slope with a slow pour moves 6 grams. The same slope with a fast pour moves 9 grams. A high slope with that same fast pour moves 12 grams. Find the average grams moved per 10 seconds for each run. Use pairs of runs to show what each change did.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The rates were 2, 3, and 4 grams per 10 seconds. At the low slope, the fast pour raised the rate from 2 to 3. With the fast pour, raising the slope raised the rate from 3 to 4.",
+        "criteria": [
+          "Converts the three amounts to 2, 3, and 4 grams per 10 seconds, or gives equivalent comparable rates.",
+          "Compares the slow and fast pours at the same slope, then the low and high slopes under the same fast pour, connecting each change to the higher rate."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess2-2.e0.easier",
+      "skillId": "ngss.4-ess2-2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A map of an island uses five columns from west to east and five rows from north to south. The key uses V for a volcano and T for a town. The V marks are at C1, C2, and C3. Towns are at A5 and E4. Put the V marks on a grid or list their spots. Trace or name the line where the volcanoes are close.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I marked C1, C2, and C3. I drew a line through them in column C, from the north down toward the middle of the map.",
+        "criteria": [
+          "Records all three volcano sites using the key and excludes both towns.",
+          "Traces or names the column C cluster from C1 to C3."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess2-2.e0.on_level",
+      "skillId": "ngss.4-ess2-2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A coast map has columns A to E from west to east and rows 1 to 5 from north to south. A triangle shows a mountain peak and a dot shows a quake. Peaks are at D1, D2, E3, and E4. Quakes are at B1, B2, C3, and B4. On a grid or in two lists, mark the two groups. Trace each belt with a separate line or say which cells it crosses.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The peak belt goes from D1 and D2 to E3 and E4 on the east side. The quake belt goes through B1, B2, C3, and B4, to the west of the peak belt.",
+        "criteria": [
+          "Correctly maps the peak and quake locations without mixing the symbols.",
+          "Traces each group as a belt through its mapped positions or names the cells in order."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess2-2.e0.harder",
+      "skillId": "ngss.4-ess2-2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "On a map of the ocean floor, A to E run west to east and 1 to 5 run north to south. The key marks trenches with T. The map shows T at B1, C2, C3, D4, and A5. Quake dots are at B2, C4, and E2. Trace the longest narrow group of T marks from one row to the next. Cells on the trace must touch at an edge or corner. Label any trench mark that stands apart. Show why you left the quake dots off your trace.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The main trace runs B1, C2, C3, D4. It bends east as it goes south. A5 is far west of that group. I left the dots off because they mark quakes and the trace is for trenches.",
+        "criteria": [
+          "Traces B1 through C2 and C3 to D4, using a grid, coordinates or an equivalent accessible map response.",
+          "Marks A5 as separate and uses the key to omit the quake symbols."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess2-2.e1.easier",
+      "skillId": "ngss.4-ess2-2",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read a map of a coast. There are five quake marks close to the coast, one farther inland, and none out in the open sea. Where do most quake marks group? Use one count from the map to back your answer.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Most marks group close to the coast. There are five there and just one inland.",
+        "criteria": [
+          "Describes the coastal cluster as a pattern.",
+          "Supports the pattern with at least one correct count from the map."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess2-2.e1.on_level",
+      "skillId": "ngss.4-ess2-2",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "On a map of a large ocean, volcano marks sit at four spots along the west rim, three along the north rim, and four along the east rim. There is one mark near the middle and none at the south rim. Describe the shape of the main group. Use the middle and one rim in your answer.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The marks form a bent band along the west, north, and east edges. There are four on the east rim but only one in the middle, so most are near the edges.",
+        "criteria": [
+          "Describes a band around three sides, without claiming a closed ring.",
+          "Supports the pattern with a correct rim-to-middle contrast."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess2-2.e1.harder",
+      "skillId": "ngss.4-ess2-2",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Map notes list peak counts in five squares from west to east. Rows 1 to 3 run from north to south. Row 1 has 0, 0, 2, 4, 0. Row 2 has 0, 0, 3, 5, 0. Row 3 has 1, 0, 4, 3, 0. A classmate says the peaks are spread out in a wide line from west to east. Use the counts to describe a pattern that fits all three rows better.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The peaks form a band from north to south in columns C and D. Those columns hold 6, 8, and 7 peaks in the three rows. Only one peak lies outside those columns, so the main group is not a wide east-to-west line.",
+        "criteria": [
+          "Describes a north-to-south concentration in columns C and D.",
+          "Uses counts or correct repeated locations from more than one row and accounts for the lone western peak without treating it as the main trend."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess3-1.e0.easier",
+      "skillId": "ngss.4-ess3-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use these two fact cards. Sun card: Sunlight is renewed day by day. A field of solar panels takes up land that plants and animals may use. Coal card: Coal takes a very long time to form. Burning it adds gases and soot to the air. Make a chart for sunlight and coal. For each, show if it is renewable and give one effect of using it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Sunlight | renewable | a field of solar panels can take up space that plants and animals use. Coal | nonrenewable | burning coal adds gases or soot to the air.",
+        "criteria": [
+          "Charts both energy sources and correctly classifies sunlight as renewable and coal as nonrenewable.",
+          "Records a source-supported environmental effect for each, such as land use for a ground-mounted solar array and air emissions from burning coal."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess3-1.e0.on_level",
+      "skillId": "ngss.4-ess3-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read three short research cards. Wind: Moving air is renewed by weather. Some birds can hit wind turbines. Natural gas: It takes a very long time to form. Burned gas adds carbon dioxide to the air. Water: Rain and snow help renew river flow. A dam may block fish from reaching a stream. Make a chart with one row per source. Show whether each is renewable and an effect of using it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Wind | renewable | birds can hit turbines. Natural gas | nonrenewable | burning it adds carbon dioxide. Flowing water | renewable | a dam can block fish from a stream.",
+        "criteria": [
+          "Builds a labeled chart with all three sources and correct renewable classifications.",
+          "Links a distinct environmental effect supported by the card to each source."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess3-1.e0.harder",
+      "skillId": "ngss.4-ess3-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use three sets of class notes. Land Notes: A solar field can cover a meadow. A coal mine can change the land. Energy Notes: The Sun keeps sending light. Coal forms too slowly to keep up with what we use. Wind comes back with changes in the air. Wildlife Notes: Some birds hit wind turbines. Make one chart for sunlight, coal, and wind. Mark each one as renewable or nonrenewable. Give one effect of its use and name the note that tells you that effect.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Sunlight | renewable | a solar field can cover meadow habitat | Land Notes. Coal | nonrenewable | a mine can change land | Land Notes. Wind | renewable | birds can hit turbines | Wildlife Notes.",
+        "criteria": [
+          "Merges the notes into a chart that classifies sunlight and wind as renewable and coal as nonrenewable.",
+          "Gives one effect per source and attributes it to the appropriate supplied note."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess3-1.e1.easier",
+      "skillId": "ngss.4-ess3-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read two power notes. Note A: A solar panel does not burn fuel as it runs. Note B: A coal plant burns fuel and puts carbon dioxide in the air. Which one adds that gas to the air as it runs? Use and name both notes.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Power Note A says the solar panel does not burn fuel as it runs. Power Note B says the coal plant releases carbon dioxide when it burns coal. The coal plant adds carbon dioxide at the point of use and the solar panel does not.",
+        "criteria": [
+          "Compares the sources on direct operating emissions rather than all impacts across their life cycles.",
+          "Names or clearly points to both supplied research notes."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess3-1.e1.on_level",
+      "skillId": "ngss.4-ess3-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read two reports. River Report: A power dam can block fish that swim up a river. Field Report: A wind turbine does not block a river. Birds can hit its blades. Compare dam and wind power on how far fish can swim up a river. Name both reports. Use facts that fit the question.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The River Report says a power dam may keep fish from swimming upstream. The Field Report says a wind turbine does not block a river. The dam has a direct fish-passage effect the wind turbine does not have in these reports.",
+        "criteria": [
+          "Compares both energy sources on fish access using the relevant details only.",
+          "Names or clearly identifies the River Report and Field Report as support, without claiming wind power has no other wildlife effects."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess3-1.e1.harder",
+      "skillId": "ngss.4-ess3-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read the Site Plan and the Habitat Note. The plan shows land to clear at two sites. The wind site needs 3 hectares cleared for roads and bases. The solar site needs 5 hectares cleared for panels. Both sites will make the same amount of electricity in one year. The note says clearing can take away shelter for some animals. Which site clears more land, and by how much? Explain why this matters. Name both sources. Say why the result may differ at other sites.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The Site Plan shows 5 hectares of land used for the solar panels and 3 for wind roads and bases. The solar plan uses 2 more hectares on the measures given. The Habitat Note explains why clearing can remove shelter. I can compare these plans because they supply the same amount of electricity in one year, but other sites could use different amounts of land.",
+        "criteria": [
+          "Uses the Site Plan to compare 5 and 3 hectares for these two projects with equal annual electricity output.",
+          "Connects the land-use comparison to habitat using the Habitat Note and limits the claim to the supplied plans."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess3-2.e0.easier",
+      "skillId": "ngss.4-ess3-2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A creek can spill onto a path where people walk to school. Draw or name two ways the school could make the walk safer when the creek is high. Tell how each way would help people.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I would put up a gate that closes the low path during floods. I would also mark a route along high ground. The gate keeps people out of the flooded spot and the route gives them a dry way to walk.",
+        "criteria": [
+          "Generates two distinct ways to reduce people’s risk from floodwater.",
+          "Links each proposed way to how it keeps people safer."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess3-2.e0.on_level",
+      "skillId": "ngss.4-ess3-2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A play area beside a steep slope gets hit by loose stones during big storms. The school wants to keep children away from falling rocks. Make two plans that protect people in different ways. Show where each change would go and how it would cut the risk.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I can move the play area well away from the slope so stones stop before they reach it. I can set a sign and gate at the slope-side path so staff close access when a storm is due. One moves the play area and one stops people from going near the hazard at risky times.",
+        "criteria": [
+          "Offers two distinct, plausible measures for the stated rockfall hazard.",
+          "Shows where each is applied and explains a separate route from the action to reduced risk for children."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess3-2.e0.harder",
+      "skillId": "ngss.4-ess3-2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Heat waves make a bus stop hot at noon. People still need to wait there and board the bus. Design two ways to cut their heat risk. A sign alone will not count. For each plan, say what will change and what people will do or feel as a result. Keep a clear path to board.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "One plan puts a shade roof over the wait area and keeps the boarding lane open, so less direct sun reaches people. A second plan uses a cool room by the stop and a bus alert, so people can wait indoors and move to the clear boarding path when the bus comes.",
+        "criteria": [
+          "Generates two distinct heat-protection plans that do more than post a sign.",
+          "Explains how each cuts heat exposure and preserves a clear route to board."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess3-2.e1.easier",
+      "skillId": "ngss.4-ess3-2",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A school tests two shade plans for a hot day. A sail costs 20 tokens and shades six seats at noon. A roof costs 35 tokens and shades ten seats. The school has up to 30 tokens and needs shade for at least six seats. Make a chart that checks the same two rules for each plan. Which plan meets both?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Sail: cost 20 passes, shade 6 passes. Roof: cost 35 fails, shade 10 passes. The sail meets both rules.",
+        "criteria": [
+          "Checks the same cost and shade thresholds for both plans.",
+          "Shows that only the sail meets both thresholds, including shade for exactly six seats."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess3-2.e1.on_level",
+      "skillId": "ngss.4-ess3-2",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A town compares two routes to keep walkers out of flood water. Route P costs 40 tokens and stays dry in four of five model floods. Route Q costs 28 tokens and stays dry in three of five. The town can spend up to 45 tokens and wants a dry route in at least four tests. Compare both plans in a grid or short notes. Name which one meets both goals and what the other plan does better.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "P fits the 45-token limit and passed four dry-route tests. Q costs less and fits the limit, but only passed three dry-route tests. P is the only plan that meets both goals.",
+        "criteria": [
+          "Compares both routes against the same cost and protection criteria.",
+          "Chooses P and identifies Q’s lower cost as a trade-off without treating it as enough to meet the safety target."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ess3-2.e1.harder",
+      "skillId": "ngss.4-ess3-2",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two model designs aim to keep rain out of a town hall entrance. A barrier costs 30 tokens and keeps water out in four of five tests, but it blocks the ramp. A high walk costs 44 tokens and keeps water out in three tests, and the ramp stays open. The cap is 45 tokens. The town needs four dry tests and an open ramp. Compare both designs on all three rules. If neither passes, name one change you would test and why.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The barrier fits the cost and dry-test rules but fails ramp access. The high walk fits the cost and access rules but fails the dry-test rule. Neither passes. I would test a taller high walk that still joins the open ramp and stays within 45 tokens, because the high walk did not stay dry often enough.",
+        "criteria": [
+          "Compares both options against the same budget, protection, and access thresholds and finds that neither passes all three.",
+          "Proposes a specific next test directed at a failed measure while preserving the other requirements."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ls1-1.e0.easier",
+      "skillId": "ngss.4-ls1-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Three plant part cards show roots, thorns, and flowers. Three job cards say take in water, make it hard for some animals to bite the stem, and help the plant make seeds. Match each part to its job. Use words, marks, or cards.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Roots take in water. Thorns make it hard for some animals to bite the stem. Flowers help the plant make seeds.",
+        "criteria": [
+          "Matches all three structures to their corresponding jobs.",
+          "Keeps the protective role of thorns separate from water uptake and seed production."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ls1-1.e0.on_level",
+      "skillId": "ngss.4-ls1-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A bird model has wings, a heart, and a sharp beak. Job cards say move blood around the body, pull small bugs from cracks, and move through the air. Match each job to a part. Pick one match and explain how the part helps the bird live or act.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The heart moves blood, the beak pulls bugs from cracks, and the wings help the bird move through the air. The sharp beak can fit into a crack to reach food.",
+        "criteria": [
+          "Matches all three structures to their supplied jobs.",
+          "Explains how one matched part supports an activity or survival need."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ls1-1.e0.harder",
+      "skillId": "ngss.4-ls1-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A marsh bird has broad webbed feet, a long narrow beak, and thick feathers. The bird paddles in water, pulls food from a tight gap, and keeps warm. Make a three-row match chart. For each match, show how a feature of the part helps with that job.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Webbed feet spread out to push water for paddling. A narrow beak can reach into a tight gap for food. Thick feathers trap a layer of air that helps the bird stay warm.",
+        "criteria": [
+          "Matches the feet to swimming, the beak to reaching food, and the feathers to warmth.",
+          "Explains how a physical feature of each part supports the matched function."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ls1-1.e1.easier",
+      "skillId": "ngss.4-ls1-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class drops two model seeds from the same height in a fan’s wind. The models match except that one has a wing. That seed spins and lands farther from the drop spot. Make a claim about the wing’s job. Use one thing the class saw to support it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The wing helps the seed travel through the air to a new place. In the same fan wind, the winged seed spun and landed farther from the drop spot than the seed with no wing.",
+        "criteria": [
+          "Claims that the wing helps the seed move or spread away from the parent plant.",
+          "Supports the claim with a relevant observation from the drop test."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ls1-1.e1.on_level",
+      "skillId": "ngss.4-ls1-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class tests two model duck feet. One has a web between the toes. One has bare toes. Both have the same toe lengths and move at the same speed. The webbed foot moves more water with each stroke. Tell what the web may help a duck do. Use the test to back your claim.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Webbing helps a duck paddle by letting the foot push more water. The webbed foot moved more water per stroke than the bare toes under the same test conditions.",
+        "criteria": [
+          "Identifies the webbing as helping push water or paddle.",
+          "Uses the model comparison under matched conditions to support the claim."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ls1-1.e1.harder",
+      "skillId": "ngss.4-ls1-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A dry leaf is thin and wide. A thick waxy leaf is small. A class tests two leaf models of the same size instead. Both start with the same amount of water. One model has a wax coat and one does not. After an hour the wax model lost 1 gram and the bare model lost 4 grams. Make a claim about the wax coat. Explain why this model test gives a better clue than looking at the two real leaves.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The wax coat helps slow water loss. The wax model lost 1 gram and the bare model lost 4 grams in the same time. The test used models of the same size, so size did not change along with the wax.",
+        "criteria": [
+          "Uses the 1-gram versus 4-gram comparison to support a claim that the wax coating slows water loss.",
+          "Explains that the test isolates the coating better than a comparison where leaf size, thickness, and coating differ."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ls1-2.e0.easier",
+      "skillId": "ngss.4-ls1-2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "You see a red stop light on a bike path and put on the brakes. Use these cards to show the path from cue to action: red light, eyes, brain, hands squeeze brakes. Put them in order and point to the part that uses the sight cue.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Red light, then eyes, then brain, then hands squeeze the brakes. The brain uses the cue from the eyes to guide the action.",
+        "criteria": [
+          "Orders the visual stimulus, sense organ, brain, and response correctly.",
+          "Identifies the brain as using the signal from the eyes to guide the action."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ls1-2.e0.on_level",
+      "skillId": "ngss.4-ls1-2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A bell rings while you work. You hear it and turn toward the sound. Draw a line of arrows from what changed around you to what your body did. Label the sense organ, the brain, and the part that moves. You can also give the steps in words or with cards.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The ringing bell makes sound. My ears pick up the sound and send a signal to my brain. My brain uses the sound cue and tells muscles in my neck to turn my head.",
+        "criteria": [
+          "Traces the sound stimulus to the ears, then brain, then the action in that order.",
+          "Shows that the brain uses the sound signal to guide the head turn."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ls1-2.e0.harder",
+      "skillId": "ngss.4-ls1-2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "You are about to roll a ball down a lane. A light shows red but a bell also rings. Your game rule is to roll only when the light is green, even if the bell rings. Build a model with two paths in. Mark the sense organ for each cue, where the signals meet, and what you do in this round. Show which cue decides the action.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The red light reaches my eyes and the bell sound reaches my ears. Both send signals to my brain. My brain uses the rule about the light. Since the light is red, I keep my hands still and wait.",
+        "criteria": [
+          "Traces the red light through the eyes and the bell sound through the ears to the brain.",
+          "Uses the stated rule to select the red light as the relevant cue and gives the resulting wait response."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ls1-2.e1.easier",
+      "skillId": "ngss.4-ls1-2",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "In both cases you see a foam ball roll toward you. In Case A you reach to stop it as soon as you see it. In Case B you watch it go by because you recall a game rule to let this ball pass. Use a path with eyes and brain to show one step both cases share and how the responses differ.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "In both cases the eyes send the sight cue to the brain. In A the brain quickly guides my hands to stop the ball. In B the brain uses a game rule I recall, and my hands stay still.",
+        "criteria": [
+          "Uses the sense organ and brain in both paths.",
+          "Distinguishes the immediate reach from the remembered rule and wait response."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ls1-2.e1.on_level",
+      "skillId": "ngss.4-ls1-2",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two teams hear the same short beep. One team turns toward the sound to see where it came from. The other team has learned that a short beep means to raise a hand. Draw or tell both cue paths. Mark where the paths are the same and where they split. Include the role of the learned rule.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "In both paths the beep goes to the ears and the ears send a signal to the brain. The first brain uses the sound location to guide a head turn. The second uses the learned rule to guide a hand raise.",
+        "criteria": [
+          "Models both paths from the same sound through the ears to the brain.",
+          "Explains that the response diverges at how the brain uses the cue, giving a head turn versus a hand raise based on memory."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ls1-2.e1.harder",
+      "skillId": "ngss.4-ls1-2",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "In a game, a white flash means tap a pad and a yellow flash means wait. At first you see a white flash and tap. Later the coach changes the rule so a white flash means wait. The flash looks the same as before. Compare the two paths from the flash to your action. Explain why the new response can come from the same cue.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Both times the white flash reaches my eyes and my eyes send a signal to my brain. The first time my brain uses the old rule and I tap. Later my brain uses the new rule and I keep my hand still. What I learned changed how I respond to the same cue.",
+        "criteria": [
+          "Shows the same stimulus, eyes, and brain in both paths.",
+          "Uses the old and new rules to explain the difference between tapping and waiting without changing the sensory cue."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-1.e0.easier",
+      "skillId": "ngss.4-ps3-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use one ball, a lane, and a light cup. Ask a helper to roll the ball slowly into the cup and mark where the cup stops. Reset the cup at the same line. Roll the same ball faster and mark the new stop. Point to the farther mark. Tell why the ball on that roll could move the cup farther.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "In my trials the faster ball sent the cup to the far mark. It carried more energy into the hit, so it moved the cup farther.",
+        "criteria": [
+          "Uses or directs both rolls with the same ball and a reset cup.",
+          "Uses the marks to compare the cup's travel and links greater speed to more energy carried by the ball."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-1.e0.on_level",
+      "skillId": "ngss.4-ps3-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Set a low ramp so the ball rolls onto a flat mat and hits a light block. The ramp has a low start mark and a high start mark. Use the same ball and reset the block after each hit. Mark how far the block moved for each start. Explain the link between the ball's speed at the hit and the two block marks.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I let the ball go without a push from both start marks. From the high mark the ball came off the ramp faster, and the block went 8 cm instead of 3 cm. The faster ball carried more energy when it hit the block.",
+        "criteria": [
+          "Compares two releases of the same ball into the same target from a reset position.",
+          "Records a result for each roll and uses the speed and distance comparison to explain the energy difference."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-1.e0.harder",
+      "skillId": "ngss.4-ps3-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A group rolled a ball faster into a light cup and slower into a heavy cup. The light cup moved farther. Test if the ball's speed could explain the result. Use two start marks on one ramp, one ball, and just one cup. Let the ball go without a push. Run each roll twice with the cup back at its line. Use the four marks to explain what the new test says about the ball's energy.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Using one cup takes cup weight out of the test. My faster rolls sent that cup 7 cm and 8 cm. My slower rolls sent it 3 cm and 2 cm. The faster ball carried more energy into the hits, which fits both of the longer moves.",
+        "criteria": [
+          "Holds the ball and target fixed while testing two speeds and records both repeats at each speed.",
+          "Uses the repeated cup movement to explain why the faster roll carried more energy and why the first comparison could not isolate speed."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-1.e1.easier",
+      "skillId": "ngss.4-ps3-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class rolls two matching rubber balls. They have the same size and mass. Both hit the marked spot on the same foam block. In trial A the block slides 4 cm. In trial B it slides 9 cm. The class puts the block back at the start line before trial B. Which ball do the notes suggest had more energy before the hit? Point to or name the two clues.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The marks support the ball in B having more energy before the hit. It moved the same block 9 cm. The ball in A moved it only 4 cm.",
+        "criteria": [
+          "Identifies the ball in trial B.",
+          "Uses the greater movement of the same reset target as evidence and compares the two distances."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-1.e1.on_level",
+      "skillId": "ngss.4-ps3-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Here are notes for two runs with the same type of cart. The carts have the same mass. On the same track, both carts hit one marked spot on the gate. The gate starts shut each time. The green cart makes it swing open to mark 2. The blue cart makes it swing to mark 5. Higher marks mean the gate opened farther. Use both notes to say which cart likely had more energy at the hit.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The notes suggest the blue cart had more energy. It swung the same gate to mark 5, while the green cart swung it to mark 2. More movement of the gate under the same setup supports my claim.",
+        "criteria": [
+          "Compares the gate movements for both runs and selects the blue cart.",
+          "Explains why the comparison supports a claim about the cart's energy under the matched setup."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-1.e1.harder",
+      "skillId": "ngss.4-ps3-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two matching pucks slide on the same track. They are made of the same stuff and have the same mass. Both strike the same spot on a light slider. The slider starts at zero each time. In run P the slider goes 11 cm. In run Q it goes 6 cm. The click is louder in Q. A classmate says Q must have more energy because its click is louder. Use the matched setup and both slide marks to say which puck has more evidence of motion energy at the hit.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The slide marks support P. It moved the same slider 11 cm while Q moved it 6 cm. Q made a louder click, but that clue alone does not tell how much energy the puck had.",
+        "criteria": [
+          "Selects P on the basis of the two comparable slide distances.",
+          "Distinguishes sound as one possible outcome from comparable movement evidence for the claim."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-2.e0.easier",
+      "skillId": "ngss.4-ps3-2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "At one station a torch shines on a white card across a gap. A helper switches the torch off and on. At a second station a class speaker makes a steady soft tone. A thin drum skin with paper bits sits apart from the speaker. The helper stops and starts the tone. Record what the card and the paper bits do when each source is off and on.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Torch off: no bright spot. Torch on: a bright spot on the card. Tone off: the paper bits are still. Tone on: the bits shake on the drum skin.",
+        "criteria": [
+          "Records a direct observation for each source in both states.",
+          "Identifies the separate target at each station, the card or the paper bits on the drum skin."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-2.e0.on_level",
+      "skillId": "ngss.4-ps3-2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use a class board with a battery, a switch, long wires, and a bulb at the far end. Also use the warm water station, where a helper sets a closed cup of warm water near a heat sensor with an air gap. For the board, log the bulb with the switch open and shut. For the cup, log the sensor at the start and after two minutes. Show what happened at each target.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The far bulb was dark with the switch open and lit with it shut. The heat sensor read 21 degrees Celsius at the start and 23 after two minutes.",
+        "criteria": [
+          "Records the state of the far bulb under both switch conditions.",
+          "Records both sensor readings and keeps their order and units clear."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-2.e0.harder",
+      "skillId": "ngss.4-ps3-2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two cards are the same. A lamp lights Card A across a gap, while a screen casts a shadow on Card B. The lamp stays still. Log each card's light and its heat sensor reading at the start and after two minutes. Then log what a remote buzzer does on a low voltage board when its switch is open and when it is shut. Label where the source and target are for both setups.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Lamp to cards: A was bright and went from 21 to 24 degrees Celsius. B was shaded and stayed at 21. Battery through wires to buzzer: switch open, silent. Switch shut, buzz.",
+        "criteria": [
+          "Records the comparable observations for both cards and the two buzzer states without substituting predictions for observations.",
+          "Identifies the lamp and cards, and the battery and buzzer, as separate source and target locations."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-2.e1.easier",
+      "skillId": "ngss.4-ps3-2",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A torch turns on. A spot of light shows up on a card far from it. A speaker plays a tone. A drum skin across a gap shakes. For both notes, show where energy starts and what it changes.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Light carried energy from the torch to the card, where I saw a spot. Sound carried energy from the speaker through air to the drum skin, which shook.",
+        "criteria": [
+          "Uses both observed effects in the log.",
+          "Connects each source to its separate target by naming the light or sound path."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-2.e1.on_level",
+      "skillId": "ngss.4-ps3-2",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A lab team recorded two tests. A switch next to a battery was closed and a small fan at the far end of long wires began to spin. A covered cup of warm water sat near a sensor with a gap. The sensor rose from 20 to 23 degrees Celsius in two minutes. Use the two notes to explain how energy got from each source to a target. Name what changed at each target.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Energy from the battery traveled through the circuit to the fan and made it spin. Energy moved from the warm cup to the sensor through the gap and warmed the sensor.",
+        "criteria": [
+          "Uses the far fan motion and the sensor's temperature rise as separate evidence.",
+          "Names the source and target for each note and links them to the circuit or heating across the gap."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-2.e1.harder",
+      "skillId": "ngss.4-ps3-2",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team claims energy can only move between objects that touch. Its log has three notes. A: Light reached a white wall across the room when a lamp was turned on. B: A warm spoon touched a wax dot and the wax softened. C: Paper bits on a drum skin shook when a speaker across an air gap played a tone. Pick the two notes that best test the team's claim. Use each note to say what moved energy and how you can tell.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A and C show energy moving across a gap. Light went from the lamp to the wall and made a bright patch. Sound went through the air from the speaker to the skin and made the bits shake. The touching spoon in B cannot test if a gap can be crossed.",
+        "criteria": [
+          "Selects A and C and identifies both gaps.",
+          "Explains the source, path, and observed change for each selected note."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-3.e0.easier",
+      "skillId": "ngss.4-ps3-3",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A toy cart rolls toward a second cart that is still. You can give the first cart a slow or fast start. Before the hit, ask a question about how its speed might change what the second cart does. Make a guess you can check by watching or marking the track.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Will the second cart roll farther if the first cart comes in faster? I think the fast cart will make the second cart roll farther.",
+        "criteria": [
+          "Asks a question about changing the first cart's speed and an observable change after the hit.",
+          "Makes a prediction that could be checked in a collision."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-3.e0.on_level",
+      "skillId": "ngss.4-ps3-3",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two balls roll toward each other on a flat lane. They have the same mass. You can make the ball from the left roll faster while the other ball keeps the same speed. Ask a question about what will change after they hit. State a prediction about the motion you will look for.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Will the ball from the right roll away faster after the hit if the ball from the left comes in faster? I think it will roll away faster.",
+        "criteria": [
+          "States a testable change to one ball's incoming speed and an observable outcome after the hit.",
+          "Predicts the direction or another measurable feature of the motion for that change."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-3.e0.harder",
+      "skillId": "ngss.4-ps3-3",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A rolling cart hits a cart at rest. You can put a spring pad or a soft clay pad on its front. Use the same start line and no extra push. Ask one question about how the pad might change what the carts do after the hit. Predict what you will see with each pad. Name one track mark or other observation you could use to check your guess.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Will the first cart bounce back more with the spring pad? I predict it will bounce back farther with the spring pad. With clay the cart may stick or move back less. I will mark how far it moves backward from the hit line in each run.",
+        "criteria": [
+          "Poses a collision question that changes the pad while holding the incoming setup fixed.",
+          "Gives a contrasting prediction for the two pads and identifies an observation that could check it."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-3.e1.easier",
+      "skillId": "ngss.4-ps3-3",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A ball hits a toy cart that was still. Right after the hit, the cart rolls, the ball slows, and you hear a click. Show two clues about where some of the ball's energy went.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Some energy went into the cart's motion because the cart began to roll. Some went into sound because the hit made a click.",
+        "criteria": [
+          "Uses the cart's change in motion as evidence of energy transferred to it.",
+          "Uses the observed click as evidence that some energy was transferred as sound."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-3.e1.on_level",
+      "skillId": "ngss.4-ps3-3",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A fast marble hits a lump of soft clay. The marble stops and leaves a dent. The hit makes a faint tap. No one checks the clay's temperature. Use what you observed to explain where some energy went. Name one effect the notes do not let you check.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Some energy went into changing the clay's shape, which I see in the dent. Some spread as sound, which I hear as the tap. The notes do not tell whether the clay warmed.",
+        "criteria": [
+          "Links the dent and tap to shape change and sound after the collision.",
+          "Identifies heating as a possible effect that was not measured, without asserting that heating did or did not occur."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-3.e1.harder",
+      "skillId": "ngss.4-ps3-3",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A cart rolls from the same line into two pads in turn. On Pad A it bounces back and makes a soft click. On Pad B it does not bounce back. Pad B has a dent and makes a soft thud. A friend says the cart's energy went nowhere on Pad B. Use the notes to trace energy in both hits and explain why you agree or disagree.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "With A, I see energy in the cart's motion after the bounce and hear sound. With B, some energy went into changing the pad's shape and some spread as sound. No bounce does not mean no energy went anywhere.",
+        "criteria": [
+          "Uses the bounce and sound on A as evidence of post-collision energy effects.",
+          "Uses the dent and thud on B to explain why the absence of bounce does not support the friend's claim."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-4.e0.easier",
+      "skillId": "ngss.4-ps3-4",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use a class cart kit with a loose rubber band and a marked lane. Fit the band on the two marked hooks. Wind it only to the mark on the kit. Set the cart on the line and let go. You can do each step or guide a helper. Record what the wound band did and what the cart did.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I fixed the band to both hooks, wound it to the mark, and let go at the line. The band unwound and the cart rolled past the first lane mark.",
+        "criteria": [
+          "Assembles or directs the assembly of the band drive using the marked hooks.",
+          "Runs or directs a release test and records an observed change in both the band and the cart."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-4.e0.on_level",
+      "skillId": "ngss.4-ps3-4",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Build a water wheel with a class hub, cup blades, and an axle stand over a tray. Fit the parts so the wheel can turn. Tip the marked cup from the high line so the water drops onto the blades. Watch a tape flag on the axle. Log its turns as the raised water falls and the wheel spins. You can guide a helper through the build and test.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I fit the cup blades to the hub and set its axle on the stand. I tip the raised cup so water falls into the open blades. The axle flag goes around four times.",
+        "criteria": [
+          "Assembles or directs a wheel with blades that catch water and an axle free to turn.",
+          "Runs or directs a test and records a turn count as evidence that the falling water made the wheel turn."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-4.e0.harder",
+      "skillId": "ngss.4-ps3-4",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use a plug-in class kit with a small solar cell and a motor with a soft flag on its shaft. Join the cell to the motor with the kit leads. Plan a test to see if light makes the flag turn. Use a cool lamp and a shade card. Keep the lamp in one spot. Run your test or guide a helper and log what the flag does.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I plug the two cell leads into the motor. I watch with the cell lit and then put the shade card in front of the cell without moving the lamp. The flag spins in the light and stops after I shade the cell.",
+        "criteria": [
+          "Assembles or directs a complete solar-cell and motor connection using the provided parts.",
+          "Tests lit and shaded conditions with the same device and records the motor response in both."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-4.e1.easier",
+      "skillId": "ngss.4-ps3-4",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Test a class rubber band cart or guide a helper to test it. In the first run one wheel rubs the side of the cart. Name the form of energy in the wound band and the form you see as the cart moves. Fix the wheel spacing with a kit washer and test again from the same line with the same wind. Mark how the second run went.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The wound band stores energy from being stretched. The rolling cart has motion energy. I put the washer by the wheel so it did not rub. With the same wind the cart rolled past its first stop mark.",
+        "criteria": [
+          "Names stored energy in the wound band and motion energy in the moving cart.",
+          "Uses the rubbing clue to change the wheel spacing and compares a retest at the same wind with the first run."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-4.e1.on_level",
+      "skillId": "ngss.4-ps3-4",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Hold a cup of water at the high line above a class wheel. Tip the cup and count the turns as water falls. In the first test much of the water spills past the wheel cups. Name the energy stored by raising the water and the energy you see in the wheel. Change where the stream lands. Test with the same amount of water from the same height. Use both turn counts to tell if the change helped.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The water has stored energy when I hold it up high. As it falls, the water gains motion energy and can turn the wheel. The wheel has motion energy as it turns. I moved the stream so more water fell into the cups. The same pour turned the wheel two times before and five times after the change.",
+        "criteria": [
+          "Identifies energy stored by the water at a height and motion energy in the turning wheel.",
+          "Changes stream placement in response to the spill, repeats the test under the same pour conditions, and compares the observed turns."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps3-4.e1.harder",
+      "skillId": "ngss.4-ps3-4",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Test a small solar cell and motor with a flag. Use the class kit and a cool lamp. At first the cell lies flat while the lamp shines from the side. Log the flag's motion. Name the form of energy entering the cell and the form you see at the flag. Try a mount that tilts the cell to face the lamp. Keep the lamp and motor in place. Compare the two runs and decide whether to keep the mount.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Light energy reaches the cell. The cell sends energy through the circuit, and the flag shows motion energy. I tilted the cell toward the lamp. The flag spun on the mount but only twitched with the cell flat, so I would keep the mount.",
+        "criteria": [
+          "Names light energy as input and flag motion as observed output.",
+          "Changes the cell angle based on the first test, holds the lamp and motor in place, and uses both observations to decide whether the revision helped."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps4-1.e0.easier",
+      "skillId": "ngss.4-ps4-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Lay a soft rope on a flat mat. Bend it above and below a straight line to make two wave peaks. Use the mat lines as a guide. Mark the height from the middle line to a peak. Mark the gap from one peak to the next. A helper can move the rope and place the marks as you direct.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My rope goes above and below the middle line. I put a height mark from that line up to one peak. I put a spacing mark along the mat from the first peak to the next.",
+        "criteria": [
+          "Makes or directs a rope model with two successive peaks and a marked rest line.",
+          "Shows amplitude from the rest line to a crest and wavelength as the distance along the direction of travel from one crest to the next."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps4-1.e0.on_level",
+      "skillId": "ngss.4-ps4-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use a rope and a grid mat to build two wave shapes. Start with the same middle line for both. Give the peaks the same height. Make the peaks closer in the second shape. Draw each shape or direct a helper to trace it. Mark the peak height and the gap from peak to peak on both.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Both rope shapes reach 2 grid steps above the line. The first has 8 steps between peaks. The next has 4 steps between peaks. The wave height is the same, but the second wave has less space between peaks.",
+        "criteria": [
+          "Makes or directs two rope models with equal amplitude and a shorter wavelength in the second.",
+          "Marks height from the rest line to a peak and spacing between consecutive peaks along the rest line in both models."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps4-1.e0.harder",
+      "skillId": "ngss.4-ps4-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A rope wave has peaks 2 grid steps above its middle line. The peaks are 6 steps apart. Make that shape on a mat. Now make a wave with twice the peak height and the same peak spacing. Keep each shape even above and below the line. Use the shapes to check a claim: The full height from dip level to peak level is the same as the height from the middle line to a peak.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My first rope has peaks at 2 steps above and dips 2 below the line. The new rope reaches 4 above and 4 below. The gap between peaks is still 6 steps. The claim is wrong. In the new shape, the rise from dip level to peak level is 8 steps, while the rise from the line to a peak is 4.",
+        "criteria": [
+          "Constructs or directs both models with the specified amplitudes and the same wavelength.",
+          "Uses the rest line and crest and trough levels to show that full crest-to-trough height is twice the amplitude in these models."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps4-1.e1.easier",
+      "skillId": "ngss.4-ps4-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Set a cork on still water in a shallow tray. With a helper, tap the water once near one end. Keep the tap away from the cork. Watch what the cork does when the ripple reaches it. Show where the tap was and use two marks or words to show what happened to the cork.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I mark the tap near one end of the tray and the cork near the middle. Before the ripple came, the cork sat still. When it came, the cork rose and fell near the same spot.",
+        "criteria": [
+          "Makes or directs a water wave away from the floating object without touching it.",
+          "Shows the object's initial position and its observed motion as the wave arrives. Accepts a supported report of bobbing or a small change in position."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps4-1.e1.on_level",
+      "skillId": "ngss.4-ps4-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Float a foam bead near the middle of a tray of water. Send one small ripple from the left end. Use a fixed mark at the side of the tray to track the bead. Draw or act out the path of the ripple and the motion of the bead. Tell how those two kinds of motion differ in your test.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My ripple moved from left to right past the mark. The bead went up and down as the ripple passed. It moved a little to the side but did not cross the whole tray with the ripple.",
+        "criteria": [
+          "Makes or directs a small water wave from a point away from the floating object and tracks the object against a fixed mark.",
+          "Distinguishes the traveling wave from the observed motion of the object, using evidence from the model and allowing modest drift."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps4-1.e1.harder",
+      "skillId": "ngss.4-ps4-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A friend says a float can move only if the thing that starts a wave hits it. Use a shallow tray, a float, and a small paddle. Compare two trials from still water. Leave the paddle still in one trial. In the next, move it once far from the float. Keep the float at the same start mark. Show what you see in both trials and use it to check the claim.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "With the paddle still, my float stayed at its mark. When I moved the paddle once without touching the float, a wave crossed the tray and the float bobbed. The paddle did not hit it. The wave made it move.",
+        "criteria": [
+          "Carries out or directs a still-water control and a wave trial from the same float position without direct contact.",
+          "Reports and compares the observed motion, then uses the comparison to evaluate whether direct contact with the paddle was needed."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps4-2.e0.easier",
+      "skillId": "ngss.4-ps4-2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Set out cards for a lamp, a white block, and an eye. The lamp lights the block and a person sees it. Use two arrows to build a light path. Show where each arrow starts and where it ends. You can point or tell a helper where to place each card.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I put one arrow from the lamp to the block. I put the next arrow from the block to the eye. Light from the lamp bounces off the block into the eye.",
+        "criteria": [
+          "Constructs a model that includes source, reflecting object, and eye.",
+          "Directs the first arrow from source to object and the second from object to eye."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps4-2.e0.on_level",
+      "skillId": "ngss.4-ps4-2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A lamp sits above a desk and shines down on a blue book. A child stands to the left and sees the book. Make a sketch or use raised lines to show the light path that lets the child see it. Mark where the light starts, where it bounces, and where it goes.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My first arrow goes down from the lamp to the book. My next arrow starts on the book and points up and left into the child's eye. The lamp is the source and the book reflects some of its light.",
+        "criteria": [
+          "Models a continuous path that reaches the book and changes direction toward the observer.",
+          "Labels the lamp as the source and the book as the place where light reflects toward the eye."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps4-2.e0.harder",
+      "skillId": "ngss.4-ps4-2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two people see the same yellow ball. A lamp shines down on it. One person is on the left and one is on the right. Build or draw a model with one path from the lamp to the ball. Add the paths that let both people see the ball. Mark the part of the path they share and where the paths split.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "One arrow goes from the lamp to the ball. At the ball the arrows split. One goes from the ball to the eye of the person on the left and one goes to the eye of the person on the right. Both people get some light that bounced off the ball.",
+        "criteria": [
+          "Models the shared incoming path from the source to the ball.",
+          "Models two outgoing paths from the object to the two eyes and identifies the ball as the point of reflection."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps4-2.e1.easier",
+      "skillId": "ngss.4-ps4-2",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A lit lamp shines on a red card. A person looks through a hole in a box to see the card. The lamp and card are inside the box. A flap shuts the hole but the lamp stays on. In a light path model, mark the part that the flap blocks. Can the person still see the card? Show why.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The lamp still sends light to the red card. The closed flap blocks light from the card to the eye. I mark a break after the card. The person cannot see the card.",
+        "criteria": [
+          "Uses the model to retain the source-to-object path and mark the break on the object-to-eye path.",
+          "Explains that the object cannot be seen because reflected light cannot reach the eye through the closed hole."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps4-2.e1.on_level",
+      "skillId": "ngss.4-ps4-2",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Inside a dark box, a lamp shines on a toy. You can see the toy through a small window. First, draw arrows to show why you can see it. Next the lamp goes off. No other light reaches the toy. Use your model to show why the toy is now out of sight even though the window stays open.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "With the lamp on, light goes from the lamp to the toy and then from the toy through the window to my eye. With the lamp off, the toy gets no light. There is no light from the toy to enter my eye, even with an open window.",
+        "criteria": [
+          "Models both segments of the working light path.",
+          "Uses the absence of light at the toy to explain why no reflected light reaches the observer."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps4-2.e1.harder",
+      "skillId": "ngss.4-ps4-2",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A lamp lights a white block in a dark room. A child on each side can see it. A screen goes between the block and the child on the left. It blocks all light from the block to that child. The lamp still lights the block. Draw or trace the light paths. Explain who can still see the block and what would happen to both views if the lamp went off.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The lamp still lights the block. A path from the block to the eye of the child on the right stays open, so the child on the right can see it. The screen stops the path to the eye of the child on the left. If the lamp goes off, there is no light to bounce from the block to either child.",
+        "criteria": [
+          "Models the blocked path to the child on the left and the unblocked path to the child on the right while the block remains lit.",
+          "Uses the loss of the source-to-object path to explain why both views are lost when the only lamp goes off."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps4-3.e0.easier",
+      "skillId": "ngss.4-ps4-3",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Your group needs a quiet way to send GO or WAIT to a partner across a table. You have round cards. Make one card pattern for GO and a different pattern for WAIT. Draw or build a key. Then show which cards you would send to say WAIT.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My key shows one round card for GO and a row of two round cards for WAIT. I send two cards at once for WAIT.",
+        "criteria": [
+          "Designs two distinguishable card patterns and assigns one to each message.",
+          "Encodes WAIT correctly using the key, with an observable feature such as card count."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps4-3.e0.on_level",
+      "skillId": "ngss.4-ps4-3",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Your group must send one of three words: LEFT, RIGHT, or STOP. You can send just two cards at a time. Each card can show a square or a dot. Draw a key that gives each word a different pair. Mark where the partner starts to read. Use your key to send RIGHT.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I mark the left side as the start. Square then dot means LEFT. Dot then square means RIGHT. Dot then dot means STOP. I send dot then square for RIGHT.",
+        "criteria": [
+          "Assigns three distinct two-symbol patterns using only the supplied symbols.",
+          "Specifies the reading order and uses the key to send RIGHT."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps4-3.e0.harder",
+      "skillId": "ngss.4-ps4-3",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Send two short calls on one strip of paper. The calls are COME, WAIT, and STOP. A call can use dots or dashes. A partner must know where the first call ends even if both calls are the same. Build a key for the three calls and give the partner a rule for where to split the strip. Show how you would send WAIT then STOP.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "COME is dot dot, WAIT is dot dash, and STOP is dash dot. I tell my partner to read from the left and split the strip into groups of two. I write dot dash dash dot for WAIT then STOP.",
+        "criteria": [
+          "Designs unique dot-and-dash patterns for all three calls.",
+          "Provides a reliable boundary rule such as fixed-length groups or a visible separator, and correctly encodes WAIT followed by STOP."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps4-3.e1.easier",
+      "skillId": "ngss.4-ps4-3",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class tries two codes to send the same five words. The dot code takes 10 seconds and gets 5 words right. The tap code takes 8 seconds and gets 3 right. The class wants all five words right. It can wait up to 12 seconds. Compare both codes for time and correct words. Pick one and say why.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Both finish within 12 seconds. The tap code is faster but gets just 3 right. The dot code gets all 5 right and takes 10 seconds, so I pick it.",
+        "criteria": [
+          "Compares the speed and number correct for both codes under the same rules.",
+          "Selects the dot code because it is the only one that passes both requirements."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps4-3.e1.on_level",
+      "skillId": "ngss.4-ps4-3",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two patterns send the same 10 calls. The short pattern takes 12 seconds and gets 8 right. The shape pattern takes 17 seconds and gets 10 right. The test requires at least 9 right and a time of 18 seconds or less. Make a check chart for both patterns. Pick one and say what you gain and give up.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Both pass the time rule. The short pattern fails the correct-call rule. The shape pattern passes both, so I choose it. It takes five more seconds, but gets two more calls right.",
+        "criteria": [
+          "Applies the same minimum correct and maximum time rules to both patterns.",
+          "Chooses the shape pattern and explains the trade-off between accuracy and speed using the given results."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.4-ps4-3.e1.harder",
+      "skillId": "ngss.4-ps4-3",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two teams test the same six calls twice. Code A takes 8 seconds in the first run and 10 in the next. It gets 5 right each time. Code B takes 11 seconds, then 13. It gets 6 right each time. Pick a code for a class that needs at least 5 right and at most 12 seconds in each run. Then pick for a class that needs all 6 right and can wait 14 seconds in each run. Show how the test facts support both picks.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "For the first class I pick A. It gets 5 right both times and stays under 12 seconds, while B took 13 once. For the next class I pick B. It gets all 6 right both times and takes no more than 14 seconds. A does not get all 6 right.",
+        "criteria": [
+          "Checks the results for both codes against the same accuracy and time rules for each class, using both trials.",
+          "Selects A under the first rules and B under the second and explains why the new requirements change the choice."
         ]
       }
     },
