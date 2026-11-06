@@ -280,6 +280,19 @@ statement makes production optional, the scored part is identification by
 pointing or AAC, and production is practised only with an SLP. CASEL and SEL
 items use rehearsed scenarios and offer a character in place of the learner.
 
+## Presenter lines in early reading and writing
+
+Sixty-three K–3 reading and writing drafts first carried presenter
+directions in the learner prompt, such as a line telling a helper which word
+to say. Those directions now sit in the presenter setup at the start of the
+scoring exemplar, with the spoken words, sounds, sentences and clip sets
+spelled out. The learner prompt keeps only what the learner sees and does,
+including printed words that a decoding item tests. Each criterion names the
+scored target. Thirty-six other flagged items keep their wording. In those
+items the learner works with the other person, for example by reading,
+retelling or role-playing together, and the prompt already gives the learner
+everything they need.
+
 ## Work order
 
 `item-work-order.json` lists the current catalogue evidence and all 18,810
