@@ -1,7 +1,7 @@
 /**
  * Learner read-scope guard, shared by every learner-record service (IEP, progress, …).
- * Admins are tenant-scoped; parents/caregivers are scoped to learners they guard
- * (guardianIds); teachers/therapists are scoped to their assigned caseload; a
+ * Admins are tenant-scoped; parents use guardianIds, caregivers also use
+ * accepted family-svc grants; teachers/therapists are scoped to their assigned caseload; a
  * learner is scoped to their own record — no cross-relationship leakage (F-15).
  * Centralized so the rule is enforced identically everywhere and audited at the call site.
  */
@@ -36,7 +36,8 @@ async function syncGuardianLearners(db: Db, actor: Actor): Promise<boolean> {
  *
  * Tenancy is necessary but NOT sufficient: a same-tenant actor may only read a
  * learner they have a relationship with. The rules, by role:
- *  - parent / caregiver (read-scoped): only learners whose `guardianIds` include them.
+ *  - parent (read-scoped): only learners whose `guardianIds` include them.
+ *  - caregiver: learners in `guardianIds` plus accepted family-svc grants.
  *  - learner: only their own record (`actor.id === learnerId`).
  *  - teacher: only learners on their ACCEPTED `learner_teachers` caseload —
  *    revalidated against family-svc's canonical roster before every read in
@@ -149,8 +150,30 @@ export async function assertCanReadLearner(db: Db, actor: Actor, learnerId: stri
  */
 export async function readableLearnerIds(db: Db, actor: Actor): Promise<Set<string> | null> {
   if (isAdmin(actor.role)) return null; // tenant-wide by design
+  if (actor.role === "caregiver") {
+    let acceptedIds: string[] = [];
+    try {
+      const { acceptedCaregiverLearnerIds } = await import("../services/family/caregiver-scope-sync");
+      acceptedIds = await acceptedCaregiverLearnerIds(db, actor);
+    } catch {
+      // Retain only local guardianIds when family-svc cannot be consulted.
+    }
+
+    const rows = await db
+      .select({ id: learners.id, guardianIds: learners.guardianIds })
+      .from(learners)
+      .where(eq(learners.tenantId, actor.tenantId));
+    const tenantLearnerIds = new Set(rows.map((row) => row.id));
+    const readableIds = new Set(
+      rows.filter((row) => (row.guardianIds ?? []).includes(actor.id)).map((row) => row.id),
+    );
+    for (const learnerId of acceptedIds) {
+      if (tenantLearnerIds.has(learnerId)) readableIds.add(learnerId);
+    }
+    return readableIds;
+  }
   if (isReadScopedRole(actor.role)) {
-    // parent/caregiver: learners whose guardianIds include the actor.
+    // parent: learners whose guardianIds include the actor.
     const rows = await db
       .select({ id: learners.id, guardianIds: learners.guardianIds })
       .from(learners)

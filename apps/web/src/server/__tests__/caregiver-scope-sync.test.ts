@@ -17,7 +17,7 @@ vi.mock("@/lib/services/auth", () => ({
 import { createTestDb, type Db } from "../db/client";
 import { seed } from "../db/seed";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
-import { assertCanReadLearner } from "../core/scope";
+import { assertCanReadLearner, readableLearnerIds } from "../core/scope";
 import { learners } from "../db/schema";
 import {
   caregiverHasAcceptedGrant,
@@ -226,5 +226,101 @@ describe("caregiverHasAcceptedGrant", () => {
 
     expect(await assertCanReadLearner(db, actor, learnerId)).toBe(true);
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("includes accepted family-svc learners only when they exist in the actor's tenant", async () => {
+    process.env[ENV_KEY] = FAMILY_URL;
+    const actor = caregiver("caregiver-readable-union");
+    const acceptedId = "caregiver-readable-accepted";
+    const foreignId = "caregiver-readable-foreign";
+    const pendingId = "caregiver-readable-pending";
+    const endedId = "caregiver-readable-ended";
+    await db.insert(learners).values([
+      {
+        id: acceptedId,
+        tenantId: T,
+        firstName: "Accepted",
+        lastName: "Learner",
+        guardianIds: ["primary-parent"],
+      },
+      {
+        id: foreignId,
+        tenantId: "tenant-other",
+        firstName: "Foreign",
+        lastName: "Learner",
+      },
+      {
+        id: pendingId,
+        tenantId: T,
+        firstName: "Pending",
+        lastName: "Learner",
+      },
+      {
+        id: endedId,
+        tenantId: T,
+        firstName: "Ended",
+        lastName: "Learner",
+        guardianIds: [actor.id, "another-parent"],
+      },
+    ]);
+    const fetchSpy = stubAccessList(
+      accessList(
+        [
+          grant(acceptedId),
+          grant(foreignId),
+          grant("caregiver-readable-unknown"),
+          grant(pendingId, "caregiver", "PENDING"),
+          grant(endedId),
+        ],
+        [endedGrant(endedId)],
+      ),
+    );
+
+    expect(await readableLearnerIds(db, actor)).toEqual(new Set([acceptedId]));
+    expect((await localLearner(endedId))?.guardianIds).toEqual(["another-parent"]);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns only local guardianIds when family-svc is unavailable", async () => {
+    process.env[ENV_KEY] = FAMILY_URL;
+    const actor = caregiver("caregiver-readable-failure");
+    const localId = "caregiver-readable-local";
+    const familyOnlyId = "caregiver-readable-family-only";
+    await db.insert(learners).values([
+      {
+        id: localId,
+        tenantId: T,
+        firstName: "Local",
+        lastName: "Learner",
+        guardianIds: [actor.id],
+      },
+      {
+        id: familyOnlyId,
+        tenantId: T,
+        firstName: "Family",
+        lastName: "Only",
+      },
+    ]);
+    const fetchSpy = stubAccessList(accessList([grant(familyOnlyId)]), 500);
+
+    expect(await readableLearnerIds(db, actor)).toEqual(new Set([localId]));
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("shares the access-list fetch between direct authorization and readable lists", async () => {
+    process.env[ENV_KEY] = FAMILY_URL;
+    const actor = caregiver("caregiver-readable-cache");
+    const learnerId = "caregiver-readable-cache-learner";
+    await db.insert(learners).values({
+      id: learnerId,
+      tenantId: T,
+      firstName: "Cached",
+      lastName: "Learner",
+    });
+    const fetchSpy = stubAccessList(accessList([grant(learnerId)]));
+
+    expect(await assertCanReadLearner(db, actor, learnerId)).toBe(true);
+    expect(await readableLearnerIds(db, actor)).toEqual(new Set([learnerId]));
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 });

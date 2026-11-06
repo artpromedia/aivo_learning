@@ -138,6 +138,45 @@ async function fetchAccessList(actor: Actor): Promise<AccessibleLearnersResponse
   }
 }
 
+async function accessListForActor(actor: Actor): Promise<AccessibleLearnersResponse | null> {
+  const cached = accessListByActor.get(actor.id);
+  if (cached && Date.now() - cached.fetchedAt < ACCESS_LIST_TTL_MS) {
+    return cached.response;
+  }
+
+  const accessList = await fetchAccessList(actor);
+  if (accessList) {
+    accessListByActor.set(actor.id, { fetchedAt: Date.now(), response: accessList });
+  }
+  return accessList;
+}
+
+function acceptedCaregiverLearnerIdsFromList(accessList: AccessibleLearnersResponse): string[] {
+  const endedIds = new Set(accessList.endedGrants.map((grant) => grant.learnerId));
+  return accessList.learners
+    .filter(
+      (item) =>
+        item.relationship === "caregiver" &&
+        item.status === "ACCEPTED" &&
+        !endedIds.has(item.learnerId),
+    )
+    .map((item) => item.learnerId);
+}
+
+export async function acceptedCaregiverLearnerIds(db: Db, actor: Actor): Promise<string[]> {
+  if (actor.role !== "caregiver") return [];
+
+  const accessList = await accessListForActor(actor);
+  if (!accessList) return [];
+
+  try {
+    await removeEndedCaregiverMemberships(db, actor, accessList.endedGrants);
+    return acceptedCaregiverLearnerIdsFromList(accessList);
+  } catch {
+    return [];
+  }
+}
+
 export async function caregiverHasAcceptedGrant(
   db: Db,
   actor: Actor,
@@ -145,22 +184,12 @@ export async function caregiverHasAcceptedGrant(
 ): Promise<boolean> {
   if (actor.role !== "caregiver") return false;
 
-  const cached = accessListByActor.get(actor.id);
-  const isCached = Boolean(cached && Date.now() - cached.fetchedAt < ACCESS_LIST_TTL_MS);
-  const accessList = isCached ? cached!.response : await fetchAccessList(actor);
+  const accessList = await accessListForActor(actor);
   if (!accessList) return false;
 
   try {
     await removeEndedCaregiverMemberships(db, actor, accessList.endedGrants);
-    if (!isCached) {
-      accessListByActor.set(actor.id, { fetchedAt: Date.now(), response: accessList });
-    }
-    return accessList.learners.some(
-      (item) =>
-        item.learnerId === learnerId &&
-        item.relationship === "caregiver" &&
-        item.status === "ACCEPTED",
-    );
+    return acceptedCaregiverLearnerIdsFromList(accessList).includes(learnerId);
   } catch {
     return false;
   }
