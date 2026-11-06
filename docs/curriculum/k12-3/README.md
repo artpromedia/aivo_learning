@@ -1,7 +1,7 @@
 # K12-3 draft item bank
 
 The draft bank covers all 533 K–12 math universe entries, all 63 K–2 science
-and engineering entries, and the shared high-school HS-ETS1-3 entries.
+and engineering entries, and the shared high-school HS-ETS1-2 and HS-ETS1-3 entries.
 All v3 records have provenance `ai_drafted` and reviewer `null`.
 Independent item checks support authoring coverage. Import, calibration and
 runtime delivery require separate decisions.
@@ -67,8 +67,9 @@ multiple-choice items and 2,928 constructed-response items.
 | Engineering | K | 6 | 7 | 7 | 21 |
 | Engineering | 1 | 6 | 7 | 7 | 21 |
 | Engineering | 2 | 6 | 7 | 7 | 21 |
+| Shared HS-ETS1-2 | 10 | 2 | 1 | 1 | 3 |
 | Shared HS-ETS1-3 | 11 | 2 | 1 | 1 | 3 |
-| Total | | 65 | 68 | 115 | 345 |
+| Total | | 67 | 69 | 116 | 348 |
 
 The K–2 items use observations, model building, picture cards and supplied
 test records. Learners can respond through actions, markings, AAC or another
@@ -82,12 +83,15 @@ design-evaluation evidence. Three Grade 11 engineering items assess the same
 performance expectation for both entries. Each universe entry remains pinned
 to the start of its high school band.
 
+The shared HS-ETS1-2 entries use a new Grade 10 draft engineering skill.
+Its three items ask learners to decompose a design problem, specify how the
+parts connect and check that the assembled design meets the brief.
+
 ## Work order
 
-`item-work-order.json` lists the current catalogue evidence and all 18,807
-v3 slots. The draft bank fills 3,348, leaving 15,459 open. The two HS-ETS1-2
-entries remain blocked at the skill layer. The attested descriptions cover
-decomposition, and the entries also require an integrated solution.
+`item-work-order.json` lists the current catalogue evidence and all 18,810
+v3 slots. The draft bank fills 3,351, leaving 15,459 open. All in-scope K–12
+universe entries now have skill-layer coverage.
 PreK and ADULT rows fall outside this K–12 work order.
 
 An item key has the form `k12.v3.<skillId>.e<index>.<difficulty>`. The

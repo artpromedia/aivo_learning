@@ -4,23 +4,23 @@
 
 Universe `data/k12-universe/science.json`. Work order `manifest-science-9-12.json`.
 
-71 universe entries. 70 are mapped for full skill-layer coverage, including one shared engineering skill. The original slice added 57 draft skills and annotated 18 existing science nodes. The universe places every high-school science code at grade 9 as a band-start marker. Existing pins remain at grades 9–12.
+71 universe entries. 71 are mapped for full skill-layer coverage, including two shared engineering skills. The original slice added 57 draft skills and annotated 18 existing science nodes. The universe places every high-school science code at grade 9 as a band-start marker. Existing pins remain at grades 9–12.
 
-- Grade 9: 70 of 71 entries have draft evidence for full scope.
+- Grade 9: 71 of 71 entries have draft evidence for full scope.
 - Grades 10–12: 0 of 0 entries at each grade. The high-school band is pinned to grade 9 in the universe.
 
 ## Work-order decisions
 
 - Communication evidence can be produced as an annotated model, written or typed explanation, sign, or AAC. Neither oral fluency nor response speed is scored.
 - Scope boundaries were checked against the NGSS performance expectations, with special attention to solar lifetime, the Big Bang evidence, inheritance mechanisms, electric and magnetic induction, and radiation effects.
-- ETS1 uses NGSS in the universe and NGSS-Engineering in the existing science and engineering graphs. The existing plain nodes and .stem counterparts remain in their subject sequences. The draft graph has no third code skill for HS-ETS1-2, HS-ETS1-3 or HS-ETS1-4.
+- ETS1 uses NGSS in the universe and NGSS-Engineering in the existing science and engineering graphs. The existing plain nodes and .stem counterparts remain in their subject sequences. The shared HS-ETS1-2 draft skill is in the engineering graph.
 - The four new scope variants add solar lifetime and radiation to Earth (HS-ESS1-1), climate impacts (HS-ESS3-5), a valence-electron model (HS-PS1-1) and nonzero boundary energy transfers (HS-PS3-1).
 
-## Uncovered content
+## Resolved design integration gap
 
 | Entry | Reason |
 |---|---|
-| `u.science.ngss.hs-ets1-2` | The existing node maps dependencies among smaller problems. Its description stops short of designing a solution that integrates the parts. Hold that clause for D-24. |
+| `u.science.ngss.hs-ets1-2` | The existing node maps dependencies among smaller problems. Its description stops short of designing a solution that integrates the parts. The shared draft integration skill below covers the complete expectation. |
 
 ## Shared design-evaluation skill
 
@@ -46,7 +46,7 @@ Existing ids, titles, descriptions, framework references, prerequisites and grap
 | `ngss.HS-PS1-1` | `u.science.ngss.hs-ps1-1` | `HS-PS1-1` | 9 | chemistry | Graph entry point | Use a main-group element's position on a periodic table and supplied data from its group to predict which of two elements is more likely to share the demonstrated reaction behavior. | band_scope_sequence_pending<br>subdomain_mapping_soft<br>scope_conflict: The existing skill predicts from periodic trends. The outer-electron model is in .valence.<br>graph_local_entry_point: Middle-grade atomic composition in ngss.MS-PS1-1.g6 is in another graph. |
 | `ngss.HS-PS2-1` | `u.science.ngss.hs-ps2-1` | `HS-PS2-1` | 9 | physics | Graph entry point | With data from carts with varied masses and forces, calculate predicted accelerations, compare predicted and measured values and determine whether the data support the expected net force-to-mass relationship within uncertainty. | band_scope_sequence_pending<br>subdomain_mapping_soft<br>graph_local_entry_point: Prior force and motion work is in ngss.MS-PS2-2.g7 in another graph. |
 | `ngss.HS-ESS2-4` | `u.science.ngss.hs-ess2-4` | `HS-ESS2-4` | 10 | earth-space-hs | `ngss.HS-PS3-1` | Use a supplied energy-balance model to change reflected sunlight and outgoing infrared energy separately, comparing the sign of the energy imbalance and the resulting warming or cooling trend. | band_scope_sequence_pending<br>Existing grade 10 retained; universe band starts in grade 9. |
-| `ngss.HS-ETS1-2` | Held for full coverage | `HS-ETS1-2` | 10 | engineering-in-science | Graph entry point | From a supplied coastal flood warning challenge, create an annotated dependency map showing separate detection, communication and response subproblems and how one subproblem's output supplies the next. | band_scope_sequence_pending<br>duplicate_coverage: Existing .stem node covers engineering.<br>scope_conflict: Decomposition is in scope; proposing an integrated solution remains open.<br>graph_local_entry_point: Earlier complex design comparison is in ngss.MS-ETS1-2.g6 in another graph.<br>Existing grade 10 retained; universe band starts in grade 9. |
+| `ngss.HS-ETS1-2` | Full scope mapped to `ngss.HS-ETS1-2.integrated-design` | `HS-ETS1-2` | 10 | engineering-in-science | Graph entry point | From a supplied coastal flood warning challenge, create an annotated dependency map showing separate detection, communication and response subproblems and how one subproblem's output supplies the next. | band_scope_sequence_pending<br>duplicate_coverage: Existing .stem node covers engineering.<br>scope_conflict: Decomposition is in scope; the shared draft skill covers integrated design.<br>graph_local_entry_point: Earlier complex design comparison is in ngss.MS-ETS1-2.g6 in another graph.<br>Existing grade 10 retained; universe band starts in grade 9. |
 | `ngss.HS-LS2-4` | `u.science.ngss.hs-ls2-4` | `HS-LS2-4` | 10 | biology | `ngss.HS-LS1-5` | Use trophic-level mass and energy data to calculate transfer fractions between levels, distinguish carbon recycling through decomposers from energy transfer to surroundings, and label both pathways in a model. | band_scope_sequence_pending<br>Existing grade 10 retained; universe band starts in grade 9. |
 | `ngss.HS-PS1-7` | `u.science.ngss.hs-ps1-7` | `HS-PS1-7` | 10 | chemistry | `ngss.HS-PS1-1` | Balance a supplied reaction equation, tally atoms of each element before and after, and check that reactant and product mass totals match using given molar masses. | band_scope_sequence_pending<br>subdomain_mapping_soft<br>Existing grade 10 retained; universe band starts in grade 9. |
 | `ngss.HS-PS3-1` | `u.science.ngss.hs-ps3-1` | `HS-PS3-1` | 10 | physics | `ngss.HS-PS2-1` | Use a spreadsheet to calculate the change in one component of a system from the measured energy changes of other components when no energy crosses the system boundary. | band_scope_sequence_pending<br>subdomain_mapping_soft<br>scope_conflict: The existing model assumes no energy crosses the boundary. The .boundary draft covers nonzero transfers.<br>Existing grade 10 retained; universe band starts in grade 9. |
@@ -137,4 +137,10 @@ An independent adversarial pass checked the draft skills and changed legacy evid
 
 The Wave 2 post-fix report counted 69 of 71 Grade 9 band-start entries as
 skill-complete. The later shared HS-ETS1-3 mapping raises the count to 70.
-HS-ETS1-2 still requires evidence of a design that integrates the parts.
+The shared HS-ETS1-2 draft skill brings this count to 71 of 71.
+
+The Grade 10 draft skill `ngss.HS-ETS1-2.integrated-design` links both
+identical HS-ETS1-2 universe entries. Its evidence requires decomposition,
+connections between parts and an integrated design checked against the brief.
+The existing decomposition skills retain their scope. This draft mapping is
+for authoring coverage and remains pending D-24 review.

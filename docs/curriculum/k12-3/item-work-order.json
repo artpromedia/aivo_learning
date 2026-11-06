@@ -2,12 +2,12 @@
   "kind": "aivo.k12-3-item-work-order/1",
   "note": "Generated from the skill-complete K–12 entries and the v3 draft bank. A null slot still needs an item.",
   "summary": {
-    "skills": 4234,
-    "statements": 6269,
-    "slots": 18807,
-    "drafted": 3348,
+    "skills": 4235,
+    "statements": 6270,
+    "slots": 18810,
+    "drafted": 3351,
     "missing": 15459,
-    "skillLayerBlockedEntries": 2,
+    "skillLayerBlockedEntries": 0,
     "unmappedLegacyIds": 209
   },
   "bySubjectGrade": {
@@ -168,10 +168,10 @@
       "drafted": 21
     },
     "engineering|10": {
-      "skills": 6,
-      "statements": 6,
-      "slots": 18,
-      "drafted": 0
+      "skills": 7,
+      "statements": 7,
+      "slots": 21,
+      "drafted": 3
     },
     "engineering|11": {
       "skills": 7,
@@ -1254,20 +1254,7 @@
       "drafted": 0
     }
   },
-  "skillLayerBlockedEntries": [
-    {
-      "entryId": "u.engineering.ngss.hs-ets1-2",
-      "subject": "engineering",
-      "grade": "9",
-      "reason": "no graph skill references this entry (universeRefs)"
-    },
-    {
-      "entryId": "u.science.ngss.hs-ets1-2",
-      "subject": "science",
-      "grade": "9",
-      "reason": "no graph skill references this entry (universeRefs)"
-    }
-  ],
+  "skillLayerBlockedEntries": [],
   "rows": [
     {
       "skillId": "aivo.art.1.build-standing-sculpture",
@@ -96853,6 +96840,26 @@
             "easier": null,
             "on_level": null,
             "harder": null
+          }
+        }
+      ]
+    },
+    {
+      "skillId": "ngss.hs-ets1-2.integrated-design",
+      "subject": "engineering",
+      "gradeBand": "10",
+      "universeRefs": [
+        "u.engineering.ngss.hs-ets1-2",
+        "u.science.ngss.hs-ets1-2"
+      ],
+      "statements": [
+        {
+          "index": 0,
+          "text": "Break a complex design problem into smaller problems, specify how the parts connect, and combine compatible component designs into a complete solution that meets stated requirements.",
+          "slots": {
+            "easier": "k12.v3.ngss.hs-ets1-2.integrated-design.e0.easier",
+            "on_level": "k12.v3.ngss.hs-ets1-2.integrated-design.e0.on_level",
+            "harder": "k12.v3.ngss.hs-ets1-2.integrated-design.e0.harder"
           }
         }
       ]

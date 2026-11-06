@@ -62443,6 +62443,66 @@
       }
     },
     {
+      "itemKey": "k12.v3.ngss.hs-ets1-2.integrated-design.e0.easier",
+      "skillId": "ngss.hs-ets1-2.integrated-design",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "10",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A school needs a cart to move boxes through a 78 cm doorway. The tray must carry 12 kg. A strap must hold the boxes in place. The tray and strap stay within the base width. The cap is $120. Base A is 72 cm wide, has tray slots 30 cm apart, and costs $55. Base B is 82 cm wide, has slots 25 cm apart, and costs $45. Tray P fits 30 cm slots, holds 15 kg, has loop mounts, and costs $48. Tray Q fits 30 cm slots, holds 10 kg, has loop mounts, and costs $35. Tray R fits 25 cm slots, holds 15 kg, has ring mounts, and costs $44. A fitted tray and its secured load stay within the base width. The loop strap costs $15 and the ring strap costs $12. Split the cart problem into smaller jobs. Use a labeled sketch, notes, or your communication device to show which parts you would join, where they connect, and how the full cart meets the four rules.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I split the job into getting through the doorway, holding the box weight, and keeping the load in place. I put Tray P into Base A's 30 cm slots and attach the loop strap to the tray's loop mounts so it goes over the boxes. The cart base is 72 cm wide, the tray holds 15 kg, and the strap matches its mounts. The three parts cost $55 + $48 + $15 = $118, under $120.",
+        "criteria": [
+          "Breaks the design into manageable jobs that address passage, support, and load retention.",
+          "Connects Base A to Tray P by the 30 cm slots and connects the loop strap to Tray P's loop mounts to hold the load.",
+          "Checks all four rules using the supplied width, tray rating, compatible strap, and $118 total. Accepts equivalent labeled diagrams, notes, or AAC responses."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.hs-ets1-2.integrated-design.e0.on_level",
+      "skillId": "ngss.hs-ets1-2.integrated-design",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "10",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A school greenhouse needs a system to save at least 24 liters of rain for plants and keep overflow off its path. The roof outlet is 25 mm. A test storm supplies 42 liters in all and up to 8 liters per minute. The tank starts empty. Pipe A costs $32, has a 25 mm inlet and outlet, and carries up to 6 liters per minute. Pipe B costs $45, has a 25 mm inlet and 32 mm outlet, and carries up to 10 liters per minute. The 30-liter tank costs $95 and has a 32 mm inlet. The 45-liter tank costs $110 and has a 25 mm inlet. Both tanks have built-in overflow ports and accept 10 liters per minute. Either overflow kit fits either tank. One kit costs $36 and leads to a gravel bed that can take 20 liters in all at up to 10 liters per minute. A $10 kit leads to the path. The cap is $180. Make one plan. Label the smaller problems, show how the parts connect, and explain which pipe you would choose and why. Give the results you would expect in a full storm test. Use notes, a flow chart, or your communication device.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I split the system into carrying runoff, storing water, and sending excess water to a safe place. Pipe B fits the 25 mm roof outlet and its 32 mm outlet fits the 30-liter tank. I connect the gravel-bed kit to the tank's overflow port. Pipe A fits the roof but cannot carry the 8 liters per minute peak. The planned system costs $45 + $95 + $36 = $176. In the test, the full inflow fits the pipe and tank ratings. The tank keeps 30 liters, above the 24-liter target. The remaining 12 liters go to the gravel bed, within its volume and flow limits, and none go to the path.",
+        "criteria": [
+          "Identifies separate problems for routing incoming water, storing water, and directing overflow.",
+          "Shows a continuous path from the 25 mm roof outlet through Pipe B to the 32 mm inlet of the 30-liter tank and from the overflow port to the gravel-bed kit. Uses both size and peak flow to explain the pipe choice.",
+          "Checks the integrated plan against the cap and gives expected results of a full test: $176, 30 liters stored, 12 liters to the gravel bed within its ratings, and no flow to the path."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.hs-ets1-2.integrated-design.e0.harder",
+      "skillId": "ngss.hs-ets1-2.integrated-design",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "10",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A research shed needs a heat warning for each of two seed cabinets. Staff must know which cabinet got too warm or lost its sensor link. The system must work for six hours during a power cut. Cabinet A sends a 5 V signal. Cabinet B sends a 12 V signal. The two sensors use 3 W in all. A two-input hub uses 3 W and takes only 5 V signals. It marks each input separately and sends distinct heat and lost-link alerts to its display. An adapter changes the 12 V signal to 5 V, carries heat and link status, and uses 1 W. The display uses 2 W. Two backup packs provide either 54 Wh or 72 Wh of usable energy and can supply all the required voltages. The 54 Wh pack costs less. All loads run for the whole cut. First, design the system with the least costly pack that meets the rules. Label the smaller problems and how their solutions connect. Then revise the plan if the only available display uses 4 W. Show which part you would change and why. Describe a test that checks the final system's power, cabinet labels, and lost-link alerts. You can use a diagram, short notes, or your communication device.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I separate sensor connections, alert reporting, and backup power. Cabinet A goes straight to hub input A at 5 V. Cabinet B goes through the 12 V to 5 V adapter to input B, with both alert types preserved. The hub sends the cabinet label and alert type to the display. Initially the pack feeds the sensors, hub, adapter, and display at 3 + 3 + 1 + 2 = 9 W. Six hours takes 54 Wh, so the 54 Wh pack meets the model at lower cost. The new display raises the load to 11 W, requiring 66 Wh. I use the 72 Wh pack and keep the signal routes. On backup power I simulate a high reading separately for A and B and then disconnect each sensor link in turn. The display should name the correct cabinet and distinguish heat from a lost link. The system should still show both kinds of alert at the six-hour mark.",
+        "criteria": [
+          "Breaks the design into sensor signal routing, alert reporting, and backup power. Shows distinct labeled paths through the hub, with an adapter on B that retains both heat and link status.",
+          "Integrates backup power for all parts and calculates 54 Wh for the original display and 66 Wh for the replacement. Selects the 54 Wh pack initially and the 72 Wh pack after the change.",
+          "Describes an end-to-end test on backup power with both heat and lost-link events, the correct cabinet label and alert type, and operation through six hours."
+        ]
+      }
+    },
+    {
       "itemKey": "k12.v3.ngss.hs-ets1-3.stem.e0.easier",
       "skillId": "ngss.hs-ets1-3.stem",
       "evidenceStatement": 0,

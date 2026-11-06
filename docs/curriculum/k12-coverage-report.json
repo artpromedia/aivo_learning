@@ -51819,16 +51819,17 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.hs-ets1-2.integrated-design"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -110109,16 +110110,17 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.hs-ets1-2.integrated-design"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true

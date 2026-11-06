@@ -15,6 +15,22 @@ export const k12w2Engineering9To12: SkillGraph = {
   subject: "stem_engineering",
   gradeBand: "9",
   skills: [
+    // Graph-local entry point: the legacy HS-ETS1-2 nodes cover decomposition in other graphs.
+    {
+      id: "ngss.HS-ETS1-2.integrated-design",
+      title: "Integrate solutions to a complex design problem",
+      description: "I can break a complex design problem into smaller problems and combine compatible designs into one solution.",
+      subject: "stem_engineering",
+      gradeBand: "10",
+      frameworkRefs: [{ framework: "NGSS-Engineering", code: "HS-ETS1-2" }],
+      prerequisites: [],
+      subDomain: "developing-solutions",
+      universeRefs: ["u.engineering.ngss.hs-ets1-2", "u.science.ngss.hs-ets1-2"],
+      evidenceStatements: [
+        "Break a complex design problem into smaller problems, specify how the parts connect, and combine compatible component designs into a complete solution that meets stated requirements.",
+      ],
+      entryPoint: true,
+    },
     // Graph-local entry point: Circuit symbols and meter setup are in aivo.engineering.4.draw-then-build and aivo.engineering.6.use-multimeter.
     {
       id: "aivo.engineering.9.breadboard-from-schematic",

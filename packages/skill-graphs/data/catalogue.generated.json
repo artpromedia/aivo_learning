@@ -94484,6 +94484,30 @@
       "source": "NGSS — Next Generation Science Standards, High School performance expectations (2013) (seed ngss-science-9-12, original id ngss.HS-ETS1-2)"
     },
     {
+      "id": "ngss.hs-ets1-2.integrated-design",
+      "subject": "engineering",
+      "gradeBand": "10",
+      "label": "Integrate solutions to a complex design problem",
+      "summary": "I can break a complex design problem into smaller problems and combine compatible designs into one solution.",
+      "prerequisites": [],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS-Engineering",
+          "code": "HS-ETS1-2"
+        }
+      ],
+      "subDomain": "developing-solutions",
+      "universeRefs": [
+        "u.engineering.ngss.hs-ets1-2",
+        "u.science.ngss.hs-ets1-2"
+      ],
+      "evidenceStatements": [
+        "Break a complex design problem into smaller problems, specify how the parts connect, and combine compatible component designs into a complete solution that meets stated requirements."
+      ],
+      "entryPoint": true,
+      "source": "NGSS-Engineering — K12-2 Wave 2 — authored against data/k12-universe/engineering.json; ai_drafted, reviewer null (seed k12w2-engineering-9-12, original id ngss.HS-ETS1-2.integrated-design)"
+    },
+    {
       "id": "ngss.hs-ets1-2.stem",
       "subject": "engineering",
       "gradeBand": "10",
@@ -99184,6 +99208,7 @@
         "ngss.engineering.2.ets1",
         "ngss.engineering.k.ets1",
         "ngss.hs-ets1-1.stem",
+        "ngss.hs-ets1-2.integrated-design",
         "ngss.hs-ets1-2.stem",
         "ngss.hs-ets1-3.stem",
         "ngss.hs-ets1-4.stem",

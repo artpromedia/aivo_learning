@@ -23,6 +23,7 @@
 {"passage":"Break an angled force into components: I can turn the pull along a slanted truss bar into arrows along two axes.","aliases":["aivo.engineering.9.resolve-member-forces"]}
 {"passage":"Fit a roof truss to a model span: I can choose a model truss layout that fits the distance between its supports and the specified roof height.","aliases":["aivo.engineering.9.size-roof-truss"]}
 {"passage":"Analyze a global challenge for major problems: I can analyze a major global challenge to specify qualitative and quantitative criteria and constraints.","aliases":["ngss.hs-ets1-1.stem"]}
+{"passage":"Integrate solutions to a complex design problem: I can break a complex design problem into smaller problems and combine compatible designs into one solution.","aliases":["ngss.hs-ets1-2.integrated-design"]}
 {"passage":"Decompose a complex problem into solvable parts: I can decompose a major global challenge into smaller, solvable engineering problems.","aliases":["ngss.hs-ets1-2.stem"]}
 {"passage":"Evaluate a solution to a complex problem: I can evaluate a solution against criteria including cost, safety, reliability, aesthetics, and impact.","aliases":["ngss.hs-ets1-3.stem"]}
 {"passage":"Use a computer simulation to model a complex system: I can use a computer simulation to model how a complex system responds to design changes.","aliases":["ngss.hs-ets1-4.stem"]}

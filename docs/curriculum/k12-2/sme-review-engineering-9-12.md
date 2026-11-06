@@ -4,9 +4,9 @@
 
 Universe `data/k12-universe/engineering.json`. Work order `manifest-engineering-9-12.json`.
 
-28 universe entries. 27 are mapped for full skill-layer coverage. 24 new draft skills and 4 existing nodes with draft annotations.
+28 universe entries. 28 are mapped for full skill-layer coverage. 25 new draft skills and 4 existing nodes with draft annotations.
 
-- Grade 9: 9 of 10 entries have draft evidence for full scope.
+- Grade 9: 10 of 10 entries have draft evidence for full scope.
 - Grade 10: 6 of 6 entries have draft evidence for full scope.
 - Grade 11: 6 of 6 entries have draft evidence for full scope.
 - Grade 12: 6 of 6 entries have draft evidence for full scope.
@@ -16,11 +16,11 @@ Universe `data/k12-universe/engineering.json`. Work order `manifest-engineering-
 - Existing .stem nodes carry engineering ETS1. The HS-ETS1-3 .stem node also covers the identical science performance expectation through a shared universe reference. Both node families keep their ids, descriptions, prerequisites and grade placements.
 - Circuit tasks use teacher-approved low-voltage equipment or equivalent simulations. Model design and loading tasks use classroom materials and do not supply construction or occupancy specifications.
 
-## Uncovered content
+## Resolved design integration gap
 
 | Entry | Reason |
 |---|---|
-| `u.engineering.ngss.hs-ets1-2` | Existing engineering and science code families evidence decomposition. A coordinated solution design is not described by either node. Hold that clause for D-24 rather than adding a third near-duplicate code skill. |
+| `u.engineering.ngss.hs-ets1-2` | Existing engineering and science code families evidence decomposition. A coordinated solution design is not described by either node. The shared draft integration skill below covers the complete expectation. |
 
 ## Existing skills with annotation-only additions
 
@@ -29,7 +29,7 @@ Existing ids, titles, descriptions, framework references, prerequisites and grap
 | Skill | Universe entries | Code | Grade | Sub-domain | Prerequisites | Evidence | Flags |
 |---|---|---|---|---|---|---|---|
 | `ngss.HS-ETS1-1.stem` | `u.engineering.ngss.hs-ets1-1` | `HS-ETS1-1` | 9 | defining-problems | `ngss.MS-ETS1-1` | From a packet on drinking-water access, write a measurable capacity target, a maintainability requirement, a fixed resource cap and a limit on specialized training. Annotate which documented community need supports each choice. | band_scope_sequence_pending<br>subdomain_mapping_soft |
-| `ngss.HS-ETS1-2.stem` | Held for full coverage | `HS-ETS1-2` | 10 | developing-solutions | `ngss.HS-ETS1-1.stem` | For a distributed flood warning problem, draw a task map separating measurement, message transmission and delivery, stating the required input and output for each subproblem. | band_scope_sequence_pending<br>subdomain_mapping_soft<br>duplicate_coverage: Plain science node covers the same code in its subject.<br>scope_conflict: This node decomposes the problem; proposing a coordinated design remains open.<br>Existing grade 10 retained; universe band starts in grade 9. |
+| `ngss.HS-ETS1-2.stem` | Full scope mapped to `ngss.HS-ETS1-2.integrated-design` | `HS-ETS1-2` | 10 | developing-solutions | `ngss.HS-ETS1-1.stem` | For a distributed flood warning problem, draw a task map separating measurement, message transmission and delivery, stating the required input and output for each subproblem. | band_scope_sequence_pending<br>subdomain_mapping_soft<br>duplicate_coverage: Plain science node covers the same code in its subject.<br>scope_conflict: This node decomposes the problem; the shared draft skill covers coordinated design.<br>Existing grade 10 retained; universe band starts in grade 9. |
 | `ngss.HS-ETS1-3.stem` | `u.engineering.ngss.hs-ets1-3`, `u.science.ngss.hs-ets1-3` | `HS-ETS1-3` | 11 | testing-optimizing | `ngss.HS-ETS1-2.stem` | Use a ranked rubric to evaluate a rural transport proposal against cost, safety, reliability, appearance and documented community, cultural and environmental priorities, explaining which trade-off most affects the recommendation by annotation or AAC. | band_scope_sequence_pending<br>subdomain_mapping_soft<br>duplicate_coverage: Plain science node covers the same code in its subject.<br>Existing grade 11 retained; universe band starts in grade 9. |
 | `ngss.HS-ETS1-4.stem` | `u.engineering.ngss.hs-ets1-4` | `HS-ETS1-4` | 12 | developing-solutions | `ngss.HS-ETS1-3.stem`, `ngss.MS-ETS1-4` | In a coupled runoff and traffic simulation, change one drainage feature and compare each system’s outputs before and after the change. Trace how modeled road closures alter travel, then check the new result against the stated performance and cost limits. | band_scope_sequence_pending<br>subdomain_mapping_soft<br>duplicate_coverage: Plain science node covers the same code in its subject.<br>Existing grade 12 retained; universe band starts in grade 9. |
 
@@ -68,10 +68,16 @@ An independent draft audit scanned every new skill and changed evidence statemen
 
 | Severity | Finding and resolution |
 |---|---|
-| Block | A partial HS-ETS1-2 annotation made the report count the whole entry even though the legacy .stem description teaches decomposition. Removed the universe link and kept the scoped evidence. The missing coordinated design remains in the uncovered table for D-24. |
+| Block | A partial HS-ETS1-2 annotation made the report count the whole entry even though the legacy .stem description teaches decomposition. Removed the universe link and kept the scoped evidence. The shared draft integration skill now covers the complete expectation. |
 | Block | The capacitor cue assumed a zero starting reading. The trial now begins near zero and measures about 63 percent of the total rise to compare with RC. [OpenStax, RC Circuits](https://openstax.org/books/university-physics-volume-2/pages/10-5-rc-circuits) |
 | Block | The tensile example equated peak force with force at fracture. It now ranks nominal peak stress from the original section and records limitations. The column example now compares nominal failure stress with a supplied crushing limit and checks the observed mode. [National Bureau of Standards, Circular 73](https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular73.pdf) |
 | Block | The electronics capstone omitted an explicit build, and the structures capstone did not tie acceptance to a written brief. Both now require a build and observable test evidence against the brief. |
 | Note | Clarified qualitative and quantitative design limits for HS-ETS1-1 and the within-system and cross-system outcomes of the HS-ETS1-4 simulation. Named the K–8 skills behind each graph-local entry point. |
 
-Coverage recount by universe grade is 9 of 10 in grade 9 and 6 of 6 in each of grades 10–12, for 27 of 28. Existing ids, descriptions, titles, prerequisites and framework references were preserved.
+Coverage recount by universe grade is 10 of 10 in grade 9 and 6 of 6 in each of grades 10–12, for 28 of 28. Existing ids, descriptions, titles, prerequisites and framework references were preserved.
+
+The Grade 10 draft skill `ngss.HS-ETS1-2.integrated-design` links both
+identical HS-ETS1-2 universe entries. Its evidence requires decomposition,
+connections between parts and an integrated design checked against the brief.
+The existing decomposition skills retain their scope. This draft mapping is
+for authoring coverage and remains pending D-24 review.
