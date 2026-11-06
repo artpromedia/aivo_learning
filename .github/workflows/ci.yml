@@ -230,6 +230,18 @@ jobs:
       - name: Assessment bank validation gate
         run: pnpm assessment:bank:validate
 
+      # K-T1 content language variants: every English string in skills,
+      # placement items, lesson templates, content packs and scenes has a
+      # translation role; the per-locale variant files keep the status
+      # machine (a reviewed variant needs the review console's reviewer),
+      # their English source hashes and never-translate spans; the nine
+      # locale manifests exist. See docs/i18n/kt1-content-variants-design.md.
+      - name: Content language variants gate (K-T1)
+        run: |
+          pnpm turbo build --filter=@aivo/content-variants... --filter=@aivo/lesson-shell...
+          pnpm i18n:content-variants
+          pnpm i18n:content-variants:test
+
       # Resolve the web pod's EFFECTIVE environment the way the kubelet will
       # (Deployment envFrom refs against the ConfigMaps in the same
       # kustomization) and assert every var the web server reads is present.
