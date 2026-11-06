@@ -36,6 +36,7 @@ import { assessmentBankVersions, assessmentBankItems } from "@aivo/db";
 import type { DiscoverySectionKey } from "@aivo/aivo-intelligence-contracts";
 import { makeSnapshot, type BankSnapshot, type ScoredBankItem, type SnapshotItemRole } from "./baseline-bank.js";
 import { difficultyForItem } from "./baseline-difficulty.js";
+import { snapshotContentLanguage } from "./placement-locale.js";
 import {
   assessBankCoverage,
   assessCoverageBlueprint,
@@ -286,7 +287,13 @@ export async function loadFrozenBank(
 
 /* ------------------------ Serving eligibility ---------------------------- */
 
-/** The language every snapshot is served in (`makeSnapshot({ contentLanguage })` below). */
+/**
+ * The source language items are authored in, and so the language every
+ * snapshot is served in today: the snapshot's `contentLanguage` is decided per
+ * subject by the locale certification gate (`snapshotContentLanguage`,
+ * K-T0), which serves the source language until a subject's placement items
+ * are certified AND reviewed in the learner's language (K-T4).
+ */
 export const SERVED_CONTENT_LANGUAGE = "en";
 
 /**
@@ -387,6 +394,14 @@ export interface BuildFromDbParams {
    * is refused, never guessed.
    */
   selectionVersion?: BaselineSelectionVersion | (string & {});
+  /**
+   * K-T0: the learner's instruction language, when the caller resolved it.
+   * Absent = not resolved (every caller today; K-T4 passes it), so the
+   * placement gate is asked for the source language. Either way the
+   * snapshot's `contentLanguage` comes from the gate, which serves English
+   * until a subject's placement items are reviewed in that language.
+   */
+  instructionalLocale?: string | null;
 }
 
 /**
@@ -526,7 +541,7 @@ export async function buildBaselineSnapshotFromDb(
   return makeSnapshot({
     bankId: BASELINE_BANK_ID,
     bankVersion: bank.version,
-    contentLanguage: "en",
+    contentLanguage: snapshotContentLanguage(items, params.instructionalLocale),
     items,
     bankContentHash: bank.contentHash,
   });
@@ -695,7 +710,7 @@ function buildDiscoverySnapshot(
   const snapshot = makeSnapshot({
     bankId: BASELINE_BANK_ID,
     bankVersion: bank.version,
-    contentLanguage: "en",
+    contentLanguage: snapshotContentLanguage(items, params.instructionalLocale),
     items,
     bankContentHash: bank.contentHash,
   });

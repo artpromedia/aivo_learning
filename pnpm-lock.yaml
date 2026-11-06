@@ -1724,6 +1724,9 @@ importers:
       '@aivo/brand':
         specifier: workspace:*
         version: link:../../packages/brand
+      '@aivo/content-pack':
+        specifier: workspace:*
+        version: link:../../packages/content-pack
       '@aivo/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -2516,6 +2519,9 @@ importers:
       '@aivo/brand':
         specifier: workspace:*
         version: link:../../packages/brand
+      '@aivo/content-pack':
+        specifier: workspace:*
+        version: link:../../packages/content-pack
       '@aivo/db':
         specifier: workspace:*
         version: link:../../packages/db

@@ -193,6 +193,9 @@ import {
   withholdWholeLearnerSteps,
 } from "../services/whole-learner-policy.js";
 import {
+  contentLocaleOfSource,
+  lessonSubjectsFor,
+  reconcileServedContentLocale,
   resolveInstructionalLanguageState,
   type InstructionalLanguageState,
 } from "../services/instructional-locale.js";
@@ -1525,12 +1528,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // Resolved ONCE, before any gate can return, so EVERY prepare outcome
     // carries the language state. That is what makes a silent English
     // fallback structurally impossible rather than merely discouraged: there
-    // is no response shape without the field.
-    const languageState = await resolveInstructionalLanguageState(db, {
+    // is no response shape without the field. K-T0: decided per subject of
+    // this tutor by the locale certification gate; `let` because the served
+    // content's own language is reconciled into it after composition.
+    let languageState = await resolveInstructionalLanguageState(db, {
       learnerId,
       tenantId,
       clientLocale: body.locale ?? null,
       log: request.log,
+      subjects: lessonSubjectsFor(tutorSlug),
     });
     if (
       languageState.clientLocale &&
@@ -1550,7 +1556,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         "client chrome locale differs from the learner's instructional locale (instruction wins)",
       );
     }
-    /** The locale the served words are actually in. Today always English. */
+    /**
+     * The locale the gate allows for this tutor's subject(s); every content
+     * cache key and matrix lookup below is keyed by it. Today always English.
+     */
     const servedLocale = languageState.servedLocale;
 
     // Every prepare outcome funnels through here, so this is the one seam
@@ -3433,6 +3442,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       return state("tutor_unavailable", { stateContext: { reason: "composition_failed" } });
     }
 
+    // K-T0: the language state describes the lesson actually composed. An
+    // authored template is the English source (no localized template
+    // variant exists until K-T1), so a gate that allowed the learner's
+    // language still reports English, and why, when that is what served.
+    // A no-op today: the gate allows only English.
+    languageState = reconcileServedContentLocale(
+      languageState,
+      contentLocaleOfSource(provenance.contentSource, servedLocale),
+    );
+    /** The locale the composed lesson's words are actually in. */
+    const servedContentLocale = languageState.servedLocale;
+
     // Measured readability of the SERVED script (migration 0232): computed
     // over the composed lesson's learner-facing prose. Best effort — a
     // failed measurement persists null (honestly unknown), never a guess
@@ -3508,7 +3529,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // BX01: an authored template annotated with the planner's target
         // graph skill binds as target/bridge instead of unbound.
         graphSkillIds: servedGraphSkillIds,
-        locale: servedLocale,
+        locale: servedContentLocale,
         contentSource: provenance.contentSource,
         measuredReadabilityGrade: persistedReadability,
         citedSourceIds: servedBundleTemplate
@@ -3894,7 +3915,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             tutorSlug,
             objectiveId: prep.objectiveId || null,
             grade: gradeLevel ?? null,
-            locale: servedLocale,
+            locale: servedContentLocale,
             readinessEtag,
           },
           sourceService: "learning-svc",
@@ -3969,7 +3990,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           contentSource: provenance.contentSource,
           contentVersion: servedVariant?.contentVersion ?? String(composed.lessonVersion),
           // The language the served script is actually written in.
-          contentLocale: servedLocale,
+          contentLocale: servedContentLocale,
           actualReadability: persistedReadability,
           readabilityBand: persistedReadability != null ? readabilityBandFor(persistedReadability) : null,
           // Devin WS1 (0306): the contract the plan was bound to and the
@@ -4095,7 +4116,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // Storyboard composition is English-only; passing the SERVED
             // locale keeps the asset row's locale column truthful about the
             // language of the narration it stores.
-            locale: servedLocale,
+            locale: servedContentLocale,
             tutor: { slug: identity.slug as never, name: identity.name, emoji: identity.emoji },
             accessibility: { audioDescriptionPreferred },
             log: request.log,

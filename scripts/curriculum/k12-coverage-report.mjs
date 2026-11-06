@@ -32,6 +32,7 @@
  * separately (never as complete); k12-exclusions.proposed.json is listed
  * for visibility only.
  */
+import { renderTranslationCoverageMarkdown, translationCoverageSection } from "./k12-translation-coverage.mjs";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -306,6 +307,7 @@ async function main() {
     incompleteEntryIds: incomplete.map((r) => r.id),
     servableUnderAuthoredOnly: servable,
     readiness: readinessNote,
+    translation: await translationCoverageSection({ repoRoot: REPO_ROOT, skills, templates }),
     entries: perEntry,
   };
 
@@ -395,6 +397,7 @@ function renderMarkdown(report) {
       lines.push(`| ${subject} | ${grade} | ${cell.tutor} | ${cell.inGuardTemplates} |`);
     }
   }
+  lines.push(...renderTranslationCoverageMarkdown(report.translation));
   return lines.join("\n") + "\n";
 }
 

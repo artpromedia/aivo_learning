@@ -56,10 +56,21 @@
       "types": "./dist/nova-diagram.d.ts",
       "import": "./dist/nova-diagram.js",
       "default": "./dist/nova-diagram.js"
+    },
+    "./locale-certification": {
+      "types": "./dist/locale-certification.d.ts",
+      "import": "./dist/locale-certification.js",
+      "default": "./dist/locale-certification.js"
+    },
+    "./server/locale-certification": {
+      "types": "./dist/server/locale-certification-registry.d.ts",
+      "import": "./dist/server/locale-certification-registry.js",
+      "default": "./dist/server/locale-certification-registry.js"
     }
   },
   "files": [
     "dist",
+    "data/locale-certification",
     "package.json"
   ],
   "scripts": {
