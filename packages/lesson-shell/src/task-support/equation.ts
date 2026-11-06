@@ -46,7 +46,7 @@ function tokenize(src: string, locale?: NumeralLocaleContext): Tok[] {
   // number is read by the shared normaliser ("2,5" in de). An unreadable
   // number is a syntax error — the rubric records `uncertain`, never wrong.
   const localized = isNonEnglishNumeralContext(locale);
-  const s = (localized ? foldNumeralInput(src, locale!) : src).trim();
+  const s = (localized ? foldNumeralInput(src) : src).trim();
   while (i < s.length) {
     const c = s[i];
     if (/\s/.test(c)) {

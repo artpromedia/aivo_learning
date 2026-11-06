@@ -50,12 +50,13 @@ const APPROVED_DIGITS: readonly NumeralDigitScript[] = ["arab", "arabext", "full
 
 /**
  * Fold approved digits and sign/space variants. With a non-English language
- * input (K-T3) the locale's own digits (Devanagari for `hi`), full-width IME
- * punctuation and RTL bidi marks are folded first, through the shared
- * normaliser; without one this is the original fold, character for character.
+ * input (K-T3) every digit script the platform reads (Devanagari, Bengali …),
+ * full-width IME forms and RTL bidi marks are folded first, through the
+ * shared normaliser; without one this is the original fold, character for
+ * character.
  */
 function normalize(raw: string, locale?: NumeralLocaleContext): string {
-  const text = locale ? foldNumeralInput(raw, locale) : raw;
+  const text = locale ? foldNumeralInput(raw) : raw;
   return foldDigitScripts(text, APPROVED_DIGITS)
     .replace(/−/g, "-")
     .replace(/[\u00a0\u202f]/g, " ")

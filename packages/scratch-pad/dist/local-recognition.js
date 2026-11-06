@@ -37,8 +37,8 @@ export function recognizeSnapshotLocal(input) {
                         match = raw.some((e) => localeNumeralsEqual(text, e, locale) === true);
                     }
                     else if (input.recognitionType === "math_expression") {
-                        const folded = norm(foldNumeralInput(text, locale));
-                        match = raw.some((e) => norm(foldNumeralInput(e, locale)) === folded);
+                        const folded = norm(foldNumeralInput(text));
+                        match = raw.some((e) => norm(foldNumeralInput(e)) === folded);
                     }
                 }
                 return {

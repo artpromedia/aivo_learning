@@ -19,7 +19,7 @@ export interface LocalRecognitionInput {
      * K-T3: the locale the expected answer is written in, and the learner's
      * response language. With a non-English locale a typed `number` is matched
      * by value in that locale and a typed `math_expression` after folding native
-     * digits. Absent or English: the exact match, unchanged.
+     * digits and full-width forms. Absent or English: the exact match, unchanged.
      */
     answerLocale?: string | null;
     inputLocale?: string | null;

@@ -54,8 +54,8 @@ describe("decimal comma with thousands separators (de, fr, es, pt)", () => {
     expect(value("1.234,5", "pt")).toBe(1234.5);
     // French groups with a (narrow) no-break space — every space variant is a group.
     expect(value("1 234,5", "fr")).toBe(1234.5);
-    expect(value("1 234,5", "fr")).toBe(1234.5);
-    expect(value("1 234 567", "fr")).toBe(1234567);
+    expect(value("1\u202f234,5", "fr")).toBe(1234.5);
+    expect(value("1\u00a0234\u00a0567", "fr")).toBe(1234567);
   });
 
   it("never reads a lone grouping mark as a decimal point", () => {
@@ -91,7 +91,7 @@ describe("Arabic-Indic and Eastern Arabic-Indic digits (ar)", () => {
   });
 
   it("strips bidi marks that ride along in RTL input", () => {
-    expect(value("‏١٢٫٥‏", "ar")).toBe(12.5);
+    expect(value("\u200f١٢٫٥\u200f", "ar")).toBe(12.5);
   });
 });
 
@@ -128,15 +128,26 @@ describe("ambiguous input and how the expected answer's locale decides", () => {
     expect(value("12,34", "en")).toBe("ambiguous");
   });
 
-  it("lets the learner's language add digits but never re-read a separator", () => {
+  it("never lets the learner's language re-read a separator", () => {
     // An English item answered by a German speaker: the comma is still English grouping.
     expect(value("1,234", "en", "de")).toBe(1234);
     expect(value("0,5", "en", "de")).toBe("ambiguous");
-    // A Hindi speaker's digits are read in an English item.
+    // A Hindi speaker's digits are read in an English item (digits are never ambiguous).
     expect(value("३", "en", "hi")).toBe(3);
-    expect(value("३", "en")).toBe("invalid");
-    // An Arabic speaker's own decimal mark is unambiguous anywhere.
+    // An Arabic speaker's own decimal mark is unambiguous anywhere; without
+    // an Arabic input locale it is not an English separator.
     expect(value("١٫٥", "en", "ar")).toBe(1.5);
+    expect(value("١٫٥", "en")).toBe("ambiguous");
+  });
+
+  it("folds every digit script lesson-shell normalizeDigits folds (FE-T1), in any locale", () => {
+    for (const locale of ["de", "fr", "es", "pt", "ja", "zh", "ko", "ar", "hi"]) {
+      expect(value("٤٥", locale), locale).toBe(45);
+      expect(value("۴۵", locale), locale).toBe(45);
+      expect(value("४५", locale), locale).toBe(45);
+      expect(value("৪৫", locale), locale).toBe(45);
+      expect(value("４５", locale), locale).toBe(45);
+    }
   });
 
   it("returns a canonical ASCII spelling", () => {
@@ -152,10 +163,11 @@ describe("helpers", () => {
     expect(foldNumeralDigits("٣", "en")).toBe("٣");
   });
 
-  it("folds the full-width ASCII block a ja/zh IME types", () => {
-    expect(foldNumeralInput("１２＋３＝？（ｘ）", { answerLocale: "ja" })).toBe("12+3=?(x)");
-    // Only behind a locale that uses full-width digits.
-    expect(foldNumeralInput("＝", { answerLocale: "de" })).toBe("＝");
+  it("folds the full-width ASCII block a ja/zh IME types, bidi marks and space variants", () => {
+    expect(foldNumeralInput("１２＋３＝？（ｘ）")).toBe("12+3=?(x)");
+    expect(foldNumeralInput("\u200f١٢\u200e")).toBe("12");
+    expect(foldNumeralInput("1\u202f234\u00a0567")).toBe("1 234 567");
+    expect(foldNumeralInput("\u22123")).toBe("-3");
   });
 
   it("compares values in the answer locale; null when a side is unreadable", () => {

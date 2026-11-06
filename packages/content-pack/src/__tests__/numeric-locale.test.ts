@@ -81,7 +81,7 @@ describe("non-English answer locales", () => {
     }
     expect(evaluateSceneAnswer(count, { value: "1.234" }, { answerLocale: "de" })).toBe("correct");
     expect(evaluateSceneAnswer(count, { value: "1 234" }, { answerLocale: "fr" })).toBe("correct");
-    expect(evaluateSceneAnswer(count, { value: "1 234" }, { answerLocale: "fr" })).toBe("correct");
+    expect(evaluateSceneAnswer(count, { value: "1\u202f234" }, { answerLocale: "fr" })).toBe("correct");
   });
 
   it("folds Arabic-Indic, full-width and Devanagari digits", () => {

@@ -8,7 +8,7 @@
  */
 import type { SceneSpec } from "./scene-spec.js";
 import { assignCorrect, isValidFlowPath, parsePixelText, pixelProgramPasses, type PixelProgram } from "./p7-activities.js";
-import { foldNumeralDigits, isNonEnglishNumeralContext } from "@aivo/i18n-contract/numerals";
+import { foldNumeralInput, isNonEnglishNumeralContext } from "@aivo/i18n-contract/numerals";
 import { interpretNumeric, type NumeralLocaleContext } from "./numeric-interpretation.js";
 import { novaFractionCorrect, novaRepresentationCorrect } from "./nova-math.js";
 import { validProofOrder } from "./math-workbench.js";
@@ -164,7 +164,7 @@ export function evaluateSceneAnswer(scene: SceneSpec, response: SceneResponse, l
       // non-English lesson, in the locale's own digits ("٣" for 3).
       const localized = isNonEnglishNumeralContext(locale);
       const normalize = (v: number | string) =>
-        localized ? foldNumeralDigits(String(v), locale?.answerLocale, locale?.inputLocale).trim() : String(v);
+        localized ? foldNumeralInput(String(v)).trim() : String(v);
       return normalize(response.value) === normalize(answer.correct) ? "correct" : "incorrect";
     }
     case "count": {

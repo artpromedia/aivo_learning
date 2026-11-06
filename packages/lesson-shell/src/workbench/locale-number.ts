@@ -30,9 +30,9 @@ function parseEnglishNumber(input: string, locale: string): LocaleNumberResult {
   const group = parts.find((part) => part.type === "group")?.value;
   let normalized = normalizeDigits(trimmed)
     .replace(/[−﹣]/g, "-")
-    .replace(/[  ]/g, " ")
-    .replace(/٬/g, "")
-    .replace(/٫/g, ".");
+    .replace(/[\u00a0\u202f]/g, " ")
+    .replace(/\u066c/g, "")
+    .replace(/\u066b/g, ".");
 
   if (group) normalized = normalized.split(group).join("");
   if (decimal !== ".") normalized = normalized.split(decimal).join(".");

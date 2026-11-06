@@ -28,7 +28,7 @@ export interface LocalRecognitionInput {
    * K-T3: the locale the expected answer is written in, and the learner's
    * response language. With a non-English locale a typed `number` is matched
    * by value in that locale and a typed `math_expression` after folding native
-   * digits. Absent or English: the exact match, unchanged.
+   * digits and full-width forms. Absent or English: the exact match, unchanged.
    */
   answerLocale?: string | null;
   inputLocale?: string | null;
@@ -87,8 +87,8 @@ export function recognizeSnapshotLocal(input: LocalRecognitionInput): LocalRecog
           if (input.recognitionType === "number") {
             match = raw.some((e) => localeNumeralsEqual(text, e, locale) === true);
           } else if (input.recognitionType === "math_expression") {
-            const folded = norm(foldNumeralInput(text, locale));
-            match = raw.some((e) => norm(foldNumeralInput(e, locale)) === folded);
+            const folded = norm(foldNumeralInput(text));
+            match = raw.some((e) => norm(foldNumeralInput(e)) === folded);
           }
         }
         return {

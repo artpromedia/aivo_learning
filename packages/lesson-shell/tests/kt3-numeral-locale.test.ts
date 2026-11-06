@@ -65,7 +65,12 @@ const wpKey = {
   ],
 };
 
-/** parseLocaleNumber(input, "en") on main before K-T3 (captured from the built package). */
+/**
+ * parseLocaleNumber(input, "en") on main at 3bd31c1f (FE-T1 merged), captured
+ * by running main's own locale-number.ts over these inputs — not the branch.
+ * FE-T1 extended normalizeDigits, so "３" and "३" read as 3 on main; every
+ * other row is unchanged from the pre-FE-T1 table. K-T3 must equal main here.
+ */
 const ENGLISH_PIN: Array<[string, ReturnType<typeof parseLocaleNumber>]> = [
   ["0.5", {"ok": true, "value": 0.5}],
   ["1,234", {"ok": true, "value": 1234}],
@@ -77,8 +82,8 @@ const ENGLISH_PIN: Array<[string, ReturnType<typeof parseLocaleNumber>]> = [
   ["٣", {"ok": true, "value": 3}],
   ["١٫٥", {"ok": true, "value": 1.5}],
   ["۳", {"ok": true, "value": 3}],
-  ["３", {"ok": false, "reason": "invalid"}],
-  ["३", {"ok": false, "reason": "invalid"}],
+  ["３", {"ok": true, "value": 3}],
+  ["३", {"ok": true, "value": 3}],
   ["-2.25", {"ok": true, "value": -2.25}],
   ["−3", {"ok": true, "value": -3}],
   ["﹣4", {"ok": true, "value": -4}],
@@ -94,10 +99,21 @@ const ENGLISH_PIN: Array<[string, ReturnType<typeof parseLocaleNumber>]> = [
   ["10,000.25", {"ok": true, "value": 10000.25}],
   ["٬١٢٣", {"ok": true, "value": 123}],
   ["3/4", {"ok": false, "reason": "invalid"}],
+  ["१२३", {"ok": true, "value": 123}],
+  ["৪৫", {"ok": true, "value": 45}],
+  ["১২.৫", {"ok": true, "value": 12.5}],
+  ["１２．５", {"ok": true, "value": 12.5}],
+  ["１，２３４", {"ok": true, "value": 1234}],
+  ["－３", {"ok": true, "value": -3}],
+  ["१.५", {"ok": true, "value": 1.5}],
+  ["٢٫٥", {"ok": true, "value": 2.5}],
+  ["١٬٢٣٤", {"ok": true, "value": 1234}],
+  ["1\u202f234", {"ok": false, "reason": "invalid"}],
+  ["1\u00a0234", {"ok": false, "reason": "invalid"}],
 ];
 
 describe("parseLocaleNumber: English is unchanged (pin)", () => {
-  it("gives the pre-K-T3 result for every input, for en, en-US and unknown tags", () => {
+  it("gives main's result for every input, for en, en-US, unknown tags and no locale", () => {
     for (const [input, expected] of ENGLISH_PIN) {
       expect(parseLocaleNumber(input, "en"), input).toEqual(expected);
       expect(parseLocaleNumber(input, "en-US"), input).toEqual(expected);
@@ -124,6 +140,14 @@ describe("parseLocaleNumber: other locales", () => {
     expect(parseLocaleNumber("１２．５", "zh")).toEqual({ ok: true, value: 12.5 });
     expect(parseLocaleNumber("१२.५", "hi")).toEqual({ ok: true, value: 12.5 });
     expect(parseLocaleNumber("१,२३,४५६", "hi")).toEqual({ ok: true, value: 123456 });
+  });
+
+  it("accepts every digit script main accepts since FE-T1, in every locale (no regression)", () => {
+    for (const locale of ["de", "fr", "es", "pt", "ja", "zh", "ko", "ar", "hi"]) {
+      for (const digits of ["١٢", "۱۲", "१२", "১২", "１２"]) {
+        expect(parseLocaleNumber(digits, locale), `${locale} ${digits}`).toEqual({ ok: true, value: 12 });
+      }
+    }
   });
 
   it("checks typed answers in each locale", () => {

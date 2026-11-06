@@ -1,7 +1,8 @@
 # K-T3: Language services for each locale, Gate B report
 
 - **Branch:** `claude/kt3-language-services`, started from `origin/main` at
-  `19996a54`.
+  `19996a54`. `origin/main` at `3bd31c1f` (FE-T1) was later merged in with a
+  merge commit; see "Merge with FE-T1" below.
 - **Design note:** `kt3-language-services-design.md`.
 - **Draft PR:** opened by the coordinator.
 - Nothing was merged, deployed, switched on, or run against a shared
@@ -166,10 +167,103 @@
   - It was not run against any model, and no results were recorded.
   - `modelLanguageState` is untouched (`UNAVAILABLE`).
 
+## Merge with FE-T1 (`origin/main` at `3bd31c1f`)
+
+- **The merges:** `origin/main` (FE-T1 `0869b403`, `8e745f58` and the
+  number-entry fix `3bd31c1f`) was merged with a merge commit (no rebase,
+  no force-push). There was no textual conflict.
+- **A second merge, for a fix on main:** main then moved to `56b88a03`, a
+  test-only fix on main that seeds `date_of_birth` as a string. It was
+  merged the same way, because at `3bd31c1f` main's own
+  `whole-learner-policy-resolution.test.ts` failed 7 cases on that fixture.
+  That failure is unrelated to K-T3: the branch does not touch
+  `packages/db` or those tests.
+- **Why the pin failed:** on the merged code, one test failed. It was the
+  K-T3 English pin for `parseLocaleNumber`, on the input `"３"`. FE-T1
+  deliberately extended `normalizeDigits` (now exported) to fold
+  Devanagari, Bengali and full-width digits and `．，－` for every locale.
+  The pin still held the table from before FE-T1.
+
+**The English pin was re-derived from main, not from the branch.**
+- **Method:** main's own `packages/lesson-shell/src/workbench/locale-number.ts`
+  at `3bd31c1f` (`git show 3bd31c1f:…`) was run with tsx over the pin
+  inputs, for `"en"`, `"en-US"`, an unknown tag and no locale. All four give
+  the same table. That output is the new `ENGLISH_PIN` in
+  `packages/lesson-shell/tests/kt3-numeral-locale.test.ts`.
+- **Rows changed by FE-T1 (two):**
+  - `"３"`: `{ ok: false, reason: "invalid" }` → `{ ok: true, value: 3 }`;
+  - `"३"`: `{ ok: false, reason: "invalid" }` → `{ ok: true, value: 3 }`.
+- **Rows added (eleven), from FE-T1's inputs, values from main:**
+  `"१२३"`, `"৪৫"`, `"১২.৫"`, `"１２．５"`, `"１，２３４"`, `"－３"`,
+  `"१.५"`, `"٢٫٥"`, `"١٬٢٣٤"`, and `"1 234"` with a narrow no-break space
+  and with a no-break space.
+- **Confirmed:** K-T3's English result equals main's for every one of the
+  38 inputs, for `en`, `en-US`, an unknown tag and no locale. The branch's
+  English path is main's function body, byte for byte: only its name
+  changed, to `parseEnglishNumber`.
+
+**Digit handling aligned with FE-T1**
+- **The regression found:** main now folds those digit scripts in every
+  locale, so the K-T3 non-English path would have refused a digit main
+  accepts. For example, `parseLocaleNumber("१२", "de")` is 12 on main but
+  was invalid on this branch.
+- **The fix:** the shared normaliser now folds every digit script
+  `normalizeDigits` folds, Bengali included, plus the full-width ASCII forms,
+  in any non-English context. Separators still follow the answer locale.
+- **Tests:** a new test checks all five digit scripts in all nine
+  non-English locales.
+- **Scope:** this changed `numerals.ts` (with its own tests) and the
+  call-site fold in content-pack `scene-answer.ts`,
+  `numeric-interpretation.ts`, lesson-shell `equation.ts` and scratch-pad.
+
+**FE-T1 paths checked against K-T3**
+- `CoordinatePlane` and `PixelProgram` call `parseLocaleNumber` with no
+  locale, which is the English path and identical to main.
+- `wordProblem.ts` `num()` uses main's `normalizeDigits`, which K-T3 leaves
+  untouched, and keeps its lone-decimal-comma rule.
+- `DomainTextField` number fields are web-only text inputs that keep the
+  learner's draft while focused.
+- Their tests (`domainKit.numberEntry.test.tsx`, `wordProblem` and the stage
+  band tests) pass in the web run below.
+
+**Escaped characters**
+- Several files had invisible characters (no-break spaces, bidi marks)
+  written literally where escapes were meant: `numerals.ts`, the English
+  path of `locale-number.ts`, and two test files.
+- They now use `\u` escapes, matching main's `locale-number.ts`.
+  Behaviour is unchanged.
+
+**Results on the merged code**
+
+All runs below are on the merged code. Database suites ran on a recreated
+private Postgres 16 cluster on port 55433, migrated and removed afterwards.
+
+| Check | Result |
+|---|---|
+| `@aivo/i18n-contract`: tsc, vitest | clean; 7 files, 136/136 |
+| eval runner script (tsc) | clean |
+| `@aivo/content-pack` | clean; 23 files, 538/538 |
+| `@aivo/lesson-shell` | clean; 55 files, 613/613. Includes main's `bidi.test.ts` and the re-derived pin. |
+| `@aivo/scoring` | clean; 211/211 |
+| `@aivo/scratch-pad` | clean; 87/87 |
+| `@aivo/stage-runtime` | clean; 58/58 |
+| learning-svc: tsc; full suite without a database | clean; 1115 tests: 685 pass, 430 skip by design, 0 fail |
+| learning-svc on Postgres: answer-route suites (6), `kt3-language-services`, `task-support-runtime`, main's three whole-learner policy suites | 70/70 (after `56b88a03`; see above) |
+| tutor-svc: tsc; full suite without a database | clean; 1272 tests: 1237 pass, 35 skip by design, 0 fail |
+| tutor-svc on Postgres: `kt3-chat-response-language`, `kt3-response-language`, `ix03-contract-answer-withholding` | 12/12 |
+| speech-eval-svc with `DATABASE_URL` | 51/51 |
+| ai-svc (main changed nothing there): `test_kt3_response_language`, `test_prompt_builder`, `test_tutor_chat_multiturn`, `test_generate_request_schemas`, `test_homework_chat_context` | 139 passed |
+| web vitest: `src/components/learner/lesson-shell`, `src/components/learner/stage`, `src/lib` | 308 files, 3566/3566. Includes `domainKit.numberEntry` (7), `DomainTaskMatrix` (22), `p7Activities` (79), `surfaces` (15) and `voiceAvailability` (3). |
+| web `tsc --noEmit` | clean (0 errors) |
+| Repo gates: locale single-registry, unbound-fetch, service workspace entrypoints, source hygiene, placeholder and not-wired exports | pass |
+| Digit parity, fail before | The pre-alignment shared parser (`eb782274`) refused 40 of the 45 digit-and-locale pairs main accepts. The branch accepts all 45. |
+
 ## Changes to existing tests
 
-None were weakened, skipped or deleted, and no existing test file was
-edited. Every new test is in a new file.
+None were weakened, skipped or deleted. No test file that exists on main was
+edited; every K-T3 test is in its own file. After the merge, the English pin
+in K-T3's own `kt3-numeral-locale.test.ts` was re-derived from main's
+function, as described above.
 
 ## Tests and commands
 
@@ -242,9 +336,11 @@ ran in a scratch virtualenv with `services/ai-svc` requirements.
 - **Repo-wide lint and typecheck:** a repo-wide `pnpm turbo typecheck` and
   `pnpm turbo lint` were not run. Each touched package and service was
   typechecked. None of them defines a `lint` script.
-- **App builds:** `apps/web` and `apps/mobile` typechecks and builds were not
-  run, because they need their 34 workspace dependencies built.
-  - Their imports of the changed packages use only additive optional
+- **App builds:**
+  - **Web:** the web typecheck and the web lesson-shell, stage and lib tests
+    were run after the FE-T1 merge (see above). `next build` was not run.
+  - **Mobile:** the mobile typecheck and build were not run.
+  - Mobile imports of the changed packages use only additive optional
     parameters and fields.
   - No app references a changed type (`LocaleNumberResult`,
     `SurfaceScoringSpec`, `NumericInterpretation`, `UseTTSResult`,
@@ -300,14 +396,19 @@ detail.
 
 ## Follow-ups for Devin (frontend)
 
-- **FE-T1:**
-  - Pass the lesson's `languages.instructionLanguage` (not `useLocale()`)
-    to `parseLocaleNumber` and `useTTS`.
-  - Pass `responseLanguage`, or `speechTarget.lang` for Lingua, to
-    `matchVoiceAnswer`.
-  - Replace `Number()` in the domain surface (`surfaces.tsx:407`).
-  - Show the voice-unavailable notice from `useTTS().availability`.
-  - Show `ambiguous` as "check the number", not "invalid".
+- **FE-T1 (what remains after the merge; the voice-unavailable notice and
+  the domain-surface `Number()` replacement are done on main):**
+  - The workbench number inputs still pass `useLocale()` to
+    `parseLocaleNumber`: `MathWorkbench`, `p7Shared`, `SciencePrimitives`,
+    `NovaMathWorkbench` and the mobile equivalents. They should pass the
+    lesson's `languages.instructionLanguage`.
+  - Show `reason: "ambiguous"` as "check the number" rather than the
+    generic invalid message.
+  - If a client adopts `@aivo/stage-runtime` `matchVoiceAnswer` or `useTTS`
+    (no web or mobile code uses them today), pass the response language
+    (or `speechTarget.lang` for Lingua) and the instruction language.
+  - FE-T1's own `useVoiceAvailability` already drives the notice; `useTTS`
+    `availability` is there if the certification state is wanted.
 - **FE-T2:** send `responseLanguage` (the lesson's
-  `languages.responseLanguage`) on tutor chat, homework chat and agent-turn
-  requests.
+  `languages.responseLanguage`) on tutor chat, homework chat and
+  agent-turn requests.

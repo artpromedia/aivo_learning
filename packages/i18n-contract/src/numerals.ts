@@ -9,8 +9,11 @@
  *  - The EXPECTED ANSWER's locale decides how separators are read. "1,234"
  *    is 1234 in `en` and 1.234 in `de`; the learner's UI or response language
  *    never re-reads a separator.
- *  - Digits are never ambiguous, so the learner's response language may add
- *    its native digit script (an `hi` learner typing "३" in an English item).
+ *  - Digits are never ambiguous, so every digit script the platform reads is
+ *    folded in any non-English context: Arabic-Indic, Eastern Arabic-Indic,
+ *    Devanagari, Bengali and full-width — the set lesson-shell
+ *    `normalizeDigits` folds for every locale since FE-T1 — plus the
+ *    full-width ASCII forms a ja/zh IME types.
  *  - A separator the answer locale does not use, or a lone grouping mark that
  *    does not form a group ("1.5" in `de`), is AMBIGUOUS — never silently read
  *    as a different number. Callers treat ambiguous as "please check", never
@@ -29,14 +32,28 @@
 import { normalizeToSupported, type SupportedLocale } from "./index.js";
 
 /** Native digit scripts (CLDR numbering-system ids) folded to ASCII 0-9. */
-export type NumeralDigitScript = "arab" | "arabext" | "deva" | "fullwide";
+export type NumeralDigitScript = "arab" | "arabext" | "deva" | "beng" | "fullwide";
 
 const DIGIT_ZERO: Readonly<Record<NumeralDigitScript, number>> = Object.freeze({
   arab: 0x0660, // Arabic-Indic ٠-٩
   arabext: 0x06f0, // Eastern Arabic-Indic ۰-۹
   deva: 0x0966, // Devanagari ०-९
+  beng: 0x09e6, // Bengali ০-৯
   fullwide: 0xff10, // full-width ０-９
 });
+
+/**
+ * Every digit script folded in a non-English context — the same set as
+ * lesson-shell `normalizeDigits` (FE-T1), so a digit main accepts in any
+ * locale is never refused here.
+ */
+export const NUMERAL_DIGIT_SCRIPTS: readonly NumeralDigitScript[] = Object.freeze([
+  "arab",
+  "arabext",
+  "deva",
+  "beng",
+  "fullwide",
+]);
 
 export interface NumeralConvention {
   locale: SupportedLocale;
@@ -46,7 +63,7 @@ export interface NumeralConvention {
   grouping: readonly string[];
   /** Also accept Indian grouping (1,23,45,678) alongside groups of three. */
   indianGrouping: boolean;
-  /** Native digit scripts accepted besides ASCII. */
+  /** The locale's own native digit scripts (spoken-answer matching uses these). */
   digits: readonly NumeralDigitScript[];
 }
 
@@ -71,7 +88,11 @@ const KNOWN_SEPARATORS = new Set([",", ".", " ", "٫", "٬", "'", "’"]);
 export interface NumeralLocaleContext {
   /** The locale the expected answer is written in (the served content language). */
   answerLocale?: string | null;
-  /** The learner's response language: may add digit scripts, never separators. */
+  /**
+   * The learner's response language. It never re-reads a separator; it only
+   * lets an Arabic speaker's own marks (٫ ٬), which are unambiguous, be read
+   * in any item.
+   */
   inputLocale?: string | null;
 }
 
@@ -92,7 +113,7 @@ export function isNonEnglishNumeralContext(context: NumeralLocaleContext | null 
   });
 }
 
-/** The union of the native digit scripts the given locales use. */
+/** The union of the native digit scripts the given locales use (their own scripts only). */
 export function numeralDigitScriptsFor(...locales: Array<string | null | undefined>): NumeralDigitScript[] {
   const out = new Set<NumeralDigitScript>();
   for (const tag of locales) for (const script of numeralConventionFor(tag).digits) out.add(script);
@@ -110,31 +131,26 @@ export function foldDigitScripts(input: string, scripts: Iterable<NumeralDigitSc
   }).join("");
 }
 
-/** Fold the native digits of every given locale to ASCII. */
+/** Fold the native digits of the given locales (their own scripts only) to ASCII. */
 export function foldNumeralDigits(input: string, ...locales: Array<string | null | undefined>): string {
   return foldDigitScripts(input, numeralDigitScriptsFor(...locales));
 }
 
 /**
- * Fold the characters a locale's keyboard or IME produces to the ASCII forms
- * the parser reads: native digits, full-width ASCII forms (ja/zh IME), every
- * space variant, minus-sign variants, and bidi marks that ride along in RTL
- * input. Separators are kept; only the answer locale may interpret them.
+ * Fold the characters a learner's keyboard or IME produces to the ASCII forms
+ * the parser reads: every digit script in {@link NUMERAL_DIGIT_SCRIPTS}, the
+ * full-width ASCII forms a ja/zh IME types (．，＋＝？（）…, U+FF01–FF5E),
+ * every space variant, minus-sign variants, and bidi marks that ride along in
+ * RTL input. Separators are kept; only the answer locale may interpret them.
+ * Callers use it only behind a non-English language input.
  */
-export function foldNumeralInput(input: string, context: NumeralLocaleContext): string {
-  const scripts = numeralDigitScriptsFor(context.answerLocale, context.inputLocale);
-  let text = foldDigitScripts(input, scripts);
-  if (scripts.includes("fullwide")) {
-    // A ja/zh IME types the whole ASCII block full-width (．，＋＝？（）…):
-    // fold U+FF01–FF5E to U+0021–007E and the ideographic space to a space.
-    text = text
-      .replace(/[\uff01-\uff5e]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
-      .replace(/\u3000/g, " ");
-  }
-  return text
-    .replace(/[‎‏؜]/g, "")
-    .replace(/[−﹣－]/g, "-")
-    .replace(/[    ]/g, " ");
+export function foldNumeralInput(input: string): string {
+  return foldDigitScripts(input, NUMERAL_DIGIT_SCRIPTS)
+    .replace(/[\uff01-\uff5e]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+    .replace(/\u3000/g, " ")
+    .replace(/[\u200e\u200f\u061c]/g, "")
+    .replace(/[\u2212\ufe63\uff0d]/g, "-")
+    .replace(/[\u00a0\u202f\u2009\u2007]/g, " ");
 }
 
 export type LocaleNumeralResult =
@@ -150,7 +166,7 @@ export type LocaleNumeralResult =
 export function parseLocaleNumeral(input: string, context: NumeralLocaleContext = {}): LocaleNumeralResult {
   const convention = numeralConventionFor(context.answerLocale);
   const locale = convention.locale;
-  const text = foldNumeralInput(String(input ?? ""), context).trim();
+  const text = foldNumeralInput(String(input ?? "")).trim();
   if (!text) return { status: "empty", locale };
 
   // The Arabic decimal and grouping marks are unambiguous wherever they

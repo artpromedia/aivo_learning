@@ -1,6 +1,8 @@
 # K-T3: Language services for each locale (Gate A design note)
 
 Base: `origin/main` at `19996a54`. Branch: `claude/kt3-language-services`.
+Later merged with `origin/main` at `3bd31c1f` (FE-T1); see "After the
+FE-T1 merge" at the end.
 Nothing is merged, deployed or switched on. Every change sits behind a
 language input; with English (or no language input) every path below runs
 exactly the code it runs today.
@@ -37,10 +39,10 @@ adds no new language source.
 | 2 | `packages/content-pack/src/scene-answer.ts:155-160` | scene `choice` with numeric options ("may arrive as strings from a number pad") | `String(a) === String(b)`, so `"٣"` never equals `3` | changed |
 | 3 | `scene-answer.ts:188`, `:200` | scene `values` | JS numbers parsed on the client (site 5) | unchanged |
 | 4 | `packages/lesson-shell/src/score.ts:153`, `:186`, `:292`, `:473` | the server verdict and the stored `responseInterpretation`, through sites 1 and 2 | No locale passed | changed (threads the locale) |
-| 5 | `packages/lesson-shell/src/workbench/locale-number.ts:14` `parseLocaleNumber`, `answer-rules.ts:3` `numericAnswerCorrect` | client-side parse of typed numbers before submit | Built from `Intl` parts. Folds Arabic-Indic and Eastern Arabic-Indic digits only. Checked by running it: in `fr`, `"1 234,5"` is invalid (the NBSP is folded before the group split); in `de`, `"1.5"` gives 15; full-width and Devanagari digits are invalid; in `en`, `"12,34"` gives 1234. | changed for non-English only |
+| 5 | `packages/lesson-shell/src/workbench/locale-number.ts:14` `parseLocaleNumber`, `answer-rules.ts:3` `numericAnswerCorrect` | client-side parse of typed numbers before submit | Built from `Intl` parts. Folds Arabic-Indic and Eastern Arabic-Indic digits only. Checked by running it: in `fr`, `"1 234,5"` is invalid (the NBSP is folded before the group split); in `de`, `"1.5"` gives 15; full-width and Devanagari digits are invalid; in `en`, `"12,34"` gives 1234. Since FE-T1 (`3bd31c1f`), `normalizeDigits` also folds Devanagari, Bengali and full-width digits and `．，－` in every locale. | changed for non-English only |
 | 5a | callers of 5 | web: `MathWorkbench.tsx:47`, `p7Shared.tsx:107`, `science/SciencePrimitives.tsx:74`, `kit/LocaleNumberInput.tsx:24`, `NovaMathWorkbench.tsx:92`, `LearningPatternsGallery.tsx:411`, `:472`. Mobile: `MathWorkbenchNative.tsx:37`, `p7NativeUi.tsx:398`, `LocaleNumberInputNative.tsx:22`, `NovaMathWorkbenchNative.tsx:58` | All pass the UI locale (`useLocale()`) | inherit the fix; passing the lesson's instruction language instead is Devin FE-T1 |
 | 6 | `packages/lesson-shell/src/task-support/equation.ts:42` | typed word-problem equations (`word-problem.ts` `canonicalForm`, reached from `evidence.ts:153` and learning-svc `lesson-shell.ts:7202`) | ASCII `\d+(\.\d+)?` only. `"2,5 + 1"` is a syntax error and `"٣ + ٤ = ٧"` is rejected. | changed |
-| 7 | `services/learning-svc/src/services/domain-scorers.ts:105` (NOVA-RATIO) | banked numeric cells | A cell must be a JS number; a string cell is `incorrect`. The web domain surface converts with `Number()` (`apps/web/.../domain/surfaces.tsx:407`), so `"0,5"` becomes NaN. | scorer changed; the web `Number()` is FE-T1 |
+| 7 | `services/learning-svc/src/services/domain-scorers.ts:105` (NOVA-RATIO) | banked numeric cells | A cell must be a JS number; a string cell is `incorrect`. The web domain surface converts with `Number()` (`apps/web/.../domain/surfaces.tsx:407`), so `"0,5"` becomes NaN. | scorer changed; FE-T1 has since replaced the web `Number()` with text inputs and `num()` |
 | 8 | `packages/scoring/src/index.ts:200` `scoreExact` | tutor-svc stage surfaces (`surfaceSubmit.ts:306`, `receiptConfirmation.ts:208`) | Lower-cased string equality | changed (the served spec can name its answer locale) |
 | 9 | `packages/scratch-pad/src/local-recognition.ts:70` | typed text for `number` and `math_expression` (learning-svc `scratch-pad-recognizer.ts:98`, web `server/services/scratch-pad/service.ts:404`) | Lower-cased string equality | changed (optional locale input) |
 | 10 | `services/math-recognizer-svc/src/services/rule-based-recognizer.ts:197`, `:205`, `:221` | ink / final answer against `expectedAnswer` | Expression verifier with its own grammar. learning-svc sends no typed final answer (`scratch-pad-recognizer.ts:58`). | unchanged; follow-up |
@@ -133,7 +135,7 @@ choices (`seed-baseline-fallback.ts:172`).
   locale, written out rather than derived from `Intl`. ICU output differs by
   runtime: the `fr` group is U+202F, and `ar` digits vary.
 
-| Locale | Decimal | Grouping | Native digits |
+| Locale | Decimal | Grouping | Own digits |
 |---|---|---|---|
 | en, ko | `.` | `,` | — |
 | es, de | `,` | `.` or space | — |
@@ -148,8 +150,14 @@ choices (`seed-baseline-fallback.ts:172`).
   `ambiguous`:
   - The **answer locale decides the separators**: `"1,234"` is 1234 in `en`
     and 1.234 in `de`.
-  - **Digits** are folded for both the answer locale and the learner's
-  response language. A digit is never ambiguous; a separator can be.
+  - **Digits:** every digit script the platform reads (Arabic-Indic,
+    Eastern Arabic-Indic, Devanagari, Bengali, full-width) and the
+    full-width ASCII forms are folded in any non-English context. This is
+    the same set FE-T1's `normalizeDigits` folds, so no digit main accepts
+    is refused. A digit is never ambiguous; a separator can be.
+  - **The learner's response language** never re-reads a separator. It
+    only lets an Arabic speaker's own marks (٫ ٬) be read in any item. The
+    "own digits" column above is used for spoken-answer matching.
   - **Grouping** must be well formed. A lone grouping separator that does
     not form a group is `ambiguous`: `"1.5"` in `de`, `"3.5"` in `es`. It is
     never silently read as a different number.
@@ -447,18 +455,49 @@ None of these sites changes when the language input is English or absent.
 
 ## Follow-ups (not in K-T3)
 
-- **FE-T1:**
-  - Pass the lesson's `languages.instructionLanguage` (not `useLocale()`)
-    to `parseLocaleNumber` and `useTTS`.
-  - Pass `responseLanguage` (or `speechTarget.lang` for Lingua) to
-    `matchVoiceAnswer`.
-  - Replace `Number()` in the domain surface.
-  - Show the voice-unavailable notice from `availability`.
-- **FE-T2:** send the lesson's `responseLanguage` on tutor chat, homework
-  chat and agent turns.
+- **FE-T1 (what remains after the merge; the voice-unavailable notice and
+  the domain-surface `Number()` replacement are done on main):**
+  - The workbench number inputs still pass `useLocale()` to
+    `parseLocaleNumber`: `MathWorkbench`, `p7Shared`, `SciencePrimitives`,
+    `NovaMathWorkbench` and the mobile equivalents. They should pass the
+    lesson's `languages.instructionLanguage`.
+  - Show `reason: "ambiguous"` as "check the number" rather than the
+    generic invalid message.
+  - If a client adopts `@aivo/stage-runtime` `matchVoiceAnswer` or `useTTS`
+    (no web or mobile code uses them today), pass the response language
+    (or `speechTarget.lang` for Lingua) and the instruction language.
+  - FE-T1's own `useVoiceAvailability` already drives the notice; `useTTS`
+    `availability` is there if the certification state is wanted.
+- **FE-T2:** send `responseLanguage` (the lesson's
+  `languages.responseLanguage`) on tutor chat, homework chat and
+  agent-turn requests.
 - **Scratch pad:** sessions need the lesson's language (their `lesson_id`
   column) before the route can pass `answerLocale`.
 - **Answer withholding:** it needs locale number formats and number words
   so leak detection works in non-English replies.
 - **Math recognizer:** math-recognizer-svc `verifyEquivalence` needs a locale
   input once handwritten final answers are sent.
+
+## After the FE-T1 merge (`origin/main` at `3bd31c1f`)
+
+- **Merge:** `origin/main` was merged into the branch with a merge commit
+  (no rebase). There was no textual conflict.
+- **FE-T1 changed `normalizeDigits`:** it extended
+  `packages/lesson-shell/src/workbench/locale-number.ts` `normalizeDigits`
+  (now exported) to fold Devanagari, Bengali and full-width digits and
+  `．，－` for every locale.
+  - K-T3 keeps main's English parse byte for byte.
+  - The English pin is re-derived from main's own function (see the Gate B
+    report).
+- **Digit folding aligned with FE-T1:** the shared normaliser now folds
+  every one of those digit scripts in any non-English context, so a
+  non-English lesson never refuses a digit main accepts. Before this,
+  `"१२"` in a `de` lesson would have gone from 12 on main to invalid on
+  this branch.
+- **FE-T1 paths checked against K-T3:**
+  - `CoordinatePlane` and `PixelProgram` call `parseLocaleNumber` with no
+    locale, so they take the English path, identical to main.
+  - `wordProblem.ts` `num()` uses main's `normalizeDigits`, which K-T3 does
+    not change.
+  - `DomainTextField` number fields are web-only text inputs.
+  - Their tests pass on the merged branch.
