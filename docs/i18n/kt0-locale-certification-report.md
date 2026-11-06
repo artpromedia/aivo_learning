@@ -13,8 +13,8 @@
 ## Decisions recorded
 
 - English is the source-language baseline: CERTIFIED for all 16 subjects,
-  with `certificationRef: "source-language-baseline:en:<subject>"` (open
-  decision 1) and model language CERTIFIED (open decision 2).
+  with `certificationRef: "source-language-baseline:en:<subject>"`, the
+  convention the owner confirmed on 2026-11-06 (open decision 1) and model language CERTIFIED (open decision 2).
 - The other 9 locales are UNAVAILABLE for every subject: no localized
   instructional unit exists in any schema, and the rule in the design note
   keeps REVIEW_REQUIRED for subjects where localized content exists and waits
@@ -164,8 +164,8 @@ the added fields), and `next build`.
 
 ## Open decisions
 
-1. English certificationRef convention (`source-language-baseline:en:<subject>`
-   proposed).
+1. English certificationRef convention: decided. The owner confirmed
+   `source-language-baseline:en:<subject>` on 2026-11-06.
 2. English modelLanguageState CERTIFIED as part of the baseline, with no
    English language evaluation recorded in the registry.
 3. Generated scripts before K-T3: the lesson generator sends no language

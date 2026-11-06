@@ -132,7 +132,7 @@ Values, and where each comes from:
 | Field | English | Other 9 locales | Basis |
 |---|---|---|---|
 | contentState | CERTIFIED | UNAVAILABLE | prompt (English baseline); state rule below |
-| certificationRef | `source-language-baseline:en:<subject>` | absent | open decision 1 |
+| certificationRef | `source-language-baseline:en:<subject>` | absent | confirmed by the owner, 2026-11-06 (open decision 1) |
 | modelLanguageState | CERTIFIED | UNAVAILABLE | English: source-language baseline (open decision 2); others: K-T3, no evaluation has run |
 | interfaceTranslated | true | true | `docs/i18n/i18n-release-certification.md` (all 10 UI catalogues ship) |
 | direction | ltr | ltr, except ar = rtl | `docs/i18n/rtl-audit.md` |
@@ -416,11 +416,14 @@ Coverage module (node:test):
 - The registry is data under `packages/content-pack/data/locale-certification/`,
   loaded server-side only.
 - Serving behaviour is unchanged today.
+- The English `certificationRef` convention is
+  `source-language-baseline:en:<subject>`. The owner confirmed it on
+  2026-11-06 (open decision 1).
 
 ## Open decisions (the defaults above are implemented)
 
-1. **English certificationRef convention.** Proposed
-   `source-language-baseline:en:<subject>`: it names the basis (English is
+1. **English certificationRef convention.** Decided: the owner confirmed
+   `source-language-baseline:en:<subject>` on 2026-11-06. It names the basis (English is
    the language every lesson is authored in) rather than a review. The owner
    may prefer a reference to an English content-review record per subject
    (for example a row of `docs/release/lesson-coverage-register.json`) once

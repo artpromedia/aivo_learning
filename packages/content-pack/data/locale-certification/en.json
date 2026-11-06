@@ -2,7 +2,7 @@
   "kind": "aivo.locale-certification/1",
   "locale": "en",
   "translationServing": "reviewed_only",
-  "note": "Source-language baseline (K-T0). English is the language every lesson, placement item and skill is authored in, so it is CERTIFIED for every subject with the source-language-baseline ref; that ref names the basis, not a review (see docs/i18n/kt0-locale-certification-design.md, open decisions 1 and 2). tts/asr are provisional until K-T3 measures them per device.",
+  "note": "Source-language baseline (K-T0). English is the language every lesson, placement item and skill is authored in, so it is CERTIFIED for every subject with the source-language-baseline ref; that ref names the basis, not a review, and the owner confirmed the convention on 2026-11-06 (see docs/i18n/kt0-locale-certification-design.md, open decisions 1 and 2). tts/asr are provisional until K-T3 measures them per device.",
   "records": [
     {
       "locale": "en",
