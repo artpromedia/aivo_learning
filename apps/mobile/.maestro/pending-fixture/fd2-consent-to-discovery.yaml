@@ -1,0 +1,47 @@
+appId: com.aivo.mobile
+name: fd2-consent-to-discovery
+tags:
+  - android
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_FD2_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_FD2_PARENT_PASSWORD}
+- runFlow:
+    file: ../helpers/reveal-learner-chip.yaml
+    env:
+      CHIP_LEARNER_ID: ${MAESTRO_FD2_NO_CONSENT_LEARNER_ID}
+- tapOn:
+    id: "learner-switch-chip-${MAESTRO_FD2_NO_CONSENT_LEARNER_ID}"
+    childOf:
+      id: "learner-switcher"
+- tapOn:
+    id: "parent-home-baseline-readiness-cta"
+    optional: true
+- tapOn:
+    id: "nav-tab-more"
+- tapOn:
+    id: "more-item-care-team"
+- tapOn:
+    id: "care-team-readiness-link"
+- extendedWaitUntil:
+    visible:
+      id: "readiness-guardian-consent"
+    timeout: 30000
+- tapOn:
+    id: "readiness-guardian-consent-cta"
+- extendedWaitUntil:
+    visible:
+      id: "baseline-consent-attest"
+    timeout: 30000
+- tapOn:
+    id: "baseline-consent-attest"
+- tapOn:
+    id: "baseline-consent-grant"
+- extendedWaitUntil:
+    visible:
+      id: "baseline-take-break"
+    timeout: 60000
