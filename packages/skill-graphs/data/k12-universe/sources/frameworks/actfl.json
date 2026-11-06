@@ -1,0 +1,145 @@
+{
+  "kind": "aivo.k12-framework-retrieval/1",
+  "framework": "ACTFL-WRS",
+  "retrieved": true,
+  "universeEntries": false,
+  "sourceUrl": "https://www.actfl.org/uploads/files/general/World-ReadinessStandardsforLearningLanguages.pdf",
+  "retrievedAt": "2026-11-05T15:41:13Z",
+  "retrievalMethod": "direct fetch",
+  "note": "Band-level standards (K-12 by design): stored as frameworkRefs source material for K12-2 skill tagging, not as universe cells — the world-languages universe is Aivo's grade-by-grade proficiency progression. Standards verified against the official WRS summary PDF (sourceUrl) and https://www.actfl.org/educator-resources/world-readiness-standards-for-learning-languages/standards-summary; proficiency level names verified against the official ACTFL Proficiency Guidelines 2012 PDF at https://www.actfl.org/uploads/files/general/Documents/ACTFLProficiencyGuidelines2012.pdf (the current 2024 Guidelines page is gated behind a terms/sign-in wall). The WRS PDF states the expected counts: five goal areas and 11 standards; the Guidelines name five major levels (Distinguished, Superior, Advanced, Intermediate, Novice) with Advanced, Intermediate, and Novice divided into High/Mid/Low sublevels, giving 11 named ratings.",
+  "itemCount": 22,
+  "items": [
+    {
+      "code": "actfl.wrs.communication.interpersonal",
+      "descriptor": "Interpersonal Communication — learner interacts and negotiates meaning in spoken, signed, or written conversations, sharing information, reactions, feelings, and opinions.",
+      "gradeOrBand": "K-12",
+      "subDomain": "communication"
+    },
+    {
+      "code": "actfl.wrs.communication.interpretive",
+      "descriptor": "Interpretive Communication — learner understands, interprets, and analyzes what is heard, read, or viewed on a variety of topics.",
+      "gradeOrBand": "K-12",
+      "subDomain": "communication"
+    },
+    {
+      "code": "actfl.wrs.communication.presentational",
+      "descriptor": "Presentational Communication — learner presents information, concepts, and ideas on a variety of topics to inform, explain, persuade, and narrate, using appropriate media and adapting to audiences of listeners, readers, or viewers.",
+      "gradeOrBand": "K-12",
+      "subDomain": "communication"
+    },
+    {
+      "code": "actfl.wrs.cultures.practices-to-perspectives",
+      "descriptor": "Relating Cultural Practices to Perspectives — learner uses the language to investigate, explain, and reflect on the relationship between the practices and perspectives of the cultures studied.",
+      "gradeOrBand": "K-12",
+      "subDomain": "cultures"
+    },
+    {
+      "code": "actfl.wrs.cultures.products-to-perspectives",
+      "descriptor": "Relating Cultural Products to Perspectives — learner uses the language to investigate, explain, and reflect on the relationship between the products and perspectives of the cultures studied.",
+      "gradeOrBand": "K-12",
+      "subDomain": "cultures"
+    },
+    {
+      "code": "actfl.wrs.connections.making-connections",
+      "descriptor": "Making Connections — learner builds, reinforces, and expands knowledge of other disciplines while using the language to develop critical thinking and to solve problems creatively.",
+      "gradeOrBand": "K-12",
+      "subDomain": "connections"
+    },
+    {
+      "code": "actfl.wrs.connections.acquiring-information",
+      "descriptor": "Acquiring Information and Diverse Perspectives — learner accesses and evaluates information and diverse perspectives that are available through the language and its cultures.",
+      "gradeOrBand": "K-12",
+      "subDomain": "connections"
+    },
+    {
+      "code": "actfl.wrs.comparisons.language",
+      "descriptor": "Language Comparisons — learner uses the language to investigate, explain, and reflect on the nature of language by comparing the language studied with their own.",
+      "gradeOrBand": "K-12",
+      "subDomain": "comparisons"
+    },
+    {
+      "code": "actfl.wrs.comparisons.cultural",
+      "descriptor": "Cultural Comparisons — learner uses the language to investigate, explain, and reflect on the concept of culture by comparing the cultures studied with their own.",
+      "gradeOrBand": "K-12",
+      "subDomain": "comparisons"
+    },
+    {
+      "code": "actfl.wrs.communities.school-and-global",
+      "descriptor": "School and Global Communities — learner uses the language both within and beyond the classroom to interact and collaborate in their community and the globalized world.",
+      "gradeOrBand": "K-12",
+      "subDomain": "communities"
+    },
+    {
+      "code": "actfl.wrs.communities.lifelong-learning",
+      "descriptor": "Lifelong Learning — learner sets goals and reflects on progress in using languages for enjoyment, enrichment, and advancement.",
+      "gradeOrBand": "K-12",
+      "subDomain": "communities"
+    },
+    {
+      "code": "actfl.level.novice-low",
+      "descriptor": "Novice Low — lowest sublevel of Novice: little or no functional ability; given time and familiar cues can exchange greetings, give identity, and name familiar objects.",
+      "gradeOrBand": "K-12",
+      "subDomain": "novice"
+    },
+    {
+      "code": "actfl.level.novice-mid",
+      "descriptor": "Novice Mid — middle sublevel of Novice: communicates minimally using isolated words and memorized phrases limited to the contexts in which the language was learned.",
+      "gradeOrBand": "K-12",
+      "subDomain": "novice"
+    },
+    {
+      "code": "actfl.level.novice-high",
+      "descriptor": "Novice High — top sublevel of Novice: handles a variety of Intermediate-level tasks but cannot sustain performance at that level; manages uncomplicated tasks in straightforward social situations.",
+      "gradeOrBand": "K-12",
+      "subDomain": "novice"
+    },
+    {
+      "code": "actfl.level.intermediate-low",
+      "descriptor": "Intermediate Low — lowest sublevel of Intermediate: handles a limited number of uncomplicated communicative tasks by creating with the language in straightforward social situations, sustaining Intermediate-level functions just barely.",
+      "gradeOrBand": "K-12",
+      "subDomain": "intermediate"
+    },
+    {
+      "code": "actfl.level.intermediate-mid",
+      "descriptor": "Intermediate Mid — middle sublevel of Intermediate: handles a variety of uncomplicated communicative tasks in straightforward social situations, mostly predictable concrete exchanges needed in the target culture.",
+      "gradeOrBand": "K-12",
+      "subDomain": "intermediate"
+    },
+    {
+      "code": "actfl.level.intermediate-high",
+      "descriptor": "Intermediate High — top sublevel of Intermediate: performs routine Intermediate-level tasks with ease and confidence and handles a substantial number of Advanced-level tasks, but cannot sustain Advanced-level performance all of the time.",
+      "gradeOrBand": "K-12",
+      "subDomain": "intermediate"
+    },
+    {
+      "code": "actfl.level.advanced-low",
+      "descriptor": "Advanced Low — lowest sublevel of Advanced: handles a variety of communicative tasks and narrates and describes in past, present, and future in connected, paragraph-length discourse.",
+      "gradeOrBand": "K-12",
+      "subDomain": "advanced"
+    },
+    {
+      "code": "actfl.level.advanced-mid",
+      "descriptor": "Advanced Mid — middle sublevel of Advanced: handles a large number of communicative tasks with ease and confidence.",
+      "gradeOrBand": "K-12",
+      "subDomain": "advanced"
+    },
+    {
+      "code": "actfl.level.advanced-high",
+      "descriptor": "Advanced High — top sublevel of Advanced: performs all Advanced-level tasks with linguistic ease, confidence, and competence, explaining in detail and narrating fully and accurately in all time frames.",
+      "gradeOrBand": "K-12",
+      "subDomain": "advanced"
+    },
+    {
+      "code": "actfl.level.superior",
+      "descriptor": "Superior — major level above Advanced, published with no Low/Mid/High sublevels: communicates with accuracy and fluency on concrete and abstract topics in formal and informal settings, supports opinions with structured arguments, and constructs hypotheses.",
+      "gradeOrBand": "K-12",
+      "subDomain": "superior"
+    },
+    {
+      "code": "actfl.level.distinguished",
+      "descriptor": "Distinguished — highest major level of the scale, no sublevels; added to the Speaking and Writing guidelines in the 2012 edition: uses language skillfully, accurately, and effectively to reflect on global issues and highly abstract concepts in a culturally appropriate way.",
+      "gradeOrBand": "K-12",
+      "subDomain": "distinguished"
+    }
+  ]
+}

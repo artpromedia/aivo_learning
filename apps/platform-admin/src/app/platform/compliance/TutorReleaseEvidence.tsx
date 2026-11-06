@@ -106,12 +106,12 @@ export function TutorReleaseEvidence({
       {certification.data ? (
         <>
           <p role="status">
-            {t("state")}: <strong>{certification.data.state}</strong>{" "}
-            {wire.has(`certificationStates.${certification.data.state}`) ? (
-              <span>
-                ({wire(`certificationStates.${certification.data.state}`)})
-              </span>
-            ) : null}
+            {t("state")}:{" "}
+            <strong>
+              {wire.has(`certificationStates.${certification.data.state}`)
+                ? wire(`certificationStates.${certification.data.state}`)
+                : wire("unknown")}
+            </strong>
           </p>
           <p className="break-words">
             {t("reason")}: {certification.data.gate.reason}

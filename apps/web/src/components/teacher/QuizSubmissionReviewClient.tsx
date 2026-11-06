@@ -109,7 +109,8 @@ export default function QuizSubmissionReviewClient({ quizId, submissionId }: { q
       : detail.reviewBlockedReason === "submission_not_pending" || detail.submission.status !== "submitted"
         ? ""
         : c("states.errorBody");
-  const graded = detail.submission.status !== "submitted" || !detail.canReview || status === "human" || status === "refresh_failed";
+  const alreadyDecided = detail.submission.status !== "submitted";
+  const graded = alreadyDecided || !detail.canReview || status === "human" || status === "refresh_failed";
   const onPointsChange = (responseId: string, value: number, max: number) => {
     const bounded = Math.max(0, Math.min(value, max));
     const nextKey = reviewKeyAfterEdit(keyRef.current, attemptedRef.current?.points ?? null, responseId, bounded);
@@ -224,7 +225,7 @@ export default function QuizSubmissionReviewClient({ quizId, submissionId }: { q
         })}
       </div>
       {!graded && <button type="button" onClick={() => void save()} disabled={status === "saving" || status === "key_conflict"} className="rounded-lg bg-primary px-4 py-2 font-bold text-white disabled:opacity-50">{status === "saving" ? c("states.loading") : status === "retry" ? c("actions.tryAgain") : c("actions.save")}</button>}
-      {graded && <p className="text-sm font-bold text-muted">{detail.submission.status !== "submitted" ? t("alreadyGraded") : status === "human" ? message : t("alreadyGraded")}</p>}
+      {graded && <p className="text-sm font-bold text-muted">{alreadyDecided ? t("alreadyGraded") : status === "human" ? message : t("alreadyGraded")}</p>}
       {status === "key_conflict" && <p className="text-sm">{t("editToRetry")}</p>}
     </div>
   );

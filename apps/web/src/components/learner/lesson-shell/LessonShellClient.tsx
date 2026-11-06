@@ -686,7 +686,14 @@ export function LessonShellClient({
     );
   }
 
-  if (view.status === "systemState" && view.systemState && view.systemState !== "ready" && view.systemState !== "resume") {
+  if (
+    view.status === "systemState" &&
+    view.systemState &&
+    view.systemState !== "ready" &&
+    view.systemState !== "resume" &&
+    // A served lesson, never a gate card (the hook never parks it here).
+    view.systemState !== "placement_deferred"
+  ) {
     return (
       <ShellStateRoot uiState={uiState}>
         <LessonStateScreen
@@ -1126,6 +1133,7 @@ export function LessonShellClient({
             onStuck={view.stuck}
             explainerSlot={welcomeExplainerSlot}
             responseMethod={view.responseMethod}
+            placementDeferred={view.placementDeferral?.state === "deferred"}
             sessionId={view.sessionId}
             turnId={step.id}
             online={view.online}
@@ -1269,6 +1277,15 @@ export function LessonShellClient({
       <AssignmentProgress progress={view.entryProgress} />
       {offlineBanner}
       {resumedBanner}
+      {view.placementDeferral ? (
+        <p
+          role="status"
+          data-testid="lesson-placement-deferred"
+          className="mx-auto max-w-[1280px] px-4 pt-2 text-sm font-semibold text-ink-2 lg:px-6"
+        >
+          {t("placementDeferred.note")}
+        </p>
+      ) : null}
       {view.sessionId && engagementStatusKey && (
         <p
           role="status"

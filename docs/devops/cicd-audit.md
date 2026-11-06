@@ -71,7 +71,6 @@ Full machine-readable matrix: [`workflow-inventory.json`](./workflow-inventory.j
 | `mobile.yml` | Mobile CI + OTA | OTA to Expo `production` branch | none | PASS (fixed) |
 | `sbom-sign.yml` | Supply chain | no | none | PASS |
 | `codeql.yml` | Security (SAST) | no | none | PASS (new) |
-| `dependency-review.yml` | Security | no | none | PASS |
 | `gitleaks.yml` | Security (secrets) | no | none | PASS |
 | `commitlint.yml` | CI gate | no | none | PASS |
 | `crowdin.yml` | Scheduled ops (i18n) | no | none | PASS |

@@ -398,7 +398,10 @@ test("deploy-staging supersedes stale Mobile E2E lanes before journey evidence",
   assert.ok(supersede, "supersede-mobile-e2e job must exist");
   assert.deepEqual([...needsOf(supersede)].sort(), ["deploy", "resolve", "smoke-backend"]);
   assert.equal(supersede["runs-on"], "ubuntu-latest");
-  assert.equal(supersede["timeout-minutes"], 5);
+  // 55, not 5: after cancelling, the step waits (bounded, SUPERSEDED_WAIT_SECONDS)
+  // for the superseded runs to actually finish, because their fixture leases
+  // are released only by their own always() cleanup once they stop.
+  assert.equal(supersede["timeout-minutes"], 55);
   assert.deepEqual(supersede.permissions, { contents: "read", actions: "write" });
   assert.ok(needsOf(jobs["journey-evidence"]).includes("supersede-mobile-e2e"));
   assert.ok(needsOf(jobs.certify).includes("journey-evidence"));
@@ -415,6 +418,15 @@ test("deploy-staging supersedes stale Mobile E2E lanes before journey evidence",
   assert.match(step.run, /gh run cancel "\$run_id"/);
   assert.match(step.run, /::warning::/);
   assert.doesNotMatch(step.run, /\$\{\{/);
+  // The wait is bounded by an env knob (never an inline literal), polls the
+  // cancelled run's status and lets journey-evidence fall back to its own
+  // lease wait once the bound is spent.
+  assert.match(step.env.SUPERSEDED_WAIT_SECONDS, /^\d+$/);
+  assert.ok(Number(step.env.SUPERSEDED_WAIT_SECONDS) <= (supersede["timeout-minutes"] - 5) * 60, "the wait bound fits inside the job timeout");
+  assert.match(step.run, /deadline=\$\(\( \$\(date \+%s\) \+ SUPERSEDED_WAIT_SECONDS \)\)/);
+  assert.match(step.run, /gh run view "\$run_id" --json status --jq \.status/);
+  assert.match(step.run, /if \[ "\$status" = "completed" \]; then/);
+  assert.match(step.run, /journey-evidence will rely on the fixture lease wait/);
 });
 
 // ── reusable-db-migrate.yml: the gate's read-only contract ──────────────────

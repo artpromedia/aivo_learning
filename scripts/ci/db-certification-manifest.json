@@ -1308,6 +1308,10 @@
           "minCases": 1
         },
         {
+          "file": "tests/placement-deferral-prepare.test.ts",
+          "minCases": 5
+        },
+        {
           "file": "tests/whole-learner-policy-resolution.test.ts",
           "minCases": 7
         },

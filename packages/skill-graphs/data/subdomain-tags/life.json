@@ -1,0 +1,102 @@
+{
+  "kind": "aivo.k12-subdomain-tags/1",
+  "subject": "life",
+  "tags": {
+    "cec.ls.6.advocacy.request": {
+      "subDomain": "self-advocacy"
+    },
+    "cec.ls.6.community.navigate": {
+      "subDomain": "community-access"
+    },
+    "cec.ls.6.daily.routine": {
+      "subDomain": "daily-living"
+    },
+    "cec.ls.6.ef.plan": {
+      "subDomain": "everyday-sequencing",
+      "needsReview": true
+    },
+    "cec.ls.6.ef.time": {
+      "subDomain": "daily-living",
+      "needsReview": true
+    },
+    "cec.ls.adult.career": {
+      "subDomain": "vocational-skills"
+    },
+    "cec.ls.adult.maintain": {
+      "subDomain": "daily-living",
+      "needsReview": true
+    },
+    "cec.ls.cp.civic.12": {
+      "subDomain": "community-access"
+    },
+    "cec.ls.cp.transport.11": {
+      "subDomain": "community-access"
+    },
+    "cec.ls.emp.explore.9": {
+      "subDomain": "vocational-skills"
+    },
+    "cec.ls.emp.interview.11": {
+      "subDomain": "vocational-skills"
+    },
+    "cec.ls.emp.resume.10": {
+      "subDomain": "vocational-skills"
+    },
+    "cec.ls.emp.workplace.12": {
+      "subDomain": "vocational-skills"
+    },
+    "cec.ls.il.banking.11": {
+      "subDomain": "money"
+    },
+    "cec.ls.il.budget.10": {
+      "subDomain": "money"
+    },
+    "cec.ls.il.healthcare.12": {
+      "subDomain": "daily-living"
+    },
+    "cec.ls.il.housing.12": {
+      "subDomain": "daily-living"
+    },
+    "cec.ls.pse.accommodations.12": {
+      "subDomain": "self-advocacy",
+      "needsReview": true
+    },
+    "cec.ls.pse.apply.11": {
+      "subDomain": "transition"
+    },
+    "cec.ls.pse.research.10": {
+      "subDomain": "transition",
+      "needsReview": true
+    },
+    "cec.ls.sd.advocate.10": {
+      "subDomain": "self-advocacy"
+    },
+    "cec.ls.sd.goals.9": {
+      "subDomain": "self-advocacy",
+      "needsReview": true
+    },
+    "life.skills.1.independence": {
+      "subDomain": "safety",
+      "needsReview": true
+    },
+    "life.skills.2.independence": {
+      "subDomain": "money",
+      "needsReview": true
+    },
+    "life.skills.3.independence": {
+      "subDomain": "daily-living"
+    },
+    "life.skills.4.independence": {
+      "subDomain": "money",
+      "needsReview": true
+    },
+    "life.skills.5.independence": {
+      "subDomain": "daily-living"
+    },
+    "life.skills.k.independence": {
+      "subDomain": "daily-living"
+    },
+    "prek.life-skills.make-choice": {
+      "subDomain": "daily-living"
+    }
+  }
+}

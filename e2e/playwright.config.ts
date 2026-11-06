@@ -20,8 +20,10 @@ import { e2eDbDataDir } from "./utils/db-namespace";
  *     `sha` field must match the deployed commit. Without E2E_BASE_URL the project self-skips.
  *
  * `webServer` boots apps/web from the repo root — UNLESS E2E_BASE_URL points the run at an
- * external deployment. The default is `next dev`; override with E2E_WEB_CMD (e.g. a prebuilt
- * `next start`). The PGlite data directory is resolved by `utils/db-namespace.ts`, which HONOURS
+ * external deployment. The default is `next dev --turbopack`; override with E2E_WEB_CMD (e.g. a
+ * prebuilt `next start`). Webpack dev hit Next's 80%-of-heap self-restart mid-lane in CI; cold
+ * local parent-session-review/w1-a11y runs peaked at 6.1–6.7 GB RSS and took 103–127 s on
+ * webpack versus 4.3 GB and 65–70 s on Turbopack. The PGlite data directory is resolved by `utils/db-namespace.ts`, which HONOURS
  * an explicit PGLITE_DATA_DIR or E2E_DB_NAMESPACE instead of pinning every invocation to one
  * fixed path; the server auto-migrates + seeds the demo tenant on first request, so the seeded
  * roster (liam, maya, …) is available in whichever namespace the invocation was given.
@@ -110,29 +112,17 @@ export default defineConfig({
     {
       name: "ui-chromium",
       testMatch: /tests[\\/]ui[\\/].*\.ui\.spec\.ts/,
-      // The learner-redesign a11y matrix and the PIN sign-in journey are the
-      // suite's two heaviest single-server loads: between them one dev server
-      // pays first-compiles for every learner route family PLUS
-      // /signin/learner (~6k modules). File-granular sharding sorts both into
-      // the same tail shard, and that one server degraded to 45–93s responses
-      // until the VM was reclaimed mid-run — main run 33381643353 and branch
-      // run 33388509234 both died there ("The runner has received a shutdown
-      // signal", exit 143). E2E_UI_ISOLATE_HEAVY=1 (set ONLY by e2e.yml's
-      // sharded UI steps) excludes the two files from the shard split; the
-      // same workflow runs each file as its own named blocking invocation on
-      // a FRESH dev server — exactly the load model the sign-in spec's 300s
-      // cold-compile budget was sized for. Unset (local dev, the district
-      // certification step, staging lanes, e2e:* scripts) nothing changes:
-      // the full suite is collected.
-      // Parent session review is also isolated: shard 6 in run 40533012355
-      // restarted Next for memory pressure during its back navigation.
-      testIgnore: process.env.E2E_UI_ISOLATE_HEAVY
-        ? [
-            /learner-redesign-a11y\.ui\.spec\.ts$/,
-            /learner-signin-journey\.ui\.spec\.ts$/,
-            /parent-session-review\.ui\.spec\.ts$/,
-          ]
-        : [],
+      // CI (e2e.yml ui-journeys) runs this project as explicit lanes, each an
+      // enumerated list of spec files grouped by the route family they
+      // compile, on its own runner with its own fresh dev server: one `next
+      // dev` holding many distinct route families is what exhausted the 7 GB
+      // runners (runs 33381643353, 40533012355, 41743382508, 41754943312,
+      // 41789574867 — Next restarting itself at 80 % of its heap or the VM
+      // reclaimed, every executed test green). No shard filter and no
+      // exclusion flag any more: locally (e2e:* scripts, the district
+      // certification step, staging lanes) the full suite is collected, and
+      // scripts/ci/__tests__/e2e-heavy-isolation.test.mjs proves every
+      // tests/ui/*.ui.spec.ts file sits in exactly one CI lane.
       use: {
         ...devices["Desktop Chrome"],
         // UI specs drive forms/navigation — the JSON default would corrupt
@@ -247,7 +237,7 @@ export default defineConfig({
   webServer: EXTERNAL_BASE
     ? undefined
     : {
-        command: process.env.E2E_WEB_CMD ?? "pnpm --filter @aivo/web dev",
+        command: process.env.E2E_WEB_CMD ?? "pnpm --filter @aivo/web exec next dev --turbopack",
         cwd: repoRoot,
         url: `${baseURL}/api/health`,
         reuseExistingServer: !process.env.CI,

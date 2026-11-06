@@ -61,13 +61,13 @@ const STUB_UNAVAILABLE_ALLOW = new Set([
 ]);
 
 // Allowlist: exports from api/index.ts that are NOT api.* network methods but
-// pure, synchronous helpers (normalizers, mappers) that real api methods
-// delegate to. They legitimately have no fetch/viaService because they never
-// touch the network — they shape an already-fetched payload. A name belongs
-// here ONLY if it is a synchronous helper (returns a concrete value, not a
-// Promise) and is never invoked through the `api.<name>(` namespace. The guard
-// below only short-circuits when the body has NO network dispatch AND NO
-// fake-success shape, so this seam cannot be abused to hide a fake-success
+// pure, synchronous helpers (normalizers, mappers, operation-key generators)
+// that real api methods delegate to. They legitimately have no fetch/viaService
+// because they never touch the network. A name belongs here ONLY if it is a
+// synchronous helper (returns a concrete value, not a Promise) and is never
+// invoked through the `api.<name>(` namespace. The guard below only
+// short-circuits when the body has NO network dispatch AND NO fake-success shape,
+// so this seam cannot be abused to hide a fake-success
 // method (the moment a listed name returns ok({...})/Promise.resolve/fx.*/a
 // `${Date.now()}` id, it is classified — and flagged — normally).
 const PURE_HELPER_ALLOW = new Set([

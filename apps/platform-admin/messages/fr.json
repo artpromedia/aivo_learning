@@ -1328,7 +1328,18 @@
     "marginPercent": "Marge %",
     "confirmScope": "Période unique : {period} · Objet : {subject} · Version : {version} · Devise : {currency}. Le serveur vérifie cette version avant d'appliquer l'action. Collection crée une nouvelle version ; ce n'est pas réversible.",
     "defaultActiveDefinition": "apprenants distincts ayant ≥ 1 séance de cours terminée au cours de la période",
-    "defaultSessionDefinition": "séances de cours terminées avec des preuves vérifiées par le serveur"
+    "defaultSessionDefinition": "séances de cours terminées avec des preuves vérifiées par le serveur",
+    "reasons": {
+      "denominatorNotComputed": "Dénominateur pas encore calculé",
+      "denominatorZero": "Le dénominateur est nul",
+      "costIncomplete": "Les données de coûts sont incomplètes",
+      "noProviderRecord": "Aucun relevé fournisseur importé pour cette période",
+      "providerRecordNotTenantAttributed": "Le relevé du fournisseur n'est pas attribué à ce tenant",
+      "cohortMembershipNotDeclared": "L'appartenance à la cohorte n'est pas déclarée",
+      "fxRateNotDeclared": "Aucun taux de change déclaré pour la conversion de devise",
+      "ledgerTableMissing": "La table du grand livre est indisponible",
+      "unknown": "Code de motif non reconnu"
+    }
   },
   "schoolDeployments": {
     "title": "Déploiements scolaires",
@@ -1787,7 +1798,13 @@
         "failed": "Ses sessions n’ont pas pu être fermées — il est peut-être encore connecté."
       },
       "reference": "Référence {operationId}",
-      "dismiss": "Masquer"
+      "dismiss": "Masquer",
+      "deliveryReasons": {
+        "timeout": "le service d'e-mail n'a pas répondu à temps",
+        "unreachable": "le service d'e-mail est injoignable",
+        "providerNotConfigured": "l'envoi d'e-mails n'est pas configuré dans cet environnement",
+        "providerError": "le service d'e-mail a signalé une erreur"
+      }
     },
     "row": {
       "privilegedSeat": "Siège privilégié — seules les autorisations du service d’identité permettent des changements."
@@ -2801,7 +2818,12 @@
         "noMode": "aucun enregistrement de service récent ne porte un generationMode — rien n'a encore été servi ou les lignes sont antérieures aux colonnes de provenance",
         "learningUnconfigured": "LEARNING_SVC_URL n'est pas configuré pour le plan de contrôle",
         "servesAbsent": "learning-svc ne propose aucune lecture de {path} — la valeur effective de AIVO_LESSON_SCRIPT_MODE n’est publiée sur aucun point d’accès joignable par cette console"
-      }
+      },
+      "invalidNotJson": "le fichier n'est pas un JSON valide",
+      "invalidNotJsonObject": "le document n'est pas un objet JSON",
+      "invalidMissingSeal": "le sceau sha256 est manquant",
+      "invalidSealMismatch": "le sceau sha256 ne correspond pas au corps du document",
+      "invalidReasonUnknown": "une vérification de validation non reconnue a échoué"
     },
     "batchFive": {
       "unavailable": "Indisponible",
@@ -3862,7 +3884,8 @@
         "aivoAqua": "Aivo Turquoise",
         "midnightNavy": "Bleu nuit",
         "lavenderTeal": "Lavande et sarcelle",
-        "orchidPurple": "Pourpre orchidée"
+        "orchidPurple": "Pourpre orchidée",
+        "unknown": "Couleur inconnue"
       }
     },
     "provision": {
@@ -4938,6 +4961,15 @@
         "fulfilledScoped": "Réalisé, portée non confirmée",
         "rejected": "Rejeté",
         "unknown": "Statut inconnu"
+      },
+      "types": {
+        "access": "Accès",
+        "erasure": "Effacement",
+        "portability": "Portabilité",
+        "rectification": "Rectification des données",
+        "restriction": "Limitation",
+        "objection": "Opposition",
+        "unknown": "Type inconnu"
       }
     },
     "privacyRequestDetail": {

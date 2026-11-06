@@ -422,6 +422,8 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // 0382: the yearly grade move-up ledger (identity-svc governance export/erase).
+  ["gradeRollovers", "grade_rollovers", ["learner_id"], "identity-svc/export+erase"],
   ["gradeScores", "grade_scores", ["learner_id"], "review_required"],
   [
     "gradebookEntries",
@@ -728,7 +730,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
-  // Whole-learner IEP/504 topic exclusions (0382): read by the BH-09 resolver,
+  // Whole-learner IEP/504 topic exclusions (0384): read by the BH-09 resolver,
   // no writer in this wave — the owner classifies it when iep-svc starts
   // writing it. Sorted by table name: "learner_we" < "learner_wh".
   [

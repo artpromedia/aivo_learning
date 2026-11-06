@@ -220,9 +220,11 @@ export interface CanonicalContract {
   /**
    * The EXACT lesson tutor the learner lesson journeys drive
    * (`canonical.lessonTutor`), or null when the contract omits it. Published
-   * as MAESTRO_LESSON_TUTOR_SLUG so flows tap tutors-card-<slug> instead of a
-   * broad "Meet .*" first-match, and so the health gate can prove the slug is
-   * UNLOCKED through the learner-facing entitlement endpoint.
+   * as MAESTRO_LESSON_TUTOR_SLUG by the lesson_tutor.content_qualified alias
+   * so flows tap tutors-card-<slug> instead of a broad "Meet .*" first-match,
+   * so the health gate can prove the slug is UNLOCKED through the
+   * learner-facing entitlement endpoint, and only once that alias has proven
+   * the tutor's content is qualified for the lesson learner's level.
    */
   lessonTutor: { slug: string; learner: string } | null;
   /**
@@ -1135,11 +1137,35 @@ export interface ControllerApi {
   };
   lessonShell?: {
     summaries(session: Session, learnerId: string): Promise<Array<{ sessionId: string; tutorSlug?: string; summary?: { completed?: boolean } }>>;
+    /**
+     * GET /api/bff/family/api/family/learners/:id/sessions — the read the
+     * parent Sessions screen renders its `sessions-row-<id>` cards from
+     * (family-svc: the learner's 20 most recent lesson sessions, newest
+     * first). A completed session that is not in THIS list can never be
+     * tapped, however complete the summaries route says it is.
+     */
+    parentSessions(session: Session, learnerId: string): Promise<Array<{ id: string; kind?: string }>>;
     prepare(
       session: Session,
       input: { learnerId: string; tutorSlug: string; mode?: "lesson" | "homework"; startFresh?: boolean },
     ): Promise<{ sessionId: string }>;
     complete(session: Session, sessionId: string): Promise<{ sessionId: string; status: string }>;
+  };
+  /**
+   * tutor-svc through the BFF — the SAME reads the Tutors screen renders the
+   * lesson tutor card from, so the lesson fixture can prove the tutor's
+   * content is qualified for the lesson learner's level instead of letting a
+   * flow discover "Lessons for your level are still being checked" three
+   * minutes in.
+   */
+  tutors?: {
+    /** GET /api/bff/family/api/family/learners/:id/detail — the learner's gradeBand exactly as the app sends it to the availability read. */
+    learnerGradeBand(session: Session, learnerId: string): Promise<string | null>;
+    /** GET /api/bff/tutor/api/tutors/:key/availability?learnerId=&gradeBand= — D02 effective availability for one tutor. */
+    availability(
+      session: Session,
+      input: { tutorKey: string; learnerId: string; gradeBand: string | null },
+    ): Promise<{ content: { state: string; sources: string[] } }>;
   };
   /**
    * learning-svc ordinary reads (session-scoped through the BFF) — the same
@@ -3320,8 +3346,22 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   } else {
     try {
       const isCompleted = (row: { summary?: { completed?: boolean } }) => row.summary?.completed === true;
+      // Two reads, two id spaces that must agree: the summaries route proves
+      // the session COMPLETED; the parent Sessions screen renders the family
+      // sessions list (the learner's 20 most recent sessions, newest first)
+      // and the flow taps `sessions-row-<id>` from THAT list. Exact-release
+      // run 41819158346's session-review timed out scrolling for a completed
+      // session that every later lesson flow had pushed out of the window —
+      // the published id was real, complete, and unreachable from the
+      // screen. So the bridged session must be completed AND listed; when the
+      // reused one has aged out, a fresh completed session (newest, so it
+      // heads the list) replaces it instead of accreting another row per run.
+      const listedIds = async (): Promise<Set<string>> =>
+        new Set((await api.lessonShell!.parentSessions(session, alphaId)).map((row) => row.id));
       let summaries = await api.lessonShell.summaries(session, alphaId);
-      let completed = summaries.find(isCompleted);
+      let listed = await listedIds();
+      const completedAny = summaries.filter(isCompleted);
+      let completed = completedAny.find((row) => listed.has(row.sessionId));
       let action: FixtureEntry["action"] = "reused";
       if (!completed && mutating) {
         const prepared = await api.lessonShell.prepare(session, {
@@ -3332,18 +3372,35 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         });
         await api.lessonShell.complete(session, prepared.sessionId);
         summaries = await api.lessonShell.summaries(session, alphaId);
-        completed = summaries.find((row) => row.sessionId === prepared.sessionId && isCompleted(row));
-        action = "created";
+        listed = await listedIds();
+        completed = summaries.find((row) => row.sessionId === prepared.sessionId && isCompleted(row) && listed.has(row.sessionId));
+        action = completedAny.length > 0 ? "reset" : "created";
       }
       if (!completed) {
-        put("session.completed_alpha", action, failedV("lesson-shell summary re-read did not prove a completed session"));
+        const agedOut = completedAny.filter((row) => !listed.has(row.sessionId)).map((row) => row.sessionId);
+        put(
+          "session.completed_alpha",
+          action,
+          failedV(
+            agedOut.length > 0
+              ? `completed lesson-shell session(s) [${agedOut.join(", ")}] exist for learner.alpha but none is among the ` +
+                `${listed.size} session(s) the parent Sessions screen lists (family sessions read, 20 most recent) — ` +
+                `the session-review flow could never tap its row` +
+                (mutating ? "; a fresh completed session did not land in the list either" : `; verb=${verb} does not re-arm it (run converge or preflight)`)
+              : "lesson-shell summary re-read did not prove a completed session listed on the parent Sessions screen",
+          ),
+        );
       } else {
         put(
           "session.completed_alpha",
           action,
-          verified("completed lesson-shell summary verified through the parent summaries route"),
+          verified(
+            "completed lesson-shell summary verified through the parent summaries route AND listed by the parent sessions read the " +
+              `Sessions screen renders (${listed.size} listed)` +
+              (action === "reset" ? " — re-armed: the previous completed session had aged out of the list" : ""),
+          ),
           { sessionId: completed.sessionId, learnerId: alphaId },
-          { completed: true },
+          { completed: true, listed: true },
         );
       }
     } catch (err) {
@@ -3759,6 +3816,61 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
+  /**
+   * Prove the contract's lesson tutor (`canonical.lessonTutor`) has content
+   * QUALIFIED for the lesson learner's level, through the same two reads the
+   * app makes before it enables a tutor card's start button: the family
+   * learner detail (the gradeBand the app sends) and tutor-svc's effective
+   * availability for that tutor at that band. `available` and
+   * `starter_floor_only` start a lesson; `unavailable` / `unsupported_band`
+   * render the fail-closed "still being checked" gate. Reported as the
+   * `lesson-tutor.content-qualified` postcondition; the caller fails the
+   * alias that publishes MAESTRO_LESSON_TUTOR_SLUG when this is false.
+   */
+  const verifyLessonTutorContent = async (): Promise<{ ok: boolean; detail: string }> => {
+    const lt = canonical.lessonTutor;
+    if (!lt) return { ok: true, detail: "" };
+    const fail = (detail: string) => {
+      postcondition("lesson-tutor.content-qualified", false, detail);
+      return { ok: false, detail };
+    };
+    const learnerId =
+      lt.learner === "learner.alpha" ? alphaId : (entries.get(lt.learner as FixtureAlias)?.resolvedIds.learnerId ?? "");
+    if (!session || !learnerId) return fail(`blocked: ${lt.learner} unresolved (its learner id is unknown this run)`);
+    if (!api.tutors) {
+      return fail(
+        `unimplemented-api: tutor availability read not wired (expected GET /api/tutors/:key/availability and the family learner detail via the BFF) — ` +
+          `cannot prove "${lt.slug}" has content for ${lt.learner}'s level`,
+      );
+    }
+    let gradeBand: string | null;
+    try {
+      gradeBand = await api.tutors.learnerGradeBand(session, learnerId);
+    } catch (err) {
+      return fail(`learner detail read for ${lt.learner} errored: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    let content: { state: string; sources: string[] };
+    try {
+      content = (await api.tutors.availability(session, { tutorKey: lt.slug, learnerId, gradeBand })).content;
+    } catch (err) {
+      return fail(`availability read for tutor "${lt.slug}" errored: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    const bandLabel = gradeBand ?? "(no gradeBand on the learner)";
+    if (content.state === "available" || content.state === "starter_floor_only") {
+      const detail =
+        `tutor "${lt.slug}" content is ${content.state} for ${lt.learner} at gradeBand ${bandLabel} ` +
+        `(sources: ${content.sources.join(", ") || "none"}) — the Tutors card can start a lesson`;
+      postcondition("lesson-tutor.content-qualified", true, detail);
+      return { ok: true, detail };
+    }
+    return fail(
+      `tutor "${lt.slug}" reports content.state=${content.state} for ${lt.learner} at gradeBand ${bandLabel} — ` +
+        `the Tutors card renders "Lessons for your level are still being checked" and learner-lesson-complete can never reach lesson-root-welcome. ` +
+        `Publish a reviewed ${lt.slug} content pack covering that band (CMS) or add a seeded pack for it; the seed registry is the honest floor ` +
+        `(packages/content-pack/src/seeds: Nova/math packs exist for PreK, K, 1 and 2 only). Changing the app gate or the flow is not a fix.`,
+    );
+  };
+
   // ── billing.catalog / billing.pro_upgrade_subject ──────────────────────────
   diagAlias("billing.pro_upgrade_subject");
   // Converged BEFORE the care-team relationships (final delta gaps B+C): the
@@ -4000,6 +4112,51 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           put("billing.pro_upgrade_subject", "reused", failedV(darkOr(err, "pro-subject convergence errored")));
         }
       }
+    }
+  }
+
+  // ── lesson_tutor.content_qualified — the contract's lesson tutor can START ──
+  // The Tutors card gates "start" on tutor-svc's effective availability (D02):
+  // `content.state: "unavailable"` renders "Lessons for your level are still
+  // being checked", the gate learner-lesson-complete died behind in
+  // exact-release run 41819158346 (every seeded Nova pack is PreK–2;
+  // learner.alpha is grades 3–5). Read with the learner's own gradeBand exactly
+  // as the app sends it; an unqualified tutor fails HERE, before a simulator
+  // boots, with the reason in the manifest. This is its OWN alias, selected by
+  // the alias↔env bridge only for lanes whose flows read
+  // MAESTRO_LESSON_TUTOR_SLUG (the lesson journeys): the deploy's web
+  // convergence subset selects billing.pro_upgrade_subject for the Pro
+  // subject-selection journey and must never inherit a lesson-content gap
+  // (Deploy #1095, run 41894826937, failed journey-evidence exactly that way).
+  diagAlias("lesson_tutor.content_qualified");
+  if (sel("lesson_tutor.content_qualified")) {
+    const lt = canonical.lessonTutor;
+    if (!lt) {
+      put(
+        "lesson_tutor.content_qualified",
+        "reused",
+        failedV("blocked: required-state.yaml names no canonical.lessonTutor — there is no tutor slug to publish"),
+      );
+    } else if (entries.get("billing.pro_upgrade_subject")?.verification.status !== "verified") {
+      put(
+        "lesson_tutor.content_qualified",
+        "reused",
+        failedV(
+          "blocked: billing.pro_upgrade_subject must verify before the lesson tutor content check " +
+            "(the Pro entitlement is what unlocks the tutor the flow taps)",
+        ),
+      );
+    } else {
+      const content = await verifyLessonTutorContent();
+      const lessonLearnerId =
+        lt.learner === "learner.alpha" ? alphaId : entries.get(lt.learner as FixtureAlias)?.resolvedIds.learnerId;
+      put(
+        "lesson_tutor.content_qualified",
+        "reused",
+        content.ok ? verified(content.detail) : failedV(content.detail),
+        { tutorSlug: lt.slug, ...(lessonLearnerId ? { learnerId: lessonLearnerId } : {}) },
+        { contentQualified: content.ok, learner: lt.learner },
+      );
     }
   }
 
@@ -4968,10 +5125,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   putResolvedEnv("caregiver.restricted", { MAESTRO_CAREGIVER_UNGRANTED_SECTION: withheldSection });
   putResolvedEnv("billing.pro_upgrade_subject", {
     MAESTRO_PRO_SUBJECT: rid("billing.pro_upgrade_subject", "subject"),
-    // The contract-selected lesson tutor. Emitted only when the entitlement
-    // alias VERIFIED (putResolvedEnv's own gate), so a flow can never tap a
-    // tutor slug whose entitlement state this run did not converge.
-    MAESTRO_LESSON_TUTOR_SLUG: canonical.lessonTutor?.slug,
+  });
+  putResolvedEnv("lesson_tutor.content_qualified", {
+    // The contract-selected lesson tutor. Emitted only when the content alias
+    // VERIFIED (putResolvedEnv's own gate) — which itself requires the
+    // entitlement alias verified — so a flow can never tap a tutor slug the
+    // lesson learner cannot start.
+    MAESTRO_LESSON_TUTOR_SLUG: rid("lesson_tutor.content_qualified", "tutorSlug"),
   });
   putResolvedEnv("notification.destination_rows", {
     MAESTRO_NOTIF_SESSION_ID: rid("notification.destination_rows", "sessionId"),

@@ -34,7 +34,7 @@ export interface DistrictSettingsInput {
     ssoConfig?: Json | null;
     branding?: Json | null;
     featureOverrides?: Json | null;
-    // Whole-learner district policy (migration 0382): the legal jurisdiction.
+    // Whole-learner district policy (migration 0384): the legal jurisdiction.
     jurisdictionCountry?: string | null;
     jurisdictionSubdivision?: string | null;
     jurisdictionNcesId?: string | null;

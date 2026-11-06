@@ -369,6 +369,36 @@ if (parentToken && foreignLearner) {
             `effective=${effective.length} locked=${lockedList.length} "${lessonTutorSlug}" ${unlocked ? "UNLOCKED" : "LOCKED — the tenant-scoped entitlement context (subscriptions/tutor_subscriptions) does not unlock it; the lesson flow would find every card locked"}`,
         "MAESTRO_LESSON_TUTOR_SLUG");
     }
+    // 7d-3. The lesson tutor's CONTENT is qualified for learner ONE's level —
+    //       the other half of the Tutors card's start gate. tutor-svc's D02
+    //       effective availability (GET /api/tutors/:key/availability, read
+    //       with the gradeBand the family learner detail reports, exactly as
+    //       Tutors.tsx sends it) answers content.state; `unavailable` renders
+    //       "Lessons for your level are still being checked" and
+    //       learner-lesson-complete never reaches lesson-root-welcome (every
+    //       seeded Nova pack is PreK–2 while learner.alpha is grades 3–5 —
+    //       exact-release run 41819158346). Unlocked is not startable.
+    if (learnerToken && lessonTutorSlug && parentToken) {
+      const detail = await bffGet(`/api/bff/family/api/family/learners/${encodeURIComponent(learner1)}/detail`, parentToken);
+      const learnerRow = detail.body?.firstName !== undefined ? detail.body : (detail.body?.learner ?? null);
+      const band = typeof learnerRow?.gradeBand === "string" && learnerRow.gradeBand.trim() ? learnerRow.gradeBand.trim() : null;
+      const query = new URLSearchParams({ learnerId: learner1 });
+      if (band) query.set("gradeBand", band);
+      const avail = await bffGet(`/api/bff/tutor/api/tutors/${encodeURIComponent(lessonTutorSlug)}/availability?${query.toString()}`, learnerToken);
+      const content = avail.body?.content ?? null;
+      const state = typeof content?.state === "string" ? content.state : null;
+      const qualified = avail.ok && (state === "available" || state === "starter_floor_only");
+      record("VERIFIED", "lesson tutor content qualified for learner ONE's level (D02 availability)", qualified,
+        !detail.ok
+          ? `learner detail HTTP ${detail.status}${refusalDetail(detail.body)} — gradeBand unknown`
+          : !avail.ok
+            ? `availability HTTP ${avail.status}${refusalDetail(avail.body)}`
+            : `gradeBand=${band ?? "(none)"} content.state=${state ?? "?"} sources=${Array.isArray(content?.sources) ? content.sources.length : 0} ` +
+              (qualified
+                ? "— the Tutors card can start a lesson"
+                : `— the card renders "Lessons for your level are still being checked"; publish a reviewed "${lessonTutorSlug}" pack covering this band or add a seeded one`),
+        "MAESTRO_LESSON_TUTOR_SLUG");
+    }
   } else if (wantsLearnerReads) {
     record("VERIFIED", "quiz/homework/tutor semantic state", false,
       !parentSession?.userId ? "parent sign-in yielded no userId for the pin-login contract" : "learner PIN not provided/shaped for the single session mint",

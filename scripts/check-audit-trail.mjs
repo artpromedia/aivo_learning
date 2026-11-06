@@ -172,6 +172,13 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   // only same-file delegation, so the emit is invisible at the route.
   "/api/baseline/:learnerId/finalize",
   "/api/auth/send-verification-email",
+  // Grade suggestion (onboarding, 5 Nov 2026): a pure computation from the
+  // date of birth and ZIP the parent is typing. POST only so the child's date
+  // of birth never appears in a URL, access log or cache; it reads and writes
+  // nothing. An audit row here would have to store the date of birth (or a
+  // derivative) for every keystroke. The learner create that uses the result
+  // IS audited (apps/web/src/app/api/parent/learners/route.ts, identity-svc).
+  "/api/parent/learners/grade-suggestion",
   // Anonymous crash-report intake ("Diagnostics NOT linked to identity"):
   // there is deliberately no actor to attribute, the structured log line IS
   // the durable record, and an unauthenticated surface must never be able to

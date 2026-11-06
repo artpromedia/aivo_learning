@@ -84,7 +84,8 @@ export interface ActivationApiClient {
    */
   createConsentedLearner(args: {
     nickname: string;
-    gradeBand: string;
+    /** Exact enrolled grade (EXACT_GRADES). */
+    grade: string;
     affirmation: ConsentAffirmation;
   }): Promise<{ learnerId: string; consentRowId: string; duplicateOf?: string }>;
 

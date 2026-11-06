@@ -121,7 +121,7 @@ in `validate` (`node --test scripts/ci/__tests__/check-ota-native-safety.test.mj
 
 ## CI (`.github/workflows/mobile.yml`)
 
-`validate` runs on every push to `main` and `claude/**`, on PRs, and nightly:
+`validate` runs on every push to `main` (path-filtered), on PRs, and nightly:
 
 1. install the root pnpm workspace (required — mobile imports `apps/web/src`
    through the `@/*` alias; without it `tsc` fails on unresolved `react`),

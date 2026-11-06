@@ -15,13 +15,16 @@ import type {
 } from "../routes/impersonation.js";
 import type { Actor, Subject, TenantImpersonationSettings } from "./impersonation.js";
 import { decideTenantSessionAccess } from "./released-family.js";
+import { ageYearsFromDob } from "./learner-grade.js";
 
-function ageFromDob(dob: Date | string | null | undefined): number | undefined {
-  if (!dob) return undefined;
-  const d = new Date(dob);
-  if (Number.isNaN(d.getTime())) return undefined;
-  const diff = Date.now() - d.getTime();
-  return Math.floor(diff / (365.25 * 24 * 3600 * 1000));
+/**
+ * Completed years from the stored calendar date (@aivo/grade-placement
+ * calendar arithmetic; the old millisecond / 365.25 division made a child
+ * 18 a day early or late). Unknown stays undefined: impersonation treats
+ * an unknown age as a minor.
+ */
+function ageFromDob(dob: unknown): number | undefined {
+  return ageYearsFromDob(dob) ?? undefined;
 }
 
 export function buildImpersonationDeps(db: any): Omit<ImpersonationDeps, "verifyStepUp"> {

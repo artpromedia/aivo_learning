@@ -110,6 +110,13 @@ export { musicK12Depth } from "./seeds/music-k12-depth.js";
 export { peHealthK12Depth } from "./seeds/pe-health-k12-depth.js";
 export { stemEngineeringK12Depth } from "./seeds/stem-engineering-k12-depth.js";
 export { creativeArtsK12Depth } from "./seeds/creative-arts-k12-depth.js";
+// K12-2 Wave 1: draft universe-expansion graphs (one per subject, K-8).
+export { k12w1MathK8 } from "./seeds/k12w1-math-k-8.js";
+export { k12w1ReadingK8 } from "./seeds/k12w1-reading-k-8.js";
+export { k12w1WritingK8 } from "./seeds/k12w1-writing-k-8.js";
+export { k12w1ScienceK8 } from "./seeds/k12w1-science-k-8.js";
+export { k12w1SocialStudiesK8 } from "./seeds/k12w1-social-studies-k-8.js";
+export { k12w1SelK8 } from "./seeds/k12w1-sel-k-8.js";
 
 import { ccssMathKindergarten } from "./seeds/ccss-math-k.js";
 import { ccssMath1To8 } from "./seeds/ccss-math-1-8.js";
@@ -181,6 +188,12 @@ import { musicK12Depth } from "./seeds/music-k12-depth.js";
 import { peHealthK12Depth } from "./seeds/pe-health-k12-depth.js";
 import { stemEngineeringK12Depth } from "./seeds/stem-engineering-k12-depth.js";
 import { creativeArtsK12Depth } from "./seeds/creative-arts-k12-depth.js";
+import { k12w1MathK8 } from "./seeds/k12w1-math-k-8.js";
+import { k12w1ReadingK8 } from "./seeds/k12w1-reading-k-8.js";
+import { k12w1WritingK8 } from "./seeds/k12w1-writing-k-8.js";
+import { k12w1ScienceK8 } from "./seeds/k12w1-science-k-8.js";
+import { k12w1SocialStudiesK8 } from "./seeds/k12w1-social-studies-k-8.js";
+import { k12w1SelK8 } from "./seeds/k12w1-sel-k-8.js";
 
 /** All seed graphs that ship with this package, in registration order. */
 export const SEED_GRAPHS: readonly SkillGraph[] = [
@@ -250,7 +263,36 @@ export const SEED_GRAPHS: readonly SkillGraph[] = [
   peHealthK12Depth,
   stemEngineeringK12Depth,
   creativeArtsK12Depth,
+  // K12-2 Wave 1: draft universe-expansion graphs.
+  k12w1MathK8,
+  k12w1ReadingK8,
+  k12w1WritingK8,
+  k12w1ScienceK8,
+  k12w1SocialStudiesK8,
+  k12w1SelK8,
 ];
+
+/**
+ * Whether a graph's content may be SERVED to learners or offered as a
+ * mapping candidate. DRAFT graphs (the K12-2 universe expansions, and any
+ * future unreviewed authoring wave) stay visible to authoring and coverage
+ * tooling through SEED_GRAPHS, but must never enter lesson selection or
+ * objective-mapping candidate generation: the K12-2 merge proved they
+ * otherwise displace production picks (learning-svc coverage-matrix
+ * regression; family-svc BX06 fragments mapping to unreviewed skills).
+ *
+ * Deliberately a status check, NOT `isGraphProductionReady` (non-draft +
+ * attestation): several long-serving graphs are unattested, so the
+ * stricter predicate would silently drop baseline serving content. Moving
+ * serving to the attestation-backed predicate is a deliberate future
+ * decision that must come with its own baseline refresh.
+ */
+export function isServableGraph(graph: SkillGraph): boolean {
+  return graph.status !== "draft";
+}
+
+/** SEED_GRAPHS minus draft graphs — the serving/mapping selection surface. */
+export const SERVING_GRAPHS: readonly SkillGraph[] = SEED_GRAPHS.filter(isServableGraph);
 
 /** Look up a seed graph by id. Returns `undefined` if not found. */
 export function getSeedGraph(id: string): SkillGraph | undefined {

@@ -1,6 +1,6 @@
 -- ============================================================================
--- DOWN migration for journaled migration 0382_whole_learner_policy
--- Reverses: drizzle/0382_whole_learner_policy.sql
+-- DOWN migration for journaled migration 0384_whole_learner_policy
+-- Reverses: drizzle/0384_whole_learner_policy.sql
 -- Hand-written and reviewed. Apply via:
 --   pnpm --filter @aivo/db run db:migrate:down   (never psql by hand in prod)
 -- DESTRUCTIVE: drops the IEP/504 whole-learner topic exclusions, every

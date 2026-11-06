@@ -304,12 +304,12 @@ function DeliveryEvidence({ item }: { item: SafetyReview }) {
               : d.suppressedReason || t("review.delivery.reason.unknown")
             : "";
         // A held (deferred) row is a queued row by status; the hold reason is
-        // the server's fact and is localized the same way, unknown code verbatim.
+        // the server's fact, localized when known, the unknown label otherwise.
         const deferred = d.status === "queued" && d.deferredReason !== "";
         const deferredReason = deferred
           ? isKnownDeferredReason(d.deferredReason)
             ? t(`review.delivery.reason.${d.deferredReason}`)
-            : d.deferredReason
+            : t("review.delivery.reason.unknown")
           : "";
         // A queued row the drainer bounced without charging an attempt for a
         // NON-authority reason (server `holdReason`: no channel configured,
@@ -325,6 +325,7 @@ function DeliveryEvidence({ item }: { item: SafetyReview }) {
         // A crisis send that is held before sending needs a person as much as
         // a failed one: worded + red, never colour alone.
         const urgent = overdue || d.status === "failed" || held;
+        const showLastError = d.lastError !== "" && d.status !== "suppressed" && !held;
         return (
           <div
             key={`${d.recipientRole}-${d.channel}-${i}`}
@@ -419,7 +420,7 @@ function DeliveryEvidence({ item }: { item: SafetyReview }) {
                 states, and a held row's is the drainer's hold text that the
                 localized (or, for an unrecognised bounce, verbatim) hold
                 reason above states — none is repeated. */}
-            {d.lastError !== "" && d.status !== "suppressed" && !held && (
+            {showLastError && (
               <span className="w-full truncate text-xs text-muted-faint">{d.lastError}</span>
             )}
           </div>

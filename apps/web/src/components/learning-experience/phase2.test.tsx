@@ -432,7 +432,8 @@ describe("E3 classroom contract flows", () => {
     render(<TeacherTeachReview sessionId="teach-1" enabled />);
     await flush();
     expect(host.textContent).toContain("Small-group reteach");
-    expect(host.textContent).toContain("consecutive_incorrect_checks");
+    expect(host.textContent).toContain("Several check-ins in a row were incorrect.");
+    expect(host.textContent).not.toContain("consecutive_incorrect_checks");
     expect(host.textContent).toContain("Create assignment: Fractions follow-up");
   });
 

@@ -733,7 +733,11 @@ describe("deploy-staging.yml: the staging-certified marker requires green CI for
   test("no deadlock: the CI check waits on nothing staging deploys, and CI never waits on staging", () => {
     assert.deepEqual(needsOf(jobs["verify-candidate-ci"]), ["resolve"]);
     const ci = loadWorkflow(".github/workflows/ci.yml");
-    assert.deepEqual(Object.keys(ci.on).sort(), ["pull_request", "push"], "CI is push/PR triggered — never by a staging run");
+    // push (main) + PR + an operator's workflow_dispatch for a branch. Never a
+    // workflow_run / workflow_call: CI must not be startable by a staging run.
+    assert.deepEqual(Object.keys(ci.on).sort(), ["pull_request", "push", "workflow_dispatch"], "CI is push/PR/dispatch triggered — never by a staging run");
+    assert.ok(!("workflow_run" in ci.on) && !("workflow_call" in ci.on), "CI is never triggered by another workflow");
+    assert.deepEqual(ci.on.push.branches, ["main"], "working-branch pushes do not start CI (a PR or a dispatch does)");
     assert.doesNotMatch(JSON.stringify(ci.jobs), /deploy-staging|Deploy — Staging/);
     // Staging itself still deploys with red CI (diagnosable); only the marker waits.
     for (const id of ["deploy", "deploy-backend", "smoke-backend", "journey-evidence"]) {

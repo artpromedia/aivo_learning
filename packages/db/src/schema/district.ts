@@ -105,7 +105,7 @@ export const districtSettings = pgTable("district_settings", {
     teacherApproval: false,
     caregiverApproval: false,
   }),
-  // Whole-learner district policy (migration 0382): the district's legal
+  // Whole-learner district policy (migration 0384): the district's legal
   // jurisdiction, captured at district setup. NULL country = unknown, and an
   // unknown jurisdiction serves no sensitive health/SEL content (design §4.2).
   // ISO 3166-1 alpha-2 country; ISO 3166-2 subdivision code part ("CA"),

@@ -92,5 +92,5 @@ export * from "./effective-calendar.js";
 export * from "./learner-lifecycle-inventory.js";
 
 // Whole-learner (health & SEL) district policy: vocabulary, floor resolver,
-// proposal and consent rules, readers, and the draft legal packs (0382).
+// proposal and consent rules, readers, and the draft legal packs (0384).
 export * from "./whole-learner-policy/index.js";

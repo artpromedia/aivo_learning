@@ -34,6 +34,8 @@ import {
   passwordResetTokens,
   adminSessions,
   consentRecords,
+  gradeRollovers,
+  userOnboardingConfirmations,
 } from "@aivo/db";
 import { eq, or, and, inArray } from "drizzle-orm";
 
@@ -98,6 +100,19 @@ const EXPORT_FIELDS = {
     "revokedAt",
     "expiresAt",
   ],
+  // 0382: the yearly grade move-up ledger and the welcome confirmations.
+  gradeRollovers: [
+    "id",
+    "learnerId",
+    "schoolYear",
+    "fromGrade",
+    "toGrade",
+    "gradeOffset",
+    "atTop",
+    "notifiedAt",
+    "createdAt",
+  ],
+  userOnboardingConfirmations: ["id", "kind", "documentVersion", "acceptedAt"],
 } as const;
 
 export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
@@ -111,6 +126,10 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
       const operationScope = or(eq(learnerProvisionOperations.actorId, uid), inArray(learnerProvisionOperations.learnerId, [uid, ...related.map((r: any) => r.id)]));
       const operationRows = await db.delete(learnerProvisionOperations).where(and(operationScope, req.tenantId ? eq(learnerProvisionOperations.tenantId, req.tenantId) : undefined)).returning({ learnerId: learnerProvisionOperations.learnerId });
       const pushDispatches = await db.delete(notificationPushDispatches).where(eq(notificationPushDispatches.userId, uid)).returning({ id: notificationPushDispatches.id });
+      // 0382: the subject's grade rollovers (as the learner, or the learners
+      // they parent) and their own welcome confirmations.
+      const rollovers = await db.delete(gradeRollovers).where(inArray(gradeRollovers.learnerId, [uid, ...related.map((r: any) => r.id)])).returning({ id: gradeRollovers.id });
+      const confirmations = await db.delete(userOnboardingConfirmations).where(eq(userOnboardingConfirmations.userId, uid)).returning({ id: userOnboardingConfirmations.id });
 
       const [sess, mfa, mfaRec, webauthn, pwHistory, pwReset, adminSess, consent, user] =
         await Promise.all([
@@ -147,6 +166,8 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
         counts: {
           learner_provision_operations: operationRows.length,
           notification_push_dispatches: pushDispatches.length,
+          grade_rollovers: rollovers.length,
+          user_onboarding_confirmations: confirmations.length,
           sessions: sess.length,
           mfa_codes: mfa.length,
           mfa_recovery_codes: mfaRec.length,
@@ -167,6 +188,14 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
       const operationScope = or(eq(learnerProvisionOperations.actorId, uid), inArray(learnerProvisionOperations.learnerId, [uid, ...related.map((r: any) => r.id)]));
       const operationRows = await db.select({ learnerId: learnerProvisionOperations.learnerId, statusCode: learnerProvisionOperations.statusCode, createdAt: learnerProvisionOperations.createdAt }).from(learnerProvisionOperations).where(and(operationScope, req.tenantId ? eq(learnerProvisionOperations.tenantId, req.tenantId) : undefined));
       const pushDispatches = await db.select().from(notificationPushDispatches).where(eq(notificationPushDispatches.userId, uid));
+      const rollovers = await db
+        .select(exportProjection(gradeRollovers, EXPORT_FIELDS.gradeRollovers))
+        .from(gradeRollovers)
+        .where(inArray(gradeRollovers.learnerId, [uid, ...related.map((r: any) => r.id)]));
+      const confirmations = await db
+        .select(exportProjection(userOnboardingConfirmations, EXPORT_FIELDS.userOnboardingConfirmations))
+        .from(userOnboardingConfirmations)
+        .where(eq(userOnboardingConfirmations.userId, uid));
 
       // PROJECTED, not select-all: the excluded columns never leave the
       // database, so they cannot reach a heap dump or a logged object
@@ -195,6 +224,8 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
         counts: {
           learner_provision_operations: operationRows.length,
           notification_push_dispatches: pushDispatches.length,
+          grade_rollovers: rollovers.length,
+          user_onboarding_confirmations: confirmations.length,
           users: user.length,
           sessions: sess.length,
           webauthn_credentials: webauthn.length,
@@ -203,6 +234,8 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
         bundle: {
           learner_provision_operations: operationRows,
           notification_push_dispatches: pushDispatches,
+          grade_rollovers: rollovers,
+          user_onboarding_confirmations: confirmations,
           users: user,
           sessions: sess,
           webauthn_credentials: webauthn,

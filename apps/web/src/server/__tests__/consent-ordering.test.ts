@@ -22,7 +22,7 @@ vi.mock("next/headers", () => ({
   headers: async () => ({ get: () => null }),
 }));
 
-type Envelope<T> = { status: string; data?: T; error?: { code: string } };
+type Envelope<T> = { status: string; data?: T; error?: { code: string; action?: string; retryable?: boolean; learnerId?: string } };
 async function json<T>(res: Response) { return (await res.json()) as Envelope<T>; }
 
 const postBaseline = async (learnerId: string, body: unknown) => {
@@ -68,6 +68,18 @@ describe("consent BEFORE the child's baseline responses", () => {
     const res = await postBaseline("co-kid", { score: 3, total: 5, responses: [{ correct: true }] });
     expect(res.status).toBe(409);
     expect((await json(res)).error?.code).toBe("COPPA_CONSENT_REQUIRED");
+  });
+
+  it("names the next step on the refusal: record_consent, not retryable, for this learner", async () => {
+    // A client that only sees a 409 retries a write that cannot succeed until
+    // a guardian records consent; the typed action lets it open that step.
+    const res = await postBaseline("co-kid-unconsented", { score: 1, total: 2, responses: [] });
+    expect(res.status).toBe(409);
+    const error = (await json(res)).error;
+    expect(error?.code).toBe("COPPA_CONSENT_REQUIRED");
+    expect(error?.action).toBe("record_consent");
+    expect(error?.retryable).toBe(false);
+    expect(error?.learnerId).toBe("co-kid-unconsented");
   });
 
   it("records the on-screen grant with its honest method + surface evidence, then the write proceeds", async () => {
@@ -121,6 +133,15 @@ describe("BFF child-data gate addresses the adaptive baseline start", () => {
     const res = await postBaselineStartBff("co-kid-unconsented");
     expect(res.status).toBe(409);
     expect((await json(res)).error?.code).toBe("COPPA_CONSENT_REQUIRED");
+  });
+
+  it("the BFF gate's refusal carries action record_consent and retryable false", async () => {
+    const res = await postBaselineStartBff("co-kid-unconsented");
+    expect(res.status).toBe(409);
+    const error = (await json(res)).error;
+    expect(error?.action).toBe("record_consent");
+    expect(error?.retryable).toBe(false);
+    expect(error?.learnerId).toBe("co-kid-unconsented");
   });
 
   it("does NOT answer a consent prompt for a FOREIGN learner — authorization precedes consent", async () => {

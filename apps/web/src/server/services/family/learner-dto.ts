@@ -4,6 +4,7 @@
  * files may only export handlers/config.
  */
 import type { FunctioningLevel, Learner } from "@/lib/contracts/types";
+import { ageFacts, isGradeSource } from "./learner-onboarding";
 
 const LEVEL: Record<string, FunctioningLevel> = {
   STANDARD: 1,
@@ -26,6 +27,11 @@ const LEVEL: Record<string, FunctioningLevel> = {
  */
 const UNKNOWN_LEVEL_FALLBACK: FunctioningLevel = LEVEL.SUPPORTED;
 
+/**
+ * An age ESTIMATE from a grade (grade n is roughly n + 5). Used only when no
+ * date of birth is on file; with a date, the DTO's `age` is the real age
+ * (see ageFacts in ./learner-onboarding).
+ */
 export function gradeAge(grade: string): number {
   const n = Number(/\d+/.exec(grade)?.[0] ?? 0);
   if (n > 0) return n + 5;
@@ -50,6 +56,12 @@ export function toLearnerDto(
     grade: string;
     functioningLevel: string;
     guardianIds: string[];
+    /** 'YYYY-MM-DD' (0070); never copied onto the DTO, only what derives from it. */
+    dateOfBirth?: string | null;
+    gradeSource?: string | null;
+    gradeSchoolYear?: string | null;
+    gradeRuleVersion?: string | null;
+    gradeNeedsConfirmation?: boolean | null;
   },
   input: {
     hasIep: boolean;
@@ -60,12 +72,25 @@ export function toLearnerDto(
     setupComplete: boolean;
   },
 ): Learner {
+  // The look follows age, content follows grade: `age`, `ageYears`,
+  // `ageBand` and the consent rule come from the date of birth when one is
+  // on file; `gradeBand` (content) always comes from the stored grade.
+  const facts = ageFacts(row.dateOfBirth, gradeAge(row.grade));
   return {
     id: row.id,
     firstName: row.firstName,
     lastName: row.lastName,
-    age: gradeAge(row.grade),
+    age: facts.age,
     gradeBand: gradeBand(row.grade),
+    gradeLevel: row.grade,
+    gradeSource: isGradeSource(row.gradeSource) ? row.gradeSource : null,
+    gradeSchoolYear: row.gradeSchoolYear ?? null,
+    gradeRuleVersion: row.gradeRuleVersion ?? null,
+    ageYears: facts.ageYears,
+    ageBand: facts.ageBand,
+    needsGradeConfirmation: row.gradeNeedsConfirmation === true,
+    needsDateOfBirth: facts.needsDateOfBirth,
+    requiresParentConsent: facts.requiresParentConsent,
     functioningLevel: LEVEL[row.functioningLevel] ?? UNKNOWN_LEVEL_FALLBACK,
     // Active = the local evidence stores say setup is done, OR an active IEP
     // exists. The IEP floor matters in the microservices topology: the

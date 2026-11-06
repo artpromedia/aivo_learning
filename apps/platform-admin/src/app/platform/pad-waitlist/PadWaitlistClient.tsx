@@ -112,7 +112,7 @@ export function PadWaitlistClient({
               className="h-3 w-3 shrink-0 rounded-full ring-1 ring-inset ring-black/10"
               style={{ background: v?.swatch ?? "#CBD5E1" }}
             />
-            {v ? t(`variants.${v.key}`) : r.colorName}
+            {v ? t(`variants.${v.key}`) : t("variants.unknown")}
           </span>
         );
       },

@@ -198,6 +198,9 @@ export const BASELINE_BANK_INTEGRITY_ERROR = "bank_integrity_error";
  *  retryable (answers preserved; θ replays deterministically, no re-scoring). */
 export const BASELINE_FINALIZE_FAILED = "finalize_failed";
 
+/** 409 from the BFF consent gate: the guardian has not consented yet (COPPA). */
+export const COPPA_CONSENT_REQUIRED = "COPPA_CONSENT_REQUIRED";
+
 /** 409: the learner's enrolled grade cannot anchor a canonical profile —
  *  recoverable by setting the grade, then retrying the same session. */
 export const BASELINE_GRADE_UNRESOLVABLE = "baseline_grade_unresolvable";
@@ -311,6 +314,16 @@ export const startAdaptiveBaseline = async (
     const served = d?.code ?? d?.error;
     if (served === BASELINE_BANK_INSUFFICIENT || served === ADULT_BASELINE_UNSUPPORTED) {
       return { status: "error", error: { ...res.error, code: served } };
+    }
+  }
+  // The BFF's guardian-consent gate (409) — nested `{ error: { code } }` or a
+  // flat `{ code }`. Typed so the runner opens the consent step: retrying can
+  // never clear a missing consent.
+  if (res.status === "error" && res.error) {
+    const d = res.error.details as { code?: unknown; error?: { code?: unknown } | unknown } | undefined;
+    const nested = d && typeof d.error === "object" && d.error ? (d.error as { code?: unknown }).code : undefined;
+    if (d?.code === COPPA_CONSENT_REQUIRED || nested === COPPA_CONSENT_REQUIRED) {
+      return { status: "error", error: { ...res.error, code: COPPA_CONSENT_REQUIRED } };
     }
   }
   // Same treatment for the llm_required pause: a typed, resumable state that

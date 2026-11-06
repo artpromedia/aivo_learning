@@ -7,6 +7,10 @@ import { parseDeepLink } from "../linking";
 import { catalogs, localeNames, type GalleryLocale } from "../../../web/src/app/design-system/adaptive-approvals/catalogs";
 import { mayDecide, roles, screens, states, suggestionTypes, type Role, type State, type Screen, type SuggestionType } from "../../../web/src/app/design-system/adaptive-approvals/specimens";
 
+// Prototype fixture identifiers shown as evidence codes; identifiers, not user copy.
+const FIXTURE_NOTE_ID = "fixture-note-01";
+const FIXTURE_AUDIT_ID = "fixture-audit-01";
+
 export interface MobileGalleryInitial {
   screen?: Screen; state?: State; type?: SuggestionType; role?: Role;
   delegation?: boolean; locale?: GalleryLocale; low?: boolean;
@@ -69,7 +73,7 @@ export default function AdaptiveApprovalsGallery(initial: MobileGalleryInitial) 
     </GalleryPressable>;
   const confirmed = ["approved", "applied", "declined", "deferred", "amended", "undone", "reminderSaved"].includes(state);
   return <ScrollView style={s.root} contentContainerStyle={[s.shell, { direction: rtl ? "rtl" : "ltr" }]} keyboardShouldPersistTaps="handled">
-    <Image source={require("../../../web/public/assets/aivo-logo-purple.png")} style={s.logo} accessibilityLabel="Aivo" />
+    <Image source={require("../../../web/public/assets/aivo-logo-purple.png")} style={s.logo} accessibilityLabel="AIVO" />
     {copy("prototype")}{copy("title", true)}{copy("purpose")}
     <View style={[s.controls, low && s.quiet]}>
       {button("prototype", () => setControls(!controls))}
@@ -89,7 +93,7 @@ export default function AdaptiveApprovalsGallery(initial: MobileGalleryInitial) 
       {copy("syntheticLearner")}{copy(role)}{copy(screen, true)}
       {screen === "careTeam" ? <>
         {copy("approvalRule")}
-        {state === "contributionSaved" ? <View style={s.notice} accessibilityLiveRegion="polite">{copy("receipt", true)}{copy("contributionSaved")}<Text style={s.code}>fixture-note-01</Text></View> :
+        {state === "contributionSaved" ? <View style={s.notice} accessibilityLiveRegion="polite">{copy("receipt", true)}{copy("contributionSaved")}<Text style={s.code}>{FIXTURE_NOTE_ID}</Text></View> :
           ["denied", "offline", "submitting"].includes(state) ? <RecoveryCard kind={recovery[state]!} title={t("careTeam")} body={t("states." + state)} actions={[{ label: t("back"), kind: "secondary", onPress: () => { setGalleryScreen("list"); reset("pending"); } }]} /> :
           <View style={s.evidence}>{state === "contributionFailed" && copy("contributionFailed")}
             {button(contribution ? "observation" : "recommend", () => setContribution(!contribution))}
@@ -106,7 +110,7 @@ export default function AdaptiveApprovalsGallery(initial: MobileGalleryInitial) 
           : <View style={[s.notice, low && s.quiet]} accessibilityLiveRegion="polite">
             {confirmed && copy("receipt", true)}
             {state === "multiparty" && teacherRecorded ? <>{copy("parentPending")}{copy("teacherApproved")}</> : copy("states." + state)}
-            {confirmed && <Text style={s.code}>fixture-audit-01</Text>}
+            {confirmed && <Text style={s.code}>{FIXTURE_AUDIT_ID}</Text>}
             {state === "applied" && copy("nextLesson")}
           </View>}
         {screen === "list" && !["empty", "loading", "unavailable", "denied", "offline"].includes(state) &&
@@ -128,7 +132,7 @@ export default function AdaptiveApprovalsGallery(initial: MobileGalleryInitial) 
           </View>}
           {button("back", () => { setGalleryScreen("list"); reset("pending"); })}
         </>}
-        {screen === "history" && state === "pending" && <View style={s.evidence}>{copy("historyEntry", true)}<Text style={s.code}>fixture-audit-01</Text>{copy("states.applied")}{copy("nextLesson")}</View>}
+        {screen === "history" && state === "pending" && <View style={s.evidence}>{copy("historyEntry", true)}<Text style={s.code}>{FIXTURE_AUDIT_ID}</Text>{copy("states.applied")}{copy("nextLesson")}</View>}
         {screen === "notifications" && !["empty", "unavailable", "loading", "denied", "offline"].includes(state) &&
           ["newSuggestion", "reminder", "someoneElse"].map((v, i) => <View style={s.evidence} key={v}>{copy(v, true)}{copy("syntheticLearner")}{button("review", () => { setGalleryScreen("detail"); reset(i === 2 ? "elsewhere" : i === 1 ? "reminderDue" : "pending"); })}</View>)}
       </>}

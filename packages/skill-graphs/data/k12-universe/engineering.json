@@ -1,0 +1,1718 @@
+{
+  "kind": "aivo.k12-universe/1",
+  "subject": "engineering",
+  "version": "0.1.0-proposed",
+  "status": "proposed",
+  "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
+  "counts": {
+    "entries": 116,
+    "descriptorPending": 0,
+    "byGrade": {
+      "1": 6,
+      "2": 6,
+      "3": 12,
+      "4": 9,
+      "5": 9,
+      "6": 13,
+      "7": 9,
+      "8": 9,
+      "9": 10,
+      "10": 6,
+      "11": 6,
+      "12": 6,
+      "PreK": 9,
+      "K": 6
+    },
+    "bySubDomain": {
+      "defining-problems": 7,
+      "developing-solutions": 8,
+      "structures": 42,
+      "testing-optimizing": 5,
+      "simple-machines": 24,
+      "circuits": 30
+    },
+    "gapsWithReason": 40,
+    "cellsMissingReason": 0
+  },
+  "entries": [
+    {
+      "id": "u.engineering.aivo.defining-problems.prek.point-to-problem",
+      "subject": "engineering",
+      "subDomain": "defining-problems",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to or tap the broken or stuck part of a toy or block build when asked what needs fixing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.defining-problems.prek.signal-a-need",
+      "subject": "engineering",
+      "subDomain": "defining-problems",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Signal a want or need with a gesture, picture card or AAC button before building, such as more blocks or help",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.defining-problems.prek.spot-the-gap",
+      "subject": "engineering",
+      "subDomain": "defining-problems",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Spot the gap in a toy road or train track and point to where a piece is missing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.developing-solutions.prek.choose-material-fix",
+      "subject": "engineering",
+      "subDomain": "developing-solutions",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose one of three offered materials and use it to close a gap in a block road",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.developing-solutions.prek.imitate-modeled-fix",
+      "subject": "engineering",
+      "subDomain": "developing-solutions",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Imitate a modeled fix, repeating the shown steps on a matching toy or block problem",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.developing-solutions.prek.try-another-way",
+      "subject": "engineering",
+      "subDomain": "developing-solutions",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Try a different way after a first fix fails, such as turning or flipping the piece",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.prek.make-block-bridge",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Lay a flat block across two supports to make a bridge that stands while a toy is pushed under it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.prek.rebuild-wider-base",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Rebuild a fallen block tower so it stands, making the bottom wider than the top",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.prek.stack-five-tower",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Stack at least five blocks into a tower that stands on its own",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.k-2-ets1-1",
+      "subject": "engineering",
+      "subDomain": "defining-problems",
+      "grade": "K",
+      "source": {
+        "framework": "NGSS",
+        "code": "K-2-ETS1-1",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Define a simple problem a new or better object or tool can solve by asking, observing, and gathering facts about a situation to change.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.k-2-ets1-2",
+      "subject": "engineering",
+      "subDomain": "developing-solutions",
+      "grade": "K",
+      "source": {
+        "framework": "NGSS",
+        "code": "K-2-ETS1-2",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Sketch, draw, or build a simple model showing how an object's shape helps it do its job in solving a given problem.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.k.copy-structure-model",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Copy a simple block structure from a picture or model, matching the position of each piece",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.k.enclose-toy-animal",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build walls around a toy animal that are tall enough and closed all the way around",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.k.pick-steady-base",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose flat-sided blocks over rounded ones for a tower base and show the tower stands longer",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.k-2-ets1-3",
+      "subject": "engineering",
+      "subDomain": "testing-optimizing",
+      "grade": "K",
+      "source": {
+        "framework": "NGSS",
+        "code": "K-2-ETS1-3",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Compare test data from two objects built to solve the same problem to see where each performs well and where it falls short.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.1.lever-lift-books",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Lift a stack of books by pressing down on a ruler laid over a pencil pivot",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.1.ramp-beats-lifting",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Slide a heavy book up a ramp onto a chair and show which takes less effort than lifting it straight up",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.1.roll-on-rollers",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Move a heavy box across the floor on round pencils and without them, and show which needs less push",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.1.fold-standing-paper",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Fold a sheet of paper so it stands upright and supports a small toy without tipping",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.1.pass-shake-test",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a tower taller than a hand span that stays standing when the table is gently shaken",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.1.triangle-vs-square",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Tape craft sticks into a triangle and a square, then push each to show the triangle keeps its shape",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.2.compare-ramp-steepness",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pull the same toy up a steep and a shallow ramp with a rubber band and compare the stretch",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.2.find-best-pivot",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Slide the pencil pivot under a ruler lever to find the spot where lifting a load feels easiest",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.2.raise-with-pulley",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Raise a small basket with a fixed pulley made from a spool and string, keeping fingers clear of the line",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.2.fold-paper-bridge",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Fold a flat sheet of paper into a bridge shape that holds at least ten coins between two desks",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.2.test-base-width",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Push on wide-based and narrow-based towers of the same height and record which tips first",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.2.tube-column-book",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Roll paper into tubes and tape three together into a column that holds a hardcover book",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.3.build-paperclip-switch",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a paper-clip switch and show the bulb lights only when the loop is fully closed",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.3.light-first-bulb",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Light a bulb with one battery and two wires by finding the two working contact points",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.3.sort-conductors",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort objects into conductors and insulators by testing each in a battery-and-bulb circuit",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.3-5-ets1-1",
+      "subject": "engineering",
+      "subDomain": "defining-problems",
+      "grade": "3",
+      "source": {
+        "framework": "NGSS",
+        "code": "3-5-ETS1-1",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "State a simple design problem based on a need or want, spelling out success criteria and limits on materials, time, or cost.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.3-5-ets1-2",
+      "subject": "engineering",
+      "subDomain": "developing-solutions",
+      "grade": "3",
+      "source": {
+        "framework": "NGSS",
+        "code": "3-5-ETS1-2",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Brainstorm several possible solutions to a problem and compare how well each is likely to meet its criteria and constraints.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.3.label-six-machines",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find and label the six simple machines in everyday tools such as scissors, jar lids and doorstops",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.3.measure-ramp-force",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Measure with a spring scale the pull needed to lift a load straight up versus up a ramp",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.3.record-lever-force",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Record how the force to lift changes as a lever's load moves closer to or farther from the pivot",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.3.plan-then-build",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Draw a labeled plan of a tower with base, column and top before building, then build to match it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.3.reinforce-weak-point",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Load a straw or stick structure until it starts to fail, mark the weak point and reinforce it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.3.span-stick-bridge",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a craft-stick bridge spanning 30 centimeters that holds a 200-gram weight",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.3-5-ets1-3",
+      "subject": "engineering",
+      "subDomain": "testing-optimizing",
+      "grade": "3",
+      "source": {
+        "framework": "NGSS",
+        "code": "3-5-ETS1-3",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Run fair tests, controlling variables and watching for failure points, to find what in a model or prototype can be improved.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.4.compare-series-parallel",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build two-bulb series and parallel circuits and show what happens in each when one bulb is removed",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.4.draw-then-build",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Draw a circuit using standard symbols for battery, wire, bulb and switch, then build it to match",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.4.find-circuit-fault",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find the break in a circuit that will not light by swapping one part at a time",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.4.build-lever-classes",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Rearrange load, pivot and effort to build all three lever classes and match each to a real tool",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.4.halve-pull-pulley",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Rig a single movable pulley and show with a spring scale that it halves the pull to lift a load",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.4.wrap-ramp-screw",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Wind a paper ramp around a pencil to show a screw is an inclined plane wrapped in a spiral",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.4.compare-load-positions",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Place the same weight at the middle and the ends of a bridge and record where it causes the most sag",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.4.measure-bracing-gain",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Add diagonal braces to a square frame and measure how much more load it carries than unbraced",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.4.tallest-straw-tower",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build the tallest freestanding tower possible from twenty straws and one meter of tape",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.5.test-polarity",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Add a motor or buzzer to a circuit and reverse the battery to find which parts care about direction",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.5.wind-electromagnet",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Wind wire around a nail to make an electromagnet and test how coil count changes its pickup strength",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.5.wire-quiz-board",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design and wire a battery-powered quiz board or door alarm where closing a contact completes the circuit",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.5.build-compound-machine",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Combine two or more simple machines into one device that lifts a load over a barrier",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.5.compute-ramp-advantage",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Calculate a ramp's mechanical advantage as length over height and check it with a spring scale",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.5.show-force-distance-trade",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Measure rope pulled versus height gained in a pulley system to show the force-distance trade",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.5.build-to-budget",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design and build a bridge within a set budget, paying a listed price per stick and per tape length",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.5.graph-beam-sag",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Hang increasing weights from a beam and graph how far it sags at each load step",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.5.rank-bridge-types",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build beam, arch and truss bridge models, load each to failure and rank their strength per gram",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.6.predict-bulb-brightness",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Predict and then measure how adding bulbs in series or parallel changes brightness",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.6.spot-electrical-hazards",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify electrical hazards such as frayed cords, water and overloaded outlets and state the safe response",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.6.use-multimeter",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Measure voltage and current in a simple circuit with a multimeter, connecting it correctly for each",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.ms-ets1-1",
+      "subject": "engineering",
+      "subDomain": "defining-problems",
+      "grade": "6",
+      "source": {
+        "framework": "NGSS",
+        "code": "MS-ETS1-1",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Spell out a design problem's criteria and constraints precisely, factoring in science principles and possible impacts on people and nature.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.ms-ets1-4",
+      "subject": "engineering",
+      "subDomain": "developing-solutions",
+      "grade": "6",
+      "source": {
+        "framework": "NGSS",
+        "code": "MS-ETS1-4",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Build a model that generates data for repeated testing and tweaking of a proposed object, tool, or process until the design is optimal.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.6.compare-ideal-actual",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compute actual mechanical advantage of a lever and a pulley system from measurements and compare to ideal",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.6.compute-ramp-efficiency",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compute a ramp's efficiency from work input and output and attribute the loss to friction",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.6.predict-gear-train",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a gear train and predict each gear's turning direction and relative speed from tooth counts",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.6.build-cantilever",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a cantilever that reaches 20 centimeters past a desk edge and holds a weight at its tip",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.6.label-tension-compression",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Label which parts of a loaded truss are in tension and which in compression, using string and straw members as evidence",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.6.predict-tipping-point",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find a model tower's balance point and predict how far it can tilt before tipping, then test",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.ms-ets1-2",
+      "subject": "engineering",
+      "subDomain": "testing-optimizing",
+      "grade": "6",
+      "source": {
+        "framework": "NGSS",
+        "code": "MS-ETS1-2",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Judge rival design solutions with a systematic process to see how well each meets the problem's criteria and constraints.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.ms-ets1-3",
+      "subject": "engineering",
+      "subDomain": "testing-optimizing",
+      "grade": "6",
+      "source": {
+        "framework": "NGSS",
+        "code": "MS-ETS1-3",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Compare test data across several designs, then combine the best features of each into a new solution that better meets the success criteria.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.7.build-voltage-divider",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a two-resistor voltage divider and predict the middle voltage before measuring it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.7.dim-with-resistance",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Dim an LED with a potentiometer or pencil-lead track and relate slider position to resistance",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.7.verify-ohms-law",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Verify Ohm's law by measuring current through a resistor at several voltages and graphing the line",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.7.analyze-bicycle-gears",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify the simple machines on a bicycle and compute one chainring-to-cog gear ratio",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.7.chain-three-machines",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design and build a machine of at least three linked simple machines that moves a marble to a target",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.7.measure-torque-arm",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Measure with a spring scale how doubling a lever arm changes the force needed to turn a stuck lid",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.7.compare-column-sections",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Load columns of equal height but different cross-sections and record which buckles first",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.7.raise-strength-ratio",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compute a bridge model's strength-to-weight ratio and redesign it to raise the ratio",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.7.survive-shake-table",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design a structure to survive a simulated shake-table earthquake and log which features helped",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.8.build-sensor-circuit",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a light- or heat-sensing circuit with an LDR or thermistor that switches an output",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.8.compute-equivalent-resistance",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compute equivalent resistance for series and parallel resistor pairs and confirm with a multimeter",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.8.size-led-resistor",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose an LED's series resistor by calculation, then wire the circuit and confirm the current is safe",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.8.judge-machine-designs",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Evaluate competing machine designs on efficiency, cost and safety and defend one choice with data",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.8.multiply-stage-advantage",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compute a compound machine's overall advantage as the product of its stages, tracing force through each",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.simple-machines.8.spec-predict-verify",
+      "subject": "engineering",
+      "subDomain": "simple-machines",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design a lifting machine to a written spec, predict its mechanical advantage, then build and verify",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.8.meet-three-constraints",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design and iterate a tower that meets height, strength and material-cost limits at the same time",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.8.sketch-beam-forces",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sketch the forces on a loaded beam and use the sketch to choose where supports should go",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.8.trace-load-path",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Trace the load path in a photo of a real bridge or tower from deck to ground, marking each member that carries it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.9.breadboard-from-schematic",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Breadboard a multi-component circuit from a schematic and verify every node against the diagram before powering it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.9.check-power-ratings",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Calculate the power each element draws and check it stays within the component's rating before power-up",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.9.graph-capacitor-charge",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Measure and graph a capacitor's voltage over time as it charges through a resistor",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.hs-ets1-1",
+      "subject": "engineering",
+      "subDomain": "defining-problems",
+      "grade": "9",
+      "source": {
+        "framework": "NGSS",
+        "code": "HS-ETS1-1",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Probe a major global challenge to set qualitative and quantitative criteria and constraints for solutions meeting societal needs and wants.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.hs-ets1-2",
+      "subject": "engineering",
+      "subDomain": "developing-solutions",
+      "grade": "9",
+      "source": {
+        "framework": "NGSS",
+        "code": "HS-ETS1-2",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Design a fix for a complex real-world problem by splitting it into smaller, more manageable problems that engineering can solve.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.hs-ets1-4",
+      "subject": "engineering",
+      "subDomain": "developing-solutions",
+      "grade": "9",
+      "source": {
+        "framework": "NGSS",
+        "code": "HS-ETS1-4",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Simulate on a computer how solutions to a real-world problem with many criteria and constraints affect interactions in and between systems.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.9.rank-tensile-strength",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pull strips of paper, plastic and cloth to failure with a spring scale and rank their tensile strength",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.9.resolve-member-forces",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compute the horizontal and vertical components of a force on an angled truss member using trigonometry",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.9.size-roof-truss",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Size and build a model roof truss for a given span, using a table or simple calculation",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.ngss.hs-ets1-3",
+      "subject": "engineering",
+      "subDomain": "testing-optimizing",
+      "grade": "9",
+      "source": {
+        "framework": "NGSS",
+        "code": "HS-ETS1-3",
+        "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+        "retrievedAt": "2026-11-05T15:09:55Z"
+      },
+      "descriptor": "Judge a complex real-world fix by ranked criteria and trade-offs: cost, safety, reliability, aesthetics, social, cultural, environmental.",
+      "flags": [
+        "band_scope_sequence_pending",
+        "subdomain_mapping_soft"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.10.apply-kirchhoff-laws",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Apply Kirchhoff's current and voltage laws to a two-loop circuit and confirm with meter readings",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.10.solve-resistor-networks",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Solve a series-parallel resistor network for every current and voltage, then verify by measurement",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.10.transistor-as-switch",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use a transistor as a switch so a small signal safely controls a larger load such as a motor",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.10.apply-safety-factor",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design a footbridge model with a safety factor of two, writing down every load assumption",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.10.compute-column-stress",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compute stress as force over cross-section area for a column and compare with its measured failure load",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.10.method-of-joints",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find the force in each member of a small truss by the method of joints and check signs against the model",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.11.read-scope-waveform",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Display a signal on an oscilloscope and read its amplitude, period and frequency from the trace",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.11.simulate-then-build",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Simulate a circuit before building it and reconcile simulated and measured voltages within tolerance",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.11.verify-gate-truth-tables",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build AND, OR and NOT gates from ICs or transistors and verify each truth table by measurement",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.11.draw-moment-diagrams",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Draw shear and bending-moment diagrams for a simply supported beam and predict where it fails",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.11.estimate-environment-loads",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Estimate wind and snow loads on a small shelter design from code-style tables and size its members",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.11.simulate-bridge-designs",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare two bridge designs under identical loads in structural software or a spreadsheet model",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.12.capstone-electronic-device",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design, build and document a capstone device that senses an input, decides and drives an output",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.12.debug-systematically",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Debug a faulty circuit with meter and oscilloscope, logging each hypothesis and test until the fault is found",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.circuits.12.program-microcontroller-io",
+      "subject": "engineering",
+      "subDomain": "circuits",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Program a microcontroller to read a sensor and control an output, documenting wiring and code",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.12.capstone-structure-build",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design, analyze, build and load-test a structure to a written brief, documenting every stage",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.12.defend-design-review",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Present a structural design review with calculations, drawings and test data, and revise after critique",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.engineering.aivo.structures.12.optimize-weight-strength",
+      "subject": "engineering",
+      "subDomain": "structures",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Optimize a structure for least weight at a required strength, recording each trade-off iteration",
+      "flags": [],
+      "status": "proposed"
+    }
+  ],
+  "gaps": [
+    {
+      "subDomain": "defining-problems",
+      "grade": "1",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "2",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "4",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "5",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "7",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "8",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "10",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "11",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "defining-problems",
+      "grade": "12",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "1",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "2",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "4",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "5",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "7",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "8",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "10",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "11",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "developing-solutions",
+      "grade": "12",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "1",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "2",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "4",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "5",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "7",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "8",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "10",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "11",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "testing-optimizing",
+      "grade": "12",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "K",
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "1",
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "2",
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "3",
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "4",
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "5",
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "6",
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "7",
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "8",
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "9",
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "10",
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "11",
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
+    },
+    {
+      "subDomain": "systems",
+      "grade": "12",
+      "reason": "STEL benchmarks are committed as reference data (sources/frameworks/iteea-stel.json) for K12-2 skill tagging; the systems progression is authored against them in K12-2"
+    }
+  ],
+  "cellsMissingReason": []
+}

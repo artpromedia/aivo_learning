@@ -195,7 +195,7 @@ async function submitTeacherAssessment(
 async function runBaselineToEnd(
   learnerId: string,
   token: string,
-): Promise<{ sessionId: string; answered: number }> {
+): Promise<{ sessionId: string; answered: number; independent: number }> {
   const start = await http("POST", `${A()}/api/baseline/${learnerId}/start`, {
     token,
     body: {},
@@ -205,6 +205,10 @@ async function runBaselineToEnd(
   let item = start.json.item;
   let done = start.json.done as boolean;
   let answered = 0;
+  // The session's itemsAnswered counts INDEPENDENT answers only: a supported
+  // retest (item.support set) is recorded in the section run but is not an
+  // independent item (baseline-discovery-session.ts, independentAdded).
+  let independent = 0;
   let guard = 0;
   while (!done && item && guard++ < 300) {
     const r = await http("POST", `${A()}/api/baseline/${learnerId}/respond`, {
@@ -219,12 +223,13 @@ async function runBaselineToEnd(
       },
     });
     expect(r.status, JSON.stringify(r.json)).toBe(200);
+    if (item.support == null) independent += 1;
     item = r.json.item;
     done = r.json.done;
     answered += 1;
   }
   expect(answered).toBeGreaterThan(0);
-  return { sessionId, answered };
+  return { sessionId, answered, independent };
 }
 
 function requiredEntry(view: any, evidenceType: string): any {
@@ -699,7 +704,7 @@ test.describe("baseline readiness — real services", () => {
     await submitTeacherAssessment(fam.learnerId, teacher.token);
 
     // S23 — the allowed start pins set id/version/hash + the ALLOW snapshot.
-    const { sessionId, answered } = await runBaselineToEnd(fam.learnerId, fam.parentToken);
+    const { sessionId, answered, independent } = await runBaselineToEnd(fam.learnerId, fam.parentToken);
     const [session] = await stack.sql<any>(
       `SELECT requirement_set_id, requirement_set_version, policy_hash, readiness_snapshot_id
        FROM adaptive_baseline_sessions WHERE id = $1`,
@@ -747,7 +752,10 @@ test.describe("baseline readiness — real services", () => {
       [sessionId],
     );
     expect(parked.finalized_at).toBeNull();
-    expect(Number(parked.state?.itemsAnswered ?? 0)).toBe(answered);
+    // Every independent answer is preserved in the parked session (supported
+    // retests are kept in the section runs but are not counted as items).
+    expect(Number(parked.state?.itemsAnswered ?? 0)).toBe(independent);
+    expect(answered).toBeGreaterThanOrEqual(independent);
     expect(
       await stack.sql(`SELECT id FROM learner_profiles WHERE learner_id = $1`, [fam.learnerId]),
     ).toHaveLength(0);

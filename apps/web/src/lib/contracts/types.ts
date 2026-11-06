@@ -22,7 +22,21 @@ export type FetchStatus = "loading" | "error" | "success";
 export interface Result<T> {
   status: FetchStatus;
   data?: T;
-  error?: { code: string; message: string; ref?: string; details?: Record<string, unknown> };
+  error?: {
+    code: string;
+    message: string;
+    ref?: string;
+    details?: Record<string, unknown>;
+    /**
+     * Typed-error fields some BFF routes send (server/core/http.ts failTyped):
+     * `retryable` false = refused for certain, nothing written; true = the
+     * outcome is unknown or transient, retry the same operation. `detail`
+     * narrows the code; `action` names the step that clears it.
+     */
+    retryable?: boolean;
+    detail?: string;
+    action?: string;
+  };
 }
 
 export type Role = "learner" | "parent" | "caregiver" | "teacher" | "therapist"
@@ -73,7 +87,39 @@ export interface Learner {
    * either as a fact about the learner.
    */
   withheld?: ("functioningLevel" | "hasIep")[];
+  /*
+   * Onboarding date-of-birth contract (docs/onboarding/dob-grade-wire-contract.md).
+   * Optional: only the parent learner routes and identity-svc reads carry
+   * them today. The date of birth itself is never on this DTO; `ageYears` and
+   * `ageBand` are derived from it, and are null when no date was given.
+   */
+  /** Stored grade spelling: "PreK", "K", "Grade 6". */
+  gradeLevel?: string;
+  gradeSource?: LearnerGradeSource | null;
+  /** School year the grade was chosen for, e.g. "2026-27". */
+  gradeSchoolYear?: string | null;
+  gradeRuleVersion?: string | null;
+  /** Completed years from the date of birth; null when no date was given. */
+  ageYears?: number | null;
+  /** Presentation band from the age (the look follows age; content follows grade). */
+  ageBand?: LearnerAgeBandCode | null;
+  /** Ask the parent once to confirm the grade (never blocking). */
+  needsGradeConfirmation?: boolean;
+  /** No date of birth on file: ask the parent once. */
+  needsDateOfBirth?: boolean;
+  /** Under 13 on the date of birth, or no date on file (safe default). */
+  requiresParentConsent?: boolean;
 }
+
+export type LearnerGradeSource =
+  | "suggested_auto"
+  | "suggested_confirmed"
+  | "parent_selected"
+  | "parent_override"
+  | "legacy_band"
+  | "legacy_default";
+
+export type LearnerAgeBandCode = "prek2" | "g35" | "g68" | "g912";
 
 export interface WeekActivity { date: ISODate; active: boolean }
 
@@ -1398,6 +1444,13 @@ export interface Notification {
   learnerId: ID | null;
   category: string | null;
   template: string | null;
+  /**
+   * Localizable parameters for rows whose `template` the client recognizes
+   * (docs/onboarding/part-b-frontend-requests.md item 1 — grade_rollover:
+   * learnerName, fromGrade, toGrade, schoolYear). `text` stays the server's
+   * English fallback.
+   */
+  params: Record<string, string> | null;
 }
 
 // ---------- live feed (net-new; poll→SSE) ----------

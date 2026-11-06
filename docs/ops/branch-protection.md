@@ -38,7 +38,7 @@ that `uses:` a reusable workflow reports each called job as
 | 3a | `admin-svc-district-certification` | `.github/workflows/ci.yml` (CI) | District release certification: the full admin-svc suite against a real Postgres 16 (route-registration honesty, readiness migration floor, tenant + LKG-snapshot isolation, metrics label hygiene) — added 2026-08-25 after the district dashboard outage |
 | 4 | `migration-cycle / migration-cycle` | `.github/workflows/migrations.yml` (Database Migrations), called from ci.yml's `migration-cycle` job via `workflow_call` | Full migration lifecycle (up → verify → reviewed down → up) against real Postgres |
 | 5 | `validate` | `.github/workflows/mobile.yml` (Mobile) | Mobile static validation: typecheck, contract + persona tests, parity auditors, Metro export |
-| 6 | `api-e2e` | `.github/workflows/e2e.yml` (E2E (API + UI journeys)) | Web E2E: API journeys + real-browser UI login journeys |
+| 6 | `api-e2e` | `.github/workflows/e2e.yml` (E2E (API + UI journeys)) | Web E2E fan-in: fails unless `api-lanes` (API journeys, real-infra suites, district certification) and every `ui-journeys` matrix lane (real-browser UI journeys, one dev server per runner) succeeded |
 | 7 | `security-gate` | `.github/workflows/security.yml` (Security & Supply-Chain) | Fail-closed fan-in over gitleaks, dependency-review, trivy (fs+config), kube policy, actions security, SBOM |
 | 8 | `gitleaks` | `.github/workflows/security.yml` (Security & Supply-Chain) | Secret scan (job inside the security workflow) |
 | 9 | `scan` | `.github/workflows/gitleaks.yml` (gitleaks) | Standalone gitleaks workflow (runs on every push/PR without path filters) |

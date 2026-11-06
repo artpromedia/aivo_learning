@@ -3,7 +3,7 @@ name: gitleaks
 # Secret scanning on every push/PR. Fails the build if a credential is detected (config: .gitleaks.toml).
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main]
   pull_request:
     branches: [main]
 

@@ -411,6 +411,7 @@
                 "tests/ix01-contract-lesson-shell.test.ts": 3,
                 "tests/ix02-mastery-carry-over.test.ts": 2,
                 "tests/placement-probe.integration.test.ts": 1,
+                "tests/placement-deferral-prepare.test.ts": 5,
                 "tests/ix04-lms-lesson-event.test.ts": 10,
                 "tests/bx08-break-target.test.ts": 6,
                 "tests/bx10-state-order-prepare.test.ts": 2,
@@ -538,7 +539,7 @@
       "workflowId": 299518286,
       "events": ["push", "schedule", "workflow_dispatch"],
       "shaBinding": "head_sha",
-      "requiredJobs": ["api-e2e", "learning-loop", "lms-passback", "ix03-journeys"]
+      "requiredJobs": ["api-e2e", "api-lanes", "learning-loop", "lms-passback", "ix03-journeys"]
     },
     {
       "id": "e2e-realinfra",

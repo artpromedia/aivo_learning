@@ -63,6 +63,7 @@ export const FIXTURE_ALIASES = [
   "resource.article", // resource guide slug WITH a written article
   "caregiver.restricted", // caregiver account + a section its grant withholds
   "billing.pro_upgrade_subject", // eligible, currently unselected Pro subject
+  "lesson_tutor.content_qualified", // the contract's lesson tutor (canonical.lessonTutor) has content QUALIFIED for the lesson learner's level (D02 availability) — publishes MAESTRO_LESSON_TUTOR_SLUG
   "billing.catalog", // plan catalog present (tolerates the staging "AIVO " prefix)
   "teacher.primary", // seeded teacher with the required role relationships
   "classroom.teacher_primary", // teacher-owned classroom context for classroom sync
@@ -134,15 +135,18 @@ export const ALIAS_ENV_BRIDGE: Record<
   "caregiver.restricted": [
     { env: "MAESTRO_CAREGIVER_UNGRANTED_SECTION", secret: false },
   ],
-  "billing.pro_upgrade_subject": [
-    { env: "MAESTRO_PRO_SUBJECT", secret: false },
-    // The contract-selected lesson tutor slug (canonical.lessonTutor in
-    // required-state.yaml). The learner lesson flow taps
-    // tutors-card-${MAESTRO_LESSON_TUTOR_SLUG} and the health gate proves the
-    // slug is UNLOCKED through the same learner-facing entitlement endpoint
-    // the mobile client renders from — never a broad first-match tap.
-    { env: "MAESTRO_LESSON_TUTOR_SLUG", secret: false },
-  ],
+  "billing.pro_upgrade_subject": [{ env: "MAESTRO_PRO_SUBJECT", secret: false }],
+  // The contract-selected lesson tutor slug (canonical.lessonTutor in
+  // required-state.yaml). The learner lesson flows tap
+  // tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}; the health gate proves the slug
+  // is UNLOCKED through the same learner-facing entitlement endpoint the
+  // mobile client renders from — never a broad first-match tap — and this
+  // alias proves its CONTENT is qualified for the lesson learner's level.
+  // Because the bridge is what selects aliases for a lane, only lanes whose
+  // flows read the slug select the content gate: the deploy's web subset
+  // (which needs billing.pro_upgrade_subject for the Pro subject-selection
+  // journey) never does.
+  "lesson_tutor.content_qualified": [{ env: "MAESTRO_LESSON_TUTOR_SLUG", secret: false }],
   "billing.catalog": [],
   "teacher.primary": [
     { env: "MAESTRO_TEACHER_EMAIL", secret: true },

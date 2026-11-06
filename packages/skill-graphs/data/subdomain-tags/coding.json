@@ -1,0 +1,90 @@
+{
+  "kind": "aivo.k12-subdomain-tags/1",
+  "subject": "coding",
+  "tags": {
+    "csta.1a.ap.10": {
+      "subDomain": "algorithms-programming"
+    },
+    "csta.1a.ap.14": {
+      "subDomain": "algorithms-programming"
+    },
+    "csta.1a.ap.8": {
+      "subDomain": "algorithms-programming"
+    },
+    "csta.1a.cs.1": {
+      "subDomain": "computing-systems"
+    },
+    "csta.1a.ic.18": {
+      "subDomain": "impacts-of-computing"
+    },
+    "csta.1b-ap-10": {
+      "subDomain": "algorithms-programming"
+    },
+    "csta.1b-ap-11": {
+      "subDomain": "algorithms-programming"
+    },
+    "csta.1b-da-06": {
+      "subDomain": "data-analysis"
+    },
+    "csta.2-ap-13": {
+      "subDomain": "algorithms-programming"
+    },
+    "csta.2-ap-16": {
+      "subDomain": "algorithms-programming"
+    },
+    "csta.2-ap-17": {
+      "subDomain": "algorithms-programming"
+    },
+    "csta.2-ic-20": {
+      "subDomain": "impacts-of-computing"
+    },
+    "csta.3a-ap-15": {
+      "subDomain": "algorithms-programming"
+    },
+    "csta.3a-ap-17": {
+      "subDomain": "algorithms-programming"
+    },
+    "csta.3a-ni-04": {
+      "subDomain": "networks-internet"
+    },
+    "csta.3b-ap-12": {
+      "subDomain": "algorithms-programming"
+    },
+    "csta.3b-ap-15": {
+      "subDomain": "algorithms-programming"
+    },
+    "csta.3b-ic-25": {
+      "subDomain": "impacts-of-computing"
+    },
+    "csta.depth.1.ap.11": {
+      "subDomain": "algorithms-programming"
+    },
+    "csta.depth.1.ap.12": {
+      "subDomain": "algorithms-programming"
+    },
+    "csta.depth.1.da.05": {
+      "subDomain": "data-analysis"
+    },
+    "csta.depth.2.ap.13": {
+      "subDomain": "algorithms-programming"
+    },
+    "csta.depth.2.ap.15": {
+      "subDomain": "algorithms-programming"
+    },
+    "csta.depth.2.ni.04": {
+      "subDomain": "networks-internet"
+    },
+    "csta.depth.3.ap.08": {
+      "subDomain": "algorithms-programming"
+    },
+    "csta.depth.3.ap.09": {
+      "subDomain": "algorithms-programming"
+    },
+    "csta.depth.3.ap.15": {
+      "subDomain": "algorithms-programming"
+    },
+    "prek.coding.sequence": {
+      "subDomain": "algorithms-programming"
+    }
+  }
+}

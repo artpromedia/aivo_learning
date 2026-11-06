@@ -24,6 +24,11 @@ describe("classifyBaselineStartError", () => {
     expect(classifyBaselineStartError(BASELINE_PREREQUISITES_INCOMPLETE)).not.toBe("service_unavailable");
   });
 
+  it("maps 409 COPPA_CONSENT_REQUIRED (action record_consent) to the consent step, never a retry", () => {
+    expect(classifyBaselineStartError("COPPA_CONSENT_REQUIRED")).toBe("consent_required");
+    expect(classifyBaselineStartError("COPPA_CONSENT_REQUIRED")).not.toBe("error");
+  });
+
   it("maps the content-capability refusals to the honest grade_unsupported state", () => {
     // 503 bank_insufficient (AIVO-P0-06 adequacy gate — e.g. the approved v1
     // bank refusing "Grade 7"/"Grade 10" learners) and the adult-instrument

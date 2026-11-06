@@ -1,0 +1,570 @@
+{
+  "kind": "aivo.skill-id-crosswalk-adjudications/1",
+  "entries": {
+    "casel.sel.1.self-awareness.1": {
+      "graphId": "casel.g1.self_awareness.body_clues",
+      "confidence": "high",
+      "evidence": "CASEL Self-Awareness @1 both sides; fluttery-tummy body clue matched to a feeling word = exactly 'Notice body clues for feelings' (band 1)"
+    },
+    "casel.sel.1.self-management.1": {
+      "graphId": "casel.g1.self_management.calm_choice",
+      "confidence": "high",
+      "evidence": "CASEL Self-Management @1 both sides; choose deep breaths to calm anger = 'Pick a calm-down strategy that fits' (band 1)"
+    },
+    "casel.sel.1.social-awareness.1": {
+      "graphId": "casel.g1.social_awareness.friend_feelings",
+      "confidence": "medium",
+      "evidence": "CASEL Social Awareness @1 both sides; stem requires reading a friend's sadness, though the assessed action is the kind response; only same-code same-grade candidate"
+    },
+    "casel.sel.10.relationship-skills.1": {
+      "graphId": "casel.rs.collab.10",
+      "confidence": "high",
+      "evidence": "CASEL Relationship-Skills @10 both sides; leading a team through a design disagreement = 'Collaborate effectively in diverse teams' (band 10); casel.rs.conflict.7 is the band-7 strand"
+    },
+    "casel.sel.10.self-management.1": {
+      "graphId": "casel.sm.stress.10",
+      "confidence": "high",
+      "evidence": "CASEL Self-Management @10 both sides; healthy coping after a setback = 'Manage stress and seek support' (band 10)"
+    },
+    "casel.sel.10.social-awareness.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Charitable-interpretation stem; no grade-10 CASEL Social-Awareness skill; contenders casel.soa.diversity.8 (perspectives/bias, band 8) and casel.soa.empathy.5 (band 5)"
+    },
+    "casel.sel.11.responsible-decision.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Commitment-vs-job tradeoff; no grade-11 CASEL RDM skill; contender casel.rdm.evaluate.9 (weigh choices using values and impact, band 9) fits the skill, grade off by two"
+    },
+    "casel.sel.11.self-management.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Long-term application planning; no grade-11 CASEL Self-Management skill; contenders casel.sm.goals.7 (band 7) and executive.function.11.independent (band 11 skill fit but CEC-LS EF framework, different subject)"
+    },
+    "casel.sel.11.social-awareness.1": {
+      "graphId": "casel.soa.systems.11",
+      "confidence": "medium",
+      "evidence": "CASEL Social-Awareness @11 both sides; analyzing differently framed news coverage of a civic issue fits 'Understand social and systemic influences' (band 11); media-literacy slant, so medium"
+    },
+    "casel.sel.12.relationship-skills.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Workplace-conflict communication; no grade-12 CASEL Relationship skill; contenders casel.rs.conflict.7 (respectful conflict resolution, band 7) and casel.rs.collab.10 (band 10)"
+    },
+    "casel.sel.12.responsible-decision.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Post-secondary decision process; casel.rdm.evaluate.9 fits the skill but is band 9; casel.rdm.civic.12 matches grade but is civic-focused - two part-fits"
+    },
+    "casel.sel.12.self-awareness.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Strength-and-growth-area stem matches casel.sa.strengths.6 exactly but that is band 6 vs seed grade 12; no grade-12 CASEL Self-Awareness skill"
+    },
+    "casel.sel.2.relationship-skills.1": {
+      "graphId": "casel.g2.relationship.kind_words",
+      "confidence": "medium",
+      "evidence": "CASEL Relationship Skills @2 both sides; kind greeting is kind-words usage, though the catalogue summary stresses problem-solving with kind words"
+    },
+    "casel.sel.2.responsible-decision.1": {
+      "graphId": "casel.g2.decision.stop_think",
+      "confidence": "medium",
+      "evidence": "CASEL Responsible Decision-Making @2 both sides; picking the responsible response to a teacher direction = stop-think-choose at band 2"
+    },
+    "casel.sel.2.self-management.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "No grade-2 CASEL Self-Management skill; contenders casel.g1.self_management.calm_choice (skill fits, band 1) and casel.sm.cope.4 (band 4) - grade disagrees both ways"
+    },
+    "casel.sel.3.self-awareness.1": {
+      "graphId": "casel.sa.feelings.3",
+      "confidence": "high",
+      "evidence": "CASEL Self-Awareness @3 both sides; pounding heart/cold hands named as a feeling = 'name feelings and notice them in my body' (band 3)"
+    },
+    "casel.sel.3.self-management.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "No grade-3 CASEL Self-Management skill; contenders casel.sm.cope.4 (coping strategies, exact skill, band 4) and casel.g1.self_management.calm_choice (band 1)"
+    },
+    "casel.sel.3.social-awareness.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "No grade-3 CASEL Social Awareness skill; tone-interpretation stem; contenders casel.g1.social_awareness.friend_feelings (reads words/voice, band 1) and casel.soa.empathy.5 (band 5)"
+    },
+    "casel.sel.4.relationship-skills.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Fair-solution-to-conflict stem; casel.rs.communicate.4 matches grade but describes communication, casel.rs.conflict.7 matches skill but is band 7 - two part-fits"
+    },
+    "casel.sel.4.responsible-decision.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "No grade-4 CASEL RDM skill; contenders casel.rdm.choices.5 (consequence-based choice, band 5) and casel.g2.decision.stop_think (band 2)"
+    },
+    "casel.sel.4.self-management.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Goal-plan stem; casel.sm.goals.7 matches the skill (goal, steps) but is band 7; casel.sm.cope.4 matches grade but describes coping - two part-fits"
+    },
+    "casel.sel.5.self-awareness.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Name-a-personal-strength stem matches casel.sa.strengths.6 exactly but that is band 6 vs seed grade 5; no grade-5 CASEL Self-Awareness skill"
+    },
+    "casel.sel.5.self-management.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Delaying-gratification stem; no grade-5 CASEL Self-Management skill, and casel.sm.cope.4 (coping with strong feelings) / casel.sm.goals.7 (goal pursuit) describe different skills"
+    },
+    "casel.sel.5.social-awareness.1": {
+      "graphId": "casel.soa.empathy.5",
+      "confidence": "high",
+      "evidence": "CASEL Social-Awareness @5 both sides; 'most empathetic action' toward a new student = 'Show empathy and respect for others' perspectives' (band 5)"
+    },
+    "casel.sel.6.relationship-skills.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Friendship-building-in-a-new-club stem; no grade-6 CASEL Relationship skill, and casel.rs.communicate.4 / casel.rs.conflict.7 describe different skills at other grades"
+    },
+    "casel.sel.6.self-awareness.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Define-a-value stem; casel.sa.strengths.6 matches code and grade but its summary covers strengths/growth areas, not values - a reviewer must decide if values fold in"
+    },
+    "casel.sel.6.self-management.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Stress-management stem; casel.sm.stress.10 matches the skill but is band 10; casel.sm.cope.4 is band 4; no grade-6 CASEL Self-Management skill"
+    },
+    "casel.sel.7.relationship-skills.1": {
+      "graphId": "casel.rs.conflict.7",
+      "confidence": "medium",
+      "evidence": "CASEL Relationship-Skills @7 both sides; kind, clear words to settle a friction with a friend fits 'Resolve conflicts respectfully' (band 7); mild-conflict stem, so medium"
+    },
+    "casel.sel.7.responsible-decision.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Academic-honesty choice; no grade-7 CASEL RDM skill; contenders casel.rdm.choices.5 (ethical consequence-based choice, band 5) and casel.rdm.evaluate.9 (band 9)"
+    },
+    "casel.sel.7.social-awareness.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Online-bystander stem; no grade-7 CASEL Social-Awareness skill, and casel.soa.empathy.5 / casel.soa.diversity.8 describe different skills (empathy, bias) at other grades"
+    },
+    "casel.sel.8.relationship-skills.2": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Assertive-response stem; no grade-8 CASEL Relationship skill; contender casel.rs.conflict.7 (respectful conflict resolution, band 7) fits the skill, grade off by one"
+    },
+    "casel.sel.8.responsible-decision.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Decision-process stem; no grade-8 CASEL RDM skill; contenders casel.rdm.evaluate.9 (weigh choices, band 9) and casel.rdm.choices.5 (band 5)"
+    },
+    "casel.sel.8.self-awareness.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Growth-mindset stem; no grade-8 CASEL Self-Awareness skill; contender casel.sa.strengths.6 (strengths and growth areas, band 6) overlaps only partly"
+    },
+    "casel.sel.9.relationship-skills.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Productive-disagreement stem; no grade-9 CASEL Relationship skill; contenders casel.rs.conflict.7 (band 7) and casel.rs.collab.10 (band 10)"
+    },
+    "casel.sel.9.self-awareness.1": {
+      "graphId": "casel.sa.identity.9",
+      "confidence": "high",
+      "evidence": "CASEL Self-Awareness @9 both sides; noticing different self-presentation across contexts = 'Examine personal and social identities' (band 9)"
+    },
+    "casel.sel.9.self-management.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Multi-deadline management; no grade-9 CASEL Self-Management skill; contenders casel.sm.goals.7 (band 7) and executive.function.9.schedule (band 9 skill fit but CEC-LS EF framework, different subject)"
+    },
+    "casel.sel.K.self-awareness.1": {
+      "graphId": "casel.k2.self_awareness.feelings",
+      "confidence": "medium",
+      "evidence": "CASEL Self-Awareness @K both sides; item names the feeling a smiling child shows = 'Name feelings using words or pictures' (band K); stem depicts another child, so medium"
+    },
+    "casel.sel.K.self-awareness.2": {
+      "graphId": "casel.k2.self_awareness.feelings",
+      "confidence": "medium",
+      "evidence": "CASEL Self-Awareness @K both sides; item names 'sad' from tears = emotion naming (band K); stem depicts another child, so medium"
+    },
+    "casel.sel.K.self-management.1": {
+      "graphId": "casel.k2.self_management.calm",
+      "confidence": "medium",
+      "evidence": "CASEL Self-Management @K both sides; waiting-for-a-turn strategy is the band-K 'pick a strategy for big feelings' skill; strategy differs slightly from calm-down, so medium"
+    },
+    "executive-function.1.impulse-control.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Raise-hand impulse-control stem; catalogue has no CEC-LS EF impulse-control skill at any grade, and the band-1 EF skill (organize materials) is a different skill"
+    },
+    "executive-function.1.organization.1": {
+      "graphId": "executive.function.1.organize",
+      "confidence": "high",
+      "evidence": "CEC-LS EF @1 both sides; where homework goes = 'keep my learning materials in their assigned places' (EF.Organization.1, band 1)"
+    },
+    "executive-function.10.metacognition.1": {
+      "graphId": "executive.function.10.strategies",
+      "confidence": "high",
+      "evidence": "CEC-LS EF @10 both sides; changing a failing study strategy = 'compare strategies and choose the one that works best' (EF.Strategies.10, band 10)"
+    },
+    "executive-function.10.prioritization.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Order-tasks-by-deadline stem; executive.function.6.prioritize matches the skill exactly but is band 6 vs seed grade 10; band-10 EF skill is strategy evaluation"
+    },
+    "executive-function.11.self-management.1": {
+      "graphId": "executive.function.11.independent",
+      "confidence": "high",
+      "evidence": "CEC-LS EF @11 both sides; recovering a slipping semester-long independent project = 'monitor deadlines and ask for support before I fall behind' (EF.Independence.11, band 11)"
+    },
+    "executive-function.12.planning.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Job-application-with-dependencies plan; executive.function.12.transition matches grade but describes choosing post-HS supports; executive.function.8.long-term matches the planning skill but is band 8"
+    },
+    "executive-function.2.flexibility.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Seating-chart-change stem; executive.function.7.flexibility ('revise a plan when conditions change') matches the skill exactly but is band 7 vs seed grade 2"
+    },
+    "executive-function.2.planning.1": {
+      "graphId": "executive.function.2.plan",
+      "confidence": "high",
+      "evidence": "CEC-LS EF @2 both sides; best first step before starting a worksheet = 'name the first step before I begin a task' (EF.Planning.2, band 2)"
+    },
+    "executive-function.3.planning.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Book-report first-step stem; executive.function.2.plan matches the skill but is band 2; executive.function.3.initiate matches grade but is the target of the separate grade-3 task-initiation seed; executive.function.8.long-term is band 8"
+    },
+    "executive-function.3.task-initiation.1": {
+      "graphId": "executive.function.3.initiate",
+      "confidence": "high",
+      "evidence": "CEC-LS EF @3 both sides; 'just start' strategy for overwhelming homework = 'begin a task by choosing one manageable step' (EF.Initiation.3, band 3)"
+    },
+    "executive-function.4.flexibility.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Indoor-recess adjustment stem; executive.function.7.flexibility matches the skill exactly but is band 7 vs seed grade 4; band-4 EF skill is working memory"
+    },
+    "executive-function.5.impulse-control.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Skip-and-return test strategy; no CEC-LS EF impulse-control skill exists, and the band-5 EF skill (check progress against the goal) describes a different skill"
+    },
+    "executive-function.5.organization.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Binder-divider stem; executive.function.1.organize is the only EF organization skill but is band 1 vs seed grade 5; band-5 EF skill (monitor progress) is different"
+    },
+    "executive-function.5.planning.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Plan-a-5-step-project stem; executive.function.8.long-term (milestones/deadlines, band 8) and executive.function.2.plan (band 2) both fit the skill at the wrong grade; band-5 EF skill is monitoring"
+    },
+    "executive-function.6.metacognition.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Check-work-after-finishing stem; executive.function.5.monitor ('check whether my work matches the goal') matches the skill exactly but is band 5 vs seed grade 6"
+    },
+    "executive-function.6.planning.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Why-use-a-calendar stem; cec.ls.6.ef.time (band 6, use a schedule - but special-ed visual-schedule framing, life subject) and executive.function.9.schedule (band 9) are part-fits; band-6 EF skill is prioritization"
+    },
+    "executive-function.7.organization.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Quiz-tomorrow-vs-project-Friday stem is deadline prioritization; executive.function.6.prioritize ('order tasks by urgency') matches exactly but is band 6 vs seed grade 7; band-7 EF skill is flexibility"
+    },
+    "executive-function.7.task-initiation.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Phone-distraction stem; no catalogue EF skill describes distraction/attention management; executive.function.3.initiate (band 3) covers starting a step, a different skill"
+    },
+    "executive-function.8.impulse-control.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Mean-text impulse stem; no CEC-LS EF impulse-control skill at any grade; CASEL self-management skills are a different framework and subject"
+    },
+    "executive-function.8.metacognition.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Stuck-20-minutes stem (recognize a failing approach); executive.function.10.strategies (band 10) and executive.function.5.monitor (band 5) both fit the skill at the wrong grade; band-8 EF skill is long-term planning"
+    },
+    "executive-function.8.planning.1": {
+      "graphId": "executive.function.8.long-term",
+      "confidence": "high",
+      "evidence": "CEC-LS EF @8 both sides; 4-week research-paper plan = 'break a long project into milestones and deadlines' (EF.LongTerm.8, band 8)"
+    },
+    "executive-function.9.planning.1": {
+      "graphId": "executive.function.9.schedule",
+      "confidence": "high",
+      "evidence": "CEC-LS EF @9 both sides; fitting study time around practice, work and a test = 'balance school, rest, and responsibilities across a week' (EF.Schedule.9, band 9)"
+    },
+    "executive-function.K.sequencing.1": {
+      "graphId": "executive.function.k.sequence",
+      "confidence": "high",
+      "evidence": "CEC-LS EF @K both sides; what-do-you-do-first sequencing = 'Follow a short sequence' (EF.Sequence.K, band K)"
+    },
+    "executive-function.K.working-memory.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Two-step recall stem; executive.function.k.sequence (band K, 'follow two steps in order') matches grade and the stem's behavior, executive.function.4.working-memory matches the strand but is band 4 - two part-fits"
+    },
+    "life-skills.1.hygiene.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Cough-etiquette stem; no grade-1 hygiene skill (band-1 skill is personal safety); contenders cec.ls.6.daily.routine (hygiene named, band 6) and life.skills.k.independence (band K routines)"
+    },
+    "life-skills.1.safety.1": {
+      "graphId": "life.skills.1.independence",
+      "confidence": "high",
+      "evidence": "CEC-LS DailyLiving @1 both sides; stranger-danger choice = 'make a safe choice and find a trusted adult' (DailyLiving.1, band 1)"
+    },
+    "life-skills.10.money.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Overdraft/declined-card stem; cec.ls.il.banking.11 ('track balance', band 11) matches the skill exactly but the grade disagrees; cec.ls.il.budget.10 matches band 10 but describes budgeting"
+    },
+    "life-skills.11.advocacy.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Workplace self-advocacy for a learning preference; contenders cec.ls.pse.accommodations.12 (request workplace accommodations, band 12), cec.ls.sd.advocate.10 (IEP self-advocacy, band 10) and cec.ls.6.advocacy.request (band 6) - none at grade 11"
+    },
+    "life-skills.11.housing.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Move-in cost (rent + deposit) stem; cec.ls.il.housing.12 ('read a lease, plan utilities') matches the skill but is band 12 vs seed grade 11"
+    },
+    "life-skills.12.money.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Credit-card minimum-payment/APR stem; no catalogue skill describes credit; nearest DCDT/Financial-Literacy skills cec.ls.il.banking.11 (band 11) and cec.ls.il.budget.10 (band 10) - reviewer must decide if credit folds into banking"
+    },
+    "life-skills.2.money.1": {
+      "graphId": "life.skills.2.independence",
+      "confidence": "high",
+      "evidence": "CEC-LS DailyLiving @2 both sides; quarter value = 'use simple time and money skills' (DailyLiving.2, band 2)"
+    },
+    "life-skills.2.safety.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Stop-drop-roll stem; life.skills.1.independence is the only personal-safety skill but is band 1 vs seed grade 2; band-2 skill covers time and money"
+    },
+    "life-skills.3.kitchen.1": {
+      "graphId": "life.skills.3.independence",
+      "confidence": "high",
+      "evidence": "CEC-LS DailyLiving @3 both sides; knife safety = 'prepare a simple snack safely' (DailyLiving.3, band 3)"
+    },
+    "life-skills.3.money.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Making change at grade 3; life.skills.2.independence (simple money, band 2) and life.skills.4.independence (small budget, band 4) both fit at the wrong grade; band-3 skill is food prep"
+    },
+    "life-skills.3.time.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Morning-time identification; life.skills.2.independence (simple time skills, band 2) and cec.ls.6.ef.time (band 6) fit at the wrong grade; band-3 skill is food prep"
+    },
+    "life-skills.4.money.1": {
+      "graphId": "life.skills.4.independence",
+      "confidence": "high",
+      "evidence": "CEC-LS DailyLiving @4 both sides; can-you-afford-both with $20 = 'plan how to use a small amount of money' (DailyLiving.4, band 4)"
+    },
+    "life-skills.4.safety.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "When-to-call-911 stem; life.skills.1.independence is the only personal-safety skill but is band 1 vs seed grade 4; band-4 skill is budgeting"
+    },
+    "life-skills.5.kitchen.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Stove-safety stem; life.skills.3.independence (safe food prep, band 3) fits the skill, life.skills.5.independence (household tasks, band 5) fits the grade - two part-fits"
+    },
+    "life-skills.5.routine.1": {
+      "graphId": "life.skills.5.independence",
+      "confidence": "medium",
+      "evidence": "CEC-LS DailyLiving @5 both sides; laundry/dryer knowledge falls under 'Manage household tasks' (DailyLiving.5, band 5); summary stresses checklists, so medium"
+    },
+    "life-skills.6.money.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "15% tip calculation; no grade-6 money skill; contenders life.skills.4.independence (band 4) and cec.ls.il.budget.10 (band 10)"
+    },
+    "life-skills.6.safety.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Medication-safety stem; cec.ls.il.healthcare.12 (medication routine) fits the skill but is band 12; cec.ls.6.daily.routine fits the band but does not describe medication"
+    },
+    "life-skills.6.time.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "When-to-leave-for-the-bus computation; cec.ls.6.ef.time fits band 6 but describes visual-schedule/timer use; life.skills.2.independence (simple time, band 2) fits the strand at the wrong grade"
+    },
+    "life-skills.7.digital.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Safest-password stem; csta.depth.2.ni.04 ('use a strong password') matches the skill exactly but is CSTA/coding at band 2; csta.3a-ni-04 (band 10 security practices) also part-fits; no CEC-LS digital-safety skill"
+    },
+    "life-skills.7.digital.2": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Online personal-information disclosure safety; no catalogue skill describes it - nearest csta.3a-ni-04 (band 10, CSTA cybersecurity, coding subject) differs in framework, grade and emphasis"
+    },
+    "life-skills.7.money.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Purpose-of-saving stem; no grade-7 money skill; contenders life.skills.4.independence (small budget, band 4) and cec.ls.il.budget.10 (band 10)"
+    },
+    "life-skills.8.routine.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Appointment end-time computation; cec.ls.6.ef.time (schedule use, band 6) and cec.ls.il.healthcare.12 (appointments, band 12) are part-fits; no grade-8 life-skills time skill"
+    },
+    "life-skills.8.safety.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Lost-in-a-city stem; cec.ls.6.community.navigate (safe public navigation, band 6) and life.skills.1.independence (find a trusted adult, band 1) fit the skill at the wrong grade"
+    },
+    "life-skills.9.money.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Gross-vs-net pay stem; no grade-9 financial skill; contenders cec.ls.il.budget.10 (income/expenses, band 10) and cec.ls.il.banking.11 (band 11) under the same DCDT/Financial-Literacy ref"
+    },
+    "life-skills.9.money.2": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Unit-price comparison; no grade-9 consumer-math skill; contenders cec.ls.il.budget.10 (band 10) and life.skills.4.independence (band 4)"
+    },
+    "life-skills.K.hygiene.1": {
+      "graphId": "life.skills.k.independence",
+      "confidence": "medium",
+      "evidence": "CEC-LS DailyLiving @K both sides; when-to-wash-hands is familiar-daily-routine content (band K); hygiene is only implicit in the summary, so medium"
+    },
+    "life-skills.K.routine.1": {
+      "graphId": "life.skills.k.independence",
+      "confidence": "high",
+      "evidence": "CEC-LS DailyLiving @K both sides; tooth-brushing frequency = 'Follow a daily routine' (DailyLiving.K, band K); seed strand is routine"
+    },
+    "life-skills.K.safety.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Street-crossing safety at K; life.skills.1.independence ('Practice personal safety') matches the skill but is band 1; life.skills.k.independence matches band but describes routines"
+    },
+    "sel.conflict_resolution.4": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "CASEL: Relationship Skills @4 (I-statement to open a conflict conversation); casel.rs.communicate.4 matches grade but describes communication; casel.rs.conflict.7 matches skill but is band 7"
+    },
+    "sel.conflict_resolution.6": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "CASEL: Relationship Skills @6 (defuse a group-project argument); casel.rs.conflict.7 matches the skill exactly but is band 7 vs item grade 6"
+    },
+    "sel.emotion.2": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "CASEL.SelfAwareness @2; stem reads another child's sadness from crying; contenders casel.sa.feelings.3 (declared competency, band 3) and casel.k2.social_awareness.perspective (described skill, band K)"
+    },
+    "sel.emotion_recognition.1": {
+      "graphId": "casel.g1.self_awareness.body_clues",
+      "confidence": "high",
+      "evidence": "Bank item is CASEL: Self-Awareness @1; fluttery tummy and shaking hands matched to a feeling word = 'Notice body clues for feelings' (band 1)"
+    },
+    "sel.emotion_recognition.2": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "CASEL: Self-Awareness @2 but catalogue has no grade-2 Self-Awareness skill; contenders casel.sa.feelings.3 (name many feelings, band 3) and casel.g1.self_awareness.body_clues (band 1)"
+    },
+    "sel.emotion_recognition.4": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "CASEL: Self-Awareness @4 (name 'embarrassed'); no grade-4 Self-Awareness skill; contender casel.sa.feelings.3 (emotion-range naming, band 3)"
+    },
+    "sel.emotion_recognition.5": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "CASEL: Self-Awareness @5 (mixed emotions); no grade-5 Self-Awareness skill; contender casel.sa.feelings.3 (name many different feelings, band 3)"
+    },
+    "sel.emotion_recognition.k": {
+      "graphId": "casel.k2.self_awareness.feelings",
+      "confidence": "medium",
+      "evidence": "Bank item is CASEL: Self-Awareness @K; naming how smiling, jumping Mia feels = emotion naming with words/pictures (band K); depicts another child, so medium"
+    },
+    "sel.empathy.6": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "CASEL: Social Awareness @6 (which reply shows empathy); casel.soa.empathy.5 matches the skill exactly but is band 5 vs item grade 6 - grade disagrees"
+    },
+    "sel.goal_setting.4": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "CASEL: Self-Management @4 (pick a workable practice plan); casel.sm.goals.7 matches the skill (goal, steps) but is band 7; casel.sm.cope.4 matches grade but describes coping"
+    },
+    "sel.kindness_sharing.k": {
+      "graphId": "casel.k2.relationship.share",
+      "confidence": "high",
+      "evidence": "Bank item is CASEL: Relationship Skills @K; Ana sharing crayons with Sam = 'Take turns and share' (band K)"
+    },
+    "sel.perspective_taking.1": {
+      "graphId": "casel.g1.social_awareness.friend_feelings",
+      "confidence": "medium",
+      "evidence": "Bank item is CASEL: Social Awareness @1; reading a frowning friend's feelings before responding kindly; only same-code same-grade candidate (band 1)"
+    },
+    "sel.perspective_taking.2": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "CASEL: Social Awareness @2 (new student alone at lunch); no grade-2 Social Awareness skill; contenders casel.g1.social_awareness.friend_feelings (band 1) and casel.soa.empathy.5 (band 5, near-identical lunch scenario)"
+    },
+    "sel.perspective_taking.3": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "CASEL: Social Awareness @3 (infer Ben's feeling from quiet congrats); no grade-3 Social Awareness skill; contenders casel.soa.empathy.5 (band 5) and casel.g1.social_awareness.friend_feelings (band 1)"
+    },
+    "sel.perspective_taking.5": {
+      "graphId": "casel.soa.empathy.5",
+      "confidence": "high",
+      "evidence": "Bank item is CASEL: Social Awareness @5; reasonable, charitable read of a friend's missed wave = 'imagine how others feel and respect their point of view' (band 5)"
+    },
+    "sel.responsible_decisions.3": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "CASEL: Responsible Decision-Making @3 (constructive bystander choice); no grade-3 RDM skill; contenders casel.g2.decision.stop_think (band 2) and casel.rdm.choices.5 (band 5)"
+    },
+    "sel.responsible_decisions.5": {
+      "graphId": "casel.rdm.choices.5",
+      "confidence": "high",
+      "evidence": "Bank item is CASEL: Responsible Decision-Making @5; refusing to exclude Jun from the group chat = 'think about consequences before a choice that affects me and others' (band 5)"
+    },
+    "sel.self_management.1": {
+      "graphId": "casel.g1.self_management.calm_choice",
+      "confidence": "medium",
+      "evidence": "Bank item is CASEL: Self-Management @1; choosing the best response while waiting for a swing turn fits 'choose a strategy that fits the moment' (band 1); waiting vs calm-down nuance, so medium"
+    },
+    "sel.self_management.3": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "CASEL: Self-Management @3 (calming test nerves); no grade-3 Self-Management skill; contenders casel.sm.cope.4 (deep-breath coping, exact skill, band 4) and casel.g1.self_management.calm_choice (band 1)"
+    },
+    "sel.self_management.6": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "CASEL: Self-Management @6 (reframing an anxious thought); no grade-6 Self-Management skill; contenders casel.sm.stress.10 (band 10) and casel.sm.cope.4 (band 4)"
+    },
+    "sel.self_management.k": {
+      "graphId": "casel.k2.self_management.calm",
+      "confidence": "high",
+      "evidence": "Bank item is CASEL: Self-Management @K; choosing what helps calm down when very mad = 'Use a calm-down strategy' (band K)"
+    },
+    "sel.social_problem_solving.2": {
+      "graphId": "casel.g2.relationship.kind_words",
+      "confidence": "high",
+      "evidence": "Bank item is CASEL: Relationship Skills @2; solving the last-ball dispute with a classmate = 'use kind, clear words to work out a small problem' (band 2)"
+    }
+  }
+}

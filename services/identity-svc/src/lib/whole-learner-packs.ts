@@ -1,6 +1,6 @@
 /**
  * Whole-learner policy packs — the platform-scoped legal packs identity-svc
- * owns (`whole_learner_policy_packs`, migration 0382).
+ * owns (`whole_learner_policy_packs`, migration 0384).
  *
  *   ensureWholeLearnerSeedPacks   boot-time, idempotent insert of the packs
  *                                 `@aivo/db` ships as DRAFT data (today the

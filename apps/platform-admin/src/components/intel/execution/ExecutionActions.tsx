@@ -876,7 +876,7 @@ export function ExecutionActions({
             <li key={a.id} data-execution-action={a.id} data-action-mode="refused" className="text-xs font-semibold text-slate-500">
               <IntelBadge tone={MODE_TONE.refused}>{t("actions.refusedBadge", { label: a.label })}</IntelBadge>
               <span className="ml-2 text-xs text-slate-500">
-                {a.reason ?? a.note}
+                {a.reason === null ? a.note : <MonoCode>{a.reason}</MonoCode>}
                 {a.command ? (
                   <>
                     {" "}
@@ -929,7 +929,7 @@ export function ExecutionActions({
                 <IntelBadge tone={MODE_TONE.human}>{a.label}</IntelBadge>
                 <span className="ml-2 text-xs text-slate-500">
                   {a.requires ?? (a.serviceCapability ? t("actions.capability", { capability: a.serviceCapability }) : "")}
-                  {a.reason ? ` — ${a.reason}` : ""}
+                  {a.reason === null ? null : <> — <MonoCode>{a.reason}</MonoCode></>}
                   {a.runbook ? (
                     <>
                       {" "}

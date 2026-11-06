@@ -114,7 +114,7 @@ export function Gradebook({ tablet }: { tablet?: boolean }) {
                   meta={whenLabel(t, run.completedAt ?? run.startedAt)}
                   trailing={
                     <StatusPill
-                      label={STATUS_LABEL[run.status] ? t(STATUS_LABEL[run.status]!) : run.status}
+                      label={t(STATUS_LABEL[run.status] ?? "statusUnknown")}
                       tone={runTone(run.status)}
                     />
                   }

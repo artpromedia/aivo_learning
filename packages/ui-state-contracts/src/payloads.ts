@@ -284,6 +284,8 @@ export const TUTOR_READINESS_V2_REASONS = [
   "support_not_ready",
   "baseline_required",
   "consent_required",
+  /** The lesson serves with placement deferred: the bank cannot measure the enrolled grade yet. */
+  "placement_deferred",
 ] as const;
 export type TutorReadinessV2Reason = (typeof TUTOR_READINESS_V2_REASONS)[number];
 

@@ -62,6 +62,12 @@ const VALIDATION_TONE: Record<string, BadgeTone> = {
   unrecognized: "neutral",
 };
 
+const ASSIGN_STATUS_KEY: Record<string, string> = {
+  active: "assignStatus.active",
+  scheduled: "assignStatus.scheduled",
+  ended: "assignStatus.ended",
+};
+
 const INPUT_CLS =
   "mt-1 w-full rounded-sm border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
@@ -453,7 +459,7 @@ function VersionDetailDrawer({
               columns={[
                 { key: "scope", label: t("assignments"), cardRole: "title", cell: (assignment) => assignment.scopeType === "DISTRICT" ? t("assignScope.district") : assignment.scopeType === "SCHOOL" ? (assignment.scopeName ?? t("assignScope.school")) : assignment.scopeType.toLowerCase() },
                 { key: "dates", label: t("effectiveFrom"), cell: (assignment) => `${assignment.effectiveFrom ?? tdistrict("notRecorded")} → ${assignment.effectiveTo ?? "∞"}` },
-                { key: "status", label: t("columns.status"), cardRole: "badge", cell: (assignment) => <Badge tone={assignment.status === "active" ? "success" : assignment.status === "scheduled" ? "info" : "neutral"}>{assignment.status}</Badge> },
+                { key: "status", label: t("columns.status"), cardRole: "badge", cell: (assignment) => <Badge tone={assignment.status === "active" ? "success" : assignment.status === "scheduled" ? "info" : "neutral"}>{t(ASSIGN_STATUS_KEY[assignment.status] ?? "assignStatus.unknown")}</Badge> },
                 { key: "reason", label: t("rollback"), cell: (assignment) => assignment.endedReason ?? "" },
               ]}
               state={{ status: "ready", rows: detail.assignments }}

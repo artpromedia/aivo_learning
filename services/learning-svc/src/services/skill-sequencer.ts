@@ -22,7 +22,7 @@
  * session evidence.
  */
 import {
-  SEED_GRAPHS,
+  SERVING_GRAPHS,
   topologicalSort,
   type Skill,
   type SkillGraph,
@@ -58,7 +58,11 @@ export interface NextSkillChoice {
 export function graphsForSubject(subject: string): SkillGraph[] {
   const keys = umbrellaSubjectKeys(subject);
   if (keys.length === 0) return [];
-  return SEED_GRAPHS.filter((g) => {
+  // SERVING_GRAPHS, not SEED_GRAPHS: draft graphs (unreviewed authoring
+  // waves like K12-2) must never enter lesson selection — their K-8 span
+  // otherwise sorts their skills ahead of every production graph's and
+  // displaces template-bound picks (the coverage-matrix regression).
+  return SERVING_GRAPHS.filter((g) => {
     const key = canonicalSubjectKey(g.subject);
     return key !== null && keys.includes(key);
   });

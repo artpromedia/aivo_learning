@@ -40,7 +40,8 @@ vi.mock("next-intl", () => {
 });
 
 vi.mock("next/link", () => ({
-  default: ({ children }: { children: React.ReactNode }) => React.createElement("a", null, children),
+  default: ({ href, children, ...rest }: { href: string; children: React.ReactNode } & Record<string, unknown>) =>
+    React.createElement("a", { href, ...rest }, children),
 }));
 
 const listRecommendations = vi.fn();
@@ -380,5 +381,48 @@ describe("NotificationsView — inbox return context (back preserves scroll)", (
     await settle();
     expect(scrollTo).not.toHaveBeenCalled();
     expect(peekInboxReturnContext()).toBeNull();
+  });
+});
+
+describe("NotificationsView — new-school-year (grade rollover) notices", () => {
+  const rolloverNotif = (template: string, over: Record<string, unknown> = {}) => ({
+    id: "n-roll",
+    kind: "system" as const,
+    text: "Mia is now in Grade 4 for 2027-28",
+    at: "2027-08-01T10:00:00.000Z",
+    read: false,
+    learnerId: MIA.id,
+    category: "account",
+    template,
+    destination: {
+      v: 1 as const,
+      kind: "learner" as const,
+      path: `/parent/learners/${MIA.id}/edit`,
+      learnerId: MIA.id,
+      resourceId: null,
+    },
+    ...over,
+  });
+
+  it("a grade_rollover row links to the learner's edit page with a one-tap localized 'Change grade'", async () => {
+    listNotifications.mockResolvedValue({ status: "success", data: [rolloverNotif("grade_rollover")] });
+    await render([]);
+    const cta = document.querySelector('[data-testid="notif-change-grade"]');
+    expect(cta).not.toBeNull();
+    expect(cta!.textContent).toBe(M.changeGrade);
+    const open = document.querySelector('[data-testid="notif-row-open"]') as HTMLAnchorElement;
+    expect(open.getAttribute("href")).toBe(`/parent/learners/${MIA.id}/edit`);
+  });
+
+  it("grade_rollover_at_top renders the same affordance; other templates never show it", async () => {
+    listNotifications.mockResolvedValue({
+      status: "success",
+      data: [
+        rolloverNotif("grade_rollover_at_top"),
+        rolloverNotif("weekly_digest", { id: "n-other", text: "Your weekly digest" }),
+      ],
+    });
+    await render([]);
+    expect(document.querySelectorAll('[data-testid="notif-change-grade"]')).toHaveLength(1);
   });
 });

@@ -6,6 +6,9 @@ import { KitNativeButton } from "../../kit/kitNativeUi";
 import { NativeScienceCheck, NativeScienceFrame, NativeScienceQuantity } from "./SciencePrimitivesNative";
 import type { NativeScienceProps } from "./types";
 
+/** Cancelled units are struck through; a style value, not copy, so it lives outside the JSX expression. */
+const struck = { textDecorationLine: "line-through" as const };
+
 export function ConversionChainNative({ scene, activity, register, locked, onSubmit }: NativeScienceProps<"stoich">) {
   const t = useTranslations("learningPatterns.science");
   const [chain, setChain] = React.useState<Array<{ index: number; flip: boolean }>>([]);
@@ -33,9 +36,9 @@ export function ConversionChainNative({ scene, activity, register, locked, onSub
         const denominator = flip ? factor.numerator.unit : factor.denominator.unit;
         return (
           <Text key={`${factor.id}-${position}`}>
-            {cancellation.cancelledNumerators.has(position) ? <Text style={{ textDecorationLine: "line-through" }}>{numerator}</Text> : numerator}
+            {cancellation.cancelledNumerators.has(position) ? <Text style={struck}>{numerator}</Text> : numerator}
             {" / "}
-            {cancellation.cancelledDenominators.has(position) ? <Text style={{ textDecorationLine: "line-through" }}>{denominator}</Text> : denominator}
+            {cancellation.cancelledDenominators.has(position) ? <Text style={struck}>{denominator}</Text> : denominator}
           </Text>
         );
       })}</View>

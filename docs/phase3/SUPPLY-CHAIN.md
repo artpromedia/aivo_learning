@@ -8,7 +8,7 @@ Hardens the repo's supply chain and developer workflow on top of the existing gr
 |---|---|---|
 | `sbom-sign.yml` | SBOM + signing | Syft generates **SPDX + CycloneDX** SBOMs (`.syft.yaml`), Cosign **keyless-signs** them (Sigstore OIDC — `id-token: write`, no stored keys). Artifacts uploaded 90 days. |
 | `gitleaks.yml` | Secret scan | Fails on any detected credential (`.gitleaks.toml`; demo creds allowlisted). |
-| `dependency-review.yml` | Dep risk | Fails a PR adding a **high**-severity vuln or denied license. |
+| `security.yml` → `dependency-review` job | Dep risk | Fails a PR adding a **high**-severity vuln or denied license (feeds `security-gate`; the standalone `dependency-review.yml` duplicate was removed 2026-11-04). |
 | `commitlint.yml` | Conventional Commits | Lints PR commits (same rule as the local `commit-msg` hook). |
 
 ## Dependency automation

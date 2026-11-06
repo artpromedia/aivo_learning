@@ -1,0 +1,30 @@
+{
+  "kind": "aivo.k12-universe-descriptors/1",
+  "descriptors": {
+    "K.CC.A.1": "Count aloud to 100, going up by ones and also by tens.",
+    "K.CC.A.2": "Count on from any given starting number in the known sequence instead of always beginning at 1.",
+    "K.CC.A.3": "Write the numerals 0 through 20, and show how many objects a group has with the matching numeral, where 0 means none.",
+    "K.CC.B.4": "Connect counting to quantity, showing that counting tells how many objects there are.",
+    "K.CC.B.4a": "Say the number names in standard order while counting, matching exactly one name to each object and each object to one name.",
+    "K.CC.B.4b": "Show that the last number said while counting tells how many objects there are, no matter how they are arranged or ordered.",
+    "K.CC.B.4c": "Show that each next number name means a quantity that is one larger.",
+    "K.CC.B.5": "Count up to 20 objects in a line, array, or circle, or up to 10 scattered objects, and count out a given number of objects from 1 to 20.",
+    "K.CC.C.6": "Tell whether one group has more, fewer, or the same number of objects as another, using matching or counting to check.",
+    "K.CC.C.7": "Compare two written numerals between 1 and 10 and tell which is greater or less.",
+    "K.G.A.1": "Name the shapes of objects around you and tell where they are with words like above, below, beside, in front of, behind, and next to.",
+    "K.G.A.2": "Name shapes correctly even when they are turned differently or shown in different sizes.",
+    "K.G.A.3": "Sort shapes by telling which are flat (two-dimensional) and which are solid (three-dimensional).",
+    "K.G.B.4": "Compare flat and solid shapes of different sizes and orientations, talking informally about sides, corners, and other features.",
+    "K.G.B.5": "Build shapes in the world from materials like sticks and clay balls, and draw shapes.",
+    "K.G.B.6": "Put simple shapes together to make a larger shape.",
+    "K.MD.A.1": "Name attributes of an object that can be measured, like length or weight, and point out several for a single object.",
+    "K.MD.A.2": "Compare two objects directly on a shared measurable attribute, say which has more or less of it, and describe the difference.",
+    "K.MD.B.3": "Sort objects into given categories, count how many are in each category, and order the categories by their counts.",
+    "K.OA.A.1": "Show adding and taking away with objects, fingers, mental pictures, drawings, sounds, acting out, words, expressions, or equations.",
+    "K.OA.A.2": "Solve adding and taking-away story problems, and add and subtract within 10, using objects or drawings to help.",
+    "K.OA.A.3": "Break apart numbers up to 10 into two parts in more than one way, recording each way with a drawing or equation like 5 = 2 + 3.",
+    "K.OA.A.4": "Find the partner that makes 10 when added to any number from 1 to 9, recording the answer with a drawing or equation.",
+    "K.OA.A.5": "Add and subtract within 5 quickly and accurately.",
+    "K.NBT.A.1": "Build and break apart the numbers 11 to 19 as ten ones plus some more ones, recording each with a drawing or equation like 18 = 10 + 8."
+  }
+}

@@ -1,5 +1,5 @@
 /**
- * Whole-learner (health & SEL) district policy — migration 0382.
+ * Whole-learner (health & SEL) district policy — migration 0384.
  *
  * Three tables behind `docs/redesign/whole-learner-district-policy.md`:
  *

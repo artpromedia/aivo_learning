@@ -275,6 +275,17 @@ export async function captureExchange(
   // response, so the navigation can never evict it.
   const pattern = `**${EXCHANGE_PATH}`;
   let attempts = 0;
+  // The client's own attempt ceiling (apps/web/src/lib/auth/clerk-exchange-client.ts):
+  // the first attempt plus three automatic retries for transient failures,
+  // plus at most one extra attempt after a first-attempt 401 (token refresh)
+  // and one after a 429 (bounded Retry-After) — neither consumes a retry.
+  // Once the client has spent its last attempt on a retryable status it
+  // renders its failed card and never calls again, so the capture resolves
+  // with THAT status instead of waiting out its whole timeout: Deploy —
+  // Staging #1089 J10 burned 2 × 200 s on four Cloudflare 502s before the
+  // status could be read from the trace.
+  let refreshAttempt = false;
+  let rateLimitAttempt = false;
   let settled = false;
   let resolveTerminal!: (v: ExchangeCapture) => void;
   let rejectTerminal!: (err: Error) => void;
@@ -315,8 +326,11 @@ export async function captureExchange(
       await route.fallback().catch(() => {});
       return;
     }
+    if (status === 401 && attempts === 1) refreshAttempt = true;
+    if (status === 429) rateLimitAttempt = true;
     const retryable = status === 429 || status >= 500 || (status === 401 && attempts === 1);
-    if (retryable && attempts < 5) return; // the client will retry — wait for its verdict
+    const ceiling = 4 + (refreshAttempt ? 1 : 0) + (rateLimitAttempt ? 1 : 0);
+    if (retryable && attempts < ceiling) return; // the client will retry — wait for its verdict
     if (settled) return;
     cleanup();
     resolveTerminal({ status, body });
@@ -544,11 +558,19 @@ async function submitTestOtp(
 }
 
 /**
- * /signin → "Continue with email" → address → test OTP. Enumeration-safe by
- * product design: a known address prepares a sign-in code, an unknown one
- * silently pivots to sign-up — either way the SAME verify screen and the SAME
- * exchange run, which is exactly what the JIT-link and bootstrap journeys
- * need. Resolves with the terminal exchange verdict.
+ * /signin → address → "Continue" → /signin/email (address carried) → test
+ * OTP. Enumeration-safe by product design: a known address prepares a
+ * sign-in code, an unknown one silently pivots to sign-up — either way the
+ * SAME verify screen and the SAME exchange run, which is exactly what the
+ * JIT-link and bootstrap journeys need. Resolves with the terminal exchange
+ * verdict.
+ *
+ * The redesigned unified start (apps/web UnifiedStart, 728b6fd9) asks for the
+ * address ON /signin: `#auth-start-email` is a `required` field and the
+ * `auth-clerk-email-method` control is that form's submit ("Continue"), which
+ * hands off to /signin/email with the address in `?email=` so the entry
+ * screen is prefilled. Clicking the submit on an EMPTY field never navigates
+ * (native required validation), so the address must be typed first.
  */
 export async function signInWithClerkEmailCode(page: Page, email: string): Promise<ExchangeCapture> {
   requireTestModeIdentifier("email", email);
@@ -561,9 +583,17 @@ export async function signInWithClerkEmailCode(page: Page, email: string): Promi
   // (utils/clerk-testing-token.ts) — Turnstile must never wedge the card.
   await armClerkTestingToken(page);
   await page.goto("/signin");
+  await page.locator(UNIFIED_START_EMAIL_INPUT).fill(email);
   await page.getByTestId("auth-clerk-email-method").click();
   await page.waitForURL(/\/signin\/email/);
-  await page.locator("#email-entry").fill(email);
+  // The hand-off contract: the entry screen opens with the address the user
+  // already typed (EmailEntry seeds its field from `?email=`). A blank field
+  // here is a product regression in the journey, not something to paper over
+  // by typing the address a second time.
+  await expect(
+    page.locator("#email-entry"),
+    "/signin/email must open prefilled with the address entered on the unified start",
+  ).toHaveValue(email);
   const requestCode = async () => {
     await page.locator('button[type="submit"]').first().click();
   };
@@ -620,12 +650,41 @@ export async function expectMethodOffered(page: Page, method: string, testId: st
   );
 }
 
+/** The unified start's own email field (the primary door on /signin). */
+export const UNIFIED_START_EMAIL_INPUT = "#auth-start-email";
+
+/**
+ * Open the unified start's "Other ways to sign in" disclosure.
+ *
+ * The redesign (apps/web UnifiedStart, 728b6fd9) keeps only the email form,
+ * the certified providers and the learner door in view; phone, passkey,
+ * password, the legacy (pre-Clerk) door and enterprise SSO keep their
+ * data-testids but are NOT in the DOM until the `aria-expanded` disclosure
+ * button is open. Every driver that clicks one of those links calls this
+ * first. Idempotent: an already-open disclosure is left alone. Resolves once
+ * the password link — rendered unconditionally inside the disclosure — is
+ * visible, so a caller's next click can never race the expansion.
+ */
+export async function openOtherWaysToSignIn(page: Page): Promise<void> {
+  const disclosure = page
+    .getByTestId("auth-clerk-start-screen")
+    .getByRole("button", { name: /other ways to sign in/i });
+  await disclosure.waitFor({ state: "visible", timeout: METHOD_ENTRY_BUDGET_MS });
+  if ((await disclosure.getAttribute("aria-expanded")) !== "true") {
+    await disclosure.click();
+  }
+  await page
+    .getByTestId("auth-clerk-password-link")
+    .waitFor({ state: "visible", timeout: METHOD_ENTRY_BUDGET_MS });
+}
+
 export async function signInWithClerkSmsCode(page: Page, phone: string): Promise<ExchangeCapture> {
   requireTestModeIdentifier("phone", phone);
   assertOtpBudgetFits();
   await assertPasswordlessInstancePolicy();
   await armClerkTestingToken(page);
   await page.goto("/signin");
+  await openOtherWaysToSignIn(page);
   await expectMethodOffered(page, "phone_code", "auth-clerk-phone-method");
   await page.getByTestId("auth-clerk-phone-method").click();
   await page.waitForURL(/\/signin\/phone/);
@@ -659,6 +718,7 @@ export async function signInWithClerkPassword(
   // Password sign-ins hit the same signIn.create bot check as the OTP lanes.
   await armClerkTestingToken(page);
   await page.goto("/signin");
+  await openOtherWaysToSignIn(page);
   await page.getByTestId("auth-clerk-password-link").click();
   await page.waitForURL(/\/signin\/password/);
   await page.locator("#password-email").fill(email);

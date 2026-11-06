@@ -1,4 +1,9 @@
 import { act, fireEvent, waitFor } from "@testing-library/react-native";
+// COPPA ordering: these runs belong to an already-consented learner.
+jest.mock("@/lib/api", () => ({
+  ...jest.requireActual("@/lib/api"),
+  getConsentStatus: jest.fn().mockResolvedValue({ status: "success", data: { learnerId: "l", active: true, thirdPartyAi: false } }),
+}));
 import { expectEmojiFree, renderMobileScreen } from "./testSupport";
 
 const baselineApi = {

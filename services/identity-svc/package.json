@@ -9,6 +9,8 @@
     "start": "node dist/index.js",
     "auth:migrate:clerk": "tsx scripts/clerk-migrate.ts",
     "verify:clerk-schema": "tsx scripts/verify-clerk-schema.ts",
+    "report:grade-backfill": "tsx scripts/grade-backfill-report.ts",
+    "rollover:school-year": "tsx scripts/school-year-rollover.ts",
     "test": "pnpm --filter @aivo/db run build:if-stale && pnpm --filter @aivo/db run db:migrate && tsx --test tests/*.test.ts"
   },
   "dependencies": {
@@ -22,6 +24,7 @@
     "@aivo/enterprise-core": "workspace:*",
     "@aivo/events": "workspace:*",
     "@aivo/feature-flags": "workspace:*",
+    "@aivo/grade-placement": "workspace:*",
     "@aivo/i18n-contract": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",

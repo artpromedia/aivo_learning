@@ -1,0 +1,73 @@
+{
+  "kind": "aivo.k12-subdomain-tags/1",
+  "subject": "geography",
+  "tags": {
+    "ncge.depth.1.s1.symbols": {
+      "subDomain": "world-in-spatial-terms"
+    },
+    "ncge.depth.1.s3.position": {
+      "subDomain": "world-in-spatial-terms"
+    },
+    "ncge.depth.1.s4.community": {
+      "subDomain": "places-regions"
+    },
+    "ncge.depth.2.s1.directions": {
+      "subDomain": "world-in-spatial-terms"
+    },
+    "ncge.depth.2.s12.settlement": {
+      "subDomain": "human-systems"
+    },
+    "ncge.depth.2.s4.compare-places": {
+      "subDomain": "places-regions"
+    },
+    "ncge.k2.s1.1": {
+      "subDomain": "world-in-spatial-terms"
+    },
+    "ncge.k2.s10.1": {
+      "subDomain": "human-systems"
+    },
+    "ncge.k2.s2.1": {
+      "subDomain": "world-in-spatial-terms"
+    },
+    "ncge.k2.s3.1": {
+      "subDomain": "world-in-spatial-terms"
+    },
+    "ncge.k2.s4.1": {
+      "subDomain": "places-regions"
+    },
+    "ncge.std1.elem": {
+      "subDomain": "world-in-spatial-terms"
+    },
+    "ncge.std10.hs": {
+      "subDomain": "human-systems"
+    },
+    "ncge.std11.ms": {
+      "subDomain": "human-systems"
+    },
+    "ncge.std14.ms": {
+      "subDomain": "environment-society"
+    },
+    "ncge.std15.hs": {
+      "subDomain": "environment-society"
+    },
+    "ncge.std18.hs": {
+      "subDomain": "uses-of-geography"
+    },
+    "ncge.std2.hs": {
+      "subDomain": "world-in-spatial-terms"
+    },
+    "ncge.std4.elem": {
+      "subDomain": "places-regions"
+    },
+    "ncge.std5.ms": {
+      "subDomain": "places-regions"
+    },
+    "ncge.std9.elem": {
+      "subDomain": "human-systems"
+    },
+    "prek.geography.place": {
+      "subDomain": "places-regions",
+      "needsReview": true
+    }
+  }
+}

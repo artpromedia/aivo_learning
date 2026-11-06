@@ -100,6 +100,23 @@ export interface Skill {
   /** IDs of skills that must be mastered first. May be empty for entry-
    * point ("foundational") skills. */
   prerequisites: string[];
+  /** Curriculum sub-domain id from the K-12 universe vocabulary
+   * (packages/skill-graphs/data/k12-universe/sources/subdomains.json).
+   * Optional for backward compatibility; K12-1 tags existing skills via
+   * data/subdomain-tags/, and K12-2 completes it per skill. */
+  subDomain?: string;
+  /** K-12 universe entry ids this skill covers (data/k12-universe/).
+   * A skill may cover several closely related entries; every universe
+   * entry must be referenced by at least one skill for the entry's skill
+   * layer to count as complete. */
+  universeRefs?: string[];
+  /** What a learner does to show the skill — specific enough to write
+   * assessment items against (K12-2 fills these; K12-3 requires an
+   * easier/on-level/harder item per statement). */
+  evidenceStatements?: string[];
+  /** Marks a deliberate progression entry point: an empty prerequisites
+   * list is complete only when this is true. */
+  entryPoint?: boolean;
 }
 
 /**

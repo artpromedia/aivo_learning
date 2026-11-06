@@ -168,6 +168,9 @@ export * from "./sales.js";
 // BH-04: P8 whole-learner share consent → adult delivery ledger (0381).
 export * from "./whole-learner-share.js";
 
+// Onboarding DOB + grade: yearly grade rollovers and welcome confirmations (0382).
+export * from "./grade-placement.js";
+
 // Whole-learner district policy: platform legal packs, district policy versions,
-// IEP/504 topic exclusions (0382). The jurisdiction columns live on district_settings.
+// IEP/504 topic exclusions (0384). The jurisdiction columns live on district_settings.
 export * from "./whole-learner-policy.js";

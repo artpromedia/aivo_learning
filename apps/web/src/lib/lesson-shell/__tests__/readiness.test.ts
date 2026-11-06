@@ -103,6 +103,28 @@ describe("deriveLessonReadiness", () => {
     });
   });
 
+  it("placement_deferred is a served lesson of its own kind, never 'ready' and never 'not_assessed'", () => {
+    const deferral = {
+      state: "deferred" as const,
+      reason: "bank_cannot_measure_grade" as const,
+      enrolledGrade: "Grade 9",
+      entryLevel: "9",
+      retry: "when_bank_covers_grade" as const,
+      deferredAt: "2026-11-05T10:00:00.000Z",
+    };
+    expect(deriveLessonReadiness({ status: "placement_deferred", placementDeferral: deferral }, "usable")).toEqual({
+      kind: "placement_deferred",
+      profileState: "usable",
+      deferral,
+    });
+    // The server's block is carried, never invented when absent.
+    expect(deriveLessonReadiness({ status: "placement_deferred" }, null)).toEqual({
+      kind: "placement_deferred",
+      profileState: null,
+      deferral: null,
+    });
+  });
+
   it("codebase-specific gates pass through unrelabeled", () => {
     for (const status of [
       "missing_brain",

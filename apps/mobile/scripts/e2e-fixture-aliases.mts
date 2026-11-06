@@ -57,6 +57,10 @@ const DEPS: Partial<Record<FixtureAlias, readonly FixtureAlias[]>> = {
   // controller converges the plan before the learner-team invitation.
   "therapist.primary": ["learner.alpha", "billing.pro_upgrade_subject"],
   "billing.pro_upgrade_subject": ["learner.alpha"],
+  // The lesson tutor content gate (selected because a lesson flow reads
+  // MAESTRO_LESSON_TUTOR_SLUG) reads learner.alpha's level and needs the Pro
+  // entitlement that unlocks the tutor converged first.
+  "lesson_tutor.content_qualified": ["billing.pro_upgrade_subject", "learner.alpha"],
   // The completed session is written for learner.alpha — without the learner
   // resolved the alias verifies "blocked: parent.primary session or
   // learner.alpha unresolved" (controller-core session.completed_alpha).

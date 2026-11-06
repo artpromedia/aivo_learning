@@ -36,6 +36,18 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
     nginx.ingress.kubernetes.io/proxy-connect-timeout: "10"
     nginx.ingress.kubernetes.io/proxy-buffering: "on"
+    # Response-header buffer (Deploy — Staging #1089, Clerk J10): a staff
+    # sign-in's exchange response carries the sealed aivo_session cookie
+    # (~2.3 KB for a DISTRICT_ADMIN: access token with 11 permissions, the
+    # permission list again, identity binding) plus the CSP and the other
+    # security headers (~1.7 KB). That header block is ~4.1 KB — over the
+    # controller's default 4k proxy_buffer_size — so nginx answered
+    # "upstream sent too big header" as a 502 (Cloudflare then rendered its
+    # own 502 page) on every staff exchange, 180 ms each, while parent
+    # exchanges (~3.8 KB) passed. 16k is the usual Clerk + ingress-nginx
+    # setting and leaves room for the cookie to grow.
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
+    nginx.ingress.kubernetes.io/proxy-buffers-number: "4"
 spec:
   ingressClassName: nginx
   tls:
