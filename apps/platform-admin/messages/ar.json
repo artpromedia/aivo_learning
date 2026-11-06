@@ -1328,7 +1328,18 @@
     "marginPercent": "الهامش %",
     "confirmScope": "فترة واحدة: {period} · الموضوع: {subject} · الإصدار: {version} · العملة: {currency}. يتحقق الخادم من هذا الإصدار قبل تطبيق الإجراء. تقوم المجموعة بإنشاء إصدار جديد؛ لا يمكن عكسه.",
     "defaultActiveDefinition": "متعلمون متميزون مع ≥ 1 جلسة درس مكتملة في هذه الفترة",
-    "defaultSessionDefinition": "تم استكمال جلسات الدرس بأدلة تم التحقق منها من قبل الخادم"
+    "defaultSessionDefinition": "تم استكمال جلسات الدرس بأدلة تم التحقق منها من قبل الخادم",
+    "reasons": {
+      "denominatorNotComputed": "لم يُحتسب المقام بعد",
+      "denominatorZero": "المقام صفر",
+      "costIncomplete": "بيانات التكلفة غير مكتملة",
+      "noProviderRecord": "لا يوجد سجل مزوّد مستورد لهذه الفترة",
+      "providerRecordNotTenantAttributed": "سجل المزوّد غير منسوب إلى هذا المستأجر",
+      "cohortMembershipNotDeclared": "عضوية الفوج غير مُعلنة",
+      "fxRateNotDeclared": "لا يوجد سعر صرف مُعلن لتحويل العملة",
+      "ledgerTableMissing": "جدول دفتر الأستاذ غير متاح",
+      "unknown": "رمز سبب غير معروف"
+    }
   },
   "schoolDeployments": {
     "title": "عمليات نشر المدارس",
@@ -1787,7 +1798,13 @@
         "failed": "تعذّر إنهاء جلساته — قد يظل مسجّل الدخول."
       },
       "reference": "المرجع {operationId}",
-      "dismiss": "إخفاء"
+      "dismiss": "إخفاء",
+      "deliveryReasons": {
+        "timeout": "انتهت مهلة خدمة البريد الإلكتروني",
+        "unreachable": "تعذّر الوصول إلى خدمة البريد الإلكتروني",
+        "providerNotConfigured": "إرسال البريد الإلكتروني غير مهيأ في هذه البيئة",
+        "providerError": "أبلغت خدمة البريد الإلكتروني عن خطأ"
+      }
     },
     "row": {
       "privilegedSeat": "مقعد مميز — لا تُسمح التغييرات إلا بأذونات خدمة الهوية."
@@ -2801,7 +2818,12 @@
         "noMode": "لا يوجد سجل خدمة حديث يحمل generationMode - لم يتم تقديم أي شيء حتى الآن، أو أن الصفوف تسبق أعمدة المصدر",
         "learningUnconfigured": "لم يتم تكوين LEARNING_SVC_URL لمستوى التحكم",
         "servesAbsent": "لا توفر learning-svc واجهة قراءة {path} — لا تُنشر القيمة الفعلية لـ AIVO_LESSON_SCRIPT_MODE على أي نقطة وصول يمكن لوحدة التحكم هذه الوصول إليها"
-      }
+      },
+      "invalidNotJson": "الملف ليس JSON صالحًا",
+      "invalidNotJsonObject": "المستند ليس كائن JSON",
+      "invalidMissingSeal": "ختم sha256 مفقود",
+      "invalidSealMismatch": "ختم sha256 لا يطابق متن المستند",
+      "invalidReasonUnknown": "فشل فحص تحقق غير معروف"
     },
     "batchFive": {
       "unavailable": "غير متاح",
@@ -3862,7 +3884,8 @@
         "aivoAqua": "Aivo مائي",
         "midnightNavy": "كحلي داكن",
         "lavenderTeal": "لافندر وتركوازي",
-        "orchidPurple": "أرجواني أوركيد"
+        "orchidPurple": "أرجواني أوركيد",
+        "unknown": "لون غير معروف"
       }
     },
     "provision": {
@@ -4938,6 +4961,15 @@
         "fulfilledScoped": "تم استيفاءه، والنطاق غير مؤكد",
         "rejected": "مرفوض",
         "unknown": "حالة غير معروفة"
+      },
+      "types": {
+        "access": "وصول",
+        "erasure": "محو",
+        "portability": "نقل البيانات",
+        "rectification": "تصحيح",
+        "restriction": "تقييد",
+        "objection": "اعتراض",
+        "unknown": "نوع غير معروف"
       }
     },
     "privacyRequestDetail": {

@@ -240,6 +240,16 @@ export interface AttemptSyncDiagnosticProps {
  * whether to mount it from the viewer's role (`canSeeInfrastructureDiagnostics`);
  * a learner or family surface never renders it.
  */
+/** The closed set of machine states the diagnostic line may name (C04). */
+const DIAGNOSTIC_STATES: Record<string, string> = {
+  idle: "idle",
+  pending: "pending",
+  awaiting: "awaiting",
+  failed: "failed",
+  committed: "committed",
+  "committed(replayed)": "committed(replayed)",
+};
+
 export function AttemptSyncDiagnostic({ state, sessionId, outboxPending }: AttemptSyncDiagnosticProps) {
   const t = useTranslations("learner.lesson.attemptSync");
   const d = attemptSyncDiagnostic(state, { sessionId, outboxPending });
@@ -256,7 +266,7 @@ export function AttemptSyncDiagnostic({ state, sessionId, outboxPending }: Attem
           attempt: d.attempt || none,
           receipt: d.receipt || none,
           outbox: d.outbox,
-          state: d.state,
+          state: DIAGNOSTIC_STATES[d.state] ?? "unknown",
           code: d.code || none,
         })}
       </code>

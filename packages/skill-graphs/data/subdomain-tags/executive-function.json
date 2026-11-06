@@ -1,0 +1,55 @@
+{
+  "kind": "aivo.k12-subdomain-tags/1",
+  "subject": "executive-function",
+  "tags": {
+    "executive.function.1.organize": {
+      "subDomain": "organization"
+    },
+    "executive.function.10.strategies": {
+      "subDomain": "self-monitoring",
+      "needsReview": true
+    },
+    "executive.function.11.independent": {
+      "subDomain": "self-monitoring",
+      "needsReview": true
+    },
+    "executive.function.12.transition": {
+      "subDomain": "planning",
+      "needsReview": true
+    },
+    "executive.function.2.plan": {
+      "subDomain": "planning"
+    },
+    "executive.function.3.initiate": {
+      "subDomain": "task-initiation"
+    },
+    "executive.function.4.working-memory": {
+      "subDomain": "working-memory"
+    },
+    "executive.function.5.monitor": {
+      "subDomain": "self-monitoring"
+    },
+    "executive.function.6.prioritize": {
+      "subDomain": "planning",
+      "needsReview": true
+    },
+    "executive.function.7.flexibility": {
+      "subDomain": "flexible-thinking"
+    },
+    "executive.function.8.long-term": {
+      "subDomain": "planning"
+    },
+    "executive.function.9.schedule": {
+      "subDomain": "time-awareness",
+      "needsReview": true
+    },
+    "executive.function.k.sequence": {
+      "subDomain": "working-memory",
+      "needsReview": true
+    },
+    "prek.executive-function.follow-routine": {
+      "subDomain": "working-memory",
+      "needsReview": true
+    }
+  }
+}

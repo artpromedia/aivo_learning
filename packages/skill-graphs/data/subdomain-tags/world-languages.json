@@ -1,0 +1,96 @@
+{
+  "kind": "aivo.k12-subdomain-tags/1",
+  "subject": "world-languages",
+  "tags": {
+    "actfl.communities.12": {
+      "subDomain": "connections-comparisons-communities"
+    },
+    "actfl.connections.11": {
+      "subDomain": "connections-comparisons-communities"
+    },
+    "actfl.cultures.9": {
+      "subDomain": "culture"
+    },
+    "actfl.il.interp.10": {
+      "subDomain": "interpretive-reading",
+      "needsReview": true
+    },
+    "actfl.il.inters.10": {
+      "subDomain": "interpersonal-communication"
+    },
+    "actfl.il.present.10": {
+      "subDomain": "presentational-speaking",
+      "needsReview": true
+    },
+    "actfl.im.interp.11": {
+      "subDomain": "interpretive-reading",
+      "needsReview": true
+    },
+    "actfl.im.inters.11": {
+      "subDomain": "interpersonal-communication"
+    },
+    "actfl.im.present.12": {
+      "subDomain": "presentational-speaking",
+      "needsReview": true
+    },
+    "actfl.nh.interp.8": {
+      "subDomain": "interpretive-reading",
+      "needsReview": true
+    },
+    "actfl.nh.inters.9": {
+      "subDomain": "interpersonal-communication"
+    },
+    "actfl.nl.com.ask": {
+      "subDomain": "interpersonal-communication"
+    },
+    "actfl.nl.com.greet": {
+      "subDomain": "interpersonal-communication"
+    },
+    "actfl.nl.compare.languages": {
+      "subDomain": "connections-comparisons-communities"
+    },
+    "actfl.nl.cultures.product": {
+      "subDomain": "culture"
+    },
+    "actfl.nl.interp.menu": {
+      "subDomain": "interpretive-reading"
+    },
+    "actfl.nm.interp.7": {
+      "subDomain": "interpretive-reading",
+      "needsReview": true
+    },
+    "actfl.nm.inters.7": {
+      "subDomain": "interpersonal-communication"
+    },
+    "actfl.nm.present.7": {
+      "subDomain": "presentational-speaking",
+      "needsReview": true
+    },
+    "actfl.world-languages.1.communication": {
+      "subDomain": "interpersonal-communication"
+    },
+    "actfl.world-languages.2.communication": {
+      "subDomain": "interpretive-reading",
+      "needsReview": true
+    },
+    "actfl.world-languages.3.communication": {
+      "subDomain": "interpersonal-communication"
+    },
+    "actfl.world-languages.4.communication": {
+      "subDomain": "presentational-speaking",
+      "needsReview": true
+    },
+    "actfl.world-languages.5.communication": {
+      "subDomain": "interpretive-listening",
+      "needsReview": true
+    },
+    "actfl.world-languages.k.communication": {
+      "subDomain": "interpersonal-communication",
+      "needsReview": true
+    },
+    "prek.world-languages.greeting": {
+      "subDomain": "interpersonal-communication",
+      "needsReview": true
+    }
+  }
+}

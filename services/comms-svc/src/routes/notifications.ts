@@ -1015,13 +1015,27 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
-      const { parentId, learnerId, category, template, title, body, link, eventKey } =
+      const { parentId, learnerId, category, template, title, body, link, eventKey, params } =
         (request.body as any) || {};
       if (!parentId || !category || !template || !title) {
         return reply
           .code(400)
           .send({ error: "parentId, category, template and title are required" });
       }
+      // Localizable parameters (docs/onboarding/part-b-frontend-requests.md
+      // item 1): a flat map of short strings, stored verbatim for clients
+      // that recognize the template; anything else is dropped, never a 400 —
+      // the title/body fallbacks keep working.
+      const storedParams: Record<string, string> | null =
+        params && typeof params === "object" && !Array.isArray(params)
+          ? Object.fromEntries(
+              Object.entries(params as Record<string, unknown>)
+                .filter(([k, v]) => typeof v === "string" && k.length <= 64 && (v as string).length <= 256)
+                .slice(0, 16)
+                .map(([k, v]) => [k, v as string]),
+            )
+          : null;
+      const paramsOrNull = storedParams && Object.keys(storedParams).length > 0 ? storedParams : null;
       // Outbox senders deliver at least once. With a stable `eventKey` the
       // write is idempotent (one row, one push, however often it is
       // redelivered) — the same guard billing lifecycle notices use. Senders
@@ -1037,6 +1051,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
             body: body ? String(body) : "",
             link: link ? String(link) : null,
             eventKey: eventKey.trim().slice(0, 200),
+            params: paramsOrNull,
           });
           if (r.inserted) {
             await emitCommsAudit({
@@ -1067,6 +1082,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
             title: String(title).slice(0, 255),
             body: body ? String(body).slice(0, 4000) : null,
             link: link ? String(link).slice(0, 1024) : null,
+            params: paramsOrNull,
           })
           .returning();
         // Mirror the in-app notification to the user's mobile devices (best-effort,

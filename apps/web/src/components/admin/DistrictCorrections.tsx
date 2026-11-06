@@ -220,6 +220,8 @@ export function DistrictCorrectionDetail({ incidentId }: { incidentId: string })
   }
 
   const { incident, impact, adjudications, jobs } = detail.data;
+  // The incident reason is operator-authored prose (free text), not a wire code.
+  const incidentReason = incident.reason;
   const jobColumns: AdminGridColumn<(typeof jobs)[number]>[] = [
     { key: "kind", label: t("jobs"), cell: (job) => label(job.kind, labels.jobKind, labels.other), cardRole: "title" },
     { key: "runNo", label: t("status"), cell: (job) => job.runNo },
@@ -244,7 +246,7 @@ export function DistrictCorrectionDetail({ incidentId }: { incidentId: string })
           <dt className="text-xs text-muted">{t("scope")}</dt>
           <dd>{describeScope(impact?.scope ?? incident.affectedRef, incident.kind, labels)}</dd>
         </div>
-        <div><dt className="text-xs text-muted">{t("reason")}</dt><dd>{incident.reason}</dd></div>
+        <div><dt className="text-xs text-muted">{t("reason")}</dt><dd>{incidentReason}</dd></div>
         <div>
           <dt className="text-xs text-muted">{t("servingWindow")}</dt>
           <dd>{formattedDate(format, incident.servingWindow.start)} — {incident.servingWindow.end ? formattedDate(format, incident.servingWindow.end) : "—"}</dd>

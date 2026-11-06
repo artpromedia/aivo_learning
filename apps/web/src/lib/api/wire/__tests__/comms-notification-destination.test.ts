@@ -113,3 +113,20 @@ describe("adaptNotifications — destination passthrough", () => {
     expect(n.destination.learnerId).toBe("lrn_7");
   });
 });
+
+describe("adaptNotifications — localizable params passthrough", () => {
+  it("keeps the server params verbatim for templates the client localizes", () => {
+    const [n] = adaptNotifications(
+      wire({
+        template: "grade_rollover",
+        params: { learnerName: "Mia", fromGrade: "Grade 3", toGrade: "Grade 4", schoolYear: "2027-28" },
+      }),
+    );
+    expect(n.params).toEqual({ learnerName: "Mia", fromGrade: "Grade 3", toGrade: "Grade 4", schoolYear: "2027-28" });
+  });
+
+  it("a row without params (older sender) adapts to null, never undefined", () => {
+    const [n] = adaptNotifications(wire({ template: "grade_rollover" }));
+    expect(n.params).toBeNull();
+  });
+});

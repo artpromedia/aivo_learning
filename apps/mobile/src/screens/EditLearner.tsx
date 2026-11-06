@@ -17,13 +17,15 @@ import { MobileButton, MobileCard, MobileField } from "@mobile/components/mobile
 import { ParentPressable as Pressable, ParentPage, ParentResultPanel, resultState } from "@mobile/components/mobile-parent";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
-
-const GRADES = ["preK", "k2", "g35", "g68", "g912"] as const;
+import { DobGradeNative, EMPTY_DOB, type SuggestionPlace } from "@mobile/components/onboarding/DobGradeNative";
+import { readDob, type DobFields, type DobProblem } from "@/lib/onboarding/dob";
+import { dobProblemOf } from "@/lib/onboarding/dob-errors";
+import { enrolledGradeLevel, exactGradeOf, type ExactGrade } from "@/lib/onboarding/exact-grade";
 
 /**
  * Native learner edit form (web /parent/learners/[learnerId]/edit parity,
  * P-05). The SAME contract as the web page: prefill from api.getLearner,
- * save through api.updateLearner({ name, gradeLevel }) — success is the
+ * save through api.updateLearner({ name, gradeLevel, dateOfBirth }) — success is the
  * server's 200, never assumed. Unsaved edits arm the shared nav guard, so
  * hardware Back asks before discarding.
  */
@@ -31,7 +33,6 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
   const { detail, goBack, canGoBack, navigate, setDetail } = useApp();
   const intent = useRouteIntent("learner-edit");
   const t = useTranslations("parent.learnerProfile.edit");
-  const ta = useTranslations("onboarding.addLearner"); // reuse the grade-band labels
   const tActions = useTranslations("mobile.actions");
   const tState = useTranslations("mobile.states");
   const tErrors = useTranslations("errors");
@@ -50,7 +51,10 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
   );
 
   const [name, setName] = React.useState("");
-  const [grade, setGrade] = React.useState("");
+  const [grade, setGrade] = React.useState<ExactGrade | null>(null);
+  const [dob, setDob] = React.useState<DobFields>(EMPTY_DOB);
+  const [serverDobProblem, setServerDobProblem] = React.useState<DobProblem | null>(null);
+  const context = useData(() => api.getParentOnboardingContext(), [], undefined);
   const [touched, setTouched] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   // The FAILURE, not a pre-rendered string: the screen decides how to present
@@ -64,15 +68,17 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
   React.useEffect(() => {
     if (!seeded && learner.status === "success" && learner.data) {
       setName(learner.data.firstName ?? "");
-      const band = (learner.data.gradeBand ?? "") as string;
-      setGrade((GRADES as readonly string[]).includes(band) ? band : "");
+      setGrade(exactGradeOf(learner.data.gradeLevel ?? learner.data.gradeBand) || null);
       setSeeded(true);
     }
   }, [seeded, learner.status, learner.data]);
 
   const savedName = learner.data?.firstName ?? "";
-  const savedGrade = (learner.data?.gradeBand ?? "") as string;
-  const dirty = seeded && !busy && (name.trim() !== savedName || (grade || "") !== ((GRADES as readonly string[]).includes(savedGrade) ? savedGrade : ""));
+  const savedGrade = exactGradeOf(learner.data?.gradeLevel ?? learner.data?.gradeBand);
+  const dobState = readDob(dob);
+  const dirty = seeded && !busy && (name.trim() !== savedName || (grade ?? "") !== savedGrade || dobState.kind !== "empty");
+  const row = context.status === "success" ? context.data?.learners?.find((l) => l.id === learnerId) : undefined;
+  const place: SuggestionPlace = row?.zip ? { zipCode: row.zip } : row?.country ? { country: row.country } : {};
   useUnsavedChanges("learner-edit", dirty, tActions("discardBody"));
 
   if (!learnerId) {
@@ -88,15 +94,20 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
     );
   }
 
-  const canSubmit = name.trim().length > 0;
-  const nameError = touched && !canSubmit;
+  const hasName = name.trim().length > 0;
+  const canSubmit = hasName && !!grade && (dobState.kind === "empty" || dobState.kind === "ok") && !serverDobProblem;
+  const nameError = touched && !hasName;
 
   const save = async () => {
     setTouched(true);
-    if (!canSubmit || busy) return;
+    if (!canSubmit || busy || !grade) return;
     setBusy(true);
     setFailure(null);
-    const res = await api.updateLearner(learnerId, { name: name.trim(), gradeLevel: grade || undefined });
+    const res = await api.updateLearner(learnerId, {
+      name: name.trim(),
+      gradeLevel: enrolledGradeLevel(grade),
+      ...(dobState.kind === "ok" ? { dateOfBirth: dobState.dateOfBirth } : {}),
+    });
     setBusy(false);
     if (res.status === "success") {
       // Server-confirmed: reflect the new name in the nav context, then leave.
@@ -110,6 +121,11 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
     // field is focused. The server's own `error.message` is never shown — it is
     // English engineer-facing text, and it used to take precedence over the
     // localized copy this screen already had.
+    const problem = dobProblemOf(res.error);
+    if (problem) {
+      setServerDobProblem(problem);
+      return;
+    }
     setFailure(res.error ?? null);
     if (invalidFields(res.error, ["name", "firstName"]).length > 0) nameInput.current?.focus();
   };
@@ -139,22 +155,17 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
               accessibilityLabelledBy="edit-name-label"
               error={nameError ? t("nameRequired") : undefined}
             />
-            <Text style={[s.label, { marginTop: 16 }]}>{t("gradeLabel")}</Text>
-            <View style={s.gradeGrid}>
-              {GRADES.map((g) => (
-                <Pressable
-                  key={g}
-                  onPress={() => setGrade(g)}
-                  disabled={busy}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: grade === g }}
-                  accessibilityLabel={ta(`grades.${g}`)}
-                  style={[s.gradeBtn, grade === g && s.gradeBtnOn, { minHeight: TARGET.min }]}
-                >
-                  <Text style={[s.gradeText, grade === g && s.gradeTextOn]}>{ta(`grades.${g}`)}</Text>
-                </Pressable>
-              ))}
-            </View>
+            <Text style={[s.sub, { marginTop: 16, marginBottom: 0 }]}>{t(learner.data.needsDateOfBirth ? "dobMissing" : "dobKeep")}</Text>
+            <DobGradeNative
+              who={name.trim() || learner.data.firstName}
+              dob={dob}
+              onDob={(next) => { setDob(next); setServerDobProblem(null); }}
+              grade={grade}
+              onGrade={setGrade}
+              place={place}
+              serverDobProblem={serverDobProblem}
+              initialMode="changing"
+            />
             {failure ? (
               <View accessibilityLiveRegion="assertive" style={s.errorBox} testID="edit-learner-error">
                 <Text style={s.errorText}>{errorText(failure, tErrors, t("error"))}</Text>
@@ -168,7 +179,7 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
                 ) : null}
               </View>
             ) : null}
-            <MobileButton label={busy ? t("saving") : t("save")} onPress={save} loading={busy} disabled={busy} />
+            <MobileButton label={busy ? t("saving") : t("save")} onPress={save} loading={busy} disabled={busy || !canSubmit} />
           </MobileCard>
         ) : null}
       </ParentPage>
@@ -181,11 +192,6 @@ const s = StyleSheet.create({
   sub: { fontSize: 14, color: C.muted, marginTop: 2, marginBottom: 16, fontFamily: FONT.adultRegular },
   label: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.ink, marginBottom: 8 },
   input: { borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 14, height: 50, fontSize: 14, color: C.ink, fontFamily: FONT.adultRegular },
-  gradeGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  gradeBtn: { flexGrow: 1, flexBasis: "45%", borderWidth: 1.5, borderColor: C.border, borderRadius: 8, alignItems: "center", justifyContent: "center", paddingVertical: 12, backgroundColor: C.card },
-  gradeBtnOn: { borderColor: C.actionBg, backgroundColor: C.actionBg },
-  gradeText: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink2 },
-  gradeTextOn: { color: C.actionFg, fontFamily: FONT.adultExtraBold },
   errorBox: { backgroundColor: C.dangerWashWarm, borderWidth: 1, borderColor: C.dangerBorderWarm, borderRadius: 8, padding: 12, marginTop: 14 },
   errorText: { color: C.dangerInkDeep, fontFamily: FONT.adultBold, fontSize: 12 },
   errorRef: { color: C.dangerInkDeep, fontFamily: FONT.adultBold, fontSize: 12, marginTop: 6, opacity: 0.85 },

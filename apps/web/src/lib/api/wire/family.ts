@@ -54,6 +54,31 @@ export interface LearnerDetailWire {
   streakDays?: number;
   hasIep?: boolean;
   guardianIds?: string[];
+  /* Onboarding date-of-birth contract (docs/onboarding/dob-grade-wire-contract.md). */
+  gradeLevel?: string;
+  gradeSource?: Learner["gradeSource"];
+  gradeSchoolYear?: string | null;
+  gradeRuleVersion?: string | null;
+  ageYears?: number | null;
+  ageBand?: Learner["ageBand"];
+  needsGradeConfirmation?: boolean;
+  needsDateOfBirth?: boolean;
+  requiresParentConsent?: boolean;
+}
+
+/** The date-of-birth contract fields, kept only when the wire carries them typed. */
+function placementFields(w: LearnerDetailWire): Partial<Learner> {
+  const out: Partial<Learner> = {};
+  if (typeof w.gradeLevel === "string") out.gradeLevel = w.gradeLevel;
+  if (typeof w.gradeSource === "string" || w.gradeSource === null) out.gradeSource = w.gradeSource;
+  if (typeof w.gradeSchoolYear === "string" || w.gradeSchoolYear === null) out.gradeSchoolYear = w.gradeSchoolYear;
+  if (typeof w.gradeRuleVersion === "string" || w.gradeRuleVersion === null) out.gradeRuleVersion = w.gradeRuleVersion;
+  if (typeof w.ageYears === "number" || w.ageYears === null) out.ageYears = w.ageYears;
+  if (typeof w.ageBand === "string" || w.ageBand === null) out.ageBand = w.ageBand;
+  if (typeof w.needsGradeConfirmation === "boolean") out.needsGradeConfirmation = w.needsGradeConfirmation;
+  if (typeof w.needsDateOfBirth === "boolean") out.needsDateOfBirth = w.needsDateOfBirth;
+  if (typeof w.requiresParentConsent === "boolean") out.requiresParentConsent = w.requiresParentConsent;
+  return out;
 }
 
 /** Mirrors learner-dto.ts UNKNOWN_LEVEL_FALLBACK: a level we were not told is SUPPORTED, never the densest screen. */
@@ -79,6 +104,7 @@ export function adaptLearnerDetail(w: LearnerDetailWire): Learner {
     streakDays: typeof w.streakDays === "number" ? w.streakDays : 0,
     hasIep: w.hasIep === true,
     guardianIds: Array.isArray(w.guardianIds) ? w.guardianIds : [],
+    ...placementFields(w),
     ...(withheld.length ? { withheld } : {}),
   };
 }

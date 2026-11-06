@@ -1,0 +1,143 @@
+{
+  "kind": "aivo.k12-universe-source/1",
+  "subject": "reading",
+  "entries": [
+    {
+      "id": "u.reading.aivo.print-concepts.prek.book-right-side-up",
+      "subDomain": "print-concepts",
+      "grade": "PreK",
+      "descriptor": "Hold a familiar book right side up and turn pages one at a time from front to back"
+    },
+    {
+      "id": "u.reading.aivo.print-concepts.prek.find-front-cover",
+      "subDomain": "print-concepts",
+      "grade": "PreK",
+      "descriptor": "Point to the front of a book and open it to start a shared reading when asked"
+    },
+    {
+      "id": "u.reading.aivo.print-concepts.prek.find-the-words",
+      "subDomain": "print-concepts",
+      "grade": "PreK",
+      "descriptor": "Point to the print, not the picture, when asked where the words are on a page"
+    },
+    {
+      "id": "u.reading.aivo.phonological-awareness.prek.clap-word-beats",
+      "subDomain": "phonological-awareness",
+      "grade": "PreK",
+      "descriptor": "Clap, tap, or press a switch along with the syllables of familiar names and words"
+    },
+    {
+      "id": "u.reading.aivo.phonological-awareness.prek.pick-the-rhyme",
+      "subDomain": "phonological-awareness",
+      "grade": "PreK",
+      "descriptor": "Select the picture that rhymes with a spoken word from a choice of two pictures"
+    },
+    {
+      "id": "u.reading.aivo.phonological-awareness.prek.finish-the-rhyme",
+      "subDomain": "phonological-awareness",
+      "grade": "PreK",
+      "descriptor": "Complete a familiar rhyme or song by selecting the picture of the missing rhyming word"
+    },
+    {
+      "id": "u.reading.aivo.literature.prek.find-the-character",
+      "subDomain": "literature",
+      "grade": "PreK",
+      "descriptor": "Point to a named character in the picture while listening to a familiar story"
+    },
+    {
+      "id": "u.reading.aivo.literature.prek.show-what-happened",
+      "subDomain": "literature",
+      "grade": "PreK",
+      "descriptor": "Select the picture that shows something that happened in a story just read aloud, from a choice of two"
+    },
+    {
+      "id": "u.reading.aivo.literature.prek.join-repeated-line",
+      "subDomain": "literature",
+      "grade": "PreK",
+      "descriptor": "Join in the repeated line of a familiar story using a gesture, prop, sign, or AAC button"
+    },
+    {
+      "id": "u.reading.aivo.informational-text.prek.match-photo-to-object",
+      "subDomain": "informational-text",
+      "grade": "PreK",
+      "descriptor": "Match a photo in an information book to the real object or body part it shows"
+    },
+    {
+      "id": "u.reading.aivo.informational-text.prek.pick-topic-book",
+      "subDomain": "informational-text",
+      "grade": "PreK",
+      "descriptor": "Select the book about a named topic, such as dogs or trucks, from a choice of two books"
+    },
+    {
+      "id": "u.reading.aivo.informational-text.prek.answer-by-pointing",
+      "subDomain": "informational-text",
+      "grade": "PreK",
+      "descriptor": "Point to the picture that answers a simple question about an information book read aloud"
+    },
+    {
+      "id": "u.reading.aivo.vocabulary.prek.find-named-pictures",
+      "subDomain": "vocabulary",
+      "grade": "PreK",
+      "descriptor": "Point to pictures of familiar objects, animals, and actions in a book when each is named"
+    },
+    {
+      "id": "u.reading.aivo.vocabulary.prek.name-book-pictures",
+      "subDomain": "vocabulary",
+      "grade": "PreK",
+      "descriptor": "Name familiar pictures in a book by speaking, signing, or selecting a symbol on an AAC device"
+    },
+    {
+      "id": "u.reading.aivo.vocabulary.prek.show-big-and-little",
+      "subDomain": "vocabulary",
+      "grade": "PreK",
+      "descriptor": "Point to the big one and the little one when two familiar objects are compared"
+    }
+  ],
+  "gaps": [
+    {
+      "subDomain": "phonological-awareness",
+      "grade": "2",
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "literature",
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "informational-text",
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "vocabulary",
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "argument-rhetoric",
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    }
+  ]
+}

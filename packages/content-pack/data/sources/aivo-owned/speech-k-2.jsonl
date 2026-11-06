@@ -3,6 +3,14 @@
 {"passage":"Take a turn in a short conversation: I can take one turn back and forth with a partner.","aliases":["asha.early.convo.turn"]}
 {"passage":"Tell what happened today: I can tell or sign one thing that happened today, in order.","aliases":["asha.early.narrate.event"]}
 {"passage":"Use a core vocabulary set: I can use a small set of go-to words and signs across activities.","aliases":["asha.early.vocab.core"]}
+{"passage":"Hear and say consonant blends: I can hear and say both sounds at the start of words like 'stop' and 'frog'.","aliases":["asha.speech.1.blends"]}
+{"passage":"Use regular plural forms: I can add -s to a word to talk about more than one, like 'cats' and 'dogs'.","aliases":["asha.speech.1.grammar"]}
+{"passage":"Count syllables in spoken words: I can clap out and count the syllables in words I hear.","aliases":["asha.speech.1.phonological-awareness"]}
+{"passage":"Use greetings and take turns in conversation: I can greet people, say goodbye politely, and take turns when talking with a friend.","aliases":["asha.speech.2.pragmatics"]}
+{"passage":"Say longer words syllable by syllable: I can break a longer word like 'butterfly' into syllables and say it clearly.","aliases":["asha.speech.2.syllables"]}
+{"passage":"Use opposites and related words: I can pair a word with its opposite and choose the word that best fits a sentence.","aliases":["asha.speech.2.vocabulary"]}
+{"passage":"Match beginning sounds and rhymes: I can tell when two words start with the same sound and pick words that rhyme.","aliases":["asha.speech.k.phonological-awareness"]}
+{"passage":"Name and sort everyday words: I can name common objects and tell which group a word belongs to, like animals or foods.","aliases":["asha.speech.k.vocabulary"]}
 {"passage":"Take a communication turn: I can take a turn using words, sounds, signs, or AAC.","aliases":["prek.speech.take-turn"]}
 {"passage":"Practice the sss sound at the start of a word.","aliases":["lesson.echo.echo-say-it-sun.0"]}
 {"passage":"A strong sss makes lots of words easier to say.","aliases":["lesson.echo.echo-say-it-sun.1"]}

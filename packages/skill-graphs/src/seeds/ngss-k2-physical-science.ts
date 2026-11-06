@@ -34,6 +34,14 @@ export const ngssK2PhysicalScience: SkillGraph = {
         },
       ],
       prerequisites: [],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.k-ps2-1"],
+      evidenceStatements: [
+        "Sets up a test where the same ball or cart gets a gentle push and a strong push, and shows or tells what to watch for",
+        "After a gentle pull and a strong pull on the same object, points to or places a marker where it stopped each time and compares how far it moved",
+      ],
+      // Deliberate K entry point: opens the K-2 forces strand.
+      entryPoint: true,
     },
     {
       id: "ngss.K-PS2-2",
@@ -50,6 +58,12 @@ export const ngssK2PhysicalScience: SkillGraph = {
         },
       ],
       prerequisites: ["ngss.K-PS2-1"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.k-ps2-2"],
+      evidenceStatements: [
+        "Gives a rolling or resting object a push or a pull and shows, signs, or says that it now moves a different way",
+        "Points to or marks the new direction the object went after the push or pull, and matches it to the direction that was wanted",
+      ],
     },
 
     // Kindergarten — Energy
@@ -67,6 +81,14 @@ export const ngssK2PhysicalScience: SkillGraph = {
         },
       ],
       prerequisites: [],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.k-ps3-1"],
+      evidenceStatements: [
+        "Touches or measures matched spots in sun and shade and points to, signs, or says which one is warmer",
+        "Sorts picture cards of sunny and shady places by which would feel warmer",
+      ],
+      // Deliberate K entry point: opens the K-2 sunlight-and-energy strand.
+      entryPoint: true,
     },
     {
       id: "ngss.K-PS3-2",
@@ -83,6 +105,12 @@ export const ngssK2PhysicalScience: SkillGraph = {
         },
       ],
       prerequisites: ["ngss.K-PS3-1"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.k-ps3-2"],
+      evidenceStatements: [
+        "Builds a cover or shade from the given materials that keeps a toy or marked spot cooler than an uncovered one",
+        "Shows by touch, pictures, or a thermometer that the covered spot stayed cooler than the open spot",
+      ],
     },
 
     // Grade 1 — Waves: Light and Sound
@@ -102,6 +130,14 @@ export const ngssK2PhysicalScience: SkillGraph = {
         },
       ],
       prerequisites: [],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.1-ps4-1"],
+      evidenceStatements: [
+        "Makes a rubber band, drum, or tuning fork sound and points to or describes the part that is shaking",
+        "Shows that a sound can make rice or paper pieces move on a drumhead, and that stopping the shaking stops the sound",
+      ],
+      // Deliberate grade-1 entry point: opens the light-and-sound strand.
+      entryPoint: true,
     },
     {
       id: "ngss.1-PS4-2",
@@ -118,6 +154,14 @@ export const ngssK2PhysicalScience: SkillGraph = {
         },
       ],
       prerequisites: [],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.1-ps4-2"],
+      evidenceStatements: [
+        "Predicts and then shows that an object in a dark box can only be seen when a light is turned on or let in",
+        "Uses the dark-box observations to tell, sign, or select the statement that we need light to see things",
+      ],
+      // Deliberate grade-1 entry point: the light half of the strand starts here.
+      entryPoint: true,
     },
     {
       id: "ngss.1-PS4-3",
@@ -134,6 +178,12 @@ export const ngssK2PhysicalScience: SkillGraph = {
         },
       ],
       prerequisites: ["ngss.1-PS4-2"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.1-ps4-3"],
+      evidenceStatements: [
+        "Sorts materials into see-through, blurry, light-blocking, and mirror-like groups after shining a light at each one",
+        "Predicts and then checks what a light beam will do when a chosen material is placed in its path",
+      ],
     },
     {
       id: "ngss.1-PS4-4",
@@ -150,6 +200,12 @@ export const ngssK2PhysicalScience: SkillGraph = {
         },
       ],
       prerequisites: ["ngss.1-PS4-1", "ngss.1-PS4-2"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.1-ps4-4"],
+      evidenceStatements: [
+        "Builds a device such as a flashlight code, bell signal, or string telephone that sends a simple message across the room",
+        "Shows a partner receiving the message and tells or points to what each signal means",
+      ],
     },
 
     // Grade 2 — Matter and Its Interactions
@@ -168,6 +224,14 @@ export const ngssK2PhysicalScience: SkillGraph = {
         },
       ],
       prerequisites: [],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.2-ps1-1"],
+      evidenceStatements: [
+        "Sorts a set of materials by an observable property such as hardness, texture, color, or bendiness and names, signs, or points to the sorting rule",
+        "Records observations of several materials in a chart with drawings, words, or picture labels",
+      ],
+      // Deliberate grade-2 entry point: opens the matter strand.
+      entryPoint: true,
     },
     {
       id: "ngss.2-PS1-2",
@@ -184,6 +248,12 @@ export const ngssK2PhysicalScience: SkillGraph = {
         },
       ],
       prerequisites: ["ngss.2-PS1-1"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.2-ps1-2"],
+      evidenceStatements: [
+        "Uses test results in a chart to pick which material fits a job, such as the most absorbent paper for a spill, and points to the data that supports the pick",
+        "Rejects one material for the job and shows the recorded result that rules it out",
+      ],
     },
     {
       id: "ngss.2-PS1-3",
@@ -201,6 +271,12 @@ export const ngssK2PhysicalScience: SkillGraph = {
         },
       ],
       prerequisites: ["ngss.2-PS1-1"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.2-ps1-3"],
+      evidenceStatements: [
+        "Builds an object from a small set of blocks or pieces, takes it apart, and builds a different object from the same pieces",
+        "Shows with before-and-after photos, drawings, or telling that the pieces stayed the same while the object changed",
+      ],
     },
     {
       id: "ngss.2-PS1-4",
@@ -217,6 +293,12 @@ export const ngssK2PhysicalScience: SkillGraph = {
         },
       ],
       prerequisites: ["ngss.2-PS1-1"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.2-ps1-4"],
+      evidenceStatements: [
+        "Sorts picture cards of changes such as melting ice, frozen juice, a baked cake, and burned toast into can-be-undone and cannot-be-undone groups",
+        "Uses one observed example as evidence to argue, with words, signs, or selected cards, whether a heating or cooling change can be reversed",
+      ],
     },
   ],
 };

@@ -3,6 +3,12 @@
 {"passage":"Sequence steps to solve a problem: I can put steps in the right order to make something work.","aliases":["csta.1a.ap.8"]}
 {"passage":"Identify computing devices: I can name everyday devices that use computers.","aliases":["csta.1a.cs.1"]}
 {"passage":"Discuss how technology helps people: I can talk about ways computers help us learn, play, or stay safe.","aliases":["csta.1a.ic.18"]}
+{"passage":"Break a task into precise steps: I can break a familiar task into small steps and put them in an exact order a computer could follow.","aliases":["csta.depth.1.ap.11"]}
+{"passage":"Plan a program before building it: I can make a simple plan that says what my program will do, in what order, and how I will know it worked.","aliases":["csta.depth.1.ap.12"]}
+{"passage":"Save and find information as data: I can save, find, and change information on a computing device and explain that what is stored is called data.","aliases":["csta.depth.1.da.05"]}
+{"passage":"Give credit for ideas I borrow: I can say whose ideas or code I used when I build a program with help from others' work.","aliases":["csta.depth.2.ap.13"]}
+{"passage":"Describe how I built and improved my program: I can use the right coding words to describe the steps I took and the choices I made while building my program.","aliases":["csta.depth.2.ap.15"]}
+{"passage":"Use passwords to protect information: I can explain what a password is for and use a strong password to keep my device and information safe.","aliases":["csta.depth.2.ni.04"]}
 {"passage":"Put two steps in order: I can put two familiar actions in order.","aliases":["prek.coding.sequence"]}
 {"passage":"Build a step-by-step plan that moves Robo to the star.","aliases":["lesson.pixel.pixel-program-the-robot.0"]}
 {"passage":"Computers only do EXACTLY what the plan says — order matters.","aliases":["lesson.pixel.pixel-program-the-robot.1"]}

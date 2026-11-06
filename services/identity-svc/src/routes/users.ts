@@ -36,6 +36,19 @@ import {
 } from "../services/enrollment-alignment.js";
 import { setLearnerPin } from "../services/learner-pin.js";
 import { enqueueEnrolledGradeCommand } from "../lib/brain-grade-command.js";
+import {
+  ageBandFromDob,
+  guardianLearnerIds,
+  parseSchoolingMode,
+  placementForCreate,
+  placementForUpdate,
+  placementLocation,
+  presentLearner,
+  presentLearnersFor,
+  requiresParentConsentFor,
+  safeErrorForLog,
+} from "../lib/learner-grade.js";
+import { registerOnboardingConfirmationRoutes } from "./onboarding-confirmations.js";
 
 function clientIpOf(req: any): string | null {
   return req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
@@ -262,6 +275,11 @@ export async function registerUserRoutes(app: FastifyInstance) {
     async (req, reply) => {
       const db = (app as any).db;
       const user = (req as any).user;
+      // Every learner in the answer carries the grade-placement fields
+      // (gradeSource, gradeSchoolYear, gradeRuleVersion, ageYears, ageBand,
+      // needsGradeConfirmation, needsDateOfBirth); dateOfBirth itself only
+      // for the learners this caller is a guardian of.
+      const present = (rows: any[]) => presentLearnersFor(db, user, rows);
       try {
         if (
           ![
@@ -285,7 +303,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
             return [];
           }
           const results = await db.select().from(learners).where(eq(learners.userId, user.sub));
-          return results;
+          return present(results);
         }
 
         if (user.role === "PARENT") {
@@ -309,7 +327,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
 
           const owned = await db.select().from(learners).where(parentFilter);
           const connected = await fetchConnectedLearners(db, user.sub);
-          return mergeLearners(owned, connected);
+          return present(mergeLearners(owned, connected));
         }
 
         if (user.role === "CAREGIVER" || user.role === "TEACHER" || user.role === "THERAPIST") {
@@ -317,12 +335,12 @@ export async function registerUserRoutes(app: FastifyInstance) {
             return [];
           }
           const connected = await fetchConnectedLearners(db, user.sub);
-          return connected;
+          return present(connected);
         }
 
         if (user.role === "PLATFORM_ADMIN") {
           const results = await db.select().from(learners);
-          return results;
+          return present(results);
         }
 
         if (!user.tenantId) {
@@ -333,14 +351,37 @@ export async function registerUserRoutes(app: FastifyInstance) {
           .select()
           .from(learners)
           .where(eq(learners.tenantId, user.tenantId));
-        return results;
+        return present(results);
       } catch (err) {
-        app.log.error({ err, userSub: user?.sub, role: user?.role }, "Failed to fetch learners");
+        app.log.error({ err: safeErrorForLog(err), userSub: user?.sub, role: user?.role }, "Failed to fetch learners");
         return [];
       }
     },
   );
 
+  /**
+   * Create a learner (docs/onboarding/dob-grade-design.md §1).
+   *
+   * Grade placement (@aivo/grade-placement resolveGradeForCreate):
+   *   - `dateOfBirth` `YYYY-MM-DD` (a real date, not in the future, age 2 to
+   *     22) and/or `gradeLevel` (an exact grade `PreK` | `K` | `1`..`12`, the
+   *     stored spelling `Grade 6`, or a legacy band code `preK` | `k2` |
+   *     `g35` | `g68` | `g912`);
+   *   - `location` `{ zip }` (US) or `{ country }` (ISO alpha-2) picks the
+   *     cutoff; without it the legacy `zipCode` / `country` fields are used
+   *     when they have that shape, else the default rule;
+   *   - `schoolingMode` in_school | homeschool | hybrid | not_in_school |
+   *     unknown (unknown is stored as NULL: needs review).
+   * Bad input is a typed 400 `{ code, error, detail?, retryable: false }`
+   * (INVALID_DATE_OF_BIRTH, GRADE_OR_DOB_REQUIRED, INVALID_GRADE,
+   * GRADE_RANGE_NOT_ACCEPTED, INVALID_LOCATION, INVALID_SCHOOLING_MODE),
+   * never a 500. A parent must send a date of birth or a grade; org
+   * provisioning may send neither (the guardian completes it; the learner
+   * then reads needsGradeConfirmation + needsDateOfBirth).
+   *
+   * IEP: `reportedIepStatus` is the single IEP field. A `hasIep` some
+   * clients still send is ignored (never stored).
+   */
   app.post(
     "/api/users/learners",
     {
@@ -354,6 +395,9 @@ export async function registerUserRoutes(app: FastifyInstance) {
             name: { type: "string" },
             dateOfBirth: { type: "string" },
             gradeLevel: { type: "string" },
+            // Validated in the handler so a bad value is a typed 400.
+            location: {},
+            schoolingMode: { type: "string" },
             pin: { type: "string", minLength: 4, maxLength: 6 },
             diagnoses: { type: "array", items: { type: "string" } },
             reportedIepStatus: { type: "string", enum: ["yes", "no", "unknown", "prefer_not_to_say"] },
@@ -413,6 +457,25 @@ export async function registerUserRoutes(app: FastifyInstance) {
         if (user.role !== "PARENT" && !isAdminActor) {
           return reply.status(403).send({ error: "You are not allowed to create learners" });
         }
+
+        // Grade placement first: bad input is a typed 400 before anything is
+        // written (and the whole operation rolls back on any 4xx anyway).
+        const loc = placementLocation(body);
+        if (!loc.ok) return reply.status(loc.refusal.status).send(loc.refusal.body);
+        const mode = parseSchoolingMode(body.schoolingMode);
+        if (!mode.ok) return reply.status(mode.refusal.status).send(mode.refusal.body);
+        const placement = placementForCreate(body, loc.location, { gradeOptional: isAdminActor });
+        if (!placement.ok) return reply.status(placement.refusal.status).send(placement.refusal.body);
+        const placed = placement.columns;
+        // An explicit `location` also feeds the curriculum lookup when the
+        // legacy zipCode / country fields are absent; the legacy fields keep
+        // driving it exactly as before otherwise.
+        const explicit = body.location != null ? loc.location : null;
+        const zipCode: string | undefined =
+          (typeof body.zipCode === "string" && body.zipCode) || explicit?.zip || undefined;
+        const country: string | undefined =
+          (typeof body.country === "string" && body.country) ||
+          (explicit?.country ? explicit.country.toUpperCase() : explicit?.zip ? "US" : undefined);
 
         let parentUserId: string | undefined;
         let tenantId: string | undefined;
@@ -606,8 +669,8 @@ export async function registerUserRoutes(app: FastifyInstance) {
           .returning();
 
         const curriculum = await lookupCurriculumAsync({
-          zipCode: body.zipCode,
-          country: body.country,
+          zipCode,
+          country,
           region: body.region,
         });
 
@@ -625,13 +688,19 @@ export async function registerUserRoutes(app: FastifyInstance) {
               userId: learnerUser.id,
               parentId: parentUserId,
               name: body.name,
-              dateOfBirth: body.dateOfBirth ? new Date(body.dateOfBirth) : undefined,
-              gradeLevel: body.gradeLevel,
+              // A `YYYY-MM-DD` calendar day (never a Date): see learner-grade.ts.
+              dateOfBirth: placed.dateOfBirth ?? undefined,
+              gradeLevel: placed.gradeLevel ?? undefined,
+              gradeSource: placed.gradeSource,
+              gradeSchoolYear: placed.gradeSchoolYear,
+              gradeRuleVersion: placed.gradeRuleVersion,
+              gradeNeedsConfirmation: placed.gradeNeedsConfirmation,
+              ...(mode.value !== undefined ? { schoolingMode: mode.value } : {}),
               diagnoses: body.diagnoses || [],
               reportedIepStatus: body.reportedIepStatus ?? null,
               supportPreferences: body.supportPreferences ?? {},
-              zipCode: body.zipCode,
-              country: body.country || "US",
+              zipCode,
+              country: country || "US",
               region: body.region,
               schoolId: schoolMeta?.id ?? undefined,
               districtId: curriculum.districtId,
@@ -646,7 +715,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
               // delivery_level from θ).
               curriculumAlignment: alignmentWithEnrolledGrade(
                 curriculum.curriculumAlignment,
-                body.gradeLevel,
+                placed.gradeLevel,
               ),
             })
             .returning();
@@ -683,24 +752,9 @@ export async function registerUserRoutes(app: FastifyInstance) {
 
         // Sprint A6 — derive the consent regime from the birth date and
         // return it so clients gate the learner surface deterministically.
-        // No/invalid DOB fails CLOSED (treated as under 13).
-        const requiresParentConsent = (() => {
-          if (!body.dateOfBirth) return true;
-          const dob = new Date(body.dateOfBirth);
-          if (Number.isNaN(dob.getTime())) return true;
-          const ageYears = (Date.now() - dob.getTime()) / (365.25 * 24 * 60 * 60 * 1000);
-          return ageYears < 13;
-        })();
-
-        const learnerAgeYears = body.dateOfBirth
-          ? (() => {
-              const dob = new Date(body.dateOfBirth);
-              if (Number.isNaN(dob.getTime())) return null;
-              return Math.floor(
-                (Date.now() - dob.getTime()) / (365.25 * 24 * 60 * 60 * 1000),
-              );
-            })()
-          : null;
+        // Calendar arithmetic on the validated date (@aivo/grade-placement
+        // isUnder13); no date fails CLOSED (treated as under 13).
+        const requiresParentConsent = requiresParentConsentFor(placed.dateOfBirth);
 
         const ip = clientIpOf(req);
         const ua = (req.headers["user-agent"] as string) || null;
@@ -711,7 +765,12 @@ export async function registerUserRoutes(app: FastifyInstance) {
           resourceType: "learner",
           resourceId: learner.id,
           details: {
-            age: learnerAgeYears,
+            // Never the date of birth (nor an exact age): the age band only.
+            ageBand: ageBandFromDob(placed.dateOfBirth),
+            gradeSource: placed.gradeSource,
+            gradeSchoolYear: placed.gradeSchoolYear,
+            needsGradeConfirmation: learner.gradeNeedsConfirmation ?? null,
+            needsDateOfBirth: !placed.dateOfBirth,
             requiresParentConsent,
             hasPin: !!body.pin,
             reportedIepStatus: body.reportedIepStatus ?? "unknown",
@@ -814,7 +873,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
                       tenantId: schoolMeta.tenantId,
                       name: "My Class",
                       teacherId: adminUserId,
-                      gradeLevel: body.gradeLevel ?? null,
+                      gradeLevel: placed.gradeLevel ?? null,
                     })
                     .returning({ id: classrooms.id });
                 }
@@ -897,7 +956,12 @@ export async function registerUserRoutes(app: FastifyInstance) {
         }
 
         return {
-          learner,
+          // The date of birth goes back only to the parent who created the
+          // learner (the parent of record); an org admin provisioning on a
+          // guardian's behalf gets the age band.
+          learner: presentLearner(learner, {
+            includeDateOfBirth: !isAdminActor && !user.act && !user.imp_sid,
+          }),
           requiresParentConsent,
           // F-43: signal that the learner's curriculum could not be resolved and
           // was routed to the district manual-review queue (framework left NULL).
@@ -908,7 +972,8 @@ export async function registerUserRoutes(app: FastifyInstance) {
           ...(isAdminActor ? { provisioning } : {}),
         };
       } catch (err: any) {
-        app.log.error({ err, userSub: user?.sub, role: user?.role }, "Failed to create learner");
+        // safeErrorForLog: a database error's parameters can carry the date of birth.
+        app.log.error({ err: safeErrorForLog(err), userSub: user?.sub, role: user?.role }, "Failed to create learner");
         return reply.status(500).send({ error: "Failed to create learner" });
       }
       };
@@ -924,7 +989,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
       } catch (error: any) {
         if (error.provisionResult) return reply.code(error.provisionResult.statusCode).send(error.provisionResult.payload);
         if (error instanceof ProvisionOperationError) return reply.code(error.statusCode).send({ error: error.code });
-        req.log.error({ err: error }, "Canonical learner operation failed");
+        req.log.error({ err: safeErrorForLog(error) }, "Canonical learner operation failed");
         return reply.code(503).send({ error: "provision_unavailable", retryable: true });
       }
 
@@ -943,16 +1008,32 @@ export async function registerUserRoutes(app: FastifyInstance) {
             pin: { type: "string", minLength: 4, maxLength: 6 },
             name: { type: "string" },
             gradeLevel: { type: "string" },
+            dateOfBirth: { type: "string" },
+            // Validated in the handler so a bad value is a typed 400.
+            location: {},
           },
         },
       },
       preHandler: authenticate,
     },
+    /**
+     * Update a learner. `gradeLevel` and `dateOfBirth` are validated exactly
+     * like the create (typed 400s, never a 500); see placementForUpdate in
+     * ../lib/learner-grade.ts for the grade source each change records. The
+     * answer adds `learner` (the presented row: placement fields always,
+     * dateOfBirth for the guardian only).
+     */
     async (req, reply) => {
       const db = (app as any).db;
       const user = (req as any).user;
       const { learnerId } = req.params as { learnerId: string };
-      const body = req.body as { pin?: string; name?: string; gradeLevel?: string };
+      const body = req.body as {
+        pin?: string;
+        name?: string;
+        gradeLevel?: string;
+        dateOfBirth?: string;
+        location?: unknown;
+      };
 
       if (!["PARENT", "PLATFORM_ADMIN"].includes(user.role)) {
         return reply.status(403).send({ error: "Not authorized" });
@@ -966,6 +1047,12 @@ export async function registerUserRoutes(app: FastifyInstance) {
       if (learner.tenantId !== user.tenantId && user.role !== "PLATFORM_ADMIN") {
         return reply.status(403).send({ error: "Not authorized" });
       }
+
+      // Validate the placement before anything is written (a refused grade
+      // or date must not leave a half-applied PIN or name change behind).
+      const placement = placementForUpdate(learner, body);
+      if (!placement.ok) return reply.status(placement.refusal.status).send(placement.refusal.body);
+      const placed = placement.columns;
 
       if (body.pin) {
         // Legacy-era learners (pre web-v2) can lack the underlying LEARNER
@@ -992,20 +1079,24 @@ export async function registerUserRoutes(app: FastifyInstance) {
 
       const updateFields: Record<string, unknown> = {};
       if (body.name) updateFields.name = body.name;
-      if (body.gradeLevel) {
-        updateFields.gradeLevel = body.gradeLevel;
+      // Placement columns (stored grade spelling, grade source, school year,
+      // rule version, confirmation flag, the `YYYY-MM-DD` date of birth).
+      for (const [k, v] of Object.entries(placed)) if (v !== undefined) updateFields[k] = v;
+      const newGradeLevel =
+        typeof placed.gradeLevel === "string" && placed.gradeLevel !== learner.gradeLevel ? placed.gradeLevel : null;
+      if (newGradeLevel) {
         // Keep curriculum_alignment.grade_band in sync with the enrolled
         // grade; a baseline-derived delivery_level is recomputed against the
         // new band from the recorded θ (alignmentAfterGradeChange).
         const nextAlignment = alignmentAfterGradeChange(
           learner.curriculumAlignment as Record<string, unknown> | null,
-          body.gradeLevel,
+          newGradeLevel,
         );
         if (nextAlignment) {
           updateFields.curriculumAlignment = nextAlignment;
         } else {
           req.log.warn(
-            { event: "curriculum_alignment.grade_band_unresolvable", learnerId, gradeLevel: body.gradeLevel },
+            { event: "curriculum_alignment.grade_band_unresolvable", learnerId, gradeLevel: newGradeLevel },
             "gradeLevel update did not parse to a grade band; alignment left unchanged",
           );
         }
@@ -1014,7 +1105,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
       // D9: lessons read the BRAIN's grade_band, which brain-svc owns. A
       // resolvable grade change is handed to brain-svc as an owner command in
       // the SAME transaction as the learners update (no direct brain write).
-      const propagateGrade = Boolean(body.gradeLevel && updateFields.curriculumAlignment);
+      const propagateGrade = Boolean(newGradeLevel && updateFields.curriculumAlignment);
       if (Object.keys(updateFields).length > 0) {
         await db.transaction(async (tx: any) => {
           await tx.update(learners).set(updateFields).where(eq(learners.id, learnerId));
@@ -1022,7 +1113,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
             await enqueueEnrolledGradeCommand(tx, {
               tenantId: learner.tenantId,
               learnerId,
-              gradeLevel: body.gradeLevel!,
+              gradeLevel: newGradeLevel!,
               previousGradeLevel: learner.gradeLevel ?? null,
             });
           }
@@ -1037,13 +1128,28 @@ export async function registerUserRoutes(app: FastifyInstance) {
           eventType: "LEARNER_UPDATED",
           resourceType: "learner",
           resourceId: learnerId,
-          details: { changed: changedKeys },
+          // Field names only. A date of birth is never written here: its
+          // change is recorded as the age band it produces.
+          details: {
+            changed: changedKeys,
+            ...(placed.dateOfBirth ? { ageBand: ageBandFromDob(placed.dateOfBirth) } : {}),
+            ...(placed.gradeSource ? { gradeSource: placed.gradeSource } : {}),
+            ...(placed.gradeNeedsConfirmation !== undefined
+              ? { needsGradeConfirmation: placed.gradeNeedsConfirmation }
+              : {}),
+          },
           ipAddress: clientIpOf(req),
           userAgent: (req.headers["user-agent"] as string) || null,
         });
       }
 
-      return { success: true, learnerId };
+      const [updated] = await db.select().from(learners).where(eq(learners.id, learnerId));
+      const guardianOf = await guardianLearnerIds(db, user, [learnerId]);
+      return {
+        success: true,
+        learnerId,
+        learner: updated ? presentLearner(updated, { includeDateOfBirth: guardianOf.has(learnerId) }) : null,
+      };
     },
   );
 
@@ -1187,4 +1293,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
       return { success: true, learnerId, curriculum: after };
     },
   );
+
+  // Welcome confirmations (terms, guardian attestation): /api/users/me/onboarding-confirmations.
+  await registerOnboardingConfirmationRoutes(app, { authenticate });
 }

@@ -35,6 +35,18 @@ export const selK12Depth: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "CASEL", code: "Self-Awareness" }],
       prerequisites: [],
+      // K12-2 completion — annotation fields only (id, title, description,
+      // frameworkRefs and prerequisites untouched).
+      subDomain: "self-awareness",
+      universeRefs: ["u.social.aivo.self-awareness.1.body-outline-feelings"],
+      evidenceStatements: [
+        "Marks or places stickers on a body outline to show where a named feeling shows up (tight fists, fast heart, wiggly legs)",
+        "Matches a body clue that is named or shown to the feeling word it signals",
+      ],
+      // Graph-local entry point: the true prerequisite
+      // (casel.k2.self_awareness.feelings) lives in the casel-sel-k2
+      // graph, which this graph cannot reference.
+      entryPoint: true,
     },
     {
       id: "casel.g1.self_management.calm_choice",
@@ -45,6 +57,13 @@ export const selK12Depth: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "CASEL", code: "Self-Management" }],
       prerequisites: ["casel.g1.self_awareness.body_clues"],
+      // K12-2 completion — annotation fields only.
+      subDomain: "self-management",
+      universeRefs: ["u.social.aivo.self-management.1.three-step-calming"],
+      evidenceStatements: [
+        "When upset, follows the posted notice-breathe-choose visual and completes all three steps",
+        "Points to or names the strategy picked at the 'choose' step and tries it",
+      ],
     },
     {
       id: "casel.g1.social_awareness.friend_feelings",
@@ -70,6 +89,13 @@ export const selK12Depth: SkillGraph = {
         "casel.g1.self_management.calm_choice",
         "casel.g1.social_awareness.friend_feelings",
       ],
+      // K12-2 completion — annotation fields only.
+      subDomain: "relationship-skills",
+      universeRefs: ["u.social.aivo.relationship-skills.2.dispute-script"],
+      evidenceStatements: [
+        "In a small dispute, works through the taught script: states the problem, listens to the other side, and picks a fix together",
+        "Uses calm, clear words or symbol supports through the whole script instead of grabbing, yelling, or walking away",
+      ],
     },
     {
       id: "casel.g2.decision.stop_think",
@@ -80,6 +106,13 @@ export const selK12Depth: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "CASEL", code: "Responsible Decision-Making" }],
       prerequisites: ["casel.g1.self_management.calm_choice"],
+      // K12-2 completion — annotation fields only.
+      subDomain: "responsible-decision-making",
+      universeRefs: ["u.social.aivo.responsible-decision-making.2.stop-think-choose"],
+      evidenceStatements: [
+        "When a small problem comes up, runs the stop-think-choose routine from the visual card, pausing before acting",
+        "Tells or shows what could happen next for an option before picking it",
+      ],
     },
   ],
 };

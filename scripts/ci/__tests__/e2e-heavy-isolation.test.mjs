@@ -12,6 +12,7 @@ const uiDir = new URL("../../../e2e/tests/ui/", import.meta.url);
 // the route family they compile.
 const ALONE = [
   "learner-redesign-a11y",
+  "learner-redesign-support-tray",
   "learner-signin-journey",
   "parent-session-review",
   "aivo-redesign-w4-role-homes",

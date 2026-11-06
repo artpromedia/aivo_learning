@@ -1693,5 +1693,33 @@
       "shareSkip": "きょうゆうはいつでもにんいです — しなくてもだいじょうぶ。",
       "share": "だれかとはなしたい"
     }
+  },
+  "mobile": {
+    "pages": {
+      "gradebook": {
+        "statusUnknown": "ステータス不明"
+      }
+    }
+  },
+  "continuity": {
+    "externalStatuses": {
+      "active": "有効",
+      "committed": "適用済み",
+      "dismissed": "却下済み",
+      "ended": "終了",
+      "failed": "失敗",
+      "linked": "リンク済み",
+      "unavailable": "利用不可",
+      "unknown": "ステータス不明"
+    }
+  },
+  "learningExperience": {
+    "recommendationReasons": {
+      "consecutive_incorrect_checks": "連続して理解チェックに誤答しました",
+      "did_not_join": "セッションに参加しませんでした",
+      "evidence_backed_misconception": "証拠から誤解があるとみられます",
+      "no_check_in_evidence": "理解チェックで問題は見られませんでした",
+      "unknown": "理由は不明です"
+    }
   }
 }

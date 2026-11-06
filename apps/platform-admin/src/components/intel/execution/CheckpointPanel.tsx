@@ -71,7 +71,7 @@ export function CheckpointPanel({ detail }: { detail: CampaignDetailRow }) {
           {resumeActions.map((a, i) => (
             <li key={`${a.action}-${i}`} className="text-xs font-semibold text-slate-600">
               <span className="font-bold text-ink">{a.action}</span>
-              {a.reason ? <span className="ml-1 text-slate-500">— {a.reason}</span> : null}
+              {a.reason === null ? null : <span className="ml-1 text-slate-500">— <MonoCode>{a.reason}</MonoCode></span>}
               {a.command ? <CommandBlock command={a.command} runbook={a.runbook} label={t("commandLabel", { action: a.action })} /> : null}
             </li>
           ))}

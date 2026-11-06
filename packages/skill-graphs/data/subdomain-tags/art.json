@@ -1,0 +1,78 @@
+{
+  "kind": "aivo.k12-subdomain-tags/1",
+  "subject": "art",
+  "tags": {
+    "ncas.arts.depth.1.compare-images": {
+      "subDomain": "critique"
+    },
+    "ncas.arts.depth.1.explore-tools": {
+      "subDomain": "media-making"
+    },
+    "ncas.arts.depth.1.investigate-ideas": {
+      "subDomain": "creative-process"
+    },
+    "ncas.arts.depth.2.brainstorm-approaches": {
+      "subDomain": "creative-process"
+    },
+    "ncas.arts.depth.2.discuss-choices": {
+      "subDomain": "creative-process"
+    },
+    "ncas.arts.depth.2.experiment-materials": {
+      "subDomain": "media-making"
+    },
+    "ncas.arts.k2.create.draft": {
+      "subDomain": "creative-process",
+      "needsReview": true
+    },
+    "ncas.arts.k2.create.imagine": {
+      "subDomain": "creative-process"
+    },
+    "ncas.arts.k2.create.revise": {
+      "subDomain": "creative-process"
+    },
+    "ncas.arts.k2.present.share": {
+      "subDomain": "portfolio",
+      "needsReview": true
+    },
+    "ncas.arts.k2.respond.connect": {
+      "subDomain": "critique",
+      "needsReview": true
+    },
+    "ncas.ca.cn10.8": {
+      "subDomain": "art-history-culture",
+      "needsReview": true
+    },
+    "ncas.ca.cn11.12": {
+      "subDomain": "art-history-culture"
+    },
+    "ncas.ca.cr1.3": {
+      "subDomain": "creative-process"
+    },
+    "ncas.ca.cr2.5": {
+      "subDomain": "media-making"
+    },
+    "ncas.ca.cr3.7": {
+      "subDomain": "creative-process"
+    },
+    "ncas.ca.pr4.4": {
+      "subDomain": "portfolio",
+      "needsReview": true
+    },
+    "ncas.ca.pr6.9": {
+      "subDomain": "portfolio"
+    },
+    "ncas.ca.re7.6": {
+      "subDomain": "critique"
+    },
+    "ncas.ca.re8.10": {
+      "subDomain": "critique"
+    },
+    "ncas.ca.re9.11": {
+      "subDomain": "critique"
+    },
+    "prek.creative-arts.explore-material": {
+      "subDomain": "media-making",
+      "needsReview": true
+    }
+  }
+}

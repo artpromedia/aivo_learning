@@ -1693,5 +1693,33 @@
       "shareSkip": "साझा करना हमेशा वैकल्पिक है — कभी ज़रूरी नहीं।",
       "share": "मुझे किसी से बात करनी है"
     }
+  },
+  "mobile": {
+    "pages": {
+      "gradebook": {
+        "statusUnknown": "स्थिति उपलब्ध नहीं"
+      }
+    }
+  },
+  "continuity": {
+    "externalStatuses": {
+      "active": "सक्रिय",
+      "committed": "लागू किया गया",
+      "dismissed": "खारिज किया गया",
+      "ended": "समाप्त",
+      "failed": "विफल",
+      "linked": "लिंक किया गया",
+      "unavailable": "अनुपलब्ध",
+      "unknown": "स्थिति उपलब्ध नहीं"
+    }
+  },
+  "learningExperience": {
+    "recommendationReasons": {
+      "consecutive_incorrect_checks": "लगातार कई जाँचों में उत्तर गलत रहे",
+      "did_not_join": "सत्र में शामिल नहीं हुए",
+      "evidence_backed_misconception": "साक्ष्य गलत धारणा की ओर संकेत करते हैं",
+      "no_check_in_evidence": "जाँचों में कोई समस्या नहीं दिखी",
+      "unknown": "कारण उपलब्ध नहीं"
+    }
   }
 }

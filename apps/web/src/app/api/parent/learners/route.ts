@@ -1,21 +1,37 @@
 import { and, arrayContains, eq, inArray } from "drizzle-orm";
+import { resolveGradeForCreate, parseStoredGradeLevel, toStoredGradeLevel, type GradeResolution } from "@aivo/grade-placement";
 import { authorize, fail, guard, ok } from "@/server/core/http";
 import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
-import { learners, iepProfiles } from "@/server/db/schema";
+import { learners, iepProfiles, learnerCreateOperations } from "@/server/db/schema";
 import type { Learner } from "@/lib/contracts/types";
 import { NextResponse } from "next/server";
 import { getServiceSession, mintServiceToken } from "@/lib/services/auth";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import { toLearnerDto, gradeAge, gradeBand } from "@/server/services/family/learner-dto";
 import { resolveSetupState, setupComplete } from "@/server/services/family/setup-state";
-import { normalizeIepAnswer, resolveEnrolledGrade, type IepAnswer } from "@/lib/onboarding/exact-grade";
+import { normalizeIepAnswer } from "@/lib/onboarding/exact-grade";
+import {
+  ageFacts,
+  forwardedGradeLevel,
+  gradeErrorResponse,
+  hashLearnerCreateBody,
+  invalidSchoolingModeResponse,
+  isAgeBand,
+  isGradeSource,
+  locationFromBody,
+  parseSchoolingMode,
+} from "@/server/services/family/learner-onboarding";
+import {
+  callIdentity,
+  identityRejectedResponse,
+  identityUnavailableResponse,
+  readIdentityRejection,
+  type IdentityRejection,
+} from "@/server/services/family/identity-upstream";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-/** Legacy default for older clients that send no grade at all (the web picker requires one). */
-const LEGACY_DEFAULT_GRADE = "Grade 3";
 
 /**
  * Canonical learner roster lives in family-svc (`aivo.learners`). The web BFF has its own
@@ -81,6 +97,28 @@ async function fetchLearnersFromFamilySvc(actor: {
   });
 }
 
+/** What identity-svc returns for a created learner (fields this route reads). */
+interface IdentityLearnerWire {
+  id?: string;
+  name?: string;
+  gradeLevel?: unknown;
+  gradeSource?: unknown;
+  gradeSchoolYear?: unknown;
+  gradeRuleVersion?: unknown;
+  ageYears?: unknown;
+  ageBand?: unknown;
+  needsGradeConfirmation?: unknown;
+  needsDateOfBirth?: unknown;
+}
+
+type ProvisionOutcome =
+  | { kind: "created"; learner: IdentityLearnerWire & { id: string }; requiresParentConsent: boolean | null }
+  | { kind: "unconfigured" }
+  | { kind: "unavailable" }
+  | { kind: "limit" }
+  | { kind: "conflict" }
+  | { kind: "rejected"; rejection: IdentityRejection };
+
 /**
  * Provision the canonical learner in identity-svc (`aivo.learners`) so the rest of the platform —
  * assessment-svc (adaptive baseline), family-svc (dashboard/IEP/activity) — can find it. The web
@@ -93,86 +131,88 @@ async function provisionLearnerInIdentitySvc(
   actor: { id: string; tenantId: string; role: string },
   input: {
     firstName: string;
-    grade: string;
     operationKey: string;
     reportedIepStatus?: string;
-    dateOfBirth?: string;
+    /** Validated, normalized `YYYY-MM-DD`; the only place the date leaves the BFF. */
+    dateOfBirth: string | null;
+    /** The grade as the parent gave it (see forwardedGradeLevel); absent for date-only. */
+    gradeLevel?: string;
+    location: { zip: string } | { country: string } | null;
+    schoolingMode: string | null;
     supportPreferences?: Record<string, unknown>;
-    hasIep?: IepAnswer;
     zipCode?: string;
     country?: string;
     region?: string;
-    schoolingMode?: string;
   },
-): Promise<Learner | "limit" | "unconfigured" | "failed" | "conflict"> {
-  const base = serviceBaseUrl("identity");
-  if (!base) return "unconfigured";
-  const session = await getServiceSession();
-  if (!session) return "failed";
-  const token = session.accessToken ?? (await mintServiceToken(session));
-  if (!token) return "failed";
-  const url = buildUpstreamUrl(base, ["api", "users", "learners"], "");
-  let res: Response;
-  try {
-    res = await fetch(url, {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${token}`,
-        accept: "application/json",
-        "content-type": "application/json",
-        "idempotency-key": input.operationKey,
-        "x-aivo-user": actor.id,
-        "x-aivo-active-role": actor.role,
-      },
-      // Location travels to the canonical create so curriculum resolution
-      // uses the SAME normalized inputs the affiliation preview used
-      // (region included) — never a second, divergent contract.
-      body: JSON.stringify({
-        name: input.firstName,
-        reportedIepStatus: input.reportedIepStatus,
-        dateOfBirth: input.dateOfBirth,
-        supportPreferences: input.supportPreferences,
-        gradeLevel: input.grade,
-        // FX05: the guardian's IEP/504 answer, forwarded verbatim. Identity-svc
-        // persists it once its create schema accepts `hasIep`
-        // (docs/launch-redteam-2026-10-27/changes/FX05-contract-request.md).
-        hasIep: input.hasIep,
-        zipCode: input.zipCode || undefined,
-        country: input.country || undefined,
-        region: input.region || undefined,
-      }),
-    });
-  } catch {
-    return "failed";
+): Promise<ProvisionOutcome> {
+  // Location travels to the canonical create so curriculum resolution uses
+  // the SAME normalized inputs the affiliation preview used (zipCode,
+  // country, region) and the grade rule gets `location`. The IEP answer
+  // travels ONCE, as `reportedIepStatus`: `hasIep` is no longer forwarded
+  // (identity-svc dropped it; the web maps the answer onto reportedIepStatus).
+  const call = await callIdentity(actor, "POST", ["api", "users", "learners"], {
+    headers: { "idempotency-key": input.operationKey },
+    body: {
+      name: input.firstName,
+      reportedIepStatus: input.reportedIepStatus,
+      ...(input.dateOfBirth ? { dateOfBirth: input.dateOfBirth } : {}),
+      ...(input.gradeLevel ? { gradeLevel: input.gradeLevel } : {}),
+      ...(input.location ? { location: input.location } : {}),
+      ...(input.schoolingMode ? { schoolingMode: input.schoolingMode } : {}),
+      supportPreferences: input.supportPreferences,
+      zipCode: input.zipCode || undefined,
+      country: input.country || undefined,
+      region: input.region || undefined,
+    },
+  });
+  if (call.kind !== "response") return call;
+  const body = (call.json ?? {}) as { error?: unknown; code?: unknown; learner?: IdentityLearnerWire; requiresParentConsent?: unknown };
+  if (call.status === 409) {
+    if (body.error === "idempotency_conflict" || body.code === "IDEMPOTENCY_CONFLICT") return { kind: "conflict" };
+    // Seat/plan limit reached — surface it, don't silently create an orphan local record.
+    const said = String(body.error ?? "").toLowerCase();
+    if (body.error === "Learner limit reached" || said.includes("seat") || body.code === "LEARNER_LIMIT") return { kind: "limit" };
   }
-  // Seat/plan limit reached — surface it, don't silently create an orphan local record.
-  if (res.status === 409) {
-    const error = await res.json().catch(() => ({}));
-    if (error.error === "idempotency_conflict") return "conflict";
-    if (error.error !== "Learner limit reached" && !String(error.error ?? "").toLowerCase().includes("seat")) return "failed";
-    return "limit";
-  }
-  if (!res.ok) return "failed";
-  let wire: { learner?: { id: string; name?: string; gradeLevel?: string } };
-  try {
-    wire = (await res.json()) as { learner?: { id: string; name?: string; gradeLevel?: string } };
-  } catch {
-    return "failed";
-  }
-  const l = wire.learner;
-  if (!l?.id) return "failed";
-  const parts = (l.name ?? input.firstName).trim().split(/\s+/).filter(Boolean);
+  if (call.status >= 400) return { kind: "rejected", rejection: readIdentityRejection(call.status, call.json, call.retryAfter) };
+  if (call.status < 200 || call.status >= 300) return { kind: "unavailable" };
+  // A 2xx we cannot read may still have created the learner: the outcome is
+  // unknown, so it is the retryable 503 (same key dedupes upstream).
+  const l = body.learner;
+  if (!l || typeof l.id !== "string" || !l.id) return { kind: "unavailable" };
   return {
-    id: l.id,
-    firstName: parts[0] || input.firstName,
-    lastName: parts.slice(1).join(" "),
-    age: gradeAge(l.gradeLevel ?? input.grade),
-    gradeBand: gradeBand(l.gradeLevel ?? input.grade),
-    functioningLevel: 1,
-    status: "setup_needed",
-    streakDays: 0,
-    hasIep: false, // a reported need is not a verified IEP
-    guardianIds: [actor.id],
+    kind: "created",
+    learner: l as IdentityLearnerWire & { id: string },
+    requiresParentConsent: typeof body.requiresParentConsent === "boolean" ? body.requiresParentConsent : null,
+  };
+}
+
+/**
+ * A store write whose failure reaches the logs WITHOUT its parameters.
+ * Drizzle's error message embeds the query parameters, which here include
+ * the child's date of birth, and guard() logs the message of anything that
+ * throws. Only the SQLSTATE survives.
+ */
+async function storeWrite<T>(op: () => Promise<T>): Promise<T> {
+  try {
+    return await op();
+  } catch (err) {
+    const e = err as { code?: unknown; cause?: { code?: unknown } };
+    const sqlstate = typeof e?.cause?.code === "string" ? e.cause.code : typeof e?.code === "string" ? e.code : "unknown";
+    throw new Error(`learner_store_write_failed (sqlstate ${sqlstate})`);
+  }
+}
+
+/** The values both stores persist for a new learner (never the ZIP in audit or logs). */
+function provenanceColumns(resolution: GradeResolution, extra: { schoolingMode: string | null; postalCode: string | null; country: string | null }) {
+  return {
+    dateOfBirth: resolution.dateOfBirth,
+    gradeSource: resolution.gradeSource,
+    gradeSchoolYear: resolution.schoolYear,
+    gradeRuleVersion: resolution.ruleVersion,
+    gradeNeedsConfirmation: resolution.needsGradeConfirmation,
+    schoolingMode: extra.schoolingMode,
+    postalCode: extra.postalCode,
+    country: extra.country,
   };
 }
 
@@ -247,6 +287,13 @@ export async function GET() {
  * The onboarding "Add learner" step calls this so the child is a real, persisted
  * record (scoped to the actor's tenant + guardianIds) that the rest of the flow —
  * assessment, brain review, PIN, the learner stage — threads by id. No fixture.
+ *
+ * Grade and date of birth (docs/onboarding/dob-grade-wire-contract.md): the
+ * body is validated with @aivo/grade-placement's resolveGradeForCreate BEFORE
+ * either store is touched. A date of birth alone selects the grade from the
+ * cutoff (`suggested_auto`); a parent's exact grade is kept as given; a legacy
+ * band keeps its LOWEST grade (`legacy_band`); nothing at all is refused
+ * (400 GRADE_OR_DOB_REQUIRED). There is no default grade any more.
  */
 export async function POST(req: Request) {
   return guard(async () => {
@@ -257,29 +304,51 @@ export async function POST(req: Request) {
       | {
           firstName?: string;
           lastName?: string;
-          grade?: string;
+          grade?: unknown;
           iep?: string;
           reportedIepStatus?: string;
-          dateOfBirth?: string;
+          dateOfBirth?: unknown;
           supportPreferences?: Record<string, unknown>;
-          zipCode?: string;
-          country?: string;
+          zipCode?: unknown;
+          zip?: unknown;
+          country?: unknown;
+          location?: unknown;
           region?: string;
-          schoolingMode?: string;
+          schoolingMode?: unknown;
         }
       | null;
     const firstName = String(body?.firstName ?? "").trim();
     if (!firstName) return fail("INVALID_NAME", "A first name is required", 400);
 
-    // FX05: the exact enrolled grade travels unchanged — never rounded to a band.
-    const resolvedGrade = resolveEnrolledGrade(body?.grade);
-    if (resolvedGrade.kind === "invalid") return fail("INVALID_GRADE", "Choose a grade from PreK, K or 1–12", 400);
-    const grade = resolvedGrade.kind === "missing" ? LEGACY_DEFAULT_GRADE : resolvedGrade.gradeLevel;
+    // The one grade rule (shared with identity-svc), before any store.
+    const located = locationFromBody(body);
+    if (!located.ok) return gradeErrorResponse(located.error);
+    const location = located.location;
+    const resolved = resolveGradeForCreate({ dateOfBirth: body?.dateOfBirth, grade: body?.grade, location });
+    if (!resolved.ok) return gradeErrorResponse(resolved.error);
+    const resolution = resolved.value;
+    const schoolingMode = parseSchoolingMode(body?.schoolingMode);
+    if (!schoolingMode.ok) return invalidSchoolingModeResponse();
     const hasIep = normalizeIepAnswer(body?.iep);
-    const db = await getDb();
 
     const idemKey = req.headers.get("idempotency-key") || "";
     if (!/^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/.test(idemKey)) return fail("IDEMPOTENCY_KEY_REQUIRED", "Please retry this save with the same operation reference.", 428);
+
+    const db = await getDb();
+    const postalCode = location && "zip" in location && location.zip ? location.zip.trim().slice(0, 5) : null;
+    const country = postalCode ? "US" : location && "country" in location && location.country ? location.country.trim().toUpperCase() : null;
+    const forwardLocation = postalCode ? { zip: postalCode } : country ? { country } : null;
+    const columns = provenanceColumns(resolution, { schoolingMode: schoolingMode.stored, postalCode, country });
+    const auditDetails = (store: "identity" | "local", gradeLevel: string, gradeSource: string | null) => ({
+      // Never the date of birth, never the ZIP: grade provenance only.
+      gradeLevel,
+      gradeSource,
+      gradeRuleVersion: resolution.ruleVersion,
+      needsGradeConfirmation: resolution.needsGradeConfirmation,
+      needsDateOfBirth: resolution.needsDateOfBirth,
+      hasIep: hasIep ?? null,
+      store,
+    });
 
     // Full provisioning: when identity-svc is configured, the canonical learner lives in
     // `aivo.learners` (what assessment-svc + family-svc read). Create it there so the baseline,
@@ -288,61 +357,135 @@ export async function POST(req: Request) {
     // local fallbacks — pass their tenant+guardian scope checks instead of 403'ing.
     const provisioned = await provisionLearnerInIdentitySvc(auth.actor, {
       firstName,
-      grade,
       operationKey: idemKey,
       reportedIepStatus: body?.reportedIepStatus ?? (body?.iep === "yes" || body?.iep === "no" ? body.iep : "unknown"),
-      dateOfBirth: body?.dateOfBirth,
+      dateOfBirth: resolution.dateOfBirth,
+      gradeLevel: forwardedGradeLevel(body?.grade),
+      location: forwardLocation,
+      schoolingMode: schoolingMode.value,
       supportPreferences: body?.supportPreferences,
-      hasIep,
-      zipCode: body?.zipCode,
-      country: body?.country,
+      zipCode: typeof body?.zipCode === "string" ? body.zipCode : undefined,
+      country: typeof body?.country === "string" ? body.country : undefined,
       region: body?.region,
-      schoolingMode: body?.schoolingMode,
     });
     // Only seat-licensed (school/district) tenants can hit this: identity-svc
     // enforces the contract's seat limit. Family accounts are never capped —
     // subscriptions are per learner, so parents add as many learners as they
     // like and buy a plan per learner.
-    if (provisioned === "conflict") return fail("IDEMPOTENCY_CONFLICT", "This operation reference belongs to a different save. Reconcile that save before starting another.", 409);
-    if (provisioned === "limit") return fail("LEARNER_LIMIT", "This account’s contract seat limit has been reached. Contact your school or district administrator to add seats.", 409);
+    if (provisioned.kind === "conflict") return fail("IDEMPOTENCY_CONFLICT", "This operation reference belongs to a different save. Reconcile that save before starting another.", 409);
+    if (provisioned.kind === "limit") return fail("LEARNER_LIMIT", "This account’s contract seat limit has been reached. Contact your school or district administrator to add seats.", 409);
+    // identity-svc refused for certain (4xx): its status and code, never 503.
+    if (provisioned.kind === "rejected") return identityRejectedResponse(provisioned.rejection);
 
     // CM-15 fix: a canonical-create FAILURE is a visible, retryable error —
     // never a silent local-only learner that the rest of the platform can't
     // see (baseline 404s, family reads 403). The local insert remains ONLY
     // for the identity-svc-unconfigured topology (dev/family-local stacks).
     if (
-      provisioned === "failed" ||
-      (provisioned === "unconfigured" && process.env.NODE_ENV === "production")
+      provisioned.kind === "unavailable" ||
+      (provisioned.kind === "unconfigured" && process.env.NODE_ENV === "production")
     ) {
-      return fail(
-        "IDENTITY_UNAVAILABLE",
-        "We could not confirm this save yet. Retry with the same operation reference.",
-        503,
-      );
+      return identityUnavailableResponse();
     }
 
-    if (provisioned !== "unconfigured") {
-      await db
-        .insert(learners)
-        .values({
-          id: provisioned.id,
-          tenantId: auth.actor.tenantId,
-          firstName: provisioned.firstName,
-          lastName: provisioned.lastName ?? "",
-          grade,
-          guardianIds: [auth.actor.id],
-        })
-        .onConflictDoNothing();
+    if (provisioned.kind === "created") {
+      const l = provisioned.learner;
+      // identity-svc ran the same rule; its stored values are canonical. A
+      // value it does not return yet falls back to this route's resolution.
+      const identityGrade = parseStoredGradeLevel(l.gradeLevel);
+      const gradeLevel = identityGrade ? toStoredGradeLevel(identityGrade) : resolution.gradeLevel;
+      const gradeSource = isGradeSource(l.gradeSource) ? l.gradeSource : gradeLevel === resolution.gradeLevel ? resolution.gradeSource : null;
+      const gradeSchoolYear = typeof l.gradeSchoolYear === "string" ? l.gradeSchoolYear : resolution.schoolYear;
+      const gradeRuleVersion = typeof l.gradeRuleVersion === "string" ? l.gradeRuleVersion : resolution.ruleVersion;
+      const needsGradeConfirmation = typeof l.needsGradeConfirmation === "boolean" ? l.needsGradeConfirmation : resolution.needsGradeConfirmation;
+      const parts = (l.name ?? firstName).trim().split(/\s+/).filter(Boolean);
+      const lastName = parts.slice(1).join(" ");
+
+      await storeWrite(() =>
+        db
+          .insert(learners)
+          .values({
+            id: l.id,
+            tenantId: auth.actor.tenantId,
+            firstName: parts[0] || firstName,
+            lastName,
+            grade: gradeLevel,
+            guardianIds: [auth.actor.id],
+            ...columns,
+            gradeSource,
+            gradeSchoolYear,
+            gradeRuleVersion,
+            gradeNeedsConfirmation: needsGradeConfirmation,
+          })
+          .onConflictDoNothing(),
+      );
       await appendAudit(db, {
         tenantId: auth.actor.tenantId,
         actorId: auth.actor.id,
         actorRole: auth.actor.role,
         action: "learner_created",
-        resource: `learner/${provisioned.id}`,
-        subjectId: provisioned.id,
-        details: { gradeLevel: grade, gradeSource: resolvedGrade.kind, hasIep: hasIep ?? null, store: "identity" },
+        resource: `learner/${l.id}`,
+        subjectId: l.id,
+        details: auditDetails("identity", gradeLevel, gradeSource),
       });
-      return ok(provisioned);
+
+      const facts = ageFacts(resolution.dateOfBirth, gradeAge(gradeLevel));
+      const dto: Learner = {
+        id: l.id,
+        firstName: parts[0] || firstName,
+        lastName,
+        age: facts.age,
+        gradeBand: gradeBand(gradeLevel),
+        functioningLevel: 1,
+        status: "setup_needed",
+        streakDays: 0,
+        hasIep: false, // a reported need is not a verified IEP
+        guardianIds: [auth.actor.id],
+        gradeLevel,
+        gradeSource,
+        gradeSchoolYear,
+        gradeRuleVersion,
+        ageYears: typeof l.ageYears === "number" ? l.ageYears : facts.ageYears,
+        ageBand: isAgeBand(l.ageBand) ? l.ageBand : facts.ageBand,
+        needsGradeConfirmation,
+        needsDateOfBirth: typeof l.needsDateOfBirth === "boolean" ? l.needsDateOfBirth : facts.needsDateOfBirth,
+        // Either side saying "under 13" (or "unknown age") keeps the consent rule on.
+        requiresParentConsent: facts.requiresParentConsent || provisioned.requiresParentConsent === true,
+      };
+      return ok(dto);
+    }
+
+    // The LOCAL store honours the Idempotency-Key exactly as identity-svc
+    // does (docs/onboarding/part-b-frontend-requests.md item 4): a same-key,
+    // same-body replay returns the learner the first call created, and a
+    // same-key, different-body request is the same 409 the identity path
+    // answers — otherwise the client's retry flow cannot be exercised in the
+    // identity-unconfigured (dev/PGlite) topology.
+    const bodyHash = hashLearnerCreateBody(body);
+    const [priorOp] = await db
+      .select()
+      .from(learnerCreateOperations)
+      .where(and(
+        eq(learnerCreateOperations.tenantId, auth.actor.tenantId),
+        eq(learnerCreateOperations.guardianId, auth.actor.id),
+        eq(learnerCreateOperations.operationKey, idemKey),
+      ))
+      .limit(1);
+    if (priorOp) {
+      if (priorOp.bodyHash !== bodyHash) {
+        return fail("IDEMPOTENCY_CONFLICT", "This operation reference belongs to a different save. Reconcile that save before starting another.", 409);
+      }
+      const [existing] = await db
+        .select()
+        .from(learners)
+        .where(and(eq(learners.id, priorOp.learnerId), eq(learners.tenantId, auth.actor.tenantId)))
+        .limit(1);
+      // Replay of the committed save: the first learner, no second row, no
+      // second audit event.
+      if (existing) return ok(toLearnerDto(existing, { hasIep: false, setupComplete: false }));
+      // The first effect no longer exists (row removed in a dev store):
+      // clear the stale record and run the create afresh below.
+      await storeWrite(() => db.delete(learnerCreateOperations).where(eq(learnerCreateOperations.id, priorOp.id)));
     }
 
     // No local learner cap: subscriptions are per learner (see the note
@@ -350,16 +493,31 @@ export async function POST(req: Request) {
     // family guardian. Seat-licensed tenants are capped upstream in
     // identity-svc; this path exists ONLY when identity-svc is not
     // configured — a topology that only exists for family/dev contexts.
-    const [row] = await db
-      .insert(learners)
-      .values({
-        tenantId: auth.actor.tenantId,
-        firstName,
-        lastName: String(body?.lastName ?? "").trim(),
-        grade,
-        guardianIds: [auth.actor.id],
-      })
-      .returning();
+    const [row] = await storeWrite(() =>
+      db
+        .insert(learners)
+        .values({
+          tenantId: auth.actor.tenantId,
+          firstName,
+          lastName: String(body?.lastName ?? "").trim(),
+          grade: resolution.gradeLevel,
+          guardianIds: [auth.actor.id],
+          ...columns,
+        })
+        .returning(),
+    );
+    await storeWrite(() =>
+      db
+        .insert(learnerCreateOperations)
+        .values({
+          tenantId: auth.actor.tenantId,
+          guardianId: auth.actor.id,
+          operationKey: idemKey,
+          bodyHash,
+          learnerId: row.id,
+        })
+        .onConflictDoNothing(),
+    );
 
     await appendAudit(db, {
       tenantId: auth.actor.tenantId,
@@ -368,7 +526,7 @@ export async function POST(req: Request) {
       action: "learner_created",
       resource: `learner/${row.id}`,
       subjectId: row.id,
-      details: { gradeLevel: grade, gradeSource: resolvedGrade.kind, hasIep: hasIep ?? null, store: "local" },
+      details: auditDetails("local", resolution.gradeLevel, resolution.gradeSource),
     });
 
     // A just-created learner has no assessment or baseline yet: setup pending.

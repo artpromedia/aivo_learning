@@ -304,6 +304,14 @@ export default function AdaptiveBaselineRunner({
         setPhase("waiting");
         return;
       }
+      // 409 COPPA_CONSENT_REQUIRED, action "record_consent"
+      // (docs/onboarding/dob-grade-wire-contract.md): the guardian's consent
+      // is the missing step — open it instead of any "try again".
+      if (failure === "consent_required") {
+        setConsentState("needed");
+        setPhase("guardianConsent");
+        return;
+      }
       // Content-capability refusal (bank_insufficient / adult unsupported):
       // deterministic, not transient — retrying can never succeed, so the
       // honest state says so and sends the parent home instead of looping

@@ -1003,7 +1003,9 @@
       "terms": "Acepto los <termsLink>Términos de uso</termsLink> y la <privacyLink>Política de privacidad</privacyLink>.",
       "guardianAttest": "Soy padre, madre o tutor legal, mayor de 18 años, y estoy configurando Aivo para mi familia.",
       "childDataNote": "Después te preguntaremos por tu estudiante — sus datos se quedan seguros en Aivo, nunca en tu perfil de inicio de sesión.",
-      "cta": "Continuar"
+      "cta": "Continuar",
+      "confirmSaveError": "No pudimos registrar tu consentimiento en este momento. No se perdió nada; inténtalo de nuevo.",
+      "confirmFailed": "No pudimos guardar tus confirmaciones. Inténtalo de nuevo."
     },
     "context": {
       "multiTitle": "¿Cómo vas a entrar hoy?",
@@ -1233,7 +1235,50 @@
       "gradeRequired": "Elige el grado de tu estudiante para continuar.",
       "iepUnsureTitle": "¿Qué es un IEP o un plan 504?",
       "iepUnsureBody": "Es un plan escrito de la escuela de tu estudiante que enumera apoyos como más tiempo, un espacio tranquilo o lectura en voz alta. Si no estás seguro, no pasa nada. Puedes añadirlo más tarde y no se usa nada hasta que lo revises.",
-      "iepYesNext": "Gracias. Podrás subir el IEP o plan 504 en el paso del expediente oficial y revisarás cada detalle antes de que se use."
+      "iepYesNext": "Gracias. Podrás subir el IEP o plan 504 en el paso del expediente oficial y revisarás cada detalle antes de que se use.",
+      "dobLabel": "Fecha de nacimiento",
+      "dobWhy": "La usamos para sugerir el grado adecuado y aplicar las protecciones según la edad. Solo tú y el equipo familiar que invites pueden verla.",
+      "dobRequired": "Escribe la fecha de nacimiento de tu estudiante.",
+      "dobFuture": "La fecha de nacimiento no puede estar en el futuro.",
+      "dobTooYoung": "Aivo acompaña a estudiantes a partir de los 2 años.",
+      "dobTooOld": "Aivo acompaña a estudiantes hasta los 22 años.",
+      "gradeFromDobHint": "Escribe arriba la fecha de nacimiento y el código postal y te sugeriremos el grado.",
+      "suggestLoading": "Comprobando la fecha de corte de tu zona…",
+      "suggestLikely": "Lo más probable es que {name} esté en {grade} este año escolar.",
+      "suggestNearCutoff": "El cumpleaños de {name} está cerca de la fecha de corte de tu zona, así que cualquiera de los dos grados es probable. Elige uno:",
+      "suggestCheckNote": "Conviene comprobarlo: no tenemos una fecha de corte citada para el lugar indicado.",
+      "suggestDistrictNote": "Los distritos de tu estado pueden usar otra fecha de corte; conviene confirmarlo con la escuela.",
+      "suggestTooYoung": "{name} tiene menos edad que la mayoría de estudiantes de prekínder. Empezaremos con prekínder.",
+      "suggestPastGrade12": "{name} ya pasó los grados habituales. Elige contenido de Grado 12 o la vía de transición.",
+      "transitionTrack": "Transición (18–22)",
+      "transitionNote": "Las lecciones usan contenido de Grado 12. En la evaluación que sigue definirás metas a su medida.",
+      "suggestConfirm": "Confirmar {grade}",
+      "suggestConfirmed": "{grade} ✓",
+      "suggestChange": "Cambiar",
+      "useSuggested": "Usar el grado sugerido ({grade})",
+      "overrideNote": "Difiere un poco de lo que sugiere la fecha de nacimiento; no pasa nada, tú conoces mejor a {name}.",
+      "yourLearner": "tu estudiante",
+      "dobDay": "Día",
+      "dobMonth": "Mes",
+      "dobYear": "Año",
+      "dobDayPlaceholder": "dd",
+      "dobYearPlaceholder": "AAAA",
+      "dobMonthPlaceholder": "Elige el mes",
+      "dobInvalid": "Revisa la fecha. Debe ser un día real del pasado.",
+      "gradeAfterDob": "Añade la fecha de nacimiento y dónde vives, y te sugeriremos el grado.",
+      "gradeSuggestionLoading": "Buscando el grado habitual…",
+      "gradeSuggestion": "Es probable que {name} esté en {grade} este año escolar ({schoolYear}).",
+      "gradeConfirm": "Sí, es correcto",
+      "gradeChange": "Cambiar grado",
+      "gradeNearCutoff": "El cumpleaños de {name} está cerca de la fecha de ingreso escolar, así que podría estar en cualquiera de los dos grados. Elige el suyo.",
+      "gradeCheckNote": "Compruébalo, por favor. Las escuelas de tu zona pueden usar otra fecha límite de cumpleaños.",
+      "gradeTooYoungNote": "{name} es menor que la mayoría de los niños de prekínder. Aun así puedes empezar con prekínder.",
+      "gradePastTwelveNote": "{name} supera la edad habitual del grado 12. El grado 12 es el más cercano que ofrecemos.",
+      "gradeFarNote": "Está bien. Muchos niños están en un grado distinto al que sugiere su edad.",
+      "gradeSuggestionFailed": "Ahora no pudimos sugerir un grado. Elige el grado en el que está {name}.",
+      "gradeBackToSuggestion": "Usar el grado sugerido ({grade})",
+      "correctionsNotApplied": "{name} se ha añadido, pero tus últimos cambios no se guardaron.",
+      "correctionsFix": "Revisar los datos de {name}"
     },
     "assessment": {
       "sections": {
@@ -1723,7 +1768,8 @@
       "summaryFirstPaidNote": "— estudiante de pago {position}",
       "summaryDiscountAuto": "se aplica automáticamente según la posición en el hogar",
       "summaryTotalLabel": "Total mensual de tu hogar",
-      "ladderBody": "{name} es un estudiante con su propia suscripción. Añade más estudiantes después y cada uno ahorra más — automáticamente, sobre el precio de su propio plan:"
+      "ladderBody": "{name} es un estudiante con su propia suscripción. Añade más estudiantes después y cada uno ahorra más — automáticamente, sobre el precio de su propio plan:",
+      "freeErrContinueNote": "Puedes continuar ahora sin un plan confirmado y elegir uno más tarde en Configuración → Facturación."
     },
     "school": {
       "title": "¿A qué escuela va {name}?",
@@ -1855,7 +1901,8 @@
       "preparationRunning": "Estamos preparando esta lección",
       "preparationReady": "Esta lección está disponible",
       "preparationFailed": "No pudimos preparar esta lección",
-      "preparationOutdated": "Hay que actualizar la configuración de esta lección"
+      "preparationOutdated": "Hay que actualizar la configuración de esta lección",
+      "placementDeferred": "Por ahora empezamos en tu grado; más adelante encontraremos tu nivel ideal"
     },
     "topicIntake": {
       "title": "¿Qué quieres aprender?",
@@ -3600,7 +3647,10 @@
       "savedWorkBack": "Volver a las etapas",
       "savedWorkKeepSaved": "Tu trabajo está guardado.",
       "savedWorkTryUpdated": "Tu trabajo está guardado. Puedes probar la lección actualizada.",
-      "savedWorkTeacherReview": "Tu trabajo está guardado. Un maestro lo revisará."
+      "savedWorkTeacherReview": "Tu trabajo está guardado. Un maestro lo revisará.",
+      "placementDeferred": {
+        "note": "Empecemos por aquí. Un poco más adelante encontraremos tu nivel ideal."
+      }
     },
     "scratchPad": {
       "toolbarLabel": "Herramientas de dibujo",
@@ -4762,7 +4812,26 @@
       "greetingMorningNoName": "Buenos días",
       "greetingAfternoonNoName": "Buenas tardes",
       "greetingEveningNoName": "Buenas noches",
-      "aLearner": "un estudiante"
+      "aLearner": "un estudiante",
+      "gradeConfirm": {
+        "title": "Una comprobación rápida para {name}",
+        "bodyDob": "Añade la fecha de nacimiento de {name} y confirma el grado. Nos ayuda a sugerir el nivel adecuado y aplicar las protecciones según la edad; las lecciones continúan de todos modos.",
+        "bodyGrade": "Confirma el grado de {name} para este año escolar. Las lecciones continúan de todos modos.",
+        "gradePlaceholder": "Elige un grado",
+        "save": "Guardar",
+        "saving": "Guardando…",
+        "later": "Más tarde",
+        "error": "No se pudo guardar; inténtalo de nuevo."
+      },
+      "learnerDetails": {
+        "dobTitle": "Añade la fecha de nacimiento de {name}",
+        "gradeTitle": "Revisa el grado de {name}",
+        "dobBody": "La usamos para sugerir el grado correcto. Se mantiene privada para tu familia.",
+        "gradeBody": "Confirma el grado para que las lecciones coincidan con lo que aprende la clase de {name}.",
+        "dobCta": "Añadir fecha de nacimiento",
+        "gradeCta": "Revisar grado",
+        "later": "Ahora no"
+      }
     },
     "learnerProfile": {
       "activeLearning": "Aprendizaje activo",
@@ -4942,13 +5011,19 @@
       },
       "edit": {
         "error": "No se pudo guardar; inténtalo de nuevo.",
-        "gradeLabel": "Banda de grado",
+        "gradeLabel": "Grado",
         "nameLabel": "Nombre",
         "nameRequired": "Introduce un nombre.",
         "save": "Guardar cambios",
         "saving": "Guardando…",
-        "subtitle": "Actualiza el nombre o la banda de grado de tu estudiante.",
-        "title": "Editar perfil"
+        "subtitle": "Actualiza el nombre, la fecha de nacimiento o el grado de tu estudiante.",
+        "title": "Editar perfil",
+        "dobMissing": "Añade la fecha de nacimiento para que podamos sugerir el grado adecuado y aplicar las protecciones según la edad.",
+        "dobOnFile": "La fecha de nacimiento ya está registrada. Introduce una fecha solo para corregirla.",
+        "gradeConfirmHint": "Confirma el grado: proviene de una configuración anterior.",
+        "dateRefused": "Esa fecha de nacimiento no se aceptó; revísala e inténtalo de nuevo.",
+        "gradeRefused": "Ese grado no se aceptó; elige uno de los grados de la lista.",
+        "dobKeep": "Deja la fecha de nacimiento en blanco para conservar la que ya tenemos."
       },
       "editProfile": "Editar perfil",
       "gradebook": {
@@ -5224,7 +5299,8 @@
       "amendedToastNoValue": "Tu modificación fue aprobada y aplicada al plan de {learner}",
       "open": "Abrir: {text}",
       "notice": "Aviso",
-      "markReadFailed": "No se pudo marcar como leído"
+      "markReadFailed": "No se pudo marcar como leído",
+      "changeGrade": "Cambiar el grado"
     },
     "privacy": {
       "active": "activo",
@@ -9025,7 +9101,12 @@
       "cancel": "Cancelar",
       "empty": "Aún no hay tareas adaptativas.",
       "withdrawn": "Retirada",
-      "changedBy": "por {teacher}"
+      "changedBy": "por {teacher}",
+      "errors": {
+        "conflict": "Esta asignación cambió desde que la abriste. Recarga e inténtalo de nuevo.",
+        "notFound": "Esta asignación ya no está disponible.",
+        "generic": "No se pudo guardar el cambio. Inténtalo de nuevo."
+      }
     },
     "reviewQueue": {
       "title": "Respuestas por revisar",
@@ -17865,7 +17946,13 @@
       "objectivesCount": "{count} objetivos",
       "previousVersionHint": "La versión anterior {title} puede publicarse de nuevo para revertir.",
       "noDistrictIds": "Aún no se encontró una identidad de distrito en los estudiantes de este inquilino.",
-      "unassignedSchool": "Sin escuela"
+      "unassignedSchool": "Sin escuela",
+      "assignStatus": {
+        "active": "Activa",
+        "scheduled": "Programada",
+        "ended": "Finalizada",
+        "unknown": "Desconocida"
+      }
     },
     "baselinePolicies": {
       "title": "Políticas de línea base",
@@ -28836,7 +28923,12 @@
         "accommodationNote": "Siempre activos y nunca contados como apoyo: {list}.",
         "supportedNote": "Cuenta como con apoyo, no como independiente.",
         "uncertain": "Aún incierto",
-        "noneUncertain": "Nada de esta lección está marcado como incierto."
+        "noneUncertain": "Nada de esta lección está marcado como incierto.",
+        "uncertainReason": {
+          "regressed": "un resultado posterior más débil redujo la confianza — AIVO volverá a comprobarlo antes de basarse en él",
+          "fewObservations": "menos observaciones de las que exige la política",
+          "mixed": "los resultados son mixtos; se necesitan más ejercicios independientes"
+        }
       },
       "next": {
         "heading": "Qué cambiará Aivo a continuación — y por qué",
@@ -28904,7 +28996,8 @@
           "approved": "Ítem aprobado",
           "notApproved": "Currículo no aprobado (estado: {status})"
         },
-        "note": "Según los comprobantes de respuesta guardados por el servidor. Elegir una forma correcta no es lo mismo que usarla en una oración nueva. Esto no es un diagnóstico y no cambia ningún plan por sí solo."
+        "note": "Según los comprobantes de respuesta guardados por el servidor. Elegir una forma correcta no es lo mismo que usarla en una oración nueva. Esto no es un diagnóstico y no cambia ningún plan por sí solo.",
+        "unknown": "No reconocido"
       },
       "lasting": {
         "heading": "Lo que perdura vs. lo terminado",
@@ -29913,6 +30006,24 @@
       "availabilityStatuses": {
         "available": "Disponible",
         "on_leave": "De permiso"
+      },
+      "eventKinds": {
+        "created": "Caso creado",
+        "assigned": "Asignado",
+        "reassigned": "Reasignado",
+        "deadline_set": "Plazo de revisión fijado",
+        "acknowledged": "Confirmado",
+        "action_recorded": "Acción registrada",
+        "outcome_recorded": "Resultado registrado",
+        "handoff": "Transferido",
+        "escalated": "Escalado",
+        "resolved": "Resuelto",
+        "closed": "Cerrado",
+        "reopened": "Reabierto",
+        "reviewer_unavailable": "Revisor no disponible",
+        "safe_policy_applied": "Política segura aplicada",
+        "signal_merged": "Señal fusionada",
+        "unknown": "Evento del caso"
       }
     },
     "title": "Casos de apoyo",
@@ -30740,7 +30851,20 @@
         "stale": "Puede estar desactualizada",
         "unavailable": "Aún no hay suficiente información"
       },
-      "classLiveTitle": "Tu clase está en vivo"
+      "classLiveTitle": "Tu clase está en vivo",
+      "assignmentStatusValues": {
+        "active": "Activa",
+        "withdrawn": "Retirada",
+        "archived": "Archivada",
+        "unknown": "Desconocida"
+      },
+      "recommendationReasons": {
+        "consecutive_incorrect_checks": "Varias comprobaciones seguidas fueron incorrectas.",
+        "did_not_join": "El estudiante no se unió a esta sesión.",
+        "evidence_backed_misconception": "La evidencia apunta a una idea errónea compartida.",
+        "no_check_in_evidence": "Ninguna comprobación planteó preocupaciones.",
+        "unknown": "Según la evidencia de esta sesión."
+      }
     },
     "offline": {
       "title": "Lecciones descargables",

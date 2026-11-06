@@ -200,6 +200,9 @@ export interface NotificationsWire {
     learnerId?: string | null;
     category?: string | null;
     template?: string | null;
+    /** Localizable parameters for rows whose template the client recognizes
+     *  (grade_rollover: learnerName, fromGrade, toGrade, schoolYear). */
+    params?: Record<string, string> | null;
     destination?: NotificationDestination | null;
   }[];
   unreadCount: number;
@@ -260,5 +263,6 @@ export function adaptNotifications(w: NotificationsWire): Notification[] {
     learnerId: n.learnerId ?? null,
     category: n.category ?? null,
     template: n.template ?? null,
+    params: n.params && typeof n.params === "object" ? n.params : null,
   }));
 }

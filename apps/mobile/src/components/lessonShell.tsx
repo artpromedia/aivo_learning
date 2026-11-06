@@ -1595,7 +1595,9 @@ export function AgentOfferSheet({ offer, reducedMotion, onAccept, onKeepGoing }:
 // System states, resume, break, completion
 // ---------------------------------------------------------------------------
 
-type SystemState = Exclude<PrepareLessonResponse["status"], "ready" | "resume">;
+// `placement_deferred` serves a lesson (the shared useLessonSession starts it
+// like `ready`), so it never renders as a gate card.
+type SystemState = Exclude<PrepareLessonResponse["status"], "ready" | "resume" | "placement_deferred">;
 
 const STATE_COPY: Record<SystemState, { title: string; sub: string; retry?: boolean }> = {
   missing_brain: { title: "states.missingBrainTitle", sub: "states.missingBrainSub" },

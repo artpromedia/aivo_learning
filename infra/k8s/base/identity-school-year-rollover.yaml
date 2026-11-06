@@ -1,0 +1,84 @@
+# =============================================================================
+# identity-svc — new-school-year grade rollover CronJob (SUSPENDED)
+# =============================================================================
+# Moves every learner up one school year (docs/onboarding/dob-grade-design.md
+# §6): services/identity-svc/src/jobs/school-year-rollover.ts, shipped in the
+# identity-svc image as dist/jobs/school-year-rollover.js. Per learner, in one
+# transaction: a grade_rollovers row (unique per learner per school year, so a
+# rerun changes nothing), the new grade (the child's offset from the
+# age-expected grade is kept; grade 12 stays and is flagged at_top for the
+# transition track), the brain grade command and the parent's in-app notice
+# on identity-svc's transactional outbox (delivered to comms-svc).
+#
+# ENABLING IT IS AN OPERATOR STEP. It ships with `suspend: true` and an image
+# that cannot be pulled on purpose. Before un-suspending:
+#   1. set `image` to the digest of the identity-svc release that is serving
+#      (the same ghcr.io/artpromedia/aivo-identity-svc@sha256:… helm deployed);
+#   2. run the plan first, from that image, without --apply:
+#        node dist/jobs/school-year-rollover.js
+#      and review it (learner ids, grades and counts only; no names, no dates
+#      of birth);
+#   3. confirm AIVO_SCHOOL_YEAR_START below matches the platform's school
+#      year (MM-DD) and that `schedule` runs on or after it;
+#   4. kubectl patch cronjob identity-school-year-rollover -n aivo-prod \
+#        -p '{"spec":{"suspend":false}}'
+#
+# DATABASE_URL comes from the operator-managed aivo-common-env Secret (the
+# same contract as every aivo-service release); WEB_BASE_URL (links in the
+# notice) from aivo-svc-urls when set there.
+#
+# Apply: kubectl apply -f infra/k8s/base/identity-school-year-rollover.yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: identity-school-year-rollover
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: identity-school-year-rollover
+    app.kubernetes.io/part-of: identity-svc
+spec:
+  # Operator step: stays suspended until the checklist above is done.
+  suspend: true
+  # 06:17 UTC on 2 August: the day after the default 08-01 school-year start.
+  schedule: "17 6 2 8 *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 86400
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      # A failed run is rerun by hand after review, never retried blindly
+      # (the job is idempotent, but a failure deserves a look first).
+      backoffLimit: 0
+      activeDeadlineSeconds: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: ghcr-canary
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+          containers:
+            - name: rollover
+              # Operator step 1: replace with the deployed identity-svc digest.
+              image: ghcr.io/artpromedia/aivo-identity-svc:set-to-deployed-identity-svc-digest
+              command: ["node", "dist/jobs/school-year-rollover.js", "--apply"]
+              env:
+                - name: NODE_ENV
+                  value: production
+                - name: AIVO_SCHOOL_YEAR_START
+                  value: "08-01"
+              envFrom:
+                - secretRef:
+                    name: aivo-common-env
+                - configMapRef:
+                    name: aivo-svc-urls
+                    optional: true
+              resources:
+                requests: { cpu: "50m", memory: "256Mi" }
+                limits: { cpu: "500m", memory: "512Mi" }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }

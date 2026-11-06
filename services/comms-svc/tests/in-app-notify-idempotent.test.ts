@@ -79,6 +79,51 @@ test("in-app-notify with eventKey writes one row however often it is redelivered
   assert.match(stored[0].link ?? "", /evt=learner_released-/);
 });
 
+test("in-app-notify stores localizable params and the read returns them (grade_rollover)", { skip: SKIP }, async () => {
+  const { sql } = await import("drizzle-orm");
+  const payload = {
+    parentId,
+    learnerId: null,
+    category: "account",
+    template: "grade_rollover",
+    title: "Mia is now in Grade 4 for 2027-28",
+    body: "For the new school year we moved Mia up from Grade 3 to Grade 4.",
+    link: "https://app.example.test/parent/learners/l1/edit",
+    eventKey: `grade_rollover:${crypto.randomUUID()}:2027-28`,
+    params: { learnerName: "Mia", fromGrade: "Grade 3", toGrade: "Grade 4", schoolYear: "2027-28" },
+  };
+  const res = await app.inject({ method: "POST", url: "/api/comms/internal/in-app-notify", headers, payload });
+  assert.equal(res.statusCode, 200, res.body);
+  assert.equal(res.json().status, "created");
+  const r = await db.execute(
+    sql`SELECT params FROM parent_in_app_notifications WHERE parent_id = ${parentId}::uuid AND template = 'grade_rollover'`,
+  );
+  const stored = (Array.isArray(r) ? r : r.rows) as Array<{ params: Record<string, string> | null }>;
+  assert.equal(stored.length, 1);
+  assert.deepEqual(stored[0].params, payload.params);
+});
+
+test("in-app-notify drops malformed params without refusing the notice", { skip: SKIP }, async () => {
+  const { sql } = await import("drizzle-orm");
+  const payload = {
+    parentId,
+    learnerId: null,
+    category: "account",
+    template: "grade_rollover",
+    title: "Row with bad params",
+    eventKey: `grade_rollover:${crypto.randomUUID()}:bad-params`,
+    params: ["not", "a", "map"],
+  };
+  const res = await app.inject({ method: "POST", url: "/api/comms/internal/in-app-notify", headers, payload });
+  assert.equal(res.statusCode, 200, res.body);
+  const r = await db.execute(
+    sql`SELECT params FROM parent_in_app_notifications WHERE parent_id = ${parentId}::uuid AND title = 'Row with bad params'`,
+  );
+  const stored = (Array.isArray(r) ? r : r.rows) as Array<{ params: unknown }>;
+  assert.equal(stored.length, 1);
+  assert.equal(stored[0].params, null);
+});
+
 test("in-app-notify without eventKey keeps insert-per-call", { skip: SKIP }, async () => {
   const payload = { parentId, category: "account", template: "r_plain", title: "Plain notice" };
   await app.inject({ method: "POST", url: "/api/comms/internal/in-app-notify", headers, payload });

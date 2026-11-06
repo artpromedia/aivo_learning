@@ -1,0 +1,199 @@
+{
+  "kind": "aivo.k12-subdomain-tags/1",
+  "subject": "math",
+  "tags": {
+    "ccss.math.1.g.a.2": {
+      "subDomain": "geometry-k5"
+    },
+    "ccss.math.1.md.b.3": {
+      "subDomain": "measurement-data"
+    },
+    "ccss.math.1.nbt.b.2": {
+      "subDomain": "place-value-base-ten"
+    },
+    "ccss.math.1.nbt.c.4": {
+      "subDomain": "place-value-base-ten"
+    },
+    "ccss.math.1.oa.a.1": {
+      "subDomain": "operations-algebraic-thinking"
+    },
+    "ccss.math.2.g.a.1": {
+      "subDomain": "geometry-k5"
+    },
+    "ccss.math.2.md.a.1": {
+      "subDomain": "measurement-data"
+    },
+    "ccss.math.2.nbt.a.1": {
+      "subDomain": "place-value-base-ten"
+    },
+    "ccss.math.2.nbt.b.5": {
+      "subDomain": "place-value-base-ten"
+    },
+    "ccss.math.2.oa.b.2": {
+      "subDomain": "operations-algebraic-thinking"
+    },
+    "ccss.math.3.md.c.7": {
+      "subDomain": "measurement-data"
+    },
+    "ccss.math.3.nf.a.1": {
+      "subDomain": "fractions-decimals"
+    },
+    "ccss.math.3.oa.a.1": {
+      "subDomain": "operations-algebraic-thinking"
+    },
+    "ccss.math.4.nbt.b.4": {
+      "subDomain": "place-value-base-ten"
+    },
+    "ccss.math.4.nf.b.3": {
+      "subDomain": "fractions-decimals"
+    },
+    "ccss.math.4.oa.a.3": {
+      "subDomain": "operations-algebraic-thinking"
+    },
+    "ccss.math.5.g.a.1": {
+      "subDomain": "geometry-k5"
+    },
+    "ccss.math.5.nbt.b.5": {
+      "subDomain": "place-value-base-ten"
+    },
+    "ccss.math.5.nf.a.1": {
+      "subDomain": "fractions-decimals"
+    },
+    "ccss.math.6.ee.b.5": {
+      "subDomain": "expressions-equations"
+    },
+    "ccss.math.6.rp.a.3": {
+      "subDomain": "ratios-proportional-relationships"
+    },
+    "ccss.math.6.sp.b.5": {
+      "subDomain": "statistics-probability-6-8"
+    },
+    "ccss.math.7.g.b.6": {
+      "subDomain": "geometry-6-8"
+    },
+    "ccss.math.7.ns.a.1": {
+      "subDomain": "the-number-system"
+    },
+    "ccss.math.7.rp.a.2": {
+      "subDomain": "ratios-proportional-relationships"
+    },
+    "ccss.math.8.ee.b.5": {
+      "subDomain": "expressions-equations"
+    },
+    "ccss.math.8.f.a.1": {
+      "subDomain": "functions-8"
+    },
+    "ccss.math.8.g.b.7": {
+      "subDomain": "geometry-6-8"
+    },
+    "ccss.math.hsa.apr.a.1": {
+      "subDomain": "algebra-hs"
+    },
+    "ccss.math.hsa.apr.b.3": {
+      "subDomain": "algebra-hs"
+    },
+    "ccss.math.hsa.rei.b.4": {
+      "subDomain": "algebra-hs"
+    },
+    "ccss.math.hsa.rei.c.6": {
+      "subDomain": "algebra-hs"
+    },
+    "ccss.math.hsa.rei.d.11": {
+      "subDomain": "algebra-hs"
+    },
+    "ccss.math.hsa.sse.a.2": {
+      "subDomain": "algebra-hs"
+    },
+    "ccss.math.hsa.sse.b.3": {
+      "subDomain": "algebra-hs"
+    },
+    "ccss.math.hsf.bf.a.1": {
+      "subDomain": "functions-hs"
+    },
+    "ccss.math.hsf.bf.b.4": {
+      "subDomain": "functions-hs"
+    },
+    "ccss.math.hsf.if.b.4": {
+      "subDomain": "functions-hs"
+    },
+    "ccss.math.hsf.if.c.7": {
+      "subDomain": "functions-hs"
+    },
+    "ccss.math.hsf.if.c.8": {
+      "subDomain": "functions-hs"
+    },
+    "ccss.math.hsf.le.a.1": {
+      "subDomain": "functions-hs"
+    },
+    "ccss.math.hsg.co.b.7": {
+      "subDomain": "geometry-hs"
+    },
+    "ccss.math.hsg.gmd.a.3": {
+      "subDomain": "geometry-hs"
+    },
+    "ccss.math.hsg.srt.b.5": {
+      "subDomain": "geometry-hs"
+    },
+    "ccss.math.hsn.rn.a.1": {
+      "subDomain": "number-quantity-hs"
+    },
+    "ccss.math.hss.ic.b.4": {
+      "subDomain": "statistics-probability-hs"
+    },
+    "ccss.math.hss.id.a.2": {
+      "subDomain": "statistics-probability-hs"
+    },
+    "ccss.math.k.cc.a.1": {
+      "subDomain": "counting-cardinality"
+    },
+    "ccss.math.k.cc.a.2": {
+      "subDomain": "counting-cardinality"
+    },
+    "ccss.math.k.cc.a.3": {
+      "subDomain": "counting-cardinality"
+    },
+    "ccss.math.k.cc.b.4": {
+      "subDomain": "counting-cardinality"
+    },
+    "ccss.math.k.cc.b.5": {
+      "subDomain": "counting-cardinality"
+    },
+    "ccss.math.k.cc.c.6": {
+      "subDomain": "counting-cardinality"
+    },
+    "ccss.math.k.cc.c.7": {
+      "subDomain": "counting-cardinality"
+    },
+    "ccss.math.k.g.a.1": {
+      "subDomain": "geometry-k5"
+    },
+    "ccss.math.k.g.b.4": {
+      "subDomain": "geometry-k5"
+    },
+    "ccss.math.k.g.b.6": {
+      "subDomain": "geometry-k5"
+    },
+    "ccss.math.k.md.a.1": {
+      "subDomain": "measurement-data"
+    },
+    "ccss.math.k.md.b.3": {
+      "subDomain": "measurement-data"
+    },
+    "ccss.math.k.nbt.a.1": {
+      "subDomain": "place-value-base-ten"
+    },
+    "ccss.math.k.oa.a.1": {
+      "subDomain": "operations-algebraic-thinking"
+    },
+    "ccss.math.k.oa.a.2": {
+      "subDomain": "operations-algebraic-thinking"
+    },
+    "ccss.math.k.oa.a.5": {
+      "subDomain": "operations-algebraic-thinking"
+    },
+    "prek.math.notice-quantity": {
+      "subDomain": "counting-cardinality",
+      "needsReview": true
+    }
+  }
+}

@@ -1,0 +1,2466 @@
+{
+  "kind": "aivo.k12-universe/1",
+  "subject": "world-languages",
+  "version": "0.1.0-proposed",
+  "status": "proposed",
+  "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
+  "counts": {
+    "entries": 202,
+    "descriptorPending": 0,
+    "byGrade": {
+      "1": 16,
+      "2": 16,
+      "3": 16,
+      "4": 16,
+      "5": 16,
+      "6": 16,
+      "7": 16,
+      "8": 16,
+      "9": 16,
+      "10": 16,
+      "11": 16,
+      "12": 16,
+      "K": 10
+    },
+    "bySubDomain": {
+      "connections-comparisons-communities": 26,
+      "culture": 26,
+      "interpersonal-communication": 26,
+      "interpretive-listening": 26,
+      "presentational-speaking": 26,
+      "interpretive-reading": 24,
+      "presentational-writing": 24,
+      "scripts-writing-systems": 24
+    },
+    "gapsWithReason": 0,
+    "cellsMissingReason": 0
+  },
+  "entries": [
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.k.count-colors-crossover",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use target-language number or color words during math or art time by pointing to each item as it is named (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.k.spot-language-around",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Spot the target language in their world (labels, songs, signs) and point it out to an adult (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.k.join-song-dance",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Join a target-culture song, dance, or game by copying its movements and gestures (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.k.match-culture-pictures",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match pictures of target-culture foods, clothing, and celebrations to the same kind of item from home life (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.k.answer-by-showing",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Answer a partner's target-language question about an object by pointing to or handing over the matching item (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.k.exchange-greetings-goodbyes",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Exchange greetings and goodbyes in the target language using a wave, sign, AAC button, or spoken word (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.k.follow-one-step-commands",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow one-step classroom commands (stand, sit, point) spoken in the target language with gesture support (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.k.point-named-pictures",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to the correct color, animal, or body-part picture when its word is spoken in the target language (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.k.perform-song-gestures",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform a target-language song or rhyme with the class using gestures, signs, or voice (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.k.show-name-favorite",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Present a favorite color or animal by holding up its picture and naming it with voice, sign, or AAC (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.1.number-words-math",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use target-language number words in a math game of counting and simple adding (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.1.sort-cognate-pairs",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort picture-word pairs that look or sound alike in the target language and their home language (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.1.act-greeting-custom",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Act out a common target-culture greeting custom such as a bow, cheek kiss, or handshake in role-play (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.1.sort-culture-products",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort photos of everyday products such as foods, toys, and money by target culture and own culture (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.1.ask-answer-names",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ask and answer name questions with a partner using a memorized phrase, spoken or played on an AAC device (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.1.respond-yes-no",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Respond to a partner's yes/no questions about likes using the target-language yes and no words or symbol cards (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.1.act-out-story-words",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Act out the action words of a familiar target-language song or story as they are heard (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.1.match-spoken-words",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match spoken number and color words to objects by placing counters on the named pictures (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.1.match-written-words",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match written target-language words for colors, numbers, and animals to the pictures they name (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.1.recognize-name-labels",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Recognize their own name and familiar classroom labels written in the target language (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.1.name-show-tell",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Name each item in a show-and-tell set for the group using single memorized target-language words (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.1.recite-memorized-lines",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Recite memorized greetings, numbers, or rhyme lines for a small audience, spoken or via AAC playback (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.1.greeting-card-name",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete a greeting-card frame by writing their name and one memorized target-language word (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.1.label-picture-words",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Copy familiar target-language words to label pictures of colors, animals, and family (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.1.match-symbols-sounds",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match target-script letters or characters to their sounds or pictures in a sorting game (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.1.trace-letters-strokes",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Trace and copy the target script's basic letters or characters following the correct stroke order (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.2.find-new-sounds",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find examples of target-language sounds or letters that do not exist in their home language (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.2.teach-culture-game",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Learn a playground game from the target culture and teach one move or rule to a classmate (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.2.holiday-symbols-identify",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify a major target-culture holiday from its symbols and tell one thing people do on it (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.2.practice-polite-customs",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use polite target-culture table or greeting manners during a classroom simulation (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.2.exchange-age-feelings",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Exchange age, feeling, and weather phrases with a partner using memorized questions and answers (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.2.request-object-politely",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Request a classroom object from a partner with a memorized polite phrase and thank them when it is given (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.2.choose-matching-picture",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose the picture that matches a short spoken sentence about weather or feelings (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.2.follow-two-step-directions",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow two-step spoken directions using classroom objects and position words like on, under, and next to (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.2.match-sentences-pictures",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match short written sentences to the pictures they describe in a familiar-topic book (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.2.read-labels-captions",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Read and follow simple written labels and one-line captions with picture support (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.2.calendar-weather-report",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Tell the class the date, weather, and their feeling during calendar time using practiced phrases (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.2.present-family-drawing",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Present a drawing of family or pets, saying one memorized phrase about each member (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.2.all-about-me-frame",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Fill in a simple all-about-me frame (name, age, favorite color) with familiar written words (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.2.caption-own-drawings",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write memorized words and phrases from memory to caption their own drawings (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.2.copy-words-model",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write familiar words in the target script from a model, keeping letter shape and spacing readable (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.2.identify-special-marks",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify the script's special marks such as accents, tones, or diacritics and show what each one changes (novice-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.3.compare-plural-politeness",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare how the target language and home language form plurals or politeness words, giving examples (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.3.picture-dictionary-facts",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use target-language resources such as a picture dictionary or labeled map to find facts for another subject (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.3.describe-celebration-sentences",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Describe a target-culture celebration in simple sentences naming its foods, music, and activities (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.3.model-craft-recipe",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make a simple target-culture craft or model recipe, naming its materials in the target language (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.3.family-pet-questions",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ask and answer simple questions about family members and pets using practiced words and phrases (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.3.snack-roleplay-order",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Order a pretend snack in a role-play by naming items and quantities with memorized phrases (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.3.sort-words-categories",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort picture cards into categories as familiar words are spoken inside full target-language sentences (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.3.story-who-what-where",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify who, what, and where in a short illustrated story read aloud in the target language (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.3.cognates-text-gist",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify familiar words and cognates in a simple illustrated text to tell what it is about (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.3.schedule-menu-questions",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow a simple written schedule or menu to answer who, what, and when questions (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.3.describe-picture-aloud",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Describe a picture or poster aloud using color, size, and number words in simple sentences (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.3.self-introduction-talk",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Give a short self-introduction covering name, age, and likes in three to five practiced sentences (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.3.labeled-poster-menu",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make a labeled poster such as a menu or pet shop combining familiar words with numbers and colors (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.3.simple-family-sentences",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write three to five simple sentences about self and family using practiced sentence patterns (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.3.decode-sound-symbol",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Decode new written words aloud or by matching, applying the script's sound-symbol rules (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.3.write-symbol-set",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write the script's basic symbol set from memory in its standard order (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.4.find-borrowed-words",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify target-language words borrowed into their home language and show where each appears in daily life (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.4.research-simple-sources",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Research an animal, country fact, or weather pattern using simple target-language sources (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.4.landmarks-foods-arts",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify well-known target-culture landmarks, foods, and arts and tell where each is found (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.4.roleplay-daily-customs",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Role-play everyday practices such as shopping, mealtime, and school routines following target-culture customs (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.4.likes-dislikes-exchange",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Exchange likes and dislikes about foods, games, and school subjects in short practiced sentences (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.4.picture-talk-followups",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ask a partner who, what, and where follow-up questions during a picture talk using familiar words (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.4.sequence-dialogue-frames",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show understanding of a short dialogue between two speakers by putting its picture frames in order (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.4.spoken-announcement-details",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pick out key details such as names, numbers, and times from a slow, clear spoken announcement (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.4.scan-authentic-details",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find specific information such as prices, dates, and names in authentic flyers, menus, or tickets (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.4.sequence-story-events",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Read a short illustrated story and put its main events in order with picture cards (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.4.retell-story-parts",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Retell the beginning, middle, and end of a familiar story using picture prompts and practiced sentences (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.4.school-day-presentation",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Present an all-about-me or my-school-day talk with five or more rehearsed sentences and visuals (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.4.illustrated-place-description",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a short illustrated description of home, school, or a favorite day in practiced sentences (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.4.write-simple-invitation",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a simple invitation or thank-you note using memorized openings and closings (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.4.read-without-romanization",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Read short familiar texts written in the target script at a steady pace without transliteration support (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.4.spell-without-model",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Spell practiced words correctly in the target script without a model, including its special marks (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.5.class-exchange-participation",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Participate in a class exchange of letters or videos with target-language learners or speakers (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.5.present-crosscurricular-fact",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Present a science or geography fact learned through target-language materials (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.5.famous-figures-match",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify famous figures from the target culture and match each to their field or contribution (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.5.present-tradition-reason",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Present a target-culture tradition and give one reason it matters to the people who keep it (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.5.daily-routine-conversation",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Hold a four-turn conversation about daily routines using familiar sentences and rehearsed questions (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.5.make-respond-invitations",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make and respond to invitations to play or meet, accepting or declining with a reason word (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.5.audio-main-idea",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify the main idea of a short authentic audio clip such as an ad or song chorus using familiar words and tone (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.5.draw-spoken-description",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow a spoken description of a person or scene by drawing or selecting the matching image (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.5.guess-words-context",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use cognates and picture context to work out the meaning of new words in a leveled text (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.5.short-text-main-idea",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify the main idea of short authentic texts such as ads, invitations, and signs using familiar words (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.5.present-simple-howto",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Present a simple how-to such as a game rule or craft using the sequence words first, then, and last (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.5.rehearsed-home-talk",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Deliver a short rehearsed talk about family, home, or hobbies with clear pronunciation of familiar sounds (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.5.comic-strip-phrases",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Create a simple comic strip or storyboard with speech bubbles written in practiced phrases (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.5.postcard-daily-life",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a postcard or short email about daily life using familiar sentences and correct basic word order (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.5.apply-punctuation-rules",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Apply the script's punctuation, capitalization, or formatting rules in their own written sentences (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.5.type-input-method",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Type target-language words and sentences using the correct keyboard layout or input method (novice-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.6.compare-idioms-proverbs",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare idioms or proverbs across the two languages and explain what each reveals about its culture (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.6.use-language-community",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Apply target-language skills in a community or online setting (menu, event, pen-pal exchange) and report back (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.6.observe-daily-practices",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Observe authentic images or video of daily life and note two practices that differ from their own (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.6.product-practice-link",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Investigate a target-culture product such as a food, garment, or sport and explain the practice it belongs to (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.6.schedule-freetime-interview",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Interview a classmate about school schedule and free time, asking at least five varied questions (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.6.shopping-roleplay",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Carry out a shopping role-play, asking prices, stating wants, and closing the purchase politely (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.6.audio-main-details",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Extract the main idea and two details from short authentic audio such as announcements or voicemails (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.6.follow-recipe-instructions",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow multi-step spoken instructions for a craft or recipe with visual support (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.6.follow-written-recipe",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow written directions or a simple recipe, demonstrating each step was understood (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.6.social-post-details",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify the main idea and key details in short authentic texts such as social posts and simple articles (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.6.daily-life-comparison-talk",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Give a rehearsed presentation about daily life that compares themselves to a target-culture peer (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.6.narrate-picture-sequence",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Narrate a picture sequence in connected sentences using transition words (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.6.blog-post-comparison",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a short blog-style post comparing their own routines to a target-culture peer's routines (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.6.connected-paragraph-transitions",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a connected paragraph about self, school, and free time using transition words (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.6.sustain-writing-direction",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write longer passages in the script with consistent size, spacing, and writing direction (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.6.use-script-dictionary",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use a target-script dictionary or glossary, finding entries by the script's ordering system (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.7.analyze-formality-systems",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze how grammatical gender, formality, or honorifics work differently across the two languages (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.7.crossclass-target-sources",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Investigate a topic from another class such as history or ecology using target-language sources and share findings (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.7.compare-regional-holiday",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare how one holiday or milestone is celebrated in two different target-language regions (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.7.explain-practice-perspective",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explain the value or belief behind a target-culture practice such as mealtime or etiquette rules (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.7.give-simple-directions",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ask for and give simple directions to places in town using a map and practiced location words (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.7.weekend-plans-conversation",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sustain a conversation about weekend plans, creating some sentences of their own beyond memorized chunks (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.7.conversation-topic-purpose",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify the topic, speakers, and purpose of an overheard conversation on everyday subjects (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.7.infer-video-words",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use context and cognates to infer the meaning of new words in a short video on a familiar topic (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.7.compare-two-texts",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare information across two short authentic texts on the same familiar topic (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.7.infer-word-families",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Infer the meaning of unfamiliar words in leveled fiction using word families and sentence context (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.7.cultural-topic-presentation",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Present a researched cultural topic in their own words with visuals, moving beyond memorized text (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.7.record-town-video",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Record a short video introducing their town or school to a target-language audience (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.7.descriptive-place-paragraph",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a descriptive paragraph about a place or event using varied sentence starters (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.7.photo-essay-captions",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Create captions and short connected texts for a photo essay on a cultural topic (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.7.distinguish-script-variants",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Distinguish print, cursive, or stylistic variants of the script in authentic materials (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.7.self-correct-spelling",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Self-correct common spelling or character errors in their own writing using known script patterns (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.8.document-community-connections",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Connect with target-language communities through interviews, events, or digital exchanges and document them (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.8.set-proficiency-goal",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Evaluate which language-learning strategies work best for them and set a personal proficiency goal (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.8.adjust-cultural-register",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Interact appropriately in simulated cultural settings, adjusting greetings, gestures, and register (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.8.geography-history-shapes",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze how geography and history shape a target-culture product or practice (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.8.exchange-opinions-reasons",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Exchange opinions about music, sports, or shows, agreeing or disagreeing with a reason sentence (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.8.travel-roleplay-sentences",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Handle a travel role-play (ordering food, buying a ticket) by asking and answering in complete sentences (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.8.distinguish-time-frames",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Distinguish present, past, and future references in spoken sentences about someone's plans and memories (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.8.summarize-podcast-segment",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Summarize the main points of a short authentic video or podcast segment on a studied theme (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.8.narrative-time-frames",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify the time frames (past, present, future) that organize a short narrative text (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.8.summarize-article-points",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Summarize the main points of a straightforward authentic article on a studied theme (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.8.narrate-past-story",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Tell a story about a past event in a string of connected sentences with time expressions (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.8.opinion-talk-reasons",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Deliver a short opinion talk (best season, best app) giving two reasons and a closing line (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.8.opinion-paragraph-reasons",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write an opinion paragraph with a stated position, two supporting reasons, and a closing sentence (novice-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.8.past-event-narrative",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a narrative paragraph about a past event using correct past-time forms of familiar verbs (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.8.explain-script-history",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explain how the script developed or spread and how it encodes the language's sounds or meanings (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.8.read-handwritten-script",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Read authentic handwritten or stylized script on signs, menus, and notes with reasonable accuracy (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.9.cite-crosscurricular-sources",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use target-language sources to deepen a cross-curricular research topic, citing where each fact came from (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.9.compare-time-expression",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare how the two languages express time, aspect, or mood, using examples drawn from texts (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.9.correct-stereotypes-evidence",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Examine common stereotypes about the target culture and correct them with evidence from authentic sources (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.9.products-practices-perspectives",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Research a target-culture community and present its products, practices, and perspectives as connected (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.9.past-events-conversation",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Converse about past events such as a trip or weekend by asking and answering questions in past time frames (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.9.solve-everyday-problem",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Resolve a simple everyday problem with a partner (lost item, schedule mix-up) through back-and-forth questions (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.9.film-scene-storyline",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow the storyline of a short film scene, identifying events, feelings, and relationships (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.9.news-clip-details",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify the main idea and supporting details in authentic interviews or news clips on familiar themes (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.9.interpret-infographics",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Interpret charts, infographics, or graphs in the target language to answer comparison questions (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.9.narrative-main-details",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Read short authentic narratives and articles, identifying main idea, details, and sequence of events (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.9.narrate-plans-paragraphs",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Narrate past experiences and future plans in organized paragraphs of connected speech (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.9.pitch-with-questions",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Present a product or event pitch and answer two audience questions afterward (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.9.formal-email-register",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a formal note or email with appropriate greetings, register, and closings (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.9.multiparagraph-narratives",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write multi-paragraph personal narratives that move between past, present, and future time frames (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.9.loanword-conventions",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Apply the script's spelling or character conventions for loanwords and foreign names (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.9.realtime-note-taking",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Produce extended writing in the script fluently enough to take notes in real time (intermediate-low)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.10.community-project-contribution",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Contribute to a target-language community activity such as tutoring, translation help, or a cultural event (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.10.profile-bilingual-professional",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze how multilingualism benefits careers of interest and profile or interview a bilingual professional (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.10.media-cultural-values",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze authentic media such as news, ads, and shows for the cultural values they reflect (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.10.regional-diversity-explain",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explain regional diversity within the target-language world through its dialects, foods, and customs (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.10.negotiate-group-plan",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Negotiate a group plan such as a menu, outing, or budget in the target language, proposing and countering options (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.10.spontaneous-familiar-conversation",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sustain a spontaneous conversation on familiar topics, asking follow-ups and talking around unknown words (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.10.detect-speaker-attitude",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Detect a speaker's attitude or emotion from tone, stress, and word choice in authentic audio (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.10.notes-news-report",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Take notes on key facts from an authentic news report or lecture excerpt and check them with a partner (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.10.purpose-audience-analysis",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze the purpose and intended audience of authentic texts such as editorials, ads, and reviews (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.10.track-story-plot",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow a longer narrative or short story, tracking characters, motives, and plot turns (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.10.extended-anecdote",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Tell an extended personal anecdote across time frames, self-correcting where needed (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.10.structured-topic-presentation",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Deliver a structured presentation on a cultural or social topic with an intro, evidence, and close (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.10.organized-topic-essay",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write an organized essay on a cultural or social topic with an intro, body evidence, and conclusion (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.10.write-evaluative-review",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a review of a film, restaurant, or app that describes, evaluates, and recommends (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.10.edit-script-errors",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Edit peers' texts for script-level errors in spelling, diacritics, or character choice, explaining each fix (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.10.interpret-digital-shorthand",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Interpret abbreviations, texting shorthand, and digital conventions used in the script (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.11.compare-rhetorical-conventions",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare rhetorical and politeness conventions across the two languages in formal writing and speeches (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.11.global-issue-media",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Investigate a global issue through target-language media and present views not found in home-language media (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.11.analyze-cultural-art",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze works of target-culture art, music, or film as expressions of cultural perspectives (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.11.history-shapes-institutions",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Evaluate how historical events shaped present-day target-culture institutions and attitudes (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.11.discuss-current-events",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Discuss current events from a target-culture source, exchanging and supporting opinions in connected sentences (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.11.interview-fluent-speaker",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Interview a fluent target-language speaker, live or virtual, using prepared questions and spontaneous follow-ups (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.11.accent-register-differences",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow speech at near-natural speed on studied topics, noting regional accent or register differences (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.11.interpret-debate-viewpoints",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Interpret the main arguments and viewpoints in an authentic debate, talk, or documentary excerpt (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.11.cite-text-evidence",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Interpret authentic literary excerpts and press articles, citing lines that support conclusions (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.11.fact-opinion-bias",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Distinguish fact from opinion and detect bias in authentic news and opinion pieces (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.11.adapt-register-tone",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Adapt the register and tone of a spoken message for a formal audience versus a peer audience (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.11.defend-researched-position",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Present and defend a position on a researched issue, citing target-language sources (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.11.creative-writing-piece",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Produce a piece of creative writing (poem, scene, short story) using figurative or idiomatic language (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.11.researched-report-citations",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a researched report that cites target-language sources and paraphrases rather than copies (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.11.calligraphy-typography-sample",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze calligraphy or typography traditions of the script and reproduce a styled sample (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.11.transcribe-spoken-passages",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Transcribe spoken passages accurately into the script at near-natural speed (intermediate-mid)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.12.capstone-community-project",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design and carry out a capstone project serving a target-language community, documenting its impact (intermediate-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.12.plan-lifelong-use",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Plan concrete ways to keep using the language after graduation through study, travel, media, or community (intermediate-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.12.extended-cultural-simulations",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Demonstrate culturally appropriate behavior across formal and informal settings in extended simulations (intermediate-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.12.insider-viewpoints-issue",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Investigate a contemporary issue within the target culture from multiple insider viewpoints (intermediate-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.12.debate-cultural-issue",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Debate a cultural or social issue with a partner, defending a position across past, present, and future time frames (intermediate-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.12.handle-transaction-complication",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Handle an unexpected complication in a transaction role-play, clarifying and renegotiating as needed (intermediate-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.12.infer-implied-meaning",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Infer implied meanings, humor, or cultural references in authentic film or interview excerpts (intermediate-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.12.outline-lecture-argument",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze an extended authentic lecture or podcast by outlining its argument, evidence, and conclusion (intermediate-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.12.analyze-theme-tone",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze theme, tone, and cultural perspective in authentic literature and essays (intermediate-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-reading.12.synthesize-multiple-sources",
+      "subject": "world-languages",
+      "subDomain": "interpretive-reading",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Synthesize information from multiple authentic sources to answer a research question with conclusions (intermediate-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.12.formal-talk-questions",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Deliver an extended formal talk on a complex topic and field spontaneous audience questions (intermediate-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.12.perform-creative-work",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform original or adapted creative work (poem, monologue, digital story) with expressive, accurate delivery (intermediate-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.12.persuasive-essay-rebuttal",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a persuasive essay that anticipates and rebuts a counterargument (intermediate-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-writing.12.polish-extended-piece",
+      "subject": "world-languages",
+      "subDomain": "presentational-writing",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Edit and polish an extended piece for accuracy, cohesion, and audience-appropriate register (intermediate-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.12.compare-script-systems",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare the target script with other writing systems (alphabet, syllabary, logographic) in a short mini-lesson (intermediate-high)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.scripts-writing-systems.12.publication-ready-text",
+      "subject": "world-languages",
+      "subDomain": "scripts-writing-systems",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Produce polished, publication-ready text in the script across formal and creative formats (intermediate-high)",
+      "flags": [],
+      "status": "proposed"
+    }
+  ],
+  "gaps": [],
+  "cellsMissingReason": []
+}

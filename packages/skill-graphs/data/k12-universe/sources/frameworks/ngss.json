@@ -1,0 +1,1260 @@
+{
+  "kind": "aivo.k12-framework-retrieval/1",
+  "framework": "NGSS Performance Expectations (K-12)",
+  "retrieved": true,
+  "universeEntries": false,
+  "sourceUrl": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
+  "retrievedAt": "2026-11-05T15:09:55Z",
+  "retrievalMethod": "curl (HTTP/1.1, browser User-Agent) download of the official DCI Arrangements PDF (AllDCI.pdf, September 2017, 9,965,837 bytes) from nextgenscience.org; text extracted with pdftotext -layout; performance-expectation statement lines parsed by code pattern, wrapped lines joined, clarification statements and assessment boundaries stripped",
+  "itemCount": 208,
+  "items": [
+    {
+      "code": "K-PS2-1",
+      "descriptor": "Plan and conduct an investigation to compare the effects of different strengths or different directions of pushes and pulls on the motion of an object.",
+      "gradeOrBand": "K",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "K-PS2-2",
+      "descriptor": "Analyze data to determine if a design solution works as intended to change the speed or direction of an object with a push or a pull.",
+      "gradeOrBand": "K",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "K-PS3-1",
+      "descriptor": "Make observations to determine the effect of sunlight on Earth’s surface.",
+      "gradeOrBand": "K",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "K-PS3-2",
+      "descriptor": "Use tools and materials to design and build a structure that will reduce the warming effect of sunlight on an area.",
+      "gradeOrBand": "K",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "K-LS1-1",
+      "descriptor": "Use observations to describe patterns of what plants and animals (including humans) need to survive.",
+      "gradeOrBand": "K",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "K-ESS2-1",
+      "descriptor": "Use and share observations of local weather conditions to describe patterns over time.",
+      "gradeOrBand": "K",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "K-ESS2-2",
+      "descriptor": "Construct an argument supported by evidence for how plants and animals (including humans) can change the environment to meet their needs.",
+      "gradeOrBand": "K",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "K-ESS3-1",
+      "descriptor": "Use a model to represent the relationship between the needs of different plants or animals (including humans) and the places they live.",
+      "gradeOrBand": "K",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "K-ESS3-2",
+      "descriptor": "Ask questions to obtain information about the purpose of weather forecasting to prepare for, and respond to, severe weather.",
+      "gradeOrBand": "K",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "K-ESS3-3",
+      "descriptor": "Communicate solutions that will reduce the impact of humans on the land, water, air, and/or other living things in the local environment.",
+      "gradeOrBand": "K",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "1-PS4-1",
+      "descriptor": "Plan and conduct investigations to provide evidence that vibrating materials can make sound and that sound can make materials vibrate.",
+      "gradeOrBand": "1",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "1-PS4-2",
+      "descriptor": "Make observations to construct an evidence-based account that objects can be seen only when illuminated.",
+      "gradeOrBand": "1",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "1-PS4-3",
+      "descriptor": "Plan and conduct an investigation to determine the effect of placing objects made with different materials in the path of a beam of light.",
+      "gradeOrBand": "1",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "1-PS4-4",
+      "descriptor": "Use tools and materials to design and build a device that uses light or sound to solve the problem of communicating over a distance.",
+      "gradeOrBand": "1",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "1-LS1-1",
+      "descriptor": "Use materials to design a solution to a human problem by mimicking how plants and/or animals use their external parts to help them survive, grow, and meet their needs.",
+      "gradeOrBand": "1",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "1-LS1-2",
+      "descriptor": "Read texts and use media to determine patterns in behavior of parents and offspring that help offspring survive.",
+      "gradeOrBand": "1",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "1-LS3-1",
+      "descriptor": "Make observations to construct an evidence-based account that young plants and animals are like, but not exactly like, their parents.",
+      "gradeOrBand": "1",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "1-ESS1-1",
+      "descriptor": "Use observations of the sun, moon, and stars to describe patterns that can be predicted.",
+      "gradeOrBand": "1",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "1-ESS1-2",
+      "descriptor": "Make observations at different times of year to relate the amount of daylight to the time of year.",
+      "gradeOrBand": "1",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "2-PS1-1",
+      "descriptor": "Plan and conduct an investigation to describe and classify different kinds of materials by their observable properties.",
+      "gradeOrBand": "2",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "2-PS1-2",
+      "descriptor": "Analyze data obtained from testing different materials to determine which materials have the properties that are best suited for an intended purpose.",
+      "gradeOrBand": "2",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "2-PS1-3",
+      "descriptor": "Make observations to construct an evidence-based account of how an object made of a small set of pieces can be disassembled and made into a new object.",
+      "gradeOrBand": "2",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "2-PS1-4",
+      "descriptor": "Construct an argument with evidence that some changes caused by heating or cooling can be reversed and some cannot.",
+      "gradeOrBand": "2",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "2-LS2-1",
+      "descriptor": "Plan and conduct an investigation to determine if plants need sunlight and water to grow.",
+      "gradeOrBand": "2",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "2-LS2-2",
+      "descriptor": "Develop a simple model that mimics the function of an animal in dispersing seeds or pollinating plants.",
+      "gradeOrBand": "2",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "2-LS4-1",
+      "descriptor": "Make observations of plants and animals to compare the diversity of life in different habitats.",
+      "gradeOrBand": "2",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "2-ESS1-1",
+      "descriptor": "Use information from several sources to provide evidence that Earth events can occur quickly or slowly.",
+      "gradeOrBand": "2",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "2-ESS2-1",
+      "descriptor": "Compare multiple solutions designed to slow or prevent wind or water from changing the shape of the land.",
+      "gradeOrBand": "2",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "2-ESS2-2",
+      "descriptor": "Develop a model to represent the shapes and kinds of land and bodies of water in an area.",
+      "gradeOrBand": "2",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "2-ESS2-3",
+      "descriptor": "Obtain information to identify where water is found on Earth and that it can be solid or liquid.",
+      "gradeOrBand": "2",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "K-2-ETS1-1",
+      "descriptor": "Ask questions, make observations, and gather information about a situation people want to change to define a simple problem that can be solved through the development of a new or improved object or tool.",
+      "gradeOrBand": "K-2",
+      "subDomain": "Engineering, Technology, and Applications of Science"
+    },
+    {
+      "code": "K-2-ETS1-2",
+      "descriptor": "Develop a simple sketch, drawing, or physical model to illustrate how the shape of an object helps it function as needed to solve a given problem.",
+      "gradeOrBand": "K-2",
+      "subDomain": "Engineering, Technology, and Applications of Science"
+    },
+    {
+      "code": "K-2-ETS1-3",
+      "descriptor": "Analyze data from tests of two objects designed to solve the same problem to compare the strengths and weaknesses of how each performs.",
+      "gradeOrBand": "K-2",
+      "subDomain": "Engineering, Technology, and Applications of Science"
+    },
+    {
+      "code": "3-PS2-1",
+      "descriptor": "Plan and conduct an investigation to provide evidence of the effects of balanced and unbalanced forces on the motion of an object.",
+      "gradeOrBand": "3",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "3-PS2-2",
+      "descriptor": "Make observations and/or measurements of an object’s motion to provide evidence that a pattern can be used to predict future motion.",
+      "gradeOrBand": "3",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "3-PS2-3",
+      "descriptor": "Ask questions to determine cause and effect relationships of electric or magnetic interactions between two objects not in contact with each other.",
+      "gradeOrBand": "3",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "3-PS2-4",
+      "descriptor": "Define a simple design problem that can be solved by applying scientific ideas about magnets.",
+      "gradeOrBand": "3",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "3-LS1-1",
+      "descriptor": "Develop models to describe that organisms have unique and diverse life cycles but all have in common birth, growth, reproduction, and death.",
+      "gradeOrBand": "3",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "3-LS2-1",
+      "descriptor": "Construct an argument that some animals form groups that help members survive.",
+      "gradeOrBand": "3",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "3-LS3-1",
+      "descriptor": "Analyze and interpret data to provide evidence that plants and animals have traits inherited from parents and that variation of these traits exists in a group of similar organisms.",
+      "gradeOrBand": "3",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "3-LS3-2",
+      "descriptor": "Use evidence to support the explanation that traits can be influenced by the environment.",
+      "gradeOrBand": "3",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "3-LS4-1",
+      "descriptor": "Analyze and interpret data from fossils to provide evidence of the organisms and the environments in which they lived long ago.",
+      "gradeOrBand": "3",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "3-LS4-2",
+      "descriptor": "Use evidence to construct an explanation for how the variations in characteristics among individuals of the same species may provide advantages in surviving, finding mates, and reproducing.",
+      "gradeOrBand": "3",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "3-LS4-3",
+      "descriptor": "Construct an argument with evidence that in a particular habitat some organisms can survive well, some survive less well, and some cannot survive at all.",
+      "gradeOrBand": "3",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "3-LS4-4",
+      "descriptor": "Make a claim about the merit of a solution to a problem caused when the environment changes and the types of plants and animals that live there may change.",
+      "gradeOrBand": "3",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "3-ESS2-1",
+      "descriptor": "Represent data in tables and graphical displays to describe typical weather conditions expected during a particular season.",
+      "gradeOrBand": "3",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "3-ESS2-2",
+      "descriptor": "Obtain and combine information to describe climates in different regions of the world.",
+      "gradeOrBand": "3",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "3-ESS3-1",
+      "descriptor": "Make a claim about the merit of a design solution that reduces the impacts of a weather-related hazard.",
+      "gradeOrBand": "3",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "4-PS3-1",
+      "descriptor": "Use evidence to construct an explanation relating the speed of an object to the energy of that object.",
+      "gradeOrBand": "4",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "4-PS3-2",
+      "descriptor": "Make observations to provide evidence that energy can be transferred from place to place by sound, light, heat, and electric currents.",
+      "gradeOrBand": "4",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "4-PS3-3",
+      "descriptor": "Ask questions and predict outcomes about the changes in energy that occur when objects collide.",
+      "gradeOrBand": "4",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "4-PS3-4",
+      "descriptor": "Apply scientific ideas to design, test, and refine a device that converts energy from one form to another.",
+      "gradeOrBand": "4",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "4-PS4-1",
+      "descriptor": "Develop a model of waves to describe patterns in terms of amplitude and wavelength and that waves can cause objects to move.",
+      "gradeOrBand": "4",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "4-PS4-2",
+      "descriptor": "Develop a model to describe that light reflecting from objects and entering the eye allows objects to be seen.",
+      "gradeOrBand": "4",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "4-PS4-3",
+      "descriptor": "Generate and compare multiple solutions that use patterns to transfer information.",
+      "gradeOrBand": "4",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "4-LS1-1",
+      "descriptor": "Construct an argument that plants and animals have internal and external structures that function to support survival, growth, behavior, and reproduction.",
+      "gradeOrBand": "4",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "4-LS1-2",
+      "descriptor": "Use a model to describe that animals receive different types of information through their senses, process the information in their brain, and respond to the information in different ways.",
+      "gradeOrBand": "4",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "4-ESS1-1",
+      "descriptor": "Identify evidence from patterns in rock formations and fossils in rock layers to support an explanation for changes in a landscape over time.",
+      "gradeOrBand": "4",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "4-ESS2-1",
+      "descriptor": "Make observations and/or measurements to provide evidence of the effects of weathering or the rate of erosion by water, ice, wind, or vegetation.",
+      "gradeOrBand": "4",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "4-ESS2-2",
+      "descriptor": "Analyze and interpret data from maps to describe patterns of Earth’s features.",
+      "gradeOrBand": "4",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "4-ESS3-1",
+      "descriptor": "Obtain and combine information to describe that energy and fuels are derived from natural resources and that their uses affect the environment.",
+      "gradeOrBand": "4",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "4-ESS3-2",
+      "descriptor": "Generate and compare multiple solutions to reduce the impacts of natural Earth processes on humans.",
+      "gradeOrBand": "4",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "5-PS1-1",
+      "descriptor": "Develop a model to describe that matter is made of particles too small to be seen.",
+      "gradeOrBand": "5",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "5-PS1-2",
+      "descriptor": "Measure and graph quantities to provide evidence that regardless of the type of change that occurs when heating, cooling, or mixing substances, the total weight of matter is conserved.",
+      "gradeOrBand": "5",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "5-PS1-3",
+      "descriptor": "Make observations and measurements to identify materials based on their properties.",
+      "gradeOrBand": "5",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "5-PS1-4",
+      "descriptor": "Conduct an investigation to determine whether the mixing of two or more substances results in new substances.",
+      "gradeOrBand": "5",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "5-PS2-1",
+      "descriptor": "Support an argument that the gravitational force exerted by Earth on objects is directed down.",
+      "gradeOrBand": "5",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "5-PS3-1",
+      "descriptor": "Use models to describe that energy in animals’ food (used for body repair, growth, motion, and to maintain body warmth) was once energy from the sun.",
+      "gradeOrBand": "5",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "5-LS1-1",
+      "descriptor": "Support an argument that plants get the materials they need for growth chiefly from air and water.",
+      "gradeOrBand": "5",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "5-LS2-1",
+      "descriptor": "Develop a model to describe the movement of matter among plants, animals, decomposers, and the environment.",
+      "gradeOrBand": "5",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "5-ESS1-1",
+      "descriptor": "Support an argument that differences in the apparent brightness of the sun compared to other stars is due to their relative distances from Earth.",
+      "gradeOrBand": "5",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "5-ESS1-2",
+      "descriptor": "Represent data in graphical displays to reveal patterns of daily changes in length and direction of shadows, day and night, and the seasonal appearance of some stars in the night sky.",
+      "gradeOrBand": "5",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "5-ESS2-1",
+      "descriptor": "Develop a model using an example to describe ways the geosphere, biosphere, hydrosphere, and/or atmosphere interact.",
+      "gradeOrBand": "5",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "5-ESS2-2",
+      "descriptor": "Describe and graph the amounts of salt water and fresh water in various reservoirs to provide evidence about the distribution of water on Earth.",
+      "gradeOrBand": "5",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "5-ESS3-1",
+      "descriptor": "Obtain and combine information about ways individual communities use science ideas to protect the Earth’s resources and environment.",
+      "gradeOrBand": "5",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "3-5-ETS1-1",
+      "descriptor": "Define a simple design problem reflecting a need or a want that includes specified criteria for success and constraints on materials, time, or cost.",
+      "gradeOrBand": "3-5",
+      "subDomain": "Engineering, Technology, and Applications of Science"
+    },
+    {
+      "code": "3-5-ETS1-2",
+      "descriptor": "Generate and compare multiple possible solutions to a problem based on how well each is likely to meet the criteria and constraints of the problem.",
+      "gradeOrBand": "3-5",
+      "subDomain": "Engineering, Technology, and Applications of Science"
+    },
+    {
+      "code": "3-5-ETS1-3",
+      "descriptor": "Plan and carry out fair tests in which variables are controlled and failure points are considered to identify aspects of a model or prototype that can be improved.",
+      "gradeOrBand": "3-5",
+      "subDomain": "Engineering, Technology, and Applications of Science"
+    },
+    {
+      "code": "MS-PS1-1",
+      "descriptor": "Develop models to describe the atomic composition of simple molecules and extended structures.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-PS1-2",
+      "descriptor": "Analyze and interpret data on the properties of substances before and after the substances interact to determine if a chemical reaction has occurred.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-PS1-3",
+      "descriptor": "Gather and make sense of information to describe that synthetic materials come from natural resources and impact society.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-PS1-4",
+      "descriptor": "Develop a model that predicts and describes changes in particle motion, temperature, and state of a pure substance when thermal energy is added or removed.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-PS1-5",
+      "descriptor": "Develop and use a model to describe how the total number of atoms does not change in a chemical reaction and thus mass is conserved.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-PS1-6",
+      "descriptor": "Undertake a design project to construct, test, and modify a device that either releases or absorbs thermal energy by chemical processes.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-PS2-1",
+      "descriptor": "Apply Newton’s Third Law to design a solution to a problem involving the motion of two colliding objects.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-PS2-2",
+      "descriptor": "Plan an investigation to provide evidence that the change in an object’s motion depends on the sum of the forces on the object and the mass of the object.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-PS2-3",
+      "descriptor": "Ask questions about data to determine the factors that affect the strength of electric and magnetic forces.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-PS2-4",
+      "descriptor": "Construct and present arguments using evidence to support the claim that gravitational interactions are attractive and depend on the masses of interacting objects.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-PS2-5",
+      "descriptor": "Conduct an investigation and evaluate the experimental design to provide evidence that fields exist between objects exerting forces on each other even though the objects are not in contact.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-PS3-1",
+      "descriptor": "Construct and interpret graphical displays of data to describe the relationships of kinetic energy to the mass of an object and to the speed of an object.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-PS3-2",
+      "descriptor": "Develop a model to describe that when the arrangement of objects interacting at a distance changes, different amounts of potential energy are stored in the system.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-PS3-3",
+      "descriptor": "Apply scientific principles to design, construct, and test a device that either minimizes or maximizes thermal energy transfer.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-PS3-4",
+      "descriptor": "Plan an investigation to determine the relationships among the energy transferred, the type of matter, the mass, and the change in the average kinetic energy of the particles as measured by the temperature of the sample.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-PS3-5",
+      "descriptor": "Construct, use, and present arguments to support the claim that when the kinetic energy of an object changes, energy is transferred to or from the object.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-PS4-1",
+      "descriptor": "Use mathematical representations to describe a simple model for waves that includes how the amplitude of a wave is related to the energy in a wave.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-PS4-2",
+      "descriptor": "Develop and use a model to describe that waves are reflected, absorbed, or transmitted through various materials.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-PS4-3",
+      "descriptor": "Integrate qualitative scientific and technical information to support the claim that digitized signals are a more reliable way to encode and transmit information than analog signals.",
+      "gradeOrBand": "MS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "MS-LS1-1",
+      "descriptor": "Conduct an investigation to provide evidence that living things are made of cells; either one cell or many different numbers and types of cells.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS1-2",
+      "descriptor": "Develop and use a model to describe the function of a cell as a whole and ways the parts of cells contribute to the function.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS1-3",
+      "descriptor": "Use argument supported by evidence for how the body is a system of interacting subsystems composed of groups of cells.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS1-4",
+      "descriptor": "Use argument based on empirical evidence and scientific reasoning to support an explanation for how characteristic animal behaviors and specialized plant structures affect the probability of successful reproduction of animals and plants respectively.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS1-5",
+      "descriptor": "Construct a scientific explanation based on evidence for how environmental and genetic factors influence the growth of organisms.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS1-6",
+      "descriptor": "Construct a scientific explanation based on evidence for the role of photosynthesis in the cycling of matter and flow of energy into and out of organisms.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS1-7",
+      "descriptor": "Develop a model to describe how food is rearranged through chemical reactions forming new molecules that support growth and/or release energy as this matter moves through an organism.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS1-8",
+      "descriptor": "Gather and synthesize information that sensory receptors respond to stimuli by sending messages to the brain for immediate behavior or storage as memories.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS2-1",
+      "descriptor": "Analyze and interpret data to provide evidence for the effects of resource availability on organisms and populations of organisms in an ecosystem.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS2-2",
+      "descriptor": "Construct an explanation that predicts patterns of interactions among organisms across multiple ecosystems.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS2-3",
+      "descriptor": "Develop a model to describe the cycling of matter and flow of energy among living and nonliving parts of an ecosystem.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS2-4",
+      "descriptor": "Construct an argument supported by empirical evidence that changes to physical or biological components of an ecosystem affect populations.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS2-5",
+      "descriptor": "Evaluate competing design solutions for maintaining biodiversity and ecosystem services.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS3-1",
+      "descriptor": "Develop and use a model to describe why structural changes to genes (mutations) located on chromosomes may affect proteins and may result in harmful, beneficial, or neutral effects to the structure and function of the organism.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS3-2",
+      "descriptor": "Develop and use a model to describe why asexual reproduction results in offspring with identical genetic information and sexual reproduction results in offspring with genetic variation.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS4-1",
+      "descriptor": "Analyze and interpret data for patterns in the fossil record that document the existence, diversity, extinction, and change of life forms throughout the history of life on Earth under the assumption that natural laws operate today as in the past.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS4-2",
+      "descriptor": "Apply scientific ideas to construct an explanation for the anatomical similarities and differences among modern organisms and between modern and fossil organisms to infer evolutionary relationships.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS4-3",
+      "descriptor": "Analyze displays of pictorial data to compare patterns of similarities in the embryological development across multiple species to identify relationships not evident in the fully formed anatomy.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS4-4",
+      "descriptor": "Construct an explanation based on evidence that describes how genetic variations of traits in a population increase some individuals’ probability of surviving and reproducing in a specific environment.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS4-5",
+      "descriptor": "Gather and synthesize information about technologies that have changed the way humans influence the inheritance of desired traits in organisms.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-LS4-6",
+      "descriptor": "Use mathematical representations to support explanations of how natural selection may lead to increases and decreases of specific traits in populations over time.",
+      "gradeOrBand": "MS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "MS-ESS1-1",
+      "descriptor": "Develop and use a model of the Earth-sun-moon system to describe the cyclic patterns of lunar phases, eclipses of the sun and moon, and seasons.",
+      "gradeOrBand": "MS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "MS-ESS1-2",
+      "descriptor": "Develop and use a model to describe the role of gravity in the motions within galaxies and the solar system.",
+      "gradeOrBand": "MS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "MS-ESS1-3",
+      "descriptor": "Analyze and interpret data to determine scale properties of objects in the solar system.",
+      "gradeOrBand": "MS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "MS-ESS1-4",
+      "descriptor": "Construct a scientific explanation based on evidence from rock strata for how the geologic time scale is used to organize Earth’s 4.6-billion-year-old history.",
+      "gradeOrBand": "MS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "MS-ESS2-1",
+      "descriptor": "Develop a model to describe the cycling of Earth’s materials and the flow of energy that drives this process.",
+      "gradeOrBand": "MS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "MS-ESS2-2",
+      "descriptor": "Construct an explanation based on evidence for how geoscience processes have changed Earth’s surface at varying time and spatial scales.",
+      "gradeOrBand": "MS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "MS-ESS2-3",
+      "descriptor": "Analyze and interpret data on the distribution of fossils and rocks, continental shapes, and seafloor structures to provide evidence of the past plate motions.",
+      "gradeOrBand": "MS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "MS-ESS2-4",
+      "descriptor": "Develop a model to describe the cycling of water through Earth’s systems driven by energy from the sun and the force of gravity.",
+      "gradeOrBand": "MS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "MS-ESS2-5",
+      "descriptor": "Collect data to provide evidence for how the motions and complex interactions of air masses result in changes in weather conditions.",
+      "gradeOrBand": "MS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "MS-ESS2-6",
+      "descriptor": "Develop and use a model to describe how unequal heating and rotation of the Earth cause patterns of atmospheric and oceanic circulation that determine regional climates.",
+      "gradeOrBand": "MS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "MS-ESS3-1",
+      "descriptor": "Construct a scientific explanation based on evidence for how the uneven distributions of Earth’s mineral, energy, and groundwater resources are the result of past and current geoscience processes.",
+      "gradeOrBand": "MS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "MS-ESS3-2",
+      "descriptor": "Analyze and interpret data on natural hazards to forecast future catastrophic events and inform the development of technologies to mitigate their effects.",
+      "gradeOrBand": "MS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "MS-ESS3-3",
+      "descriptor": "Apply scientific principles to design a method for monitoring and minimizing a human impact on the environment.",
+      "gradeOrBand": "MS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "MS-ESS3-4",
+      "descriptor": "Construct an argument supported by evidence for how increases in human population and per-capita consumption of natural resources impact Earth’s systems.",
+      "gradeOrBand": "MS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "MS-ESS3-5",
+      "descriptor": "Ask questions to clarify evidence of the factors that have caused the rise in global temperatures over the past century.",
+      "gradeOrBand": "MS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "MS-ETS1-1",
+      "descriptor": "Define the criteria and constraints of a design problem with sufficient precision to ensure a successful solution, taking into account relevant scientific principles and potential impacts on people and the natural environment that may limit possible solutions.",
+      "gradeOrBand": "MS",
+      "subDomain": "Engineering, Technology, and Applications of Science"
+    },
+    {
+      "code": "MS-ETS1-2",
+      "descriptor": "Evaluate competing design solutions using a systematic process to determine how well they meet the criteria and constraints of the problem.",
+      "gradeOrBand": "MS",
+      "subDomain": "Engineering, Technology, and Applications of Science"
+    },
+    {
+      "code": "MS-ETS1-3",
+      "descriptor": "Analyze data from tests to determine similarities and differences among several design solutions to identify the best characteristics of each that can be combined into a new solution to better meet the criteria for success.",
+      "gradeOrBand": "MS",
+      "subDomain": "Engineering, Technology, and Applications of Science"
+    },
+    {
+      "code": "MS-ETS1-4",
+      "descriptor": "Develop a model to generate data for iterative testing and modification of a proposed object, tool, or process such that an optimal design can be achieved.",
+      "gradeOrBand": "MS",
+      "subDomain": "Engineering, Technology, and Applications of Science"
+    },
+    {
+      "code": "HS-PS1-1",
+      "descriptor": "Use the periodic table as a model to predict the relative properties of elements based on the patterns of electrons in the outermost energy level of atoms.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS1-2",
+      "descriptor": "Construct and revise an explanation for the outcome of a simple chemical reaction based on the outermost electron states of atoms, trends in the periodic table, and knowledge of the patterns of chemical properties.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS1-3",
+      "descriptor": "Plan and conduct an investigation to gather evidence to compare the structure of substances at the bulk scale to infer the strength of electrical forces between particles.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS1-4",
+      "descriptor": "Develop a model to illustrate that the release or absorption of energy from a chemical reaction system depends upon the changes in total bond energy.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS1-5",
+      "descriptor": "Apply scientific principles and evidence to provide an explanation about the effects of changing the temperature or concentration of the reacting particles on the rate at which a reaction occurs.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS1-6",
+      "descriptor": "Refine the design of a chemical system by specifying a change in conditions that would produce increased amounts of products at equilibrium.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS1-7",
+      "descriptor": "Use mathematical representations to support the claim that atoms, and therefore mass, are conserved during a chemical reaction.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS1-8",
+      "descriptor": "Develop models to illustrate the changes in the composition of the nucleus of the atom and the energy released during the processes of fission, fusion, and radioactive decay.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS2-1",
+      "descriptor": "Analyze data to support the claim that Newton’s second law of motion describes the mathematical relationship among the net force on a macroscopic object, its mass, and its acceleration.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS2-2",
+      "descriptor": "Use mathematical representations to support the claim that the total momentum of a system of objects is conserved when there is no net force on the system.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS2-3",
+      "descriptor": "Apply scientific and engineering ideas to design, evaluate, and refine a device that minimizes the force on a macroscopic object during a collision.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS2-4",
+      "descriptor": "Use mathematical representations of Newton’s Law of Gravitation and Coulomb’s Law to describe and predict the gravitational and electrostatic forces between objects.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS2-5",
+      "descriptor": "Plan and conduct an investigation to provide evidence that an electric current can produce a magnetic field and that a changing magnetic field can produce an electric current.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS2-6",
+      "descriptor": "Communicate scientific and technical information about why the molecular-level structure is important in the functioning of designed materials.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS3-1",
+      "descriptor": "Create a computational model to calculate the change in the energy of one component in a system when the change in energy of the other component(s) and energy flows in and out of the system are known.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS3-2",
+      "descriptor": "Develop and use models to illustrate that energy at the macroscopic scale can be accounted for as a combination of energy associated with the motion of particles (objects) and energy associated with the relative position of particles (objects).",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS3-3",
+      "descriptor": "Design, build, and refine a device that works within given constraints to convert one form of energy into another form of energy.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS3-4",
+      "descriptor": "Plan and conduct an investigation to provide evidence that the transfer of thermal energy when two components of different temperature are combined within a closed system results in a more uniform energy distribution among the components in the system (second law of thermodynamics).",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS3-5",
+      "descriptor": "Develop and use a model of two objects interacting through electric or magnetic fields to illustrate the forces between objects and the changes in energy of the objects due to the interaction.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS4-1",
+      "descriptor": "Use mathematical representations to support a claim regarding relationships among the frequency, wavelength, and speed of waves traveling in various media.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS4-2",
+      "descriptor": "Evaluate questions about the advantages of using digital transmission and storage of information.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS4-3",
+      "descriptor": "Evaluate the claims, evidence, and reasoning behind the idea that electromagnetic radiation can be described either by a wave model or a particle model, and that for some situations one model is more useful than the other.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS4-4",
+      "descriptor": "Evaluate the validity and reliability of claims in published materials of the effects that different frequencies of electromagnetic radiation have when absorbed by matter.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-PS4-5",
+      "descriptor": "Communicate technical information about how some technological devices use the principles of wave behavior and wave interactions with matter to transmit and capture information and energy.",
+      "gradeOrBand": "HS",
+      "subDomain": "Physical Sciences"
+    },
+    {
+      "code": "HS-LS1-1",
+      "descriptor": "Construct an explanation based on evidence for how the structure of DNA determines the structure of proteins, which carry out the essential functions of life through systems of specialized cells.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS1-2",
+      "descriptor": "Develop and use a model to illustrate the hierarchical organization of interacting systems that provide specific functions within multicellular organisms.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS1-3",
+      "descriptor": "Plan and conduct an investigation to provide evidence that feedback mechanisms maintain homeostasis.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS1-4",
+      "descriptor": "Use a model to illustrate the role of cellular division (mitosis) and differentiation in producing and maintaining complex organisms.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS1-5",
+      "descriptor": "Use a model to illustrate how photosynthesis transforms light energy into stored chemical energy.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS1-6",
+      "descriptor": "Construct and revise an explanation based on evidence for how carbon, hydrogen, and oxygen from sugar molecules may combine with other elements to form amino acids and/or other large carbon-based molecules.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS1-7",
+      "descriptor": "Use a model to illustrate that cellular respiration is a chemical process whereby the bonds of food molecules and oxygen molecules are broken and the bonds in new compounds are formed, resulting in a net transfer of energy.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS2-1",
+      "descriptor": "Use mathematical and/or computational representations to support explanations of factors that affect carrying capacity of ecosystems at different scales.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS2-2",
+      "descriptor": "Use mathematical representations to support and revise explanations based on evidence about factors affecting biodiversity and populations in ecosystems of different scales.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS2-3",
+      "descriptor": "Construct and revise an explanation based on evidence for the cycling of matter and flow of energy in aerobic and anaerobic conditions.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS2-4",
+      "descriptor": "Use mathematical representations to support claims for the cycling of matter and flow of energy among organisms in an ecosystem.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS2-5",
+      "descriptor": "Develop a model to illustrate the role of photosynthesis and cellular respiration in the cycling of carbon among the biosphere, atmosphere, hydrosphere, and geosphere.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS2-6",
+      "descriptor": "Evaluate claims, evidence, and reasoning that the complex interactions in ecosystems maintain relatively consistent numbers and types of organisms in stable conditions, but changing conditions may result in a new ecosystem.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS2-7",
+      "descriptor": "Design, evaluate, and refine a solution for reducing the impacts of human activities on the environment and biodiversity.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS2-8",
+      "descriptor": "Evaluate evidence for the role of group behavior on individual and species’ chances to survive and reproduce.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS3-1",
+      "descriptor": "Ask questions to clarify relationships about the role of DNA and chromosomes in coding the instructions for characteristic traits passed from parents to offspring.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS3-2",
+      "descriptor": "Make and defend a claim based on evidence that inheritable genetic variations may result from (1) new genetic combinations through meiosis, (2) viable errors occurring during replication, and/or (3) mutations caused by environmental factors.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS3-3",
+      "descriptor": "Apply concepts of statistics and probability to explain the variation and distribution of expressed traits in a population.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS4-1",
+      "descriptor": "Communicate scientific information that common ancestry and biological evolution are supported by multiple lines of empirical evidence.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS4-2",
+      "descriptor": "Construct an explanation based on evidence that the process of evolution primarily results from four factors: (1) the potential for a species to increase in number, (2) the heritable genetic variation of individuals in a species due to mutation and sexual reproduction, (3) competition for limited resources, and (4) the proliferation of those organisms that are better able to survive and reproduce in the environment.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS4-3",
+      "descriptor": "Apply concepts of statistics and probability to support explanations that organisms with an advantageous heritable trait tend to increase in proportion to organisms lacking this trait.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS4-4",
+      "descriptor": "Construct an explanation based on evidence for how natural selection leads to adaptation of populations.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS4-5",
+      "descriptor": "Evaluate the evidence supporting claims that changes in environmental conditions may result in (1) increases in the number of individuals of some species, (2) the emergence of new species over time, and (3) the extinction of other species.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-LS4-6",
+      "descriptor": "Create or revise a simulation to test a solution to mitigate adverse impacts of human activity on biodiversity.",
+      "gradeOrBand": "HS",
+      "subDomain": "Life Sciences"
+    },
+    {
+      "code": "HS-ESS1-1",
+      "descriptor": "Develop a model based on evidence to illustrate the life span of the sun and the role of nuclear fusion in the sun’s core to release energy that eventually reaches Earth in the form of radiation.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ESS1-2",
+      "descriptor": "Construct an explanation of the Big Bang theory based on astronomical evidence of light spectra, motion of distant galaxies, and composition of matter in the universe.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ESS1-3",
+      "descriptor": "Communicate scientific ideas about the way stars, over their life cycle, produce elements.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ESS1-4",
+      "descriptor": "Use mathematical or computational representations to predict the motion of orbiting objects in the solar system.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ESS1-5",
+      "descriptor": "Evaluate evidence of the past and current movements of continental and oceanic crust and the theory of plate tectonics to explain the ages of crustal rocks.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ESS1-6",
+      "descriptor": "Apply scientific reasoning and evidence from ancient Earth materials, meteorites, and other planetary surfaces to construct an account of Earth’s formation and early history.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ESS2-1",
+      "descriptor": "Develop a model to illustrate how Earth’s internal and surface processes operate at different spatial and temporal scales to form continental and ocean-floor features.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ESS2-2",
+      "descriptor": "Analyze geoscience data to make the claim that one change to Earth’s surface can create feedbacks that cause changes to other Earth systems.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ESS2-3",
+      "descriptor": "Develop a model based on evidence of Earth’s interior to describe the cycling of matter by thermal convection.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ESS2-4",
+      "descriptor": "Use a model to describe how variations in the flow of energy into and out of Earth’s systems result in changes in climate.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ESS2-5",
+      "descriptor": "Plan and conduct an investigation of the properties of water and its effects on Earth materials and surface processes.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ESS2-6",
+      "descriptor": "Develop a quantitative model to describe the cycling of carbon among the hydrosphere, atmosphere, geosphere, and biosphere.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ESS2-7",
+      "descriptor": "Construct an argument based on evidence about the simultaneous coevolution of Earth’s systems and life on Earth.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ESS3-1",
+      "descriptor": "Construct an explanation based on evidence for how the availability of natural resources, occurrence of natural hazards, and changes in climate have influenced human activity.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ESS3-2",
+      "descriptor": "Evaluate competing design solutions for developing, managing, and utilizing energy and mineral resources based on cost-benefit ratios.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ESS3-3",
+      "descriptor": "Create a computational simulation to illustrate the relationships among the management of natural resources, the sustainability of human populations, and biodiversity.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ESS3-4",
+      "descriptor": "Evaluate or refine a technological solution that reduces impacts of human activities on natural systems.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ESS3-5",
+      "descriptor": "Analyze geoscience data and the results from global climate models to make an evidence-based forecast of the current rate of global or regional climate change and associated future impacts to Earth’s systems.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ESS3-6",
+      "descriptor": "Use a computational representation to illustrate the relationships among Earth systems and how those relationships are being modified due to human activity.",
+      "gradeOrBand": "HS",
+      "subDomain": "Earth and Space Sciences"
+    },
+    {
+      "code": "HS-ETS1-1",
+      "descriptor": "Analyze a major global challenge to specify qualitative and quantitative criteria and constraints for solutions that account for societal needs and wants.",
+      "gradeOrBand": "HS",
+      "subDomain": "Engineering, Technology, and Applications of Science"
+    },
+    {
+      "code": "HS-ETS1-2",
+      "descriptor": "Design a solution to a complex real-world problem by breaking it down into smaller, more manageable problems that can be solved through engineering.",
+      "gradeOrBand": "HS",
+      "subDomain": "Engineering, Technology, and Applications of Science"
+    },
+    {
+      "code": "HS-ETS1-3",
+      "descriptor": "Evaluate a solution to a complex real-world problem based on prioritized criteria and trade-offs that account for a range of constraints, including cost, safety, reliability, and aesthetics, as well as possible social, cultural, and environmental impacts.",
+      "gradeOrBand": "HS",
+      "subDomain": "Engineering, Technology, and Applications of Science"
+    },
+    {
+      "code": "HS-ETS1-4",
+      "descriptor": "Use a computer simulation to model the impact of proposed solutions to a complex real-world problem with numerous criteria and constraints on interactions within and between systems relevant to the problem.",
+      "gradeOrBand": "HS",
+      "subDomain": "Engineering, Technology, and Applications of Science"
+    }
+  ]
+}

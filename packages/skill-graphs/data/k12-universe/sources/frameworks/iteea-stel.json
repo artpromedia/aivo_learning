@@ -1,0 +1,864 @@
+{
+  "kind": "aivo.k12-framework-retrieval/1",
+  "framework": "ITEEA Standards for Technological and Engineering Literacy (STEL) 2020",
+  "retrieved": true,
+  "universeEntries": false,
+  "sourceUrl": "https://assets-002.noviams.com/novi-file-uploads/iteea/standards/18193-00018_iteea_stel_2020_final_security-d1e2c729.pdf",
+  "retrievedAt": "2026-11-05T15:39:58Z",
+  "retrievalMethod": "curl download of ITEEA's official STEL 2020 PDF from the iteea.org asset host (assets-002.noviams.com); text extracted with pdftotext and benchmarks with grade bands parsed from Chapter 3 (Core Disciplinary Standards), with band boundaries verified against per-page column layout",
+  "itemCount": 142,
+  "items": [
+    {
+      "code": "STEL-1A",
+      "descriptor": "Compare natural things with human-made things",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Nature and Characteristics of Technology and Engineering"
+    },
+    {
+      "code": "STEL-1B",
+      "descriptor": "Explain how tools and techniques help people do things",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Nature and Characteristics of Technology and Engineering"
+    },
+    {
+      "code": "STEL-1C",
+      "descriptor": "Show that anyone can create or improve things",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Nature and Characteristics of Technology and Engineering"
+    },
+    {
+      "code": "STEL-1D",
+      "descriptor": "Discuss what scientists, engineers, and technologists do",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Nature and Characteristics of Technology and Engineering"
+    },
+    {
+      "code": "STEL-1E",
+      "descriptor": "Compare how natural and human-made things are produced and used",
+      "gradeOrBand": "3-5",
+      "subDomain": "Nature and Characteristics of Technology and Engineering"
+    },
+    {
+      "code": "STEL-1F",
+      "descriptor": "Describe how science and the natural world spark technological innovation",
+      "gradeOrBand": "3-5",
+      "subDomain": "Nature and Characteristics of Technology and Engineering"
+    },
+    {
+      "code": "STEL-1G",
+      "descriptor": "Distinguish the roles of scientists, engineers, and technologists in technological systems",
+      "gradeOrBand": "3-5",
+      "subDomain": "Nature and Characteristics of Technology and Engineering"
+    },
+    {
+      "code": "STEL-1H",
+      "descriptor": "Design solutions using tools, materials, and skills safely",
+      "gradeOrBand": "3-5",
+      "subDomain": "Nature and Characteristics of Technology and Engineering"
+    },
+    {
+      "code": "STEL-1I",
+      "descriptor": "Explain how economic, political, and cultural forces shape solutions to problems",
+      "gradeOrBand": "3-5",
+      "subDomain": "Nature and Characteristics of Technology and Engineering"
+    },
+    {
+      "code": "STEL-1J",
+      "descriptor": "Develop innovative products and systems that meet needs and extend capabilities",
+      "gradeOrBand": "6-8",
+      "subDomain": "Nature and Characteristics of Technology and Engineering"
+    },
+    {
+      "code": "STEL-1K",
+      "descriptor": "Compare the contributions of science, engineering, math, and technology to technological systems",
+      "gradeOrBand": "6-8",
+      "subDomain": "Nature and Characteristics of Technology and Engineering"
+    },
+    {
+      "code": "STEL-1L",
+      "descriptor": "Explain how creativity drives intended and unintended innovations",
+      "gradeOrBand": "6-8",
+      "subDomain": "Nature and Characteristics of Technology and Engineering"
+    },
+    {
+      "code": "STEL-1M",
+      "descriptor": "Apply creative problem-solving to improve devices or develop new approaches",
+      "gradeOrBand": "6-8",
+      "subDomain": "Nature and Characteristics of Technology and Engineering"
+    },
+    {
+      "code": "STEL-1N",
+      "descriptor": "Explain how the surrounding world guides technological development and engineering design",
+      "gradeOrBand": "9-12",
+      "subDomain": "Nature and Characteristics of Technology and Engineering"
+    },
+    {
+      "code": "STEL-1O",
+      "descriptor": "Assess how knowledge from different disciplines contributed to a product or system design",
+      "gradeOrBand": "9-12",
+      "subDomain": "Nature and Characteristics of Technology and Engineering"
+    },
+    {
+      "code": "STEL-1P",
+      "descriptor": "Analyze rates of technological development and predict adoption of new technologies",
+      "gradeOrBand": "9-12",
+      "subDomain": "Nature and Characteristics of Technology and Engineering"
+    },
+    {
+      "code": "STEL-1Q",
+      "descriptor": "Conduct research to inform inventions and innovations that address specific needs",
+      "gradeOrBand": "9-12",
+      "subDomain": "Nature and Characteristics of Technology and Engineering"
+    },
+    {
+      "code": "STEL-1R",
+      "descriptor": "Plan a design or improvement drawing on science, math, and other disciplines",
+      "gradeOrBand": "9-12",
+      "subDomain": "Nature and Characteristics of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2A",
+      "descriptor": "Show how the parts of a system work together toward a goal",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2B",
+      "descriptor": "Use tools safely to complete tasks",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2C",
+      "descriptor": "Explain that materials are chosen for their desirable properties",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2D",
+      "descriptor": "Make a plan to complete a task",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2E",
+      "descriptor": "Work effectively as a member of a team",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2F",
+      "descriptor": "Describe a subsystem as a system operating within a larger system",
+      "gradeOrBand": "3-5",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2G",
+      "descriptor": "Show how a system may not work as planned when parts are missing",
+      "gradeOrBand": "3-5",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2H",
+      "descriptor": "Identify the resources needed to get a technical job done",
+      "gradeOrBand": "3-5",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2I",
+      "descriptor": "Describe the properties of different materials",
+      "gradeOrBand": "3-5",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2J",
+      "descriptor": "Show how tools and machines extend human capabilities",
+      "gradeOrBand": "3-5",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2K",
+      "descriptor": "Describe the requirements of designing or making a product or system",
+      "gradeOrBand": "3-5",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2L",
+      "descriptor": "Create a new product that improves someone's life",
+      "gradeOrBand": "3-5",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2M",
+      "descriptor": "Distinguish inputs, processes, outputs, and feedback in technological systems",
+      "gradeOrBand": "6-8",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2N",
+      "descriptor": "Use systems thinking to relate every part and the system's environment",
+      "gradeOrBand": "6-8",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2O",
+      "descriptor": "Build an open-loop system that needs human intervention",
+      "gradeOrBand": "6-8",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2P",
+      "descriptor": "Build a closed-loop system with a feedback path",
+      "gradeOrBand": "6-8",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2Q",
+      "descriptor": "Predict outcomes of a future product or system early in the design process",
+      "gradeOrBand": "6-8",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2R",
+      "descriptor": "Compare the different sets of processes that different technologies involve",
+      "gradeOrBand": "6-8",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2S",
+      "descriptor": "Defend decisions made on a design problem",
+      "gradeOrBand": "6-8",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2T",
+      "descriptor": "Use conceptual, graphical, virtual, mathematical, and physical models to find conflicts before full development",
+      "gradeOrBand": "9-12",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2U",
+      "descriptor": "Diagnose a flawed system embedded in a larger system",
+      "gradeOrBand": "9-12",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2V",
+      "descriptor": "Analyze a system's stability and the influence of its feedback-loop components",
+      "gradeOrBand": "9-12",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2W",
+      "descriptor": "Select resources by weighing trade-offs among availability, cost, desirability, and waste",
+      "gradeOrBand": "9-12",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2X",
+      "descriptor": "Cite how criteria and constraints affect a final design",
+      "gradeOrBand": "9-12",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2Y",
+      "descriptor": "Implement quality control to ensure a product meets established criteria",
+      "gradeOrBand": "9-12",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-2Z",
+      "descriptor": "Use management processes to plan, organize, and control work",
+      "gradeOrBand": "9-12",
+      "subDomain": "Core Concepts of Technology and Engineering"
+    },
+    {
+      "code": "STEL-3A",
+      "descriptor": "Apply concepts and skills across content areas through technology and engineering activities",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Integration of Knowledge, Technologies, and Practices"
+    },
+    {
+      "code": "STEL-3B",
+      "descriptor": "Connect technology to everyday human experiences",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Integration of Knowledge, Technologies, and Practices"
+    },
+    {
+      "code": "STEL-3C",
+      "descriptor": "Show how simple technologies combine into more complex systems",
+      "gradeOrBand": "3-5",
+      "subDomain": "Integration of Knowledge, Technologies, and Practices"
+    },
+    {
+      "code": "STEL-3D",
+      "descriptor": "Explain relationships between technology and engineering and other content areas",
+      "gradeOrBand": "3-5",
+      "subDomain": "Integration of Knowledge, Technologies, and Practices"
+    },
+    {
+      "code": "STEL-3E",
+      "descriptor": "Analyze how technological systems interact with economic, environmental, and social systems",
+      "gradeOrBand": "6-8",
+      "subDomain": "Integration of Knowledge, Technologies, and Practices"
+    },
+    {
+      "code": "STEL-3F",
+      "descriptor": "Apply a product, system, or process from one setting to another",
+      "gradeOrBand": "6-8",
+      "subDomain": "Integration of Knowledge, Technologies, and Practices"
+    },
+    {
+      "code": "STEL-3G",
+      "descriptor": "Explain how knowledge from other fields shapes technological products and systems",
+      "gradeOrBand": "6-8",
+      "subDomain": "Integration of Knowledge, Technologies, and Practices"
+    },
+    {
+      "code": "STEL-3H",
+      "descriptor": "Analyze how technology transfer applies an innovation to a different purpose",
+      "gradeOrBand": "9-12",
+      "subDomain": "Integration of Knowledge, Technologies, and Practices"
+    },
+    {
+      "code": "STEL-3I",
+      "descriptor": "Evaluate how globalization creates opportunities for new products and services",
+      "gradeOrBand": "9-12",
+      "subDomain": "Integration of Knowledge, Technologies, and Practices"
+    },
+    {
+      "code": "STEL-3J",
+      "descriptor": "Connect technological progress with advances in other areas of knowledge",
+      "gradeOrBand": "9-12",
+      "subDomain": "Integration of Knowledge, Technologies, and Practices"
+    },
+    {
+      "code": "STEL-4A",
+      "descriptor": "Explain ways technology helps with everyday tasks",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4B",
+      "descriptor": "Illustrate helpful and harmful effects of technology",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4C",
+      "descriptor": "Compare simple technologies to judge their impacts",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4D",
+      "descriptor": "Choose ways to reduce, reuse, and recycle resources in daily life",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4E",
+      "descriptor": "Design new technologies that could improve daily life",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4F",
+      "descriptor": "Describe the helpful and harmful effects of technology",
+      "gradeOrBand": "3-5",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4G",
+      "descriptor": "Judge which technology is best for a given task or need",
+      "gradeOrBand": "3-5",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4H",
+      "descriptor": "Classify resources used in technologies as renewable or nonrenewable",
+      "gradeOrBand": "3-5",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4I",
+      "descriptor": "Explain why responsible technology use requires sustainable resource management",
+      "gradeOrBand": "3-5",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4J",
+      "descriptor": "Predict how daily life would differ without given technologies",
+      "gradeOrBand": "3-5",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4K",
+      "descriptor": "Examine how a technology can have positive and negative effects at the same time",
+      "gradeOrBand": "6-8",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4L",
+      "descriptor": "Analyze how creating and using technology consumes resources and creates waste",
+      "gradeOrBand": "6-8",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4M",
+      "descriptor": "Devise strategies to reduce, reuse, and recycle technology-related waste",
+      "gradeOrBand": "6-8",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4N",
+      "descriptor": "Analyze technologies that changed how people think, interact, and communicate",
+      "gradeOrBand": "6-8",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4O",
+      "descriptor": "Hypothesize alternative outcomes had a different technological solution been chosen",
+      "gradeOrBand": "6-8",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4P",
+      "descriptor": "Evaluate ways technology can impact individuals, society, and the environment",
+      "gradeOrBand": "9-12",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4Q",
+      "descriptor": "Critique whether existing and proposed technologies use resources sustainably",
+      "gradeOrBand": "9-12",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4R",
+      "descriptor": "Assess a technology that minimizes resource use and waste to achieve a goal",
+      "gradeOrBand": "9-12",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4S",
+      "descriptor": "Develop a solution with the least negative environmental and social impact",
+      "gradeOrBand": "9-12",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-4T",
+      "descriptor": "Evaluate how technologies alter human health and capabilities",
+      "gradeOrBand": "9-12",
+      "subDomain": "Impacts of Technology"
+    },
+    {
+      "code": "STEL-5A",
+      "descriptor": "Explain the needs and wants of individuals and societies",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Influence of Society on Technological Development"
+    },
+    {
+      "code": "STEL-5B",
+      "descriptor": "Explore how technologies are developed to meet individual and societal needs and wants",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Influence of Society on Technological Development"
+    },
+    {
+      "code": "STEL-5C",
+      "descriptor": "Investigate technologies used in the home and community",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Influence of Society on Technological Development"
+    },
+    {
+      "code": "STEL-5D",
+      "descriptor": "Determine factors that drive change in a society's technological systems or infrastructure",
+      "gradeOrBand": "3-5",
+      "subDomain": "Influence of Society on Technological Development"
+    },
+    {
+      "code": "STEL-5E",
+      "descriptor": "Explain how technologies are developed or adapted as needs and wants change",
+      "gradeOrBand": "3-5",
+      "subDomain": "Influence of Society on Technological Development"
+    },
+    {
+      "code": "STEL-5F",
+      "descriptor": "Analyze how an invention or innovation was influenced by its historical context",
+      "gradeOrBand": "6-8",
+      "subDomain": "Influence of Society on Technological Development"
+    },
+    {
+      "code": "STEL-5G",
+      "descriptor": "Evaluate trade-offs from multiple perspectives when making compromise decisions",
+      "gradeOrBand": "6-8",
+      "subDomain": "Influence of Society on Technological Development"
+    },
+    {
+      "code": "STEL-5H",
+      "descriptor": "Evaluate a technological innovation that arose from a society's unique need or want",
+      "gradeOrBand": "9-12",
+      "subDomain": "Influence of Society on Technological Development"
+    },
+    {
+      "code": "STEL-5I",
+      "descriptor": "Evaluate a technological innovation that faced societal resistance",
+      "gradeOrBand": "9-12",
+      "subDomain": "Influence of Society on Technological Development"
+    },
+    {
+      "code": "STEL-5J",
+      "descriptor": "Design an appropriate technology for use in a different culture",
+      "gradeOrBand": "9-12",
+      "subDomain": "Influence of Society on Technological Development"
+    },
+    {
+      "code": "STEL-6A",
+      "descriptor": "Discuss how technology has changed the way people live and work through history",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "History of Technology"
+    },
+    {
+      "code": "STEL-6B",
+      "descriptor": "Create representations of historical tools, food cultivation, clothing, and shelter",
+      "gradeOrBand": "3-5",
+      "subDomain": "History of Technology"
+    },
+    {
+      "code": "STEL-6C",
+      "descriptor": "Compare technologies and their contributions to human progress",
+      "gradeOrBand": "6-8",
+      "subDomain": "History of Technology"
+    },
+    {
+      "code": "STEL-6D",
+      "descriptor": "Simulate research and development showing how inventions evolve through tests and refinements",
+      "gradeOrBand": "6-8",
+      "subDomain": "History of Technology"
+    },
+    {
+      "code": "STEL-6E",
+      "descriptor": "Verify how specialization of function has driven technological improvements",
+      "gradeOrBand": "6-8",
+      "subDomain": "History of Technology"
+    },
+    {
+      "code": "STEL-6F",
+      "descriptor": "Relate technological development to the evolutionary refinement of basic inventions",
+      "gradeOrBand": "9-12",
+      "subDomain": "History of Technology"
+    },
+    {
+      "code": "STEL-6G",
+      "descriptor": "Verify how civilization and the use of tools, materials, and processes shaped each other",
+      "gradeOrBand": "9-12",
+      "subDomain": "History of Technology"
+    },
+    {
+      "code": "STEL-6H",
+      "descriptor": "Evaluate technology's role in reshaping social, cultural, political, and economic landscapes",
+      "gradeOrBand": "9-12",
+      "subDomain": "History of Technology"
+    },
+    {
+      "code": "STEL-6I",
+      "descriptor": "Analyze the Industrial Revolution's effects on mass production, transportation, communication, and construction",
+      "gradeOrBand": "9-12",
+      "subDomain": "History of Technology"
+    },
+    {
+      "code": "STEL-6J",
+      "descriptor": "Investigate the widespread changes brought by the Information Age",
+      "gradeOrBand": "9-12",
+      "subDomain": "History of Technology"
+    },
+    {
+      "code": "STEL-7A",
+      "descriptor": "Apply design concepts, principles, and processes through play and exploration",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7B",
+      "descriptor": "Show that designs have requirements",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7C",
+      "descriptor": "Explain design as a response to wants and needs",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7D",
+      "descriptor": "Discuss the describable characteristics of different designs",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7E",
+      "descriptor": "Show that a design has multiple solutions and none are perfect",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7F",
+      "descriptor": "Distinguish essential skills of the technology and engineering design process",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7G",
+      "descriptor": "Apply making skills needed in design",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7H",
+      "descriptor": "Illustrate multiple approaches to design",
+      "gradeOrBand": "3-5",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7I",
+      "descriptor": "Apply the technology and engineering design process",
+      "gradeOrBand": "3-5",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7J",
+      "descriptor": "Evaluate designs against criteria, constraints, and standards",
+      "gradeOrBand": "3-5",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7K",
+      "descriptor": "Interpret how good design improves the human condition",
+      "gradeOrBand": "3-5",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7L",
+      "descriptor": "Apply universal principles and elements of design",
+      "gradeOrBand": "3-5",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7M",
+      "descriptor": "Evaluate strengths and weaknesses of existing design solutions, including their own",
+      "gradeOrBand": "3-5",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7N",
+      "descriptor": "Practice successful design skills",
+      "gradeOrBand": "3-5",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7O",
+      "descriptor": "Use tools, techniques, and materials safely during the design process",
+      "gradeOrBand": "3-5",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7P",
+      "descriptor": "Illustrate the benefits and opportunities of different design approaches",
+      "gradeOrBand": "6-8",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7Q",
+      "descriptor": "Use the technology and engineering design process intentionally and iteratively",
+      "gradeOrBand": "6-8",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7R",
+      "descriptor": "Refine design solutions to address criteria and constraints",
+      "gradeOrBand": "6-8",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7S",
+      "descriptor": "Create solutions by identifying and applying human factors in design",
+      "gradeOrBand": "6-8",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7T",
+      "descriptor": "Assess design quality using established principles and elements of design",
+      "gradeOrBand": "6-8",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7U",
+      "descriptor": "Evaluate the strengths and weaknesses of different design solutions",
+      "gradeOrBand": "6-8",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7V",
+      "descriptor": "Improve the essential skills needed to design successfully",
+      "gradeOrBand": "6-8",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7W",
+      "descriptor": "Choose the best design approach by evaluating the design's purpose",
+      "gradeOrBand": "9-12",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7X",
+      "descriptor": "Document design trade-offs to produce the optimal design",
+      "gradeOrBand": "9-12",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7Y",
+      "descriptor": "Optimize a design within criteria and constraints",
+      "gradeOrBand": "9-12",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7Z",
+      "descriptor": "Apply principles of human-centered design",
+      "gradeOrBand": "9-12",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7AA",
+      "descriptor": "Illustrate principles, elements, and factors of design",
+      "gradeOrBand": "9-12",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7BB",
+      "descriptor": "Implement the best design solution with a rationale based on testing and evidence",
+      "gradeOrBand": "9-12",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7CC",
+      "descriptor": "Apply a broad range of design skills in the design process",
+      "gradeOrBand": "9-12",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-7DD",
+      "descriptor": "Apply a broad range of making skills in the design process",
+      "gradeOrBand": "9-12",
+      "subDomain": "Design in Technology and Engineering Education"
+    },
+    {
+      "code": "STEL-8A",
+      "descriptor": "Analyze how things work by taking them apart and reassembling them",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Applying, Maintaining, and Assessing Technological Products and Systems"
+    },
+    {
+      "code": "STEL-8B",
+      "descriptor": "Identify and use everyday symbols",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Applying, Maintaining, and Assessing Technological Products and Systems"
+    },
+    {
+      "code": "STEL-8C",
+      "descriptor": "Describe the qualities of everyday products",
+      "gradeOrBand": "PreK-2",
+      "subDomain": "Applying, Maintaining, and Assessing Technological Products and Systems"
+    },
+    {
+      "code": "STEL-8D",
+      "descriptor": "Follow directions to complete a technological task",
+      "gradeOrBand": "3-5",
+      "subDomain": "Applying, Maintaining, and Assessing Technological Products and Systems"
+    },
+    {
+      "code": "STEL-8E",
+      "descriptor": "Communicate key ideas about products and systems with symbols, numbers, and words",
+      "gradeOrBand": "3-5",
+      "subDomain": "Applying, Maintaining, and Assessing Technological Products and Systems"
+    },
+    {
+      "code": "STEL-8F",
+      "descriptor": "Identify why a product or system is not working properly",
+      "gradeOrBand": "3-5",
+      "subDomain": "Applying, Maintaining, and Assessing Technological Products and Systems"
+    },
+    {
+      "code": "STEL-8G",
+      "descriptor": "Examine information to assess trade-offs of using a product or system",
+      "gradeOrBand": "3-5",
+      "subDomain": "Applying, Maintaining, and Assessing Technological Products and Systems"
+    },
+    {
+      "code": "STEL-8H",
+      "descriptor": "Research information from various sources to use and maintain products or systems",
+      "gradeOrBand": "6-8",
+      "subDomain": "Applying, Maintaining, and Assessing Technological Products and Systems"
+    },
+    {
+      "code": "STEL-8I",
+      "descriptor": "Use tools, materials, and machines to safely diagnose, adjust, and repair systems",
+      "gradeOrBand": "6-8",
+      "subDomain": "Applying, Maintaining, and Assessing Technological Products and Systems"
+    },
+    {
+      "code": "STEL-8J",
+      "descriptor": "Use control devices such as sensors to control technological systems",
+      "gradeOrBand": "6-8",
+      "subDomain": "Applying, Maintaining, and Assessing Technological Products and Systems"
+    },
+    {
+      "code": "STEL-8K",
+      "descriptor": "Design methods to gather data about technological systems",
+      "gradeOrBand": "6-8",
+      "subDomain": "Applying, Maintaining, and Assessing Technological Products and Systems"
+    },
+    {
+      "code": "STEL-8L",
+      "descriptor": "Interpret the accuracy of collected information",
+      "gradeOrBand": "6-8",
+      "subDomain": "Applying, Maintaining, and Assessing Technological Products and Systems"
+    },
+    {
+      "code": "STEL-8M",
+      "descriptor": "Use instruments to gather performance data on everyday products",
+      "gradeOrBand": "6-8",
+      "subDomain": "Applying, Maintaining, and Assessing Technological Products and Systems"
+    },
+    {
+      "code": "STEL-8N",
+      "descriptor": "Communicate procedures for using, maintaining, and assessing products and systems",
+      "gradeOrBand": "9-12",
+      "subDomain": "Applying, Maintaining, and Assessing Technological Products and Systems"
+    },
+    {
+      "code": "STEL-8O",
+      "descriptor": "Develop a device or system for the marketplace",
+      "gradeOrBand": "9-12",
+      "subDomain": "Applying, Maintaining, and Assessing Technological Products and Systems"
+    },
+    {
+      "code": "STEL-8P",
+      "descriptor": "Apply methods to diagnose, adjust, and repair systems for safe, proper functioning",
+      "gradeOrBand": "9-12",
+      "subDomain": "Applying, Maintaining, and Assessing Technological Products and Systems"
+    },
+    {
+      "code": "STEL-8Q",
+      "descriptor": "Synthesize data and analyze trends to make decisions about technological products and systems",
+      "gradeOrBand": "9-12",
+      "subDomain": "Applying, Maintaining, and Assessing Technological Products and Systems"
+    },
+    {
+      "code": "STEL-8R",
+      "descriptor": "Interpret technology assessment results to guide policy development",
+      "gradeOrBand": "9-12",
+      "subDomain": "Applying, Maintaining, and Assessing Technological Products and Systems"
+    }
+  ]
+}

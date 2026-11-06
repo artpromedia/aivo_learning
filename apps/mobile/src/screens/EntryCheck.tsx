@@ -25,6 +25,7 @@ import {
 } from "@mobile/lib/entryCheckAudio";
 import { useLearnerApiId, useRouteIntent } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText } from "@mobile/lib/useErrorText";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { MobileButton, MobileCard, MobileHeader, MobileState, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 
@@ -122,12 +123,17 @@ export function EntryCheck() {
 
   const tRef = React.useRef(t);
   tRef.current = t;
+  // Error display boundary (UI-STR-04): a recognised error.code resolves to
+  // reviewed localized copy; error.message never reaches the screen.
+  const errorText = useErrorText();
+  const errorTextRef = React.useRef(errorText);
+  errorTextRef.current = errorText;
   const load = React.useCallback(async () => {
     // Never call with an empty id — learners//… redirects then 404s.
     if (!learnerId) { setError(tRef.current("entryCheck.unavailable")); return; }
     const r = await getEntryCheck(learnerId, sessionId);
     if (r.status === "success" && r.data) apply(r.data, r.data.attempts);
-    else setError(r.error?.message ?? tRef.current("entryCheck.unavailable"));
+    else setError(errorTextRef.current(r.error, tRef.current("entryCheck.unavailable")));
   }, [learnerId, sessionId, apply]);
   React.useEffect(() => { void load(); }, [load]);
   React.useEffect(() => () => { schedRef.current?.stop(); releaseEntryCheckAudio(); }, []);
@@ -141,7 +147,7 @@ export function EntryCheck() {
     if (audio === "ok" && calibratedLatencyMs != null) setLatencyMs(calibratedLatencyMs);
     const r = await entryCheckAccessCheck(learnerId, sessionId, audio, calibratedLatencyMs);
     setBusy(false);
-    if (r.status === "success" && r.data) apply(r.data); else setError(r.error?.message ?? t("entryCheck.unavailable"));
+    if (r.status === "success" && r.data) apply(r.data); else setError(errorText(r.error, t("entryCheck.unavailable")));
   };
   const playSoundCheck = async () => {
     setScPhase("playing");
@@ -175,7 +181,7 @@ export function EntryCheck() {
     const retry = attempts.filter((a) => a.taskId === task.taskId).length;
     const attemptKey = await keyFor(sessionId, `${task.taskId}:${retry}`);
     const r = await postEntryCheckAttempt(learnerId, sessionId, { attemptKey, taskId: task.taskId, ...input });
-    if (r.status !== "success" || !r.data) { setBusy(false); setError(r.error?.message ?? t("entryCheck.unavailable")); return; }
+    if (r.status !== "success" || !r.data) { setBusy(false); setError(errorText(r.error, t("entryCheck.unavailable"))); return; }
     setUncertain(r.data.result === "inconclusive");
     setChoice(null);
     await load();
@@ -185,7 +191,7 @@ export function EntryCheck() {
   const act = async (fn: ReturnType<typeof pauseEntryCheck>) => {
     const r = await fn;
     if (r.status === "success" && r.data) apply(r.data);
-    else setError(r.error?.message ?? t("entryCheck.unavailable"));
+    else setError(errorText(r.error, t("entryCheck.unavailable")));
   };
 
   /* Timing run: lead-in + tap beats through scheduleTimingTask (clicks when

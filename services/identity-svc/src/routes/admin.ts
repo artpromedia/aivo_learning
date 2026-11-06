@@ -36,6 +36,7 @@ import argon2 from "argon2";
 import crypto from "crypto";
 import { requireStepUp } from "./step-up.js";
 import { deprecateRoute } from "../lib/deprecation.js";
+import { presentLearner } from "../lib/learner-grade.js";
 import { decideTenantSessionAccess, tenantSessionRefusalBody } from "../lib/released-family.js";
 import {
   recordDistrictInviteCreated,
@@ -605,7 +606,9 @@ export async function registerAdminRoutes(app: FastifyInstance) {
       }
 
       return {
-        ...learner,
+        // A platform admin is not the learner's guardian: the age band and
+        // the placement fields, never the date of birth.
+        ...presentLearner(learner, { includeDateOfBirth: false }),
         parent: parent || null,
         sensoryProfile: sensory || null,
         tenant,

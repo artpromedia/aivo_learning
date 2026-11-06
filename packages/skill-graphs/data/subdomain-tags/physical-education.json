@@ -1,0 +1,99 @@
+{
+  "kind": "aivo.k12-subdomain-tags/1",
+  "subject": "physical-education",
+  "tags": {
+    "nhes.s1.5": {
+      "subDomain": "personal-social-responsibility",
+      "needsReview": true
+    },
+    "nhes.s2.8": {
+      "subDomain": "mental-emotional-health",
+      "needsReview": true
+    },
+    "nhes.s3.11": {
+      "subDomain": "safety",
+      "needsReview": true
+    },
+    "nhes.s5.7": {
+      "subDomain": "mental-emotional-health",
+      "needsReview": true
+    },
+    "nhes.s6.9": {
+      "subDomain": "fitness",
+      "needsReview": true
+    },
+    "nhes.s8.12": {
+      "subDomain": "personal-social-responsibility",
+      "needsReview": true
+    },
+    "prek.pe-health.move-safely": {
+      "subDomain": "safety",
+      "needsReview": true
+    },
+    "shape.depth.1.s1.locomotor-mature": {
+      "subDomain": "motor-skills"
+    },
+    "shape.depth.1.s2.space-awareness": {
+      "subDomain": "movement-concepts"
+    },
+    "shape.depth.1.s3.heart-muscle": {
+      "subDomain": "fitness"
+    },
+    "shape.depth.2.s1.jump-rope": {
+      "subDomain": "motor-skills"
+    },
+    "shape.depth.2.s2.pathways-levels": {
+      "subDomain": "movement-concepts"
+    },
+    "shape.depth.2.s3.nutrition-balance": {
+      "subDomain": "nutrition",
+      "needsReview": true
+    },
+    "shape.depth.3.s3.fitness-concept": {
+      "subDomain": "fitness"
+    },
+    "shape.depth.3.s4.safe-independent": {
+      "subDomain": "personal-social-responsibility"
+    },
+    "shape.k2.health.choose": {
+      "subDomain": "nutrition",
+      "needsReview": true
+    },
+    "shape.k2.s1.balance": {
+      "subDomain": "motor-skills"
+    },
+    "shape.k2.s1.locomotor": {
+      "subDomain": "motor-skills"
+    },
+    "shape.k2.s1.toss_catch": {
+      "subDomain": "motor-skills"
+    },
+    "shape.k2.s3.warmup": {
+      "subDomain": "fitness"
+    },
+    "shape.pe.s1.5": {
+      "subDomain": "motor-skills"
+    },
+    "shape.pe.s2.12": {
+      "subDomain": "movement-concepts"
+    },
+    "shape.pe.s2.8": {
+      "subDomain": "movement-concepts"
+    },
+    "shape.pe.s3.11": {
+      "subDomain": "fitness"
+    },
+    "shape.pe.s3.4": {
+      "subDomain": "fitness"
+    },
+    "shape.pe.s3.9": {
+      "subDomain": "fitness"
+    },
+    "shape.pe.s4.10": {
+      "subDomain": "personal-social-responsibility"
+    },
+    "shape.pe.s4.6": {
+      "subDomain": "personal-social-responsibility"
+    }
+  }
+}

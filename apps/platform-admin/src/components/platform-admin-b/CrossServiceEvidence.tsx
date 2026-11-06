@@ -33,7 +33,7 @@ export function CrossServiceEvidence({ kind, data }: { kind: Kind; data: unknown
     const tone = ["connected", "operational", "fresh"].includes(value) ? "ok"
       : ["error", "major_outage", "critical", "major"].includes(value) ? "danger"
       : ["degraded", "stale", "degraded_performance", "partial_outage", "never_synced", "minor"].includes(value) ? "warn" : "neutral";
-    return <Badge tone={tone}>{t.has(`states.${value}`) ? t(`states.${value}`) : missing}</Badge>;
+    return <Badge tone={tone}>{t.has(`states.${value}`) ? t(`states.${value}`) : t("states.unknown")}</Badge>;
   };
   const actor = (role: string | null) => <span>{t("fields.actorUnknown")}{role ? <> · {role}</> : null}</span>;
   const times = (readAt: string, sourceAsOf?: string | null) => <dl className="flex flex-wrap gap-4 text-xs">
