@@ -22,8 +22,8 @@ export { REPO_ROOT };
 
 const DIST = {
   variants: "packages/content-variants/dist/server/index.js",
-  skillGraphs: "packages/skill-graphs/dist/index.js",
-  contentPack: "packages/content-pack/dist/index.js",
+  skillGraphs: "packages/skill-graphs/dist/server.js",
+  contentPack: "packages/content-pack/dist/server.js",
 };
 
 /** The pack review codes of `validateAuthoredPackFloor` (packages/content-pack/src/validate-floor.ts, checkReview). */
