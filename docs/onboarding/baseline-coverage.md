@@ -77,7 +77,7 @@ Each cell: the blueprint's availability, then the items in the window. Only math
 
 ## Other checked-in banks
 
-A deployment that has imported only one of these banks is judged by its column instead (the serving rule picks among what is imported).
+These columns describe coverage, not authorization to import or serve. A deployment is judged by the eligible bank actually imported there; `pending_review` banks are not production-serving candidates. This is the importer's review state, which is separate from an authoring review attestation.
 
 | Grade | v1.0.0 (12 items, approved) | 3 (18810 items, pending_review) |
 |---|---|---|

@@ -1,0 +1,25 @@
+{
+  "bankId": "assessment-bank-v3",
+  "version": 3,
+  "status": "reviewed",
+  "provenance": "ai_drafted",
+  "reviewer": "owner-attested:2026-11-06",
+  "subjects": [
+    "art",
+    "coding",
+    "engineering",
+    "executive-function",
+    "geography",
+    "life",
+    "math",
+    "music",
+    "physical-education",
+    "reading",
+    "science",
+    "social",
+    "social-studies",
+    "speech",
+    "world-languages",
+    "writing"
+  ]
+}

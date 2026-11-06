@@ -76,6 +76,8 @@ const TODAY = dayIn(CLASS_TZ);
  */
 const OBJECTIVE_CODE = "4.OA.A.3";
 const OBJECTIVE_SKILL_ID = "ccss-math.4.OA.A.3";
+/** The scope-remainder skill that shares the objective's framework code. */
+const OBJECTIVE_REMAINDER_SKILL_ID = "ccss-math.4.OA.A.3.modeling";
 /** The math tutor (lesson-shell tutor key). */
 const MATH_TUTOR = "nova";
 
@@ -332,7 +334,12 @@ test.describe("IX03 (a) the teacher's syllabus chooses the lesson — real servi
     expect(coded.mappingSource).toBe("standard");
     expect(coded.steering).toBe(false);
     expect(coded.needsReview).toBe(true);
-    expect((coded.skillRefs as any[]).map((r) => r.skillId)).toEqual([OBJECTIVE_SKILL_ID]);
+    // 4.OA.A.3 is covered by two serving skills since the K12-2 math graph was
+    // promoted to reviewed: the CCSS skill itself and its scope-remainder
+    // (ccss-math.4.OA.A.3.modeling: letter equations, leftovers, estimation),
+    // which carries the same framework code. The proposal names both, the
+    // CCSS skill first; the objective's lesson still walks the CCSS skill.
+    expect((coded.skillRefs as any[]).map((r) => r.skillId)).toEqual([OBJECTIVE_SKILL_ID, OBJECTIVE_REMAINDER_SKILL_ID]);
     expect(mappings.reviewList).toContain(coded.id);
     expect(mappings.policy.proposedMappingsSteer).toBe(false);
 

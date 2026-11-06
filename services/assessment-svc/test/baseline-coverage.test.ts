@@ -36,6 +36,7 @@ import {
 } from "../src/services/baseline-coverage-report.js";
 import { inventoryItemsFromBankJson } from "../src/services/bank-inventory.js";
 import { BASELINE_BANK_COVERAGE_PATH, registerBaselineCoverageRoutes } from "../src/routes/baseline-coverage.js";
+import { BANK_V3_DIR, readBankV3 } from "../../../scripts/curriculum/item-bank-v3.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../../..");
@@ -245,8 +246,12 @@ test("docs/onboarding/baseline-coverage.md is the report of the checked-in banks
       .filter((f) => /^assessment-bank-.*\.json$/.test(f))
       .sort()
       .map((f) => ({ path: `packages/item-bank/data/${f}`, raw: readFileSync(path.join(bankDir, f), "utf8") }));
+    const v3 = readBankV3(repoRoot);
+    assert.ok(v3, "the checked-in v3 bank must be present");
+    files.push({ path: BANK_V3_DIR, raw: `${JSON.stringify(v3, null, 2)}\n` });
     const report = buildBaselineCoverageReport(files, {});
     assert.equal(report.serving?.version, "v2.0.0", "the production serving rule picks the semver-highest approved bank");
+    assert.equal(report.others.find((bank) => bank.path === BANK_V3_DIR)?.reviewState, "pending_review");
     const doc = readFileSync(path.join(repoRoot, "docs/onboarding/baseline-coverage.md"), "utf8");
     assert.equal(doc, renderBaselineCoverageMarkdown(report), "rerun pnpm assessment:baseline:coverage");
   }));

@@ -1769,6 +1769,22 @@
         {
           "file": "test/placement-area-bank.test.ts",
           "minCases": 5
+        },
+        {
+          "file": "test/baseline-access-presentation-only.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/bd1-handoff.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/bd3-curriculum-link.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "test/profile-presentation-approval.test.ts",
+          "minCases": 3
         }
       ]
     }

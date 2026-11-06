@@ -4,8 +4,8 @@
  * section 6). Prints a table for PreK, K and 1-12 and writes the markdown
  * report to docs/onboarding/baseline-coverage.md.
  *
- * Offline: reads the checked-in bank files (packages/item-bank/data/
- * assessment-bank-*.json) and picks the bank the production serving rule
+ * Offline: reads the checked-in bank files and the sharded v3 bank under
+ * packages/item-bank/data/ and picks the bank the production serving rule
  * would serve from them. It reads no database and no learner record. For a
  * deployed database, ask assessment-svc's internal bank-coverage route.
  *
@@ -19,6 +19,7 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { BANK_V3_DIR, readBankV3 } from "../../../scripts/curriculum/item-bank-v3.mjs";
 import {
   buildBaselineCoverageReport,
   renderBaselineCoverageMarkdown,
@@ -68,9 +69,12 @@ function main() {
           .sort()
           .map((f) => path.join(repoRoot, BANK_DIR, f));
   if (bankPaths.length === 0) throw new Error(`no bank files found in ${BANK_DIR}`);
-  const report = buildBaselineCoverageReport(
-    bankPaths.map((p) => ({ path: path.relative(repoRoot, p), raw: readFileSync(p, "utf8") })),
-  );
+  const files = bankPaths.map((p) => ({ path: path.relative(repoRoot, p), raw: readFileSync(p, "utf8") }));
+  if (args.files.length === 0) {
+    const bank = readBankV3(repoRoot);
+    if (bank) files.push({ path: BANK_V3_DIR, raw: `${JSON.stringify(bank, null, 2)}\n` });
+  }
+  const report = buildBaselineCoverageReport(files);
 
   if (args.json) {
     process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);

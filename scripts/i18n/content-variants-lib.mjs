@@ -12,6 +12,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { readBankV3 } from "../curriculum/item-bank-v3.mjs";
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -51,16 +52,22 @@ function newer(a, b) {
 }
 
 /**
- * The placement banks in packages/item-bank/data (assessment-bank-*.json),
- * newest version per bank id. A v3 bank merged from the curriculum branch
- * is picked up here with no change.
+ * The placement banks in packages/item-bank/data, newest version per bank
+ * id: the single-file banks (assessment-bank-*.json) plus the v3 bank, which
+ * is a shard directory (assessment-bank-v3/) read through readBankV3.
  */
 export function loadItemBanks(root = REPO_ROOT) {
   const dir = join(root, "packages", "item-bank", "data");
   const byId = new Map();
+  const candidates = [];
   for (const name of readdirSync(dir).sort()) {
-    if (!/^assessment-bank-.*\.json$/.test(name)) continue;
-    const bank = JSON.parse(readFileSync(join(dir, name), "utf8"));
+    if (!/^assessment-bank-.*\.json$/.test(name) || name === "assessment-bank-v3.json") continue;
+    candidates.push({ name, bank: JSON.parse(readFileSync(join(dir, name), "utf8")) });
+  }
+  // Throws if a legacy assessment-bank-v3.json monolith is present.
+  const bankV3 = readBankV3(root);
+  if (bankV3) candidates.push({ name: "assessment-bank-v3/", bank: bankV3 });
+  for (const { name, bank } of candidates) {
     if (!bank || typeof bank.bankId !== "string" || !Array.isArray(bank.items)) continue;
     const current = byId.get(bank.bankId);
     if (!current || newer(bank.version, current.bank.version)) byId.set(bank.bankId, { file: name, bank });

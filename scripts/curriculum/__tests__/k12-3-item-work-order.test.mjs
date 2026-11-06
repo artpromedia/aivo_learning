@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { buildItemWorkOrder, generateItemWorkOrder } from "../k12-3-item-work-order.mjs";
+import { writeBankV3 } from "../item-bank-v3.mjs";
 
 const skillId = "ccss.math.4.nbt.a.3";
 const itemKey = `k12.v3.${skillId}.e0.easier`;
@@ -56,7 +57,7 @@ test("drift check catches changes and leaves the checked file untouched", (t) =>
   put("packages/skill-graphs/data/catalogue.generated.json", catalogue);
   put("docs/curriculum/k12-coverage-report.json", coverage);
   put("packages/skill-graphs/data/skill-id-crosswalk.json", crosswalk);
-  put("packages/item-bank/data/assessment-bank-v3.json", bank);
+  writeBankV3(root, bank);
   assert.throws(() => generateItemWorkOrder({ root, check: true }), /stale/);
   generateItemWorkOrder({ root });
   assert.doesNotThrow(() => generateItemWorkOrder({ root, check: true }));

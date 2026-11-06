@@ -3,9 +3,25 @@
 The draft item layer covers all 4,222 K–12 universe entries in all 16
 subjects. Each of the 6,270 evidence statements has an easier, on-level and
 harder draft, which fills all 18,810 slots in the work order.
-All v3 records have provenance `ai_drafted` and reviewer `null`.
+All v3 records have provenance `ai_drafted`: it records where the items came
+from. On 2026-11-06 the project owner attested that every v3 item had been
+human reviewed, so the bank status is `reviewed` and the bank and every record
+carry reviewer `owner-attested:2026-11-06`. The attestation names no
+individual reviewers. The validator allows exactly two states: `draft` with
+reviewer `null` everywhere, or `reviewed` with a review record on the bank and
+on every item.
+The owner's integration confirmation also covers the 63 K-3 prompt and
+response corrections retained from the Homework Helper branch.
 Independent item checks support authoring coverage. Import, calibration and
-runtime delivery require separate decisions.
+runtime delivery require separate decisions; the review does not grant them.
+
+The bank lives in `packages/item-bank/data/assessment-bank-v3/`: `bank.json`
+holds the bank fields and the subject list, and each subject has its own
+`<subject>.json` shard, so every tracked file stays under the release gate's
+5 MiB ceiling. Read and write it only through
+`scripts/curriculum/item-bank-v3.mjs`, which rebuilds the single bank object
+and rejects an unlisted, missing or mismatched shard, or a re-added
+`assessment-bank-v3.json`.
 
 ## K–8 math
 

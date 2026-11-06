@@ -32,7 +32,7 @@ import { DISCOVERY_COVERAGE_BLUEPRINT_V1 } from "./discovery-coverage-blueprint.
 export interface CoverageBankFile {
   /** Repo-relative path, for the report only. */
   path: string;
-  /** The file's bytes (hashed so the report names exactly what it measured). */
+  /** File bytes, or canonical assembled JSON for a sharded bank, for the report hash. */
   raw: string;
 }
 
@@ -242,8 +242,9 @@ export function renderBaselineCoverageMarkdown(report: BaselineCoverageReport): 
     out.push("## Other checked-in banks");
     out.push("");
     out.push(
-      "A deployment that has imported only one of these banks is judged by its column instead (the serving rule " +
-        "picks among what is imported).",
+      "These columns describe coverage, not authorization to import or serve. A deployment is judged by " +
+        "the eligible bank actually imported there; `pending_review` banks are not production-serving candidates. " +
+        "This is the importer's review state, which is separate from an authoring review attestation.",
     );
     out.push("");
     const header = report.others.map((o) => `${o.version} (${o.itemCount} items, ${o.reviewState})`);
