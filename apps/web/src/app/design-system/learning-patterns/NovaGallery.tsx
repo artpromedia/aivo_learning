@@ -2,12 +2,8 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { SUPPORTED_LOCALES } from "@aivo/i18n-contract";
-import {
-  GALLERY_CARD_PATTERN_IDS,
-  NOVA_EXEMPLARS,
-  novaExemplarScene,
-  evaluateSceneAnswer,
-} from "@aivo/content-pack";
+import { GALLERY_CARD_PATTERN_IDS, NOVA_EXEMPLARS, novaExemplarScene } from "@aivo/content-pack/gallery";
+import { evaluateSceneAnswer } from "@aivo/content-pack/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { NovaMathWorkbench } from "@/components/learner/stage/band/NovaMathWorkbench";
 import { controlStyle } from "@/components/learner/stage/kit/kitStyles";

@@ -64,7 +64,7 @@ export const assessmentBankItems = pgTable(
     subject: varchar("subject", { length: 48 }).notNull(),
     skillId: varchar("skill_id", { length: 128 }).notNull(),
     /**
-     * The @aivo/skill-graphs catalogue id this item measures (migration 0386;
+     * The @aivo/skill-graphs catalogue id this item measures (migration 0387;
      * BD-3). Filled by the import from the ADJUDICATED crosswalk's "mapped"
      * entries only — needs_review and unmapped stay NULL, never guessed. A v3
      * bank requires it on every item.
@@ -121,7 +121,7 @@ export const assessmentBankItems = pgTable(
 );
 
 /**
- * Per-graph-skill baseline evidence (migration 0386; BD-3 item 3).
+ * Per-graph-skill baseline evidence (migration 0387; BD-3 item 3).
  *
  * One row per ANSWERED baseline item that carries a `graph_skill_id`:
  * the outcome (correct | incorrect | skipped) plus the item's difficulty,

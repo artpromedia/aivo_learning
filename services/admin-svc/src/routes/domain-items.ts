@@ -8,7 +8,7 @@
  * four-eyes rule (author != approver) is enforced upstream by learning-svc;
  * this proxy never opens the item for direct approval.
  *
- *   GET    /api/admin-svc/domain-items                    -> list/filter
+ *   GET    /api/admin-svc/domain-items                    -> paged list (BK-F4: size, cursor, sort, q, filters)
  *   POST   /api/admin-svc/domain-items                    -> create draft
  *   POST   /api/admin-svc/domain-items/:id/submit          -> submit for review
  *   POST   /api/admin-svc/domain-items/:id/approve         -> approve
@@ -56,6 +56,17 @@ async function callLearning(path: string, method: "GET" | "POST", body?: unknown
   } catch {
     return { status: 502, json: { error: "upstream_unavailable" } };
   }
+}
+
+/**
+ * The raw query string of a request ("" when none). The list's grid filters
+ * repeat a key (`f=subject:eq:math&f=grade:eq:4`); rebuilding the string from
+ * Fastify's parsed object would join a repeated key's values with commas, so
+ * the proxy forwards the caller's exact bytes and learning-svc validates them.
+ */
+export function rawQueryString(url: string | undefined): string {
+  const i = (url ?? "").indexOf("?");
+  return i >= 0 ? (url as string).slice(i + 1) : "";
 }
 
 /** domain_items.status lifecycle (learning-svc owns transitions). */
@@ -114,7 +125,7 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
 
   app.get("/api/admin-svc/domain-items", async (req: FastifyRequest, reply: FastifyReply) => {
     if (!(await requireCapability(req, reply, "content.manage"))) return;
-    const qs = new URLSearchParams(req.query as Record<string, string>).toString();
+    const qs = rawQueryString(req.url);
     const r = await callLearning(`/api/learning/domain-items${qs ? `?${qs}` : ""}`, "GET");
     reply.status(r.status);
     return reply.send(r.json ?? { error: "upstream_error" });

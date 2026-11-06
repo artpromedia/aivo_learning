@@ -43,6 +43,7 @@ import {
   type WordProblemStage,
 } from "./vocabulary.js";
 import { nextWordProblemStage, scoreWordProblem } from "./word-problem.js";
+import type { NumeralLocaleContext } from "@aivo/i18n-contract/numerals";
 
 /** Default learner-facing component feedback (reviewed items override per code). */
 export const DEFAULT_COMPONENT_FEEDBACK: Readonly<Record<string, string>> = {
@@ -103,6 +104,11 @@ export interface TaskAttemptInput {
   response: unknown;
   /** The server's assistance ledger for this step (all sources merged). */
   assistance: readonly AssistanceRecord[];
+  /**
+   * K-T3: the answer locale (the served lesson's instruction language) and
+   * the learner's response language. Absent or English: unchanged.
+   */
+  numeralLocale?: NumeralLocaleContext;
 }
 
 function dimensionOrder(d: EvidenceDimension): number {
@@ -150,7 +156,7 @@ export function scoreTaskSupportAttempt(input: TaskAttemptInput): TaskAttemptOut
     if (!wpPayload.presentations.some((p) => p.id === wp.presentationId)) {
       clarification = { reason: "presentation_not_approved" };
     }
-    const scored = scoreWordProblem(wpPayload, keyParsed.data as WordProblemKey, wp);
+    const scored = scoreWordProblem(wpPayload, keyParsed.data as WordProblemKey, wp, input.numeralLocale);
     verdicts = scored.verdicts;
     qualified = scored.qualified;
     primary = scored.primary;

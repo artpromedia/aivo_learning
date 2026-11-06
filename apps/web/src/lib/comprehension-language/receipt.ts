@@ -3,7 +3,7 @@
  * answer response). The client never derives correctness: it classifies what
  * the server sent — or that nothing landed — into a truthful UI state.
  */
-import { taskEvidenceReceiptSchema, type TaskEvidenceReceipt } from "@aivo/lesson-shell";
+import { taskEvidenceReceiptSchema, type TaskEvidenceReceipt } from "@aivo/lesson-shell/client";
 import { isAnswerNotSent } from "../lesson-shell/answerOutcome";
 import type { TaskRef } from "./contract";
 

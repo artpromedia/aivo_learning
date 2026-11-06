@@ -1,7 +1,7 @@
 import * as React from "react";
 import { AccessibilityInfo, View, type PressableProps } from "react-native";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
-import { WHOLE_LEARNER_PAYLOAD_SCHEMAS, WHOLE_LEARNER_VALUE_SCHEMAS, type WholeLearnerSchema } from "@aivo/lesson-shell";
+import { WHOLE_LEARNER_PAYLOAD_SCHEMAS, WHOLE_LEARNER_VALUE_SCHEMAS, type WholeLearnerSchema } from "@aivo/lesson-shell/client";
 import type { z } from "zod";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { ScanTarget } from "./SwitchScan";

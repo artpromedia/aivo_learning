@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { getTutorShell } from "@aivo/lesson-shell";
+import { getTutorShell } from "@aivo/lesson-shell/client";
 import { C, shadow } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 
@@ -69,7 +69,7 @@ const s = StyleSheet.create({
   },
 });
 
-import { TUTOR_TILES } from "@aivo/lesson-shell";
+import { TUTOR_TILES } from "@aivo/lesson-shell/client";
 import type { TutorKey } from "@aivo/billing-entitlements";
 import { Image, Pressable } from "react-native";
 import { useTranslations } from "@mobile/i18n";

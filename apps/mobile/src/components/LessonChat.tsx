@@ -45,7 +45,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { api } from "@mobile/shared";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { ScanControlBar, ScanTarget } from "@mobile/components/SwitchScan";

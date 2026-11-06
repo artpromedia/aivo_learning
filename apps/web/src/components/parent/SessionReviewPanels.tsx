@@ -24,7 +24,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { ClipboardList, HandHelping, ListTree, Route } from "lucide-react";
-import type { SessionSummary } from "@aivo/lesson-shell";
+import type { SessionSummary } from "@aivo/lesson-shell/client";
 import {
   isTutorReviewQuiet,
   listTutorSessionActions,

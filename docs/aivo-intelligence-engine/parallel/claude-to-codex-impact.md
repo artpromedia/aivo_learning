@@ -6,6 +6,50 @@ Machine-readable requests from Codex to Claude live in
 
 ---
 
+## 2026-11-06 — Contracts 1.7.0: placement areas for every subject (additive, BK-F3)
+
+`@aivo/aivo-intelligence-contracts` is now **1.7.0**. Design:
+`docs/assessment/four-area-discovery/bk-f3-discovery-areas-design.md`.
+Nothing existing changed shape; every artifact `$id` moved to `/1.7.0/`.
+
+- **Wire:** `GET …/profile/family-view` is `family-learning-profile/2.1`.
+  It is the 2.0 view, unchanged field for field, plus `placementAreas`:
+  - `{ version: "placement-areas/1", servedBank, areas[] }`;
+  - one row per subject the server reports, with `subject`, `discoveryArea`,
+    `subdomain?`, `state`, `reason` and `placementSubjectKey`.
+
+  `discovery` is still exactly the four Discovery areas.
+- **Area set:**
+  - the five Discovery subjects (math, reading, writing, speech, social) are
+    always reported, from their own section of `discovery`;
+  - every other subject is reported when the bank the baseline serves now
+    holds placement items for it, or the governing revision holds a
+    placement for it.
+
+  A subject without a row has no state.
+- **Zero-dependency helpers (`discovery.ts`, `family-profile.ts`):**
+  - `derivePlacementAreas`: THE rule. The server uses it, and so does a
+    client reading a 2.0 or 1.0 server.
+  - `DISCOVERY_SUBJECT_IDS`, `placementAreaSourceOf`.
+  - `PLACEMENT_AREA_REASONS`: the coverage reasons plus `placement_evidence`
+    and `no_placement_yet`.
+  - `PLACEMENT_AREA_GROUPS` / `placementAreaGroupOf`: the five FE-S4 groups.
+  - `isFamilyViewVersion2x`: a 2.x reader reads any 2.y as 2.0.
+- **Zod (`./schema`):**
+  - `placementAreasSchema`;
+  - `familyLearningProfileViewV2_1Schema`, whose rows must equal the rule
+    over the view's own `discovery` and placements;
+  - artifacts `PlacementAreas` and `FamilyLearningProfileViewV2_1`.
+
+  The 2.0 schema and the `FamilyLearningProfileView` artifact are unchanged.
+- **Action for the product lane (FE-S4):**
+  - render subjects from `placementAreasOf(view)`
+    (`apps/web/src/lib/family/learning-profile-model.ts`); a subject it
+    does not return shows no state;
+  - group with `placementAreaGroupOf`;
+  - find a row's level through its `placementSubjectKey`, never through a
+    sibling subject.
+
 ## 2026-09-25 — Contracts 1.6.0: four-area Discovery baseline vocabulary (additive)
 
 `@aivo/aivo-intelligence-contracts` is now **1.6.0** (one additive minor bump,

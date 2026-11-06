@@ -1,6 +1,6 @@
 import styles from "@/app/learner/inner-pages.module.css";
 import { notFound, redirect } from "next/navigation";
-import { getTutorShell } from "@aivo/lesson-shell";
+import { getTutorShell } from "@aivo/lesson-shell/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { TutorPreviewClient } from "@/components/learner/TutorPreviewClient";
 import { getLocale } from "next-intl/server";

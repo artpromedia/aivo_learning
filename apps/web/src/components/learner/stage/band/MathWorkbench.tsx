@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { functionFormula, geometryDimensions, initialMathWork, mathControls, mathRows, notationText, summarizeData, type MathWorkbench as MathConfig, type Notation, type SceneResponse } from "@aivo/content-pack";
-import { parseLocaleNumber } from "@aivo/lesson-shell";
+import { functionFormula, geometryDimensions, initialMathWork, mathControls, mathRows, notationText, summarizeData, type MathWorkbench as MathConfig, type Notation, type SceneResponse } from "@aivo/content-pack/client";
+import { parseLocaleNumber } from "@aivo/lesson-shell/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { WorkbenchFrame, Stepper, LocaleNumberInput } from "../kit";
 import { controlStyle, targetStyle } from "../kit/kitStyles";

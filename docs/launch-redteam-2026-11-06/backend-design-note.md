@@ -82,7 +82,7 @@ No feature flag, deploy, secret or console change is part of this work.
 4. **H-2/H-3.** Presentation fields apply at /start straight from canonical
    rows, before any approval. The review route gained
    `action: "approve_presentation"`, allowed for the primary parent (and
-   reviewers): it stamps `presentation_approved_by/at` (migration 0385) and
+   reviewers): it stamps `presentation_approved_by/at` (migration 0386) and
    NEVER touches `review_status`, placements or `effective_at`; a
    presentation-approved revision feeds the access context's revision tier
    only. Pinned by `test/profile-presentation-approval.test.ts`.
@@ -92,7 +92,7 @@ No feature flag, deploy, secret or console change is part of this work.
 
 ## BD-3 — the curriculum link that exists today
 
-1. **Schema (migration 0386).** `assessment_bank_items` gains
+1. **Schema (migration 0387).** `assessment_bank_items` gains
    `graph_skill_id` + `sub_domain` (`standard_code` existed). New table
    `baseline_skill_evidence` (one row per answered graph-mapped item:
    outcome correct/incorrect/skipped + difficulty + standard code), with the

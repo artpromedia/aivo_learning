@@ -1,8 +1,8 @@
 import * as React from "react";
 import { Pressable, Text as NativeText, TextInput as NativeTextInput, View, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from "react-native";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
-import type { DomainSurfaceVariant } from "@aivo/lesson-shell";
-import { domainLevelForMode, domainSurfaceVariant } from "@aivo/lesson-shell";
+import type { DomainSurfaceVariant } from "@aivo/lesson-shell/client";
+import { domainLevelForMode, domainSurfaceVariant } from "@aivo/lesson-shell/client";
 import { registerFallbackForContentBand, type AgeBand } from "@aivo/learner-ui/presentation";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";

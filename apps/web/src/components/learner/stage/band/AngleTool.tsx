@@ -20,8 +20,8 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { ClientSceneSpec } from "@aivo/content-pack";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientSceneSpec } from "@aivo/content-pack/client";
+import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { REGISTER_PROFILES, registerFallbackForContentBand, type AgeBand } from "@aivo/learner-ui/presentation";
 import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import { cn } from "@/lib/cn";

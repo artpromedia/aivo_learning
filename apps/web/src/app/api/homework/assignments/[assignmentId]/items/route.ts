@@ -19,7 +19,7 @@ import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";
 import { and, asc, eq } from "drizzle-orm";
 import { webHomeworkItemProgress } from "@/server/db/schema";
-import { isHomeworkItemState, type HomeworkItemProgress } from "@aivo/lesson-shell";
+import { isHomeworkItemState, type HomeworkItemProgress } from "@aivo/lesson-shell/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

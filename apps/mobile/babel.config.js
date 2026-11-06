@@ -17,6 +17,12 @@ module.exports = function babelConfig(api) {
             // Canonical locale registry (zero-dependency source): the same single source of
             // truth the web app and backend services consume, aliased to source so Metro
             // transpiles it like any other app file (mirrors the @messages pattern).
+            // The numerals subpath first: module-resolver takes the first key that
+            // matches, and the bare entry points at a FILE, so it would rewrite
+            // "@aivo/i18n-contract/numerals" to ".../src/index/numerals". K-T3's
+            // locale numeral parser is reached through lesson-shell and content-pack
+            // client code; its only dependency is the i18n-contract root.
+            "@aivo/i18n-contract/numerals": "../../packages/i18n-contract/src/numerals",
             "@aivo/i18n-contract": "../../packages/i18n-contract/src/index",
             "@aivo/aivo-intelligence-contracts": "../../packages/aivo-intelligence-contracts/src/index",
             // Client-side workspace packages the shared apps/web/src code imports.
@@ -32,11 +38,20 @@ module.exports = function babelConfig(api) {
             "@aivo/grade-placement": "../../packages/grade-placement/src/index",
             // Learner Stage: the pure scene engine + the SceneSpec contract,
             // mapped to their source DIRECTORIES so subpath imports
-            // (@aivo/content-pack/scene-spec, @aivo/stage-engine/scene-engine)
-            // resolve. Never import the bare @aivo/content-pack index in RN
-            // code - it pulls node:crypto via the pack-digest module.
+            // (@aivo/content-pack/client, @aivo/content-pack/scene-spec,
+            // @aivo/stage-engine/scene-engine) resolve. Never import the bare
+            // @aivo/content-pack index in RN code: it loads the seeded packs,
+            // the skill-graph seeds and the pack-digest module. Mobile code
+            // uses @aivo/content-pack/client, and metro.server-only.js fails
+            // the Metro export if a server-only module is reached (BK-F1).
             "@aivo/content-pack": "../../packages/content-pack/src",
             "@aivo/stage-engine": "../../packages/stage-engine/src",
+            // The client entry first: module-resolver takes the first key that
+            // matches, and the bare entry below points at a FILE, so it would
+            // rewrite "@aivo/lesson-shell/client" to ".../src/index/client".
+            // The bare root carries the lesson template registry and the
+            // answer key; mobile code imports the client entry (BK-F1).
+            "@aivo/lesson-shell/client": "../../packages/lesson-shell/src/client",
             "@aivo/lesson-shell": "../../packages/lesson-shell/src/index",
             "@aivo/pedagogy": "../../packages/pedagogy/src/index",
             // Pure scoring functions; its only runtime dependency is the already-aliased intelligence contract.

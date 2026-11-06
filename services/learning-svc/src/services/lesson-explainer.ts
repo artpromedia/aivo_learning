@@ -70,6 +70,7 @@ import {
   recordExplainerComposeFailure,
   recordExplainerPlayback,
 } from "../lib/metrics.js";
+import { decideServingLocale, lessonSubjectsFor } from "./instructional-locale.js";
 
 export const LESSON_EXPLAINER_MODE_ENV = "AIVO_LESSON_EXPLAINER_MODE";
 export const LESSON_EXPLAINER_KILL_ENV = "AIVO_KILL_LESSON_EXPLAINERS";
@@ -246,14 +247,23 @@ export interface EnsureExplainerArgs {
 
 /**
  * The locale a composed storyboard may be stamped with: the requested one
- * when the composer can author it, English otherwise. Exported so the clamp
- * is testable without composing an asset.
+ * when the tutor's subject(s) are certified in it (K-T0, the same
+ * per-subject gate as the prepare state) AND the composer can author it,
+ * English otherwise. `SUPPORTED_EXPLAINER_LOCALES` is a fact about the
+ * composer, not a certification, so it stays as a second clamp. Without a
+ * tutor the locale must be certified for every subject. Exported so the
+ * clamp is testable without composing an asset.
  */
-export function explainerLocaleFor(requested: string | null | undefined): string {
-  const normalized = String(requested ?? "").trim().toLowerCase();
-  return (SUPPORTED_EXPLAINER_LOCALES as readonly string[]).includes(normalized)
-    ? normalized
-    : "en";
+export function explainerLocaleFor(
+  requested: string | null | undefined,
+  tutorSlug?: string | null,
+): string {
+  const gated = decideServingLocale({
+    path: "explainer_profile",
+    requestedLocale: String(requested ?? "").trim().toLowerCase(),
+    subjects: tutorSlug === undefined ? undefined : lessonSubjectsFor(tutorSlug),
+  }).servedLocale;
+  return (SUPPORTED_EXPLAINER_LOCALES as readonly string[]).includes(gated) ? gated : "en";
 }
 
 /**
@@ -289,7 +299,7 @@ export function safeExplainerProfile(args: {
     // cache serve English to everyone who asked for that language while
     // claiming otherwise. The chrome localizes and the offer states the
     // content language honestly (design §26).
-    locale: explainerLocaleFor(args.locale),
+    locale: explainerLocaleFor(args.locale, args.tutorSlug),
     tutorSlug: args.tutorSlug,
     accessibility: {
       audioDescriptionPreferred: Boolean(args.accessibility?.audioDescriptionPreferred),

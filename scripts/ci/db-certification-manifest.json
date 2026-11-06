@@ -110,6 +110,10 @@
           "minCases": 2
         },
         {
+          "file": "test/bk-f2-mastery-catalogue-fields.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "test/brain-approval-sync.test.ts",
           "minCases": 2
         },
@@ -976,6 +980,10 @@
           "minCases": 3
         },
         {
+          "file": "tests/bk-f2-readable-skills.test.ts",
+          "minCases": 7
+        },
+        {
           "file": "tests/whole-learner-not-yet-route.test.ts",
           "minCases": 2
         },
@@ -1318,6 +1326,10 @@
         {
           "file": "tests/whole-learner-item-bank-policy-topic.test.ts",
           "minCases": 1
+        },
+        {
+          "file": "tests/domain-item-list-route.test.ts",
+          "minCases": 11
         }
       ]
     },
@@ -1753,6 +1765,10 @@
         {
           "file": "test/ix04-lms-assessment-event.test.ts",
           "minCases": 9
+        },
+        {
+          "file": "test/placement-area-bank.test.ts",
+          "minCases": 5
         }
       ]
     }

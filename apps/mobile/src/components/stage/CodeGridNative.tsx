@@ -13,7 +13,7 @@ import { AccessibilityInfo, Pressable, StyleSheet, Text, View, findNodeHandle } 
 // Subpath imports only (babel.config.js): the bare content-pack index pulls node:crypto.
 import { codeGridOf, simulateCodePlan, type CodeDirection } from "@aivo/content-pack/scene-answer";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
-import type { AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";

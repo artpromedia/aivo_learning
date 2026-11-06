@@ -1,6 +1,6 @@
 {
-  "$id": "https://contracts.aivolearning.com/1.6.0/SubjectMeasurement.schema.json",
-  "contractVersion": "1.6.0",
+  "$id": "https://contracts.aivolearning.com/1.7.0/SubjectMeasurement.schema.json",
+  "contractVersion": "1.7.0",
   "$ref": "#/definitions/SubjectMeasurement",
   "definitions": {
     "SubjectMeasurement": {
@@ -412,6 +412,10 @@
                 "enrolled_grade_ladder",
                 "legacy_unrecorded"
               ]
+            },
+            "measuredInLanguage": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
             }
           },
           "required": [

@@ -2,7 +2,7 @@ import { useScienceTranslations } from "../mathMessagesNative";
 import * as React from "react";
 import { View } from "react-native";
 import Svg, { Line, Path, Rect, Text as SvgText } from "react-native-svg";
-import { SCIENCE_UNIT_NOTATION } from "@aivo/lesson-shell";
+import { SCIENCE_UNIT_NOTATION } from "@aivo/lesson-shell/client";
 import { KitNativeButton } from "../../kit/kitNativeUi";
 import {
   NativeScienceCheck,

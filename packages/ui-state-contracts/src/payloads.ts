@@ -42,6 +42,12 @@ export interface BaselineSubjectPlacement {
   confidence: number | null;
   /** independent + supported items the run served for this subject. */
   itemsSeen: number;
+  /**
+   * K-T4: the language this subject was measured in ("en", "es", …); "en"
+   * for a baseline finalized before K-T4; null when the subject was never
+   * measured and on SEL/Speech rows.
+   */
+  measuredInLanguage: string | null;
 }
 
 export interface BaselinePlacementsPayload {
@@ -58,14 +64,15 @@ export const FIXTURE_BASELINE_PLACEMENTS: BaselinePlacementsPayload = {
   gradeBand: "4",
   baselineCompletedAt: "2026-10-01T15:04:05.000Z",
   placements: [
-    { subjectKey: "math", tutorSlug: "nova", status: "placed", deliveryBand: "3", confidence: 0.72, itemsSeen: 9 },
-    { subjectKey: "reading", tutorSlug: "sage", status: "placed", deliveryBand: "4", confidence: 0.68, itemsSeen: 8 },
-    { subjectKey: "writing", tutorSlug: "sage", status: "insufficient_items", deliveryBand: "4", confidence: null, itemsSeen: 2 },
-    { subjectKey: "science", tutorSlug: "spark", status: "placed", deliveryBand: "4", confidence: 0.61, itemsSeen: 6 },
-    { subjectKey: "coding", tutorSlug: "pixel", status: "not_measured", deliveryBand: "4", confidence: null, itemsSeen: 0 },
+    // K-T4: math measured in Spanish (its items reviewed in es); the others in English.
+    { subjectKey: "math", tutorSlug: "nova", status: "placed", deliveryBand: "3", confidence: 0.72, itemsSeen: 9, measuredInLanguage: "es" },
+    { subjectKey: "reading", tutorSlug: "sage", status: "placed", deliveryBand: "4", confidence: 0.68, itemsSeen: 8, measuredInLanguage: "en" },
+    { subjectKey: "writing", tutorSlug: "sage", status: "insufficient_items", deliveryBand: "4", confidence: null, itemsSeen: 2, measuredInLanguage: "en" },
+    { subjectKey: "science", tutorSlug: "spark", status: "placed", deliveryBand: "4", confidence: 0.61, itemsSeen: 6, measuredInLanguage: "en" },
+    { subjectKey: "coding", tutorSlug: "pixel", status: "not_measured", deliveryBand: "4", confidence: null, itemsSeen: 0, measuredInLanguage: null },
     // SEL/Speech: governed observation evidence only — never a band, never a θ.
-    { subjectKey: "social", tutorSlug: "harmony", status: "observation", deliveryBand: null, confidence: null, itemsSeen: 0 },
-    { subjectKey: "speech", tutorSlug: "echo", status: "not_measured", deliveryBand: null, confidence: null, itemsSeen: 0 },
+    { subjectKey: "social", tutorSlug: "harmony", status: "observation", deliveryBand: null, confidence: null, itemsSeen: 0, measuredInLanguage: null },
+    { subjectKey: "speech", tutorSlug: "echo", status: "not_measured", deliveryBand: null, confidence: null, itemsSeen: 0, measuredInLanguage: null },
   ],
 };
 

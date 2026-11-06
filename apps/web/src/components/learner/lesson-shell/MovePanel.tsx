@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Star } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "./identity";
 

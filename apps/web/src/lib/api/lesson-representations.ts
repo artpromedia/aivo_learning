@@ -1,4 +1,4 @@
-import { RESPONSE_METHODS, type ClientStep } from "@aivo/lesson-shell";
+import { RESPONSE_METHODS, type ClientStep } from "@aivo/lesson-shell/client";
 import { z } from "zod";
 import { clientStepSchema } from "@/lib/lesson-shell/clientStepSchema";
 import { dual } from "./lesson-shell";

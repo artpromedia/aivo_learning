@@ -5,9 +5,9 @@
  *   POST /api/assessments/learner/:learnerId/profile/revisions/:revisionId/acknowledge
  *
  * Wire twin of services/assessment-svc/src/routes/family-learning-profile.ts
- * (served as "family-learning-profile/2.0"; a 1.0 server still parses — see
- * family-learning-profile.server-wire.test.ts, which reads the projector's
- * own golden payload), reached through the BFF
+ * (served as "family-learning-profile/2.1"; 2.0 and 1.0 servers still parse —
+ * see family-learning-profile.server-wire.test.ts, which reads the
+ * projector's own golden payloads), reached through the BFF
  * assessment proxy with the caller's own identity. Three separations the
  * server enforces and this client never blurs:
  *   - the MEASURED placement is immutable here — no write on this wire can
@@ -23,6 +23,10 @@
  * Speech/SEL sections and Discovery coverage are read through the structural
  * parsers at the bottom of this file, so a web/server version skew degrades
  * to a typed "not yet" state, never a crash or a fabricated section.
+ *
+ * family-learning-profile/2.1 (BK-F3) adds ONE field, `placementAreas` (one
+ * row per reported subject), read through `parsePlacementAreas`; every 2.0
+ * field is unchanged, so a 2.0 reader reads a 2.1 view as 2.0.
  */
 import {
   COMMUNICATION_DIMENSION_KEYS,
@@ -34,11 +38,15 @@ import {
   DISCOVERY_BUNDLE_STATUSES,
   ELA_SUBDOMAIN_KEYS,
   MEASURE_KINDS,
+  PLACEMENT_AREAS_VERSION,
+  PLACEMENT_AREA_REASONS,
   REPORTED_COMMUNICATION_SOURCE_ROLES,
   SEL_SETTINGS,
   SEL_SKILL_KEYS,
   SEL_SOURCE_ROLES,
+  SUBJECT_IDS,
   findAcademicKeyPaths,
+  placementAreaSourceOf,
   type CommunicationDimension,
   type CommunicationProfile,
   type DiscoveryAreaCoverage,
@@ -49,6 +57,9 @@ import {
   type FamilyAcademicPlacement as FamilyAcademicPlacementV1Wire,
   type FamilyAcademicPlacementV2 as FamilyAcademicPlacementV2Wire,
   type FamilyLearningProfileViewV2 as FamilyLearningProfileViewV2Wire,
+  type FamilyLearningProfileViewV2_1 as FamilyLearningProfileViewV2_1Wire,
+  type PlacementArea,
+  type PlacementAreas,
   type ReportedCommunication,
   type SelProfile,
   type SelSkill,
@@ -139,6 +150,11 @@ export interface FamilyLearningProfileView {
   assessment?: FamilyLearningProfileViewV2Wire["assessment"];
   newerRevisions?: FamilyLearningProfileViewV2Wire["newerRevisions"];
   authorization?: FamilyLearningProfileViewV2Wire["authorization"];
+
+  // ---- family-learning-profile/2.1 (absent on a 2.0 / 1.0 server) ---------
+  /** 2.1: one row per reported subject. Never read raw — `parsePlacementAreas`
+   *  / the model's `placementAreasOf`; a subject without a row has no state. */
+  placementAreas?: FamilyLearningProfileViewV2_1Wire["placementAreas"];
 }
 
 const SVC = "assessment";
@@ -429,6 +445,73 @@ export function parseDiscoveryCoverage(input: unknown): ParsedDiscoveryCoverage 
   };
   if (isCount(input.pausedAfterSection)) coverage.pausedAfterSection = input.pausedAfterSection;
   return coverage;
+}
+
+function parsePlacementArea(raw: unknown): PlacementArea | null {
+  if (
+    !isObj(raw) ||
+    !isOneOf(SUBJECT_IDS, raw.subject) ||
+    !isOneOf(COVERAGE_STATES, raw.state) ||
+    !isOneOf(PLACEMENT_AREA_REASONS, raw.reason) ||
+    !(raw.placementSubjectKey === null || (isStr(raw.placementSubjectKey) && raw.placementSubjectKey.length > 0))
+  ) {
+    return null;
+  }
+  // The area must be the one the contracts assign the subject: a row naming
+  // another area (science as Math, social studies as SEL) is malformed.
+  const source = placementAreaSourceOf(raw.subject);
+  if (raw.discoveryArea !== (source?.area ?? null) || raw.subdomain !== source?.subdomain) return null;
+  const area: PlacementArea = {
+    subject: raw.subject,
+    discoveryArea: source?.area ?? null,
+    state: raw.state,
+    reason: raw.reason,
+    placementSubjectKey: raw.placementSubjectKey,
+  };
+  if (source?.subdomain) area.subdomain = source.subdomain;
+  return area;
+}
+
+/**
+ * Placement areas (contracts `PlacementAreas`, family-learning-profile/2.1).
+ * The envelope must be well formed and name the rule this client knows
+ * (`placement-areas/1`), or the whole value is refused (null) and the model
+ * derives what the server reported elsewhere. Rows are kept once per subject
+ * (the first wins), in SUBJECT_IDS order; an unknown subject, a wrong area or
+ * a malformed row is dropped with a console warning — never rendered, and
+ * never replaced by a guess.
+ */
+export function parsePlacementAreas(input: unknown): PlacementAreas | null {
+  if (input === undefined || input === null) return null;
+  const bank = isObj(input) ? input.servedBank : undefined;
+  if (
+    !isObj(input) ||
+    input.version !== PLACEMENT_AREAS_VERSION ||
+    !Array.isArray(input.areas) ||
+    !(bank === null || (isObj(bank) && isStr(bank.bankId) && isStr(bank.bankVersion)))
+  ) {
+    warnWire("ignoring a malformed placement-areas envelope");
+    return null;
+  }
+  const bySubject = new Map<string, PlacementArea>();
+  for (const raw of input.areas) {
+    const area = parsePlacementArea(raw);
+    const subject = isObj(raw) ? raw.subject : undefined;
+    if (!area) {
+      warnWire(`ignoring malformed placement area ${wireKey(subject)}`);
+      continue;
+    }
+    if (bySubject.has(area.subject)) {
+      warnWire(`ignoring duplicate placement area ${wireKey(subject)}`);
+      continue;
+    }
+    bySubject.set(area.subject, area);
+  }
+  return {
+    version: PLACEMENT_AREAS_VERSION,
+    servedBank: bank === null ? null : { bankId: (bank as { bankId: string }).bankId, bankVersion: (bank as { bankVersion: string }).bankVersion },
+    areas: SUBJECT_IDS.flatMap((s) => (bySubject.has(s) ? [bySubject.get(s)!] : [])),
+  };
 }
 
 function parseDimension(raw: unknown): CommunicationDimension | null {

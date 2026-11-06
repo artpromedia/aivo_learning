@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Text, View } from "react-native";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
-import { createCanvasCursor, describeCanvasState, moveCanvasCursor } from "@aivo/lesson-shell";
+import { createCanvasCursor, describeCanvasState, moveCanvasCursor } from "@aivo/lesson-shell/client";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import { KitNativeButton, useKitTranslations } from "./kitNativeUi";
 

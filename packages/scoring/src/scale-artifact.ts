@@ -90,9 +90,17 @@ export interface ScaleArtifactApplicabilityRules {
   estimatorVersions: string[];
   /** Enrolled-grade population the study covered (inclusive). */
   enrolledGrades: { min: GradeBand; max: GradeBand };
-  /** Content languages covered; null = not language-specific. */
+  /**
+   * Content languages covered. null = the study did not name a language:
+   * it covers the source language ("en") only. A measurement in any other
+   * language needs an artifact that lists it — a θ-to-scale study is never
+   * pooled across languages (K-T4).
+   */
   contentLanguages: string[] | null;
 }
+
+/** The authored source language: the only language an artifact with `contentLanguages: null` covers. */
+export const SCALE_SOURCE_CONTENT_LANGUAGE = "en";
 
 export interface ScaleArtifactMethod {
   kind: string;
@@ -471,6 +479,10 @@ export function scaleArtifactApplicabilityProblems(
   }
   const languages = rules.contentLanguages;
   if (languages !== null && (ctx.contentLanguage === null || !languages.includes(ctx.contentLanguage))) {
+    problems.push("content_language_not_covered");
+  } else if (languages === null && ctx.contentLanguage !== null && ctx.contentLanguage !== SCALE_SOURCE_CONTENT_LANGUAGE) {
+    // K-T4: an artifact that names no language was studied in the source
+    // language; it never lends that study to a measurement in another.
     problems.push("content_language_not_covered");
   }
   const now = ctx.now.getTime();

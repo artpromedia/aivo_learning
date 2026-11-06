@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useSelectThenPlace } from "@aivo/learner-ui";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
-import type { SortAssignments } from "@aivo/lesson-shell";
+import type { SortAssignments } from "@aivo/lesson-shell/client";
 import { controlStyle, registerTarget, targetStyle } from "./kitStyles";
 
 export interface SortItem {

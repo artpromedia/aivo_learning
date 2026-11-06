@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import type { SceneBandActivity } from "@aivo/content-pack";
-import { punnettCells } from "@aivo/content-pack";
+import type { SceneBandActivity } from "@aivo/content-pack/client";
+import { punnettCells } from "@aivo/content-pack/client";
 import { P4ActivityWorkbench, type P4ActivityWorkbenchProps } from "./P4ActivityWorkbench";
 import { P4Panel, P4Select, type P4ModelProps } from "./P4ModelKit";
 

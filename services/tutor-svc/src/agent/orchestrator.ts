@@ -52,6 +52,8 @@ import { WRITE_TOOL_SCHEMAS } from "./write-tools.js";
 import { MEMORY_TOP_K, REMEMBER_TOOL_SCHEMA, renderMemoryContext } from "./memory.js";
 import { renderSelPhraseBankBlock } from "./sel-phrase-bank.js";
 import { deriveRung, guardChildReply, VALIDATOR_VERSION } from "../lib/answer-withholding.js";
+import { checkReplyLanguage, responseLanguageField } from "../lib/response-language.js";
+import type { SupportedLocale } from "@aivo/i18n-contract";
 import { CATALOGUE_BREAK_PREVIEW_NOTE } from "../lib/curriculum-context.js";
 
 const logger = createLogger("tutor-svc.agent");
@@ -866,6 +868,12 @@ export class AgentOrchestrator {
      * retried or duplicated answer can never buy a second decision.
      */
     receipt?: TurnReceipt;
+    /**
+     * K-T3: the lesson's response language named on the turn request
+     * (supported locales only). Forwarded to ai-svc only when not English;
+     * the learner-visible reply is checked against it and the verdict logged.
+     */
+    responseLanguage?: SupportedLocale | null;
   }): Promise<TurnResult | { error: string; status: 403 | 404 | 409 }> {
     const now = this.deps.now ?? Date.now;
     const started = now();
@@ -992,6 +1000,7 @@ export class AgentOrchestrator {
     receipt?: TurnReceipt;
     voiceCapture?: VoiceCaptureContext;
     learnerAuthorization?: string;
+    responseLanguage?: SupportedLocale | null;
     session: AgentSessionRow;
     state: AgentSessionState;
     consumedReceipts: string[];
@@ -1436,6 +1445,7 @@ export class AgentOrchestrator {
           delivery_level: state.deliveryLevel,
           functioning_level: state.negotiatedLevel,
           locale: localePref,
+          ...responseLanguageField(input.responseLanguage ?? null),
         });
       } catch (err) {
         ladderRecord.failure(err instanceof Error ? err.message : String(err));
@@ -1542,6 +1552,15 @@ export class AgentOrchestrator {
         codes: withheld.codes,
       });
     }
+    // K-T3: record (never enforce) whether the learner-visible text is in the
+    // named response language.
+    const visibleField = LEARNER_VISIBLE_FIELDS[withheld.action.kind];
+    checkReplyLanguage(
+      (event) => logger.info("model_response_language", { sessionId: input.sessionId, ...event }),
+      "tutor_agent",
+      input.responseLanguage ?? null,
+      visibleField ? withheld.action[visibleField] : undefined,
+    );
     return finish(`accepted:${aiResult.action.kind}`, {
       kind: "action",
       action: withheld.action,

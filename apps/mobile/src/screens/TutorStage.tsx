@@ -5,8 +5,8 @@ import { AppState, View, Text, Pressable, ActivityIndicator, StyleSheet } from "
 import { C, FONT, RADIUS, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Tutor } from "@mobile/shared";
-import { getTutorShell } from "@aivo/lesson-shell";
-import type { ResponseMethod, TutorShellIdentity } from "@aivo/lesson-shell";
+import { getTutorShell } from "@aivo/lesson-shell/client";
+import type { ResponseMethod, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { LOCALE_NATIVE_NAMES } from "@aivo/i18n-contract";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";

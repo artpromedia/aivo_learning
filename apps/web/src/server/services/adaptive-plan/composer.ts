@@ -20,8 +20,8 @@ import { readDayContext } from "./dayContext";
  * Correctness keys stay server-side (answer-leakage negative test).
  */
 import { and, desc, eq, isNull, lte } from "drizzle-orm";
-import { getTutorShell } from "@aivo/lesson-shell";
-import type { Step } from "@aivo/lesson-shell";
+import { getTutorShell } from "@aivo/lesson-shell/server";
+import type { Step } from "@aivo/lesson-shell/server";
 import type {
   ReviewCheckVM,
   ReviewOutcome,

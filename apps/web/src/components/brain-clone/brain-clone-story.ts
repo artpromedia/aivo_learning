@@ -17,7 +17,7 @@
  * meter, and no state read. See `BrainCloneStory.tsx` for the honest-framing guards.
  */
 
-import { listTutorShells } from "@aivo/lesson-shell";
+import { listTutorShells } from "@aivo/lesson-shell/client";
 
 /* ------------------------------------------------------------------------------------------------
  * Scenes (window.OM_SCENES, playback mode "loop")

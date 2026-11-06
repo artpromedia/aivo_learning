@@ -29,6 +29,7 @@ import {
   evaluateSceneAnswer,
   interpretNumeric,
   type NumericInterpretation,
+  type NumeralLocaleContext,
   type SceneResponse,
 } from "@aivo/content-pack/scene-answer";
 import type { Choice, Step } from "./types.js";
@@ -70,6 +71,12 @@ export interface ScoreInput {
    * Absent/false keeps the original ladder exactly.
    */
   answerExposed?: boolean;
+  /**
+   * K-T3: the expected answer's locale (the served lesson's instruction
+   * language) and the learner's response language. Typed numbers are read in
+   * the answer locale. Absent or English keeps every rule exactly as before.
+   */
+  numeralLocale?: NumeralLocaleContext;
 }
 
 export type ResponseInterpretation =
@@ -147,12 +154,12 @@ export function correctChoiceIndexes(choices: Choice[] | undefined): number[] {
   return (choices ?? []).flatMap((c, i) => (c.correct ? [i] : []));
 }
 
-function isAnswerCorrect(step: Step, answer: RawAnswer): boolean {
+function isAnswerCorrect(step: Step, answer: RawAnswer, locale?: NumeralLocaleContext): boolean {
   // Scene-backed steps (any kind): the scene's deterministic answer rule
   // wins whenever the renderer submitted a scene response.
   if (step.scene && answer.sceneResponse) {
     return (
-      evaluateSceneAnswer(step.scene, answer.sceneResponse) !== "incorrect"
+      evaluateSceneAnswer(step.scene, answer.sceneResponse, locale) !== "incorrect"
     );
   }
   switch (step.kind) {
@@ -183,7 +190,7 @@ function isAnswerCorrect(step: Step, answer: RawAnswer): boolean {
       // Stage already checked; a model is never consulted.
       if (!step.scene) return false;
       return (
-        evaluateSceneAnswer(step.scene, answer.sceneResponse ?? {}) !==
+        evaluateSceneAnswer(step.scene, answer.sceneResponse ?? {}, locale) !==
         "incorrect"
       );
     }
@@ -293,6 +300,7 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
       answer.sceneResponse?.value,
       rule.kind,
       rule.numericGrammar,
+      input.numeralLocale,
     );
     if (parsed.status !== "valid") {
       return {
@@ -308,7 +316,7 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
       };
     }
   }
-  const correct = isAnswerCorrect(step, answer);
+  const correct = isAnswerCorrect(step, answer, input.numeralLocale);
 
   // Gentle tutors (Echo, Vigor, Harmony): speak and movement submissions
   // always land as accepted — half-weight mastery, a star, and never a
@@ -474,6 +482,7 @@ export function scoreAnswer(input: ScoreInput): ScoreOutcome {
           input.answer.sceneResponse?.value,
           rule.kind,
           rule.numericGrammar,
+          input.numeralLocale,
         )
       : undefined;
   return {

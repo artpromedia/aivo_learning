@@ -2,7 +2,7 @@ import * as React from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations, type TFn } from "@mobile/i18n";

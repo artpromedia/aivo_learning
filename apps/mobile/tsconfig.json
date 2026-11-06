@@ -24,6 +24,9 @@
       "@aivo/i18n-contract/resolver": [
         "../../packages/i18n-contract/src/resolver"
       ],
+      "@aivo/i18n-contract/numerals": [
+        "../../packages/i18n-contract/src/numerals"
+      ],
       "@aivo/aivo-intelligence-contracts": [
         "../../packages/aivo-intelligence-contracts/src/index"
       ],
@@ -36,6 +39,9 @@
       ],
       "@aivo/scratch-pad": [
         "../../packages/scratch-pad/src/index"
+      ],
+      "@aivo/lesson-shell/client": [
+        "../../packages/lesson-shell/src/client"
       ],
       "@aivo/lesson-shell": [
         "../../packages/lesson-shell/src/index"

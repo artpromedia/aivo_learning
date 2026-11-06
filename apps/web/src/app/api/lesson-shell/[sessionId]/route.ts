@@ -2,7 +2,7 @@
  * GET /api/lesson-shell/:sessionId — fetch a lesson-shell session (script +
  * durable state). Mirrors learning-svc's session read shape.
  */
-import { projectLessonForClient } from "@aivo/lesson-shell";
+import { projectLessonForClient } from "@aivo/lesson-shell/server";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";

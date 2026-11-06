@@ -41,7 +41,7 @@ import {
   type LayoutChangeEvent,
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import type { HomeworkHintStepSpec, HomeworkItemState } from "@aivo/lesson-shell";
+import type { HomeworkHintStepSpec, HomeworkItemState } from "@aivo/lesson-shell/client";
 import type { HomeworkChatMessage } from "@/lib/contracts/types";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { ScanControlBar } from "@mobile/components/SwitchScan";

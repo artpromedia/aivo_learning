@@ -38,7 +38,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { Lightbulb, Play, Sparkles } from "lucide-react";
-import { getTutorShell } from "@aivo/lesson-shell";
+import { getTutorShell } from "@aivo/lesson-shell/client";
 import { SessionChip, TutorAvatar } from "@aivo/learner-ui";
 import type { MissionDTO, MissionWhyKey } from "@/lib/api/learner-home";
 import { trackLearnerEvent } from "@/lib/learner-analytics";

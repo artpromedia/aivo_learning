@@ -23,6 +23,7 @@
     "@aivo/answer-withholding": "workspace:*",
     "@aivo/billing-entitlements": "workspace:*",
     "@aivo/brand": "workspace:*",
+    "@aivo/content-pack": "workspace:*",
     "@aivo/db": "workspace:*",
     "@aivo/enterprise-core": "workspace:*",
     "@aivo/entitlement-runtime": "workspace:*",

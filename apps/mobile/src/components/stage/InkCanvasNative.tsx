@@ -29,7 +29,7 @@ import {
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
-import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { ScanTarget } from "@mobile/components/SwitchScan";

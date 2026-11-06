@@ -19,7 +19,7 @@
  * no inferred pedagogy, no fabricated attribution.
  */
 import { and, desc, eq, inArray } from "drizzle-orm";
-import { getTutorShell, type LessonShellState, type Lesson, type StepOutcome } from "@aivo/lesson-shell";
+import { getTutorShell, type LessonShellState, type Lesson, type StepOutcome } from "@aivo/lesson-shell/server";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 // Type-only: the projection stays importable (and unit-testable) without

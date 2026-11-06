@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
-import { stepperReducer } from "@aivo/lesson-shell";
+import { stepperReducer } from "@aivo/lesson-shell/client";
 import { controlStyle, registerTarget } from "./kitStyles";
 
 export interface StepperProps {

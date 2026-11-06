@@ -27,7 +27,7 @@ import type {
   OversightSection,
   OversightSubjectCard,
   SubjectOversight,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/client";
 import type { Result } from "@/lib/contracts/types";
 import { useResult } from "@/lib/api/useResult";
 import { LEARNER_ACCESS_DENIED } from "@/lib/api/wire/transport";

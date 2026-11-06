@@ -8,7 +8,7 @@ import { api } from "@mobile/shared";
 import type { HomeworkAssignment } from "@mobile/shared";
 import { homeworkProblemNumber, type HomeworkChatMessage, type HomeworkProblem, type HomeworkSessionStart } from "@/lib/contracts/types";
 import { getTutorKeyForTutorSku, isTutorSku } from "@aivo/billing-entitlements";
-import { ladderForProblem, TUTOR_SHELLS, type TutorShellDefinition } from "@aivo/lesson-shell";
+import { ladderForProblem, TUTOR_SHELLS, type TutorShellDefinition } from "@aivo/lesson-shell/client";
 import { useApp, useRouteIntent, useRouteCommand, useSessionUserId } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";

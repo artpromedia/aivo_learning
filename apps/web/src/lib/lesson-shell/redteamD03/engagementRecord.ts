@@ -1,4 +1,4 @@
-import type { SessionSummary } from "@aivo/lesson-shell";
+import type { SessionSummary } from "@aivo/lesson-shell/client";
 import {
   pauseLessonShellSession,
   sendLessonShellEventDurable,

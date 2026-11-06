@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
-import { createSimControlsState, describeSimState, simControlsReducer } from "@aivo/lesson-shell";
+import { createSimControlsState, describeSimState, simControlsReducer } from "@aivo/lesson-shell/client";
 import { controlStyle, registerTarget } from "./kitStyles";
 
 export interface SimControlsProps {

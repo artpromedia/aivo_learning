@@ -7,7 +7,7 @@ import {
   parseChemNotation,
   parseLocaleNumber,
   speakFormula,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/client";
 import { DataTableChart } from "../../kit/DataTableChart";
 import { LocaleNumberInput } from "../../kit/LocaleNumberInput";
 import { ScanSlider } from "../../kit/ScanSlider";

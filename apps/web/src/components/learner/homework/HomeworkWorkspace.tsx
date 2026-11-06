@@ -37,7 +37,7 @@ import {
   ladderForProblem,
   type HomeworkItemState,
   type TutorShellDefinition,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/client";
 import { StateBanner, useReducedMotion } from "@aivo/learner-ui";
 import { homeworkProblemNumber, type HomeworkChatMessage, type HomeworkProblem, type HomeworkSessionStart } from "@/lib/contracts/types";
 import type { LearnerSupportProfile } from "@/components/home/contract";

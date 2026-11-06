@@ -11,7 +11,7 @@
  */
 import { getTranslations, getFormatter } from "next-intl/server";
 import { isReadable } from "@aivo/admin-contracts";
-import { listTutorShells } from "@aivo/lesson-shell";
+import { listTutorShells } from "@aivo/lesson-shell/server";
 import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import { buildConsentRollup, buildTutorReadinessGrid } from "@/lib/admin-dashboard/school-builders";
 import { readSchoolServeSources } from "@/lib/admin-dashboard/sources/school-serve";

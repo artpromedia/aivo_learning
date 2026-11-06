@@ -83,7 +83,7 @@ export const learnerAdaptiveProfiles = pgTable(
     reviewedAt: timestamp("reviewed_at"),
     reviewNote: text("review_note"),
     /**
-     * PRESENTATION-FIELD approval (migration 0385; BD-2 / owner decision
+     * PRESENTATION-FIELD approval (migration 0386; BD-2 / owner decision
      * H-3): the primary parent may approve a revision's presentation fields
      * (read-aloud, AAC, response method, pacing, sensory) so homeschool
      * families without a school reviewer still get accommodations. A separate

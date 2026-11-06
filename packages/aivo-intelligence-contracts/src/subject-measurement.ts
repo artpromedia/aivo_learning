@@ -174,6 +174,13 @@ export interface SubjectMeasurementLineage {
   bankContentHash: string | null;
   seed: number;
   seedSource: MeasurementSeedSource;
+  /**
+   * K-T4: the language the subject's items were served in (BCP-47 base
+   * code, e.g. "en", "es"). A measurement never mixes languages within a
+   * subject. Absent on records written before K-T4 — every baseline then was
+   * built in English (`contentLanguage: "en"` in every snapshot builder).
+   */
+  measuredInLanguage?: string;
 }
 
 /** SERVER-SIDE persisted record; θ/SE never go on family wires. */

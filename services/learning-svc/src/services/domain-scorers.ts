@@ -23,6 +23,7 @@ import {
   type WholeLearnerSchema,
 } from "@aivo/lesson-shell";
 import { scoreRhythmTiming } from "./entry-check/policy.js";
+import { isNonEnglishNumeralContext, localeNumeralsEqual, type NumeralLocaleContext } from "@aivo/i18n-contract/numerals";
 
 /** v2: adds the P8 whole-learner families and the `not_yet` result. */
 export const SCORER_VERSION = "domain-scorer@v2";
@@ -38,7 +39,8 @@ export type DomainScoreResult =
   | "access_barrier";
 
 export interface DomainScorer {
-  (value: unknown, answerKey: Record<string, unknown>): DomainScoreResult;
+  /** `locale` (K-T3): the answer locale and response language; absent = English rules. */
+  (value: unknown, answerKey: Record<string, unknown>, locale?: NumeralLocaleContext): DomainScoreResult;
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -91,8 +93,12 @@ const cadNote: DomainScorer = (value, key) => {
   return submitted === expected ? "correct" : "incorrect";
 };
 
-/** NOVA-RATIO: keyed cells compared with the key's numeric tolerance. */
-const novaRatio: DomainScorer = (value, key) => {
+/**
+ * NOVA-RATIO: keyed cells compared with the key's numeric tolerance. In a
+ * non-English lesson (K-T3) a cell typed as text ("0,5") is read in the
+ * answer locale; an unreadable or ambiguous cell stays incorrect, as before.
+ */
+const novaRatio: DomainScorer = (value, key, locale) => {
   if (!isRecord(value)) return "malformed";
   const cells = isRecord(value.cells) ? (value.cells as Record<string, unknown>) : null;
   const expected = isRecord(key.cells) ? (key.cells as Record<string, unknown>) : null;
@@ -102,6 +108,10 @@ const novaRatio: DomainScorer = (value, key) => {
   for (const [k, exp] of Object.entries(expected)) {
     const got = cells[k];
     if (typeof exp === "number") {
+      if (typeof got === "string" && isNonEnglishNumeralContext(locale)) {
+        if (localeNumeralsEqual(got, exp, locale!, tolerance) !== true) return "incorrect";
+        continue;
+      }
       if (typeof got !== "number" || Math.abs(got - exp) > tolerance) return "incorrect";
     } else if (got !== exp) {
       return "incorrect";

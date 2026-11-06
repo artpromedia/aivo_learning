@@ -8,7 +8,7 @@
 import * as React from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View, findNodeHandle } from "react-native";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
-import type { AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";

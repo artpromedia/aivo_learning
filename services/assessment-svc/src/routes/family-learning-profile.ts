@@ -4,7 +4,8 @@
  * append-only guardian acknowledgement that pins to it.
  *
  *   GET  /api/assessments/learner/:learnerId/profile/family-view
- *        → family-learning-profile/2.0 (contracts FamilyLearningProfileViewV2)
+ *        → family-learning-profile/2.1 (contracts FamilyLearningProfileViewV2_1:
+ *          the 2.0 view plus `placementAreas`, BK-F3)
  *   POST /api/assessments/learner/:learnerId/profile/revisions/:revisionId/acknowledge
  *        { decision: "approved" | "changes_requested" | "context_added", note? }
  *
@@ -24,8 +25,13 @@
  * schema, and serialized through a closed response schema
  * (additionalProperties: false) — a field the projector did not put there
  * cannot reach the wire, and θ / SE / measurement lineage have no field on it.
- * Every 1.0 field keeps its name and type (1.0 clients keep working); the
- * acknowledge wire is unchanged.
+ * Every 1.0 field keeps its name and type (1.0 clients keep working), every
+ * 2.0 field keeps its name, type and meaning (2.0 readers ignore the one 2.1
+ * field, `placementAreas`); the acknowledge wire is unchanged. The placement
+ * areas' bank half comes from the bank the baseline serves now
+ * (services/placement-area-bank.ts); a failed bank read is logged and served
+ * as an unknown area set (`servedBank: null`), never a failed view and never
+ * an invented subject.
  *
  * Deliberately NOT behind AIVO_FEATURE_EVIDENCE_PROFILE_SYNTHESIS: baseline
  * revisions exist and govern instruction with the synthesis feature off.
@@ -45,7 +51,7 @@
 import { FastifyInstance } from "fastify";
 import { createHash } from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
-import { familyLearningProfileViewV2Schema } from "@aivo/aivo-intelligence-contracts/schema";
+import { familyLearningProfileViewV2_1Schema } from "@aivo/aivo-intelligence-contracts/schema";
 import {
   assessmentBundleSnapshots,
   learnerAdaptiveProfiles,
@@ -74,6 +80,7 @@ import {
 } from "../lib/profile-read-authorization.js";
 import { loadMeasuredFromRevision } from "../lib/measured-from-revision.js";
 import { projectFamilyLearningProfile } from "../services/family-profile-projection.js";
+import { loadServedPlacementBank, type ServedPlacementBank } from "../services/placement-area-bank.js";
 
 // The service logger: the app runs Fastify with `logger: false`, so a
 // request logger would drop these drift signals.
@@ -106,7 +113,7 @@ async function acknowledgingGuardian(
 }
 
 
-/* ------------------------ 2.0 serialization schema ---------------------- */
+/* ------------------------ 2.1 serialization schema ---------------------- */
 
 const nullableString = { type: ["string", "null"] } as const;
 const nullableNumber = { type: ["number", "null"] } as const;
@@ -195,17 +202,20 @@ const PLACEMENT_RESPONSE_SCHEMA = closed(
     subdomain: { type: "string" },
     source: { type: "string" },
     baselineScope: { type: "string" },
+    // K-T4: the language the placement was measured in (null = not measured).
+    measuredInLanguage: nullableString,
   },
-  ["subdomain"],
+  ["subdomain", "measuredInLanguage"],
 );
 
 const SEL_SOURCE_SHAPE = { role: { type: "string" }, setting: { type: "string" } } as const;
 
 /**
  * Closed serialization schema for the 200 body — the contracts
- * FamilyLearningProfileViewV2 shape. Fastify's serializer drops any key not
- * declared here, so a value the projector did not put on the wire (θ, SE,
- * lineage, evidence ids) cannot reach it even if a later edit spreads one in.
+ * FamilyLearningProfileViewV2_1 shape (2.0 plus `placementAreas`). Fastify's
+ * serializer drops any key not declared here, so a value the projector did
+ * not put on the wire (θ, SE, lineage, evidence ids) cannot reach it even if
+ * a later edit spreads one in.
  * The 1.0 passthrough fields whose shape is the writer's (access profile,
  * accommodations, gaps, synthesis lists, provenance) stay open, as in 1.0.
  */
@@ -363,6 +373,24 @@ export const FAMILY_VIEW_RESPONSE_SCHEMA = closed({
     newerNonGoverningCount: { type: "integer" },
   }),
   authorization: closed({ audience: { type: "string" }, fingerprint: { type: "string" } }),
+  placementAreas: closed({
+    version: { type: "string" },
+    servedBank: nullable(closed({ bankId: { type: "string" }, bankVersion: { type: "string" } })),
+    areas: {
+      type: "array",
+      items: closed(
+        {
+          subject: { type: "string" },
+          discoveryArea: nullableString,
+          subdomain: { type: "string" },
+          state: { type: "string" },
+          reason: { type: "string" },
+          placementSubjectKey: nullableString,
+        },
+        ["subdomain"],
+      ),
+    },
+  }),
 });
 
 const ERROR_RESPONSE_SCHEMA = {
@@ -490,6 +518,15 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
         .orderBy(desc(learnerProfileAcknowledgements.createdAt))
         .limit(1);
 
+      // The served bank's placement subjects (the placement areas' bank half).
+      // A read failure is an unknown area set, reported — never a failed view.
+      let servedPlacementBank: ServedPlacementBank | null = null;
+      try {
+        servedPlacementBank = await loadServedPlacementBank(db);
+      } catch (err) {
+        logger.warn("family_view_served_bank_unavailable", { revisionId: governing.id, error: (err as Error)?.name ?? "Error" });
+      }
+
       const drift = (event: string) => (issues: unknown, subjectKey?: string) =>
         // Paths and codes only — never the offending values (learner data).
         logger.warn(event, { revisionId: governing.id, ...(subjectKey ? { subjectKey } : {}), issues });
@@ -511,6 +548,7 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
           bundleContributors,
           authorization: { audience: decision.audience, fingerprint: decision.fingerprint },
           now,
+          servedPlacementBank,
         },
         {
           // A persisted coverage / measurement record failing the contracts
@@ -523,7 +561,7 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
             logger.warn("family_view_profile_section_invalid", { revisionId: governing.id, section, issues }),
         },
       );
-      const parsed = familyLearningProfileViewV2Schema.safeParse(view);
+      const parsed = familyLearningProfileViewV2_1Schema.safeParse(view);
       if (!parsed.success) {
         logger.error("family_view_projection_invalid", {
           revisionId: governing.id,

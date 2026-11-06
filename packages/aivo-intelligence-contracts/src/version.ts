@@ -16,6 +16,15 @@
 /**
  * Semantic version of the frozen contract set. Additive changes bump minor.
  *
+ * 1.7.0 (additive, BK-F3 placement areas — docs/assessment/four-area-discovery/
+ * bk-f3-discovery-areas-design.md): family-learning-profile/2.1 = 2.0 plus
+ * `placementAreas` (one row per reported subject: the five Discovery subjects
+ * from their coverage, every other subject from its own placement or the
+ * served bank's placement items), THE rule `derivePlacementAreas`, the
+ * placement-area reasons and display groups, and `isFamilyViewVersion2x`
+ * (a 2.x reader reads any 2.y as 2.0). The four Discovery areas, the 2.0
+ * schema and every 1.6.0 shape are unchanged.
+ *
  * 1.6.0 (additive, four-area Discovery baseline — implementation contract
  * §2, docs/assessment/four-area-discovery/IMPLEMENTATION-CONTRACT.md):
  * DiscoveryBundleCoverage (exactly Math, ELA reading/writing, Speech, SEL)
@@ -33,7 +42,7 @@
  * additions (instructional targets, holiday plans, curriculum authority,
  * brain state commands) that shipped on main first.
  */
-export const CONTRACT_VERSION = "1.6.0" as const;
+export const CONTRACT_VERSION = "1.7.0" as const;
 
 /** Stable identifier used in manifests, receipts, and event envelopes. */
 export const CONTRACT_ID = "aivo-intelligence-contracts" as const;

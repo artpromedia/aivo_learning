@@ -50,7 +50,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { CONTRAST_AA_NORMAL, contrastRatio, TUTOR_THEMES } from "@aivo/brand";
-import { getTutorShell } from "@aivo/lesson-shell";
+import { getTutorShell } from "@aivo/lesson-shell/client";
 import { AacQuickBar, StateBanner, TutorAvatar } from "@aivo/learner-ui";
 import type { LessonRun } from "@/lib/contracts/types";
 import * as api from "@/lib/api";

@@ -420,7 +420,7 @@ after(async () => {
 // ---------------------------------------------------------------------------
 test("P07-C1: one Discovery bundle is exactly Math/ELA(reading+writing)/Speech/SEL; a Grade-7 learner with different per-subject patterns gets distinct evidenced estimates while the class target stays 7; Speech + SEL evidence is typed; no forced 5.5", { skip: SKIP }, async () => {
   const c = new Checks();
-  const { subjectMeasurementSchema, familyLearningProfileViewV2Schema } = await import("@aivo/aivo-intelligence-contracts/schema");
+  const { subjectMeasurementSchema, familyLearningProfileViewV2_1Schema } = await import("@aivo/aivo-intelligence-contracts/schema");
   const { learnerId, parentId } = await seedLearner("7");
   await seedSpeechAssessment(learnerId);
   await seedBehavioralAssessment(learnerId);
@@ -480,10 +480,10 @@ test("P07-C1: one Discovery bundle is exactly Math/ELA(reading+writing)/Speech/S
   c.ok(rev.sel_profile.learnerTaskEvidence.tasksResponded > 0, "unscored SEL task counts recorded");
   c.deep(findAcademicKeyPaths(rev.sel_profile), [], "no academic key / grade in the SEL section");
 
-  // The family-view 2.0 (a downstream typed contract) validates.
+  // The family view (a downstream typed contract; served as 2.1 = 2.0 + placementAreas) validates.
   const { res, body } = await familyView(learnerId, parentId);
   c.eq(res.statusCode, 200, res.body);
-  const parsed = familyLearningProfileViewV2Schema.safeParse(body);
+  const parsed = familyLearningProfileViewV2_1Schema.safeParse(body);
   c.ok(parsed.success, parsed.success ? "" : JSON.stringify(parsed.error.issues));
 
   const evidence = recordP07Case({

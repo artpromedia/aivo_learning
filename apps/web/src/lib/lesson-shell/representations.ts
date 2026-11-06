@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { z } from "zod";
-import type { ClientLesson, ClientStep } from "@aivo/lesson-shell";
+import type { ClientLesson, ClientStep } from "@aivo/lesson-shell/client";
 import type { Result } from "@/lib/contracts/types";
 import { applyRepresentationReceipt, isV1RepresentationKind, parseRepresentationOffers, parseRepresentationReceipt, readRepresentationOffers, readRepresentationReceipt, requestRepresentationReceipt, type RepresentationDelivery, type RepresentationFailure, type RepresentationKind, type RepresentationOffers, type RepresentationReceipt, type RepresentationRequest } from "@/lib/api/lesson-representations";
 

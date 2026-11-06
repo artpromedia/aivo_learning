@@ -8,8 +8,8 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Check, Eraser, Undo2 } from "lucide-react";
-import type { ClientSceneSpec } from "@aivo/content-pack";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientSceneSpec } from "@aivo/content-pack/client";
+import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import type { InkStroke } from "@aivo/stage-engine";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, PRIMARY_CTA_STYLE, ringStyle } from "../lesson-shell/identity";

@@ -19,7 +19,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ChevronLeft } from "lucide-react";
 import { getTutorKeyForTutorSku, isTutorSku } from "@aivo/billing-entitlements";
-import { TUTOR_SHELLS, type TutorShellDefinition } from "@aivo/lesson-shell";
+import { TUTOR_SHELLS, type TutorShellDefinition } from "@aivo/lesson-shell/client";
 import type { HomeworkProblem } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { StepVisual, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { StepVisual, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { cn } from "@/lib/cn";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { FOCUS_RING, ringStyle } from "./identity";

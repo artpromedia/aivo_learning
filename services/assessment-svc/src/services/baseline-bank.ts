@@ -89,6 +89,20 @@ export interface ScoredBankItem {
   graphSkillId?: string | null;
   subDomain?: string | null;
   standardCode?: string | null;
+  /**
+   * K-T4: the language this item's copy is in, when it is not the snapshot's
+   * `contentLanguage` — a reviewed translated placement item
+   * (`placement-language.ts`). Absent = the snapshot's language.
+   */
+  contentLanguage?: string;
+  /**
+   * K-T4: the English item a translated item is the variant of (same skill,
+   * evidence statement, answer key and choice ids). Its own `baseline.id` is
+   * `<itemKey>@<locale>`, so it is a separate item for the engine, the
+   * snapshot hash and the calibration feed. Selection metadata: neither field
+   * enters `computeSnapshotHash` (the id already does).
+   */
+  variantOf?: string;
 }
 
 /**
@@ -261,6 +275,14 @@ export function verifySnapshot(snapshot: BankSnapshot, ref: BankSnapshotRef): vo
       `bank_snapshot_drift: ${ref.bankId}@${ref.bankVersion} hash ${ref.itemPoolSnapshotHash} != ${fresh}`,
     );
   }
+}
+
+/**
+ * K-T4: the language one item's copy is in — its own `contentLanguage` (a
+ * translated placement item) or the snapshot's.
+ */
+export function itemContentLanguage(snapshot: Pick<BankSnapshot, "contentLanguage">, item: ScoredBankItem): string {
+  return item.contentLanguage ?? snapshot.contentLanguage ?? "en";
 }
 
 export function resolveItem(snapshot: BankSnapshot, id: string): ScoredBankItem | undefined {

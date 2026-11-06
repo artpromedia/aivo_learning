@@ -5,7 +5,7 @@
  * truth and always wins; a local copy only bridges offline / a refresh
  * before the server has it. Drafts never carry a verdict.
  */
-import type { TaskDraftRecord } from "@aivo/lesson-shell";
+import type { TaskDraftRecord } from "@aivo/lesson-shell/client";
 import type { TaskRef } from "./contract";
 
 export interface DraftStore {

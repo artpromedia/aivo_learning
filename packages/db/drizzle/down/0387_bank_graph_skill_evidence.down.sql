@@ -1,6 +1,6 @@
 -- ============================================================================
--- DOWN migration for journaled migration 0386_bank_graph_skill_evidence
--- Reverses: drizzle/0386_bank_graph_skill_evidence.sql
+-- DOWN migration for journaled migration 0387_bank_graph_skill_evidence
+-- Reverses: drizzle/0387_bank_graph_skill_evidence.sql
 -- Hand-written and reviewed. Apply via:
 --   pnpm --filter @aivo/db run db:migrate:down   (never psql by hand in prod)
 -- Destructive to the additive layer only: drops the per-skill evidence table
