@@ -2,16 +2,16 @@
 {"passage":"Goods and services: I can sort things you can hold and work people do for you into two groups.","aliases":["aivo.social-studies.1.goods-services-sort"]}
 {"passage":"Which helper fixes which problem: I can show which problem each community helper fixes.","aliases":["aivo.social-studies.1.helpers-solve-problems"]}
 {"passage":"Dressed for hot or cold places: I can show which clothes and houses fit hot places and which fit cold places.","aliases":["aivo.social-studies.1.hot-cold-places-sort"]}
-{"passage":"Read the map key: I can use a map key to tell what the little symbols mean.","aliases":["aivo.social-studies.1.map-key-symbols"]}
+{"passage":"Read the map key: I can use a map key to match each little symbol to what it stands for.","aliases":["aivo.social-studies.1.map-key-symbols"]}
 {"passage":"Safe rules and fair rules: I can match a rule to its reason: keeping us safe or keeping things fair.","aliases":["aivo.social-studies.1.match-rule-reasons"]}
-{"passage":"My places on a map: I can mark my home, my school, and one more place I know on a neighborhood map.","aliases":["aivo.social-studies.1.my-places-map"]}
+{"passage":"My places on a map: I can put a symbol on our neighborhood map to show where I live, where I learn, and one more spot I know well.","aliases":["aivo.social-studies.1.my-places-map"]}
 {"passage":"Needs before wants: I can shop for needs before wants and stay inside my token budget.","aliases":["aivo.social-studies.1.needs-first-shopping"]}
 {"passage":"My own timeline: I can make a timeline of my own life with three dated events in order.","aliases":["aivo.social-studies.1.personal-timeline-three"]}
 {"passage":"Makers and users: I can point out who is making something and who is using it in a picture.","aliases":["aivo.social-studies.1.producer-consumer-tag"]}
 {"passage":"Save up for a goal: I can save my tokens until I have enough for something I picked.","aliases":["aivo.social-studies.1.save-toward-goal"]}
-{"passage":"School long ago and now: I can compare school long ago with school today and name one difference.","aliases":["aivo.social-studies.1.school-then-now"]}
+{"passage":"School long ago and now: I can compare school long ago with school today and show or name one difference.","aliases":["aivo.social-studies.1.school-then-now"]}
 {"passage":"Different places, different rules: I can show that home, school, and the playground each have their own rules.","aliases":["aivo.social-studies.1.sort-setting-rules"]}
-{"passage":"Spend a small budget: I can spend a small number of tokens and tell what I could not buy.","aliases":["aivo.social-studies.1.spend-three-tokens"]}
+{"passage":"Spend a small budget: I can spend a small number of tokens and point to or tell what I could not buy.","aliases":["aivo.social-studies.1.spend-three-tokens"]}
 {"passage":"Trading with and without money: I can act out trading with and without money and tell why money makes trading easier.","aliases":["aivo.social-studies.2.barter-vs-money"]}
 {"passage":"Pick the cheaper one: I can pick the cheaper of two things that are almost the same and tell what I saved.","aliases":["aivo.social-studies.2.cheaper-choice"]}
 {"passage":"A small project that helps: I can do one small project that helps my class or school and show what changed.","aliases":["aivo.social-studies.2.class-civic-project"]}
@@ -48,6 +48,7 @@
 {"passage":"Put familiar events in time order: I can put events from my family, school, or community in the order they happened.","aliases":["c3.depth.1.his.1"]}
 {"passage":"Describe what leaders and people in authority do: I can describe the jobs of leaders like teachers, principals, and mayors, and explain why communities give them those roles.","aliases":["c3.depth.2.civ.1"]}
 {"passage":"Use maps and globes to describe places: I can use simple maps and globes to name and describe the features of places near me and far away.","aliases":["c3.depth.2.geo.2"]}
+{"passage":"Pair a photo with the map: I can pair a photograph with the spot on a map where it was taken and use both to talk about that place.","aliases":["c3.depth.2.geo.2.photographs"]}
 {"passage":"Compare life in the past with life today: I can compare how people lived long ago with how we live today, using examples like school, travel, and communication.","aliases":["c3.depth.2.his.2"]}
 {"passage":"Ask a compelling question about people or events: I can ask a big question about people, places, or things that happened long ago.","aliases":["c3.k2.d1.q1"]}
 {"passage":"What our big question is about: I can show whether our big question is about people, places, money, or long ago.","aliases":["c3.k2.d1.q2"]}
@@ -61,26 +62,26 @@
 {"passage":"People make our community better: I can give one example of people working to make a place better, now or long ago.","aliases":["c3.k2.d2.civ.14"]}
 {"passage":"Everyone has a job in our community: I can show how kids and grown-ups who are not leaders still help our class and community.","aliases":["c3.k2.d2.civ.2"]}
 {"passage":"Tell why we have rules: I can tell or show what a rule is for, at school and at other places.","aliases":["c3.k2.d2.civ.3"]}
-{"passage":"What a government does: I can tell that a government is a group that makes rules and helps a town, and name one thing it does.","aliases":["c3.k2.d2.civ.5"]}
+{"passage":"What a government does: I can tell or show that a government is a group that makes rules and helps a town, and point to one thing it does.","aliases":["c3.k2.d2.civ.5"]}
 {"passage":"How a community gets big jobs done: I can show how many people share one big job, like keeping our school clean and safe.","aliases":["c3.k2.d2.civ.6"]}
 {"passage":"Be fair and kind in class jobs: I can be honest, fair, and helpful when I work and play with my class.","aliases":["c3.k2.d2.civ.7"]}
 {"passage":"Fair for everyone: I can show what fair, equal, and respectful look like in our classroom.","aliases":["c3.k2.d2.civ.8"]}
 {"passage":"Take turns in a class talk: I can follow our talking rules and answer what a classmate just said.","aliases":["c3.k2.d2.civ.9"]}
-{"passage":"Saving for later: I can tell why people keep some money instead of spending it all now.","aliases":["c3.k2.d2.eco.10"]}
-{"passage":"Things the town gives everyone: I can name things a town gives everybody, like parks, libraries, and roads.","aliases":["c3.k2.d2.eco.12"]}
+{"passage":"Saving for later: I can tell or show why people keep some money instead of spending it all now.","aliases":["c3.k2.d2.eco.10"]}
+{"passage":"Things the town gives everyone: I can point to or name things a town gives everybody, like parks, libraries, and roads.","aliases":["c3.k2.d2.eco.12"]}
 {"passage":"Tools and know-how: I can show the tools workers use and the things they practice to get good at their jobs.","aliases":["c3.k2.d2.eco.13"]}
 {"passage":"Trading with faraway places: I can tell why people here swap things with people in other countries.","aliases":["c3.k2.d2.eco.14"]}
 {"passage":"Where our things come from: I can find things from other countries in my day and name something from here that travels away.","aliases":["c3.k2.d2.eco.15"]}
-{"passage":"Good side and hard side of a choice: I can tell one good thing and one hard thing about a choice I make.","aliases":["c3.k2.d2.eco.2"]}
+{"passage":"Good side and hard side of a choice: I can tell or show one good thing and one hard thing about a choice I make.","aliases":["c3.k2.d2.eco.2"]}
 {"passage":"What it takes to make things: I can show what a worker has to know and use to make something or help someone.","aliases":["c3.k2.d2.eco.3"]}
-{"passage":"Made here or made somewhere else: I can name something made or grown near us and something that comes from far away.","aliases":["c3.k2.d2.eco.4"]}
+{"passage":"Made here or made somewhere else: I can pick out something made or grown near us and something from far away, and point to or name each one.","aliases":["c3.k2.d2.eco.4"]}
 {"passage":"Find the price: I can find a price tag and tell how much something costs.","aliases":["c3.k2.d2.eco.5"]}
 {"passage":"Working to earn money: I can show that people get money by doing work for others.","aliases":["c3.k2.d2.eco.6"]}
 {"passage":"What it costs to make something: I can show the things someone pays for to make something, like ingredients and helpers.","aliases":["c3.k2.d2.eco.7"]}
 {"passage":"What a bank is for: I can tell that a bank is a safe place that keeps money until people need it.","aliases":["c3.k2.d2.eco.9"]}
 {"passage":"Places change over time: I can show how a place looked before and after a big change.","aliases":["c3.k2.d2.geo.10"]}
 {"passage":"My snack's long trip: I can show that things I use every day come from many faraway places.","aliases":["c3.k2.d2.geo.11"]}
-{"passage":"When a big storm comes: I can tell ways a big storm, flood, or fire changes things for the people who live there.","aliases":["c3.k2.d2.geo.12"]}
+{"passage":"When a big storm comes: I can show or tell ways a big storm, flood, or fire changes things for the people who live there.","aliases":["c3.k2.d2.geo.12"]}
 {"passage":"What a map or globe shows about a place: I can use a map or globe to show what a place has, like water, forests, or big cities.","aliases":["c3.k2.d2.geo.3"]}
 {"passage":"Weather changes what we do: I can show how hot, cold, rainy, or snowy weather changes what people wear and do.","aliases":["c3.k2.d2.geo.4"]}
 {"passage":"People change places: I can show one way people changed a place, like building a road or planting a garden.","aliases":["c3.k2.d2.geo.5"]}
@@ -91,23 +92,24 @@
 {"passage":"Sequence events from past, present, future: I can put events on a timeline and tell which came first.","aliases":["c3.k2.d2.his.1"]}
 {"passage":"What an old clue can tell us: I can use an old photo or object to learn one thing about how people lived.","aliases":["c3.k2.d2.his.10"]}
 {"passage":"Who made this and when: I can find who made an old thing, when, and where, using clues on it.","aliases":["c3.k2.d2.his.11"]}
-{"passage":"Ask about an old clue: I can ask a question about an old photo or object and the event it comes from.","aliases":["c3.k2.d2.his.12"]}
-{"passage":"Why did it happen?: I can think of a reason that might explain something that happened before.","aliases":["c3.k2.d2.his.14"]}
+{"passage":"Ask about an old clue: I can ask or choose a question about an old photo or object and the event it comes from.","aliases":["c3.k2.d2.his.12"]}
+{"passage":"Why did it happen?: I can think of or pick a reason that might explain something that happened before.","aliases":["c3.k2.d2.his.14"]}
 {"passage":"Pick the best reason: I can pick which reason best explains a past event when I hear more than one.","aliases":["c3.k2.d2.his.16"]}
-{"passage":"Ask about people from the past: I can ask a question about a person who changed how things are.","aliases":["c3.k2.d2.his.3"]}
+{"passage":"Ask about people from the past: I can ask or pick a question about a person who changed how things are.","aliases":["c3.k2.d2.his.3"]}
 {"passage":"How people long ago saw things: I can show how something felt different for people long ago, like a long wagon trip.","aliases":["c3.k2.d2.his.4"]}
 {"passage":"Two tellings of one event: I can listen to two people tell about the same event and find what matches and what does not.","aliases":["c3.k2.d2.his.6"]}
-{"passage":"Clues from the past: I can name kinds of clues that teach us about the past, like photos, letters, and old things.","aliases":["c3.k2.d2.his.9"]}
+{"passage":"Clues from the past: I can sort or name kinds of clues that teach us about the past, like photos, letters, and old things.","aliases":["c3.k2.d2.his.9"]}
 {"passage":"Use a primary source as evidence: I can look at a photo, object, or short text and tell what it shows about long ago.","aliases":["c3.k2.d3.src.1"]}
-{"passage":"Fact or feeling: I can tell apart what really happened and what someone just likes or thinks.","aliases":["c3.k2.d3.src.2"]}
+{"passage":"Pick the source that can help: I can pick which of two sources could help answer our question, after finding out what each one is and where it came from.","aliases":["c3.k2.d3.src.1.pick-the-source"]}
+{"passage":"Fact or feeling: I can sort statements into what really happened and what someone just likes or thinks.","aliases":["c3.k2.d3.src.2"]}
 {"passage":"Problems people are working on: I can name a problem in our school, town, or world and show one way people are trying to fix it.","aliases":["c3.k2.d4.act.6"]}
 {"passage":"Ways kids can help: I can pick a way our class could help with a problem we found.","aliases":["c3.k2.d4.act.7"]}
 {"passage":"Choose our class action together: I can help my class pick one action by listening, agreeing, and voting.","aliases":["c3.k2.d4.act.8"]}
 {"passage":"Share what I learned about the past: I can draw, tell, or write what I learned about someone or something from history.","aliases":["c3.k2.d4.com.1"]}
 {"passage":"Explain it in order: I can explain what we found out, telling the steps in the right order.","aliases":["c3.k2.d4.com.2"]}
 {"passage":"Share our answer: I can show our class's answer and reason to others in the way I pick, like a poster, talking, or a slide.","aliases":["c3.k2.d4.com.3"]}
-{"passage":"Ask about a classmate's claim: I can ask a classmate a question about their idea and answer questions about mine.","aliases":["c3.k2.d4.com.4"]}
-{"passage":"Ask about how it happened: I can ask and answer questions about the steps in an explanation.","aliases":["c3.k2.d4.com.5"]}
+{"passage":"Ask about a classmate's claim: I can ask a classmate a question about their idea, with words, signs, or my device, and answer questions about mine.","aliases":["c3.k2.d4.com.4"]}
+{"passage":"Ask about how it happened: I can ask and answer questions about the steps in an explanation, with words, pointing, or my device.","aliases":["c3.k2.d4.com.5"]}
 {"passage":"Recognize a community helper: I can recognize someone who helps in my community.","aliases":["prek.social-studies.community-role"]}
 {"passage":"Put ways of writing in order from long ago to now.","aliases":["lesson.chrono.chrono-writing-through-time.0"]}
 {"passage":"Things change over time — timelines help us see the order.","aliases":["lesson.chrono.chrono-writing-through-time.1"]}

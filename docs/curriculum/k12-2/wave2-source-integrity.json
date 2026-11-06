@@ -1,0 +1,244 @@
+{
+  "kind": "aivo.k12-wave2-source-integrity-audit/1",
+  "checkedAt": "2026-11-05T23:03:58.014Z",
+  "method": "Read and transpile baseline/current TypeScript source into isolated in-memory CommonJS module caches; no build output or repository file written.",
+  "baselineRef": "b8dede46634f81be35882adfcdbbe8aa228a8661",
+  "sourceDigest": "87880fbf4a67a251b392c4561821d3b82e433b2500f8fbedf92e51c5247a3173",
+  "pass": true,
+  "newGraphs": 26,
+  "newSkills": 2496,
+  "newNormalizedIds": 2496,
+  "baselineNormalizedIds": 1957,
+  "existingGraphs": 71,
+  "existingRecords": 1957,
+  "changedAnnotationRecords": 105,
+  "changedAnnotationFields": {
+    "subDomain": 95,
+    "universeRefs": 105,
+    "evidenceStatements": 97,
+    "entryPoint": 25
+  },
+  "serving": {
+    "baseline": 65,
+    "current": 65,
+    "added": [],
+    "removed": []
+  },
+  "linkChecks": {
+    "links": 2531,
+    "codedLinks": 658,
+    "nativeLinks": 1873,
+    "secondaryNamespaceExceptions": 3
+  },
+  "graphResults": [
+    {
+      "id": "k12w2-art-k-8",
+      "skills": 154,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-art-9-12",
+      "skills": 69,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-coding-k-8",
+      "skills": 50,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-coding-9-12",
+      "skills": 55,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-engineering-k-8",
+      "skills": 69,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-engineering-9-12",
+      "skills": 27,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-executive-function-k-8",
+      "skills": 126,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-executive-function-9-12",
+      "skills": 56,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-geography-k-8",
+      "skills": 162,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-geography-9-12",
+      "skills": 72,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-life-k-8",
+      "skills": 187,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-life-9-12",
+      "skills": 92,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-math-9-12",
+      "skills": 167,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-music-k-8",
+      "skills": 166,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-music-9-12",
+      "skills": 56,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-physical-education-k-8",
+      "skills": 143,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-physical-education-9-12",
+      "skills": 56,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-reading-9-12",
+      "skills": 52,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-science-9-12",
+      "skills": 54,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-social-studies-9-12",
+      "skills": 127,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-sel-9-12",
+      "skills": 60,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-speech-k-8",
+      "skills": 177,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-speech-9-12",
+      "skills": 51,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-world-languages-k-8",
+      "skills": 138,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-world-languages-9-12",
+      "skills": 64,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    },
+    {
+      "id": "k12w2-writing-9-12",
+      "skills": 66,
+      "status": "draft",
+      "version": "0.1.0",
+      "issues": 0
+    }
+  ],
+  "documentedExceptions": [
+    {
+      "type": "documented shared secondary subdomain",
+      "id": "ngss.HS-ETS1-2.integration",
+      "owningSubject": "engineering",
+      "subDomain": "developing-solutions",
+      "secondaryRef": "u.science.ngss.hs-ets1-2",
+      "secondarySubDomain": "engineering-in-science"
+    },
+    {
+      "type": "documented shared secondary subdomain",
+      "id": "ngss.HS-ETS1-3.priorities",
+      "owningSubject": "engineering",
+      "subDomain": "testing-optimizing",
+      "secondaryRef": "u.science.ngss.hs-ets1-3",
+      "secondarySubDomain": "engineering-in-science"
+    },
+    {
+      "type": "documented shared secondary subdomain",
+      "id": "ngss.HS-ETS1-4.system-interactions",
+      "owningSubject": "engineering",
+      "subDomain": "developing-solutions",
+      "secondaryRef": "u.science.ngss.hs-ets1-4",
+      "secondarySubDomain": "engineering-in-science"
+    }
+  ],
+  "issues": []
+}

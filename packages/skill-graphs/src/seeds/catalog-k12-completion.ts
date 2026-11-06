@@ -17,6 +17,13 @@ export const ccssWriting9To12: SkillGraph = {
       gradeBand: "9",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.9-10.1" }],
       prerequisites: [],
+      // Duplicate exact code is retained. Graph-local entry point: claim/evidence foundations are in K–8 writing outside this graph.
+      entryPoint: true,
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss-ela.w-9-10-1"],
+      evidenceStatements: [
+        "For a clear claim about a supplied issue, connect relevant evidence to the claim through reasoning that warrants the conclusion; distinguish the supporting detail from one that does not bear on the claim."
+      ],
     },
     {
       id: "ccss-writing.10.W.2",
@@ -26,6 +33,11 @@ export const ccssWriting9To12: SkillGraph = {
       gradeBand: "10",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.9-10.2" }],
       prerequisites: ["ccss-writing.9.W.1"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss-ela.w-9-10-2"],
+      evidenceStatements: [
+        "Arrange the parts of a complex topic into a coherent explanation and connect its main ideas clearly, using a visual or text plan before producing accessible written output."
+      ],
     },
     {
       id: "ccss-writing.11.W.5",
@@ -35,6 +47,11 @@ export const ccssWriting9To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.11-12.5" }],
       prerequisites: ["ccss-writing.10.W.2"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss-ela.w-11-12-5"],
+      evidenceStatements: [
+        "Given a draft and audience profile, revise its structure, evidence, and style and annotate how each change helps that audience understand the intended point."
+      ],
     },
     {
       id: "ccss-writing.12.W.8",
@@ -44,6 +61,12 @@ export const ccssWriting9To12: SkillGraph = {
       gradeBand: "12",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.11-12.8" }],
       prerequisites: ["ccss-writing.11.W.5"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss-ela.w-11-12-8"],
+      evidenceStatements: [
+        "Evaluate supplied sources against a stated task, purpose, and audience, noting how each source’s credibility, useful detail, and limitations affect the selection; combine the chosen findings into a coherent passage whose sequence preserves the line of thought.",
+        "Distinguish the learner’s own reasoning from accurately represented borrowed material through faithful paraphrase or marked quotation and source attribution, without copying unmarked source language."
+      ],
     },
   ],
 };

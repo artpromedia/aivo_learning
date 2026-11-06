@@ -155,7 +155,15 @@ describe("GET /api/lti/deeplinking/activities", () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({ activities: [], total: 0 });
     const search = await tool.inject({ method: "GET", url: url("&q=skill-check"), headers: { authorization: await teacherBearer() } });
-    expect(search.json()).toMatchObject({ activities: [], total: 0 });
+    expect(search.statusCode).toBe(200);
+    const matches = (search.json() as { activities: Array<{ activityType: string; activityId: string }> }).activities;
+    // Free text can match an ordinary practice title without offering an assessment.
+    expect(matches).toContainEqual(expect.objectContaining({
+      activityType: "skill_practice",
+      activityId: "aivo.physical-education.10.first-aid-skill-checks",
+    }));
+    expect(matches.filter((activity) => activity.activityType === "assessment")).toEqual([]);
+    expect(matches.filter((activity) => activity.activityId.startsWith("skill-check:"))).toEqual([]);
   });
 
   it("requires the session's AIVO teacher in the session's tenant", async () => {

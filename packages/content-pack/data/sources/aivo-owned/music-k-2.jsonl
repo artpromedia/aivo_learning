@@ -1,3 +1,54 @@
+{"passage":"Answer a musical question: I can make a new rhythm that fits after a musical question.","aliases":["aivo.music.1.answer-pattern-improv"]}
+{"passage":"Keep pulse and word rhythm distinct: I can show a song's steady pulse and its changing word sounds at the same time.","aliases":["aivo.music.1.beat-versus-rhythm"]}
+{"passage":"Fit two short sounds inside a beat: I can give one beat a single sound or two equal sounds.","aliases":["aivo.music.1.clap-quarter-eighth"]}
+{"passage":"Build a complete four-beat rhythm: I can fill four beats with sounds and a quiet space.","aliases":["aivo.music.1.compose-rhythm-cards"]}
+{"passage":"Build a short musical description: I can put together symbols that fit how a clip sounds.","aliases":["aivo.music.1.describe-with-cards"]}
+{"passage":"Repeat a three-pitch phrase: I can keep three different notes in the right order when I echo a tune.","aliases":["aivo.music.1.echo-three-note-patterns"]}
+{"passage":"Keep pulse beside a different rhythm: I can keep my steady part while another part changes around it.","aliases":["aivo.music.1.hold-group-beat"]}
+{"passage":"Show connected and detached sound: I can give smooth music a flowing motion and separated notes a different motion.","aliases":["aivo.music.1.legato-staccato-movement"]}
+{"passage":"Control a gradual sound swell: I can help a sound grow and then settle back down.","aliases":["aivo.music.1.make-crescendo-decrescendo"]}
+{"passage":"Find a matching note: I can search for the note that sounds like the one I hear.","aliases":["aivo.music.1.match-a-pitch"]}
+{"passage":"Notice a new musical section: I can give a new part of a piece its own movement.","aliases":["aivo.music.1.move-to-sections"]}
+{"passage":"Read the order of two pitches: I can turn a picture path into a two-note tune.","aliases":["aivo.music.1.play-from-icons"]}
+{"passage":"Decode stems and beams as rhythm: I can turn a little written rhythm into a steady pattern of sounds.","aliases":["aivo.music.1.read-stick-notation"]}
+{"passage":"Distinguish neighboring and skipped notes: I can show a tune moving to a nearby note or jumping past notes.","aliases":["aivo.music.1.steps-versus-leaps"]}
+{"passage":"Connect sound levels to f and p: I can let two music signs guide a stronger sound or a softer one.","aliases":["aivo.music.1.use-forte-piano"]}
+{"passage":"Tell voices from instruments: I can show whether a recording has people singing, instruments, or both.","aliases":["aivo.music.1.voices-or-instruments"]}
+{"passage":"Record a rhythm after listening: I can leave a rhythm pattern on cards so I can find it again.","aliases":["aivo.music.1.write-heard-rhythms"]}
+{"passage":"Track a piece from start to finish: I can show how a piece ends differently from how it began.","aliases":["aivo.music.2.describe-musical-changes"]}
+{"passage":"Notice beat groups of two or three: I can show how a song gathers its beats into little groups.","aliases":["aivo.music.2.feel-twos-threes"]}
+{"passage":"Control four relative loudness levels: I can make four music signs sound different from one another.","aliases":["aivo.music.2.four-dynamic-levels"]}
+{"passage":"Recognize whether an opening returns: I can use letters to show a new section and the return of an old one.","aliases":["aivo.music.2.hear-ab-aba"]}
+{"passage":"Sort familiar orchestral sound sources: I can link a heard instrument to its music-family group.","aliases":["aivo.music.2.hear-instrument-families"]}
+{"passage":"Describe the direction of whole phrases: I can give each phrase a picture of where its tune travels.","aliases":["aivo.music.2.label-melodic-direction"]}
+{"passage":"Make an expressive tempo and dynamic choice: I can give the same song a different feeling by changing how it moves and sounds.","aliases":["aivo.music.2.match-mood-choices"]}
+{"passage":"Fit new words to an existing melody: I can give a familiar tune new words that fit its sound pattern.","aliases":["aivo.music.2.new-lyrics-known-tune"]}
+{"passage":"Invent a melody over a drone: I can explore five notes while a steady musical foundation keeps going.","aliases":["aivo.music.2.pentatonic-improv"]}
+{"passage":"Keep a five-note melody in tune: I can make a tune from five notes without losing the notes it needs.","aliases":["aivo.music.2.pentatonic-melodies"]}
+{"passage":"Control connected and separated notes: I can let marked notes flow together or leave little spaces between them.","aliases":["aivo.music.2.perform-articulations"]}
+{"passage":"Preserve a silent beat: I can keep the beat going inside a quiet space.","aliases":["aivo.music.2.perform-with-rests"]}
+{"passage":"Represent relative pitch on a small staff: I can give higher sounds higher places on a music line chart.","aliases":["aivo.music.2.place-notes-staff"]}
+{"passage":"Find a familiar tune without notation: I can work out a little tune from the sounds I remember.","aliases":["aivo.music.2.play-by-ear-simple"]}
+{"passage":"Sustain sounds across several beats: I can let one note last while more beats pass underneath.","aliases":["aivo.music.2.play-longer-values"]}
+{"passage":"Keep a written silence and a held note: I can give a rest its quiet beat and let a longer note last.","aliases":["aivo.music.2.read-rests-half-notes"]}
+{"passage":"Decode three pitches on a staff: I can find a three-note tune in the places its notes occupy.","aliases":["aivo.music.2.read-sol-mi-la"]}
+{"passage":"Give a rhythm two contrasting parts: I can build a rhythm with a first part and a different second part.","aliases":["aivo.music.2.two-section-rhythm"]}
+{"passage":"Notice a note moving higher or lower: I can show which way the second note moves.","aliases":["aivo.music.k.compare-two-pitches"]}
+{"passage":"Remember an invented sound sequence: I can give four sounds an order and bring my pattern back.","aliases":["aivo.music.k.create-sound-pattern"]}
+{"passage":"Return a short rhythm: I can give a heard rhythm back with taps or sound buttons.","aliases":["aivo.music.k.echo-short-patterns"]}
+{"passage":"Repeat a two-note call: I can send back a tune made from just two notes.","aliases":["aivo.music.k.echo-sol-mi"]}
+{"passage":"Maintain a song's pulse: I can keep my taps going with a song's steady pulse.","aliases":["aivo.music.k.keep-beat-sticks"]}
+{"passage":"Separate loudness from speed: I can show whether music is strong or gentle, and whether its beat moves quickly or slowly.","aliases":["aivo.music.k.match-dynamic-cards"]}
+{"passage":"Respond when a musical feature changes: I can give my movement a new shape when the music changes.","aliases":["aivo.music.k.move-to-changes"]}
+{"passage":"Control two sound levels: I can let a picture remind me how strong my sound should be.","aliases":["aivo.music.k.play-to-dynamic-cues"]}
+{"passage":"Recognize a classroom sound source: I can find the instrument that belongs to a sound I hear.","aliases":["aivo.music.k.point-to-instrument"]}
+{"passage":"Turn picture lengths into rhythm: I can let a line or picture tell me how long a sound lasts.","aliases":["aivo.music.k.read-icon-rhythms"]}
+{"passage":"Compare two sound patterns: I can tell when a little sound pattern comes back unchanged.","aliases":["aivo.music.k.same-or-different"]}
+{"passage":"Keep track of sound order: I can make a picture trail of the sounds I just heard.","aliases":["aivo.music.k.sequence-sound-cards"]}
+{"passage":"Follow a changing sound level: I can show music growing stronger or fading away.","aliases":["aivo.music.k.show-dynamic-changes"]}
+{"passage":"Distinguish held and brief sounds: I can show a sound stretching out or ending soon.","aliases":["aivo.music.k.show-long-short"]}
+{"passage":"Give story events their own sounds: I can help a story make sounds when something happens.","aliases":["aivo.music.k.sounds-for-story"]}
+{"passage":"Follow a tune's path: I can show a tune climbing, falling, or staying level.","aliases":["aivo.music.k.trace-melodic-contour"]}
 {"passage":"Create a short musical idea for a purpose: I can make up a short musical idea, like an answer to a musical question, with limited guidance.","aliases":["ncas.music.depth.1.create-ideas"]}
 {"passage":"Identify beat and pitch in different music: I can point out how beat and pitch are used in different styles of music, with limited guidance.","aliases":["ncas.music.depth.1.identify-concepts"]}
 {"passage":"Read and perform rhythm patterns from notation: I can read short rhythm patterns written in iconic or standard notation and perform them.","aliases":["ncas.music.depth.1.read-rhythm-notation"]}

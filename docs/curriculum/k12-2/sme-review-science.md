@@ -492,3 +492,7 @@ skills (K-2: 34 new drafts / 22 NGSS-coded; grades 4-5: 32 / 24;
 grade 6 part 1: 25 new drafts; totals: 152 draft skills / 116
 NGSS-coded). Everything remains DRAFT, provenance `ai_drafted`,
 reviewer `null`.
+
+## Wave 2 shared-ETS evidence follow-up
+
+The Wave 2 engineering integration review added matching engineering universe references to the ten existing ETS nodes, preserving the science sub-domain and all protected semantic fields. It also tightened two permitted evidence annotations within their existing scope: K-2-ETS1-1 now requires both an accessible question and a gathered fact; MS-ETS1-1.g6 now checks effects on people and on the natural environment. The engineering review sheet records these independent findings. No new human approval, reviewer identity or attestation is added, and this narrow follow-up does not purport to repeat the full Wave 1 review.

@@ -1,3 +1,30 @@
+{"passage":"Open and close one place in a circuit: I can give a small lamp an on-off control without moving its battery connections.","aliases":["aivo.engineering.3.build-paperclip-switch"]}
+{"passage":"Find mechanical jobs inside familiar tools: I can uncover the lifting, turning, or separating parts hidden inside everyday tools.","aliases":["aivo.engineering.3.label-six-machines"]}
+{"passage":"Find a complete path through a lamp: I can make a tiny lamp glow by tracing a path from one battery terminal through it to the other.","aliases":["aivo.engineering.3.light-first-bulb"]}
+{"passage":"Put numbers on two lifting routes: I can use a force scale to compare a direct lift with a sloping route to the same height.","aliases":["aivo.engineering.3.measure-ramp-force"]}
+{"passage":"Make a construction match its plan: I can give another builder a map of the parts my tower needs and check the tower against it.","aliases":["aivo.engineering.3.plan-then-build"]}
+{"passage":"Measure how load position changes effort: I can use a lever diagram and force readings to show why the load's position matters.","aliases":["aivo.engineering.3.record-lever-force"]}
+{"passage":"Use a small failure to guide a repair: I can let a model's first weak spot show me where a reinforcement is needed.","aliases":["aivo.engineering.3.reinforce-weak-point"]}
+{"passage":"Let a circuit test a material path: I can use a lamp tester to find which classroom objects let this circuit work.","aliases":["aivo.engineering.3.sort-conductors"]}
+{"passage":"Meet a bridge span and load brief: I can build a model crossing that carries its assigned load across a measured gap.","aliases":["aivo.engineering.3.span-stick-bridge"]}
+{"passage":"Arrange three different lever relationships: I can change which part lies between the other two to make three kinds of lever.","aliases":["aivo.engineering.4.build-lever-classes"]}
+{"passage":"Move a load and watch the same beam: I can use a bridge's sag to compare different places for the same load.","aliases":["aivo.engineering.4.compare-load-positions"]}
+{"passage":"Follow what remains connected after a lamp is removed: I can trace why removing one lamp affects two circuit layouts differently.","aliases":["aivo.engineering.4.compare-series-parallel"]}
+{"passage":"Translate between symbols and real connections: I can turn a symbol plan into a lamp circuit and prove that the connections match.","aliases":["aivo.engineering.4.draw-then-build"]}
+{"passage":"Find an open path by a controlled substitution: I can narrow a lamp failure by changing one suspected connection or part and watching the result.","aliases":["aivo.engineering.4.find-circuit-fault"]}
+{"passage":"Share a load between two rope sections: I can use two supporting rope sections to share a small load and compare the pull with a direct lift.","aliases":["aivo.engineering.4.halve-pull-pulley"]}
+{"passage":"Put a diagonal to a measured test: I can find out how much a diagonal changes the load a frame can carry.","aliases":["aivo.engineering.4.measure-bracing-gain"]}
+{"passage":"Use a fixed material supply to gain height: I can trade material between a tower's parts to gain height without losing its footing.","aliases":["aivo.engineering.4.tallest-straw-tower"]}
+{"passage":"Follow a sloping path around a cylinder: I can reveal the rising path of a screw thread by turning a flat paper shape around a pencil.","aliases":["aivo.engineering.4.wrap-ramp-screw"]}
+{"passage":"Pass a load through cooperating machine parts: I can make two mechanical actions work together to carry a small load past an obstacle.","aliases":["aivo.engineering.5.build-compound-machine"]}
+{"passage":"Keep a construction plan inside its material budget: I can decide where to spend a model bridge's material allowance and check the final cost.","aliases":["aivo.engineering.5.build-to-budget"]}
+{"passage":"Compare a ramp geometry prediction with a force test: I can use a ramp's shape to predict a force ratio and check that prediction with readings.","aliases":["aivo.engineering.5.compute-ramp-advantage"]}
+{"passage":"Turn a sequence of load trials into a graph: I can make a graph that shows how a model beam bends as the added load grows.","aliases":["aivo.engineering.5.graph-beam-sag"]}
+{"passage":"Compare models fairly after allowing for their mass: I can compare what different bridge forms carry for each gram used to build them.","aliases":["aivo.engineering.5.rank-bridge-types"]}
+{"passage":"Track where the extra rope travel goes: I can connect a reduced pulling force with the extra cord travel needed to raise a load.","aliases":["aivo.engineering.5.show-force-distance-trade"]}
+{"passage":"Compare directional responses in a circuit: I can show how battery orientation affects a reversible motor differently from a simple lamp.","aliases":["aivo.engineering.5.test-polarity"]}
+{"passage":"Investigate how coil turns affect a magnetic pickup: I can use a controlled coil experiment to find what changes the objects an electromagnet can lift.","aliases":["aivo.engineering.5.wind-electromagnet"]}
+{"passage":"Let a matching contact complete a signal path: I can make a correct match on my question board complete the path to a signal.","aliases":["aivo.engineering.5.wire-quiz-board"]}
 {"passage":"Define a design problem with constraints: I can describe a problem to solve and the rules I have to follow.","aliases":["ngss.eng.3-5.ets1-1"]}
 {"passage":"Generate and compare possible solutions: I can think of more than one way to solve a problem and compare them.","aliases":["ngss.eng.3-5.ets1-2"]}
 {"passage":"Improve a design from test results: I can use what I learned to make my design better.","aliases":["ngss.eng.3-5.ets1-3.iterate"]}

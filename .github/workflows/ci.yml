@@ -1422,11 +1422,37 @@ jobs:
       - name: Skill-id crosswalk fresh; unmapped backlog only shrinks
         run: node scripts/curriculum/build-skill-crosswalk.mjs --check --ratchet
 
+      - name: K12-2 work manifests fresh for both authoring waves
+        run: node scripts/curriculum/k12-2-skill-manifest.mjs --check
+
       - name: Lesson coverage register in sync
         run: node scripts/release/lesson-coverage-report.mjs --check
 
       - name: Curriculum gate self-tests (planted defects fail)
-        run: node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs
+        run: node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs scripts/curriculum/__tests__/k12-2-skill-manifest.test.mjs
+
+      # Resolver parity invokes identity-svc's TypeScript implementation. The
+      # Python-only matrix has no Node dependencies, so run it here with both
+      # toolchains and require the resolver CLI before collecting the tests.
+      - name: Set up Python 3.11 for curriculum artifact and resolver tests
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            services/curriculum-svc/requirements.txt
+            services/curriculum-svc/requirements-dev.txt
+
+      - name: Curriculum artifacts, grade schemes, grounding, and resolver parity
+        run: |
+          command -v node
+          test -x services/identity-svc/node_modules/.bin/tsx
+          python -m pip install -r services/curriculum-svc/requirements.txt -r services/curriculum-svc/requirements-dev.txt
+          ( cd services/curriculum-svc && python -m pytest -v \
+              tests/test_coverage_matrix_generator.py \
+              tests/test_bx10_state_standards.py \
+              tests/test_grade_schemes.py \
+              tests/test_aivo_owned_grounding.py )
 
   # Model Training Operationalization — the DB-backed governance suites and
   # the reproducible end-to-end pipeline proof: approved manifest → runner

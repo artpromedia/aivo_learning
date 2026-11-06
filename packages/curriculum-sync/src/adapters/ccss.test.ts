@@ -43,9 +43,27 @@ function vendoredBundle(): ImmutableRawArtifact {
 }
 
 describe("CCSS connector (vendored official fixtures)", () => {
-  it("fixture files exist for all 18 pinned sets", () => {
-    const files = readdirSync(VENDORED).filter((f) => f.endsWith(".json"));
+  it("fixture files exist for all 18 pinned sets, and the directory holds nothing unaccounted", () => {
+    // The vendored directory is shared: besides this connector's 18 pinned
+    // K-8 sets it holds the K12-0 program's HS reference retrievals, which
+    // this connector deliberately does NOT ingest (expanding its scope is a
+    // sync-pipeline decision, not a vendoring side effect). Every file must
+    // still be accounted for by name so strays keep failing here.
+    const K12_0_HS_REFERENCES = [
+      "ela-grades-09-10.json",
+      "ela-grades-11-12.json",
+      "math-hs-algebra.json",
+      "math-hs-functions.json",
+      "math-hs-geometry.json",
+      "math-hs-number-and-quantity.json",
+      "math-hs-statistics-and-probability.json",
+    ];
     expect(CCSS_PINNED_SETS.length).toBe(18);
+    const pinnedFiles = CCSS_PINNED_SETS.map(
+      (p) => `${p.partKey.replace(/^(math|ela)-grade-0?/, "$1-grade-")}.json`,
+    );
+    const files = readdirSync(VENDORED).filter((f) => f.endsWith(".json")).sort();
+    expect(files).toEqual([...pinnedFiles, ...K12_0_HS_REFERENCES].sort());
     for (const pinned of CCSS_PINNED_SETS) {
       const file = `${pinned.partKey.replace(/^(math|ela)-grade-0?/, "$1-grade-")}.json`;
       expect(files).toContain(file);

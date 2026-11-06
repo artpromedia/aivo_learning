@@ -1,6 +1,48 @@
 {"passage":"Exchange names: I can say my name and ask someone else's name.","aliases":["actfl.world-languages.1.communication"]}
 {"passage":"Identify familiar words: I can identify familiar words and pictures.","aliases":["actfl.world-languages.2.communication"]}
 {"passage":"Recognize greetings: I can recognize and use a greeting.","aliases":["actfl.world-languages.k.communication"]}
+{"passage":"Practice a greeting with choice: I can choose a respectful way to begin a meeting in a setting we have learned about.","aliases":["aivo.world-languages.1.act-greeting-custom"]}
+{"passage":"Catch actions inside a familiar story: I can make a character do the action I hear in a story.","aliases":["aivo.world-languages.1.act-out-story-words"]}
+{"passage":"Trade chosen names: I can find out what my partner wants to be called and share my chosen name.","aliases":["aivo.world-languages.1.ask-answer-names"]}
+{"passage":"Make a tiny written greeting: I can put my chosen name and a familiar greeting on a card.","aliases":["aivo.world-languages.1.greeting-card-name"]}
+{"passage":"Give a picture a readable label: I can leave a new-language word beside the picture it belongs to.","aliases":["aivo.world-languages.1.label-picture-words"]}
+{"passage":"Separate color and quantity in a message: I can choose the right picture or amount when I hear its name.","aliases":["aivo.world-languages.1.match-spoken-words"]}
+{"passage":"Discover what a script symbol carries: I can connect a new written shape with a sound or meaning we have practiced.","aliases":["aivo.world-languages.1.match-symbols-sounds"]}
+{"passage":"Find the meaning of a printed word: I can connect a familiar new-language word on a card with what it names.","aliases":["aivo.world-languages.1.match-written-words"]}
+{"passage":"Give each object its word: I can help a group recognize my objects with the words I have learned.","aliases":["aivo.world-languages.1.name-show-tell"]}
+{"passage":"Make a number word fit a set: I can give a small group of objects its new-language number name.","aliases":["aivo.world-languages.1.number-words-math"]}
+{"passage":"Share a short remembered sequence: I can bring back a little language sequence for other people.","aliases":["aivo.world-languages.1.recite-memorized-lines"]}
+{"passage":"Find a name and a classroom label: I can pick out writing I know among other labels.","aliases":["aivo.world-languages.1.recognize-name-labels"]}
+{"passage":"Make a preference clear: I can let my partner know whether something is a choice I like.","aliases":["aivo.world-languages.1.respond-yes-no"]}
+{"passage":"Notice a resemblance between words: I can put words together when their shapes or sounds remind me of each other.","aliases":["aivo.world-languages.1.sort-cognate-pairs"]}
+{"passage":"Locate products in documented everyday life: I can show where an everyday object appears without saying only one group uses it.","aliases":["aivo.world-languages.1.sort-culture-products"]}
+{"passage":"Build a symbol in the taught sequence: I can make a written shape by putting its parts in order.","aliases":["aivo.world-languages.1.trace-letters-strokes"]}
+{"passage":"Fill a small personal profile: I can put a few chosen facts where a reader expects to find them.","aliases":["aivo.world-languages.2.all-about-me-frame"]}
+{"passage":"Give our group a daily update: I can help the class know today’s date, weather, and a feeling I choose to share.","aliases":["aivo.world-languages.2.calendar-weather-report"]}
+{"passage":"Recall the words for my picture: I can give my drawing a caption without copying a word model.","aliases":["aivo.world-languages.2.caption-own-drawings"]}
+{"passage":"Understand a whole short message: I can pick the scene that fits what a little sentence tells me.","aliases":["aivo.world-languages.2.choose-matching-picture"]}
+{"passage":"Keep a written word recognizable: I can make the parts of a copied word clear and leave the spaces its script needs.","aliases":["aivo.world-languages.2.copy-words-model"]}
+{"passage":"Trade a little everyday information: I can learn something about my partner and give them a useful answer about me.","aliases":["aivo.world-languages.2.exchange-age-feelings"]}
+{"passage":"Notice a feature that is new to me: I can show a sound or written shape our two languages do not share in the same way.","aliases":["aivo.world-languages.2.find-new-sounds"]}
+{"passage":"Keep two instructions in order: I can move things in the order a message asks me to.","aliases":["aivo.world-languages.2.follow-two-step-directions"]}
+{"passage":"Connect a celebration clue to a practice: I can tell which celebration a clue belongs to and show something people do there.","aliases":["aivo.world-languages.2.holiday-symbols-identify"]}
+{"passage":"Find what a small mark changes: I can notice when a little mark makes a written form work differently.","aliases":["aivo.world-languages.2.identify-special-marks"]}
+{"passage":"Check a picture against a sentence: I can show which picture fits all the parts of a written message.","aliases":["aivo.world-languages.2.match-sentences-pictures"]}
+{"passage":"Choose a courteous action for this setting: I can help a greeting or meal go smoothly using a custom we have learned.","aliases":["aivo.world-languages.2.practice-polite-customs"]}
+{"passage":"Introduce the people or pets in a drawing: I can give each figure in my drawing a little introduction.","aliases":["aivo.world-languages.2.present-family-drawing"]}
+{"passage":"Let a short caption guide an action: I can use a few written words to find or arrange the right thing.","aliases":["aivo.world-languages.2.read-labels-captions"]}
+{"passage":"Ask for an object and acknowledge help: I can get a classroom task started by asking for what I need.","aliases":["aivo.world-languages.2.request-object-politely"]}
+{"passage":"Help a partner learn one game move: I can show someone a move that lets us take part in a game from another community.","aliases":["aivo.world-languages.2.teach-culture-game"]}
+{"passage":"Let an object answer a question: I can show my partner which thing their question is about.","aliases":["aivo.world-languages.k.answer-by-showing"]}
+{"passage":"Bring new words into counting and art: I can find the amount or color a new-language word asks for.","aliases":["aivo.world-languages.k.count-colors-crossover"]}
+{"passage":"Open and close a short interaction: I can let someone know when I am saying hello and when I am leaving.","aliases":["aivo.world-languages.k.exchange-greetings-goodbyes"]}
+{"passage":"Act on one classroom message: I can make one action match a message in our new language.","aliases":["aivo.world-languages.k.follow-one-step-commands"]}
+{"passage":"Take a part in a cultural activity: I can join an activity by following the part its leader shows me.","aliases":["aivo.world-languages.k.join-song-dance"]}
+{"passage":"Connect everyday objects across settings: I can find something familiar beside something people use in another place.","aliases":["aivo.world-languages.k.match-culture-pictures"]}
+{"passage":"Give a rhyme an expressive part: I can help our group share a rhyme with sounds, signs, or movements.","aliases":["aivo.world-languages.k.perform-song-gestures"]}
+{"passage":"Connect a heard word to its picture: I can find the picture that goes with a word I hear.","aliases":["aivo.world-languages.k.point-named-pictures"]}
+{"passage":"Share a chosen favorite: I can let an audience know which animal or color I like.","aliases":["aivo.world-languages.k.show-name-favorite"]}
+{"passage":"Find the language beyond our lesson: I can show someone a place where our new language appears.","aliases":["aivo.world-languages.k.spot-language-around"]}
 {"passage":"Notice a greeting in another language: I can listen to and respond to a greeting in another language.","aliases":["prek.world-languages.greeting"]}
 {"passage":"Match three Spanish words to their pictures.","aliases":["lesson.lingua.lingua-first-spanish-words.0"]}
 {"passage":"Three new words today — three new doors open.","aliases":["lesson.lingua.lingua-first-spanish-words.1"]}

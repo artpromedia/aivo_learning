@@ -594,6 +594,9 @@ export const recordOnboardingConfirmations = (confirmations: Array<Pick<Onboardi
 export const getOnboardingConfirmations = () =>
   call<{ confirmations: OnboardingConfirmation[] }>("/api/parent/onboarding/confirmations");
 
+// `location` mirrors identity-svc's strict shape ({ zip } US / { country }
+// ISO alpha-2 — see services/identity-svc/src/lib/learner-grade.ts); the
+// legacy `zipCode` spelling here was never a valid wire field.
 export interface LearnerProfileUpdate {
   name?: string;
   gradeLevel?: string;
