@@ -103,6 +103,11 @@ export default defineConfig({
         /tests[\\/]fullstack[\\/]/,
         // D06 red-team real-service probes: own config (playwright.redteam.config.ts).
         /tests[\\/]redteam[\\/]/,
+        // FD-2 discovery journeys against the production web build: own config
+        // (playwright.discovery-ui.config.ts, `pnpm e2e:discovery-ui`). The spec
+        // reads DISCOVERY_UI_RUNTIME_JSON at load, so collecting it here fails
+        // the whole api run before any test starts.
+        /tests[\\/]discovery-ui[\\/]/,
         /public-enquiry-platform-lead\.e2e\.spec\.ts$/,
         /iep-canonical\.e2e\.spec\.ts/,
       ],

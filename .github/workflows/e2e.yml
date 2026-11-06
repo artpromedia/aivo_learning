@@ -805,6 +805,10 @@ jobs:
 
       - name: Build production web
         run: pnpm --filter @aivo/web build
+        env:
+          # Same heap as every other web build in CI (ci.yml, e2e-realinfra.yml):
+          # next build of apps/web exceeds Node's default ~2 GB old space.
+          NODE_OPTIONS: --max-old-space-size=4096
 
       - name: Install Playwright Chromium
         working-directory: e2e
