@@ -44,7 +44,7 @@ import {
   type HomeworkItemEventAck,
   type HomeworkItemProgress,
   type HomeworkItemState,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

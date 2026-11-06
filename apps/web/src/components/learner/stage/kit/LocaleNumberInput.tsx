@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
-import { parseLocaleNumber } from "@aivo/lesson-shell";
+import { parseLocaleNumber } from "@aivo/lesson-shell/client";
 import { registerTarget } from "./kitStyles";
 
 export interface LocaleNumberInputProps {

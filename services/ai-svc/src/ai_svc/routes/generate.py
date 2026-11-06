@@ -9,7 +9,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
 from ..audit import emit_ai_audit
 from ..log_redaction import content_digest
@@ -74,6 +74,7 @@ from ..services.prompt_builder import (
     _effective_locale,
     build_content_generation_prompt,
     build_tutor_system_prompt,
+    explicit_response_locale,
 )
 from ..services.quality_gate import run_quality_gate
 from ..services.responsible_ai_client import (
@@ -161,6 +162,9 @@ class ContentRequest(BaseModel):
     # which every production learner call is — stays the restrictive
     # real_learner class; the declaration can only narrow what serves.
     traffic_data_class: str | None = None
+    # K-T3: the lesson's response language — the language the content is
+    # written in ("Written entirely in …"). Absent: English, exactly as before.
+    response_language: str | None = None
 
 
 class ContentResponse(BaseModel):
@@ -204,6 +208,14 @@ class TutorChatRequest(BaseModel):
     # log line or the response.
     rung: str | None = None
     hint_count: int | None = None
+    # K-T3: the lesson's response language. When it resolves it becomes the
+    # explicit `locale` for the whole turn; absent, the request is unchanged.
+    response_language: str | None = None
+
+    @model_validator(mode="after")
+    def _response_language_is_the_explicit_locale(self) -> "TutorChatRequest":
+        self.locale = explicit_response_locale(self.response_language, self.locale)
+        return self
 
 
 class TutorChatResponse(BaseModel):
@@ -244,6 +256,7 @@ async def generate_content(req: ContentRequest):
         mastery_trend=req.mastery_trend,
         current_mastery=req.current_mastery,
         curriculum_context=req.curriculum_context,
+        locale=req.response_language,
     )
 
     # One corrective regeneration when (and only when) the readability gate

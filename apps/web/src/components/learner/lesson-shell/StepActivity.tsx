@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import type { AnswerRequest, AnswerResponse, AnswerReveal, ClientLesson, ClientStep, RenderProfile, ResponseMethod, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerRequest, AnswerResponse, AnswerReveal, ClientLesson, ClientStep, RenderProfile, ResponseMethod, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import type { StuckSupport, StepPhase } from "@/lib/lesson-shell/useLessonSession";

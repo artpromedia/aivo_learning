@@ -136,9 +136,16 @@ test("placements: envelope keys and the closed status set", () => {
   for (const row of FIXTURE_BASELINE_PLACEMENTS.placements) {
     assert.deepEqual(
       Object.keys(row).sort(),
-      ["confidence", "deliveryBand", "itemsSeen", "status", "subjectKey", "tutorSlug"],
+      ["confidence", "deliveryBand", "itemsSeen", "measuredInLanguage", "status", "subjectKey", "tutorSlug"],
       row.subjectKey,
     );
+    // K-T4: a measured row says which language it was measured in; an
+    // unmeasured row and SEL/Speech say none.
+    if (row.status === "not_measured" || row.subjectKey === "social" || row.subjectKey === "speech") {
+      assert.equal(row.measuredInLanguage, null, row.subjectKey);
+    } else {
+      assert.match(row.measuredInLanguage ?? "", /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/, row.subjectKey);
+    }
     assert.ok((BASELINE_PLACEMENT_STATUSES as readonly string[]).includes(row.status), row.subjectKey);
     // Contract §1.2: SEL/Speech never carry a band or a θ confidence.
     if (row.subjectKey === "social" || row.subjectKey === "speech") {

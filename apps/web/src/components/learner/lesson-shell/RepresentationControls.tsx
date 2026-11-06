@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { isV1RepresentationKind, type RepresentationKind } from "@/lib/api/lesson-representations";
 import type { RepresentationState } from "@/lib/lesson-shell/representations";
 import { FOCUS_RING } from "./identity";

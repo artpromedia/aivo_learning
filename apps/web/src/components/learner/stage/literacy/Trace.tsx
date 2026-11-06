@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
-import { isRtlLang } from "@aivo/lesson-shell";
+import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack/client";
+import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
+import { isRtlLang } from "@aivo/lesson-shell/client";
 import type { LiteracyProps } from "./Compose";
 import { primaryButtonStyle, tileStyle } from "../kit/kitStyles";
 

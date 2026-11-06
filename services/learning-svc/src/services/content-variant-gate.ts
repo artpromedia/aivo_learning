@@ -19,6 +19,7 @@ import {
   type AuthoredVariantCertificationRow,
 } from "@aivo/db";
 import { getTemplateById, type LessonTemplate } from "@aivo/lesson-shell";
+import { decideServingLocale, lessonSubjectsFor } from "./instructional-locale.js";
 
 /**
  * FK grades the served text may exceed the learner's reading-demand grade
@@ -79,6 +80,22 @@ export function bandCoversGrade(band: string, grade: string): boolean {
 }
 
 /**
+ * The locale a certified-variant key may carry (K-T0): the requested one
+ * when the tutor's subject(s) are certified in it, English otherwise — the
+ * same per-subject gate as the prepare state. A certified locale is matched
+ * against that locale's certified rows (its localized variants); an
+ * uncertified one is matched against English rows, never against a row
+ * stamped with a language the subject is not certified in.
+ */
+export function certifiedVariantLocaleFor(locale: string | null | undefined, tutorSlug: string): string {
+  return decideServingLocale({
+    path: "certified_variant_key",
+    requestedLocale: String(locale ?? "").trim().toLowerCase(),
+    subjects: lessonSubjectsFor(tutorSlug),
+  }).servedLocale;
+}
+
+/**
  * Resolve the certified variant to serve for one matrix key, or null.
  *
  * Only `certificationStatus = 'certified'` rows qualify, and a row counts
@@ -89,8 +106,12 @@ export function bandCoversGrade(band: string, grade: string): boolean {
  */
 export async function selectCertifiedVariant(
   db: DbLike,
-  key: CertifiedVariantKey,
+  requestedKey: CertifiedVariantKey,
 ): Promise<CertifiedVariant | null> {
+  const key: CertifiedVariantKey = {
+    ...requestedKey,
+    locale: certifiedVariantLocaleFor(requestedKey.locale, requestedKey.tutorSlug),
+  };
   const responseModes = key.responseMode === "any" ? ["any"] : [key.responseMode, "any"];
   const rows = (await db
     .select()
@@ -144,7 +165,11 @@ export async function queueContentVariantRequest(
     lessonSessionId?: string | null;
   },
 ): Promise<{ id: string | null }> {
-  const { key } = args;
+  // The request row names the variant that would serve: the same gated locale.
+  const key: CertifiedVariantKey = {
+    ...args.key,
+    locale: certifiedVariantLocaleFor(args.key.locale, args.key.tutorSlug),
+  };
   await db
     .insert(contentVariantRequests)
     .values({

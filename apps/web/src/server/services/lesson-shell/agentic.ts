@@ -15,7 +15,7 @@
  * invented `available: true`. The session route is used only when the
  * server explicitly said `available: true` with a usable path.
  */
-import type { PrepareLessonResponse } from "@aivo/lesson-shell";
+import type { PrepareLessonResponse } from "@aivo/lesson-shell/server";
 
 export type PrepareAgentic = NonNullable<PrepareLessonResponse["agentic"]>;
 

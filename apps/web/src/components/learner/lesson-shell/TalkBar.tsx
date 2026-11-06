@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Mic, Send } from "lucide-react";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { cn } from "@/lib/cn";
 import { useSpeechRecognition } from "@/lib/useSpeech";
 import { FOCUS_RING, ringStyle } from "./identity";

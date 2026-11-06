@@ -22,6 +22,7 @@ import {
 } from "@aivo/pedagogy";
 import type { SkillEvidenceState } from "./skill-evidence-state.js";
 import { foundationBridgeDescriptor } from "./foundation-plan.js";
+import { NO_CATALOGUE_FIELDS, type SkillCatalogue, type SkillCatalogueFields, type SkillCatalogueState } from "./skill-catalogue.js";
 
 export type EvidenceClass = "measured" | "reported" | "inferred" | "provisional" | "not_assessed";
 
@@ -171,6 +172,9 @@ export interface DomainInputs {
    *  domain's evidence source serves one (speech/SLP governed assessment).
    *  Absent → no external-evidence row is rendered at all. */
   externalEvidence?: ExternalEvidenceLike | null;
+  /** BK-F2: the skill catalogue the route resolved (server-side file).
+   *  Absent → every tile / ledger row carries null catalogue fields. */
+  catalogue?: SkillCatalogue | null;
   now: Date;
   policy?: ProgressionPolicy;
 }
@@ -185,6 +189,16 @@ const SIX: ReadonlySet<string> = new Set([
   "access_barrier",
   "not_assessed",
 ]);
+
+/** BK-F2: the five catalogue fields for a skill id (nulls when unknown or
+ *  when no catalogue was supplied). */
+function catalogueFieldsOf(input: DomainInputs, skillId: string): SkillCatalogueFields {
+  return input.catalogue ? input.catalogue.fieldsFor(skillId) : { ...NO_CATALOGUE_FIELDS };
+}
+
+function catalogueStateOf(input: DomainInputs): SkillCatalogueState {
+  return input.catalogue?.state ?? "unavailable";
+}
 
 function sixStateOf(outcome: string | null | undefined): SixState {
   return outcome && SIX.has(outcome) ? (outcome as SixState) : "not_assessed";
@@ -285,7 +299,7 @@ export function buildDomainSummary(input: DomainInputs): DomainSummary {
 
 /* ------------------------------- detail -------------------------------- */
 
-export interface SkillTile {
+export interface SkillTile extends SkillCatalogueFields {
   skillId: string;
   standardCode: string | null;
   isBridge: boolean;
@@ -307,7 +321,10 @@ export interface SkillTile {
   } | null;
 }
 
-function skillTiles(input: DomainInputs): SkillTile[] {
+/** Every skill seen in the domain's evidence rows, newest evidence first —
+ *  the ONE tile builder behind the detail's independent / supported lists
+ *  and the paged skills list (BK-F2), so the two can never disagree. */
+export function skillTiles(input: DomainInputs): SkillTile[] {
   const bySkill = new Map<string, MasteryEvidenceRowLike[]>();
   for (const r of input.masteryRows) {
     const list = bySkill.get(r.skillId) ?? [];
@@ -339,6 +356,7 @@ function skillTiles(input: DomainInputs): SkillTile[] {
             needsRetentionCheck: ev.needsRetentionCheck,
           }
         : null,
+      ...catalogueFieldsOf(input, skillId),
     });
   }
   return tiles.sort((a, b) => (b.lastAt ?? "").localeCompare(a.lastAt ?? ""));
@@ -495,7 +513,7 @@ export interface DomainDetail {
     /** Every persisted row counts; repeat-exposure / revealed rows are not
      *  persisted as evidence today, so "not counted" rows cannot appear. */
     counted: true;
-  }>;
+  } & SkillCatalogueFields>;
   sessions: Array<{
     id: string;
     completedAt: string | null;
@@ -510,6 +528,8 @@ export interface DomainDetail {
    *  classified ONCE server-side; null means no external source, not a
    *  downgrade. Clients render the class verbatim, never re-derive it. */
   externalEvidence: ExternalEvidenceClass | null;
+  /** BK-F2: whether the catalogue fields could be resolved at all. */
+  skillCatalogue: SkillCatalogueState;
   policyVersion: string;
 }
 
@@ -654,6 +674,7 @@ export function buildDomainDetail(input: DomainInputs): DomainDetail {
         at: r.createdAt,
         rubricVersion: r.modelVersion,
         counted: true as const,
+        ...catalogueFieldsOf(input, r.skillId),
       })),
     sessions: input.sessions.map((s) => ({
       id: s.id,
@@ -671,6 +692,7 @@ export function buildDomainDetail(input: DomainInputs): DomainDetail {
       lessonSessionId: e.lessonSessionId,
     })),
     externalEvidence: input.externalEvidence ? classifyExternalEvidence(input.externalEvidence) : null,
+    skillCatalogue: catalogueStateOf(input),
     policyVersion: policy.version,
   };
 }

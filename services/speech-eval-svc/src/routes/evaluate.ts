@@ -20,6 +20,7 @@ import { getAsrProvider, type AsrResult } from "../services/asr-provider.js";
 import { isMockMode, isProduction } from "../services/mode.js";
 import { LIVE_SCORING_METHOD, MOCK_SCORING_METHOD, type ScoringGrade, type ScoringMethod } from "../services/scoring-method.js";
 import { requireAuth } from "./require-auth.js";
+import { isEvaluationLanguageConfigured } from "./capabilities.js";
 
 /** Overall pipeline outcome for this response — distinct from `degraded`
  *  (which only ever means "mock scores"). See packet Workstream 5.
@@ -36,8 +37,8 @@ export interface ScoringProvenance {
   /** Real (never fabricated) ASR confidence in [0, 1] when the provider reported one. */
   asrConfidence?: number;
   scoringMethod: ScoringMethod;
-  /** Set on state=unsupported responses (red-team HW-07). */
-  unsupportedReason?: "target-not-tokenizable" | "transcript-not-tokenizable";
+  /** Set on state=unsupported responses (red-team HW-07; K-T3 language-not-configured). */
+  unsupportedReason?: "target-not-tokenizable" | "transcript-not-tokenizable" | "language-not-configured";
 }
 
 export interface EvaluateResult {
@@ -267,6 +268,29 @@ export function registerEvaluateRoute(app: FastifyInstance) {
       }
       if (!targetText.trim()) {
         return reply.code(400).send({ error: "Missing required field: targetText" });
+      }
+
+      // K-T3: speech-therapy evaluation runs only in the languages it is
+      // configured (and evaluated) for — en-US until a language is actually
+      // evaluated; SPEECH_EVAL_SUPPORTED_LANGUAGES is an ops decision, never
+      // widened in code. A named language whose base is not configured is an
+      // honest "unsupported" with no transcription call and no score, as
+      // /attempts answers. English tags and an empty language keep the
+      // route's existing behaviour.
+      if (language.trim() && !isEvaluationLanguageConfigured(language)) {
+        request.log.info(
+          { language: language.trim().slice(0, 35), caller: auth.sub },
+          "speech-eval language not configured; refusing to score",
+        );
+        return reply.send({
+          transcript: "",
+          scores: { pronunciation: null, fluency: null },
+          degraded: true,
+          state: "unsupported",
+          scoringGrade: LIVE_SCORING_METHOD.grade,
+          language: language.trim().slice(0, 35),
+          provenance: { provider: "none", scoringMethod: LIVE_SCORING_METHOD, unsupportedReason: "language-not-configured" },
+        } satisfies EvaluateResult);
       }
 
       if (isMockMode()) {

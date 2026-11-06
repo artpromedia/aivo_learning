@@ -5,7 +5,7 @@
  */
 import * as React from "react";
 import { View, StyleSheet } from "react-native";
-import type { AnswerResponse, ClientStep as Step, TaskBinding, TaskSupportResumeState } from "@aivo/lesson-shell";
+import type { AnswerResponse, ClientStep as Step, TaskBinding, TaskSupportResumeState } from "@aivo/lesson-shell/client";
 import type { LessonSessionActions } from "@/lib/lesson-shell/useLessonSession";
 import { isAnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import {
@@ -20,7 +20,7 @@ import { C as TC } from "@mobile/theme";
 import { TS_SCHEMAS } from "@/lib/comprehension-language/contract";
 import { SentenceBuilderSurface, TenseTimeSurface, WordProblemSurface } from "./lessonShellComprehension";
 import { type SurfaceScope } from "@/lib/tutor-stage/surfaceScoring";
-import type { DomainSurfaceVariant } from "@aivo/lesson-shell";
+import type { DomainSurfaceVariant } from "@aivo/lesson-shell/client";
 import {
   type AgeBand,
   type LearnerPresentationMode,

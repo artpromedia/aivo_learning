@@ -1,7 +1,7 @@
 "use client";
 
-import type { SceneBandActivity } from "@aivo/content-pack";
-import { labelDiagramValues } from "@aivo/content-pack";
+import type { SceneBandActivity } from "@aivo/content-pack/client";
+import { labelDiagramValues } from "@aivo/content-pack/client";
 import { P4ActivityWorkbench, type P4ActivityWorkbenchProps } from "./P4ActivityWorkbench";
 import { P4Select, p4PartLabel, type P4ModelProps } from "./P4ModelKit";
 

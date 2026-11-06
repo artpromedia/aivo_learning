@@ -1,7 +1,7 @@
 "use client";
 
-import type { SceneBandActivity } from "@aivo/content-pack";
-import { waveValues } from "@aivo/content-pack";
+import type { SceneBandActivity } from "@aivo/content-pack/client";
+import { waveValues } from "@aivo/content-pack/client";
 import { Stepper } from "../kit/Stepper";
 import { P4ActivityWorkbench, type P4ActivityWorkbenchProps } from "./P4ActivityWorkbench";
 import { P4Panel, type P4ModelProps } from "./P4ModelKit";

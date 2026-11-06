@@ -15,7 +15,7 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
-import type { PrepareLessonResponse, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { PrepareLessonResponse, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import { Button } from "@/components/primitives/Button";
 import { tutorOrFallback } from "./identity";

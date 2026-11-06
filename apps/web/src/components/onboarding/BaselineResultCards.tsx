@@ -7,7 +7,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { getTutorShell } from "@aivo/lesson-shell";
+import { getTutorShell } from "@aivo/lesson-shell/client";
 import { normalizeLevelBand } from "@aivo/learner-ui/level-vocabulary";
 import { getBaselinePlacements, type BaselinePlacementsResult } from "@/lib/api/baseline-new";
 import type { Result } from "@/lib/contracts/types";

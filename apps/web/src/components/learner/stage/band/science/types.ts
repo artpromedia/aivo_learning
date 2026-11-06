@@ -1,4 +1,4 @@
-import type { SceneResponse } from "@aivo/content-pack";
+import type { SceneResponse } from "@aivo/content-pack/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import type { BandActivityProps } from "../index";
 

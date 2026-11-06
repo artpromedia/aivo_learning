@@ -1,6 +1,6 @@
 import * as React from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS, TARGET } from "@mobile/theme";

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Shield, Volume2, VolumeX } from "lucide-react";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { SessionChip, TutorAvatar, type SessionChipState } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
 import type { WebFocusSessionSnapshot } from "@/lib/focus/guard";

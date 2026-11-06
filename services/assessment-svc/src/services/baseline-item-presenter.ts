@@ -53,6 +53,7 @@ import {
 import { canonicalJson, sha256Hex } from "./baseline-readiness.js";
 import {
   assertRenderSafe,
+  itemContentLanguage,
   type BankSnapshot,
   type RenderSafeItem,
   type ScoredBankItem,
@@ -577,7 +578,9 @@ export async function prepareItemServing(db: any, input: PrepareServingInput): P
     item,
     learner: input.learner,
     interests,
-    locale: input.snapshot.contentLanguage || "en",
+    // K-T4: the item's own language (a reviewed translated placement item
+    // states it); else the snapshot's.
+    locale: itemContentLanguage(input.snapshot, item) || "en",
     readingSupport: Boolean(input.readingSupport),
     fetchImpl: input.fetchImpl,
     timeoutMs: input.timeoutMs,

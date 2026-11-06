@@ -66,9 +66,72 @@ export interface MainBrainFinding {
 }
 
 
+// ── BK-F2 readable skill fields (shared by the adult skill reads) ─────────
+
+/** A standards code the catalogue aligns a skill to. */
+export interface SkillFrameworkRef {
+  framework: string;
+  code: string;
+  label?: string;
+}
+
+/**
+ * The skill catalogue's readable fields, served on every adult skill row
+ * (mastery evidence, adaptive-domain tiles and ledger). All five are null
+ * when the skill is not in the catalogue; `frameworkRefs: []` means a known
+ * skill with no standards. Optional: older servers do not send them.
+ */
+export interface SkillCatalogueFields {
+  /** Readable skill name — show this first, never the raw skillId. */
+  label?: string | null;
+  /** Canonical subject id of the skill itself (e.g. "writing" inside Sage). */
+  subject?: string | null;
+  subDomain?: string | null;
+  /** "PRE_K" | "K" | "1".."12" | "ADULT". */
+  gradeBand?: string | null;
+  frameworkRefs?: SkillFrameworkRef[] | null;
+}
+
+/** Whether the server could read the catalogue at all. */
+export type SkillCatalogueState = "available" | "unavailable";
+
+export type SkillSixState =
+  | "mastered_independent"
+  | "mastered_with_support"
+  | "emerging"
+  | "prerequisite_gap"
+  | "access_barrier"
+  | "not_assessed";
+
+/**
+ * Server-side paging / filters / search shared by the skill lists. Each
+ * filter takes one value or several; `cursor` is the previous page's
+ * `nextCursor`. `limit` defaults to 50 and is clamped to 1..200.
+ */
+export interface SkillListQuery {
+  limit?: number;
+  cursor?: string | null;
+  subject?: string | string[];
+  subDomain?: string | string[];
+  grade?: string | string[];
+  state?: SkillSixState | SkillSixState[];
+  /** Label, standards/framework code or skill id (1–200 chars). */
+  q?: string;
+}
+
+/** The filters as the server applied them (normalized). */
+export interface SkillListFilters {
+  subject: string[] | null;
+  subDomain: string[] | null;
+  grade: string[] | null;
+  state: SkillSixState[] | null;
+  q: string | null;
+  skill: string | null;
+}
+
 // ── BD-02 mastery evidence ─────────────────────────────────────────────────
 
-export interface MasteryEvidenceRow {
+export interface MasteryEvidenceRow extends SkillCatalogueFields {
   id: string;
   subjectKey: string;
   skillId: string;
@@ -88,6 +151,21 @@ export interface MasteryEvidenceRow {
   observedStateVersion: number | null;
   sourceSurface: string | null;
   createdAt: string | null;
+}
+
+/** BK-F2: one page of mastery evidence, newest first. */
+export interface MasteryEvidencePage {
+  rows: MasteryEvidenceRow[];
+  state: "ok" | "empty";
+  reason: "no_evidence_recorded" | "no_match_for_filter" | null;
+  /** Rows matching the filters across all pages. */
+  matched: number;
+  /** Pass back as `cursor` for the next page; null on the last page. */
+  nextCursor: string | null;
+  limit: number;
+  filters: SkillListFilters | null;
+  skillCatalogue: SkillCatalogueState | null;
+  sourceAsOf: string | null;
 }
 
 

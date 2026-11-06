@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { parseLocaleNumber } from "@aivo/lesson-shell";
+import { parseLocaleNumber } from "@aivo/lesson-shell/client";
 import { parsePixelText, printPixelText, runPixelProgram, type PixelExpr, type PixelProgram as Program, type PixelStmt } from "@aivo/content-pack/scene-client";
 import { targetStyle, controlStyle } from "../kit/kitStyles";
 import { Preview } from "./p7Preview";

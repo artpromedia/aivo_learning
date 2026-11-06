@@ -67,3 +67,51 @@ describe("calibrateDifficulties", () => {
     expect(updates).toHaveLength(0);
   });
 });
+
+/**
+ * K-T4: difficulty statistics are never pooled across languages. A
+ * translated item is a separate item with its own statistic, even when it
+ * shares the English item's id.
+ */
+describe("calibrateDifficulties never pools languages", () => {
+  // The same item, served in English (children find it easy) and in Spanish
+  // (children find it hard, e.g. a translation that reads harder).
+  const english = synthResponses({ itemId: "i1", trueDifficulty: -1.5, thetas: THETAS });
+  const spanish = synthResponses({ itemId: "i1", trueDifficulty: 1.5, thetas: THETAS }).map((r) => ({ ...r, language: "es" }));
+  const items = [
+    { id: "i1", difficulty: 0 },
+    { id: "i1", difficulty: 0, language: "es" },
+  ];
+
+  it("keeps one statistic per language, each from its own responses only", () => {
+    const updates = calibrateDifficulties([...english, ...spanish], items, { maxShift: 5 });
+    expect(updates.map((u) => u.language).sort()).toEqual(["en", "es"]);
+    const en = updates.find((u) => u.language === "en")!;
+    const es = updates.find((u) => u.language === "es")!;
+    expect(en.n).toBe(english.length);
+    expect(es.n).toBe(spanish.length);
+    expect(en.newDifficulty).toBeLessThan(0); // easier in English
+    expect(es.newDifficulty).toBeGreaterThan(0); // harder in Spanish
+    // Identical to calibrating each language alone: nothing crossed over.
+    expect(calibrateDifficulties(english, items, { maxShift: 5 })).toEqual([en]);
+    expect(calibrateDifficulties(spanish, items, { maxShift: 5 })).toEqual([es]);
+  });
+
+  it("drops responses in a language that has no item, never lending them to another", () => {
+    const englishOnlyBank = [{ id: "i1", difficulty: 0 }];
+    const updates = calibrateDifficulties(spanish, englishOnlyBank, { maxShift: 5 });
+    expect(updates).toEqual([]);
+    const spanishOnlyBank = [{ id: "i1", difficulty: 0, language: "es" }];
+    expect(calibrateDifficulties(english, spanishOnlyBank, { maxShift: 5 })).toEqual([]);
+  });
+
+  it("reads an unstated language as English, so every existing caller is unchanged", () => {
+    const stated = calibrateDifficulties(
+      english.map((r) => ({ ...r, language: "en" })),
+      [{ id: "i1", difficulty: 0, language: "en" }],
+      { maxShift: 5 },
+    );
+    expect(calibrateDifficulties(english, [{ id: "i1", difficulty: 0 }], { maxShift: 5 })).toEqual(stated);
+    expect(stated[0].language).toBe("en");
+  });
+});

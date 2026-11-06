@@ -64,6 +64,7 @@ import {
 } from "./baseline-bank.js";
 import { canonicalSubjectKey, type GradeBand, type ValidatedScaleArtifact } from "@aivo/scoring";
 import { MAX_ABS_DIFFICULTY } from "./baseline-difficulty.js";
+import { measuredInLanguageBySubject } from "./placement-language.js";
 import {
   SUBJECT_ESTIMATE_SEED,
   buildSubjectMeasurements,
@@ -474,6 +475,8 @@ export function finalizeServerSession(input: {
           bankVersion: input.snapshot.bankVersion,
           bankContentHash: input.snapshot.bankContentHash ?? null,
           contentLanguage: input.snapshot.contentLanguage ?? null,
+          // K-T4: each subject records the language its items were served in.
+          measuredInLanguageBySubject: measuredInLanguageBySubject(input.snapshot),
         },
         mode,
         now: input.measurement?.now ?? new Date(),

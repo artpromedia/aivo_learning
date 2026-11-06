@@ -44,7 +44,7 @@ import {
   type RenderProfile,
   type Step,
   type TutorAdaptationProfile,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/server";
 import {
   ALL_TUTOR_KEYS,
   FREE_WEEKLY_SECONDS,

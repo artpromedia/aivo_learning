@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { initialBandConfig, type ClientSceneSpec, type SceneBandActivity } from "@aivo/content-pack";
+import { initialBandConfig, type ClientSceneSpec, type SceneBandActivity } from "@aivo/content-pack/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { WorkbenchFrame } from "../kit/WorkbenchFrame";
 import { SimControls } from "../kit/SimControls";
 import type { SupportLadder } from "./useSupportLadder";

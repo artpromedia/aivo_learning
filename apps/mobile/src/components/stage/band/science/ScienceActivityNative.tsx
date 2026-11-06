@@ -2,7 +2,7 @@ import { useScienceTranslations } from "../mathMessagesNative";
 import { useTranslations } from "@mobile/i18n";
 import * as React from "react";
 import { AccessibilityInfo, Text, View } from "react-native";
-import type { ClientSceneSpec, SceneResponse } from "@aivo/lesson-shell";
+import type { ClientSceneSpec, SceneResponse } from "@aivo/lesson-shell/client";
 import { resolveRegister } from "@aivo/learner-ui/presentation";
 import { BandSupportRailNative } from "../BandSupportRailNative";
 import { useSupportLadderCore } from "@/components/learner/stage/band/useSupportLadderCore";

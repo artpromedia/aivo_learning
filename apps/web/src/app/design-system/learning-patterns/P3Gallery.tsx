@@ -1,14 +1,8 @@
 "use client";
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import {
-  createP3Scene,
-  evaluateSceneAnswer,
-  GALLERY_CARD_PATTERN_IDS,
-  P3_MODES,
-  P3_SKILLS,
-  type P3Mode,
-} from "@aivo/content-pack";
+import { createP3Scene, GALLERY_CARD_PATTERN_IDS, P3_MODES, P3_SKILLS, type P3Mode } from "@aivo/content-pack/gallery";
+import { evaluateSceneAnswer } from "@aivo/content-pack/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { MathWorkbench } from "@/components/learner/stage/band/MathWorkbench";
 import { P3Messages } from "@/components/learner/stage/band/P3Messages";

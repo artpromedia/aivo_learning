@@ -4,7 +4,7 @@ import * as React from "react";
 import { Volume2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { CONTRAST_AA_NORMAL, TUTOR_THEMES, contrastRatio } from "@aivo/brand";
-import type { ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, PRIMARY_CTA_STYLE, ringStyle } from "./identity";
 

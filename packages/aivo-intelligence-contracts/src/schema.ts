@@ -2410,13 +2410,20 @@ import {
   DISCOVERY_AREA_KEYS,
   DISCOVERY_BUNDLE_STATUSES,
   DISCOVERY_SECTION_KEYS,
+  DISCOVERY_SUBJECT_IDS,
   ELA_SUBDOMAIN_KEYS,
+  OUT_OF_BLUEPRINT_AREA_REASONS,
+  PLACEMENT_AREAS_VERSION,
+  PLACEMENT_AREA_REASONS,
+  derivePlacementAreas,
   discoveryAreaForSubject,
+  placementAreaSourceOf,
   rollUpElaCoverage,
   type AcademicDiscoveryAreaKey,
   type DiscoveryAreaKey,
   type DiscoveryBundleCoverage,
   type ElaSubdomainKey,
+  type PlacementAreas,
 } from "./discovery.js";
 import {
   CALIBRATION_ARTIFACT_SCOPES,
@@ -2453,12 +2460,14 @@ import {
   FAMILY_PLACEMENT_SOURCES,
   FAMILY_VIEW_AUDIENCES,
   FAMILY_VIEW_VERSION_2,
+  FAMILY_VIEW_VERSION_2_1,
   GUARDIAN_REVIEW_STATUSES,
   OMITTED_GROUPS,
   PROFESSIONAL_REVIEW_STATUSES,
   resolvePlacementPrecisionDisplay,
   type FamilyAcademicPlacementV2,
   type FamilyLearningProfileViewV2,
+  type FamilyLearningProfileViewV2_1,
   type RoleScopedPlacementSummary,
 } from "./family-profile.js";
 import {
@@ -2585,6 +2594,81 @@ export const discoveryBundleCoverageSchema = z
       ),
     { message: "legacy_inferred coverage is only provisional or not_started", path: ["areas"] },
   );
+
+/* Placement areas (V1.7, BK-F3) ------------------------------------------ */
+
+const OUT_OF_BLUEPRINT_REASON_SET: ReadonlySet<string> = new Set(OUT_OF_BLUEPRINT_AREA_REASONS);
+/** Evidence levels a placed out-of-blueprint subject reads as (contract §4: not_assessed → insufficient). */
+const PLACED_AREA_STATES: ReadonlySet<string> = new Set(["sufficient", "provisional", "insufficient"]);
+
+/**
+ * One reported subject. Its area follows its subject (speech/social are never
+ * an academic result; science and social studies are never an area); a
+ * Discovery row carries a Discovery coverage reason, an out-of-blueprint row
+ * only its own.
+ */
+export const placementAreaSchema = z
+  .object({
+    subject: subjectIdSchema,
+    discoveryArea: z.enum(DISCOVERY_AREA_KEYS).nullable(),
+    subdomain: z.enum(ELA_SUBDOMAIN_KEYS).optional(),
+    state: coverageStateSchema,
+    reason: z.enum(PLACEMENT_AREA_REASONS),
+    placementSubjectKey: id.nullable(),
+  })
+  .strict()
+  .refine(
+    (a) => {
+      const source = placementAreaSourceOf(a.subject);
+      return a.discoveryArea === (source?.area ?? null) && a.subdomain === source?.subdomain;
+    },
+    { message: "discoveryArea/subdomain follow the subject (out-of-blueprint subjects have none)", path: ["discoveryArea"] },
+  )
+  .refine((a) => (a.discoveryArea === null) === OUT_OF_BLUEPRINT_REASON_SET.has(a.reason), {
+    message: "a Discovery subject carries a Discovery coverage reason; an out-of-blueprint subject only its own",
+    path: ["reason"],
+  })
+  .refine(
+    (a) =>
+      a.discoveryArea !== null ||
+      (a.reason === "placement_evidence"
+        ? PLACED_AREA_STATES.has(a.state) && a.placementSubjectKey !== null
+        : a.state === "not_started" && a.placementSubjectKey === null),
+    {
+      message: "placement_evidence is a placed subject's evidence level; no_placement_yet is not_started with no placement",
+      path: ["state"],
+    },
+  )
+  .refine((a) => (a.discoveryArea !== "speech" && a.discoveryArea !== "sel") || a.placementSubjectKey === null, {
+    message: "an academic speech/sel placement is never a Speech or SEL result",
+    path: ["placementSubjectKey"],
+  });
+
+/**
+ * `placementAreas` (family-learning-profile/2.1): reported subjects in
+ * SUBJECT_IDS order, the five Discovery subjects always among them. Without a
+ * served bank the area set is unknown, so no subject is reported only as
+ * `no_placement_yet`.
+ */
+export const placementAreasSchema = z
+  .object({
+    version: z.literal(PLACEMENT_AREAS_VERSION),
+    servedBank: z.object({ bankId: id, bankVersion: id }).strict().nullable(),
+    areas: z.array(placementAreaSchema),
+  })
+  .strict()
+  .refine(
+    (p) => p.areas.every((a, i) => i === 0 || SUBJECT_IDS.indexOf(p.areas[i - 1].subject) < SUBJECT_IDS.indexOf(a.subject)),
+    { message: "one row per subject, in SUBJECT_IDS order", path: ["areas"] },
+  )
+  .refine((p) => DISCOVERY_SUBJECT_IDS.every((subject) => p.areas.some((a) => a.subject === subject)), {
+    message: `the Discovery subjects (${DISCOVERY_SUBJECT_IDS.join(", ")}) are always reported`,
+    path: ["areas"],
+  })
+  .refine((p) => p.servedBank !== null || p.areas.every((a) => a.reason !== "no_placement_yet"), {
+    message: "without a served bank no subject is reported as no_placement_yet",
+    path: ["servedBank"],
+  });
 
 /* Measurement ------------------------------------------------------------ */
 
@@ -2719,6 +2803,8 @@ export const subjectMeasurementSchema = z
         bankContentHash: id.nullable(),
         seed: z.number().finite(),
         seedSource: z.enum(MEASUREMENT_SEED_SOURCES),
+        /* K-T4: absent on records written before K-T4 (all English). */
+        measuredInLanguage: languageCode.optional(),
       })
       .strict(),
   })
@@ -2922,6 +3008,8 @@ export const familyAcademicPlacementV2Schema = z
     subdomain: z.enum(ELA_SUBDOMAIN_KEYS).optional(),
     source: z.enum(FAMILY_PLACEMENT_SOURCES),
     baselineScope: z.enum(BASELINE_SCOPES),
+    /* K-T4: the language the placement was measured in; null when nothing was measured. */
+    measuredInLanguage: languageCode.nullable().optional(),
   })
   .strict()
   /* A legacy umbrella `ela` key is the historical READING key (same rule as legacyInferredCoverage). */
@@ -2965,78 +3053,137 @@ export const familyAcademicPlacementV2Schema = z
     { message: "calibrationArtifact is the projection of precision.artifact", path: ["calibrationArtifact"] },
   );
 
-export const familyLearningProfileViewV2Schema = z
-  .object({
-    familyViewVersion: z.literal(FAMILY_VIEW_VERSION_2),
-    learnerId: id,
-    revisionId: id,
-    profileVersion: count,
-    revisionReason: id,
-    exactEnrolledGrade: z.string().nullable(),
-    normalizedAssessmentBand: z.string().nullable(),
-    targetCurriculumGrade: z.string().nullable(),
-    curriculumFramework: z.string().nullable(),
-    assessmentMethod: z.string().nullable(),
-    calibrationVersion: z.string().nullable(),
-    academicPlacements: z.array(familyAcademicPlacementV2Schema),
-    accessProfile: z.record(z.string(), z.unknown()),
-    accommodations: z.array(z.unknown()),
-    prerequisiteGaps: z.array(z.unknown()),
-    communicationProfile: communicationProfileSchema.nullable(),
-    reportedCommunication: reportedCommunicationSchema.nullable(),
-    selProfile: selProfileSchema.nullable(),
-    regulationSupports: z.array(z.unknown()),
-    strengths: z.array(z.string()),
-    interestsAndMotivators: z.array(z.string()),
-    /* Required (a bare z.unknown() would make the key optional): the 1.0 wire always sends the array or null. */
-    evidenceSufficiency: z.array(z.unknown()).nullable(),
-    contradictions: z.array(z.unknown()),
-    missingEvidence: z.array(z.unknown()),
-    fieldProvenanceSummary: z.record(
-      z.string(),
-      z.object({ evidenceCount: count, sourceRoles: z.array(z.string()), contradiction: z.boolean() }).strict(),
-    ),
-    evidenceProvenance: z.array(z.unknown()),
-    createdAt: rfc3339,
-    effectiveAt: rfc3339,
-    guardianReviewStatus: z.enum(GUARDIAN_REVIEW_STATUSES),
-    guardianAcknowledgement: z
-      .object({ decision: id, actorUserId: id, actorRole: id, note: z.string().nullable(), at: rfc3339 })
-      .strict()
-      .nullable(),
-    professionalReviewStatus: z.enum(PROFESSIONAL_REVIEW_STATUSES),
-    newerPendingRevision: z.object({ revisionId: id, profileVersion: count }).strict().nullable(),
-    assessment: z.object({ assessedAt: rfc3339, startedAt: rfc3339.optional() }).strict().nullable(),
-    discovery: discoveryBundleCoverageSchema,
-    newerRevisions: z
-      .object({
-        newestPending: z.object({ revisionId: id, profileVersion: count, createdAt: rfc3339 }).strict().nullable(),
-        newerNonGoverningCount: count,
-      })
-      .strict(),
-    authorization: z.object({ audience: z.enum(FAMILY_VIEW_AUDIENCES), fingerprint: grantFingerprint }).strict(),
-  })
-  .strict()
-  .refine((v) => uniqueValues(v.academicPlacements.map((p) => p.subjectKey)), {
-    message: "one placement per subject key",
-    path: ["academicPlacements"],
-  })
-  .refine(
-    (v) => {
-      const pending = v.newerRevisions.newestPending;
-      const legacy = v.newerPendingRevision;
-      if (pending === null || legacy === null) return pending === legacy;
-      return pending.revisionId === legacy.revisionId && pending.profileVersion === legacy.profileVersion;
-    },
-    { message: "newerPendingRevision mirrors newerRevisions.newestPending", path: ["newerPendingRevision"] },
-  )
-  .refine(
-    (v) =>
-      v.newerRevisions.newestPending === null ||
-      (v.newerRevisions.newestPending.profileVersion > v.profileVersion &&
-        v.newerRevisions.newerNonGoverningCount >= 1),
-    { message: "a newer pending revision is newer than the governing one and counted", path: ["newerRevisions"] },
+/** Every family-view field but the version: 2.0 and 2.1 share it. */
+const familyViewV2Fields = {
+  learnerId: id,
+  revisionId: id,
+  profileVersion: count,
+  revisionReason: id,
+  exactEnrolledGrade: z.string().nullable(),
+  normalizedAssessmentBand: z.string().nullable(),
+  targetCurriculumGrade: z.string().nullable(),
+  curriculumFramework: z.string().nullable(),
+  assessmentMethod: z.string().nullable(),
+  calibrationVersion: z.string().nullable(),
+  academicPlacements: z.array(familyAcademicPlacementV2Schema),
+  accessProfile: z.record(z.string(), z.unknown()),
+  accommodations: z.array(z.unknown()),
+  prerequisiteGaps: z.array(z.unknown()),
+  communicationProfile: communicationProfileSchema.nullable(),
+  reportedCommunication: reportedCommunicationSchema.nullable(),
+  selProfile: selProfileSchema.nullable(),
+  regulationSupports: z.array(z.unknown()),
+  strengths: z.array(z.string()),
+  interestsAndMotivators: z.array(z.string()),
+  /* Required (a bare z.unknown() would make the key optional): the 1.0 wire always sends the array or null. */
+  evidenceSufficiency: z.array(z.unknown()).nullable(),
+  contradictions: z.array(z.unknown()),
+  missingEvidence: z.array(z.unknown()),
+  fieldProvenanceSummary: z.record(
+    z.string(),
+    z.object({ evidenceCount: count, sourceRoles: z.array(z.string()), contradiction: z.boolean() }).strict(),
+  ),
+  evidenceProvenance: z.array(z.unknown()),
+  createdAt: rfc3339,
+  effectiveAt: rfc3339,
+  guardianReviewStatus: z.enum(GUARDIAN_REVIEW_STATUSES),
+  guardianAcknowledgement: z
+    .object({ decision: id, actorUserId: id, actorRole: id, note: z.string().nullable(), at: rfc3339 })
+    .strict()
+    .nullable(),
+  professionalReviewStatus: z.enum(PROFESSIONAL_REVIEW_STATUSES),
+  newerPendingRevision: z.object({ revisionId: id, profileVersion: count }).strict().nullable(),
+  assessment: z.object({ assessedAt: rfc3339, startedAt: rfc3339.optional() }).strict().nullable(),
+  discovery: discoveryBundleCoverageSchema,
+  newerRevisions: z
+    .object({
+      newestPending: z.object({ revisionId: id, profileVersion: count, createdAt: rfc3339 }).strict().nullable(),
+      newerNonGoverningCount: count,
+    })
+    .strict(),
+  authorization: z.object({ audience: z.enum(FAMILY_VIEW_AUDIENCES), fingerprint: grantFingerprint }).strict(),
+};
+
+/** The cross-field rules every 2.x family view obeys. */
+/**
+ * The declared return type keeps the view's parsed type. Without it, `.refine`
+ * resolves through the `ZodTypeAny` constraint and every parse of a 2.x view
+ * comes back as `any` (and `SchemaParsesAs` checks nothing).
+ */
+function refineFamilyViewV2<T extends z.ZodTypeAny>(schema: T): z.ZodType<z.output<T>, z.ZodTypeDef, z.input<T>> {
+  return schema
+    .refine((v: FamilyLearningProfileViewV2) => uniqueValues(v.academicPlacements.map((p) => p.subjectKey)), {
+      message: "one placement per subject key",
+      path: ["academicPlacements"],
+    })
+    .refine(
+      (v: FamilyLearningProfileViewV2) => {
+        const pending = v.newerRevisions.newestPending;
+        const legacy = v.newerPendingRevision;
+        if (pending === null || legacy === null) return pending === legacy;
+        return pending.revisionId === legacy.revisionId && pending.profileVersion === legacy.profileVersion;
+      },
+      { message: "newerPendingRevision mirrors newerRevisions.newestPending", path: ["newerPendingRevision"] },
+    )
+    .refine(
+      (v: FamilyLearningProfileViewV2) =>
+        v.newerRevisions.newestPending === null ||
+        (v.newerRevisions.newestPending.profileVersion > v.profileVersion &&
+          v.newerRevisions.newerNonGoverningCount >= 1),
+      { message: "a newer pending revision is newer than the governing one and counted", path: ["newerRevisions"] },
+    );
+}
+
+/** Field-by-field equality of two placement-area lists (key order never matters). */
+function samePlacementAreas(a: readonly PlacementAreas["areas"][number][], b: readonly PlacementAreas["areas"][number][]): boolean {
+  return (
+    a.length === b.length &&
+    a.every(
+      (x, i) =>
+        x.subject === b[i].subject &&
+        x.discoveryArea === b[i].discoveryArea &&
+        x.subdomain === b[i].subdomain &&
+        x.state === b[i].state &&
+        x.reason === b[i].reason &&
+        x.placementSubjectKey === b[i].placementSubjectKey,
+    )
   );
+}
+
+export const familyLearningProfileViewV2Schema = refineFamilyViewV2(
+  z.object({ familyViewVersion: z.literal(FAMILY_VIEW_VERSION_2), ...familyViewV2Fields }).strict(),
+);
+
+/**
+ * family-learning-profile/2.1 (V1.7, BK-F3): the 2.0 view plus
+ * `placementAreas`, which must be exactly what THE rule
+ * (`derivePlacementAreas`) gives over this view's own `discovery` and
+ * `academicPlacements` plus the bank-only subjects it reports. So the rows
+ * agree with the Discovery coverage, every placement key names a placement,
+ * and a placed subject is never reported as having none.
+ */
+export const familyLearningProfileViewV2_1Schema = refineFamilyViewV2(
+  z
+    .object({
+      familyViewVersion: z.literal(FAMILY_VIEW_VERSION_2_1),
+      ...familyViewV2Fields,
+      placementAreas: placementAreasSchema,
+    })
+    .strict(),
+).refine(
+  (v: FamilyLearningProfileViewV2_1) => {
+    const expected = derivePlacementAreas({
+      discoveryAreas: v.discovery.areas,
+      placements: v.academicPlacements,
+      bankSubjects: v.placementAreas.areas.filter((a) => a.reason === "no_placement_yet").map((a) => a.subject),
+    });
+    return samePlacementAreas(expected, v.placementAreas.areas);
+  },
+  {
+    message: "placementAreas must follow derivePlacementAreas over this view's discovery and placements",
+    path: ["placementAreas", "areas"],
+  },
+);
 
 /* Care-team view ------------------------------------------------------------ */
 
@@ -3228,6 +3375,8 @@ export const V1_6_SCHEMAS_PARSE_AS_CONTRACT_TYPES: {
   ReportedCommunication: SchemaParsesAs<typeof reportedCommunicationSchema, ReportedCommunication>;
   FamilyAcademicPlacementV2: SchemaParsesAs<typeof familyAcademicPlacementV2Schema, FamilyAcademicPlacementV2>;
   FamilyLearningProfileViewV2: SchemaParsesAs<typeof familyLearningProfileViewV2Schema, FamilyLearningProfileViewV2>;
+  PlacementAreas: SchemaParsesAs<typeof placementAreasSchema, PlacementAreas>;
+  FamilyLearningProfileViewV2_1: SchemaParsesAs<typeof familyLearningProfileViewV2_1Schema, FamilyLearningProfileViewV2_1>;
   RoleScopedPlacementSummary: SchemaParsesAs<typeof roleScopedPlacementSummarySchema, RoleScopedPlacementSummary>;
   SubjectInstructionalContext: SchemaParsesAs<typeof subjectInstructionalContextSchema, SubjectInstructionalContext>;
 } = {
@@ -3240,9 +3389,25 @@ export const V1_6_SCHEMAS_PARSE_AS_CONTRACT_TYPES: {
   ReportedCommunication: true,
   FamilyAcademicPlacementV2: true,
   FamilyLearningProfileViewV2: true,
+  PlacementAreas: true,
+  FamilyLearningProfileViewV2_1: true,
   RoleScopedPlacementSummary: true,
   SubjectInstructionalContext: true,
 };
+
+/** True only for `any`: `0 extends 1 & T` holds for nothing else. */
+type IsAny<T> = 0 extends 1 & T ? true : false;
+
+/**
+ * `SchemaParsesAs` is vacuously true when a schema parses to `any`. The refined
+ * 2.x family views go through a generic helper, so pin that their parsed types
+ * survive it: every entry must be `false`.
+ */
+export const FAMILY_VIEW_SCHEMAS_KEEP_THEIR_TYPES: {
+  FamilyLearningProfileViewV2: IsAny<z.output<typeof familyLearningProfileViewV2Schema>>;
+  FamilyLearningProfileViewV2_1: IsAny<z.output<typeof familyLearningProfileViewV2_1Schema>>;
+  PlacementAreaRows: IsAny<z.output<typeof familyLearningProfileViewV2_1Schema>["placementAreas"]["areas"]>;
+} = { FamilyLearningProfileViewV2: false, FamilyLearningProfileViewV2_1: false, PlacementAreaRows: false };
 
 export const CONTRACT_SCHEMAS = {
   VersionPins: versionPinsSchema,
@@ -3310,6 +3475,8 @@ export const CONTRACT_SCHEMAS = {
   FamilyLearningProfileView: familyLearningProfileViewV2Schema,
   RoleScopedPlacementSummary: roleScopedPlacementSummarySchema,
   SubjectInstructionalContext: subjectInstructionalContextSchema,
+  PlacementAreas: placementAreasSchema,
+  FamilyLearningProfileViewV2_1: familyLearningProfileViewV2_1Schema,
 } as const;
 
 export type ContractName = keyof typeof CONTRACT_SCHEMAS;

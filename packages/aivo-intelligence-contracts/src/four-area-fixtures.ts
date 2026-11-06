@@ -13,10 +13,11 @@
  * fixtures stay byte-stable.
  */
 
-import type { DiscoveryBundleCoverage } from "./discovery.js";
+import type { DiscoveryBundleCoverage, PlacementAreas } from "./discovery.js";
 import type {
   FamilyAcademicPlacementV2,
   FamilyLearningProfileViewV2,
+  FamilyLearningProfileViewV2_1,
   RoleScopedPlacementSummary,
 } from "./family-profile.js";
 import {
@@ -330,6 +331,50 @@ export const familyLearningProfileViewV2Fixture: FamilyLearningProfileViewV2 = {
   discovery: completeDiscoveryBundleCoverageFixture,
   newerRevisions: { newestPending: null, newerNonGoverningCount: 0 },
   authorization: { audience: "guardian", fingerprint: "a3f19c07d2b845e6" },
+};
+
+/* --------------------------- Placement areas --------------------------- */
+
+/**
+ * The 2.1 rows for the family view above, served from baseline-core@v2.0.0
+ * (math, reading, writing, science, social_studies, sel): the five Discovery
+ * subjects from the complete coverage (reading and writing each from its own
+ * subdomain), science from its own placement, social studies reported with
+ * no placement yet. No other subject has a row (no items, no placement).
+ */
+export const placementAreasFixture: PlacementAreas = {
+  version: "placement-areas/1",
+  servedBank: { bankId: "baseline-core", bankVersion: "v2.0.0" },
+  areas: [
+    { subject: "math", discoveryArea: "math", state: "provisional", reason: "stopped_stable", placementSubjectKey: "math" },
+    {
+      subject: "reading",
+      discoveryArea: "ela",
+      subdomain: "reading",
+      state: "sufficient",
+      reason: "stopped_precise",
+      placementSubjectKey: "reading",
+    },
+    {
+      subject: "writing",
+      discoveryArea: "ela",
+      subdomain: "writing",
+      state: "insufficient",
+      reason: "finalized_early",
+      placementSubjectKey: null,
+    },
+    { subject: "science", discoveryArea: null, state: "provisional", reason: "placement_evidence", placementSubjectKey: "science" },
+    { subject: "social-studies", discoveryArea: null, state: "not_started", reason: "no_placement_yet", placementSubjectKey: null },
+    { subject: "speech", discoveryArea: "speech", state: "provisional", reason: "external_evidence_governed", placementSubjectKey: null },
+    { subject: "social", discoveryArea: "sel", state: "sufficient", reason: "learner_and_adult_evidence", placementSubjectKey: null },
+  ],
+};
+
+/** The same view as a 2.1 server serves it: every 2.0 field unchanged, plus `placementAreas`. */
+export const familyLearningProfileViewV2_1Fixture: FamilyLearningProfileViewV2_1 = {
+  ...familyLearningProfileViewV2Fixture,
+  familyViewVersion: "family-learning-profile/2.1",
+  placementAreas: placementAreasFixture,
 };
 
 /* ---------------------------- Care-team view ---------------------------- */

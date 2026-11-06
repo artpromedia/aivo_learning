@@ -20,7 +20,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { AGENT_ACTION_STATUS_KEYS, type TutorShellIdentity } from "@aivo/lesson-shell";
+import { AGENT_ACTION_STATUS_KEYS, type TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { cn } from "@/lib/cn";
 import { tutorInk } from "./identity";
 

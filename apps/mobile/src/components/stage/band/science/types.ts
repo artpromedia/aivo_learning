@@ -1,4 +1,4 @@
-import type { ClientSceneSpec, SceneResponse } from "@aivo/lesson-shell";
+import type { ClientSceneSpec, SceneResponse } from "@aivo/lesson-shell/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 
 export type NativeScienceActivity = NonNullable<ClientSceneSpec["scienceActivity"]>;

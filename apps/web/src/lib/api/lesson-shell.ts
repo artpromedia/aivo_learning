@@ -8,7 +8,7 @@
  * topology, local dev, e2e) fall back to the in-process first-party routes
  * under /api/lesson-shell/*, the SAME engine, never a fixture.
  */
-import type { ClientCapabilities } from "@aivo/lesson-shell";
+import type { ClientCapabilities } from "@aivo/lesson-shell/client";
 import type {
   AnswerRequest,
   AnswerResponse,
@@ -22,7 +22,7 @@ import type {
   TaskSupportRequest,
   TaskSupportResumeState,
   TutorShellDefinition,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/client";
 import type { Result } from "@/lib/contracts/types";
 // Type-only import (erased at runtime): the closed profile-state vocabulary
 // lives beside the readiness adapters so pure modules and tests can share

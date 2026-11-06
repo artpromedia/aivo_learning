@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { AnswerResponse } from "@aivo/lesson-shell";
+import type { AnswerResponse } from "@aivo/lesson-shell/client";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING } from "./identity";
 import { LearnerUiIcon, type LearnerUiIconName } from "@/components/learner/LearnerUiIcon";

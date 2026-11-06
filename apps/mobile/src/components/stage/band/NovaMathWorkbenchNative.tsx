@@ -6,7 +6,7 @@ import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import { createNovaDraft, novaReduce, novaResponse, type NovaDraft, type NovaAction, type NovaMathActivity } from "@aivo/content-pack/nova-math";
 import { novaBoard, type NovaLabel } from "@aivo/content-pack/nova-board";
 import { labelStride, novaDiagram, shouldShowLabel } from "@aivo/content-pack/nova-diagram";
-import { parseLocaleNumber } from "@aivo/lesson-shell";
+import { parseLocaleNumber } from "@aivo/lesson-shell/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { C, RADIUS } from "@mobile/theme";

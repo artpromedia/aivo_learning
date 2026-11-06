@@ -8,7 +8,7 @@
  * projection as the single-summary read (parent/caregiver full; teacher
  * allowlist; therapist gentle; district aggregate-safe — no learner name).
  */
-import { projectSummaryForAudience, summaryAudienceForRole } from "@aivo/lesson-shell";
+import { projectSummaryForAudience, summaryAudienceForRole } from "@aivo/lesson-shell/server";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";

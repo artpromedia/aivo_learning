@@ -10,7 +10,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import type { ClassOversightExceptions as ClassExceptions } from "@aivo/lesson-shell";
+import type { ClassOversightExceptions as ClassExceptions } from "@aivo/lesson-shell/client";
 import { useResult } from "@/lib/api/useResult";
 import { getClassOversightExceptions } from "@/lib/api/profile-visibility";
 import { StateChip, failureReason } from "./OversightPanel";

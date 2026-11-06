@@ -1,6 +1,6 @@
 "use client";
 
-import { histogram, mathRows, sampleFunction, summarizeData, type MathModel } from "@aivo/content-pack";
+import { histogram, mathRows, sampleFunction, summarizeData, type MathModel } from "@aivo/content-pack/client";
 
 export function MathDiagram({ model, work, description }: { model: MathModel; work: Record<string, number>; description: string }) {
   const rows = mathRows(model, work);

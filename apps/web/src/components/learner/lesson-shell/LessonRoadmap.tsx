@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
-import { LESSON_STAGES, type TutorShellIdentity } from "@aivo/lesson-shell";
+import { LESSON_STAGES, type TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { cn } from "@/lib/cn";
 import { tutorInk } from "./identity";
 

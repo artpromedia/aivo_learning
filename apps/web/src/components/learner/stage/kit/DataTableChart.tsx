@@ -6,7 +6,7 @@ import {
   dataTableToSeries,
   describeChart,
   type DataRow,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/client";
 import { registerSurface } from "./kitStyles";
 
 export interface DataTableChartProps {

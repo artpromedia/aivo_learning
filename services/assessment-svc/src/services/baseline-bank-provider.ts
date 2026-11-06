@@ -19,15 +19,24 @@ import { pickFallbackBaseline } from "@aivo/item-bank";
 import { makeSnapshot, type BankSnapshot, type ScoredBankItem } from "./baseline-bank.js";
 import { difficultyForItem } from "./baseline-difficulty.js";
 import { buildBaselineSnapshotFromDb, type BuildFromDbParams } from "./assessment-bank-db.js";
+import { snapshotContentLanguage } from "./placement-locale.js";
+import { applyPlacementLanguage, type PlacementLanguagePin } from "./placement-language.js";
 
 export interface BuildSnapshotParams {
   learnerId: string;
   gradeBand?: string | null;
   countPerSubject?: number;
+  /**
+   * K-T4: the session's pinned per-subject language (`placement-language.ts`).
+   * Absent = every subject in English, byte-identical to before K-T4.
+   */
+  placementLanguage?: PlacementLanguagePin;
   /** Pinned bank version (DB bank only; see BuildFromDbParams). */
   bankVersion?: string;
   /** Pinned selection algorithm (DB bank only; see BuildFromDbParams). */
   selectionVersion?: BuildFromDbParams["selectionVersion"];
+  /** K-T0: the learner's instruction language, when resolved (see BuildFromDbParams). */
+  instructionalLocale?: BuildFromDbParams["instructionalLocale"];
 }
 
 /** Reading-heavy subjects render through the reading modality (and are not light-reading). */
@@ -87,7 +96,7 @@ export function buildBaselineSnapshot(params: BuildSnapshotParams): BankSnapshot
   return makeSnapshot({
     bankId: "baseline-fallback",
     bankVersion: "itembank-v1",
-    contentLanguage: "en",
+    contentLanguage: snapshotContentLanguage(items, params.instructionalLocale),
     items,
   });
 }
@@ -102,6 +111,13 @@ export async function resolveBaselineSnapshot(
   db: any,
   params: BuildSnapshotParams,
 ): Promise<BankSnapshot> {
+  // K-T4: item selection is language-blind (the same English items, the same
+  // rotation); a pinned localized subject then has its items swapped for
+  // their reviewed variants. No pin = the English snapshot, unchanged.
+  return applyPlacementLanguage(await resolveEnglishBaselineSnapshot(db, params), params.placementLanguage);
+}
+
+async function resolveEnglishBaselineSnapshot(db: any, params: BuildSnapshotParams): Promise<BankSnapshot> {
   const fromDb = await buildBaselineSnapshotFromDb(db, params);
   if (fromDb) return fromDb;
   // The dev seed is a LEGACY-selection double: it buckets by raw subject and

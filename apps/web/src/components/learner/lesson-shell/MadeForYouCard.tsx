@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
-import type { RenderProfile } from "@aivo/lesson-shell";
+import type { RenderProfile } from "@aivo/lesson-shell/client";
 import { showLearnerGeneratedLine, type ContentProvenance } from "@/lib/lesson/source-label";
 
 /**

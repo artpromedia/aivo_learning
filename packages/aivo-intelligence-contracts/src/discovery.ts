@@ -21,11 +21,16 @@
  * - The legacy rule (1.0 revisions with no persisted coverage) exists once,
  *   here (`legacyInferredCoverage`), so the server projector and a client
  *   talking to a 1.0 server can never disagree.
+ * - Placement areas (V1.7 additive, BK-F3) are SUBJECT rows beside the four
+ *   Discovery areas, never a fifth area: the five Discovery subjects take
+ *   their section's coverage as reported, every other subject its own
+ *   placement's evidence level, and the one rule (`derivePlacementAreas`)
+ *   is shared by the server and by a client reading a 2.0 server.
  *
  * Zero-dependency (React Native safe); Zod mirrors live in `./schema`.
  */
 
-import { canonicalizeSubject, type SubjectId } from "./vocabulary.js";
+import { SUBJECT_IDS, canonicalizeSubject, type SubjectId } from "./vocabulary.js";
 
 /* -------------------------------- Areas -------------------------------- */
 
@@ -445,4 +450,252 @@ export function legacyInferredCoverage(
   };
   if (ctx.pausedAfterSection !== undefined) coverage.pausedAfterSection = ctx.pausedAfterSection;
   return coverage;
+}
+
+/* ---------------------------- Placement areas --------------------------- */
+//
+// Placement areas (V1.7 additive, BK-F3 — docs/assessment/four-area-discovery/
+// bk-f3-discovery-areas-design.md). The family view reports one row per
+// SUBJECT the server can speak for: the five Discovery subjects always
+// (their state is the Discovery coverage the view always carries), and every
+// other subject that has placement items in the served bank or a placement on
+// the governing revision. A subject without a row has NO state: no reader
+// fills it with a guess, a sibling's value or "not started".
+
+/** The rule that chose a view's area set (wire `placementAreas.version`). */
+export const PLACEMENT_AREAS_VERSION = "placement-areas/1" as const;
+export type PlacementAreasVersion = typeof PLACEMENT_AREAS_VERSION;
+
+/**
+ * The five canonical subjects the four Discovery areas measure, in
+ * SUBJECT_IDS order. Always reported: an empty bank still has a typed
+ * Discovery state (e.g. Speech `unsupported` / `no_reviewed_speech_tasks`).
+ */
+export const DISCOVERY_SUBJECT_IDS = ["math", "reading", "writing", "speech", "social"] as const satisfies readonly SubjectId[];
+export type DiscoverySubjectId = (typeof DISCOVERY_SUBJECT_IDS)[number];
+
+/** True for the five subjects a Discovery area measures. */
+export function isDiscoverySubject(subject: unknown): subject is DiscoverySubjectId {
+  return typeof subject === "string" && (DISCOVERY_SUBJECT_IDS as readonly string[]).includes(subject);
+}
+
+/**
+ * Reasons only a subject OUTSIDE the four-area blueprint carries (machine
+ * codes; copy lives in i18n catalogs):
+ * - `placement_evidence` — the state is the subject's own placement evidence
+ *   level (contract §4: a closed section's state is its sufficiency, and
+ *   `not_assessed` reads `insufficient` once closed);
+ * - `no_placement_yet` — the served bank holds placement items for the
+ *   subject, but the governing revision holds no placement for it.
+ * A legacy (1.0) placement read by a client is `legacy_placement_inferred`,
+ * the legacy rule's own code.
+ */
+export const OUT_OF_BLUEPRINT_AREA_REASONS = ["placement_evidence", "no_placement_yet"] as const;
+export type OutOfBlueprintAreaReason = (typeof OUT_OF_BLUEPRINT_AREA_REASONS)[number];
+
+/** Every reason a placement area may carry: the coverage reasons plus the out-of-blueprint ones. */
+export const PLACEMENT_AREA_REASONS = [...COVERAGE_REASONS, ...OUT_OF_BLUEPRINT_AREA_REASONS] as const;
+export type PlacementAreaReason = (typeof PLACEMENT_AREA_REASONS)[number];
+
+/**
+ * Display groups for the parent learning profile (FE-S4), in display order.
+ * A contract constant so web and native group identically; never a wire field.
+ */
+export const PLACEMENT_AREA_GROUPS = [
+  "core_academics",
+  "communication_sel",
+  "stem_making",
+  "arts_movement",
+  "life_independence",
+] as const;
+export type PlacementAreaGroup = (typeof PLACEMENT_AREA_GROUPS)[number];
+
+/** Group → subjects (SUBJECT_IDS order inside a group). Every subject id appears exactly once. */
+export const PLACEMENT_AREA_GROUP_SUBJECTS: Readonly<Record<PlacementAreaGroup, readonly SubjectId[]>> = {
+  core_academics: ["math", "reading", "writing", "science", "social-studies", "geography"],
+  communication_sel: ["speech", "social", "world-languages"],
+  stem_making: ["coding", "engineering"],
+  arts_movement: ["music", "physical-education", "art"],
+  life_independence: ["executive-function", "life"],
+} as const;
+
+/** The display group a subject belongs to. */
+export function placementAreaGroupOf(subject: SubjectId): PlacementAreaGroup {
+  for (const group of PLACEMENT_AREA_GROUPS) {
+    if ((PLACEMENT_AREA_GROUP_SUBJECTS[group] as readonly string[]).includes(subject)) return group;
+  }
+  /* unreachable while the groups cover SUBJECT_IDS; the contract test asserts full coverage. */
+  throw new Error(`No placement area group holds subject "${subject}"`);
+}
+
+/** One reported subject (wire `placementAreas.areas[]`). */
+export interface PlacementArea {
+  /** Canonical SubjectId. */
+  subject: SubjectId;
+  /** The Discovery area whose coverage this row reports; null outside the four-area blueprint. */
+  discoveryArea: DiscoveryAreaKey | null;
+  /** Present iff discoveryArea === "ela": the subdomain this subject IS (never the ELA roll-up). */
+  subdomain?: ElaSubdomainKey;
+  state: CoverageState;
+  reason: PlacementAreaReason;
+  /**
+   * The `academicPlacements[].subjectKey` holding this subject's level, or
+   * null when the revision holds none. Always null for speech and social: an
+   * academic `speech` / `sel` placement is never a Speech or SEL result.
+   */
+  placementSubjectKey: string | null;
+}
+
+/** The served bank the area set was read from. */
+export interface PlacementAreaBank {
+  bankId: string;
+  bankVersion: string;
+}
+
+/** Wire `placementAreas` (family-learning-profile/2.1). */
+export interface PlacementAreas {
+  version: PlacementAreasVersion;
+  /** Null when no bank is servable here (or it could not be read): only Discovery and placed subjects are then reported. */
+  servedBank: PlacementAreaBank | null;
+  /** Reported subjects only, in SUBJECT_IDS order. */
+  areas: PlacementArea[];
+}
+
+/** Where a Discovery subject's state is read from. */
+const DISCOVERY_SUBJECT_SOURCES: Readonly<Record<DiscoverySubjectId, { area: DiscoveryAreaKey; subdomain?: ElaSubdomainKey }>> = {
+  math: { area: "math" },
+  reading: { area: "ela", subdomain: "reading" },
+  writing: { area: "ela", subdomain: "writing" },
+  speech: { area: "speech" },
+  social: { area: "sel" },
+};
+
+/** The Discovery area (+ subdomain) a subject's row names; null for every out-of-blueprint subject. */
+export function placementAreaSourceOf(
+  subject: SubjectId,
+): { area: DiscoveryAreaKey; subdomain?: ElaSubdomainKey } | null {
+  const source = isDiscoverySubject(subject) ? DISCOVERY_SUBJECT_SOURCES[subject] : null;
+  return source ? { ...source } : null;
+}
+
+/** The coverage facts the rule reads from one Discovery area (a DiscoveryAreaCoverage fits). */
+export interface PlacementAreaDiscoveryInput {
+  key: string;
+  state: CoverageState;
+  reason: CoverageReason;
+  subdomains?: ReadonlyArray<{ key: string; state: CoverageState; reason: CoverageReason }>;
+}
+
+/** The placement facts the rule reads (a FamilyAcademicPlacementV2 or a 1.0 placement fits). */
+export interface PlacementAreaPlacementInput {
+  subjectKey: string;
+  /** Absent on a 1.0 server's placement: the legacy rule then reads it as provisional. */
+  evidence?: { sufficiency: string } | null;
+}
+
+export interface DerivePlacementAreasInput {
+  /** Discovery coverage areas as reported; a missing area (or ELA subdomain) leaves its subject unreported. */
+  discoveryAreas: readonly PlacementAreaDiscoveryInput[] | null;
+  /** The governing revision's placements. */
+  placements: readonly PlacementAreaPlacementInput[];
+  /**
+   * Subject spellings with placement items in the served bank; null when the
+   * area set is unknown (a 2.0 server, or no servable bank). Unknown
+   * spellings are ignored, never guessed.
+   */
+  bankSubjects: readonly string[] | null;
+}
+
+/** A placement's subject: canonical, or reading for the ELA umbrella (the legacy rule's historical key). */
+function placementSubjectOf(subjectKey: string): SubjectId | null {
+  const resolved = resolveDiscoverySubject(subjectKey);
+  if (resolved.canonical) return resolved.canonical;
+  return resolved.umbrella ? "reading" : null;
+}
+
+/** Evidence level → coverage state of a closed section (contract §4). Null for an unknown level. */
+function stateOfSufficiency(level: unknown): CoverageState | null {
+  switch (level) {
+    case "sufficient":
+    case "provisional":
+    case "insufficient":
+      return level;
+    case "not_assessed":
+      return "insufficient";
+    default:
+      return null;
+  }
+}
+
+/**
+ * THE placement-area rule (`placement-areas/1`), shared by the server
+ * projector and by a client reading a 2.0 or 1.0 server.
+ *
+ * - Discovery subjects take their section's coverage exactly as reported:
+ *   math ← `math`; reading / writing ← the ELA SUBDOMAIN (never the roll-up,
+ *   never each other); speech ← `speech`; social ← `sel`. A section that was
+ *   not reported leaves its subject unreported. The placement key is the one
+ *   standing for the section (exact key first, then an alias such as the
+ *   umbrella `ela` for reading); speech and social never carry one.
+ * - Every other subject is reported when it has a placement or placement
+ *   items in the served bank: with a placement, its evidence level
+ *   (`placement_evidence`; a 1.0 placement without evidence is provisional,
+ *   `legacy_placement_inferred`); without one, `not_started` /
+ *   `no_placement_yet`. A placement whose evidence level is unknown leaves
+ *   its subject unreported.
+ * - Rows come in SUBJECT_IDS order, one per subject.
+ */
+export function derivePlacementAreas(input: DerivePlacementAreasInput): PlacementArea[] {
+  // The placement standing for each subject: the exact canonical key wins,
+  // else the first alias in key order (the projector's section rule).
+  const standing = new Map<SubjectId, { exact: boolean; placement: PlacementAreaPlacementInput }>();
+  for (const placement of [...input.placements].sort((a, b) => (a.subjectKey < b.subjectKey ? -1 : a.subjectKey > b.subjectKey ? 1 : 0))) {
+    const subject = placementSubjectOf(placement.subjectKey);
+    if (subject === null) continue;
+    const exact = placement.subjectKey === subject;
+    const current = standing.get(subject);
+    if (!current || (exact && !current.exact)) standing.set(subject, { exact, placement });
+  }
+
+  const bank = new Set<SubjectId>();
+  for (const raw of input.bankSubjects ?? []) {
+    const subject = placementSubjectOf(raw);
+    if (subject !== null) bank.add(subject);
+  }
+
+  const areas = new Map((input.discoveryAreas ?? []).map((a) => [a.key, a]));
+  const rows: PlacementArea[] = [];
+  for (const subject of SUBJECT_IDS) {
+    const source = placementAreaSourceOf(subject);
+    const placement = standing.get(subject)?.placement ?? null;
+    if (source) {
+      const area = areas.get(source.area);
+      const facts = source.subdomain ? area?.subdomains?.find((s) => s.key === source.subdomain) : area;
+      if (!facts) continue;
+      const academic = source.area === "math" || source.area === "ela";
+      rows.push({
+        subject,
+        discoveryArea: source.area,
+        ...(source.subdomain ? { subdomain: source.subdomain } : {}),
+        state: facts.state,
+        reason: facts.reason,
+        placementSubjectKey: academic && placement ? placement.subjectKey : null,
+      });
+      continue;
+    }
+    if (placement) {
+      if (placement.evidence === undefined) {
+        rows.push({ subject, discoveryArea: null, state: "provisional", reason: "legacy_placement_inferred", placementSubjectKey: placement.subjectKey });
+        continue;
+      }
+      const state = stateOfSufficiency(placement.evidence?.sufficiency);
+      if (state === null) continue;
+      rows.push({ subject, discoveryArea: null, state, reason: "placement_evidence", placementSubjectKey: placement.subjectKey });
+      continue;
+    }
+    if (bank.has(subject)) {
+      rows.push({ subject, discoveryArea: null, state: "not_started", reason: "no_placement_yet", placementSubjectKey: null });
+    }
+  }
+  return rows;
 }

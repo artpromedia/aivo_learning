@@ -43,7 +43,7 @@ import {
   recordLessonGenerationLatency,
 } from "../lib/metrics.js";
 import { lessonScriptMode } from "./lesson-script-mode.js";
-import { INSTRUCTIONAL_CONTENT_LOCALES } from "./instructional-locale.js";
+import { decideServingLocale, lessonSubjectsFor } from "./instructional-locale.js";
 import { LESSON_PROMPT_VERSION, LESSON_SCHEMA_VERSION, MODEL_POLICY_VERSION } from "./lesson-script-versions.js";
 import {
   GROUNDING_GATES_VERSION,
@@ -276,15 +276,21 @@ function extractJson(content: string): string {
 
 /**
  * The locale a generated script may be STORED under: the requested one when
- * the pipeline can author it, English otherwise. One registry
- * ({@link INSTRUCTIONAL_CONTENT_LOCALES}) decides, so the serve decision and
- * the cache key can never disagree about which languages exist.
+ * the tutor's subject(s) are certified in it, English otherwise. The same
+ * per-subject gate as the prepare state decides (K-T0,
+ * `decideServingLocale` → `gateInstructionalLocale`), so the serve decision
+ * and the cache key can never disagree about which languages exist. Without
+ * a tutor the locale must be certified for every subject.
  */
-export function generatedScriptLocaleFor(requested: string | null | undefined): string {
-  const normalized = String(requested ?? "").trim().toLowerCase();
-  return (INSTRUCTIONAL_CONTENT_LOCALES as readonly string[]).includes(normalized)
-    ? normalized
-    : "en";
+export function generatedScriptLocaleFor(
+  requested: string | null | undefined,
+  tutorSlug?: string | null,
+): string {
+  return decideServingLocale({
+    path: "generated_script_key",
+    requestedLocale: String(requested ?? "").trim().toLowerCase(),
+    subjects: tutorSlug === undefined ? undefined : lessonSubjectsFor(tutorSlug),
+  }).servedLocale;
 }
 
 function templateId(cell: LeveledCell): string {
@@ -609,7 +615,7 @@ export async function resolveLeveledTemplate(
   // actually is, rather than seeding a Spanish-labelled row full of English.
   // Callers state the real language to the learner through the prepare
   // response's `languageState`.
-  const servedLocale = generatedScriptLocaleFor(requestedCell.locale);
+  const servedLocale = generatedScriptLocaleFor(requestedCell.locale, requestedCell.tutorSlug);
   if (servedLocale !== requestedCell.locale) {
     log.info?.(
       { event: "lesson_gen.locale_clamped", requested: requestedCell.locale, served: servedLocale },
@@ -730,6 +736,10 @@ export async function resolveLeveledTemplate(
         ...(cell.currentMastery !== undefined ? { currentMastery: cell.currentMastery } : {}),
         ...(cell.masteryTrend !== undefined ? { masteryTrend: cell.masteryTrend } : {}),
         ...(curriculumContext ? { curriculumContext } : {}),
+        // K-T3: the script's locale is the language the model writes in. Sent
+        // only for a non-English cell, so English requests stay byte-identical
+        // (the cell locale is clamped to "en" until K-T0 certifies one).
+        ...(cell.locale && cell.locale !== "en" ? { responseLanguage: cell.locale } : {}),
       });
     } catch (err) {
       recordLessonGenerationLatency(generationStartedAtMs);
@@ -1041,9 +1051,15 @@ export interface ResolvedCertifiedScript {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function resolveCertifiedTemplate(
   db: any,
-  cell: LeveledCell,
+  requestedCell: LeveledCell,
   log: LogLike,
 ): Promise<ResolvedCertifiedScript | null> {
+  // K-T0: the promoted-script cache is keyed by locale exactly like the
+  // active cache, so it takes the same per-subject clamp before the read.
+  const cell: LeveledCell = {
+    ...requestedCell,
+    locale: generatedScriptLocaleFor(requestedCell.locale, requestedCell.tutorSlug),
+  };
   const row = await loadCertifiedScript(db, cell);
   if (!row) return null;
   const template = validateGeneratedTemplate(row.template, cell);

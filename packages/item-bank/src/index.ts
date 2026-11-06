@@ -91,6 +91,7 @@ export {
 // Phase 1 (G3) — Elo-style item-difficulty calibration from accumulated
 // baseline responses. Pure math: run, review the report, persist explicitly.
 export {
+  CALIBRATION_SOURCE_LANGUAGE,
   calibrateDifficulties,
   type CalibrationResponse,
   type CalibratableItem,

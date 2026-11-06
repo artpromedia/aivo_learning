@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { SessionSummary } from "@aivo/lesson-shell";
+import type { SessionSummary } from "@aivo/lesson-shell/client";
 import { Button } from "@/components/primitives/Button";
 import { getLessonShellSummary } from "@/lib/api/lesson-shell";
 

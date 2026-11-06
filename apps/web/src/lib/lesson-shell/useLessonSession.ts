@@ -12,7 +12,7 @@
  * per-step feedback presentation state. Components render it purely.
  */
 import * as React from "react";
-import type { LessonSupportsWire, SupportDeliveryReport, SupportReconcileResponse } from "@aivo/lesson-shell";
+import type { LessonSupportsWire, SupportDeliveryReport, SupportReconcileResponse } from "@aivo/lesson-shell/client";
 import type { Result } from "@/lib/contracts/types";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 
@@ -52,7 +52,7 @@ import {
   type StepModality,
   type SwitchModalityRefusal,
   type TutorShellIdentity,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/client";
 import {
   createLocalStoragePendingAttemptStore,
   readPendingAttemptSafely,

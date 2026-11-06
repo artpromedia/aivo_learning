@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
-import type { SceneBandActivity } from "@aivo/content-pack";
+import type { SceneBandActivity } from "@aivo/content-pack/client";
 import { controlStyle, registerTarget, registerSurface, targetStyle } from "../kit/kitStyles";
 
 export type P4Activity = Exclude<

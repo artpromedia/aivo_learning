@@ -223,8 +223,8 @@ async function familyView(learnerId: string, parentId: string): Promise<any> {
     headers: { authorization: `Bearer ${token}` },
   });
   assert.equal(res.statusCode, 200, res.body);
-  const { familyLearningProfileViewV2Schema } = await import("@aivo/aivo-intelligence-contracts/schema");
-  const parsed = familyLearningProfileViewV2Schema.safeParse(res.json());
+  const { familyLearningProfileViewV2_1Schema } = await import("@aivo/aivo-intelligence-contracts/schema");
+  const parsed = familyLearningProfileViewV2_1Schema.safeParse(res.json());
   assert.ok(parsed.success, parsed.success ? "" : JSON.stringify(parsed.error.issues));
   return { res, body: res.json() as any };
 }

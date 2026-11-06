@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { novaDiagram, novaBoard, novaReduce, novaResponse, createNovaDraft, labelStride, shouldShowLabel, type NovaLabel, type NovaDraft, type NovaMathActivity, type NovaAction } from "@aivo/content-pack";
-import { parseLocaleNumber } from "@aivo/lesson-shell";
+import { novaDiagram, novaBoard, novaReduce, novaResponse, createNovaDraft, labelStride, shouldShowLabel, type NovaLabel, type NovaDraft, type NovaMathActivity, type NovaAction } from "@aivo/content-pack/client";
+import { parseLocaleNumber } from "@aivo/lesson-shell/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { WorkbenchFrame } from "../kit/WorkbenchFrame";
 import { controlStyle, targetStyle } from "../kit/kitStyles";

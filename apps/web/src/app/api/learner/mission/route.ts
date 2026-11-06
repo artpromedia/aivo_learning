@@ -31,7 +31,7 @@ import { authorizeLearnerRead, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";
 import { and, desc, eq } from "drizzle-orm";
-import { isResumable } from "@aivo/lesson-shell";
+import { isResumable } from "@aivo/lesson-shell/server";
 import { webLessonShellSessions } from "@/server/db/schema";
 import { shellOf } from "@/server/services/lesson-shell/store";
 import {

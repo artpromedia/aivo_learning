@@ -11,7 +11,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { LessonSupportsWire } from "@aivo/lesson-shell";
+import type { LessonSupportsWire } from "@aivo/lesson-shell/client";
 import type { LessonSessionView, SupportsReconcileNotice } from "@/lib/lesson-shell/useLessonSession";
 
 export interface RequiredSupportsStripProps {

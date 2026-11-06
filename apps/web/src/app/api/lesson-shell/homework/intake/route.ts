@@ -4,7 +4,7 @@
  * learning-svc's /api/learning/lesson-shell/homework/intake response shape.
  */
 import { z } from "zod";
-import { detectHomeworkTutor, getTutorShell } from "@aivo/lesson-shell";
+import { detectHomeworkTutor, getTutorShell } from "@aivo/lesson-shell/server";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { parseJson } from "@/server/core/validate";
 import { getDb } from "@/server/db/client";

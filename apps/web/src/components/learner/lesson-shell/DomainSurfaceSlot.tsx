@@ -23,7 +23,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import { AnnounceOnce, UnavailableCard } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";

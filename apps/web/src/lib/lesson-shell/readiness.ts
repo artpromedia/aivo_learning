@@ -28,7 +28,7 @@
  *    here derives from a READY lesson whose agent profile state is
  *    non-usable — the lesson runs, personalization claims must not.
  */
-import type { PrepareLessonResponse } from "@aivo/lesson-shell";
+import type { PrepareLessonResponse } from "@aivo/lesson-shell/client";
 
 // ---------------------------------------------------------------------------
 // Agent brain-profile state (tutor-svc F06a wave-2 contract, on the agent

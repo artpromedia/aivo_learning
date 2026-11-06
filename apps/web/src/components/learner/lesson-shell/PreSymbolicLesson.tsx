@@ -21,7 +21,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { TutorAvatar } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
 import { openHelp } from "@/lib/help";

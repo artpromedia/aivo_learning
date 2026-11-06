@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Keyboard, MessageCircle, Mic, Send, Volume2, type LucideIcon } from "lucide-react";
-import type { AnswerRequest, ResponseMethod, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerRequest, ResponseMethod, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { UnavailableCard } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
 import { useSpeechRecognition } from "@/lib/useSpeech";

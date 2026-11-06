@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Pressable, Text, View } from "react-native";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import { useTranslations } from "@mobile/i18n";
 import type { SupportLadder } from "@/components/learner/stage/band/useSupportLadderCore";

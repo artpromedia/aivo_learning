@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Send, X } from "lucide-react";
 import { TutorAvatar } from "@/components/brand/TutorAvatar";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import * as api from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle, tutorInk } from "./identity";

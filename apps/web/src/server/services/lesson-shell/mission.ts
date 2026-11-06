@@ -14,7 +14,7 @@
  * adaptive-decision store), and the honest consequence is `null`, never a
  * stand-in. `deriveMission` is pure so each rung is directly testable.
  */
-import type { Lesson } from "@aivo/lesson-shell";
+import type { Lesson } from "@aivo/lesson-shell/server";
 
 /** Mission rungs (D2). Closed set; the client renders one card per rung. */
 export const MISSION_KINDS = ["continue", "homeworkFirst", "start", "chooseTutor"] as const;

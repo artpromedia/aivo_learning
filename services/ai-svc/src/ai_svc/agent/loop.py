@@ -21,7 +21,7 @@ import json
 import logging
 import time
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from ai_svc.agent.actions import (
     ACTION_KINDS,
@@ -42,6 +42,7 @@ from ai_svc.agent.tiering import (
 from ai_svc.prompts.versions import prompt_version
 from ai_svc.routing.errors import AnthropicOutputRejected, SelfHostedUnavailable
 from ai_svc.services.gateway_error import gateway_error_reason
+from ai_svc.services.prompt_builder import explicit_response_locale
 
 logger = logging.getLogger("ai-svc.tutor-agent")
 
@@ -77,11 +78,19 @@ class AgentTurnRequest(BaseModel):
     delivery_level: str = "3"
     functioning_level: str = "STANDARD"
     locale: str | None = None
+    # K-T3: the lesson's response language; when it resolves it becomes the
+    # explicit `locale` for the turn. Absent: unchanged.
+    response_language: str | None = None
     # F01: only a program-authored evaluation lane (the agent-quality
     # certification runner, lesson:eval) may declare "synthetic"; anything
     # else stays real_learner, the restrictive class. The serving plane's
     # signed ceiling is the authority — this can only narrow what serves.
     traffic_data_class: str | None = None
+
+    @model_validator(mode="after")
+    def _response_language_is_the_explicit_locale(self) -> AgentTurnRequest:
+        self.locale = explicit_response_locale(self.response_language, self.locale)
+        return self
 
 
 class TurnUsage(BaseModel):

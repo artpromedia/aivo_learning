@@ -15,7 +15,7 @@
  */
 import { and, eq } from "drizzle-orm";
 import { CHAT_SAFETY_PATTERN, CHAT_SAFETY_REPLY } from "@aivo/aivo-intelligence-contracts";
-import type { LessonShellState } from "@aivo/lesson-shell";
+import type { LessonShellState } from "@aivo/lesson-shell/server";
 import type { Db } from "../../db/client";
 import { brainStates, learners, webLessonShellSessions } from "../../db/schema";
 import type { Actor } from "../../core/rbac";

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, Text, Pressable, Image, ScrollView, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { getTutorShell } from "@aivo/lesson-shell";
+import { getTutorShell } from "@aivo/lesson-shell/client";
 import { C, FONT, GRADIENT_CTA } from "@mobile/theme";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { api } from "@mobile/shared";

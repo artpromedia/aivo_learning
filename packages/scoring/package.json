@@ -14,7 +14,8 @@
     "schemes:check": "node scripts/emit-grade-schemes.mjs --check"
   },
   "dependencies": {
-    "@aivo/aivo-intelligence-contracts": "workspace:*"
+    "@aivo/aivo-intelligence-contracts": "workspace:*",
+    "@aivo/i18n-contract": "workspace:*"
   },
   "devDependencies": {
     "@aivo/adaptive-baseline": "workspace:*",

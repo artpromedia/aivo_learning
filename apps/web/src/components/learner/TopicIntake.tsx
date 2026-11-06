@@ -11,7 +11,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { getTutorShell } from "@aivo/lesson-shell";
+import { getTutorShell } from "@aivo/lesson-shell/client";
 import { Button } from "@/components/primitives/Button";
 import { submitTopicIntake, type TopicIntakeResult } from "@/lib/api/topic-intake";
 

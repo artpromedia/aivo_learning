@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { atomCounts } from "@aivo/lesson-shell";
+import { atomCounts } from "@aivo/lesson-shell/client";
 import {
   ChemFormula,
   ScienceCheck,

@@ -34,7 +34,7 @@ import {
   verdictClientEventId,
   mayBeNarratedItem,
   type Step,
-} from "@aivo/lesson-shell";
+} from "@aivo/lesson-shell/server";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { logEvent } from "@/server/core/observability";
 import { getDb } from "@/server/db/client";
