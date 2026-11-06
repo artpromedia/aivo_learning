@@ -202,8 +202,10 @@ const PLACEMENT_RESPONSE_SCHEMA = closed(
     subdomain: { type: "string" },
     source: { type: "string" },
     baselineScope: { type: "string" },
+    // K-T4: the language the placement was measured in (null = not measured).
+    measuredInLanguage: nullableString,
   },
-  ["subdomain"],
+  ["subdomain", "measuredInLanguage"],
 );
 
 const SEL_SOURCE_SHAPE = { role: { type: "string" }, setting: { type: "string" } } as const;

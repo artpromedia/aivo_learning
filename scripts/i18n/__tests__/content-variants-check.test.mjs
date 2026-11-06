@@ -13,7 +13,10 @@ import { after, describe, it } from "node:test";
 import { REPO_ROOT, importBuilt, loadItemBanks, runContentVariantsCheck } from "../content-variants-lib.mjs";
 
 const cv = await importBuilt(REPO_ROOT, "packages/content-variants/dist/server/index.js");
-const { TARGET_LOCALES, CONTENT_DOMAINS, CONTENT_VARIANTS_SCHEMA } = await importBuilt(REPO_ROOT, "packages/content-variants/dist/index.js");
+const { TARGET_LOCALES, CONTENT_DOMAINS, CONTENT_VARIANTS_SCHEMA, initialPlacementState } = await importBuilt(
+  REPO_ROOT,
+  "packages/content-variants/dist/index.js",
+);
 
 const temps = [];
 after(() => {
@@ -165,5 +168,55 @@ describe("--write-stale", () => {
     const result = await runContentVariantsCheck({ dataDir });
     assert.equal(result.ok, false);
     assert.ok(result.errors.some((e) => e.code === "variant_shape" && /reviewer/.test(e.detail)));
+  });
+});
+
+// K-T4: a translated placement item carries its placement block — review
+// state and a calibration in its own locale — from its first draft.
+describe("placement items (K-T4)", () => {
+  async function itemDraft(placement) {
+    const dataDir = tempDir();
+    cpSync(join(REPO_ROOT, "packages/content-variants/data"), dataDir, { recursive: true });
+    const base = await runContentVariantsCheck({ dataDir });
+    const unit = [...base.units.get("items").values()].find((u) => u.draftable && u.subject === "math");
+    const field = unit.fields.find((f) => f.role === "translatable" && f.protected.length === 0);
+    const locale = TARGET_LOCALES[2];
+    mkdirSync(join(dataDir, "locales", locale, "items"));
+    const entry = {
+      fields: {
+        [field.path]: {
+          text: "Synthetic draft",
+          sourceHash: field.sourceHash,
+          status: "machine_draft",
+          origin: "machine",
+          provider: "fake-gateway",
+          model: "fake-model-1",
+          draftedAt: "2026-11-06T10:00:00Z",
+          reviewer: null,
+          reviewedAt: null,
+        },
+      },
+      ...(placement === undefined ? {} : { placement: placement(locale) }),
+    };
+    writeFileSync(
+      join(dataDir, "locales", locale, "items", "baseline-core.json"),
+      JSON.stringify({ schema: CONTENT_VARIANTS_SCHEMA, locale, domain: "items", shard: "baseline-core", units: { [unit.unitId]: entry } }),
+    );
+    return runContentVariantsCheck({ dataDir });
+  }
+
+  it("passes a machine draft that starts draft and uncalibrated for its locale", async () => {
+    const result = await itemDraft((locale) => initialPlacementState(locale));
+    assert.deepEqual(result.errors, []);
+    assert.equal(result.ok, true);
+  });
+
+  it("fails an item draft without its placement block, or with another language's calibration", async () => {
+    const missing = await itemDraft(undefined);
+    assert.equal(missing.ok, false);
+    assert.ok(missing.errors.some((e) => e.code === "placement_missing"));
+    const foreign = await itemDraft((locale) => ({ ...initialPlacementState(locale), calibration: initialPlacementState("en").calibration }));
+    assert.equal(foreign.ok, false);
+    assert.ok(foreign.errors.some((e) => e.code === "placement_shape" && /another language/.test(e.detail)));
   });
 });

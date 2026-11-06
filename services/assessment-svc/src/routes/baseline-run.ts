@@ -46,6 +46,15 @@ import { canAccessLearner } from "../lib/learner-access.js";
 import { PROFILE_READ_CACHE_CONTROL, authorizeRawProfileRead } from "../lib/profile-read-authorization.js";
 import { resolveBaselineSnapshot } from "../services/baseline-bank-provider.js";
 import {
+  applyPlacementLanguage,
+  decidePlacementLanguage,
+  measuredInLanguageBySubject,
+  placementLanguageResult,
+  type PlacementLanguagePin,
+} from "../services/placement-language.js";
+import { resolveLearnerInstructionLanguage } from "../services/learner-instruction-language.js";
+import { measuredInLanguageOf } from "../services/measured-in-language.js";
+import {
   makeSnapshot,
   resolveItem,
   uncalibratedItemCount,
@@ -190,6 +199,13 @@ interface BankParams {
   selectionVersion?: (typeof BASELINE_SELECTION_VERSIONS)[number];
   /** The frozen bank version the session pinned at start (Discovery only). */
   bankVersion?: string;
+  /**
+   * K-T4: the language each subject is measured in, decided once at start
+   * (`placement-language.ts`) and re-applied on every rebuild, so a session
+   * never changes a subject's language. Absent on every session started
+   * before K-T4: all English, rebuilt byte-identically.
+   */
+  placementLanguage?: PlacementLanguagePin;
 }
 
 /**
@@ -511,6 +527,11 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               resumed: true,
               itemsAnswered: resumed.itemsAnswered,
               phase: resumed.phase,
+              // K-T4: the language each subject is measured in (the pin).
+              placementLanguage: placementLanguageResult(
+                persisted.bankParams?.placementLanguage,
+                measuredInLanguageBySubject(existingSnapshot),
+              ),
               ...(discoveryCoverage ? { discovery: discoveryCoverage } : {}),
             };
           }
@@ -720,6 +741,25 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           "baseline_pool_personalization_refused_serving_reviewed_bank",
         );
       }
+
+      // PLACEMENT LANGUAGE (K-T4). The learner's instruction language is
+      // asked for; each subject is measured in it only when the subject is
+      // certified for placement in that language AND every item the
+      // selection drew for it has a REVIEWED placement variant (never a
+      // machine draft). Otherwise the subject is measured in English and the
+      // response says so. Selection above is language-blind, so an English
+      // start is byte-identical; the decision is pinned in bankParams and
+      // re-applied on every rebuild.
+      const instruction = await resolveLearnerInstructionLanguage(db, {
+        learnerId: learner.id,
+        tenantId: learner.tenantId ?? null,
+        log: req.log,
+      });
+      bankParams.placementLanguage = decidePlacementLanguage({
+        snapshot,
+        requested: { locale: instruction.locale, source: instruction.source },
+      });
+      snapshot = applyPlacementLanguage(snapshot, bankParams.placementLanguage);
 
       // θ SEED — SERVER-SIDE ONLY.
       //
@@ -1071,6 +1111,9 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               )
             : item,
         done,
+        // K-T4: the language each subject is measured in, and why a subject
+        // runs in English when the learner's language was asked for.
+        placementLanguage: placementLanguageResult(bankParams.placementLanguage, measuredInLanguageBySubject(snapshot)),
         // Four-area Discovery: the bundle's four-area coverage (contracts
         // DiscoveryBundleCoverage). Absent on a legacy session.
         ...((row as { discoveryCoverage?: DiscoveryBundleCoverage | null }).discoveryCoverage
@@ -2021,6 +2064,9 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             deliveryBand: typeof levels[key] === "string" ? (levels[key] as string) : gradeBand,
             confidence,
             itemsSeen: (est?.independentCount ?? 0) + (est?.supportedCount ?? 0),
+            // K-T4: the language this subject was measured in; null when it
+            // was never measured.
+            measuredInLanguage: status === "not_measured" ? null : measuredInLanguageOf(est, true),
           };
         }),
         // SEL/Speech: never a band; observation when governed evidence exists.
@@ -2031,6 +2077,8 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           deliveryBand: null,
           confidence: null,
           itemsSeen: 0,
+          // Never measured academically (no θ, no items in any language).
+          measuredInLanguage: null,
         })),
       ];
 

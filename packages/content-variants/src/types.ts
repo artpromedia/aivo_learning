@@ -64,10 +64,63 @@ export interface FieldVariant {
   reviewedAt: string | null;
 }
 
-/** The variants of one unit in one locale. K-T4 adds placement keys beside `fields`. */
+/**
+ * K-T4 placement review of a translated item, as a whole: a person confirmed
+ * it is the same item (same skill, same evidence statement, same answer) in
+ * this language. Distinct from each field's text review. Only the review
+ * console moves it to `reviewed`.
+ */
+export const PLACEMENT_REVIEW_STATES = ["draft", "reviewed"] as const;
+export type PlacementReviewState = (typeof PLACEMENT_REVIEW_STATES)[number];
+
+/** Difficulty calibration of a translated item, in its own locale only. */
+export const PLACEMENT_CALIBRATION_STATUSES = ["uncalibrated", "calibrated"] as const;
+export type PlacementCalibrationStatus = (typeof PLACEMENT_CALIBRATION_STATUSES)[number];
+
+/** No statistic yet in this locale: `label` is "uncalibrated for <locale>". */
+export interface UncalibratedPlacement {
+  status: "uncalibrated";
+  /** Must equal the variant file's locale: a statistic never crosses languages. */
+  locale: string;
+  label: string;
+}
+
+/**
+ * Parameters estimated from responses in this locale only, written by the
+ * reviewed calibration step (never by the pipeline). `label` is
+ * "calibrated for <locale>".
+ */
+export interface CalibratedPlacement {
+  status: "calibrated";
+  locale: string;
+  label: string;
+  /** IRT difficulty b, estimated in this locale. */
+  difficulty: number;
+  /** Responses in this locale the estimate used. */
+  sampleSize: number;
+  runId: string;
+  calibratedAt: string;
+}
+
+export type PlacementCalibration = UncalibratedPlacement | CalibratedPlacement;
+
+/** The `placement` block of an item unit. Every key is required; unknown keys are rejected. */
+export interface PlacementItemState {
+  reviewState: PlacementReviewState;
+  /** Set only by the review console, with `reviewedAt` and `reviewedUnitHash`. */
+  reviewer: string | null;
+  reviewedAt: string | null;
+  /** The English `unitSourceHash` the review was made against; a changed English unit voids it. */
+  reviewedUnitHash: string | null;
+  calibration: PlacementCalibration;
+}
+
+/** The variants of one unit in one locale. */
 export interface UnitVariants {
   /** Field path → variant. */
   fields: Record<string, FieldVariant>;
+  /** Item units only (K-T4), required there: the placement review and per-locale calibration. */
+  placement?: PlacementItemState;
 }
 
 /** `data/locales/<locale>/<domain>/<shard>.json`. */
@@ -242,6 +295,35 @@ export interface UnitResolution {
   /** Field path → served text, for every string the unit has. */
   texts: Record<string, string>;
   fields: FieldResolution[];
+}
+
+/**
+ * Why a placement item serves English (K-T4): the K-T1 field reasons, plus
+ * the item-level placement review.
+ */
+export const PLACEMENT_FALLBACK_REASONS = [
+  ...FALLBACK_REASONS,
+  /** The item unit has no placement block. */
+  "placement_missing",
+  /** Every field is reviewed, but the item as a placement item is not. */
+  "placement_not_reviewed",
+  /** The placement review was made against older English. */
+  "placement_review_stale",
+] as const;
+export type PlacementFallbackReason = (typeof PLACEMENT_FALLBACK_REASONS)[number];
+
+export interface PlacementItemResolution {
+  unitId: string;
+  requestedLocale: SupportedLocale;
+  /** True when the item serves in `requestedLocale` (a reviewed, current placement variant, or English requested). */
+  servable: boolean;
+  /** True when the served text is a variant (not the English source). */
+  localized: boolean;
+  reason: PlacementFallbackReason | null;
+  /** The text resolution (English whenever `localized` is false). */
+  resolution: UnitResolution;
+  /** The variant's per-locale calibration when localized; null otherwise. */
+  calibration: PlacementCalibration | null;
 }
 
 export interface GroupResolution {

@@ -209,6 +209,14 @@ describe("FamilyAcademicPlacementV2 schema", () => {
     expect(accepted(() => {}, familyReadingPlacementFixture)).toBe(true);
   });
 
+  // K-T4: the parent report can say which language a placement was measured in.
+  it("carries the language a placement was measured in, null when unmeasured, and stays optional", () => {
+    expect(accepted((p) => (p.measuredInLanguage = "es"))).toBe(true);
+    expect(accepted((p) => (p.measuredInLanguage = null))).toBe(true);
+    expect(accepted((p) => delete p.measuredInLanguage)).toBe(true);
+    expect(accepted((p) => (p.measuredInLanguage = "Spanish"))).toBe(false);
+  });
+
   it("a point on the wire satisfies THE point rule (UI and server agree)", () => {
     expect(accepted((p) => withPoint(p, testOnly, testOnlyRef))).toBe(true);
     const unapproved = { ...testOnlyRef, artifactId: production.artifactId, scope: "production" as const };

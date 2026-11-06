@@ -193,6 +193,17 @@ describe("SubjectMeasurement", () => {
     expect(measurement({ supportedEvidence: { ...ev, promptTypes: ["answer_given" as never] } })).toBe(false);
   });
 
+  // K-T4: the record names the language its items were served in.
+  it("lineage carries the language the subject was measured in; records without it still parse", () => {
+    const lineage = subjectMeasurementFixture.lineage;
+    expect(measurement({ lineage: { ...lineage, measuredInLanguage: "es" } })).toBe(true);
+    expect(measurement({ lineage: { ...lineage, measuredInLanguage: "en" } })).toBe(true);
+    expect("measuredInLanguage" in lineage).toBe(false);
+    expect(measurement({ lineage })).toBe(true);
+    expect(measurement({ lineage: { ...lineage, measuredInLanguage: "Spanish" } })).toBe(false);
+    expect(measurement({ lineage: { ...lineage, measuredInLanguage: "" } })).toBe(false);
+  });
+
   it("the operational band is a whole grade (5.5 is never operational)", () => {
     const op = subjectMeasurementFixture.operational;
     expect(measurement({ operational: { ...op, band: "5.5" as never } })).toBe(false);

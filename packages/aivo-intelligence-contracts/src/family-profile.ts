@@ -153,6 +153,12 @@ export interface FamilyAcademicPlacementV2 extends FamilyAcademicPlacement {
   subdomain?: ElaSubdomainKey;
   source: FamilyPlacementSource;
   baselineScope: BaselineScope;
+  /**
+   * K-T4: the language this placement was measured in ("en", "es", …), so
+   * the report can say so; null when nothing was measured. Optional for 2.0
+   * producers written before K-T4; assessment-svc always sends it.
+   */
+  measuredInLanguage?: string | null;
 }
 
 /* ------------------------------ Family view ---------------------------- */

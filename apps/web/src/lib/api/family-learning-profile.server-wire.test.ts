@@ -110,6 +110,20 @@ describe("assessment-svc family-learning-profile/2.0 payload", () => {
     expect(golden.familyViewVersion).toBe("family-learning-profile/2.0");
   });
 
+  // K-T4: each placement carries the language it was measured in, for the
+  // report to show (FE-T2); the BFF passes the body through.
+  it("carries the language each placement was measured in through the contracts parse", () => {
+    const parsed = familyLearningProfileViewV2Schema.safeParse(golden);
+    expect(parsed.success).toBe(true);
+    const languages = Object.fromEntries(
+      (parsed.success ? parsed.data.academicPlacements : []).map((p) => [p.subjectKey, p.measuredInLanguage]),
+    );
+    expect(languages.math).toBe("es");
+    expect(languages.reading).toBe("en");
+    expect(Object.values(languages).every((l) => l === null || typeof l === "string")).toBe(true);
+    expect(byKey(served2, "math")).toMatchObject({ measuredInLanguage: "es" });
+  });
+
   it("parses every typed section without loss", () => {
     const sections = familyViewSections(served2);
     // Measured Speech section: none exists — the typed "not yet" state.

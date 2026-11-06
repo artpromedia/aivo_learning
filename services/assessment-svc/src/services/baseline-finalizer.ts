@@ -62,6 +62,13 @@ import { emitAssessmentAudit } from "../lib/audit.js";
 import { applyBaselineDeliveryLevel } from "./curriculum-alignment.js";
 import { buildBaselineDecisionRecord } from "./baseline-decision-provenance.js";
 import { resolveBaselineSnapshot } from "./baseline-bank-provider.js";
+import {
+  measuredInLanguageBySubject,
+  placementLanguageResult,
+  type PlacementLanguagePin,
+  type PlacementLanguageResult,
+} from "./placement-language.js";
+import { PRE_KT4_MEASURED_LANGUAGE, measuredInLanguageOf } from "./measured-in-language.js";
 import { makeSnapshot, type BankSnapshot } from "./baseline-bank.js";
 import { hydrateSession } from "./adaptive-baseline-runner.js";
 import {
@@ -267,6 +274,8 @@ export interface FinalizeSubjectPlacement {
   precisionReason: string;
   precisionMethod: string;
   cutScoreVersion: string | null;
+  /** K-T4: the language this subject's items were served (and measured) in. */
+  measuredInLanguage: string;
 }
 
 /** The placement payload answered on success AND on idempotent replay. */
@@ -284,6 +293,12 @@ export interface FinalizePlacementResponse {
   adaptiveProfileVersion: number | null;
   finalizedAt: string | null;
   alreadyFinalized: boolean;
+  /**
+   * K-T4: the learner's instruction language at start and the language each
+   * subject was measured in (English, with the reason, when the subject's
+   * items are not reviewed in that language).
+   */
+  placementLanguage: PlacementLanguageResult;
 }
 
 export type FinalizeOutcome =
@@ -347,11 +362,17 @@ async function readFinalizedReplay(
     : null;
   const rev = own ?? (await latestProfileRevision(db, learner.id));
   const [sess] = await db
-    .select({ finalizedAt: adaptiveBaselineSessions.finalizedAt })
+    .select({ finalizedAt: adaptiveBaselineSessions.finalizedAt, state: adaptiveBaselineSessions.state })
     .from(adaptiveBaselineSessions)
     .where(eq(adaptiveBaselineSessions.id, sessionId))
     .limit(1);
   const finalizedAt = sess?.finalizedAt ?? null;
+  // K-T4: the session's pin; a session started before K-T4 has none, and its
+  // stored records say what each subject was measured in (English).
+  const estimates = (p?.subjectEstimates ?? {}) as Record<string, unknown>;
+  const recorded = Object.fromEntries(
+    Object.entries(estimates).map(([key, record]) => [key, measuredInLanguageOf(record, true) ?? PRE_KT4_MEASURED_LANGUAGE]),
+  );
   return {
     learnerId: learner.id,
     thetaPlacement: p?.thetaPlacement ?? null,
@@ -362,6 +383,10 @@ async function readFinalizedReplay(
     finalizedAt:
       finalizedAt instanceof Date ? finalizedAt.toISOString() : (finalizedAt as string | null),
     alreadyFinalized: true,
+    placementLanguage: placementLanguageResult(
+      (sess?.state as { bankParams?: { placementLanguage?: PlacementLanguagePin } } | undefined)?.bankParams?.placementLanguage,
+      recorded,
+    ),
   };
 }
 
@@ -1134,6 +1159,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         precisionReason: precision.reason,
         precisionMethod: precision.method,
         cutScoreVersion: precision.cutScoreVersion,
+        measuredInLanguage: measuredInLanguageOf(m.record, true) ?? PRE_KT4_MEASURED_LANGUAGE,
       };
     }
   }
@@ -1154,6 +1180,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
       adaptiveProfileVersion: committed.profileVersion,
       finalizedAt: committed.finalizedAt,
       alreadyFinalized: false,
+      placementLanguage: placementLanguageResult(persisted.bankParams?.placementLanguage, measuredInLanguageBySubject(snapshot)),
     },
   };
 }

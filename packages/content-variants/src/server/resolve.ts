@@ -11,6 +11,9 @@
  *      `machine_draft_labelled` setting — never for placement items.
  * Otherwise the field is English with the first failing reason.
  *
+ * K-T4 placement items add an item-level review on top
+ * (`resolvePlacementItem`).
+ *
  * A unit is served all in one language: if any translatable field falls
  * back, every field serves English. Learning text, answer-bound and fixed
  * strings are always English and are never a fallback.
@@ -23,6 +26,8 @@ import {
   type FallbackReason,
   type FieldResolution,
   type GroupResolution,
+  type PlacementFallbackReason,
+  type PlacementItemResolution,
   type ServingGate,
   type TranslationPolicy,
   type UnitResolution,
@@ -30,7 +35,7 @@ import {
 } from "../types.js";
 import { normalizeToSupported } from "@aivo/i18n-contract";
 import { sourceHash } from "./hash.js";
-import { fieldVariantProblems } from "./validate.js";
+import { fieldVariantProblems, placementStateProblems } from "./validate.js";
 
 /** Domains that never serve a machine draft, whatever the L-2 setting (K-T0 rule 3). */
 export const REVIEWED_ONLY_DOMAINS = new Set(["items"]);
@@ -114,9 +119,62 @@ function revert(unit: ContentUnit, f: FieldResolution): FieldResolution {
   return { ...f, text: source, servedLocale: SOURCE_LOCALE, localized: false, status: null, reason: "unit_incomplete" };
 }
 
+/** A resolution served in English: localized fields revert (`unit_incomplete`). */
+function inEnglish(unit: ContentUnit, r: UnitResolution): UnitResolution {
+  if (r.fallbackApplied || r.servedLocale === SOURCE_LOCALE) return r;
+  const fields = r.fields.map((f) => (f.localized ? revert(unit, f) : f));
+  return {
+    ...r,
+    servedLocale: SOURCE_LOCALE,
+    fallbackApplied: true,
+    reason: "unit_incomplete",
+    machineTranslated: false,
+    texts: Object.fromEntries(fields.map((f) => [f.path, f.text])),
+    fields,
+  };
+}
+
 /** Resolve one unit, all or nothing. */
 export function resolveUnit(unit: ContentUnit, variants: UnitVariants | undefined, gate: ServingGate): UnitResolution {
   return assemble(unit, resolveFields(unit, variants, gate), gate);
+}
+
+/**
+ * K-T4: resolve one placement item. The localized item serves only when
+ *   1. its text resolves in the locale under `reviewed_only` — whatever the
+ *      gate's L-2 setting: placement never serves a machine draft;
+ *   2. its placement block is valid and `reviewed`;
+ *   3. that review was made against the English being served now
+ *      (`reviewedUnitHash === unit.unitSourceHash`).
+ * Otherwise the item serves English with the first failing reason. English
+ * requested serves English, servable, with no reason.
+ */
+export function resolvePlacementItem(
+  unit: ContentUnit,
+  variants: UnitVariants | undefined,
+  gate: ServingGate,
+): PlacementItemResolution {
+  if (unit.domain !== "items") throw new Error(`resolvePlacementItem: ${unit.unitId} is a ${unit.domain} unit, not a placement item`);
+  const resolution = resolveUnit(unit, variants, { ...gate, translationPolicy: "reviewed_only" });
+  const base = { unitId: unit.unitId, requestedLocale: gate.locale };
+  if (gate.locale === SOURCE_LOCALE) {
+    return { ...base, servable: true, localized: false, reason: null, resolution, calibration: null };
+  }
+  const english = (reason: PlacementFallbackReason): PlacementItemResolution => ({
+    ...base,
+    servable: false,
+    localized: false,
+    reason,
+    resolution: inEnglish(unit, resolution),
+    calibration: null,
+  });
+  if (resolution.fallbackApplied) return english(resolution.reason ?? "missing");
+  const placement = variants?.placement;
+  if (!placement) return english("placement_missing");
+  if (placementStateProblems(placement, gate.locale).length > 0) return english("invalid_variant");
+  if (placement.reviewState !== "reviewed") return english("placement_not_reviewed");
+  if (placement.reviewedUnitHash !== unit.unitSourceHash) return english("placement_review_stale");
+  return { ...base, servable: true, localized: true, reason: null, resolution, calibration: placement.calibration };
 }
 
 /**
