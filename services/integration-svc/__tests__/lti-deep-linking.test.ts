@@ -21,6 +21,7 @@ import { createMemoryLtiStore, type MemoryLtiStore } from "../src/lti/store.js";
 import { createMemoryJitProvisioner, type MemoryJitProvisioner } from "../src/lti/jit-memory.js";
 import { _resetJwksCache } from "../src/lti/jwks-cache.js";
 import { _resetLtiKeyCache } from "../src/lti/keys.js";
+import { SKILL_CHECK_PREFIX } from "../src/lti/activity-catalog.js";
 import {
   LIS_INSTRUCTOR,
   LIS_LEARNER,
@@ -154,8 +155,15 @@ describe("GET /api/lti/deeplinking/activities", () => {
     const res = await tool.inject({ method: "GET", url: url("&activityType=assessment"), headers: { authorization: await teacherBearer() } });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({ activities: [], total: 0 });
+    // A text search cannot surface one either. The search is a substring match,
+    // so it may return ordinary practice activities whose ids merely contain
+    // "skill-check" (e.g. aivo.physical-education.10.first-aid-skill-checks,
+    // a skill_practice activity); what must never appear is an assessment or a
+    // skill-check:<subject> activity.
     const search = await tool.inject({ method: "GET", url: url("&q=skill-check"), headers: { authorization: await teacherBearer() } });
-    expect(search.json()).toMatchObject({ activities: [], total: 0 });
+    expect(search.statusCode).toBe(200);
+    const found = (search.json() as { activities: Array<{ activityId: string; activityType: string }> }).activities;
+    expect(found.filter((a) => a.activityType === "assessment" || a.activityId.startsWith(SKILL_CHECK_PREFIX))).toEqual([]);
   });
 
   it("requires the session's AIVO teacher in the session's tenant", async () => {
