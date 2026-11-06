@@ -29,7 +29,7 @@ import {
 } from "@aivo/lesson-shell";
 import { resolveGradeTargets } from "./grade-target.js";
 import { probeDeliveryLevel, type PlacementProbeContext } from "./placement-probe.js";
-import { decideNextSkill } from "./skill-sequencer.js";
+import { authoredLessonPreference, decideNextSkill } from "./skill-sequencer.js";
 import type { NextSkillChoice } from "./skill-sequencer.js";
 import { gradeNumberOf } from "./content-variant-gate.js";
 import type { LessonScriptMode } from "./lesson-script-mode.js";
@@ -198,6 +198,8 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
           deliveryLevel: deliveryBand,
           gradeTarget,
           masteredSkillIds: input.masteredSkillIds,
+          // Same authored-lesson preference as the lesson planner.
+          preferSkill: authoredLessonPreference(input.tutorSlug),
         })
       : null;
   const target = decision?.selected ?? null;

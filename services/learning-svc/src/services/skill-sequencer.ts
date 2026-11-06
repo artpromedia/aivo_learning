@@ -34,6 +34,7 @@ import {
   umbrellaSubjectKeys,
   type GradeBand,
 } from "@aivo/scoring";
+import { getTemplatesForTutor, templateBindsSkill } from "@aivo/lesson-shell";
 
 export interface NextSkillChoice {
   skillId: string;
@@ -101,10 +102,58 @@ export interface PickNextSkillInput {
    * prerequisite in this set is NOT assumed satisfied.
    */
   gapSkillIds?: ReadonlySet<string>;
+  /**
+   * Authored-lesson preference (owner decision 2026-11-06, once the K12-2
+   * graphs were promoted to reviewed and their K-8 skills began to sort
+   * ahead of every production graph's). In the GENERIC walk only — no
+   * published-objective focus and no prerequisite path toward one —
+   * eligible candidates this predicate accepts (an authored lesson of the
+   * serving tutor teaches them as target or bridge; see
+   * authoredLessonPreference) are picked before those it rejects. It only
+   * reorders ELIGIBLE candidates: the window, prerequisite and mastery rules
+   * are unchanged, a teacher's objective always wins, and with nothing
+   * accepted the walk is exactly the unpreferred one. Lesson planning and
+   * lesson readiness pass the same predicate so they agree on the target.
+   */
+  preferSkill?: (skill: Skill) => boolean;
 }
 
 /** Version stamp persisted with every decision record. */
-export const SEQUENCER_VERSION = "skill-sequencer/3" as const;
+export const SEQUENCER_VERSION = "skill-sequencer/4" as const;
+
+/**
+ * The authored-lesson preference for one tutor: true when one of the
+ * tutor's authored lesson templates binds the skill itself (served as the
+ * lesson's target) or one of its direct prerequisites (served as a bridge —
+ * the planner's prerequisite walk bridges the nearest unmastered
+ * prerequisites first). The binding test is templateBindsSkill, the same
+ * predicate objective-first lesson selection uses for target and bridge.
+ */
+export function authoredLessonPreference(tutorSlug: string): (skill: Skill) => boolean {
+  const templates = getTemplatesForTutor(tutorSlug as never);
+  const byId = new Map<string, Skill>();
+  for (const g of SERVING_GRAPHS) for (const sk of g.skills) if (!byId.has(sk.id)) byId.set(sk.id, sk);
+  const bindMemo = new Map<string, boolean>();
+  const binds = (sk: Skill): boolean => {
+    const known = bindMemo.get(sk.id);
+    if (known !== undefined) return known;
+    const ref = {
+      id: sk.id,
+      title: sk.title,
+      gradeBand: sk.gradeBand,
+      standardCode: sk.frameworkRefs?.[0]?.code ?? null,
+    };
+    const bound = templates.some((t) => templateBindsSkill(t, ref as never));
+    bindMemo.set(sk.id, bound);
+    return bound;
+  };
+  return (skill: Skill) =>
+    binds(skill) ||
+    (skill.prerequisites ?? []).some((pid) => {
+      const prereq = byId.get(pid);
+      return prereq !== undefined && binds(prereq);
+    });
+}
 
 /** How many evaluated candidates keep full detail in a decision record;
  *  beyond the cap only the counts survive (flagged as truncated). */
@@ -384,7 +433,12 @@ export function decideNextSkill(input: PickNextSkillInput): SkillSequencerDecisi
     );
   }
 
-  const pool = focusCandidates.length > 0 ? focusCandidates : pathPool.length > 0 ? pathPool : candidates;
+  // Authored-lesson preference: generic walk only (see PickNextSkillInput).
+  const preferSkill = input.preferSkill;
+  const preferred = preferSkill ? candidates.filter((s) => preferSkill(s)) : [];
+  const walkPool = preferred.length > 0 ? preferred : candidates;
+  const usesWalk = focusCandidates.length === 0 && pathPool.length === 0;
+  const pool = focusCandidates.length > 0 ? focusCandidates : pathPool.length > 0 ? pathPool : walkPool;
   const firstNonRecent = pool.find((s) => !recent.has(s.id));
   const pick = firstNonRecent ?? pool[0]!;
   const onPath = focusCandidates.length === 0 && pathPool.length > 0 ? pathDistance.get(pick.id) ?? null : null;
@@ -397,6 +451,7 @@ export function decideNextSkill(input: PickNextSkillInput): SkillSequencerDecisi
           ? ["canonical-focus-unmatched"]
           : []),
     usedNearestBandFallback ? "nearest-band-fallback" : "topological-order-first-eligible",
+    ...(usesWalk && preferred.length > 0 && preferred.length < candidates.length ? ["authored-lesson-preferred"] : []),
     ...(firstNonRecent && firstNonRecent !== pool[0] ? ["recency-rotated"] : []),
     ...(firstNonRecent === undefined ? ["recency-unavoidable"] : []),
   ];
