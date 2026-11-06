@@ -1,7 +1,7 @@
 # K12-3 draft item bank
 
 The draft item layer covers all 533 K–12 math universe entries, all K–12 science
-and engineering entries, all K–5 reading entries, and all K–12 art,
+and engineering entries, all K–5 reading entries, and all K–12 art, coding,
 executive function, geography, life skills, music and physical education
 entries. Every Aivo-scope SEL and social studies skill also has drafts.
 All v3 records have provenance `ai_drafted` and reviewer `null`.
@@ -220,11 +220,40 @@ an SLP. Social studies prompts supply every map, source and figure. Invented
 finance, election and policy figures are labelled as given for the task, and
 real figures come from dated public records.
 
+## Reading, speech, writing and coding batch
+
+| Subject | New draft items | Newly complete universe entries at the item layer |
+|---|---:|---:|
+| Coding | 747 | 120 |
+| Reading | 897 | 97 |
+| Speech | 141 | 48 |
+| Writing | 1,215 | 273 |
+| Total | 3,000 | 538 |
+
+The batch fills the last 1,000 open evidence statements in canonical skill ID
+order, from evidence 1 of `ccss.ela.7.ri.6` to `csta.depth.3.ap.15`. Each
+statement has an easier, on-level and harder draft. It was drafted in
+parallel with the previous batch from the 9,810-item checkpoint, then merged
+by item key onto the 12,810-item bank. The combined bank was revalidated, and
+its coverage report and work order were regenerated. All K–12 coding entries
+are now complete at the item layer.
+
+For reading tasks, present the source text and keep the reading or listening
+conditions each item specifies. For speech tasks, use the stimulus, response
+mode and observation setup given in the scoring exemplar. For dictated
+spelling, say the words without showing them in print and record the
+learner's own spelling. In coding tasks, use the given input and constraints,
+and accept a trace, diagram or equivalent pseudocode when it shows the
+required behavior.
+
 ## Work order
 
 `item-work-order.json` lists the current catalogue evidence and all 18,810
-v3 slots. The draft bank fills 12,810, leaving 6,000 open. All in-scope K–12
-universe entries now have skill-layer coverage.
+v3 slots. The draft bank fills 15,810, leaving 3,000 open. The open slots are
+the 1,000 statements from `aivo.speech.12.independent-voice-routine` to
+evidence 0 of `ccss.ela.7.ri.6`. They cover the remaining speech, world
+languages, Aivo writing, C3 social studies, CASEL and Grade 6–7 reading
+skills. All in-scope K–12 universe entries now have skill-layer coverage.
 PreK and ADULT rows fall outside this K–12 work order.
 
 An item key has the form `k12.v3.<skillId>.e<index>.<difficulty>`. The
