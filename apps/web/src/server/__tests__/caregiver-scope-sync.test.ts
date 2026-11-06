@@ -139,6 +139,26 @@ describe("caregiverHasAcceptedGrant", () => {
 
     expect(await caregiverHasAcceptedGrant(db, actor, learnerId)).toBe(false);
     expect((await localLearner(learnerId))?.guardianIds).toEqual(["another-parent", "second-guardian"]);
+    expect(await assertCanReadLearner(db, actor, learnerId)).toBe(false);
+  });
+
+  it("preserves an accepted grant and guardian membership when the learner is also recently ended", async () => {
+    process.env[ENV_KEY] = FAMILY_URL;
+    const actor = caregiver("caregiver-regranted-membership");
+    const learnerId = "caregiver-regranted-membership-learner";
+    await db.insert(learners).values({
+      id: learnerId,
+      tenantId: T,
+      firstName: "Regranted",
+      lastName: "Learner",
+      guardianIds: [actor.id, "another-parent"],
+    });
+    stubAccessList(accessList([grant(learnerId)], [endedGrant(learnerId)]));
+
+    expect(await caregiverHasAcceptedGrant(db, actor, learnerId)).toBe(true);
+    expect(await assertCanReadLearner(db, actor, learnerId)).toBe(true);
+    expect(await readableLearnerIds(db, actor)).toEqual(new Set([learnerId]));
+    expect((await localLearner(learnerId))?.guardianIds).toEqual([actor.id, "another-parent"]);
   });
 
   it.each([
@@ -270,7 +290,6 @@ describe("caregiverHasAcceptedGrant", () => {
           grant(foreignId),
           grant("caregiver-readable-unknown"),
           grant(pendingId, "caregiver", "PENDING"),
-          grant(endedId),
         ],
         [endedGrant(endedId)],
       ),
