@@ -143996,12 +143996,12 @@
       "subject": "writing",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Your helper says big M, small b, small e, and big L. Print them in a row without looking at a model.",
+      "prompt": "Listen to four letters. Some are big and some are small. Print them in a row, in order. Do not look at a model.",
       "response": {
         "kind": "constructed",
-        "exemplar": "M b e L.",
+        "exemplar": "Presenter setup: With no letter model in view, say: big M, small b, small e, big L. Say each letter once, and again if asked. Scoring exemplar: M b e L",
         "criteria": [
-          "Produces recognizable dictated forms in order and correct case."
+          "Prints M, b, e, L in the order said, in the case said, in recognizable forms."
         ]
       }
     },
@@ -144014,12 +144014,13 @@
       "subject": "writing",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Put the chart away. Your helper says six letters. Hear if each is big or small. Print them from what you hear. Check when you are done.",
+      "prompt": "Put the letter chart away. You will hear six letters, one at a time. Each one is big or small. Print each letter the way you hear it. Check your row when you are done.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Sample for big A, small r, big F, small g, small t, big B: A r F g t B.",
+        "exemplar": "Presenter setup: Put away any letter chart or alphabet strip. Say each letter with its case, one at a time: big A, small r, big F, small g, small t, big B. Wait for each letter before saying the next. Scoring exemplar: A r F g t B",
         "criteria": [
-          "Prints the actual dictated mixed-case sequence from memory with legible forms."
+          "Prints A r F g t B in order, each in the case said.",
+          "Forms every letter legibly with no model in view."
         ]
       }
     },
@@ -144596,12 +144597,12 @@
       "subject": "writing",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "A helper reads The pup sat on the mat. They keep this card out of view. Write the line. Keep clear gaps.",
+      "prompt": "Listen to a short sentence. Write it on the line. Leave a clear gap between words. Keep your letters the same size.",
       "response": {
         "kind": "constructed",
-        "exemplar": "The pup sat on the mat.",
+        "exemplar": "Presenter setup: Read aloud: The pup sat on the mat. Keep the sentence card out of view. Read it again if asked. Scoring exemplar: The pup sat on the mat.",
         "criteria": [
-          "Writes the dictated sentence without viewing a model.",
+          "Writes all six words of The pup sat on the mat, in order, with no model in view.",
           "Keeps word spacing and letter size legible and consistent."
         ]
       }
@@ -144691,13 +144692,13 @@
       "subject": "writing",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "A helper reads We set the box on the shelf by the door. Use keys or tiles to build the full line. Check that the two place clues are in order.",
+      "prompt": "Hear a sentence. Use keys or word tiles to build the whole line, word by word. Check that the two place clues are in the right order.",
       "response": {
         "kind": "constructed",
-        "exemplar": "We set the box on the shelf by the door.",
+        "exemplar": "Presenter setup: Read aloud: We set the box on the shelf by the door. Keep the print out of view. Read it again if asked. Scoring exemplar: We set the box on the shelf by the door.",
         "criteria": [
-          "Types or assembles the dictated sentence in the spoken word order.",
-          "Works from the heard sentence and keeps all words."
+          "Types or assembles all ten words of We set the box on the shelf by the door in the spoken order.",
+          "Keeps the two place clues in order: on the shelf, then by the door."
         ]
       }
     },
@@ -144805,13 +144806,13 @@
       "subject": "writing",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "A helper says fall, ask, and dad from a card you cannot see. Type each at your own pace. Keep your gaze on the screen as you change hands.",
+      "prompt": "You will hear three short words. Type each one at your own pace. Keep your eyes on the screen, not the keys, as you change hands.",
       "response": {
         "kind": "constructed",
-        "exemplar": "fall ask dad",
+        "exemplar": "Presenter setup: Read three home-row words from a card the learner cannot see: fall, ask, dad. Say one word, wait for it to be typed, then say the next. Scoring exemplar: fall ask dad",
         "criteria": [
-          "Types the home-row sequence as dictated at their own pace.",
-          "Uses the screen as a visual guide without looking down at the keys."
+          "Types fall, ask, and dad as said.",
+          "Keeps eyes on the screen, not the keys, while moving between hands."
         ]
       }
     },
@@ -179522,12 +179523,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Hear one word. Pick short or long for its vowel. Helper: Say cap. Keep this word out of view.",
+      "prompt": "Listen to one word. Is its vowel sound short or long? Point to the short card or the long card. You can also sign or say it.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Short a.",
+        "exemplar": "Presenter setup: Lay out two cards, one marked short and one marked long. Say the word cap once, with no print in view, and repeat it if asked. Scoring exemplar: Short. Cap has the short a sound.",
         "criteria": [
-          "Identifies the short vowel by sound."
+          "Identifies the vowel in the spoken word cap as short."
         ]
       }
     },
@@ -179540,12 +179541,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "The helper will say one word. Show if its vowel is short or long. Helper: Say hope, with the print out of view.",
+      "prompt": "Hear a word. Then tell if the vowel sound in it is long or short. You can say, sign, or point.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Long o.",
+        "exemplar": "Presenter setup: Say hope once, with no print in view. Do not stretch or stress the vowel. Repeat the word if asked. Scoring exemplar: Long. Hope has the long o sound.",
         "criteria": [
-          "Identifies the long vowel by sound."
+          "Identifies the vowel in the spoken word hope as long."
         ]
       }
     },
@@ -179558,12 +179559,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Hear two words. Show which vowel is long. Then show which is short. Helper: Say kite, then kit. Hide the words.",
+      "prompt": "You will hear two words that sound almost the same. Which word has a long vowel? Which has a short vowel? Show your answer for each one.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Kite has long i; kit has short i.",
+        "exemplar": "Presenter setup: With no print in view, say kite, then kit. Say the pair again if asked. Scoring exemplar: The first word, kite, has a long i. The second word, kit, has a short i.",
         "criteria": [
-          "Distinguishes long and short i in a spoken minimal pair."
+          "Labels the vowel in kite long and the vowel in kit short, telling the pair apart by the vowel alone."
         ]
       }
     },
@@ -179576,12 +179577,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Use two mats, long and short. Put one chip on a mat for each word you hear. Helper: Hide the words. Say bit, then bite.",
+      "prompt": "Two mats are in front of you, one for long and one for short. Listen to each word. Put a chip on the mat that fits its vowel sound.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Bit goes on short. Bite goes on long.",
+        "exemplar": "Presenter setup: Place a mat marked long and a mat marked short. With no print in view, say bit, wait for a chip, then say bite. Scoring exemplar: Bit goes on the short mat. Bite goes on the long mat.",
         "criteria": [
-          "Sorts both spoken words by the vowel sound."
+          "Places the chip for bit on the short mat and the chip for bite on the long mat."
         ]
       }
     },
@@ -179594,12 +179595,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "A helper will say four words. Put chips on the long or short mat in that order. Helper: Hide the list. Say pet, boat, sit, seed.",
+      "prompt": "Four words will be said, one by one. Each time, put a chip on the long mat or the short mat. Keep the chips in the order you heard the words.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Short, long, short, long.",
+        "exemplar": "Presenter setup: With no print in view, say pet, boat, sit, seed, one at a time. Pause after each word so the learner can place a chip. Scoring exemplar: Pet, short. Boat, long. Sit, short. Seed, long.",
         "criteria": [
-          "Sorts the four spoken words correctly without seeing the spellings."
+          "Places pet and sit on short and boat and seed on long, in the order said."
         ]
       }
     },
@@ -179612,12 +179613,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Listen to each word, then sort one chip for it. Find two long vowels and two short. Helper: Keep the list out of view. Say bake, bed, feet, and flat.",
+      "prompt": "You will hear four words, one at a time. For each one, put a chip on the long mat or the short mat. When you finish, each mat should hold two chips.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Bake and feet go on long. Bed and flat go on short.",
+        "exemplar": "Presenter setup: With no print in view, say bake, bed, feet, flat, one at a time. Wait for a chip after each word. Scoring exemplar: Long mat: bake, feet. Short mat: bed, flat.",
         "criteria": [
-          "Sorts the four spoken words correctly across different vowel sounds and onsets."
+          "Sorts bake and feet to long and bed and flat to short, across four different vowels and starting sounds."
         ]
       }
     },
@@ -179630,12 +179631,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Your helper will say each sound. Put them into one word. You can say it or pick its art. Helper: Say /m/, short a, /p/. Show art for mat, map, and mop if needed.",
+      "prompt": "Hear each sound by itself. Then push the sounds into one word. Say the word, or point to its picture.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Map.",
+        "exemplar": "Presenter setup: Say /m/, /a/ (short a), /p/, with a short pause between sounds. Do not say the whole word. If the learner wants pictures, show three: a mat, a map, and a mop. Scoring exemplar: Map.",
         "criteria": [
-          "Blends all three spoken sounds into map."
+          "Blends /m/ /a/ /p/ into map, by voice, device, or by choosing the map picture over the mat and the mop."
         ]
       }
     },
@@ -179648,12 +179649,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Hear the sounds one at a time. Join them and give the word. Helper: Say /f/, /l/, short a, /g/. Keep the printed word out of view.",
+      "prompt": "Sounds will come one at a time. Blend them and tell the word they make. You can say it, sign it, or use your device.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Flag.",
+        "exemplar": "Presenter setup: Say /f/ /l/ /a/ /g/ (short a), one sound at a time, with no print in view. Do not say the whole word. Scoring exemplar: Flag.",
         "criteria": [
-          "Blends the four spoken sounds including the initial blend."
+          "Blends /f/ /l/ /a/ /g/ into flag, keeping both sounds of the starting blend."
         ]
       }
     },
@@ -179666,12 +179667,13 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Hear two sound sets. Join each to make a word. Helper: Say /s/, /t/, short o, /p/. Then say /t/, short o, /p/. Keep print out of view.",
+      "prompt": "Two groups of sounds are coming. Join the sounds in the first group to make a word. Then do the same with the second group. Tell both words.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Stop, then top.",
+        "exemplar": "Presenter setup: With no print in view, say /s/ /t/ /o/ /p/ (short o), one sound at a time. Pause, then say /t/ /o/ /p/. Do not say either whole word. Scoring exemplar: Stop, then top.",
         "criteria": [
-          "Blends both spoken sequences and keeps the /s/ at the start of stop."
+          "Blends /s/ /t/ /o/ /p/ into stop, keeping the /s/ at the start.",
+          "Blends /t/ /o/ /p/ into top as a separate word."
         ]
       }
     },
@@ -179684,12 +179686,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Hear each sound. Put them into one word. Helper: Say /s/, /l/, short i, /p/. Keep the word out of view.",
+      "prompt": "Each sound comes alone. Squish them all into one word. Say it, or show it with AAC.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Slip.",
+        "exemplar": "Presenter setup: Say /s/ /l/ /i/ /p/ (short i), one sound at a time, with no print in view. Do not say the whole word. Scoring exemplar: Slip.",
         "criteria": [
-          "Blends the four spoken sounds and keeps the beginning blend."
+          "Blends /s/ /l/ /i/ /p/ into slip, keeping the s-l blend at the start."
         ]
       }
     },
@@ -179702,12 +179704,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "A helper says the sounds in order. Join them and say the word or use AAC. Helper: Say /m/, short i, /s/, /t/. Hide the print.",
+      "prompt": "Listen to the sounds in order. Join them into one word. Say it, or use AAC.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Mist.",
+        "exemplar": "Presenter setup: Say /m/ /i/ /s/ /t/ (short i), one sound at a time, with no print in view. Do not say the whole word. Scoring exemplar: Mist.",
         "criteria": [
-          "Blends the four spoken sounds and keeps the ending blend."
+          "Blends /m/ /i/ /s/ /t/ into mist, keeping both sounds of the ending blend."
         ]
       }
     },
@@ -179720,12 +179722,13 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "You will hear two sound sets. Join each one. Tell how the end of the second word differs. Helper: Say /b/, short a, /t/. Then /b/, short a, /n/, /d/.",
+      "prompt": "Blend a set of sounds into a word. Then blend a second set. Tell how the end of the second word is not like the end of the first.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Bat, then band. Bat ends /t/; band ends /n/ /d/.",
+        "exemplar": "Presenter setup: With no print in view, say /b/ /a/ /t/ (short a), one sound at a time. Pause, then say /b/ /a/ /n/ /d/. Do not say either whole word. Scoring exemplar: Bat, then band. Bat ends with /t/. Band ends with two sounds, /n/ /d/.",
         "criteria": [
-          "Blends both sequences and identifies the distinct final consonant blend."
+          "Blends /b/ /a/ /t/ into bat and /b/ /a/ /n/ /d/ into band.",
+          "Names the ending blend /n/ /d/ in band as what differs from the single /t/ in bat."
         ]
       }
     },
@@ -179738,12 +179741,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Hear a word. Say or pick its first sound. Helper: Say trap. Keep the word out of view.",
+      "prompt": "Hear a word. What is the very first sound in it? Say the sound, or pick it from the sounds you are offered.",
       "response": {
         "kind": "constructed",
-        "exemplar": "/t/.",
+        "exemplar": "Presenter setup: Say trap once, with no print in view. If the learner wants to pick, say three sound choices: /t/, /r/, /p/. Scoring exemplar: /t/.",
         "criteria": [
-          "Identifies the first phoneme of the initial blend."
+          "Gives /t/, the first sound of the blend in trap, not /tr/ or a later sound."
         ]
       }
     },
@@ -179756,12 +179759,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Hear a word with a blend. Tell its middle vowel sound. Helper: Say plant. Do not show print.",
+      "prompt": "This word has a blend in it. Listen, then tell the vowel sound in the middle. Say it, sign it, or show it on your device.",
       "response": {
         "kind": "constructed",
-        "exemplar": "The short a sound in plant.",
+        "exemplar": "Presenter setup: Say plant once, with no print in view. Repeat it if asked. Scoring exemplar: The short a sound, /a/.",
         "criteria": [
-          "Identifies the middle vowel sound rather than either consonant in the blend."
+          "Gives the short a vowel of plant, not a consonant from either blend."
         ]
       }
     },
@@ -179774,12 +179777,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "A helper says stamp. Give the first sound, the vowel sound, and the last sound. Do not read the word first.",
+      "prompt": "One word is coming. Give three of its sounds: the first sound, the vowel sound, and the last sound.",
       "response": {
         "kind": "constructed",
-        "exemplar": "/s/, short a, /p/.",
+        "exemplar": "Presenter setup: Say stamp once, with no print in view. Repeat it if asked. Scoring exemplar: /s/, short a, /p/.",
         "criteria": [
-          "Identifies onset phoneme, vowel, and final phoneme in the spoken word."
+          "Gives /s/ first, short a as the vowel, and /p/ last for stamp, not the blends /st/ or /mp/."
         ]
       }
     },
@@ -179792,12 +179795,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Hear two words. Do they start with the same sound? Helper: Say sun and sock with the words out of view.",
+      "prompt": "Listen to two words. Do they begin with the same sound? Show yes or no.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Yes. Both start with /s/.",
+        "exemplar": "Presenter setup: Say sun and sock, with no print in view. Say them again if asked. Scoring exemplar: Yes. Both start with /s/.",
         "criteria": [
-          "Compares the spoken initial sounds accurately."
+          "Shows yes, because sun and sock share the first sound /s/."
         ]
       }
     },
@@ -179810,12 +179813,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Hear two words. Do they share the first sound, the vowel, or the last sound? Helper: Say map and bag. Do not show print.",
+      "prompt": "Hear two words. Which sound do they share: the first sound, the vowel in the middle, or the last sound?",
       "response": {
         "kind": "constructed",
-        "exemplar": "They share the middle short a sound.",
+        "exemplar": "Presenter setup: Say map and bag, with no print in view. Scoring exemplar: The vowel. Both have the short a sound in the middle.",
         "criteria": [
-          "Identifies the common vowel while distinguishing both edge sounds."
+          "Picks the middle vowel, short a, as the sound map and bag share, not the first or last sound."
         ]
       }
     },
@@ -179828,12 +179831,13 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Your helper will say two pairs. For each pair, say if the shared sound is at the start, in the middle, or at the end. Helper: Say pan and pin; then flat and net.",
+      "prompt": "Listen to two pairs of words. For each pair, tell where the words share a sound: at the start, in the middle, or at the end. Check all three spots.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Pan and pin share /p/ at the start and /n/ at the end. Flat and net share /t/ at the end.",
+        "exemplar": "Presenter setup: With no print in view, say the first pair, pan and pin. Then say the second pair, flat and net. Scoring exemplar: Pan and pin share /p/ at the start and /n/ at the end. Flat and net share /t/ at the end.",
         "criteria": [
-          "Identifies both shared positions in the first pair and the shared final phoneme in the second."
+          "Places the shared /p/ of pan and pin at the start and the shared /n/ at the end.",
+          "Places the shared /t/ of flat and net at the end."
         ]
       }
     },
@@ -179936,12 +179940,13 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Hear the word your helper says. Use marks to count it. Now hear the new word. Tell how many sounds each word has. Helper only: Say “stamp” and then “sap.”",
+      "prompt": "Listen to a word. Make one mark for each sound you hear. Then listen to a new word and mark its sounds, too. Tell how many sounds each word has.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Stamp has five; sap has three.",
+        "exemplar": "Presenter setup: With no print in view, say stamp. After the learner marks it, say sap. Scoring exemplar: Stamp has five sounds: /s/ /t/ /a/ /m/ /p/. Sap has three: /s/ /a/ /p/.",
         "criteria": [
-          "Counts /s/ /t/ /a/ /m/ /p/ and /s/ /a/ /p/."
+          "Counts five sounds in stamp: /s/ /t/ /a/ /m/ /p/.",
+          "Counts three sounds in sap: /s/ /a/ /p/."
         ]
       }
     },
@@ -179954,12 +179959,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Show how to read this new word: “shed.” You may say it or pick the sound clip that reads it. Helper: Do not say it first.",
+      "prompt": "Here is a new word: shed. Show how to read it. You may say it, or pick the sound clip that matches it.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Shed, with /sh/ at the start.",
+        "exemplar": "Presenter setup: Show the printed word shed. Do not say it first. If the learner picks a clip, play three in mixed order: shed, sed (rhymes with bed), and ched. Scoring exemplar: Shed, with /sh/ at the start.",
         "criteria": [
-          "Decodes shed without a spoken model."
+          "Reads shed with /sh/ at the start, by voice or by picking the shed clip, with no spoken model first."
         ]
       }
     },
@@ -179972,12 +179977,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Read the new words on the two notes: “float” and “rest.” Say them or match each to a clip. Helper: Only play clips after showing the notes.",
+      "prompt": "Two notes show new words: float and rest. Read each one. Say it, or match each note to a sound clip.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Float, rest.",
+        "exemplar": "Presenter setup: Show both printed notes, float and rest, before playing anything. Do not read them aloud. If the learner matches, play four clips in mixed order: float, flot (short o), rest, and reest (long e). Scoring exemplar: Float, rest.",
         "criteria": [
-          "Matches both printed words to the right spoken words."
+          "Reads float with the long o of oa and rest with a short e, or matches each note to its own clip and not to flot or reest."
         ]
       }
     },
@@ -180062,12 +180067,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Look at “sh.” Which sound goes with these letters? Helper: Offer the sounds /s/, /sh/, /ch/ if needed.",
+      "prompt": "Look at these two letters: sh. What sound do they make together? Say it, or pick it from the sounds you hear.",
       "response": {
         "kind": "constructed",
-        "exemplar": "/sh/.",
+        "exemplar": "Presenter setup: Show the printed letters sh. Do not say their sound. If the learner wants choices, say three sounds to pick from: /s/, /sh/, /ch/. Scoring exemplar: /sh/.",
         "criteria": [
-          "Produces or selects the /sh/ sound, without adding a vowel."
+          "Produces or selects /sh/ for sh, not /s/ or /ch/, and without adding a vowel."
         ]
       }
     },
@@ -180116,12 +180121,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Your helper says a word. Choose “ship” or “sip” to match. Helper only: Say “ship.”",
+      "prompt": "Your cards show ship and sip. Listen to one word. Point to the card that matches it.",
       "response": {
         "kind": "constructed",
-        "exemplar": "ship.",
+        "exemplar": "Presenter setup: Lay out the printed cards ship and sip. Say ship once. Do not point to or look at a card. Scoring exemplar: Ship.",
         "criteria": [
-          "Matches the spoken digraph word to ship."
+          "Picks the ship card for the spoken word ship, not sip."
         ]
       }
     },
@@ -180188,12 +180193,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Match web, cot, and fin to the art. Helper: Show a web, a cot, and a fish fin. Do not say the words.",
+      "prompt": "Read each word: web, cot, fin. Then match each word to its picture.",
       "response": {
         "kind": "constructed",
-        "exemplar": "web with web; cot with cot; fin with fish fin.",
+        "exemplar": "Presenter setup: Show the printed words web, cot, and fin, and three unlabeled pictures in mixed order: a spider web, a camp cot, and a fish fin. Do not say the words or name the pictures. Scoring exemplar: Web goes with the spider web, cot with the camp cot, and fin with the fish fin.",
         "criteria": [
-          "Decodes all three printed words."
+          "Decodes web, cot, and fin and matches each to its own picture."
         ]
       }
     },
@@ -180584,12 +180589,13 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Split sunfish, sunset, and fishnet. Pick a word for each sound clip. Helper: Say fishnet, then sunfish.",
+      "prompt": "Split each word into its two parts: sunfish, sunset, fishnet. Then you will hear two clips. Pick the word that goes with each clip, in order.",
       "response": {
         "kind": "constructed",
-        "exemplar": "fish-net, then sun-fish.",
+        "exemplar": "Presenter setup: Show the printed words sunfish, sunset, and fishnet. Do not read them. After the learner splits them, play or say two clips, one at a time: fishnet, then sunfish. Scoring exemplar: Sun-fish, sun-set, fish-net. The first clip is fishnet; the second is sunfish.",
         "criteria": [
-          "Chunks and matches both in the given order."
+          "Splits the words at the syllable break: sun-fish, sun-set, fish-net.",
+          "Matches the first clip to fishnet and the second to sunfish."
         ]
       }
     },
@@ -180638,12 +180644,13 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Read claps, clapped, and clapping. Match each to a sound clip. Helper: Let the child see the print.",
+      "prompt": "Look at three words: claps, clapped, clapping. Read each one, or match each word to a sound clip.",
       "response": {
         "kind": "constructed",
-        "exemplar": "claps, clapped, clapping.",
+        "exemplar": "Presenter setup: Show the printed words claps, clapped, and clapping, and let the learner look as long as needed. Do not read them aloud. If the learner matches, play four clips in mixed order: clapping, claps, clapped (one beat, ending in /t/), and clap-ed (two beats). One clip is left over. Scoring exemplar: Claps, clapped (one beat, ending in /t/), clapping.",
         "criteria": [
-          "Reads all three forms accurately including the endings."
+          "Reads or matches claps with its /s/ ending and clapping with its -ing ending.",
+          "Reads or matches clapped as one beat ending in /t/, not as clap-ed."
         ]
       }
     },
@@ -185523,12 +185530,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Look at the card that says busy. Read it, or choose its sound. Helper: Offer BIZ-ee, BUS-ee, and buz as sound choices.",
+      "prompt": "Look at the word on this card: busy. Read it aloud, or choose the sound that matches it.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Busy, pronounced BIZ-ee.",
+        "exemplar": "Presenter setup: Show the printed card busy. Do not read it first. If the learner chooses, play or say three sound choices in mixed order: BIZ-ee, BUS-ee (rhymes with fussy), and buz (one beat). Scoring exemplar: Busy, said BIZ-ee.",
         "criteria": [
-          "Independently reads the printed word or selects its correct spoken match."
+          "Reads busy as BIZ-ee, or picks BIZ-ee over BUS-ee and buz."
         ]
       }
     },
@@ -185541,12 +185548,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Read the cards “against” and “enough.” If you use sound clips, match each card to a clip. Helper: Mix the two right clips with “a gain” and “en-off.”",
+      "prompt": "Two cards show the words against and enough. Read both. If you use sound clips, match each card to the clip that says it.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Matches against to its spoken form and enough to its spoken form.",
+        "exemplar": "Presenter setup: Show the printed cards against and enough. Do not read them first. If the learner uses clips, play four in mixed order: against (uh-GENST), enough (ih-NUFF), a gain (with a long a, as in rain), and en-off (rhymes with off). Scoring exemplar: Against, said uh-GENST. Enough, said ih-NUFF.",
         "criteria": [
-          "Reads both words accurately or independently matches both cards to the correct clips among the alternatives."
+          "Reads against and enough accurately, or matches each card to its correct clip, passing over a gain and en-off."
         ]
       }
     },
@@ -190382,13 +190389,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Read answer. You can say it or pick its sound clip. Helper: Do not say it first.",
+      "prompt": "Read this word: answer. You can say it, or pick the sound clip that matches.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Answer, without a /w/ sound.",
+        "exemplar": "Presenter setup: Show the printed word answer. Do not say it first. If the learner picks a clip, play three in mixed order: AN-ser, ANS-wer (with a /w/ sound), and an-SWEAR. Scoring exemplar: Answer, said AN-ser, with no /w/ sound.",
         "criteria": [
-          "Reads grade-3 irregularly spelled words, such as although, island, and answer, aloud, with a device, or by matching to speech.",
-          "Accepts equivalent accurate answers, including a point, sign, or device response where it shows the target skill."
+          "Reads answer as AN-ser with a silent w, by voice or device, or picks AN-ser over ANS-wer and an-SWEAR."
         ]
       }
     },
@@ -214663,12 +214669,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "The page says \"The hen can run.\" A helper says hen. Point to just that word.",
+      "prompt": "Look at this line: The hen can run. Listen for one word from the line. Point to just that word.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Hen is the second printed word.",
+        "exemplar": "Presenter setup: Show the printed line The hen can run. Say hen once. Do not point to or look at the word. Scoring exemplar: Points to hen, the second word.",
         "criteria": [
-          "Identifies the spoken word in print."
+          "Points to or frames hen, the second printed word, and no other."
         ]
       }
     },
@@ -214699,12 +214705,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Your line says \"Sam sat on the mat.\" A helper says sat, then mat. Point to one word for each sound you hear.",
+      "prompt": "Here is your line: Sam sat on the mat. You will hear two words from it. Point to each word as you hear it.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Sat is the second word and mat is the last word.",
+        "exemplar": "Presenter setup: Show the printed line Sam sat on the mat. Say sat, wait for a point, then say mat. Do not point to or look at the words. Scoring exemplar: Points to sat, the second word, then to mat, the last word.",
         "criteria": [
-          "Finds both named printed words, distinguishing similar forms."
+          "Points to sat (second word) for the first spoken word and to mat (last word) for the second, not to Sam."
         ]
       }
     },
@@ -215059,12 +215065,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Your helper says fan and fish in a warm-up. Now hear map and fog. Pick the one that starts with the first sound in fish.",
+      "prompt": "First, hear two warm-up words that start the same way. Then hear two new words. Which new word starts with that same sound? Say it, or show if it was first or second.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Fog starts with /f/.",
+        "exemplar": "Presenter setup: With no print in view, say the warm-up words fan and fish. Then say map and fog, and ask which one starts like fish. Scoring exemplar: Fog. It starts with /f/, like fish.",
         "criteria": [
-          "Matches the /f/ onset without using the written letters."
+          "Picks fog, not map, as the word that starts with /f/ like the warm-up words."
         ]
       }
     },
@@ -215113,12 +215119,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "A helper says red, pen and bed. Show the two that end with the same sounds.",
+      "prompt": "Listen to three words. Two of them rhyme. Show which two by saying, signing, or pointing to their pictures.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Red and bed.",
+        "exemplar": "Presenter setup: Say red, pen, bed, with no print in view. Show three pictures in the same order: a red paint spot, a pen, and a bed. Scoring exemplar: Red and bed.",
         "criteria": [
-          "Selects the rhyming pair among a near alternative."
+          "Picks red and bed as the rhyming pair, not pen, which shares only the vowel."
         ]
       }
     },
@@ -215167,12 +215173,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Hear seed. The helper says feed and sand. Pick the one that rhymes, or say a different rhyme.",
+      "prompt": "Listen to a word. Then you will hear two more. Pick the one that rhymes with the first word, or say a rhyme of your own.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Feed rhymes with seed.",
+        "exemplar": "Presenter setup: With no print in view, say seed. Then say feed and sand. Scoring exemplar: Feed rhymes with seed.",
         "criteria": [
-          "Produces or chooses a word with the same rhyme."
+          "Picks feed over sand, or offers another word that ends like seed, such as need or weed."
         ]
       }
     },
@@ -215185,12 +215191,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Your helper says cake. Think of a new word that rhymes. If you need a choice, pick lake or cap and show which one has the same end.",
+      "prompt": "Hear a word. Think of a new word that rhymes with it. If you need help, ask for two choices. Then pick the one with the same end.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Lake, bake or another word with the same /ake/ ending.",
+        "exemplar": "Presenter setup: Say cake, with no print in view. Wait for the learner to offer a rhyme. If the learner asks for choices, say lake and cap. Scoring exemplar: Bake. (From the choices: lake.)",
         "criteria": [
-          "Produces or chooses a valid rhyme for the spoken target."
+          "Offers a word that rhymes with cake, such as bake or rake, or picks lake over cap."
         ]
       }
     },
@@ -215203,12 +215209,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Tap each part when the helper says puppy. Use dots or a switch if you want. How many taps did you make?",
+      "prompt": "Hear a word. Tap once for each part of it. You can tap dots or press a switch. How many taps did you make?",
       "response": {
         "kind": "constructed",
-        "exemplar": "Pup-py. Two taps.",
+        "exemplar": "Presenter setup: Say puppy with no print in view. Say it again if asked, at normal speed, with no break between parts. Scoring exemplar: Pup-py. Two taps.",
         "criteria": [
-          "Segments the two heard syllables and counts them."
+          "Taps twice for puppy, once per syllable, and shows the count of two."
         ]
       }
     },
@@ -215239,12 +215245,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "A helper says butterfly, then dog, then paper. Tap once for each beat. Show the three counts in order.",
+      "prompt": "Three words are coming, one by one. Tap once for each beat in a word. Then show how many beats each word had, in order.",
       "response": {
         "kind": "constructed",
-        "exemplar": "But-ter-fly is three. Dog is one. Pa-per is two.",
+        "exemplar": "Presenter setup: Say butterfly, then dog, then paper, one at a time, at normal speed and with no print in view. Wait for the taps after each word. Scoring exemplar: But-ter-fly is three. Dog is one. Pa-per is two.",
         "criteria": [
-          "Segments and counts one-, two- and three-syllable words."
+          "Taps and shows three beats for butterfly, one for dog, and two for paper, in that order."
         ]
       }
     },
@@ -215275,12 +215281,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "A helper says \"pic\" and \"nic\" apart. Join them and point to the thing that goes with the word, a meal outside or a lamp.",
+      "prompt": "Listen to two word parts said apart. Join them into one word. Say it, or point to its picture: a meal out on the grass, or a lamp.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Picnic, the meal outside.",
+        "exemplar": "Presenter setup: Say pic, pause, then say nic. Do not say the whole word. Show two pictures: a family eating on a blanket on the grass, and a lamp. Scoring exemplar: Picnic. Points to the meal on the grass.",
         "criteria": [
-          "Blends the two parts to identify the whole word."
+          "Joins pic and nic into picnic, by saying it or choosing the meal-on-the-grass picture over the lamp."
         ]
       }
     },
@@ -215383,12 +215389,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "The helper says fish. Give the start sound and the rest. You can point to two blocks to show the split.",
+      "prompt": "Listen to a word. Split it into its first sound and the rest. Say each part. You can touch two blocks to show the split.",
       "response": {
         "kind": "constructed",
-        "exemplar": "/f/ and \"ish.\"",
+        "exemplar": "Presenter setup: Say fish once, with no print in view. Repeat it if asked. Scoring exemplar: /f/ and ish.",
         "criteria": [
-          "Segments the onset and complete rime."
+          "Splits fish into the first sound /f/ and the chunk ish."
         ]
       }
     },
@@ -215437,12 +215443,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "A helper says \"bed.\" Which sound is in the middle, /e/ as in egg or /a/ as in apple?",
+      "prompt": "Listen to a short word. Is its middle sound like the start of egg or the start of apple? Point to the egg or the apple, or say the sound.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Short /e/ as in egg.",
+        "exemplar": "Presenter setup: Say bed once, with no print in view. Show an egg picture and an apple picture. Scoring exemplar: The egg sound, short /e/.",
         "criteria": [
-          "Identifies the spoken middle vowel."
+          "Picks or says short /e/, as in egg, for the middle of bed, not /a/."
         ]
       }
     },
@@ -215581,12 +215587,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "The helper says \"at.\" Put /h/ at the start. Pick a hat or a cat.",
+      "prompt": "Hear a short word. Then hear one sound to add to its front. Point to the picture of the new word, or say the word.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Hat.",
+        "exemplar": "Presenter setup: With no print in view, say at. Then say: Put /h/ on the front. Show a picture of a hat and a picture of a cat. Scoring exemplar: Hat.",
         "criteria": [
-          "Adds the named initial sound."
+          "Adds /h/ to the front of at and picks or says hat, not cat."
         ]
       }
     },
@@ -215707,12 +215713,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Your helper says \"met.\" Pick one from mat, men, and met. Touch or mark the one you pick.",
+      "prompt": "Look at the words mat, men, and met. You will hear one of them. Touch or mark the word you hear.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Met.",
+        "exemplar": "Presenter setup: Show the printed words mat, men, met. Say met once. Do not point to or look at any word. Scoring exemplar: Met.",
         "criteria": [
-          "Matches heard consonants and vowel to the printed word."
+          "Touches or marks met, not mat (vowel differs) or men (last sound differs)."
         ]
       }
     },
@@ -215761,12 +215767,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Point to the picture that starts with the sound of n: nest or vest. A helper says the names.",
+      "prompt": "Look at this letter: n. You will hear two picture names. Which name starts with the sound of this letter? Point to that picture.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Nest, which starts /n/.",
+        "exemplar": "Presenter setup: Show the printed letter n and two unlabeled pictures, a nest and a vest. Say each picture's name once: nest, vest. Do not say the letter's sound. Scoring exemplar: Nest, which starts with /n/.",
         "criteria": [
-          "Uses the consonant's common sound to choose."
+          "Picks the nest picture, linking n to its sound /n/, not the vest."
         ]
       }
     },
@@ -216031,12 +216037,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Find was in the row \"has, we, was, saw.\" The helper says the word once.",
+      "prompt": "Look at this row of words: has, we, was, saw. Listen for one word. Find it in the row and point to it.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Was is the third word.",
+        "exemplar": "Presenter setup: Show the printed row has, we, was, saw. Say was once. Do not point to or look at any word. Scoring exemplar: Was, the third word.",
         "criteria": [
-          "Finds the exact form among similar cards."
+          "Finds was, the third word, and not saw, which has the same letters in a new order."
         ]
       }
     },
@@ -216103,12 +216109,13 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Read tap and tag. Point to the part that changes, give both sounds and show which one is the word the helper says first.",
+      "prompt": "Read tap and tag. Point to the letter that is not the same, and give its sound in each word. Next you will hear both words. Show which one came first.",
       "response": {
         "kind": "constructed",
-        "exemplar": "The last letter changes p to g, /p/ to /g/. I match tap and tag to the helper's words.",
+        "exemplar": "Presenter setup: Show the printed words tap and tag. Do not read them. After the learner points, gives the sounds, and reads, say tag, then tap. Scoring exemplar: The last letter is not the same. In tap it is p, /p/. In tag it is g, /g/. Tap, tag. The first word I heard was tag.",
         "criteria": [
-          "Uses the differing ending sound to identify both printed forms."
+          "Points to the last letter and gives /p/ for tap and /g/ for tag.",
+          "Reads tap and tag, or matches them to the spoken words, showing tag as the word heard first."
         ]
       }
     },
@@ -216139,12 +216146,12 @@
       "subject": "reading",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "The helper says \"bag.\" Point to bag or bat.",
+      "prompt": "Here are bag and bat. They look almost the same. Listen to a word, then point to it.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Bag.",
+        "exemplar": "Presenter setup: Show the printed words bag and bat. Say bag once. Do not point to or look at either word. Scoring exemplar: Bag.",
         "criteria": [
-          "Discriminates a one-letter final difference."
+          "Points to bag, using the last letter to tell it from bat."
         ]
       }
     },
@@ -288382,12 +288389,12 @@
       "subject": "writing",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "A helper says cat, mat, and sat. Cover these words while they read them. Make each word from the sounds you hear.",
+      "prompt": "Listen to three words. Spell each one by its sounds. You can write it, type it, or build it with tiles.",
       "response": {
         "kind": "constructed",
-        "exemplar": "cat; mat; sat",
+        "exemplar": "Presenter setup: Say cat, mat, sat, one at a time, with no word models in view. Wait after each word. Scoring exemplar: cat; mat; sat",
         "criteria": [
-          "Writes, types, or assembles the dictated taught-pattern words with the correct spellings.",
+          "Spells cat, mat, and sat correctly by writing, typing, or tiles.",
           "Works without a visible word model."
         ]
       }
@@ -288457,12 +288464,12 @@
       "subject": "writing",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "A helper says said and was. Write a line about what Kim said. Use both words. Do not look at the word cards.",
+      "prompt": "Kim told her friend some news. Write one line about it. Use the two words you hear. Do not look at the word cards.",
       "response": {
         "kind": "constructed",
-        "exemplar": "Kim said she was glad.",
+        "exemplar": "Presenter setup: Say said and was. Do not spell them, and keep the word cards and any word wall out of view. Scoring exemplar: Kim said she was glad.",
         "criteria": [
-          "Uses the requested irregular high-frequency words with correct spelling in an original response."
+          "Spells said and was correctly in an original line about Kim."
         ]
       }
     },
@@ -288475,12 +288482,12 @@
       "subject": "writing",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "A helper says they and were. Write two lines on your game. Use both words.",
+      "prompt": "Listen for two words. Write two lines about a game. Use both of the words you hear.",
       "response": {
         "kind": "constructed",
-        "exemplar": "They were glad to play. We ran to the goal.",
+        "exemplar": "Presenter setup: Say they and were. Do not spell them, and keep word cards and word walls out of view. Scoring exemplar: They were glad to play tag. We ran to the goal.",
         "criteria": [
-          "Uses the requested irregular high-frequency words with correct spelling in an original response."
+          "Spells they and were correctly in two original lines about a game."
         ]
       }
     },
@@ -291124,13 +291131,13 @@
       "subject": "writing",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "You wrote sed for the word a helper says as seed. Use this class list: sand, seed, sun. Find the word. Show what is different from your try.",
+      "prompt": "You tried to spell a word and wrote sed. Listen to the word you meant. Find it on this class list: sand, seed, sun. Show what is different from your try.",
       "response": {
         "kind": "constructed",
-        "exemplar": "The list says seed. I wrote sed and left out one e.",
+        "exemplar": "Presenter setup: Say seed, the word the learner meant to spell. Show the try sed and the class list sand, seed, sun. Scoring exemplar: The list says seed. I wrote sed and left out one e.",
         "criteria": [
-          "Locates the requested word in the supplied reference.",
-          "Compares the reference spelling to the learner's attempt."
+          "Finds seed on the class list from the spoken word.",
+          "Compares seed with the try sed and shows the missing e."
         ]
       }
     },
@@ -294212,13 +294219,13 @@
       "subject": "writing",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "A helper says patch, fetch, and pitch with the card hidden. Spell each word. Use the ending pattern in catch.",
+      "prompt": "Look at the word catch and how it ends. You will hear three new words. Spell each one. Use the ending pattern in catch.",
       "response": {
         "kind": "constructed",
-        "exemplar": "patch, fetch, pitch. Each short vowel comes before tch.",
+        "exemplar": "Presenter setup: Show the printed word catch. Say patch, fetch, and pitch, one at a time, and keep their spellings hidden. Scoring exemplar: patch, fetch, pitch. Each short vowel comes before tch, as in catch.",
         "criteria": [
-          "Spells the unfamiliar dictated words by using the supplied patterns.",
-          "Identifies the shared spelling features when requested."
+          "Spells patch, fetch, and pitch correctly.",
+          "Uses tch after the short vowel in each word, as in catch."
         ]
       }
     },
@@ -319888,12 +319895,12 @@
       "subject": "writing",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Hear /m/, /s/, and /t/. Your helper says each sound. Pick or write the letter for it.",
+      "prompt": "Listen to three sounds, one at a time. For each sound, write its letter. Or pick it from your cards.",
       "response": {
         "kind": "constructed",
-        "exemplar": "m, s, t.",
+        "exemplar": "Presenter setup: Say /m/, then /s/, then /t/, one at a time. Use sounds only, not letter names. If the learner picks, lay out six letter cards: m, n, s, f, t, d. Scoring exemplar: m, s, t.",
         "criteria": [
-          "Matches each spoken consonant to an appropriate letter."
+          "Writes or picks m for /m/, s for /s/, and t for /t/."
         ]
       }
     },
@@ -319906,12 +319913,12 @@
       "subject": "writing",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Your helper says five sounds: /b/, /f/, /n/, /d/, /p/. Write or pick each letter. Do not look at a model.",
+      "prompt": "Hear five sounds in a row. Write or pick the letter for each one, in order. Do not use a letter chart.",
       "response": {
         "kind": "constructed",
-        "exemplar": "b, f, n, d, p.",
+        "exemplar": "Presenter setup: Say /b/, /f/, /n/, /d/, /p/, one at a time, as sounds, not letter names. Keep alphabet charts out of view. If the learner picks, offer a full set of letter cards. Scoring exemplar: b, f, n, d, p.",
         "criteria": [
-          "Records the letters for the dictated consonant sounds in order."
+          "Writes or picks b, f, n, d, p in the order of the sounds said."
         ]
       }
     },
@@ -319924,12 +319931,13 @@
       "subject": "writing",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Listen as your helper says /g/, /l/, /r/, /v/, /z/, and /h/. Build a row with the letters you hear. Check the row when the sounds are said once more.",
+      "prompt": "Listen to six sounds. Build a row of letter tiles, one letter for each sound. You will hear the sounds once more. Use them to check your row.",
       "response": {
         "kind": "constructed",
-        "exemplar": "g, l, r, v, z, h.",
+        "exemplar": "Presenter setup: Offer a full set of letter tiles. Say /g/, /l/, /r/, /v/, /z/, /h/, one at a time, as sounds, not letter names. When the row is built, say all six again in the same order. Scoring exemplar: g, l, r, v, z, h.",
         "criteria": [
-          "Selects the letters for most dictated consonants and checks the result."
+          "Builds a letter for each of the six sounds, with most matching g, l, r, v, z, h.",
+          "Checks the row on the second hearing and fixes any letter that does not match."
         ]
       }
     },
@@ -319960,12 +319968,12 @@
       "subject": "writing",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Your helper says pet and then pig. Pick the middle letter for each word. Say or point to each sound.",
+      "prompt": "You will hear two words. For each one, find the middle sound and pick its letter from the vowel cards. Say the sound, or just point to the letter.",
       "response": {
         "kind": "constructed",
-        "exemplar": "e for pet; i for pig.",
+        "exemplar": "Presenter setup: Say pet, then pig, with no print in view. Lay out the five vowel cards a, e, i, o, u. Scoring exemplar: e for pet; i for pig.",
         "criteria": [
-          "Distinguishes the short e and short i in the spoken words."
+          "Picks or writes e for the middle of pet and i for the middle of pig."
         ]
       }
     },
@@ -319996,12 +320004,12 @@
       "subject": "writing",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Your helper says map. Say or tap its sounds. Put one letter down for each sound in order.",
+      "prompt": "Listen to a word. Say or tap each of its sounds. Then put down one letter for each sound, in order.",
       "response": {
         "kind": "constructed",
-        "exemplar": "/m/ /a/ /p/. m a p.",
+        "exemplar": "Presenter setup: Say map once, with no print in view. Offer paper or letter tiles. Scoring exemplar: /m/ /a/ /p/. m a p.",
         "criteria": [
-          "Segments three sounds and records each with a letter in order."
+          "Breaks map into /m/ /a/ /p/ and records m, a, p in order."
         ]
       }
     },
@@ -320032,12 +320040,13 @@
       "subject": "writing",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Your helper says pin and then pan. Build each word from its sounds. Show which tile has to change and which stay the same.",
+      "prompt": "You will hear two words. Build each one with letter tiles, sound by sound. Then show which tile changes and which tiles stay the same.",
       "response": {
         "kind": "constructed",
-        "exemplar": "p i n, p a n. The i changes to a; p and n stay.",
+        "exemplar": "Presenter setup: With no print in view, say pin. After the learner builds it, say pan. Scoring exemplar: p i n, then p a n. The i changes to a; p and n stay.",
         "criteria": [
-          "Segments both words and matches the sound change to the correct position."
+          "Builds p-i-n and p-a-n, one tile per sound, in order.",
+          "Shows the middle tile, i to a, as the only change."
         ]
       }
     },
@@ -320086,12 +320095,13 @@
       "subject": "writing",
       "provenance": "ai_drafted",
       "reviewer": null,
-      "prompt": "Write the sounds in pin and pit as your helper says them. Read each word back without a model. Show the last sound that helps a friend tell them apart.",
+      "prompt": "Two words that sound close are coming. Write the sounds in each one. Read each word back from your own writing. Show the last sound that helps a friend tell them apart.",
       "response": {
         "kind": "constructed",
-        "exemplar": "p i n and p i t. The last sounds are /n/ and /t/.",
+        "exemplar": "Presenter setup: With no print in view, say pin, then pit. Then ask the learner to read both words back from their own writing. Scoring exemplar: p i n and p i t. Reads back pin and pit. The last sounds are /n/ and /t/.",
         "criteria": [
-          "Reads the intended words from own writing and distinguishes their last sounds."
+          "Reads back pin and pit from own writing so a listener can tell which is which.",
+          "Shows the last sounds, /n/ and /t/, as the difference."
         ]
       }
     },

@@ -227,6 +227,8 @@ export const tutorsHomeworkUploadSchema = {
     402: errorResponse,
     403: errorResponse,
     409: errorResponse,
+    // HW-1 e: the tenant budget refusal ai-svc answers for an OCR call.
+    429: errorResponse,
     500: errorResponse,
     502: errorResponse,
     503: errorResponse,

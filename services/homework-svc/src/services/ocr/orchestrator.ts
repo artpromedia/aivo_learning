@@ -17,30 +17,13 @@
  *      subject and any visual (math) elements.
  *
  * ─────────────────────────────────────────────────────────────────────────────
- * REGISTERING A REAL CLOUD ENGINE
+ * ENGINES (HW-1 / owner decision HW-D1)
  * ─────────────────────────────────────────────────────────────────────────────
- * Real engines (Google Vision, AWS Textract, Tesseract) implement `OcrEngine`
- * and are registered via `registerOcrEngine` / passed to the constructor. They
- * read their own credentials from the environment — this module never hardcodes
- * keys and `isAvailable()` should return false when config is missing so the
- * orchestrator transparently falls through to the next engine.
- *
- * Env vars consumed by the reference cloud engines (engine code lives outside
- * this file; wire it in via the seam below):
- *   Google Vision   : GOOGLE_VISION_API_KEY, GOOGLE_CLOUD_PROJECT_ID
- *   AWS Textract    : AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY
- *   Tesseract (local): TESSERACT_LANG (default "eng"), TESSDATA_PREFIX
- *
- * Example wiring (in a composition root, NOT in this file):
- *
- *   import { MultiProviderOcrOrchestrator } from "./services/ocr/orchestrator.js";
- *   import { googleVisionEngine } from "./services/ocr/engines/google-vision.js";
- *   import { tesseractEngine } from "./services/ocr/engines/tesseract.js";
- *
- *   const orchestrator = new MultiProviderOcrOrchestrator();
- *   orchestrator.registerOcrEngine(googleVisionEngine());  // capability: "handwritten"
- *   orchestrator.registerOcrEngine(tesseractEngine());     // capability: "printed"
- *   registerUploadRoutes(app, orchestrator, db);
+ * Homework photos are read by the Aivo-hosted reading model (ai-svc,
+ * aivo-vision). Hosted vendor engines (Google Vision, AWS Textract) were
+ * deleted; the only engine left to register is opt-in local Tesseract
+ * (engines/index.ts). This orchestrator folds into the single homework path
+ * in HW-2 (owner decision HW-D5).
  */
 
 import {

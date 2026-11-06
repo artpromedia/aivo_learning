@@ -314,12 +314,68 @@ export function clientAnswerWithholding(
  * current problem, counted from the stored transcript — never a client
  * field.
  */
-export function deriveRung(input: { hintCount: number; learnerSubmittedAnswer: boolean }): Rung {
+export function deriveRung(input: {
+  hintCount: number;
+  learnerSubmittedAnswer: boolean;
+  /** HW-3 step 4: the learner's access plan / support level; absent = the
+   *  default ladder above, unchanged. */
+  policy?: HintLadderPolicy | null;
+}): Rung {
   if (input.learnerSubmittedAnswer) return "review_chat";
   const n = Number.isFinite(input.hintCount) ? Math.max(0, Math.floor(input.hintCount)) : 0;
-  if (n === 0) return "reread";
-  if (n <= 2) return "prompt";
+  const ladder = hintLadderThresholds(input.policy ?? null);
+  if (n < ladder.promptFrom) return "reread";
+  if (n < ladder.scaffoldFrom) return "prompt";
   return "scaffold";
+}
+
+/**
+ * HW-3 step 4: what keys the ladder. All fields come from the governed
+ * access plan (hintPolicy, examplesRequired) and the learner's support level
+ * and delivery band — never from the client.
+ */
+export interface HintLadderPolicy {
+  hintPolicy?: string | null;
+  examplesRequired?: number | null;
+  /** STANDARD | SUPPORTED | LOW_VERBAL | NON_VERBAL | PRE_SYMBOLIC */
+  functioningLevel?: string | null;
+  /** The per-subject delivery band (grade number or "K"). */
+  deliveryBand?: string | null;
+}
+
+/**
+ * The ladder thresholds (hint counts at which each rung starts):
+ *
+ *   default                       reread at 0, prompt from 1, scaffold from 3
+ *   hintPolicy "immediate"        no re-read rung: a hint from the first turn
+ *   examplesRequired >= 1         the parallel worked example comes after ONE
+ *                                 hint (the plan requires examples before an
+ *                                 independent attempt)
+ *   higher support needs          (SUPPORTED and above) scaffold from 2
+ *   lower bands (K-2)             stricter: scaffold no earlier than 3 unless
+ *                                 the plan itself requires examples
+ *
+ * No policy ever reaches a rung that states the answer: every rung withholds
+ * it (the "show the answer" choice is an adult policy, HW-D2, not a rung).
+ */
+export function hintLadderThresholds(policy: HintLadderPolicy | null): {
+  promptFrom: number;
+  scaffoldFrom: number;
+} {
+  let promptFrom = 1;
+  let scaffoldFrom = 3;
+  if (!policy) return { promptFrom, scaffoldFrom };
+  if (policy.hintPolicy === "immediate") promptFrom = 0;
+  const level = String(policy.functioningLevel ?? "STANDARD").toUpperCase();
+  const higherSupport = level !== "STANDARD" && level !== "";
+  const examples = typeof policy.examplesRequired === "number" ? policy.examplesRequired : 0;
+  const bandNum = /^\s*k\s*$/i.test(String(policy.deliveryBand ?? ""))
+    ? 0
+    : Number.parseInt(String(policy.deliveryBand ?? ""), 10);
+  const lowerBand = Number.isFinite(bandNum) && bandNum <= 2;
+  if (examples >= 1) scaffoldFrom = Math.max(promptFrom + 1, 1);
+  else if (higherSupport && !lowerBand) scaffoldFrom = 2;
+  return { promptFrom, scaffoldFrom: Math.max(scaffoldFrom, promptFrom + 1) };
 }
 
 /** Narrow any value to the closed rung vocabulary (default "prompt"). */

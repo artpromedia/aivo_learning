@@ -1,7 +1,12 @@
 import json
 import re
 
-from ..prompts.tutor_personas import FUNCTIONING_LEVEL_ADAPTATIONS, TUTOR_PERSONAS
+from ..prompts.tutor_personas import (
+    FUNCTIONING_LEVEL_ADAPTATIONS,
+    HOMEWORK_GENERAL_PERSONA,
+    HOMEWORK_GENERAL_SKU,
+    TUTOR_PERSONAS,
+)
 from .injection_guard import detect_prompt_injection
 
 # BCP-47 base locale → human-readable language name. Used to interpolate a
@@ -344,7 +349,11 @@ def build_tutor_system_prompt(
     current_mastery: float | None = None,
     locale: str | None = None,
     instructional_context: dict | None = None,
+    surface: str | None = None,
 ) -> str:
+    """``surface="homework"`` (HW-1 step 5): the class focus is rendered as
+    BACKGROUND only — homework help stays on the student's actual problem and
+    is never steered back to the week's topics."""
     brain_context = dict(brain_context)
     for field in ("iep_profile", "curriculum_focus", "active_accommodations"):
         if field in brain_context:
@@ -363,7 +372,9 @@ def build_tutor_system_prompt(
                 return value
 
             brain_context[field] = quote_external(brain_context[field])
-    persona = TUTOR_PERSONAS.get(tutor_sku, {})
+    persona = TUTOR_PERSONAS.get(tutor_sku) or (
+        HOMEWORK_GENERAL_PERSONA if tutor_sku == HOMEWORK_GENERAL_SKU else {}
+    )
     adaptation = FUNCTIONING_LEVEL_ADAPTATIONS.get(
         functioning_level, FUNCTIONING_LEVEL_ADAPTATIONS["STANDARD"]
     )
@@ -474,10 +485,20 @@ def build_tutor_system_prompt(
         summary = curriculum_focus.get("summary")
         if summary:
             focus_lines.append(f"- Summary: {summary}")
-        focus_lines.append(
-            "Prefer examples, problems, and analogies that reinforce the topics above. "
-            "If the learner asks something off-topic, gently bridge back to this focus when natural."
-        )
+        if surface == "homework":
+            # HW-1 step 5: the learner brought THEIR homework; the class focus
+            # is context, never a direction to steer away from it.
+            focus_lines[0] = "\n## What the class is covering this week (background only)"
+            focus_lines.append(
+                "Use this only as background about the class. Help with the student's "
+                "actual homework problem; never steer the student away from it toward "
+                "these topics."
+            )
+        else:
+            focus_lines.append(
+                "Prefer examples, problems, and analogies that reinforce the topics above. "
+                "If the learner asks something off-topic, gently bridge back to this focus when natural."
+            )
         layer2_parts.append("\n".join(focus_lines))
 
     dape_block = _build_dape_block(brain_context.get("dape_profile"))

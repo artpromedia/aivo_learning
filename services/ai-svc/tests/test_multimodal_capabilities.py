@@ -6,6 +6,7 @@ UNAVAILABLE with its reason; a present engine reports its real version and
 real language packs; hosted fallbacks disclose their vendor egress; voice
 and camera carry their consent requirement.
 """
+
 import pytest
 
 from ai_svc.services import multimodal_capabilities as caps
@@ -70,9 +71,13 @@ def test_todays_honest_payload_shape(monkeypatch):
     payload = caps.capabilities_payload()
     modalities = payload["modalities"]
 
-    # OCR: real local engine plus disclosed hosted fallback.
+    # OCR: real local engine; HW-1 (HW-D1) — no hosted vendor reads
+    # homework photos and none is a fallback; the Aivo reading model is the
+    # one owned path.
     assert modalities["ocr"]["local"]["state"] == "AVAILABLE_LOCAL"
-    assert modalities["ocr"]["hosted"]["egress"] == "hosted-vendor"
+    assert modalities["ocr"]["hosted"] == {"inUse": False, "models": [], "egress": None}
+    assert modalities["ocr"]["owned"]["model"] == "aivo-vision"
+    assert modalities["ocr"]["owned"]["egress"] == "aivo-model-gateway"
     assert modalities["ocr"]["consentPurpose"] == "camera-document-capture"
 
     # ASR: no local engine — the hosted whisper cascade is the only path,

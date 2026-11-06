@@ -232,6 +232,44 @@ describe("companion subject persistence (R08)", () => {
 });
 
 
+/**
+ * HW-1 step 3: companion rows must be readable by every homework reader.
+ * The two predicates below are the readers' field orders, copied verbatim:
+ *   web  apps/web/src/components/learner/HomeworkSessionClient.tsx problemText()
+ *   tutor-svc  src/routes/homework.ts normalizeHomeworkProblem()
+ * Before HW-1 the rows were {id, prompt}, which neither reads, so the
+ * learner saw "couldn't read any problems".
+ */
+const webProblemText = (p: any): string =>
+  typeof p === "string" ? p : p.adapted || p.problem_text || p.original || p.text || "";
+const tutorSvcProblemText = (p: any): string =>
+  String(p.adapted || p.original || p.problem_text || p.text || p.prompt || "").trim();
+
+describe("companion rows reach the problem list (HW-1 step 3)", () => {
+  it("every stored and served row has the text every reader looks for", async () => {
+    const db = makeDb({});
+    const res = await createCompanion(db);
+    expect(res.statusCode).toBe(201);
+    const assignmentInsert = db.inserts.find((i: any) => i.table === homeworkAssignments);
+    const stored = assignmentInsert!.values.adaptedProblems as any[];
+    expect(stored.length).toBeGreaterThan(0);
+    expect(webProblemText(stored[0])).toContain("Read pages 12-14");
+    stored.forEach((row, index) => {
+      expect(webProblemText(row).length).toBeGreaterThanOrEqual(3);
+      expect(webProblemText(row)).toBe(row.prompt);
+      expect(tutorSvcProblemText(row)).toBe(row.prompt);
+      expect(row.number).toBe(index + 1);
+      // Backwards compatibility: the legacy fields stay.
+      expect(typeof row.id).toBe("string");
+    });
+    // The web list filters rows by problemText(): none may be dropped.
+    expect(stored.filter((row) => webProblemText(row)).length).toBe(stored.length);
+    // The session response carries the same readable rows.
+    const served = res.json().problems as any[];
+    expect(served.every((row) => webProblemText(row) || row.prompt)).toBe(true);
+  });
+});
+
 describe("companion preparation requires a real artifact (B09)", () => {
   it("the created session carries REAL extracted problems, persisted and served", async () => {
     const db = makeDb({});

@@ -63,13 +63,13 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   }
 
   registerHomeworkSessionRoutes(app, db);
-  // Default to the multi-provider OCR orchestrator (handles text today; cloud image
-  // engines — Vision/Textract/Tesseract — register against it via env, see
-  // services/ocr/orchestrator.ts). A caller may still inject any HomeworkOcrProvider.
+  // Default to the multi-provider OCR orchestrator (handles text today; the only
+  // image engine — opt-in local Tesseract, HW-D1 — registers against it via env,
+  // see services/ocr/engines/index.ts). A caller may still inject any HomeworkOcrProvider.
   if (!options.ocrProvider) {
     // Register whichever real OCR engines have credentials/opt-in in this env.
     // Idempotent (replace-by-name), so safe to call once per app build. Logs the
-    // active engines so a deploy can confirm cloud OCR is wired (empty = text-only).
+    // active engines so a deploy can confirm local OCR is wired (empty = text-only).
     const engines = registerConfiguredEngines(defaultOcrOrchestrator);
     if (engines.length > 0) {
       app.log.info({ engines }, "homework-svc: OCR engines registered");

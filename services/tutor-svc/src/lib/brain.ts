@@ -171,3 +171,40 @@ export function getFunctioningLevel(brainContext: Record<string, unknown>): stri
   const profile = brainContext?.functioning_level_profile as { level?: string } | undefined;
   return profile?.level || "STANDARD";
 }
+
+/**
+ * HW-1 step 2: the profile state homework reports to ai-svc and the client.
+ *
+ *   approved    — a current approved revision was read (`usable`)
+ *   stale       — an approved revision exists but is past the freshness policy
+ *   unavailable — anything else: not assessed, unauthorized, transport failure
+ */
+export type HomeworkProfileState = "approved" | "stale" | "unavailable";
+
+/** The most-supported presentation homework falls back to without a profile. */
+export const HOMEWORK_MOST_SUPPORTED_LEVEL = "SUPPORTED";
+
+const SUPPORT_ORDER = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
+
+export function homeworkProfileStateOf(state: BrainProfileState): HomeworkProfileState {
+  if (state === "usable") return "approved";
+  if (state === "stale") return "stale";
+  return "unavailable";
+}
+
+/**
+ * HW-1 step 2: the functioning level homework teaches at. With an approved
+ * profile it is the profile's level (default STANDARD only when the approved
+ * profile names none). WITHOUT one it is never below SUPPORTED: the pre-HW-1
+ * path read `{}` and defaulted to STANDARD, i.e. treated an unreadable
+ * profile as "needs the least support".
+ */
+export function homeworkFunctioningLevel(fetched: BrainContextFetch): string {
+  const raw = getFunctioningLevel(fetched.context).toUpperCase();
+  const level = (SUPPORT_ORDER as readonly string[]).includes(raw) ? raw : "STANDARD";
+  if (fetched.state === "usable") return level;
+  return SUPPORT_ORDER.indexOf(level as (typeof SUPPORT_ORDER)[number]) <
+    SUPPORT_ORDER.indexOf(HOMEWORK_MOST_SUPPORTED_LEVEL)
+    ? HOMEWORK_MOST_SUPPORTED_LEVEL
+    : level;
+}

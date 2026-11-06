@@ -27,6 +27,7 @@ from ..services.answer_withholding import (
     enforce_answer_withholding,
 )
 from ..services.budget_caps import require_tenant_budget
+from ..services.homework_presentation import homework_access_plan
 from ..services.llm_gateway import generate_completion_self_hosted
 from ..services.self_hosted_route import is_aivo_model
 
@@ -185,56 +186,10 @@ def _soft_reading_check(assignment: AdaptedAssignment, reading_demand_band: str)
         logger.debug("homework_adapter: soft reading check skipped: %s", exc)
 
 
-def _self_regulation_hub_enabled() -> bool:
-    """Sprint 06 flag check. When on, adapted problems are also handed
-    off to the new homework-svc so the four-step engine can pick up the
-    extracted problems and present the UNDERSTAND step in the learner UI.
-    """
-    import os
-
-    raw = os.environ.get("AIVO_FEATURE_SELF_REGULATION_HUB", "")
-    return raw.strip().lower() in {"1", "true", "yes", "on"}
-
-
-async def _forward_to_homework_svc(
-    learner_id: str,
-    tenant_id: str,
-    subject: str,
-    problems: list[dict[str, Any]],
-) -> None:
-    """Fire-and-forget hand-off to the @aivo/homework-svc. Failures are
-    swallowed so legacy adaptation flow is unaffected."""
-
-    if not _self_regulation_hub_enabled():
-        return
-    if not learner_id or not tenant_id:
-        return
-    import os
-
-    import httpx
-
-    base = os.environ.get("HOMEWORK_SVC_URL", "http://localhost:3065")
-    try:
-        async with httpx.AsyncClient(timeout=2.0) as client:
-            session = await client.post(
-                f"{base}/api/homework-sessions",
-                json={
-                    "tenantId": tenant_id,
-                    "learnerId": learner_id,
-                    "subject": subject,
-                    "profile": {},
-                },
-            )
-            if session.status_code != 201:
-                return
-            session_id = session.json().get("id")
-            if not session_id or not problems:
-                return
-            # Advance step engine through UNDERSTAND so the UI can render
-            # PLAN immediately when the learner opens the session.
-            await client.post(f"{base}/api/homework-sessions/{session_id}/step")
-    except Exception:  # pragma: no cover — fire-and-forget
-        return
+# HW-2 / owner decision HW-D5: the Sprint 06 "self-regulation hub" hand-off
+# that POSTed {profile: {}} — with no service credential — to homework-svc's
+# step engine after every adaptation is DELETED. The step engine was never
+# reachable from a client; homework runs on the one tutor-svc path.
 
 
 @dataclass
@@ -363,10 +318,13 @@ _ADAPTATION_PROMPT = """Adapt these homework problems for a learner with the fol
 - Delivery Level (adapt the presentation to this): {grade_level}
 - Reading Demand (keep ALL wording at or below this reading level): {reading_demand}
 - Active Accommodations: {accommodations}
+- Instruction language: {language} — write every adapted problem, scaffold, choice and
+  note in this language (keep numbers, symbols and proper names as they are)
 - Delivery Level Parameters:
   - Max sentences per block: {max_sentences}
   - Max choices: {max_choices}
 
+{access_plan_block}
 ## Objective (do NOT change)
 {objective} Keep each problem's academic objective and answer intact — adapt only
 the presentation (wording, scaffolding, reading load), never the difficulty of
@@ -402,12 +360,20 @@ Return a JSON object:
 Return ONLY the JSON object."""
 
 
+def _context_band(brain_context: dict[str, Any]) -> str | None:
+    band = brain_context.get("delivery_band")
+    if isinstance(band, dict) and band.get("band"):
+        return str(band["band"])
+    return None
+
+
 async def adapt_homework(
     extracted_problems: list[dict[str, Any]],
     brain_context: dict[str, Any],
     subject: str = "math",
     tenant_id: str | None = None,
     instructional_context: dict[str, Any] | None = None,
+    functioning_level: str | None = None,
 ) -> AdaptedAssignment:
     # CC-07 follow-up: the adaptation is a hosted call and must be charged to
     # the learner's tenant — the explicit ``tenant_id`` the route resolved, or
@@ -416,9 +382,18 @@ async def adapt_homework(
     tenant = require_tenant_budget(
         tenant_id or str(brain_context.get("tenant_id") or ""), purpose="homework.adapt"
     )
-    functioning_level = brain_context.get("functioning_level_profile", {}).get("level", "STANDARD")
-    communication_mode = brain_context.get("disability_signals", {}).get(
-        "communication_mode", "verbal"
+    # HW-1 step 2: an explicit level from the caller (tutor-svc, which knows
+    # whether the approved profile was read) wins; the brain row is the
+    # legacy source. A missing profile is SUPPORTED upstream, never STANDARD.
+    functioning_level = functioning_level or (
+        (brain_context.get("functioning_level_profile") or {}).get("level", "STANDARD")
+    )
+    # HW-3: presentation access settings (minimised context) first; the raw
+    # disability signals are no longer sent for homework.
+    communication_mode = (
+        (brain_context.get("access_settings") or {}).get("communication_mode")
+        or (brain_context.get("disability_signals") or {}).get("communication_mode")
+        or "verbal"
     )
     # Four-area Discovery P04: prefer the SUBJECT-specific instructional context
     # (delivery band + reading demand) over the aggregate delivery_level, which
@@ -431,7 +406,10 @@ async def adapt_homework(
         op = instructional_context.get("operational", {})
         obj = instructional_context.get("classObjective", {})
         grade_level = (
-            op.get("deliveryBand") or alignment.get("delivery_level") or alignment.get("grade_band")
+            op.get("deliveryBand")
+            or alignment.get("delivery_level")
+            or alignment.get("grade_band")
+            or _context_band(brain_context)
         )
         reading_demand_band = op.get("readingDemandBand")
         ic_fingerprint = instructional_context.get("fingerprint")
@@ -442,7 +420,13 @@ async def adapt_homework(
     else:
         # Legacy path: prefer the baseline-derived delivery_level, then the
         # enrolled grade_band. NEVER a hardcoded grade.
-        grade_level = alignment.get("delivery_level") or alignment.get("grade_band")
+        grade_level = (
+            alignment.get("delivery_level")
+            or alignment.get("grade_band")
+            # HW-3: the minimised learner context's labelled band (per-subject,
+            # or the aggregate as a labelled fallback).
+            or _context_band(brain_context)
+        )
     if not grade_level:
         logger.warning(
             "homework_adapter: no delivery_level/grade_band in curriculum_alignment; "
@@ -452,7 +436,22 @@ async def adapt_homework(
     reading_demand = reading_demand_band or "match the delivery level above"
     accommodations = brain_context.get("active_accommodations", [])
 
+    # HW-3: the governed access plan and the instruction language reach the
+    # adaptation, not only the chat. The plan's choiceCount caps choices.
+    from ..services.prompt_builder import (
+        LANGUAGE_NAMES,
+        _build_access_plan_block,
+        _effective_locale,
+    )
+
+    access_plan = homework_access_plan(brain_context, instructional_context)
+    access_plan_block = _build_access_plan_block(access_plan) + "\n" if access_plan else ""
+    language = LANGUAGE_NAMES.get(_effective_locale(None, brain_context), "English")
+
     max_choices = _LEVEL_MAX_CHOICES.get(functioning_level, 4)
+    plan_choices = (access_plan or {}).get("choiceCount")
+    if isinstance(plan_choices, int) and not isinstance(plan_choices, bool) and plan_choices >= 1:
+        max_choices = min(max_choices, plan_choices)
     max_sentences = _LEVEL_MAX_SENTENCES.get(functioning_level, 6)
     rules = _ADAPTATION_RULES.get(functioning_level, _ADAPTATION_RULES["STANDARD"])
 
@@ -479,6 +478,8 @@ async def adapt_homework(
         else str(accommodations),
         max_sentences=max_sentences,
         max_choices=max_choices,
+        language=language,
+        access_plan_block=access_plan_block,
         adaptation_rules=rules,
         problems_text=problems_text,
     )
@@ -547,14 +548,6 @@ async def adapt_homework(
         # persistently high-demand adaptation is visible.
         if reading_demand_band:
             _soft_reading_check(adapted, reading_demand_band)
-
-        # Sprint 06: hand off to homework-svc (flag-gated, fire-and-forget).
-        await _forward_to_homework_svc(
-            learner_id=str(brain_context.get("learner_id") or ""),
-            tenant_id=tenant,
-            subject=subject,
-            problems=extracted_problems,
-        )
 
         return _with_provenance(adapted)
 
