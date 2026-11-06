@@ -189,6 +189,7 @@ const SUBJECT_LABEL_KEYS: Record<string, string> = {
   social: "subjectSocial",
   speech: "subjectSpeech",
   "executive-function": "subjectExecutiveFunction",
+  life: "subjectLifeSkills",
   "life-skills": "subjectLifeSkills",
   "social-studies": "subjectSocialStudies",
   coding: "subjectCoding",

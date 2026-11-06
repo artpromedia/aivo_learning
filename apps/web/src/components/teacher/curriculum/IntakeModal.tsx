@@ -18,7 +18,7 @@ import type { CurriculumRequest, CurriculumTeacherDocument } from "@/lib/api";
 import { Badge, Button, Input, Label, Modal, Tabs, useToast } from "@/components/primitives";
 import { FieldError, Spinner } from "@/components/states";
 import { intakeErrorKey } from "./intake-errors";
-import { humanSize, selectClass, subjectLabel, SUBJECT_OPTIONS, textareaClass } from "./shared";
+import { humanSize, selectClass, subjectLabel, subjectOptionFor, SUBJECT_OPTIONS, textareaClass } from "./shared";
 
 /** Client-side cap matching the server's 20 MB buffer limit. */
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
@@ -82,6 +82,7 @@ export interface IntakeModalProps {
 
 export function IntakeModal({ open, onClose, linkedRequest, onParsed }: IntakeModalProps) {
   const t = useTranslations("teacher.curriculum");
+  const tsn = useTranslations("subjectNames");
   const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
@@ -112,9 +113,7 @@ export function IntakeModal({ open, onClose, linkedRequest, onParsed }: IntakeMo
     if (!open) return;
     setMethod("upload");
     setSubject(
-      linkedRequest && (SUBJECT_OPTIONS as readonly string[]).includes(linkedRequest.subject)
-        ? linkedRequest.subject
-        : "other",
+      subjectOptionFor(linkedRequest?.subject),
     );
     setTitle(linkedRequest?.courseName ?? "");
     setGradeLevel(linkedRequest?.gradeLevel ?? linkedRequest?.learnerGrade ?? "");
@@ -348,7 +347,7 @@ export function IntakeModal({ open, onClose, linkedRequest, onParsed }: IntakeMo
               >
                 {SUBJECT_OPTIONS.map((s) => (
                   <option key={s} value={s}>
-                    {subjectLabel(s, t)}
+                    {subjectLabel(s, t, tsn)}
                   </option>
                 ))}
               </select>

@@ -18,6 +18,7 @@ import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 import { MobileCard, MobileButton, MobileField, MobileState } from "@mobile/components/mobile-foundation";
 import { WillTeachSection } from "@mobile/components/WillTeachSection";
 import { TeacherAssistantSection } from "@mobile/components/TeacherAssistantSection";
+import { SUBJECT_IDS, normalizeSubjectId, subjectDisplayName } from "@/lib/subjects/canonical";
 
 /**
  * TEACHER GEN-ED Curriculum workspace (ADR 0013) — mobile parity with web
@@ -37,7 +38,7 @@ import { TeacherAssistantSection } from "@mobile/components/TeacherAssistantSect
 type Section = "requests" | "mine" | "published" | "willteach";
 const SECTION_IDS: readonly Section[] = ["requests", "mine", "published", "willteach"];
 
-const SUBJECT_OPTIONS = ["math", "reading", "science", "social_studies", "ela", "other"] as const;
+const SUBJECT_OPTIONS = [...SUBJECT_IDS, "other"] as const;
 const EDITABLE_VERSION_STATUSES: ReadonlySet<string> = new Set(["DRAFT", "PARSING", "NEEDS_REVIEW", "APPROVED"]);
 const POLL_MS = 3000;
 const MAX_POLLS = 20; // ~60s, same budget as the web intake modal
@@ -66,9 +67,9 @@ function Chip({ tone, label }: { tone: Tone; label: string }) {
 
 type TFn = (key: string, vals?: Record<string, string | number>) => string;
 
-function subjectLabel(subject: string | null | undefined, t: TFn): string {
-  if (!subject) return t("subjects.other");
-  return (SUBJECT_OPTIONS as readonly string[]).includes(subject) ? t(`subjects.${subject}`) : subject;
+function subjectLabel(subject: string | null | undefined, t: TFn, tsn: TFn): string {
+  if (!subject || subject === "other") return t("subjects.other");
+  return subjectDisplayName(subject, tsn);
 }
 
 /** Request lifecycle chip (teacher.curriculum.inbox.status.*). */
@@ -127,6 +128,7 @@ function slugify(v: string): string {
 
 export function TeacherSyllabus() {
   const t = useTranslations("teacher.curriculum");
+  const tsn = useTranslations("subjectNames");
   const errorText = useErrorText();
   const tc = useTranslations("common");
   const tm = useTranslations("mobile.pages.teacherSyllabus");
@@ -241,7 +243,7 @@ export function TeacherSyllabus() {
   const prefillFromLinked = linkedRequest?.id ?? null;
   React.useEffect(() => {
     if (!linkedRequest) return;
-    setSubject((SUBJECT_OPTIONS as readonly string[]).includes(linkedRequest.subject) ? linkedRequest.subject : "other");
+    setSubject(normalizeSubjectId(linkedRequest.subject) ?? "other");
     setTitle(linkedRequest.courseName ?? "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefillFromLinked]);
@@ -420,7 +422,7 @@ export function TeacherSyllabus() {
                           {req.learnerGrade ? `  ·  ${t("inbox.grade", { grade: req.learnerGrade })}` : ""}
                         </Text>
                         <View style={s.chipRow}>
-                          <Chip tone="teal" label={subjectLabel(req.subject, t)} />
+                          <Chip tone="teal" label={subjectLabel(req.subject, t, tsn)} />
                           {req.courseName ? <Chip tone="neutral" label={req.courseName} /> : null}
                           {req.academicYear ? <Chip tone="neutral" label={req.academicYear} /> : null}
                         </View>
@@ -526,7 +528,7 @@ export function TeacherSyllabus() {
                   onPress={() => setSubject(sub)}
                   style={[s.selChip, subject === sub && s.selChipActive]}
                 >
-                  <Text style={[s.selChipText, subject === sub && s.selChipTextActive]}>{subjectLabel(sub, t)}</Text>
+                  <Text style={[s.selChipText, subject === sub && s.selChipTextActive]}>{subjectLabel(sub, t, tsn)}</Text>
                 </Pressable>
               ))}
             </View>
@@ -596,7 +598,7 @@ export function TeacherSyllabus() {
                           <View style={{ flex: 1, minWidth: 0 }}>
                             <Text style={s.reqLearner} numberOfLines={1}>{v.title}</Text>
                             <View style={s.chipRow}>
-                              <Chip tone="teal" label={subjectLabel(v.subject, t)} />
+                              <Chip tone="teal" label={subjectLabel(v.subject, t, tsn)} />
                               {v.gradeLevel ? <Chip tone="neutral" label={v.gradeLevel} /> : null}
                               {v.academicYear ? <Chip tone="neutral" label={v.academicYear} /> : null}
                               <Chip tone="neutral" label={`v${v.versionNumber}`} />
@@ -661,7 +663,7 @@ export function TeacherSyllabus() {
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={s.reqLearner} numberOfLines={1}>{v.title}</Text>
                         <View style={s.chipRow}>
-                          <Chip tone="teal" label={subjectLabel(v.subject, t)} />
+                          <Chip tone="teal" label={subjectLabel(v.subject, t, tsn)} />
                           {v.gradeLevel ? <Chip tone="neutral" label={v.gradeLevel} /> : null}
                           {v.academicYear ? <Chip tone="neutral" label={v.academicYear} /> : null}
                           <Chip tone="neutral" label={`v${v.versionNumber}`} />
@@ -806,6 +808,7 @@ function ReviewView({
   onPublished: (outcome: PublishOutcome) => void;
 }) {
   const t = useTranslations("teacher.curriculum");
+  const tsn = useTranslations("subjectNames");
   const errorText = useErrorText();
   const tc = useTranslations("common");
   const tm = useTranslations("mobile.pages.teacherSyllabus");
@@ -1030,7 +1033,7 @@ function ReviewView({
                   style={s.input}
                 />
                 <View style={s.chipRow}>
-                  <Chip tone="teal" label={subjectLabel(version.subject, t)} />
+                  <Chip tone="teal" label={subjectLabel(version.subject, t, tsn)} />
                   {version.gradeLevel ? <Chip tone="neutral" label={version.gradeLevel} /> : null}
                   {version.academicYear ? <Chip tone="neutral" label={version.academicYear} /> : null}
                   <Chip tone="neutral" label={`v${version.versionNumber}`} />

@@ -117,6 +117,7 @@ export interface ReviewEditorProps {
 
 export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorProps) {
   const t = useTranslations("teacher.curriculum");
+  const tsn = useTranslations("subjectNames");
   const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
@@ -347,7 +348,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
           />
         </div>
         <div className="flex flex-wrap items-center gap-1.5 pb-2">
-          <Badge tone="teal" dot>{subjectLabel(String(version.subject), t)}</Badge>
+          <Badge tone="teal" dot>{subjectLabel(String(version.subject), t, tsn)}</Badge>
           {version.gradeLevel != null && <Badge tone="neutral">{String(version.gradeLevel)}</Badge>}
           {version.academicYear != null && (
             <Badge tone="neutral">{String(version.academicYear)}</Badge>

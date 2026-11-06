@@ -23,6 +23,7 @@ function VersionCard({
   onOpen?: (id: string) => void;
 }) {
   const t = useTranslations("teacher.curriculum");
+  const tsn = useTranslations("subjectNames");
   const chip = versionStatusChip(version.status, t);
   const clickable = onOpen && isEditableVersionStatus(version.status);
 
@@ -31,7 +32,7 @@ function VersionCard({
       <div className="min-w-0 flex-1">
         <div className="truncate font-heading text-base font-bold text-ink">{version.title}</div>
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
-          <Badge tone="teal" dot>{subjectLabel(version.subject, t)}</Badge>
+          <Badge tone="teal" dot>{subjectLabel(version.subject, t, tsn)}</Badge>
           {version.gradeLevel && <Badge tone="neutral">{version.gradeLevel}</Badge>}
           {version.academicYear && <Badge tone="neutral">{version.academicYear}</Badge>}
           <Badge tone="neutral">v{version.versionNumber}</Badge>

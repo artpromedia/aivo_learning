@@ -33073,5 +33073,24 @@
         "Kr": "criptônio"
       }
     }
+  },
+  "subjectNames": {
+    "math": "Matemática",
+    "reading": "Leitura",
+    "writing": "Escrita",
+    "science": "Ciências",
+    "socialStudies": "Estudos sociais",
+    "coding": "Programação",
+    "speech": "Fala",
+    "social": "Aprendizagem socioemocional",
+    "geography": "Geografia",
+    "music": "Música",
+    "physicalEducation": "Educação física",
+    "worldLanguages": "Línguas do mundo",
+    "engineering": "Engenharia",
+    "executiveFunction": "Função executiva",
+    "life": "Habilidades para a vida",
+    "art": "Arte",
+    "readingWriting": "Leitura e escrita"
   }
 }

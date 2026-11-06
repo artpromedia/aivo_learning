@@ -9,17 +9,18 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { useTranslations } from "@mobile/i18n";
+import { SUBJECT_IDS, SUBJECT_NAME_KEYS, type SubjectId } from "@/lib/subjects/canonical";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { useData } from "@mobile/useData";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { getTeacherWillTeach, type WillTeachResponse } from "@/lib/api/will-teach";
 
-const SUBJECTS = ["math", "reading", "writing", "science"] as const;
 
 export function WillTeachSection() {
   const t = useTranslations("teacher.willTeach");
+  const tsn = useTranslations("subjectNames");
   const errorText = useErrorText();
-  const [subject, setSubject] = React.useState<(typeof SUBJECTS)[number]>("math");
+  const [subject, setSubject] = React.useState<SubjectId>("math");
   const result = useData<WillTeachResponse | null>(
     () => getTeacherWillTeach(subject),
     [subject],
@@ -35,7 +36,7 @@ export function WillTeachSection() {
     <View style={{ gap: 12 }}>
       <Text style={s.sub}>{t("subtitle")}</Text>
       <View style={s.segRow}>
-        {SUBJECTS.map((sub) => (
+        {SUBJECT_IDS.map((sub) => (
           <Pressable
             key={sub}
             accessibilityRole="button"
@@ -43,7 +44,7 @@ export function WillTeachSection() {
             onPress={() => setSubject(sub)}
             style={[s.seg, subject === sub && s.segActive]}
           >
-            <Text style={[s.segText, subject === sub && s.segTextActive]}>{t(`subjects.${sub}`)}</Text>
+            <Text style={[s.segText, subject === sub && s.segTextActive]}>{tsn(SUBJECT_NAME_KEYS[sub])}</Text>
           </Pressable>
         ))}
       </View>

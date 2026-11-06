@@ -9,16 +9,26 @@ import * as React from "react";
 import { X } from "lucide-react";
 import { Badge, type BadgeTone } from "@/components/primitives";
 import { cn } from "@/lib/cn";
+import { SUBJECT_IDS, normalizeSubjectId, subjectDisplayName } from "@/lib/subjects/canonical";
 
 // ---------- subjects ----------
 
-export const SUBJECT_OPTIONS = ["math", "reading", "science", "social_studies", "ela", "other"] as const;
+export const SUBJECT_OPTIONS = [...SUBJECT_IDS, "other"] as const;
 export type SubjectOption = (typeof SUBJECT_OPTIONS)[number];
 
-/** Translated subject label (teacher.curriculum.subjects.*); unknown values render as-is. */
-export function subjectLabel(subject: string | null | undefined, t: (key: string) => string): string {
-  if (!subject) return t("subjects.other");
-  return (SUBJECT_OPTIONS as readonly string[]).includes(subject) ? t(`subjects.${subject}`) : subject;
+/** Linked-request subjects arrive in any spelling (`ela`, `social_studies`); pick the canonical option. */
+export function subjectOptionFor(raw: string | null | undefined): SubjectOption {
+  return normalizeSubjectId(raw) ?? "other";
+}
+
+/** Subject label from the shared `subjectNames` catalog (`tsn`); unknown values humanize, never raw. */
+export function subjectLabel(
+  subject: string | null | undefined,
+  t: (key: string) => string,
+  tsn: (key: string) => string,
+): string {
+  if (!subject || subject === "other") return t("subjects.other");
+  return subjectDisplayName(subject, tsn);
 }
 
 // ---------- field styling (native select / textarea to match <Input>) ----------

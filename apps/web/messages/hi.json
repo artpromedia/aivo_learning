@@ -33073,5 +33073,24 @@
         "Kr": "क्रिप्टॉन"
       }
     }
+  },
+  "subjectNames": {
+    "math": "गणित",
+    "reading": "पठन",
+    "writing": "लेखन",
+    "science": "विज्ञान",
+    "socialStudies": "सामाजिक अध्ययन",
+    "coding": "कोडिंग",
+    "speech": "वाक्",
+    "social": "सामाजिक-भावनात्मक शिक्षा",
+    "geography": "भूगोल",
+    "music": "संगीत",
+    "physicalEducation": "शारीरिक शिक्षा",
+    "worldLanguages": "विश्व भाषाएँ",
+    "engineering": "इंजीनियरिंग",
+    "executiveFunction": "कार्यकारी कौशल",
+    "life": "जीवन कौशल",
+    "art": "कला",
+    "readingWriting": "पढ़ना और लिखना"
   }
 }

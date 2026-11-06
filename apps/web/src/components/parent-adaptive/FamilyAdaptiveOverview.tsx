@@ -34,7 +34,7 @@ import { useResult } from "@/lib/api/useResult";
 import { getProgressToGradeLevel } from "@/lib/api/adaptive-learning";
 import { LevelLabel } from "@aivo/learner-ui";
 import { useLevelCopy } from "@/lib/levels/useLevelCopy";
-import { humanizeSubjectKey, subjectTutorLeaf } from "@/lib/levels/subjectName";
+import { subjectDisplayName } from "@/lib/subjects/canonical";
 import { LevelVsGradeStrip } from "@/components/parent/LevelVsGradeStrip";
 import type { FamilyOverviewVM } from "@/server/services/adaptive-family/types";
 import { fetchFamilyOverview } from "./api";
@@ -103,12 +103,9 @@ function LevelsCard({ learnerId, name }: { learnerId: string; name: string }) {
   const t = useTranslations("parentAdaptive.overview.levels");
   const tData = useTranslations("states.data");
   const levels = useResult(() => getProgressToGradeLevel(learnerId), [learnerId]);
-  const ts = useTranslations("tutors.subjects");
+  const tsn = useTranslations("subjectNames");
   const levelCopy = useLevelCopy("parent");
-  const subjectName = (key: string) => {
-    const leaf = subjectTutorLeaf(key);
-    return leaf ? ts(leaf) : humanizeSubjectKey(key);
-  };
+  const subjectName = (key: string) => subjectDisplayName(key, tsn);
 
   return (
     <OverviewCard
