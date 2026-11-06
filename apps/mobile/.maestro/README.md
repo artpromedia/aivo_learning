@@ -40,6 +40,34 @@ maestro test apps/mobile/.maestro --exclude-tags android-only -e …
 `helpers/` holds sign-in subflows used via `runFlow`; they are excluded from the
 top-level run by `config.yaml` and are not meant to run standalone.
 
+## FD-2 discovery journeys (pending staging fixtures)
+
+The `pending-fixture/` directory is intentionally outside the active lane:
+`config.yaml`, the Mobile E2E workflow flow selector, and the Maestro flow and
+testID audits select `flows/` and `helpers/`, not `pending-fixture/`. The FD-2
+flows therefore cannot run until BD-1 is on staging and the fixtures below are
+provisioned. They are not substitutes for a passing staging run.
+
+Required fixtures and variables:
+
+| Flow | Required staging fixture | Variables |
+| --- | --- | --- |
+| `fd2-assessment-discovery.yaml` | A synthetic learner with guardian consent and no submitted parent assessment; parent has access to the learner. | `MAESTRO_FD2_PARENT_EMAIL`, `MAESTRO_FD2_PARENT_PASSWORD`, `MAESTRO_FD2_READY_LEARNER_ID` |
+| `fd2-consent-to-discovery.yaml` | A synthetic learner with a completed parent assessment but no guardian consent; same parent can grant consent in the UI. | `MAESTRO_FD2_PARENT_EMAIL`, `MAESTRO_FD2_PARENT_PASSWORD`, `MAESTRO_FD2_NO_CONSENT_LEARNER_ID` |
+| `fd2-teacher-parent-readiness.yaml` | A synthetic learner with an accepted required-teacher relationship, no teacher submission, and no parent submission; teacher and parent are separate accounts. | `MAESTRO_FD2_REQUIRED_TEACHER_EMAIL`, `MAESTRO_FD2_REQUIRED_TEACHER_PASSWORD`, `MAESTRO_FD2_REQUIRED_TEACHER_LEARNER_ID`, `MAESTRO_FD2_PARENT_EMAIL`, `MAESTRO_FD2_PARENT_PASSWORD` |
+
+Use a build with Activation V2 enabled for the assessment checklist entry.
+The app binary must target the same staging environment as these fixtures.
+Never put credentials in this repository; supply the variables through the
+staging E2E secret store. There is no mobile FD-2 functioning-level flow: the
+inspected parent-facing mobile learner/profile screens do not expose the raw
+functioning level.
+
+After PR #397 is deployed to staging and all three fixture contracts above
+exist, move these YAML files from `pending-fixture/` into `flows/` (their
+`../helpers/` references remain valid), then run the mobile lane and its normal
+flow/testID audits. Do not promote them earlier.
+
 ## Reliable typed text entry
 
 Fields typed through `helpers/type-verified.yaml` must be uncontrolled with a stable `defaultValue`: use a string literal or an `initial*` value captured once. RN re-sends a state-bound default on every render, making it behave as controlled and allowing iOS to reorder typed text; the contract test enforces this.
