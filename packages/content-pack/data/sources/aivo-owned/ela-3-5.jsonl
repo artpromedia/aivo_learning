@@ -134,9 +134,9 @@
 {"passage":"Write often, for long hauls and quick takes: I can write across long projects with time to revise and in single sittings, for different purposes and readers.","aliases":["ccss.writing.3.w.10"]}
 {"passage":"Open an opinion piece with a plan: I can start by naming my topic, saying my opinion, and showing the order my reasons will come in.","aliases":["ccss.writing.3.w.1a"]}
 {"passage":"Back your opinion with reasons: I can give reasons that truly support my opinion, not just repeat it.","aliases":["ccss.writing.3.w.1b"]}
-{"passage":"Link opinion and reasons with signal words: I can connect my opinion to my reasons with words like because, since, and for example.","aliases":["ccss.writing.3.w.1c"]}
+{"passage":"Link opinion and reasons with signal words: When I give a reason, I can put a signal word in front of it so readers see how it backs my opinion.","aliases":["ccss.writing.3.w.1c"]}
 {"passage":"Land your opinion piece at the end: I can finish my opinion piece with an ending that wraps up what I argued.","aliases":["ccss.writing.3.w.1d"]}
-{"passage":"Examine a topic and teach it clearly: I can study a topic and write a whole piece that shares its ideas and information clearly.","aliases":["ccss.writing.3.w.2"]}
+{"passage":"Examine a topic and teach it clearly: I can turn what I learned about a topic into a start-to-finish piece that teaches it to someone else.","aliases":["ccss.writing.3.w.2"]}
 {"passage":"Set up your topic and group what belongs together: I can introduce my topic, put related facts in the same part, and add a picture when it helps.","aliases":["ccss.writing.3.w.2a"]}
 {"passage":"Grow your topic with facts and definitions: I can fill out each part of my piece with facts, meanings of key words, and details.","aliases":["ccss.writing.3.w.2b"]}
 {"passage":"Tie your facts together with connectors: I can join the ideas inside a section with words like also, another, and but.","aliases":["ccss.writing.3.w.2c"]}
@@ -172,13 +172,14 @@
 {"passage":"Keep a steady writing practice: I can carry long projects through research and revision, and still turn out short pieces in one sitting.","aliases":["ccss.writing.4.w.10"]}
 {"passage":"Open with a stance and a grouped plan: I can introduce my topic clearly, take a position, and group related ideas so my piece has a shape.","aliases":["ccss.writing.4.w.1a"]}
 {"passage":"Anchor each reason in facts: I can support every reason I give with facts and details, not just with another claim.","aliases":["ccss.writing.4.w.1b"]}
-{"passage":"Bridge ideas with richer connectors: I can link my opinion and reasons with phrases like for instance, in order to, and in addition.","aliases":["ccss.writing.4.w.1c"]}
+{"passage":"Bridge ideas with richer connectors: I can move past plain 'because', choosing a bridging phrase that fits the job each reason does in my piece.","aliases":["ccss.writing.4.w.1c"]}
 {"passage":"Conclude in step with your opinion: I can end my piece with a conclusion that clearly belongs to the opinion I argued.","aliases":["ccss.writing.4.w.1d"]}
 {"passage":"Informative/explanatory writing with grouped facts: I can write an article that groups related facts and includes a closing.","aliases":["ccss.writing.4.w.2"]}
+{"passage":"Assemble a complete grade-four article: I can bring my sections, support, links, and subject words together into one article that teaches my topic.","aliases":["ccss.writing.4.w.2.whole-piece"]}
 {"passage":"Structure information with sections and visuals: I can organize an informative piece into paragraphs and sections with headings or pictures where they help.","aliases":["ccss.writing.4.w.2a"]}
-{"passage":"Develop your topic from every angle: I can flesh out a topic with facts, definitions, concrete details, quotations, and examples.","aliases":["ccss.writing.4.w.2b"]}
-{"passage":"Link facts so the thread shows: I can connect the ideas in my explanation with words and phrases like another, for example, and because.","aliases":["ccss.writing.4.w.2c"]}
-{"passage":"Teach with the subject's own words: I can use precise wording and the vocabulary of the subject when I explain a topic.","aliases":["ccss.writing.4.w.2d"]}
+{"passage":"Develop your topic from every angle: I can grow each paragraph by mixing different kinds of support, from a quoted line to a defined term.","aliases":["ccss.writing.4.w.2b"]}
+{"passage":"Link facts so the thread shows: I can slip joining words between my facts so one idea hands the reader on to the next.","aliases":["ccss.writing.4.w.2c"]}
+{"passage":"Teach with the subject's own words: I can trade everyday words for the exact terms people who study my topic would pick.","aliases":["ccss.writing.4.w.2d"]}
 {"passage":"Tell a developed story with technique: I can write a full narrative that orients the reader, develops events, manages time, and lands its ending.","aliases":["ccss.writing.4.w.3"]}
 {"passage":"Orient your reader before the action: I can open a story so the reader knows the situation, the narrator or characters, and where events are headed.","aliases":["ccss.writing.4.w.3a"]}
 {"passage":"Deepen events with talk and detail: I can grow each story event with dialogue and description that show how characters respond.","aliases":["ccss.writing.4.w.3b"]}
@@ -209,6 +210,8 @@
 {"passage":"Resculpt sentences for sharper style: I can expand, combine, or trim my sentences to sharpen meaning and keep readers interested.","aliases":["ccss.writing.5.l.3a"]}
 {"passage":"Compare the Englishes you meet in books: I can notice how dialects and registers differ in stories, plays, and poems, and what each adds.","aliases":["ccss.writing.5.l.3b"]}
 {"passage":"Opinion writing with logically grouped reasons: I can write an opinion that groups my reasons logically and supports them with facts.","aliases":["ccss.writing.5.w.1"]}
+{"passage":"Open with your topic and your stand: I can open my opinion piece by naming my topic and telling readers exactly where I stand.","aliases":["ccss.writing.5.w.1.intro-stance"]}
+{"passage":"Build a grade-five opinion piece end to end: I can carry one point of view from my opening stand through my grouped reasons to a closing that seals it.","aliases":["ccss.writing.5.w.1.whole-piece"]}
 {"passage":"Run long and short writing in parallel: I can keep an extended piece moving across sessions while also finishing quick pieces on demand.","aliases":["ccss.writing.5.w.10"]}
 {"passage":"Link claims with clause-level connectors: I can join my opinion and reasons with connectors like consequently and specifically.","aliases":["ccss.writing.5.w.1c"]}
 {"passage":"Close the case you argued: I can write an ending that gathers my reasons back into the opinion they support.","aliases":["ccss.writing.5.w.1d"]}

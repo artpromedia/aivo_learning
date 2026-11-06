@@ -1,3 +1,151 @@
+{"passage":"Expand an either-or choice: I can find workable possibilities between two extremes when the situation allows them.","aliases":["aivo.executive-function.10.add-middle-options"]}
+{"passage":"Ask a question that makes feedback useful: I can direct a reviewer’s attention to a specific uncertainty in my work.","aliases":["aivo.executive-function.10.ask-targeted-feedback"]}
+{"passage":"Check whether confidence matches evidence: I can learn which of my judgments about an answer are well supported.","aliases":["aivo.executive-function.10.calibrate-confidence"]}
+{"passage":"Keep study resources ready for retrieval: I can arrange my course records so preparation can begin with the material I need.","aliases":["aivo.executive-function.10.exam-ready-materials"]}
+{"passage":"Reconcile directions from different sources: I can make one usable action list without losing requirements scattered across messages and materials.","aliases":["aivo.executive-function.10.merge-into-one-checklist"]}
+{"passage":"Reconcile a changed week with existing commitments: I can revise upcoming work when an unexpected event changes the time available.","aliases":["aivo.executive-function.10.midweek-replan"]}
+{"passage":"Plan phases with visible risks: I can separate a research project into stages that have outputs, dates, and foreseeable obstacles.","aliases":["aivo.executive-function.10.phase-the-project"]}
+{"passage":"Make group responsibilities explicit: I can help a group see who owns each action and when coordination is needed.","aliases":["aivo.executive-function.10.plan-group-roles"]}
+{"passage":"Keep the goal while changing the route: I can rebuild the affected part of a project when a requirement or resource changes.","aliases":["aivo.executive-function.10.replan-on-constraint"]}
+{"passage":"Reveal what recall has and has not retained: I can rebuild learned information in a different form and check where it breaks down.","aliases":["aivo.executive-function.10.restructure-from-memory"]}
+{"passage":"Choose an incentive without overriding my needs: I can use a self-chosen encouragement to help me approach a manageable low-interest task.","aliases":["aivo.executive-function.10.reward-tied-to-finish"]}
+{"passage":"Simplify a system that is too hard to maintain: I can keep the parts of an organizing routine that do useful work and revise the rest.","aliases":["aivo.executive-function.10.streamline-the-system"]}
+{"passage":"Find where planned starts need adjustment: I can use a record of delayed starts to change the plan at the point it keeps failing.","aliases":["aivo.executive-function.10.track-start-slips"]}
+{"passage":"Keep distant obligations in view: I can use a regular review to stop long-range work from disappearing behind today’s tasks.","aliases":["aivo.executive-function.10.weekly-deadline-review"]}
+{"passage":"Create references that can be reused: I can organize concise records so useful knowledge remains retrievable across courses.","aliases":["aivo.executive-function.11.build-reference-system"]}
+{"passage":"Use a provisional interpretation productively: I can act on a reasoned interpretation while staying willing to change it with better evidence.","aliases":["aivo.executive-function.11.commit-then-revise"]}
+{"passage":"Choose between two feasible routes: I can justify a plan by weighing its effort, time, and vulnerabilities.","aliases":["aivo.executive-function.11.compare-two-plans"]}
+{"passage":"Keep complex work visible outside memory: I can record intermediate products so I can reason about the next step without losing the earlier ones.","aliases":["aivo.executive-function.11.externalize-interim-work"]}
+{"passage":"Anticipate crowded periods in a term: I can move flexible work earlier when the whole-term view reveals an overloaded week.","aliases":["aivo.executive-function.11.map-semester-load"]}
+{"passage":"Balance long-term demands within real capacity: I can allocate a month’s available work time without treating every unfilled hour as usable.","aliases":["aivo.executive-function.11.monthly-time-budget"]}
+{"passage":"Track a long application process accurately: I can keep each application’s documents, versions, and next actions distinguishable.","aliases":["aivo.executive-function.11.organize-applications"]}
+{"passage":"Maintain quality by planning recovery: I can use breaks and quality checks to decide how a longer work period should proceed.","aliases":["aivo.executive-function.11.pace-long-sessions"]}
+{"passage":"Repair a gap in capturing information: I can trace a missed commitment to the point where a reminder or record failed.","aliases":["aivo.executive-function.11.patch-memory-slips"]}
+{"passage":"Review an outcome without inventing certainty: I can separate the parts I could influence from conditions outside my control.","aliases":["aivo.executive-function.11.postmortem-the-outcome"]}
+{"passage":"Find a restart small enough to use: I can isolate the point where work stalled and reduce the next action to something workable.","aliases":["aivo.executive-function.11.shrink-the-stuck-step"]}
+{"passage":"Give self-directed work a start trigger: I can create a reliable cue for useful work that has no external due date.","aliases":["aivo.executive-function.11.start-undeadlined-work"]}
+{"passage":"Adjust an approach before the term is over: I can use patterns across feedback and work records to make a timely strategy change.","aliases":["aivo.executive-function.11.track-term-trends"]}
+{"passage":"Check a strategy before moving it to another domain: I can test whether an approach that helped in one setting fits a different kind of work.","aliases":["aivo.executive-function.11.transfer-the-strategy"]}
+{"passage":"Present an evidence-based work profile: I can explain the strengths, recurring difficulties, and supports that shape how I work.","aliases":["aivo.executive-function.12.describe-own-profile"]}
+{"passage":"Adapt organization to an unfamiliar setting: I can build a system around a new setting’s demands and the supports I know help me.","aliases":["aivo.executive-function.12.design-for-new-context"]}
+{"passage":"Create a portable way to begin work: I can build and test a starting routine that fits the setting I expect to enter next.","aliases":["aivo.executive-function.12.design-start-protocol"]}
+{"passage":"Describe memory needs without a deficit label: I can explain when I retain information well and when an external support helps.","aliases":["aivo.executive-function.12.explain-memory-profile"]}
+{"passage":"Connect reminders, records, and commitments: I can make my information tools work together across the different parts of my life.","aliases":["aivo.executive-function.12.integrated-memory-system"]}
+{"passage":"Keep an organizing system maintained: I can use my own recurring check to notice when an organizing routine needs repair.","aliases":["aivo.executive-function.12.monthly-system-review"]}
+{"passage":"Manage a calendar as a complete system: I can keep commitments, preparation, and travel connected in a calendar I can maintain.","aliases":["aivo.executive-function.12.own-the-calendar"]}
+{"passage":"Decide whether a goal needs a new route: I can use criteria chosen in advance to judge whether continued effort or a change is warranted.","aliases":["aivo.executive-function.12.persist-or-pivot"]}
+{"passage":"Anticipate recurring planning errors: I can prepare a response for the situations in which my sense of time becomes less reliable.","aliases":["aivo.executive-function.12.plan-around-time-traps"]}
+{"passage":"Prepare a credible alternative after a major change: I can build a feasible next route when an important option is no longer available.","aliases":["aivo.executive-function.12.produce-plan-b"]}
+{"passage":"Record why a long-term plan changed: I can turn a milestone review into a traceable update to the work ahead.","aliases":["aivo.executive-function.12.revise-after-review"]}
+{"passage":"Direct a multi-week process from a self-built plan: I can manage a substantial project through its checkpoints and make needed changes visible.","aliases":["aivo.executive-function.12.run-capstone-plan"]}
+{"passage":"Keep a self-directed improvement cycle going: I can connect planning, action, review, and adjustment across my commitments.","aliases":["aivo.executive-function.12.run-own-review-cycle"]}
+{"passage":"Repair a routine instead of abandoning it: I can keep a useful starting routine available when circumstances interrupt it.","aliases":["aivo.executive-function.12.sustain-start-routines"]}
+{"passage":"Represent a strong competing case: I can make a credible case for a position different from my own.","aliases":["aivo.executive-function.9.argue-other-side"]}
+{"passage":"Compare recorded time with priorities: I can examine where my week went before deciding what to change.","aliases":["aivo.executive-function.9.audit-a-real-week"]}
+{"passage":"Use error categories to choose a targeted change: I can distinguish recurring kinds of mistakes so my next practice addresses a real need.","aliases":["aivo.executive-function.9.classify-error-types"]}
+{"passage":"Retire a strategy that is not helping: I can let evidence about my learning outweigh the comfort of a familiar routine.","aliases":["aivo.executive-function.9.drop-familiar-strategy"]}
+{"passage":"Separate a lesson’s structure from its details: I can organize incoming information so the main ideas stay visible.","aliases":["aivo.executive-function.9.layered-lecture-notes"]}
+{"passage":"Choose a starting method for the job: I can match my way of beginning to what a task actually asks me to do.","aliases":["aivo.executive-function.9.match-strategy-to-task"]}
+{"passage":"Reassess the plan halfway through: I can decide whether the remaining work still fits the plan I started with.","aliases":["aivo.executive-function.9.midpoint-progress-check"]}
+{"passage":"Fit a multi-week assignment among real commitments: I can lay out a longer project so its work periods respect the calendar I actually have.","aliases":["aivo.executive-function.9.month-calendar-plan"]}
+{"passage":"Make a memory strategy deliberate: I can choose a way to retain course material and recognize how I used it.","aliases":["aivo.executive-function.9.name-the-strategy-used"]}
+{"passage":"Make shared work traceable: I can help a group identify the current version and recover earlier work when needed.","aliases":["aivo.executive-function.9.organize-shared-work"]}
+{"passage":"Carry useful organization into a changed term: I can rebuild my working system around the demands of a new schedule.","aliases":["aivo.executive-function.9.port-to-new-term"]}
+{"passage":"Use a weekly plan to initiate study: I can let my own schedule and reminders bring planned study into action.","aliases":["aivo.executive-function.9.self-started-study"]}
+{"passage":"Coordinate tasks due in the same week: I can choose an order of work that respects several due dates and real capacity.","aliases":["aivo.executive-function.9.sequence-week-deadlines"]}
+{"passage":"Configure a planning tool for actual course work: I can make a planner useful for the kinds of tasks and reminders my course requires.","aliases":["aivo.executive-function.9.set-up-planning-tool"]}
+{"passage":"Confirm the details when booking a personal service: I can get an appointment that fits my needs and save the details where I will find them.","aliases":["aivo.life.10.book-own-appointment"]}
+{"passage":"Check the seller and cost before a practice order: I can verify the transaction details and save the confirmation I may need later.","aliases":["aivo.life.10.buy-online-safely"]}
+{"passage":"Review a public profile from an audience’s point of view: I can choose what stays visible after checking what another person can see.","aliases":["aivo.life.10.clean-public-profiles"]}
+{"passage":"Carry the same accurate details across two job forms: I can check that a paper form and an online form tell the same true story.","aliases":["aivo.life.10.complete-job-application"]}
+{"passage":"Estimate the recurring cost of an independent month: I can turn local prices into a monthly total I can use for planning.","aliases":["aivo.life.10.cost-of-living-month"]}
+{"passage":"Compare account withdrawal with borrowing: I can show how the payment affects my money and estimate an interest charge.","aliases":["aivo.life.10.debit-versus-credit"]}
+{"passage":"Resolve a laundry choice using the garment label: I can decide what to do with a stain and which setting a garment can take.","aliases":["aivo.life.10.laundry-care-tags"]}
+{"passage":"Set the flow and follow-up of my own meeting: I can use an agenda and my chosen materials to guide more than one decision.","aliases":["aivo.life.10.lead-own-meeting"]}
+{"passage":"Make a week’s grocery list fit the money available: I can choose how to change meals or ingredients when my food plan costs too much.","aliases":["aivo.life.10.meals-within-budget"]}
+{"passage":"Rehearse keeping a medication record accurately: I can use my approved plan to check whose medication it is and whether the dose was recorded.","aliases":["aivo.life.10.medication-safety-own"]}
+{"passage":"Use room numbers to find the right floor and entrance: I can turn a building listing into an accessible route to the correct office.","aliases":["aivo.life.10.navigate-multi-floor"]}
+{"passage":"Match a bill payment with its confirmation: I can use the bill’s details to send the right amount and keep a record.","aliases":["aivo.life.10.pay-bill-on-time"]}
+{"passage":"Prepare a transit fallback for a new destination: I can verify a route I have never used and choose what to do if it breaks down.","aliases":["aivo.life.10.plan-unfamiliar-trip"]}
+{"passage":"Exit a sales interaction that asks for an immediate decision: I can use a prepared response that gives me time to verify an offer independently.","aliases":["aivo.life.10.refuse-pressure-sales"]}
+{"passage":"Adapt an access request to a setting outside school: I can work out who handles my request and what information I need to share.","aliases":["aivo.life.10.request-outside-accommodations"]}
+{"passage":"Use supervisor feedback to plan an improvement: I can compare my record with a job review and choose a change I can try.","aliases":["aivo.life.10.school-based-job"]}
+{"passage":"Complete two service-counter exchanges privately: I can use the information each counter needs and check how the visit ends.","aliases":["aivo.life.10.service-desk-errands"]}
+{"passage":"Test an access setting against a task: I can compare tools and set up one that removes a barrier I chose.","aliases":["aivo.life.10.set-up-assistive-tech"]}
+{"passage":"Use a different safety check for each type of ride: I can check the details that matter before a car trip, booked ride or nighttime trip.","aliases":["aivo.life.10.transport-safety-habits"]}
+{"passage":"Check advice against my own goals: I can choose what to do after considering advice and a goal that matters to me.","aliases":["aivo.life.10.weigh-advice-decide"]}
+{"passage":"Choose a response based on the kind of job problem: I can work out who needs to know and what I can do when a job plan goes off track.","aliases":["aivo.life.10.workplace-problem-solving"]}
+{"passage":"Finish a visit that includes check-in paperwork: I can handle the form and questions at a clinic or bank while keeping private details controlled.","aliases":["aivo.life.11.adult-service-visit"]}
+{"passage":"Keep support information ready for different audiences: I can organize my profile so I can share the part that fits the conversation.","aliases":["aivo.life.11.advocacy-portfolio"]}
+{"passage":"Identify a decision that changes as I reach adulthood: I can use local information to see when a choice becomes mine and what support I can choose.","aliases":["aivo.life.11.age-of-majority"]}
+{"passage":"Plan transport backward from an appointment: I can decide when to leave and what to do if my travel plan changes.","aliases":["aivo.life.11.attend-appointment-solo"]}
+{"passage":"Check whether a scheduled bill was actually paid: I can use reminders or automatic payments and confirm the result each time.","aliases":["aivo.life.11.automate-recurring-bills"]}
+{"passage":"Label portions for safe storage and later use: I can prepare several meals and mark what I need to know before using each portion.","aliases":["aivo.life.11.batch-cook-store"]}
+{"passage":"Compare transport choices for a recurring trip: I can use the weekly demands of a trip to choose a commute that works for me.","aliases":["aivo.life.11.compare-commute-options"]}
+{"passage":"Compare borrowing offers on the same time horizon: I can include the fees and repayment details before I choose between two offers.","aliases":["aivo.life.11.compare-credit-offers"]}
+{"passage":"Identify what changes between two accounts of an event: I can compare what sources emphasize and what a feed chooses to show me.","aliases":["aivo.life.11.compare-news-sources"]}
+{"passage":"Compare who makes a decision under different arrangements: I can see how each option changes who decides and who helps.","aliases":["aivo.life.11.decision-support-options"]}
+{"passage":"Compare two post-school programs against my own priorities: I can find out how two programs would fit the way I want to learn or work.","aliases":["aivo.life.11.explore-postsecondary-options"]}
+{"passage":"Make a private plan for locating or replacing identity records: I can identify which document a service requires and where I would get it.","aliases":["aivo.life.11.gather-id-documents"]}
+{"passage":"Choose a different response for different home hazards: I can use the right exit and contact plan for a problem at home.","aliases":["aivo.life.11.home-emergency-response"]}
+{"passage":"Use a work-experience record to check term goals: I can see which goals I have evidence for and work out what to change when one stalls.","aliases":["aivo.life.11.internship-goals"]}
+{"passage":"Identify a gap between current work and a future goal: I can use a work record to decide what experience I still want to build.","aliases":["aivo.life.11.link-work-to-goals"]}
+{"passage":"Set up a recovery plan for a private account: I can use different portal tools without mixing their sign-ins or recovery details.","aliases":["aivo.life.11.manage-adult-portals"]}
+{"passage":"Use a verified guide to select the right level of care: I can sort a health situation by what help it needs and how urgently.","aliases":["aivo.life.11.match-care-level"]}
+{"passage":"Use prepared examples with a new interviewer: I can show what I can do and ask a question in the way that works for me.","aliases":["aivo.life.11.mock-interview-unfamiliar"]}
+{"passage":"Build a monthly plan around take-home income: I can decide how to allocate my actual available pay across bills, daily costs and choices.","aliases":["aivo.life.11.month-budget-paycheck"]}
+{"passage":"Plan and check a deeper clean of a living space: I can use a monthly list to decide what needs more attention than my regular cleanup.","aliases":["aivo.life.11.monthly-deep-clean"]}
+{"passage":"Agree on check-ins before a social outing: I can decide what information to share, with whom and when I will use the backup.","aliases":["aivo.life.11.outing-safety-plan"]}
+{"passage":"Ask a provider to document an alternative: I can use a written request to clarify what can change after a provider says no.","aliases":["aivo.life.11.push-back-provider"]}
+{"passage":"Track whether a work accommodation removes a barrier: I can try a support at work and use the result to decide whether to keep or change it.","aliases":["aivo.life.11.use-job-accommodations"]}
+{"passage":"Set video-call controls for the purpose and my needs: I can get the camera, microphone and access settings ready for the kind of call I am joining.","aliases":["aivo.life.11.video-call-etiquette"]}
+{"passage":"Cross-check a practice pill organizer against its labels: I can use a second check to spot a medication entry that might be wrong.","aliases":["aivo.life.11.weekly-med-organizer"]}
+{"passage":"Track a complete application to a chosen program: I can turn a program’s requirements into a checklist and verify that each part is ready.","aliases":["aivo.life.12.apply-postsecondary"]}
+{"passage":"Use a prepared support request in an authority encounter: I can choose a way to make my access needs clear during a practice interaction.","aliases":["aivo.life.12.authority-interaction-scripts"]}
+{"passage":"Locate official information about disability and work supports: I can tell which service to check for an income, health coverage or employment question.","aliases":["aivo.life.12.benefits-awareness"]}
+{"passage":"Manage repeated trips and a disruption with my own system: I can use my usual travel tools across shifts and update the plan when something changes.","aliases":["aivo.life.12.commute-two-weeks"]}
+{"passage":"Lead a discussion across my living, learning and work goals: I can bring my choices into a meeting and decide which next actions I want recorded.","aliases":["aivo.life.12.direct-transition-talk"]}
+{"passage":"Turn one month of expenses into a savings milestone: I can choose a set-aside I can manage and check how long my target would take.","aliases":["aivo.life.12.emergency-savings-plan"]}
+{"passage":"Communicate an access need in a new setting: I can use a message I control to ask an instructor or employer for a change that helps.","aliases":["aivo.life.12.explain-needs-solo"]}
+{"passage":"Check which peer or advocacy group fits my goal: I can look for a group I could join and verify how to reach it.","aliases":["aivo.life.12.find-advocacy-groups"]}
+{"passage":"Check how a position is going across a term: I can use my work record to track attendance, quality and the supports that help me keep the role.","aliases":["aivo.life.12.hold-position-semester"]}
+{"passage":"Separate routine upkeep from repairs to report: I can keep a maintenance record and decide which task needs qualified help.","aliases":["aivo.life.12.home-maintenance-log"]}
+{"passage":"Prioritize hazards found on a home walkthrough: I can decide which risks I can safely address and which ones I should report.","aliases":["aivo.life.12.home-safety-walkthrough"]}
+{"passage":"Put independent-living safeguards into a plan I can use: I can connect my visitor, lock and contact choices to what I would do when something changes.","aliases":["aivo.life.12.independent-living-safety-plan"]}
+{"passage":"Use a living trial to see which supports I want to keep: I can try a planned daily routine and record where my tools or people made a difference.","aliases":["aivo.life.12.independent-living-trial"]}
+{"passage":"Use a food’s history to settle a keep-or-discard choice: I can use a storage record to explain why food that looks normal may still need to be thrown away.","aliases":["aivo.life.12.judge-food-safety"]}
+{"passage":"Update a portfolio for a particular role: I can choose current work evidence and get permission before sharing it.","aliases":["aivo.life.12.maintain-work-portfolio"]}
+{"passage":"Trace a statement difference to a transaction: I can explain why the statement and my own record differ before I call them balanced.","aliases":["aivo.life.12.manage-account-term"]}
+{"passage":"Follow up when a work record does not match: I can check my schedule against what I worked and use the right route to ask for a change.","aliases":["aivo.life.12.manage-work-logistics"]}
+{"passage":"Restore a practice record from a protected backup: I can find an important document again without exposing sign-in secrets or identity details.","aliases":["aivo.life.12.organize-digital-records"]}
+{"passage":"Maintain a service directory I can use after a change: I can keep service information current enough that I can act on it when I need it.","aliases":["aivo.life.12.personal-community-directory"]}
+{"passage":"Trace a practice return back to its wage statement: I can use the instructions for the right tax year to enter and check the amounts on a form.","aliases":["aivo.life.12.practice-tax-return"]}
+{"passage":"Replan a household week after one routine changes: I can keep meals, laundry and cleaning going when my original plan no longer fits.","aliases":["aivo.life.12.run-week-household"]}
+{"passage":"Configure different device limits for different settings: I can make my device behave the way I need it to at rest, at work and in transit.","aliases":["aivo.life.12.set-tech-boundaries"]}
+{"passage":"Record my next goal in each post-school area: I can make sure my plans for living, learning and work are stated in my own terms.","aliases":["aivo.life.12.state-goals-meeting"]}
+{"passage":"Check what goes into and comes out of an AI tool: I can remove details I should keep private and check a claim before I rely on it.","aliases":["aivo.life.12.use-ai-tools-carefully"]}
+{"passage":"Start a membership and use it with my chosen supports: I can check what I am agreeing to and use the membership for something I want to do.","aliases":["aivo.life.12.use-membership-independently"]}
+{"passage":"Revise a monthly budget after a price rises: I can find what can move in my budget when one bill gets bigger.","aliases":["aivo.life.9.adjust-budget-change"]}
+{"passage":"Make a precise help request in a public place: I can explain the mismatch or obstacle so someone knows how to help me.","aliases":["aivo.life.9.ask-help-public"]}
+{"passage":"Trace a transfer through a banking app: I can check what moves between my accounts before and after I confirm a transfer.","aliases":["aivo.life.9.banking-app-practice"]}
+{"passage":"Decide what to include on an emergency card: I can keep important help information easy to find and decide who needs to see it.","aliases":["aivo.life.9.carry-emergency-card"]}
+{"passage":"Guide one part of my support meeting: I can take the group through an agenda item and show why one goal matters to me.","aliases":["aivo.life.9.co-lead-iep"]}
+{"passage":"Coordinate a full meal from a kitchen plan: I can work out a dinner sequence that leaves time for safe cooking and serving.","aliases":["aivo.life.9.cook-full-dinner"]}
+{"passage":"Check a school task across more than one device: I can connect my document, due date and reminder so I can find the same task again.","aliases":["aivo.life.9.digital-school-tools"]}
+{"passage":"Distinguish two school support processes: I can use verified information to explain which kind of support plan a scenario describes.","aliases":["aivo.life.9.explain-iep-504"]}
+{"passage":"Build a trip card for a public service: I can find the service office I need and gather the details for getting there.","aliases":["aivo.life.9.find-local-services"]}
+{"passage":"Activate my backup after a missed connection: I can use the choices in my travel plan when the vehicle I expected has gone.","aliases":["aivo.life.9.handle-missed-bus"]}
+{"passage":"Compare two work tryouts using the same criteria: I can use what happened in each work trial to choose what I want to explore next.","aliases":["aivo.life.9.job-sampling-sessions"]}
+{"passage":"Locate dosing limits on an example medicine label: I can find the directions and warning I would show someone who has a question about a medicine label.","aliases":["aivo.life.9.read-otc-label"]}
+{"passage":"Explain why take-home pay differs from gross pay: I can follow the amounts on a pay statement from earnings to the deposit.","aliases":["aivo.life.9.read-pay-stub"]}
+{"passage":"Put a prearranged way home into action: I can choose a way out before I enter a situation that may become unsafe.","aliases":["aivo.life.9.rehearse-exit-strategies"]}
+{"passage":"Match each app permission to a job the app does: I can keep only the access I can explain for the app I am using.","aliases":["aivo.life.9.review-app-permissions"]}
+{"passage":"Respond to a change or feedback during a job task: I can use a shift plan to start, switch tasks and act on useful feedback.","aliases":["aivo.life.9.soft-skills-on-site"]}
+{"passage":"Work out the real charge behind a digital offer: I can translate a virtual price or free trial into what could come out of my account.","aliases":["aivo.life.9.spot-online-money-traps"]}
+{"passage":"Turn what I have done into résumé evidence: I can show relevant experience even if it came from school, home or volunteering.","aliases":["aivo.life.9.starter-resume"]}
+{"passage":"Use my check-ins on a rehearsed route: I can manage the steps of a trip I have practiced and let my contact know when I arrive.","aliases":["aivo.life.9.travel-rehearsed-route"]}
+{"passage":"Divide recurring cleaning across a shared space: I can make a shared chore plan and use a record to update it.","aliases":["aivo.life.9.weekly-cleaning-schedule"]}
+{"passage":"Escalate a job-site hazard before continuing: I can read the worksite cues that tell me when to stop a task and ask for help.","aliases":["aivo.life.9.workplace-safety-basics"]}
 {"passage":"Participate in civic life: I can register to vote, contact elected representatives, and join community organizations.","aliases":["cec.ls.cp.civic.12"]}
 {"passage":"Use public or accessible transportation: I can plan a route using public or accessible transportation to get to a destination.","aliases":["cec.ls.cp.transport.11"]}
 {"passage":"Explore career interests and aptitudes: I can use career inventories to explore jobs that match my interests and strengths.","aliases":["cec.ls.emp.explore.9"]}

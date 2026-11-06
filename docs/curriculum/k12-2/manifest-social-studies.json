@@ -18,9 +18,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
+        "aivo.social-studies.1.map-key-symbols",
         "aivo.social-studies.1.helpers-solve-problems",
-        "aivo.social-studies.1.sort-setting-rules",
-        "c3.depth.1.his.1"
+        "aivo.social-studies.1.sort-setting-rules"
       ]
     },
     {
@@ -45,8 +45,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.social-studies.1.sort-setting-rules",
-        "aivo.social-studies.1.my-places-map",
-        "aivo.social-studies.1.hot-cold-places-sort"
+        "aivo.social-studies.1.hot-cold-places-sort",
+        "aivo.social-studies.1.match-rule-reasons"
       ]
     },
     {
@@ -111,7 +111,7 @@
       "candidates": [
         "aivo.social-studies.3.laws-prevent-harm",
         "aivo.social-studies.3.three-branches-jobs",
-        "aivo.social-studies.3.why-people-trade"
+        "c3.3.d2.eco.4"
       ]
     },
     {
@@ -127,7 +127,7 @@
       "candidates": [
         "aivo.social-studies.3.three-branches-jobs",
         "aivo.social-studies.3.laws-prevent-harm",
-        "aivo.social-studies.3.why-people-trade"
+        "c3.3.d1.q2"
       ]
     },
     {
@@ -169,7 +169,7 @@
       "candidates": [
         "aivo.social-studies.4.state-government-parts",
         "aivo.social-studies.4.ad-tricks-spot",
-        "aivo.social-studies.4.change-environment-costs"
+        "aivo.social-studies.4.rights-responsibilities"
       ]
     },
     {
@@ -185,7 +185,7 @@
       "candidates": [
         "aivo.social-studies.5.bill-of-rights-match",
         "aivo.social-studies.5.colonies-geography-economy",
-        "aivo.social-studies.5.revolution-causes"
+        "aivo.social-studies.5.constitution-purpose"
       ]
     },
     {
@@ -198,7 +198,7 @@
       "candidates": [
         "aivo.social-studies.5.compare-government-forms",
         "aivo.social-studies.5.colonies-geography-economy",
-        "aivo.social-studies.5.columbian-exchange-effects"
+        "aivo.social-studies.5.simple-interest-compute"
       ]
     },
     {
@@ -244,9 +244,9 @@
       ],
       "existingSkillIds": [],
       "candidates": [
-        "aivo.social-studies.6.athens-rome-decisions",
         "c3.6.d1.q4",
-        "aivo.social-studies.6.checking-vs-savings"
+        "aivo.social-studies.6.checking-vs-savings",
+        "c3.6.d2.civ.5"
       ]
     },
     {
@@ -275,7 +275,7 @@
       "candidates": [
         "aivo.social-studies.7.bill-to-law-diagram",
         "aivo.social-studies.7.banks-connect",
-        "aivo.social-studies.7.black-death-effects"
+        "aivo.social-studies.7.expansion-compare-1400s"
       ]
     },
     {
@@ -323,7 +323,7 @@
       "candidates": [
         "aivo.social-studies.8.federal-state-powers",
         "aivo.social-studies.8.constitution-from-articles",
-        "c3.8.d2.civ.4"
+        "aivo.social-studies.8.credit-score-actions"
       ]
     },
     {
@@ -355,7 +355,7 @@
       "candidates": [
         "aivo.social-studies.8.voting-rights-amendments",
         "aivo.social-studies.8.constitution-from-articles",
-        "c3.8.d2.civ.4"
+        "aivo.social-studies.8.federal-state-powers"
       ]
     },
     {
@@ -418,9 +418,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "aivo.social-studies.1.sort-setting-rules",
-        "aivo.social-studies.1.goods-services-sort",
-        "aivo.social-studies.1.helpers-solve-problems"
+        "aivo.social-studies.1.my-places-map",
+        "aivo.social-studies.1.school-then-now",
+        "aivo.social-studies.1.sort-setting-rules"
       ]
     },
     {
@@ -497,8 +497,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.social-studies.3.three-resource-types",
-        "aivo.social-studies.3.cause-effect-chain",
-        "aivo.social-studies.3.environment-use-compare"
+        "aivo.social-studies.3.indigenous-nation-change",
+        "aivo.social-studies.3.cause-effect-chain"
       ]
     },
     {
@@ -511,7 +511,7 @@
       "candidates": [
         "aivo.social-studies.3.why-people-trade",
         "c3.3.d2.eco.14",
-        "aivo.social-studies.3.laws-prevent-harm"
+        "aivo.social-studies.3.indigenous-nation-change"
       ]
     },
     {
@@ -563,7 +563,7 @@
       "candidates": [
         "aivo.social-studies.5.incentives-change-behavior",
         "aivo.social-studies.5.colonies-geography-economy",
-        "aivo.social-studies.5.bill-of-rights-match"
+        "aivo.social-studies.5.simple-interest-compute"
       ]
     },
     {
@@ -576,7 +576,7 @@
       "candidates": [
         "aivo.social-studies.5.market-day-prices",
         "aivo.social-studies.5.migration-route-factors",
-        "aivo.social-studies.5.bill-of-rights-match"
+        "aivo.social-studies.5.simple-interest-compute"
       ]
     },
     {
@@ -657,7 +657,7 @@
       "candidates": [
         "aivo.social-studies.7.find-market-price",
         "aivo.social-studies.7.black-death-effects",
-        "aivo.social-studies.7.spread-trace-map"
+        "aivo.social-studies.7.expansion-compare-1400s"
       ]
     },
     {
@@ -712,7 +712,7 @@
       "candidates": [
         "aivo.social-studies.8.technology-changes-work",
         "aivo.social-studies.8.constitution-from-articles",
-        "aivo.social-studies.8.rails-redraw-map"
+        "aivo.social-studies.8.read-economy-graphs"
       ]
     },
     {
@@ -724,8 +724,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.social-studies.k.count-tokens-to-buy",
-        "aivo.social-studies.k.celebration-match",
-        "aivo.social-studies.k.classroom-map-cards"
+        "c3.k2.d3.src.1.pick-the-source",
+        "aivo.social-studies.k.celebration-match"
       ]
     },
     {
@@ -776,8 +776,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.social-studies.1.map-key-symbols",
-        "aivo.social-studies.1.my-places-map",
-        "aivo.social-studies.1.sort-setting-rules"
+        "aivo.social-studies.1.sort-setting-rules",
+        "aivo.social-studies.1.biography-story-strip"
       ]
     },
     {
@@ -788,8 +788,8 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "aivo.social-studies.1.my-places-map",
         "c3.depth.1.geo.1",
+        "aivo.social-studies.1.my-places-map",
         "aivo.social-studies.1.sort-setting-rules"
       ]
     },
@@ -881,7 +881,7 @@
       "candidates": [
         "aivo.social-studies.4.change-environment-costs",
         "aivo.social-studies.4.push-pull-migration",
-        "aivo.social-studies.4.rights-responsibilities"
+        "c3.4.d2.eco.1"
       ]
     },
     {
@@ -907,7 +907,7 @@
       "candidates": [
         "aivo.social-studies.4.state-landforms-settlement",
         "aivo.social-studies.4.push-pull-migration",
-        "aivo.social-studies.4.state-government-parts"
+        "aivo.social-studies.4.rights-responsibilities"
       ]
     },
     {
@@ -951,8 +951,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.social-studies.6.flood-farming-civilizations",
-        "aivo.social-studies.6.law-codes-fairness",
-        "aivo.social-studies.6.trade-route-why-there"
+        "aivo.social-studies.6.ancient-citizenship-today",
+        "aivo.social-studies.6.law-codes-fairness"
       ]
     },
     {
@@ -1023,7 +1023,7 @@
       "candidates": [
         "aivo.social-studies.8.territorial-growth-map",
         "aivo.social-studies.8.loan-total-cost",
-        "aivo.social-studies.8.policy-gains-costs"
+        "aivo.social-studies.8.read-economy-graphs"
       ]
     },
     {
@@ -1036,7 +1036,7 @@
       "candidates": [
         "aivo.social-studies.k.classroom-map-cards",
         "aivo.social-studies.k.walk-the-route",
-        "aivo.social-studies.k.long-ago-today-objects"
+        "c3.depth.2.geo.2.photographs"
       ]
     },
     {
@@ -1061,8 +1061,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.social-studies.k.walk-the-route",
-        "aivo.social-studies.k.classroom-map-cards",
-        "aivo.social-studies.k.match-school-helpers"
+        "c3.depth.2.geo.2.photographs",
+        "c3.k2.d3.src.1.pick-the-source"
       ]
     },
     {
@@ -1100,8 +1100,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.social-studies.1.school-then-now",
-        "aivo.social-studies.1.my-places-map",
-        "aivo.social-studies.1.goods-services-sort"
+        "aivo.social-studies.1.goods-services-sort",
+        "aivo.social-studies.1.my-places-map"
       ]
     },
     {
@@ -1152,8 +1152,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.social-studies.3.cause-effect-chain",
-        "aivo.social-studies.3.indigenous-nation-change",
-        "aivo.social-studies.3.three-branches-jobs"
+        "aivo.social-studies.3.three-branches-jobs",
+        "c3.3.d2.civ.12"
       ]
     },
     {
@@ -1240,7 +1240,7 @@
       "candidates": [
         "aivo.social-studies.5.columbian-exchange-effects",
         "aivo.social-studies.5.colonies-geography-economy",
-        "aivo.social-studies.5.constitution-purpose"
+        "aivo.social-studies.5.simple-interest-compute"
       ]
     },
     {
@@ -1336,7 +1336,7 @@
       "candidates": [
         "aivo.social-studies.7.black-death-effects",
         "c3.7.d3.src.2",
-        "aivo.social-studies.7.geography-spread-barriers"
+        "aivo.social-studies.7.find-market-price"
       ]
     },
     {
@@ -1367,8 +1367,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.social-studies.7.spread-trace-map",
-        "aivo.social-studies.7.black-death-effects",
-        "aivo.social-studies.7.checks-balances-examples"
+        "aivo.social-studies.7.geography-spread-barriers",
+        "aivo.social-studies.7.black-death-effects"
       ]
     },
     {
@@ -1400,7 +1400,7 @@
       "candidates": [
         "aivo.social-studies.8.constitution-from-articles",
         "c3.8.d2.civ.4",
-        "aivo.social-studies.8.rails-redraw-map"
+        "aivo.social-studies.8.federal-state-powers"
       ]
     },
     {
@@ -1467,8 +1467,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.social-studies.k.look-and-tally",
-        "c3.k2.d2.civ.10",
-        "c3.k2.d2.civ.6"
+        "c3.k2.d3.src.1.pick-the-source",
+        "c3.k2.d2.civ.10"
       ]
     },
     {
@@ -1494,7 +1494,7 @@
       "candidates": [
         "aivo.social-studies.k.question-card-pick",
         "c3.k2.d2.his.12",
-        "c3.k2.d3.src.1"
+        "c3.k2.d3.src.1.pick-the-source"
       ]
     },
     {
@@ -1676,7 +1676,7 @@
       "candidates": [
         "aivo.social-studies.6.checking-vs-savings",
         "c3.6.d2.civ.3",
-        "aivo.social-studies.6.economic-systems-sort"
+        "c3.6.d2.civ.4.officials-levels"
       ]
     },
     {
@@ -1702,7 +1702,7 @@
       "candidates": [
         "aivo.social-studies.6.scenario-budget",
         "c3.6.d2.his.5",
-        "aivo.social-studies.6.ancient-citizenship-today"
+        "aivo.social-studies.6.surplus-to-cities"
       ]
     },
     {
@@ -1714,8 +1714,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.social-studies.7.credit-balance-cost",
-        "aivo.social-studies.7.spread-trace-map",
-        "aivo.social-studies.7.black-death-effects"
+        "aivo.social-studies.7.expansion-compare-1400s",
+        "aivo.social-studies.7.spread-trace-map"
       ]
     },
     {
@@ -1754,7 +1754,7 @@
       "candidates": [
         "aivo.social-studies.8.credit-score-actions",
         "aivo.social-studies.8.constitution-from-articles",
-        "aivo.social-studies.8.federal-state-powers"
+        "aivo.social-studies.8.rails-redraw-map"
       ]
     },
     {
@@ -1766,8 +1766,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.social-studies.8.loan-total-cost",
-        "aivo.social-studies.8.civil-war-causes",
-        "aivo.social-studies.8.constitution-from-articles"
+        "aivo.social-studies.8.policy-gains-costs",
+        "aivo.social-studies.8.rails-redraw-map"
       ]
     },
     {
@@ -1806,7 +1806,7 @@
       "candidates": [
         "aivo.social-studies.k.where-money-comes-from",
         "aivo.social-studies.k.walk-the-route",
-        "c3.k2.d2.eco.4"
+        "c3.k2.d2.eco.6"
       ]
     },
     {
@@ -2366,6 +2366,7 @@
         "band_scope_sequence_pending"
       ],
       "existingSkillIds": [
+        "c3.6.d2.civ.4.officials-levels",
         "c3.8.d2.civ.4"
       ]
     },
@@ -3392,7 +3393,8 @@
         "band_scope_sequence_pending"
       ],
       "existingSkillIds": [
-        "c3.depth.2.geo.2"
+        "c3.depth.2.geo.2",
+        "c3.depth.2.geo.2.photographs"
       ]
     },
     {
@@ -4295,7 +4297,8 @@
         "band_scope_sequence_pending"
       ],
       "existingSkillIds": [
-        "c3.k2.d3.src.1"
+        "c3.k2.d3.src.1",
+        "c3.k2.d3.src.1.pick-the-source"
       ]
     },
     {

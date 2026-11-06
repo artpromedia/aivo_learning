@@ -57,6 +57,15 @@ export const codingK12Depth: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "CSTA", code: "1A-AP-11" }],
       prerequisites: [],
+      subDomain: "algorithms-programming",
+      universeRefs: ["u.coding.csta.1a-ap-11"],
+      evidenceStatements: [
+        "Breaks a familiar task into action cards that each describe one doable step and arranges the cards in an unambiguous order.",
+        "Uses props, pointing, signs, or AAC to identify a step that is too vague and replace it with a more precise instruction.",
+      ],
+      // Graph-local entry: basic sequencing is taught by csta.1A.AP.8 in csta-coding-k2, outside
+      // coding-k12-depth.
+      entryPoint: true,
     },
     {
       id: "csta.depth.1.AP.12",
@@ -67,6 +76,12 @@ export const codingK12Depth: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "CSTA", code: "1A-AP-12" }],
       prerequisites: ["csta.depth.1.AP.11"],
+      subDomain: "algorithms-programming",
+      universeRefs: ["u.coding.csta.1a-ap-12"],
+      evidenceStatements: [
+        "Before building, makes a picture or symbol plan showing the program goal and its ordered actions.",
+        "Chooses or draws the expected result and marks how that result will show whether the planned program worked, using AAC or other preferred communication.",
+      ],
     },
     {
       id: "csta.depth.1.DA.05",
@@ -77,6 +92,15 @@ export const codingK12Depth: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "CSTA", code: "1A-DA-05" }],
       prerequisites: [],
+      subDomain: "data-analysis",
+      universeRefs: ["u.coding.csta.1a-da-05"],
+      evidenceStatements: [
+        "Saves a practice drawing with a name or picture label, locates it among look-alike entries by selecting that label, then reopens the match and changes a specified part.",
+        "Points to or selects the saved content as data and distinguishes the reopened saved version from a supplied unsaved change.",
+      ],
+      // Graph-local entry: choosing and operating a practice application is taught by
+      // csta.1A-CS-01.software in the separate K-8 expansion graph.
+      entryPoint: true,
     },
 
     // ---- Grade 2 ----
@@ -89,6 +113,15 @@ export const codingK12Depth: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "CSTA", code: "1A-AP-13" }],
       prerequisites: [],
+      subDomain: "algorithms-programming",
+      universeRefs: ["u.coding.csta.1a-ap-13"],
+      evidenceStatements: [
+        "For a classroom program using a supplied idea or asset, attaches the correct creator or source card to a credit panel rather than claiming it as entirely personal work.",
+        "Uses a label, point, sign, or AAC message to distinguish the learner's own contribution from the borrowed contribution.",
+      ],
+      // Graph-local entry: making a simple program is taught by csta.1A.AP.10 in csta-coding-k2, outside
+      // coding-k12-depth.
+      entryPoint: true,
     },
     {
       id: "csta.depth.2.AP.15",
@@ -99,6 +132,12 @@ export const codingK12Depth: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "CSTA", code: "1A-AP-15" }],
       prerequisites: ["csta.depth.1.AP.12"],
+      subDomain: "algorithms-programming",
+      universeRefs: ["u.coding.csta.1a-ap-15"],
+      evidenceStatements: [
+        "Arranges project snapshots in development order and pairs a relevant coding word such as sequence, repeat, or error with the matching action.",
+        "Uses the snapshots, signs, AAC, or words to identify one program choice and a change made after a trial, linking each to the intended result.",
+      ],
     },
     {
       id: "csta.depth.2.NI.04",
@@ -109,6 +148,12 @@ export const codingK12Depth: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "CSTA", code: "1A-NI-04" }],
       prerequisites: ["csta.depth.1.DA.05"],
+      subDomain: "networks-internet",
+      universeRefs: ["u.coding.csta.1a-ni-04"],
+      evidenceStatements: [
+        "Selects a long, hard-to-guess practice secret from fictional choices and uses pictures or AAC to show that it restricts access to a pretend account.",
+        "Uses the fictional secret in a practice sign-in and chooses a private handling action instead of posting it or sharing it with a peer; no real password is requested.",
+      ],
     },
 
     // ---- Grade 3 ----
@@ -121,6 +166,12 @@ export const codingK12Depth: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "CSTA", code: "1B-AP-08" }],
       prerequisites: ["csta.depth.1.AP.11"],
+      subDomain: "algorithms-programming",
+      universeRefs: ["u.coding.csta.1b-ap-08"],
+      evidenceStatements: [
+        "Runs each of two supplied command sets against an identical starting arrangement and marks which produces the requested result.",
+        "Selects the better fit for a stated criterion such as fewer commands or easier-to-follow steps and marks the comparison supporting that selection.",
+      ],
     },
     {
       id: "csta.depth.3.AP.09",
@@ -131,6 +182,12 @@ export const codingK12Depth: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "CSTA", code: "1B-AP-09" }],
       prerequisites: ["csta.depth.1.DA.05"],
+      subDomain: "algorithms-programming",
+      universeRefs: ["u.coding.csta.1b-ap-09"],
+      evidenceStatements: [
+        "Builds a short program that initializes a named variable and changes its value in response to an action.",
+        "Traces two successive updates in a table or with value cards and matches the program output to the current stored value.",
+      ],
     },
     {
       id: "csta.depth.3.AP.15",
@@ -141,6 +198,12 @@ export const codingK12Depth: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "CSTA", code: "1B-AP-15" }],
       prerequisites: ["csta.depth.1.AP.12"],
+      subDomain: "algorithms-programming",
+      universeRefs: ["u.coding.csta.1b-ap-15"],
+      evidenceStatements: [
+        "Runs a short program against a stated expected outcome and marks where the observed behavior differs.",
+        "Edits the responsible instruction, reruns the same case, and demonstrates that the intended outcome now occurs.",
+      ],
     },
   ],
 };

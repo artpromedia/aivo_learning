@@ -203,7 +203,16 @@ export const k12w1WritingK8: SkillGraph = {
       subject: "writing",
       gradeBand: "K",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "L.K.1" }],
-      prerequisites: ["ccss-writing.K.L.1a", "ccss-writing.K.L.1c", "ccss-writing.K.L.1f"],
+      // Prerequisites close over every letter the evidence exercises:
+      // plurals (1c), question words (1d), position words (1e), complete
+      // sentences (1f), printing (1a).
+      prerequisites: [
+        "ccss-writing.K.L.1a",
+        "ccss-writing.K.L.1c",
+        "ccss-writing.K.L.1d",
+        "ccss-writing.K.L.1e",
+        "ccss-writing.K.L.1f",
+      ],
       subDomain: "sentence-construction",
       universeRefs: ["u.writing.ccss.l-k-1"],
       evidenceStatements: [
@@ -374,6 +383,30 @@ export const k12w1WritingK8: SkillGraph = {
         "Answers a question by drawing, dictating, writing, or selecting, from what they remember doing or seeing",
         "With support, finds the answer in a provided book, picture, or chart and shows where it was found",
       ],
+    },
+    {
+      // Scope remainder of the attested ccss-writing.K.W.3 ("draw or
+      // write about something that happened, in order"): W.K.3 also asks
+      // for a reaction to what happened, which that description does not
+      // teach (scope_conflict in the SME sheet). Both skills list the
+      // entry.
+      id: "ccss-writing.K.W.3.reaction",
+      title: "Add your reaction to a story",
+      description: "I can show how I felt about the thing that happened in my story.",
+      subject: "writing",
+      gradeBand: "K",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.K.3" }],
+      prerequisites: [],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-k-3"],
+      evidenceStatements: [
+        "Adds a reaction to the event in their piece by telling, signing, selecting a feeling word or symbol, or drawing it",
+        "Points to or tells which part of the event the reaction goes with",
+      ],
+      // Graph-local entry point: the true prerequisite (the attested
+      // ccss-writing.K.W.3 narrative skill) lives in the attested
+      // ccss-writing-k-8 graph, which this graph cannot reference.
+      entryPoint: true,
     },
 
     // ---- Grade 1 ----
@@ -602,8 +635,12 @@ export const k12w1WritingK8: SkillGraph = {
       // Scope remainder of the attested ccss-ela.1.L.1 ("Use complete
       // sentences"): the umbrella entry also requires the grade-1 word-form
       // conventions, which that skill does not teach (scope_conflict in the
-      // SME sheet). Both skills list the umbrella entry.
-      id: "ccss-writing.1.L.1",
+      // SME sheet). Both skills list the umbrella entry. The id carries the
+      // pilot-locked variant suffix (.word-forms) so it reads as the
+      // word-form remainder, not a full-standard 1.L.1 skill, and so the
+      // regenerated manifest cannot pair it with ccss-ela.1.L.1 as a
+      // second unflagged duplicate-coverage id.
+      id: "ccss-writing.1.L.1.word-forms",
       title: "Use grade-one grammar in your own sentences",
       description:
         "I can use the right word forms, like matching verbs and pronouns, when I write and talk.",
@@ -661,8 +698,8 @@ export const k12w1WritingK8: SkillGraph = {
       subDomain: "sentence-construction",
       universeRefs: ["u.writing.ccss.l-1-2c"],
       evidenceStatements: [
-        "Places commas correctly in a date and in a list of three single words",
-        "Finds the missing comma in a short list sentence",
+        "Writes, types, or places comma tiles correctly in a date and in a list of three single words",
+        "Finds the missing comma in a short list sentence and points to, marks, or selects where it goes",
       ],
     },
     {
@@ -691,8 +728,8 @@ export const k12w1WritingK8: SkillGraph = {
       subDomain: "sentence-construction",
       universeRefs: ["u.writing.ccss.l-1-2e"],
       evidenceStatements: [
-        "Writes an untaught word so that every sound is shown by a sensible letter choice",
-        "Reads back their invented spelling so a listener can recognize the intended word",
+        "Writes, types, or assembles an untaught word from letter tiles so that every sound is shown by a sensible letter choice",
+        "Reads back their invented spelling, aloud, by sign, or through a speech device, so a listener can recognize the intended word",
       ],
     },
     {
@@ -712,8 +749,8 @@ export const k12w1WritingK8: SkillGraph = {
       subDomain: "sentence-construction",
       universeRefs: ["u.writing.ccss.l-1-2"],
       evidenceStatements: [
-        "In a self-produced piece of a few sentences, applies capitals for names and sentence starts, end marks, and taught spellings",
-        "Checks a draft against a simple rules list and fixes at least one capital, punctuation, or spelling slip",
+        "In a self-produced piece of a few sentences, handwritten, typed, or assembled, applies capitals for names and sentence starts, end marks, and taught spellings",
+        "Checks a draft against a simple rules list and fixes at least one capital, punctuation, or spelling slip by writing, typing, or selecting the correction",
       ],
     },
 
@@ -800,6 +837,26 @@ export const k12w1WritingK8: SkillGraph = {
       evidenceStatements: [
         "Answers a question with a written, typed, or assembled sentence drawn from their own experience",
         "Locates a fact in a provided source with support and records it in their own words",
+      ],
+    },
+    {
+      // Scope remainder of the attested ccss-writing.1.W.5 ("use
+      // feedback ... to make my writing better"): W.1.5 also asks the
+      // writer to stay focused on a topic, which that feedback-response
+      // description does not teach (scope_conflict in the SME sheet).
+      // Both skills list the entry.
+      id: "ccss-writing.1.W.5.topic-focus",
+      title: "Keep your piece about one topic",
+      description: "I can check that every part of my piece stays about my one topic.",
+      subject: "writing",
+      gradeBand: "1",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.1.5" }],
+      prerequisites: ["ccss-writing.K.W.5"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-1-5"],
+      evidenceStatements: [
+        "While revising with support, tells, signs, or shows for each part of the piece whether it is about the topic",
+        "Removes or redirects a sentence or drawing that wanders off the topic, with adult or peer support",
       ],
     },
 
@@ -956,7 +1013,15 @@ export const k12w1WritingK8: SkillGraph = {
       subject: "writing",
       gradeBand: "2",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "L.2.1" }],
-      prerequisites: ["ccss-writing.2.L.1b", "ccss-writing.2.L.1d", "ccss-writing.2.L.1f"],
+      // Prerequisites close over every letter the evidence exercises:
+      // irregular plurals (1b), irregular pasts (1d), describers (1e),
+      // sentence reshaping (1f).
+      prerequisites: [
+        "ccss-writing.2.L.1b",
+        "ccss-writing.2.L.1d",
+        "ccss-writing.2.L.1e",
+        "ccss-writing.2.L.1f",
+      ],
       subDomain: "sentence-construction",
       universeRefs: ["u.writing.ccss.l-2-1"],
       evidenceStatements: [
@@ -1173,6 +1238,27 @@ export const k12w1WritingK8: SkillGraph = {
       evidenceStatements: [
         "Gathers facts from a provided source and from their own experience to answer one question, without step-by-step adult prompting",
         "Records the answer in their own written, typed, or assembled sentences",
+      ],
+    },
+    {
+      // Scope remainder of the attested ccss-writing.2.W.1 ("opinion
+      // piece that uses linking words"): W.2.1 also asks for supporting
+      // reasons and a concluding statement, which that description does
+      // not teach (scope_conflict in the SME sheet). Both skills list the
+      // entry.
+      id: "ccss-writing.2.W.1.reasons-closure",
+      title: "Back your opinion and land the ending",
+      description:
+        "I can add reasons that tell why I think what I think, and finish my piece with an ending.",
+      subject: "writing",
+      gradeBand: "2",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.2.1" }],
+      prerequisites: ["ccss-writing.1.W.1"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-2-1"],
+      evidenceStatements: [
+        "Adds at least two of their own reasons that tell why they hold the stated opinion, by writing, typing, or dictating",
+        "Writes or dictates a concluding sentence that closes the piece instead of stopping after the last reason",
       ],
     },
 
@@ -1394,7 +1480,14 @@ export const k12w1WritingK8: SkillGraph = {
       subject: "writing",
       gradeBand: "3",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "L.3.1" }],
-      prerequisites: ["ccss-writing.3.L.1f", "ccss-writing.3.L.1i"],
+      // Prerequisites close over every letter the evidence exercises:
+      // verb forms (1d), tenses (1e), agreement (1f), sentence kinds (1i).
+      prerequisites: [
+        "ccss-writing.3.L.1d",
+        "ccss-writing.3.L.1e",
+        "ccss-writing.3.L.1f",
+        "ccss-writing.3.L.1i",
+      ],
       subDomain: "sentence-construction",
       universeRefs: ["u.writing.ccss.l-3-1"],
       evidenceStatements: [
@@ -1522,7 +1615,15 @@ export const k12w1WritingK8: SkillGraph = {
       subject: "writing",
       gradeBand: "3",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "L.3.2" }],
-      prerequisites: ["ccss-writing.3.L.2a", "ccss-writing.3.L.2c", "ccss-writing.3.L.2e"],
+      // Prerequisites close over every letter the evidence exercises:
+      // title capitals (2a), dialogue punctuation (2c), possessives (2d),
+      // suffix spelling (2e).
+      prerequisites: [
+        "ccss-writing.3.L.2a",
+        "ccss-writing.3.L.2c",
+        "ccss-writing.3.L.2d",
+        "ccss-writing.3.L.2e",
+      ],
       subDomain: "sentence-construction",
       universeRefs: ["u.writing.ccss.l-3-2"],
       evidenceStatements: [
@@ -1617,7 +1718,7 @@ export const k12w1WritingK8: SkillGraph = {
       id: "ccss-writing.3.W.1c",
       title: "Link opinion and reasons with signal words",
       description:
-        "I can connect my opinion to my reasons with words like because, since, and for example.",
+        "When I give a reason, I can put a signal word in front of it so readers see how it backs my opinion.",
       subject: "writing",
       gradeBand: "3",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.3.1c" }],
@@ -1734,7 +1835,7 @@ export const k12w1WritingK8: SkillGraph = {
       id: "ccss-writing.3.W.2",
       title: "Examine a topic and teach it clearly",
       description:
-        "I can study a topic and write a whole piece that shares its ideas and information clearly.",
+        "I can turn what I learned about a topic into a start-to-finish piece that teaches it to someone else.",
       subject: "writing",
       gradeBand: "3",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.3.2" }],
@@ -2091,7 +2192,15 @@ export const k12w1WritingK8: SkillGraph = {
       subject: "writing",
       gradeBand: "4",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "L.4.1" }],
-      prerequisites: ["ccss-writing.4.L.1b", "ccss-writing.4.L.1f"],
+      // Prerequisites close over every letter the evidence exercises:
+      // relative clauses (1a), progressives (1b), modals (1c),
+      // fragments/run-ons (1f).
+      prerequisites: [
+        "ccss-writing.4.L.1a",
+        "ccss-writing.4.L.1b",
+        "ccss-writing.4.L.1c",
+        "ccss-writing.4.L.1f",
+      ],
       subDomain: "sentence-construction",
       universeRefs: ["u.writing.ccss.l-4-1"],
       evidenceStatements: [
@@ -2290,7 +2399,7 @@ export const k12w1WritingK8: SkillGraph = {
       id: "ccss-writing.4.W.1c",
       title: "Bridge ideas with richer connectors",
       description:
-        "I can link my opinion and reasons with phrases like for instance, in order to, and in addition.",
+        "I can move past plain 'because', choosing a bridging phrase that fits the job each reason does in my piece.",
       subject: "writing",
       gradeBand: "4",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.1c" }],
@@ -2363,7 +2472,7 @@ export const k12w1WritingK8: SkillGraph = {
       id: "ccss-writing.4.W.2b",
       title: "Develop your topic from every angle",
       description:
-        "I can flesh out a topic with facts, definitions, concrete details, quotations, and examples.",
+        "I can grow each paragraph by mixing different kinds of support, from a quoted line to a defined term.",
       subject: "writing",
       gradeBand: "4",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.2b" }],
@@ -2379,7 +2488,7 @@ export const k12w1WritingK8: SkillGraph = {
       id: "ccss-writing.4.W.2c",
       title: "Link facts so the thread shows",
       description:
-        "I can connect the ideas in my explanation with words and phrases like another, for example, and because.",
+        "I can slip joining words between my facts so one idea hands the reader on to the next.",
       subject: "writing",
       gradeBand: "4",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.2c" }],
@@ -2395,7 +2504,7 @@ export const k12w1WritingK8: SkillGraph = {
       id: "ccss-writing.4.W.2d",
       title: "Teach with the subject's own words",
       description:
-        "I can use precise wording and the vocabulary of the subject when I explain a topic.",
+        "I can trade everyday words for the exact terms people who study my topic would pick.",
       subject: "writing",
       gradeBand: "4",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.2d" }],
@@ -2405,6 +2514,34 @@ export const k12w1WritingK8: SkillGraph = {
       evidenceStatements: [
         "Uses domain-specific vocabulary correctly when informing about a topic",
         "Replaces loose wording in an explanation with precise, subject-appropriate language",
+      ],
+    },
+    {
+      // Whole-piece integration for the w-4-2 umbrella (adversarial-review
+      // follow-up): the attested ccss-writing.4.W.2 parent teaches fact
+      // grouping and a closing (letter e), while this skill integrates
+      // letters a-d into authoring the complete grade-4 informative
+      // piece, in symmetry with the grade-3/5 composition skills. The
+      // attested parent's letters live cross-graph, so prerequisites are
+      // the in-graph letter skills.
+      id: "ccss-writing.4.W.2.whole-piece",
+      title: "Assemble a complete grade-four article",
+      description:
+        "I can bring my sections, support, links, and subject words together into one article that teaches my topic.",
+      subject: "writing",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.4.2" }],
+      prerequisites: [
+        "ccss-writing.4.W.2a",
+        "ccss-writing.4.W.2b",
+        "ccss-writing.4.W.2c",
+        "ccss-writing.4.W.2d",
+      ],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-4-2"],
+      evidenceStatements: [
+        "Drafts an informative piece whose introduction, grouped sections, linking words, precise vocabulary, and closing all appear and all serve the same topic",
+        "Checks their own draft against a parts checklist and repairs the element that is missing or off-topic",
       ],
     },
 
@@ -2880,7 +3017,16 @@ export const k12w1WritingK8: SkillGraph = {
       subject: "writing",
       gradeBand: "5",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "L.5.2" }],
-      prerequisites: ["ccss-writing.5.L.2b", "ccss-writing.5.L.2c", "ccss-writing.5.L.2e"],
+      // Prerequisites close over every letter the evidence exercises:
+      // series commas (2a), opener commas (2b), aside commas (2c), title
+      // marks (2d), spelling (2e).
+      prerequisites: [
+        "ccss-writing.5.L.2a",
+        "ccss-writing.5.L.2b",
+        "ccss-writing.5.L.2c",
+        "ccss-writing.5.L.2d",
+        "ccss-writing.5.L.2e",
+      ],
       subDomain: "sentence-construction",
       universeRefs: ["u.writing.ccss.l-5-2"],
       evidenceStatements: [
@@ -2974,6 +3120,53 @@ export const k12w1WritingK8: SkillGraph = {
       evidenceStatements: [
         "Writes a concluding statement or section that is explicitly related to the opinion presented and echoes its strongest reasons",
         "Strengthens a flat conclusion so it draws on the piece's own reasons",
+      ],
+    },
+    {
+      // Scope remainder of the attested ccss-writing.5.W.1 ("groups my
+      // reasons logically and supports them with facts"): W.5.1a also
+      // asks the writer to introduce the topic or text clearly and state
+      // an opinion, which that description does not teach
+      // (scope_conflict in the SME sheet). Both skills list w-5-1a.
+      id: "ccss-writing.5.W.1.intro-stance",
+      title: "Open with your topic and your stand",
+      description:
+        "I can open my opinion piece by naming my topic and telling readers exactly where I stand.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.1a" }],
+      prerequisites: ["ccss-writing.4.W.1a"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-5-1a"],
+      evidenceStatements: [
+        "Writes an opening paragraph that names the topic or text and makes the writer's opinion unmistakable",
+        "Revises a vague opening so a reader can point to the sentence that states the opinion",
+      ],
+    },
+    {
+      // Whole-piece integration for the w-5-1 umbrella (adversarial-review
+      // follow-up): the attested ccss-writing.5.W.1 parent carries only
+      // the structure and fact-support clauses (w-5-1a structure +
+      // w-5-1b), so the umbrella entry is carried here, by the skill that
+      // integrates stance, connectors, and conclusion into one piece, in
+      // symmetry with the grade-3/4 composition skills.
+      id: "ccss-writing.5.W.1.whole-piece",
+      title: "Build a grade-five opinion piece end to end",
+      description:
+        "I can carry one point of view from my opening stand through my grouped reasons to a closing that seals it.",
+      subject: "writing",
+      gradeBand: "5",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.5.1" }],
+      prerequisites: [
+        "ccss-writing.5.W.1.intro-stance",
+        "ccss-writing.5.W.1c",
+        "ccss-writing.5.W.1d",
+      ],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-5-1"],
+      evidenceStatements: [
+        "Writes a full opinion piece in which the stated opinion, each grouped reason, and the conclusion can all be traced to one point of view",
+        "Repairs a draft whose body argues a different opinion than its opening states",
       ],
     },
 
@@ -3595,7 +3788,7 @@ export const k12w1WritingK8: SkillGraph = {
       subDomain: "opinion-argument",
       universeRefs: ["u.writing.ccss.w-6-1d"],
       evidenceStatements: [
-        "Establishes and maintains a formal style across an argument piece",
+        "Drafts an argument free of slang, text-speak, and direct chat with the reader, keeping the register even from first claim to last",
         "Revises informal wording, such as slang or chatty asides, into formal equivalents",
       ],
     },
@@ -3701,7 +3894,7 @@ export const k12w1WritingK8: SkillGraph = {
       subDomain: "informative",
       universeRefs: ["u.writing.ccss.w-6-2e"],
       evidenceStatements: [
-        "Establishes and maintains a formal, neutral style across an informative piece",
+        "Writes an explanation in a neutral, impersonal register, with no jokes, personal opinions, or asides breaking the teaching voice",
         "Spots and revises spots where the explanation drifts into casual or opinionated wording",
       ],
     },
@@ -3719,6 +3912,34 @@ export const k12w1WritingK8: SkillGraph = {
       evidenceStatements: [
         "Writes a concluding statement or section that follows from the information or explanation presented",
         "Distinguishes an earned conclusion from one that merely repeats the introduction",
+      ],
+    },
+    {
+      // Whole-piece integration for the w-6-2 umbrella (adversarial-review
+      // follow-up): the attested ccss-writing.6.W.2 parent teaches
+      // source-based development (letter b), while this skill integrates
+      // letters a and c-f into authoring the complete grade-6
+      // informative piece, in symmetry with the grade-5/7 composition
+      // skills.
+      id: "ccss-writing.6.W.2.whole-piece",
+      title: "Deliver a grade-six explanation whole",
+      description:
+        "I can run one organizing strategy, clear transitions, exact terms, and a formal voice through a single finished explanation.",
+      subject: "writing",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.2" }],
+      prerequisites: [
+        "ccss-writing.6.W.2a",
+        "ccss-writing.6.W.2c",
+        "ccss-writing.6.W.2d",
+        "ccss-writing.6.W.2e",
+        "ccss-writing.6.W.2f",
+      ],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-6-2"],
+      evidenceStatements: [
+        "Writes an informative piece in which the chosen organizing strategy, transitions, domain vocabulary, formal style, and conclusion each do their job in the same draft",
+        "Diagnoses which craft element a flawed explanation is missing and supplies it",
       ],
     },
 
@@ -3863,7 +4084,7 @@ export const k12w1WritingK8: SkillGraph = {
       id: "ccss-writing.6.W.6",
       title: "Publish three keyboard-fluent pages",
       description:
-        "I can use technology to produce, publish, and collaborate on writing, typing three or more pages in a sitting.",
+        "I can draft long pieces straight at the keyboard, put them online, and build on my teammates' changes.",
       subject: "writing",
       gradeBand: "6",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.6.6" }],
@@ -4156,7 +4377,7 @@ export const k12w1WritingK8: SkillGraph = {
       subDomain: "opinion-argument",
       universeRefs: ["u.writing.ccss.w-7-1d"],
       evidenceStatements: [
-        "Maintains a formal style throughout an argument, including where it addresses opposing claims",
+        "Keeps the same measured register when rebutting an opposing view as when stating their own, with the rebuttal free of loaded or dismissive wording",
         "Rewrites dismissive or mocking treatment of an opposing view into respectful, formal counterargument",
       ],
     },
@@ -4174,6 +4395,32 @@ export const k12w1WritingK8: SkillGraph = {
       evidenceStatements: [
         "Writes a concluding statement or section that follows from and supports the argument presented",
         "Shows how the conclusion adds support, such as answering the counterclaim or extending the stakes, rather than only restating",
+      ],
+    },
+    {
+      // Whole-piece integration for the w-7-1 umbrella (adversarial-review
+      // follow-up): the attested ccss-writing.7.W.1 parent carries the
+      // claims-and-counterclaims opening (letter a), while this skill
+      // integrates letters b-e into authoring the complete grade-7
+      // argument, in symmetry with the grade-6/8 composition skills.
+      id: "ccss-writing.7.W.1.whole-piece",
+      title: "Carry a whole argument from claim to close",
+      description:
+        "I can join sourced reasoning, cohesion, formality, and a supporting close into one finished argument.",
+      subject: "writing",
+      gradeBand: "7",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.1" }],
+      prerequisites: [
+        "ccss-writing.7.W.1b",
+        "ccss-writing.7.W.1c",
+        "ccss-writing.7.W.1d",
+        "ccss-writing.7.W.1e",
+      ],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-7-1"],
+      evidenceStatements: [
+        "Produces an argument whose acknowledged counterclaims, sourced reasoning, formal register, and supporting conclusion operate as one case",
+        "Identifies the weakest element of a provided argument draft and strengthens it without breaking the others",
       ],
     },
 
@@ -4222,7 +4469,7 @@ export const k12w1WritingK8: SkillGraph = {
       subDomain: "informative",
       universeRefs: ["u.writing.ccss.w-7-2c"],
       evidenceStatements: [
-        "Uses appropriate transitions to create cohesion and clarify the relationships among ideas and concepts",
+        "Chooses, for each paragraph seam in an explanation, a transition that names the relation being crossed, such as contrast, cause, or example",
         "Audits a draft's transitions and upgrades those that connect without clarifying",
       ],
     },
@@ -4254,7 +4501,7 @@ export const k12w1WritingK8: SkillGraph = {
       subDomain: "informative",
       universeRefs: ["u.writing.ccss.w-7-2e"],
       evidenceStatements: [
-        "Establishes and maintains a formal style across all elements of an informative piece, including headings and captions",
+        "Writes headings, captions, and asides in the same register as the body text, so no element of the piece reads casual",
         "Normalizes a draft whose body is formal but whose titles or asides slip casual",
       ],
     },
@@ -4270,7 +4517,7 @@ export const k12w1WritingK8: SkillGraph = {
       subDomain: "informative",
       universeRefs: ["u.writing.ccss.w-7-2f"],
       evidenceStatements: [
-        "Writes a concluding statement or section that follows from and supports the information or explanation presented",
+        "Ends an explanation with a closing section that restates its central idea in new words and adds one reason the idea matters",
         "Strengthens an ending so it reinforces the explanation's central idea rather than trailing off",
       ],
     },
@@ -4343,7 +4590,7 @@ export const k12w1WritingK8: SkillGraph = {
       subDomain: "narrative",
       universeRefs: ["u.writing.ccss.w-7-3c"],
       evidenceStatements: [
-        "Uses a variety of transition words, phrases, and clauses to convey sequence and signal shifts from one time frame or setting to another",
+        "Given a draft whose scenes jump between two time frames, marks each jump with a different transition so a peer can retell the events in order",
         "Makes a nonlinear passage, such as a flashback, readable through its transitions",
       ],
     },
@@ -4351,7 +4598,7 @@ export const k12w1WritingK8: SkillGraph = {
       id: "ccss-writing.7.W.3d",
       title: "Write action a reader can feel",
       description:
-        "I can capture action and experience with precise words, relevant details, and sensory language.",
+        "I can write a scene so the reader sees the movement and feels what it was like to be there.",
       subject: "writing",
       gradeBand: "7",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.3d" }],
@@ -4407,7 +4654,7 @@ export const k12w1WritingK8: SkillGraph = {
       id: "ccss-writing.7.W.4",
       title: "Deliver reader-ready work on any task",
       description:
-        "I can produce writing whose development, organization, and style fit whatever task, purpose, and audience I am given.",
+        "I can reshape the same ideas for different assignments, changing how much I say, in what order, and in what voice.",
       subject: "writing",
       gradeBand: "7",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.7.4" }],
@@ -4527,7 +4774,7 @@ export const k12w1WritingK8: SkillGraph = {
       subDomain: "research",
       universeRefs: ["u.writing.ccss.w-7-9"],
       evidenceStatements: [
-        "Draws evidence from literary or informational texts to support analysis, reflection, and research",
+        "For a claim about a text, finds two candidate passages, quotes or paraphrases the fitting one, and ties it to the claim in their own sentence",
         "Selects the strongest available evidence for a claim and explains or shows why it beats the alternatives",
       ],
     },
@@ -4792,7 +5039,7 @@ export const k12w1WritingK8: SkillGraph = {
       subDomain: "opinion-argument",
       universeRefs: ["u.writing.ccss.w-8-1d"],
       evidenceStatements: [
-        "Establishes and maintains a formal style across an argument that includes counterclaims, citations, and rebuttal",
+        "Holds one consistent formal register through the claim, counterclaim, citation, and rebuttal sections of a single argument",
         "Keeps the register steady at the piece's most heated point of disagreement",
       ],
     },
@@ -4880,7 +5127,7 @@ export const k12w1WritingK8: SkillGraph = {
       subDomain: "informative",
       universeRefs: ["u.writing.ccss.w-8-2c"],
       evidenceStatements: [
-        "Uses appropriate and varied transitions to create cohesion and clarify the relationships among ideas and concepts",
+        "Links the sections of an explanation with at least three different transition forms, each matched to the relation it marks",
         "Replaces repetitive connective patterns with varied ones that preserve the logic",
       ],
     },
@@ -4912,7 +5159,7 @@ export const k12w1WritingK8: SkillGraph = {
       subDomain: "informative",
       universeRefs: ["u.writing.ccss.w-8-2e"],
       evidenceStatements: [
-        "Establishes and maintains a formal style across text and non-text elements, including multimedia captions",
+        "Matches the register of multimedia captions, graphic labels, and other non-text elements to the formal body text of one piece",
         "Audits a multimodal draft for register breaks and normalizes them",
       ],
     },
@@ -4977,7 +5224,7 @@ export const k12w1WritingK8: SkillGraph = {
       id: "ccss-writing.8.W.3b",
       title: "Add reflection to your narrative toolkit",
       description:
-        "I can develop events and characters with dialogue, pacing, description, and moments of reflection.",
+        "I can let my characters talk, act, and then pause to think, so each scene deepens the story.",
       subject: "writing",
       gradeBand: "8",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.3b" }],
@@ -5153,7 +5400,7 @@ export const k12w1WritingK8: SkillGraph = {
       subDomain: "research",
       universeRefs: ["u.writing.ccss.w-8-9"],
       evidenceStatements: [
-        "Draws evidence from literary or informational texts to support analysis, reflection, and research",
+        "Builds a written analysis in which every claim is paired with a quoted or paraphrased passage and a sentence saying what that passage proves",
         "Weighs competing pieces of evidence and justifies or shows which carries the claim",
       ],
     },
