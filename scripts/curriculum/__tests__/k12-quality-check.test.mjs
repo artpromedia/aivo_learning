@@ -21,6 +21,9 @@ import {
 test("baseline only covers v1/v2 bank findings, only shrinks, never grandfathers new content", () => {
   assert.ok(baselineEligible("assessment-bank-v2.json:9: reading level ~10 above grade 3+2"));
   assert.ok(baselineEligible("near-duplicate item stems: assessment-bank-v1.json:0 ~ assessment-bank-v2.json:14 (1)"));
+  // v3 findings cite a shard; a v2-vs-v3 duplicate stays ineligible in that spelling too.
+  assert.ok(!baselineEligible("near-duplicate item stems: assessment-bank-v2.json:1 ~ assessment-bank-v3/math.json:k12.v3.x.e0.easier (1)"));
+  assert.ok(!baselineEligible("assessment-bank-v3/math.json:k12.v3.x.e0.easier: multiple choice with no answer key"));
   assert.ok(!baselineEligible("near-duplicate item stems: assessment-bank-v2.json:1 ~ assessment-bank-v3.json:2 (1)"));
   assert.ok(!baselineEligible("placeholder in u.life.aivo.money.k.x: \"TODO\""));
 

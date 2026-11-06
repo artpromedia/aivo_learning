@@ -27,10 +27,12 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { readBankV3 } from "./item-bank-v3.mjs";
 
 export const TRANSLATION_SECTION_KIND = "aivo.k12-translation-coverage/1";
 export const TRANSLATION_LAYERS = ["skill_text", "items", "lessons"];
-const BANK_FILES = ["assessment-bank-v1.json", "assessment-bank-v2.json", "assessment-bank-v3.json"];
+// v1/v2 are single files; v3 is a shard directory read through readBankV3.
+const BANK_FILES = ["assessment-bank-v1.json", "assessment-bank-v2.json"];
 
 /** sha256 over a canonical (sorted-key) JSON rendering of the English text. */
 export function sourceHashOf(value) {
@@ -221,6 +223,8 @@ export async function translationCoverageSection({ repoRoot, skills, templates, 
   const banks = BANK_FILES.map((f) => join(repoRoot, "packages/item-bank/data", f))
     .filter((p) => existsSync(p))
     .map((p) => JSON.parse(readFileSync(p, "utf8")));
+  const bankV3 = readBankV3(repoRoot);
+  if (bankV3) banks.push(bankV3);
   const skillUnits = skillTextUnits(skills, subjects);
   const items = itemUnits(banks, { canonicalize: contracts.canonicalizeSubject, skillsById, subjects });
   const lessons = lessonUnits(templates, { skillsById, tutorSubjects: contracts.TUTOR_SUBJECTS });

@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
 import { REPO_ROOT, importBuilt, loadItemBanks, runContentVariantsCheck } from "../content-variants-lib.mjs";
+import { readBankV3, writeBankV3 } from "../../curriculum/item-bank-v3.mjs";
 
 const cv = await importBuilt(REPO_ROOT, "packages/content-variants/dist/server/index.js");
 const { TARGET_LOCALES, CONTENT_DOMAINS, CONTENT_VARIANTS_SCHEMA, initialPlacementState } = await importBuilt(
@@ -72,7 +73,7 @@ describe("content variants gate over the real content", async () => {
 });
 
 describe("v3 forward compatibility", () => {
-  it("picks up a v3 bank file and extracts its records unchanged", () => {
+  it("picks up the v3 shard directory and extracts its records unchanged", () => {
     const root = tempDir();
     const data = join(root, "packages", "item-bank", "data");
     mkdirSync(data, { recursive: true });
@@ -92,7 +93,7 @@ describe("v3 forward compatibility", () => {
     };
     assert.ok(Object.keys(record).every((k) => V3_ITEM_FIELDS.includes(k)));
     const bank = { bankId: "assessment-bank-v3", version: 3, status: "draft", provenance: "ai_drafted", reviewer: null, items: [record] };
-    writeFileSync(join(data, "assessment-bank-v3.json"), JSON.stringify(bank));
+    writeBankV3(root, bank);
     const banks = loadItemBanks(root).map((b) => `${b.bank.bankId}@${b.bank.version}`).sort();
     assert.deepEqual(banks, ["assessment-bank-v3@3", "baseline-core@v2.0.0"]);
     const unit = cv.extractItemUnit(record, "assessment-bank-v3", { glossaryTerms: [] });
@@ -102,7 +103,10 @@ describe("v3 forward compatibility", () => {
       unit.fields.filter((f) => f.role === "translatable").map((f) => f.path),
       ["prompt", "choices[#a].label", "choices[#b].label", "choices[#c].label", "choices[#d].label"],
     );
-    assert.equal(JSON.parse(readFileSync(join(data, "assessment-bank-v3.json"), "utf8")).items[0].prompt, record.prompt);
+    assert.equal(readBankV3(root).items[0].prompt, record.prompt);
+    // A re-added single-file v3 bank is refused, never read alongside the shards.
+    writeFileSync(join(data, "assessment-bank-v3.json"), JSON.stringify(bank));
+    assert.throws(() => loadItemBanks(root), /assessment-bank-v3\.json must not exist/);
   });
 });
 

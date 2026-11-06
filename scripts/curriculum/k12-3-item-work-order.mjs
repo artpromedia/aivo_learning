@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readBankV3 } from "./item-bank-v3.mjs";
 import { validateDraftBank } from "./k12-3-validate-bank.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -77,12 +78,18 @@ export function buildItemWorkOrder(catalogue, coverage, crosswalk, bank) {
   };
 }
 
+function requireBankV3(root) {
+  const bank = readBankV3(root);
+  if (!bank) throw new Error("the K12-3 v3 item bank (packages/item-bank/data/assessment-bank-v3/) is missing");
+  return bank;
+}
+
 export function generateItemWorkOrder({ root = ROOT, check = false } = {}) {
   const order = buildItemWorkOrder(
     readJson(join(root, "packages/skill-graphs/data/catalogue.generated.json")),
     readJson(join(root, "docs/curriculum/k12-coverage-report.json")),
     readJson(join(root, "packages/skill-graphs/data/skill-id-crosswalk.json")),
-    readJson(join(root, "packages/item-bank/data/assessment-bank-v3.json")),
+    requireBankV3(root),
   );
   const output = join(root, OUT);
   const body = JSON.stringify(order, null, 2) + "\n";

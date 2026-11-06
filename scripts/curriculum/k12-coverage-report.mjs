@@ -36,6 +36,7 @@ import { renderTranslationCoverageMarkdown, translationCoverageSection } from ".
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { readBankV3 } from "./item-bank-v3.mjs";
 import { validateDraftBank } from "./k12-3-validate-bank.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -45,7 +46,6 @@ const CROSSWALK = join(REPO_ROOT, "packages/skill-graphs/data/skill-id-crosswalk
 const QUALITY_VERDICTS = join(REPO_ROOT, "docs/curriculum/k12-quality-verdicts.json");
 const BANK_V1 = join(REPO_ROOT, "packages/item-bank/data/assessment-bank-v1.json");
 const BANK_V2 = join(REPO_ROOT, "packages/item-bank/data/assessment-bank-v2.json");
-const BANK_V3 = join(REPO_ROOT, "packages/item-bank/data/assessment-bank-v3.json");
 const PROPOSED = join(REPO_ROOT, "packages/skill-graphs/data/k12-exclusions.proposed.json");
 const APPROVED = join(REPO_ROOT, "packages/skill-graphs/data/k12-exclusions.approved.json");
 const OUT_DIR = join(REPO_ROOT, "docs/curriculum");
@@ -121,7 +121,7 @@ async function main() {
   }
 
   const catalogue = readJson(CATALOGUE);
-  const draftBank = readJsonIf(BANK_V3);
+  const draftBank = readBankV3(REPO_ROOT);
   if (draftBank) {
     const errors = validateDraftBank(draftBank, catalogue);
     if (errors.length) throw new Error(errors.join("\n"));

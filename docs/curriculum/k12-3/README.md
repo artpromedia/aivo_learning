@@ -7,6 +7,14 @@ All v3 records have provenance `ai_drafted` and reviewer `null`.
 Independent item checks support authoring coverage. Import, calibration and
 runtime delivery require separate decisions.
 
+The bank lives in `packages/item-bank/data/assessment-bank-v3/`: `bank.json`
+holds the bank fields and the subject list, and each subject has its own
+`<subject>.json` shard, so every tracked file stays under the release gate's
+5 MiB ceiling. Read and write it only through
+`scripts/curriculum/item-bank-v3.mjs`, which rebuilds the single bank object
+and rejects an unlisted, missing or mismatched shard, or a re-added
+`assessment-bank-v3.json`.
+
 ## K–8 math
 
 | Grade | Universe entries | Skills | Evidence statements | Draft items |

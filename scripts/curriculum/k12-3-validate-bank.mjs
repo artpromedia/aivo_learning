@@ -4,6 +4,7 @@ import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { readBankV3, readBankV3Dir } from "./item-bank-v3.mjs";
 import { PLACEHOLDER_RE } from "./k12-quality-check.mjs";
 
 const BANK_FIELDS = ["bankId", "version", "status", "provenance", "reviewer", "items"];
@@ -180,12 +181,17 @@ const scriptPath = realpathSync(fileURLToPath(import.meta.url));
 if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === scriptPath) {
   const root = resolve(dirname(scriptPath), "..", "..");
   const [
-    bankPath = join(root, "packages/item-bank/data/assessment-bank-v3.json"),
+    bankPath,
     cataloguePath = join(root, "packages/skill-graphs/data/catalogue.generated.json"),
   ] = process.argv.slice(2);
   try {
-    if (process.argv.length > 4) throw new Error("Usage: k12-3-validate-bank.mjs [bank.json] [catalogue.json]");
-    const bank = JSON.parse(readFileSync(bankPath, "utf8"));
+    if (process.argv.length > 4) throw new Error("Usage: k12-3-validate-bank.mjs [bank-dir|bank.json] [catalogue.json]");
+    // Default: the repository's shard directory. An explicit path may name a
+    // shard directory or a single reassembled bank JSON (e.g. a fixture).
+    const bank = bankPath === undefined
+      ? readBankV3(root)
+      : bankPath.endsWith(".json") ? JSON.parse(readFileSync(bankPath, "utf8")) : readBankV3Dir(bankPath);
+    if (!bank) throw new Error("the v3 item bank (packages/item-bank/data/assessment-bank-v3/) is missing");
     const catalogue = JSON.parse(readFileSync(cataloguePath, "utf8"));
     const errors = validateDraftBank(bank, catalogue);
     if (errors.length > 0) {

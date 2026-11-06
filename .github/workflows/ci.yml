@@ -1451,7 +1451,7 @@ jobs:
         run: node scripts/release/lesson-coverage-report.mjs --check
 
       - name: Curriculum gate self-tests (planted defects fail)
-        run: node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs scripts/curriculum/__tests__/k12-2-skill-manifest.test.mjs scripts/curriculum/__tests__/k12-3-validate-bank.test.mjs scripts/curriculum/__tests__/k12-3-item-work-order.test.mjs
+        run: node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs scripts/curriculum/__tests__/k12-2-skill-manifest.test.mjs scripts/curriculum/__tests__/k12-3-validate-bank.test.mjs scripts/curriculum/__tests__/k12-3-item-work-order.test.mjs scripts/curriculum/__tests__/item-bank-v3.test.mjs
 
   # Model Training Operationalization — the DB-backed governance suites and
   # the reproducible end-to-end pipeline proof: approved manifest → runner

@@ -31,6 +31,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { readBankV3 } from "./item-bank-v3.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const UNIVERSE_DIR = join(REPO_ROOT, "packages/skill-graphs/data/k12-universe");
@@ -53,8 +54,9 @@ export const NEAR_DUP_THRESHOLD = 0.85;
  */
 export function baselineEligible(failure) {
   // Every bank the failure references must be v1/v2 (a v3-vs-v2 duplicate,
-  // or any finding on new content, is never baselined).
-  const banks = failure.match(/assessment-bank-v\d+\.json/g);
+  // or any finding on new content, is never baselined). v3 findings cite a
+  // shard (assessment-bank-v3/<subject>.json), so both spellings count.
+  const banks = failure.match(/assessment-bank-v\d+(?:\.json|\/)/g);
   return Boolean(banks && banks.length > 0 && banks.every((b) => /v[12]\.json$/.test(b)));
 }
 
@@ -342,12 +344,20 @@ async function main() {
 
   // 2. Item banks: placeholders, keys, near-duplicate stems corpus-wide.
   const stems = [];
-  for (const bank of ["assessment-bank-v1.json", "assessment-bank-v2.json", "assessment-bank-v3.json"]) {
+  const bankDocs = [];
+  for (const bank of ["assessment-bank-v1.json", "assessment-bank-v2.json"]) {
     const path = join(REPO_ROOT, "packages/item-bank/data", bank);
-    if (!existsSync(path)) continue;
-    const doc = JSON.parse(readFileSync(path, "utf8"));
+    // v1/v2 ids are unchanged (the committed baseline is keyed on them).
+    if (existsSync(path)) {
+      bankDocs.push({ idOf: (item, n) => `${bank}:${item.id ?? item.itemId ?? n}`, doc: JSON.parse(readFileSync(path, "utf8")) });
+    }
+  }
+  // v3 (never baselined) cites its shard and the item's stable itemKey.
+  const bankV3 = readBankV3(REPO_ROOT);
+  if (bankV3) bankDocs.push({ idOf: (item, n) => `assessment-bank-v3/${item.subject}.json:${item.itemKey ?? n}`, doc: bankV3 });
+  for (const { idOf, doc } of bankDocs) {
     for (const item of doc.items ?? []) {
-      const id = `${bank}:${item.id ?? item.itemId ?? stems.length}`;
+      const id = idOf(item, stems.length);
       const stem = item.stem ?? item.prompt ?? item.question ?? "";
       stems.push({ id, text: stem });
       const mc = checkMultipleChoice(item);
