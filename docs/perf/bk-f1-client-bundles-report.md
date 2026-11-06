@@ -4,8 +4,20 @@
   `19996a54`.
 - **Design note:** `bk-f1-client-bundles-design.md` (Gate A).
 - **Draft PR:** opened by the coordinator.
-- Nothing was merged, deployed or flagged. No CI, secret, environment or
-  production config value was changed.
+- **Merge from `main`:** `origin/main` moved during the work, so the branch
+  merges it at `56b88a03` (merge commit `cddf2bbd`).
+  - **Conflicts:** seven files conflicted on import lines only. Each was
+    resolved by keeping main's imported names on
+    `@aivo/lesson-shell/client`.
+  - **New root imports:** main added two more client imports of the root
+    (`CoordinatePlane.tsx`, `PixelProgram.tsx`), now on `./client`.
+  - **New module:** main's new `bidi.ts` (`isolateMathRuns`,
+    `hasStrongRtl`) is on `./client`.
+  - **Measurements:** the tables below were measured on the pre-merge head
+    `3d02c8a0`, against base `19996a54`. "Re-check after the merge" lists
+    what was rerun on the merged head.
+- Nothing was merged into `main`, deployed or flagged. No CI, secret,
+  environment or production config value was changed.
 
 ## Result
 
@@ -323,6 +335,16 @@ All runs are in this worktree unless the row says otherwise.
 | `apps/mobile`: `npm run audit:copy`, `audit:design`, `audit:e2e`; repo `check-mobile-web-parity`, `check-mobile-parity-strict`, `check-mobile-role-audit`, `check-ux-parity` | all pass |
 | `apps/mobile`: `npx expo export --platform android --platform ios --source-maps --no-bytecode`, before and after | ok both times |
 | Next.js guard experiment (scratch app, Next 15.5.28): client imports `pkg/server`; then client on `pkg/client` with a route handler and server page on `pkg/server` | build fails with the server-only error; build compiles, with the server-only code absent from `.next/static` |
+
+## Re-check after the merge with `main` (merged head)
+
+| Command | Result |
+|---|---|
+| Import-site classifier | 0 client or mobile sites on a package root or `./server` |
+| `vitest run` in skill-graphs, content-pack, lesson-shell, stage-engine | 18/18, 537/537, 607/607 (55 files, including main's `bidi` suite), 46/46 |
+| `apps/web`: `tsc --noEmit`; `vitest run --shard=N/4`, N = 1 to 4 | no errors; 952 files and 9,008 tests passed, 21 environment-gated skips, every shard exit 0 |
+| `apps/mobile`: `npm run typecheck`; `npm test`; `npx jest --config jest.config.cjs --maxWorkers=2` | no errors; 1343/1343; 243/243 suites, 1830/1830 tests |
+| `apps/web`: `next build` | ok (8m41s). Every route is within 1 KiB of the after column above (`/learner/stage/[tutorId]` 504 kB First Load JS, 491.9 KiB gzip). The only marker left is the gallery's seed scene, on the two `/design-system` routes. All client chunks are 26,803,767 B raw and 7,957,828 B gzip |
 
 ## Pre-existing failures
 
