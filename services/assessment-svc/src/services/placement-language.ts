@@ -57,6 +57,7 @@ import {
 import { normalizeToSupported, type SupportedLocale } from "@aivo/i18n-contract";
 import type { LanguageResolutionSource } from "@aivo/i18n-contract/resolver";
 import { itemContentLanguage, makeSnapshot, type BankSnapshot, type ScoredBankItem } from "./baseline-bank.js";
+import { placementCertified } from "./placement-locale.js";
 
 /** The language every item is authored in, and every fallback serves. */
 export const PLACEMENT_SOURCE_LANGUAGE: string = SOURCE_LOCALE;
@@ -94,17 +95,22 @@ export interface PlacementGate {
 }
 
 /**
- * Nothing but the source language is certified. The default until K-T0's
- * registry is wired (merge step): K-T0's committed records are UNAVAILABLE
- * for every non-English locale, so the answer is the same.
+ * Nothing but the source language is certified. Kept for tests and as the
+ * reference answer: K-T0's committed records are UNAVAILABLE for every
+ * non-English locale, so the registry gate below gives the same answer today.
  */
 export const SOURCE_ONLY_PLACEMENT_GATE: PlacementGate = { certified: () => false };
 
+/** K-T0's locale certification registry, purpose `placement` (wired at the K-T0 merge). */
+export const REGISTRY_PLACEMENT_GATE: PlacementGate = {
+  certified: (locale, subject) => placementCertified(locale, subject),
+};
+
 let gateOverride: PlacementGate | null = null;
 
-/** The gate `/start` asks: K-T0's decision once wired; source-only until then. */
+/** The gate `/start` asks: K-T0's registry decision, unless a test overrides it. */
 export function placementGate(): PlacementGate {
-  return gateOverride ?? SOURCE_ONLY_PLACEMENT_GATE;
+  return gateOverride ?? REGISTRY_PLACEMENT_GATE;
 }
 
 /** Test seam: decide against a fixture gate (null restores the default). */

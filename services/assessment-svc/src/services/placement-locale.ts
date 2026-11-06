@@ -100,6 +100,23 @@ export function placementLanguageFor(args: {
   return decision;
 }
 
+/**
+ * Is `subject` certified for placement in `locale`? K-T0's registry decides
+ * alone (no `translation` key): whether the items drawn for a learner have
+ * reviewed variants in that locale is K-T4's per-item check
+ * (`decidePlacementLanguage`). The subject key is mapped to the contract id
+ * first, so `@aivo/scoring` keys such as `life-skills` find their record.
+ */
+export function placementCertified(locale: string, subject: string): boolean {
+  return (
+    decideContentLocale(placementRegistry(), {
+      requestedLocale: locale,
+      subjects: placementSubjectsOf([subject]),
+      purpose: "placement",
+    }).servedLocale === locale
+  );
+}
+
 /** The `contentLanguage` a snapshot of these items is served in. */
 export function snapshotContentLanguage(
   items: readonly { baseline: { subjectId?: string | null } }[],
