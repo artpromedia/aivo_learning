@@ -1,0 +1,33 @@
+{
+  "kind": "aivo.k12-universe-descriptors/1",
+  "descriptors": {
+    "2.G.A.1": "Draw and spot shapes with given attributes, like a set number of angles, naming triangles, quadrilaterals, pentagons, hexagons, and cubes.",
+    "2.G.A.2": "Split a rectangle into rows and columns of same-size squares and count how many squares there are in all.",
+    "2.G.A.3": "Divide circles and rectangles into two, three, or four equal shares, name the shares, and see that equal shares can have different shapes.",
+    "2.MD.A.1": "Pick a fitting tool, such as a ruler, yardstick, meter stick, or measuring tape, and use it to measure an object's length.",
+    "2.MD.A.2": "Measure the same object with two different length units and describe how the unit's size changes the measurement.",
+    "2.MD.A.3": "Estimate lengths in inches, feet, centimeters, and meters.",
+    "2.MD.A.4": "Measure two objects and state how much longer one is than the other in a standard length unit.",
+    "2.MD.B.5": "Solve story problems about lengths given in the same units using addition and subtraction within 100, with drawings and equations.",
+    "2.MD.B.6": "Show whole numbers as lengths from 0 on an evenly spaced number line, and use it to show sums and differences within 100.",
+    "2.MD.C.7": "Read and write time to the nearest five minutes from analog and digital clocks, using a.m. and p.m.",
+    "2.MD.C.8": "Solve money story problems with dollar bills, quarters, dimes, nickels, and pennies, writing amounts with the $ and ¢ symbols.",
+    "2.MD.D.10": "Make picture graphs and single-unit bar graphs for data in up to four categories, and use a bar graph to solve simple compare problems.",
+    "2.MD.D.9": "Measure the lengths of several objects to the nearest whole unit and display the data on a line plot with a whole-number scale.",
+    "2.OA.A.1": "Solve one- and two-step story problems within 100 about adding to, taking from, putting together, taking apart, and comparing.",
+    "2.OA.B.2": "Add and subtract within 20 mentally with ease, knowing all sums of two one-digit numbers from memory by the end of the year.",
+    "2.OA.C.3": "Decide whether a group of up to 20 objects is odd or even, and write an even number as the sum of two equal addends.",
+    "2.OA.C.4": "Find the total in an array of up to 5 rows and 5 columns by adding, and write an equation showing it as a sum of equal addends.",
+    "2.NBT.A.1": "Explain that a three-digit number's digits stand for hundreds, tens, and ones, such as 706 being 7 hundreds, 0 tens, and 6 ones.",
+    "2.NBT.A.1a": "Show that ten tens can be bundled into one unit called a hundred.",
+    "2.NBT.A.1b": "Show that 100, 200, 300, 400, 500, 600, 700, 800, and 900 mean one to nine hundreds with zero tens and zero ones.",
+    "2.NBT.A.2": "Count within 1000, and skip-count by 5s, 10s, and 100s.",
+    "2.NBT.A.3": "Read and write numbers up to 1000 as base-ten numerals, in words, and in expanded form.",
+    "2.NBT.A.4": "Compare two three-digit numbers by the meaning of their hundreds, tens, and ones digits, recording results with >, =, or <.",
+    "2.NBT.B.5": "Add and subtract within 100 with ease, using place value, properties of operations, and the link between addition and subtraction.",
+    "2.NBT.B.6": "Add up to four two-digit numbers using place-value strategies and properties of operations.",
+    "2.NBT.B.7": "Add and subtract within 1000 with models or drawings and place-value strategies, composing or decomposing tens and hundreds as needed.",
+    "2.NBT.B.8": "Add or subtract 10 or 100 in your head to or from any number from 100 to 900.",
+    "2.NBT.B.9": "Use place value and properties of operations to justify why adding and subtracting strategies work."
+  }
+}

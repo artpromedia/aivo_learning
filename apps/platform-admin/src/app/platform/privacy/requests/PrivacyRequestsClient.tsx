@@ -38,6 +38,16 @@ export function statusMeta(status: string) {
   return STATUS_META[status] ?? { glyph: "◌", labelKey: "unknown", tone: "neutral" as const };
 }
 
+/** The DsarType vocabulary (data-governance-svc dsar-store). */
+const TYPE_LABEL_KEYS: Record<string, string> = {
+  access: "access",
+  erasure: "erasure",
+  portability: "portability",
+  rectification: "rectification",
+  restriction: "restriction",
+  objection: "objection",
+};
+
 const listRequests = () =>
   bffGet<DsarRow[] | null>("governance/dsar", () => null, (w: any) =>
     Array.isArray(w?.requests) ? w.requests : null,
@@ -96,7 +106,7 @@ export function PrivacyRequestsClient() {
             return (
               <tr key={row.id} className="border-t border-plane-100">
                 <td className="px-5 py-3 font-mono text-xs text-slate-500">{row.id.slice(0, 8)}</td>
-                <td className="px-4 py-3 capitalize text-ink">{row.type}</td>
+                <td className="px-4 py-3 text-ink">{copy(`types.${TYPE_LABEL_KEYS[row.type] ?? "unknown"}`)}</td>
                 <td className="px-4 py-3">
                   <Badge tone={meta.tone}>
                     <span aria-hidden>{meta.glyph}</span> {copy(`statuses.${meta.labelKey}`)}

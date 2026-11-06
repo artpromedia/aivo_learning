@@ -12,6 +12,16 @@ import { ParentPressable as Pressable } from "@mobile/components/mobile-parent";
  * Until the routes ship (WHOLE_LEARNER_POLICY_API_SHIPPED) or whenever the
  * API answers not-live, the section renders nothing: the topics stay off.
  */
+/** Reviewed copy per consent state; an unrecognised wire value renders the
+ * localized unknown label, never the code itself (gate UI-STR-03). */
+const STATE_KEYS: Record<string, string> = {
+  granted: "state.granted",
+  not_granted: "state.not_granted",
+  included_unless_opted_out: "state.included_unless_opted_out",
+  opted_out: "state.opted_out",
+  rights_transferred: "state.rights_transferred",
+};
+
 export function WholeLearnerConsentSection(props: { learnerId: string; learnerName: string }) {
   return api.WHOLE_LEARNER_POLICY_API_SHIPPED ? <WholeLearnerConsentControls {...props} /> : null;
 }
@@ -59,7 +69,7 @@ function WholeLearnerConsentControls({ learnerId, learnerName }: { learnerId: st
           <View key={c.topic} style={[s.row, s.divider]}>
             <View style={{ flex: 1 }}>
               <Text style={s.topic}>{t(`topic.${c.topic}`)}</Text>
-              <Text style={s.body}>{c.state ? t(`state.${c.state}`, { name: learnerName }) : t("state.unknown")}</Text>
+              <Text style={s.body}>{t(STATE_KEYS[c.state ?? ""] ?? "state.unknown", { name: learnerName })}</Text>
               {c.materialsHref ? (
                 <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(c.materialsHref!)} style={s.link}>
                   <Text style={s.linkText}>{t("materials", { name: learnerName })}</Text>

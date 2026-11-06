@@ -480,8 +480,9 @@ describe("operator lifecycle v1 — mutations", () => {
     })));
     await click("Check status");
     expect(posts()).toHaveLength(1);
-    const alert = Array.from(document.querySelectorAll('[role="alert"]')).find((el) => el.textContent?.includes("comms_http_502"));
-    expect(alert?.textContent).toContain("The email failed (comms_http_502). The account change itself was saved.");
+    const alert = Array.from(document.querySelectorAll('[role="alert"]')).find((el) => el.textContent?.includes("The email failed"));
+    expect(alert?.textContent).toContain("The email failed (the email service reported an error). The account change itself was saved.");
+    expect(alert?.textContent).not.toContain("comms_http_502");
     expect(alert?.textContent).toContain("You can resend the invitation from the operator’s row.");
   });
 

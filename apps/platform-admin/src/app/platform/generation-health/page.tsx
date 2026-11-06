@@ -268,6 +268,14 @@ function FamilyCard({ service, family }: { service: string; family: MetricFamily
   );
 }
 
+/** The closed set of validation-failure reasons validateScorecard() produces. */
+const SCORECARD_INVALID_REASON_KEYS: Record<string, string> = {
+  "not valid JSON": "invalidNotJson",
+  "not a JSON object": "invalidNotJsonObject",
+  "missing sha256 seal": "invalidMissingSeal",
+  "sha256 seal does not match the document body": "invalidSealMismatch",
+};
+
 function ScorecardCard({
   title,
   card,
@@ -303,7 +311,7 @@ function ScorecardCard({
       )}
       {card.state === "invalid" && (
         <p className="mt-2.5 text-xs font-semibold text-rose-700">
-          {" "}{copy("scorecardAt")}{" "}<span className="font-mono">{card.path}</span> {" "}{copy("failedValidation")}{" "}{card.reason}{copy("anUnverifiableSealIsNotACertification")}{" "}</p>
+          {" "}{copy("scorecardAt")}{" "}<span className="font-mono">{card.path}</span> {" "}{copy("failedValidation")}{" "}{copy(SCORECARD_INVALID_REASON_KEYS[card.reason] ?? "invalidReasonUnknown")}{copy("anUnverifiableSealIsNotACertification")}{" "}</p>
       )}
       {card.state === "sealed" && (
         <dl className="mt-2.5 space-y-1">

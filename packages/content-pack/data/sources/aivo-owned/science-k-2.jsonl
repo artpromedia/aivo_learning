@@ -1,13 +1,47 @@
+{"passage":"Chart what changed and what stayed: I can look at the same thing at two times and chart what changed and what stayed the same.","aliases":["aivo.science.1.chart-change-over-time"]}
+{"passage":"Measure with paper clips and check again: I can measure an object with units like paper clips, record the count, and measure again to check.","aliases":["aivo.science.1.measure-nonstandard-units"]}
+{"passage":"Build a model of a real thing: I can build or draw a simple model and show what each part stands for.","aliases":["aivo.science.1.model-a-real-thing"]}
+{"passage":"Which questions can we test?: I can sort questions into ones we can answer by trying or observing and ones we must look up.","aliases":["aivo.science.1.sort-testable-questions"]}
+{"passage":"Make a claim and back it up: I can say what happened in a test and point to the observation that backs me up.","aliases":["aivo.science.2.claim-with-one-support"]}
+{"passage":"How good is my model?: I can compare a model to the real thing and mark one match and one difference.","aliases":["aivo.science.2.compare-model-to-real"]}
+{"passage":"Keep a science notebook: I can record what I observe so a partner can understand it later.","aliases":["aivo.science.2.keep-science-notebook"]}
+{"passage":"Measure in centimeters: I can measure lengths in centimeters with a ruler and record them in a table.","aliases":["aivo.science.2.measure-in-centimeters"]}
+{"passage":"Ask a question about what you notice: I can use a question card, a sign, or my words to ask about something interesting I see.","aliases":["aivo.science.k.ask-with-question-card"]}
+{"passage":"Measure length with snap cubes: I can line up snap cubes along an object and show how many cubes long it is.","aliases":["aivo.science.k.measure-with-cubes"]}
+{"passage":"Show how you know: I can answer 'how do you know?' by showing the thing I observed.","aliases":["aivo.science.k.point-to-evidence"]}
+{"passage":"Look closely and record two things: I can look at one object closely and record two things I notice about it.","aliases":["aivo.science.k.record-two-features"]}
+{"passage":"Patterns of the sun, moon, and stars: I can describe sky patterns that repeat, like the sun rising and setting.","aliases":["ngss.1-ess1-1"]}
+{"passage":"Daylight through the seasons: I can use records of sunrise and sunset to show which times of year have long days and which have short ones.","aliases":["ngss.1-ess1-2"]}
+{"passage":"Copy nature to solve a problem: I can design something that works like a plant or animal part to solve a people problem.","aliases":["ngss.1-ls1-1"]}
+{"passage":"How parents help their young: I can find patterns in how animal parents and their babies help the babies survive.","aliases":["ngss.1-ls1-2"]}
+{"passage":"Young look like their parents, mostly: I can show that young plants and animals look much like their parents but not exactly the same.","aliases":["ngss.1-ls3-1"]}
 {"passage":"Vibrations make sound: I can show that things that make sound shake (vibrate), and that sound can make things shake.","aliases":["ngss.1-ps4-1"]}
 {"passage":"Light is needed to see objects: I can show that we can only see things when light shines on them.","aliases":["ngss.1-ps4-2"]}
 {"passage":"Light passes through, around, or off materials: I can compare what happens when light meets clear, solid, or shiny things.","aliases":["ngss.1-ps4-3"]}
 {"passage":"Communicate over a distance with light or sound: I can design a way to send a message to a friend using light or sound.","aliases":["ngss.1-ps4-4"]}
+{"passage":"Fast and slow Earth changes: I can use information from different sources to show that some Earth changes happen quickly and some take a very long time.","aliases":["ngss.2-ess1-1"]}
+{"passage":"Slow down wind and water: I can compare different designs that stop wind or water from carrying land away.","aliases":["ngss.2-ess2-1"]}
+{"passage":"Map land and water: I can make a map or model of an area that shows its hills, flat places, and water.","aliases":["ngss.2-ess2-2"]}
+{"passage":"Where Earth's water is: I can find out where water is found on Earth and show it as liquid or solid.","aliases":["ngss.2-ess2-3"]}
+{"passage":"Do plants need light and water?: I can grow matched plants, keep light or water away from one of them, and use what happens to show what every plant must have.","aliases":["ngss.2-ls2-1"]}
+{"passage":"Act like an animal that helps plants: I can build a model that spreads seeds or moves pollen the way an animal does.","aliases":["ngss.2-ls2-2"]}
+{"passage":"Who lives in each habitat?: I can observe different habitats and compare how many kinds of living things each one has.","aliases":["ngss.2-ls4-1"]}
 {"passage":"Describe and classify materials by properties: I can describe and group materials by how they look and feel.","aliases":["ngss.2-ps1-1"]}
 {"passage":"Pick the right material for a job: I can use what I know about materials to choose the best one for a task.","aliases":["ngss.2-ps1-2"]}
 {"passage":"Take small pieces and build something new: I can show that a small set of pieces can be put together to make many different things.","aliases":["ngss.2-ps1-3"]}
 {"passage":"Reversible vs. irreversible change: I can show whether heating or cooling a material can be undone or not.","aliases":["ngss.2-ps1-4"]}
+{"passage":"Find a problem to solve: I can notice a problem and tell or show what a new tool could fix.","aliases":["ngss.k-2-ets1-1"]}
+{"passage":"Draw or build a solution shape: I can draw or build a simple model that shows how my solution's shape helps it work.","aliases":["ngss.k-2-ets1-2"]}
+{"passage":"Compare two solutions' test results: I can compare how two things built for the same job did in a test.","aliases":["ngss.k-2-ets1-3"]}
+{"passage":"Watch and chart the weather: I can help keep a weather chart and show the kinds of weather that come back again and again.","aliases":["ngss.k-ess2-1"]}
+{"passage":"Living things change their surroundings: I can show how a plant or animal changes the place it lives to get what it needs.","aliases":["ngss.k-ess2-2"]}
+{"passage":"Where plants and animals live: I can use a model to match plants and animals to places that have what they need.","aliases":["ngss.k-ess3-1"]}
+{"passage":"Ask about weather warnings: I can ask questions about how weather reports help people get ready for big storms.","aliases":["ngss.k-ess3-2"]}
+{"passage":"Care for land, water, air, and living things: I can share a way people can harm nature less.","aliases":["ngss.k-ess3-3"]}
+{"passage":"What living things need: I can tell or show what plants and animals, including people, need to live and grow.","aliases":["ngss.k-ls1-1"]}
 {"passage":"Plan investigations of pushes and pulls: I can plan a way to test how strong or weak a push or pull changes the way an object moves.","aliases":["ngss.k-ps2-1"]}
 {"passage":"Use forces to change an object's motion: I can use a push or a pull to make an object go in a different direction.","aliases":["ngss.k-ps2-2"]}
+{"passage":"Did our push-or-pull plan work?: I can look at what the object did in our test and decide whether our push-or-pull idea made it speed up, slow down, or turn the way we wanted.","aliases":["ngss.k-ps2-2.analyze"]}
 {"passage":"Observe sunlight's warming effect: I can show how sunlight makes things on Earth warmer.","aliases":["ngss.k-ps3-1"]}
 {"passage":"Reduce sunlight warming with shade: I can build a structure that keeps a spot cool by blocking sunlight.","aliases":["ngss.k-ps3-2"]}
 {"passage":"Observe the world: I can use my senses to notice and describe something.","aliases":["prek.science.observe"]}

@@ -1,0 +1,625 @@
+{
+  "kind": "aivo.skill-id-crosswalk-adjudications/1",
+  "entries": {
+    "ccss-ela.10.RI.6": {
+      "graphId": "ccss.ela.ri.9-10.6",
+      "confidence": "high",
+      "evidence": "RI.9-10.6 is the unique catalogue match for strand RI/6 at grade 10; gradeBand 10 = seed grade; author's point of view and rhetoric"
+    },
+    "ccss-ela.10.RI.8": {
+      "graphId": "ccss.ela.ri.9-10.8",
+      "confidence": "high",
+      "evidence": "RI.9-10.8 unique code match; gradeBand 10 = seed grade; evaluate an argument for validity"
+    },
+    "ccss-ela.11.RL.2": {
+      "graphId": "ccss.ela.rl.11-12.2",
+      "confidence": "high",
+      "evidence": "RL.11-12.2 unique code match; gradeBand 11 = seed grade; analyze how two or more themes interact"
+    },
+    "ccss-ela.11.SL.3": {
+      "graphId": "ccss.ela.sl.11-12.3",
+      "confidence": "high",
+      "evidence": "SL.11-12.3 unique code match; gradeBand 11 = seed grade; evaluate a speaker's reasoning and rhetoric"
+    },
+    "ccss-ela.12.RI.7": {
+      "graphId": "ccss.ela.ri.11-12.7",
+      "confidence": "high",
+      "evidence": "RI.11-12.7 unique code match; gradeBand 12 = seed grade; integrate information from multiple sources"
+    },
+    "ccss-ela.12.RI.8": {
+      "graphId": "ccss.ela.ri.11-12.8",
+      "confidence": "high",
+      "evidence": "RI.11-12.8 unique code match; gradeBand 12 = seed grade; evaluate reasoning in seminal US documents"
+    },
+    "ccss-ela.9.RL.1": {
+      "graphId": "ccss.ela.rl.9-10.1",
+      "confidence": "high",
+      "evidence": "RL.9-10.1 unique code match; gradeBand 9 = seed grade; cite strong textual evidence"
+    },
+    "ccss-ela.9.RL.2": {
+      "graphId": "ccss.ela.rl.9-10.2",
+      "confidence": "high",
+      "evidence": "RL.9-10.2 unique code match; gradeBand 9 = seed grade; determine theme and summarize"
+    },
+    "reading.argument.11": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no grade-11 reading-argument skill; contenders ccss.ela.ri.9-10.8 (same skill, gradeBand 10) vs ccss.ela.ri.11-12.8 (gradeBand 12, scoped to seminal US texts)"
+    },
+    "reading.argument.12": {
+      "graphId": "ccss.ela.ri.11-12.8",
+      "confidence": "medium",
+      "evidence": "grade 12 = gradeBand of ccss.ela.ri.11-12.8 (RI.11-12.8, the 11-12 argument/reasoning-evaluation standard); summary scopes it to seminal US texts, hence medium"
+    },
+    "reading.argument_evaluation.8": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no grade-8 RI.8 skill in catalogue; contenders ccss.ela.7.ri.8 (g7 trace/evaluate argument) vs ccss.ela.ri.9-10.8 (g10 evaluate argument)"
+    },
+    "reading.authors-craft.10": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "two g10 craft skills both fit: ccss.ela.rl.9-10.4 (word choice/tone) vs ccss.ela.ri.9-10.6 (point of view/rhetoric)"
+    },
+    "reading.authors-craft.12": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "contender ccss.ela.rl.11-12.5 (authorial choices shape structure, code band 11-12) placed at gradeBand 11, not 12"
+    },
+    "reading.authors-craft.9": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "contender ccss.ela.rl.9-10.4 (word choice/tone, code band 9-10) but catalogue places it at gradeBand 10, not 9"
+    },
+    "reading.authors_craft.8": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "contender ccss.ela.8.rl.5 (g8 compare structures of two texts) covers only the structure facet of author's craft"
+    },
+    "reading.central-idea.10": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no RI.9-10.2 skill; g10 reading skills are point of view/rhetoric (ri.9-10.6) and argument evaluation (ri.9-10.8)"
+    },
+    "reading.central-idea.12": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no RI.11-12.2 skill; g12 skills are source integration (ri.11-12.7) and seminal US documents (ri.11-12.8)"
+    },
+    "reading.central-idea.9": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no RI.9-10.2 skill; contender ccss.ela.rl.9-10.2 (g9 theme/summarize) is literary theme, not informational central idea"
+    },
+    "reading.central_idea.6": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no 6.RI.2 skill; g6 skills are author's POV (6.ri.6) and word choice/tone (6.rl.4); nearest main-idea skill ccss.ela.4.ri.2 is gradeBand 4"
+    },
+    "reading.central_idea.7": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no 7.RI.2 skill; g7 skills are argument tracing (7.ri.8) and presenting claims (7.sl.4)"
+    },
+    "reading.central_idea.8": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no 8.RI.2 skill; g8 skills are conflicting sources (8.ri.9) and structure comparison (8.rl.5)"
+    },
+    "reading.character.3": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no 3.RL.3 skill; contender ccss.ela.4.rl.3 (describe characters, settings, events in depth) is gradeBand 4"
+    },
+    "reading.comprehension.1": {
+      "graphId": "ccss.ela.1.rl.2",
+      "confidence": "medium",
+      "evidence": "only grade-1 comprehension skill is ccss.ela.1.rl.2 (1.RL.2 retell a story using key details); generic family name, hence medium"
+    },
+    "reading.comprehension.2": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "two g2 comprehension skills both fit: ccss.ela.2.rf.4 (read with fluency to support comprehension) vs ccss.ela.2.ri.2 (main topic of informational text)"
+    },
+    "reading.comprehension.3": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "two g3 comprehension skills both fit: ccss.ela.3.rl.2 (recount stories/central message) vs ccss.ela.3.ri.7 (use illustrations and text together)"
+    },
+    "reading.comprehension.k": {
+      "graphId": "ccss.ela.k.rl.1",
+      "confidence": "medium",
+      "evidence": "only K comprehension skill is ccss.ela.k.rl.1 (RL.K.1 ask/answer questions about a story); generic family name, hence medium"
+    },
+    "reading.context_clues.5": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "the only context-clues skill is ccss.ela.2.l.4 at gradeBand 2; no L.5.4 skill at grade 5"
+    },
+    "reading.context_clues.6": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "the only context-clues skill is ccss.ela.2.l.4 at gradeBand 2; no L.6.4 skill at grade 6"
+    },
+    "reading.context_clues.7": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "the only context-clues skill is ccss.ela.2.l.4 at gradeBand 2; no L.7.4 skill at grade 7"
+    },
+    "reading.context_clues.8": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "the only context-clues skill is ccss.ela.2.l.4 at gradeBand 2; no L.8.4 skill at grade 8"
+    },
+    "reading.craft.2": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "g2 skills (context clues 2.l.4, fluency 2.rf.4, main topic 2.ri.2) include no author's-craft skill"
+    },
+    "reading.decoding.k": {
+      "graphId": "ccss.ela.k.rf.3",
+      "confidence": "high",
+      "evidence": "grade K exact; decoding = ccss.ela.k.rf.3 (RF.K.3 phonics and word recognition: letter-sound matches to read short words)"
+    },
+    "reading.figurative.3": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "the only figurative-language skill is ccss.ela.5.l.5 at gradeBand 5, two grades away"
+    },
+    "reading.figurative.4": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no 4.L.5 skill; contender ccss.ela.5.l.5 (interpret figurative language) is gradeBand 5"
+    },
+    "reading.figurative_language.5": {
+      "graphId": "ccss.ela.5.l.5",
+      "confidence": "high",
+      "evidence": "grade 5 exact and skill exact: ccss.ela.5.l.5 (5.L.5 interpret figurative language: similes, metaphors, idioms)"
+    },
+    "reading.figurative_language.7": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no 7.L.5 skill; the only figurative-language skill is ccss.ela.5.l.5 at gradeBand 5, two grades away"
+    },
+    "reading.inference.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no g1 inference/evidence skill (1.l.1 complete sentences, 1.rf.3 decoding, 1.rl.2 retelling)"
+    },
+    "reading.inference.10": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "contender ccss.ela.rl.9-10.1 (cite evidence/inferences, code band 9-10) placed at gradeBand 9, not 10"
+    },
+    "reading.inference.11": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no RL/RI.11-12.1 skill; g11 skills cover themes, structure, language, speaking; nearest inference skill rl.9-10.1 is gradeBand 9, two grades away"
+    },
+    "reading.inference.12": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no g12 inference skill (ri.11-12.7 source integration, ri.11-12.8 seminal documents)"
+    },
+    "reading.inference.3": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no g3 inference skill (3.ri.7 text+illustrations, 3.rl.2 recount/central message)"
+    },
+    "reading.inference.4": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no g4 inference skill (4.ri.2 main idea, 4.rl.3 describe characters)"
+    },
+    "reading.inference.5": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no g5 inference skill (5.l.5 figurative language, 5.rl.6 point of view)"
+    },
+    "reading.inference.6": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no g6 inference skill (6.ri.6 author's POV, 6.rl.4 word choice/tone)"
+    },
+    "reading.inference.7": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no g7 inference skill (7.ri.8 argument, 7.sl.4 presenting)"
+    },
+    "reading.inference.8": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no g8 inference skill (8.ri.9 conflicting sources, 8.rl.5 structure comparison)"
+    },
+    "reading.inference.9": {
+      "graphId": "ccss.ela.rl.9-10.1",
+      "confidence": "medium",
+      "evidence": "grade 9 = gradeBand of ccss.ela.rl.9-10.1 (RL.9-10.1, cite textual evidence supporting inferences) - the grade-9 inference/evidence standard; label stresses citing evidence, hence medium"
+    },
+    "reading.literary-analysis.11": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "two g11 literary-analysis skills both fit: ccss.ela.rl.11-12.2 (interacting themes) vs ccss.ela.rl.11-12.5 (authorial structure choices)"
+    },
+    "reading.literary-analysis.12": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "contenders ccss.ela.rl.11-12.2 and ccss.ela.rl.11-12.5 (code band 11-12) are both placed at gradeBand 11, not 12"
+    },
+    "reading.literary-analysis.9": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "two g9 literary-analysis skills both fit: ccss.ela.rl.9-10.1 (cite evidence for analysis) vs ccss.ela.rl.9-10.2 (theme and summarize)"
+    },
+    "reading.literary_analysis.7": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "catalogue has no grade-7 RL skill at all (7.ri.8 is informational, 7.sl.4 is speaking)"
+    },
+    "reading.literary_analysis.8": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "contender ccss.ela.8.rl.5 (compare structures of two texts) is the only g8 literary skill but is narrower than generic literary analysis"
+    },
+    "reading.main_idea.5": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no 5.RI.2 skill; contender ccss.ela.4.ri.2 (main idea and supporting details) is gradeBand 4"
+    },
+    "reading.mainidea.2": {
+      "graphId": "ccss.ela.2.ri.2",
+      "confidence": "high",
+      "evidence": "grade 2 exact; ccss.ela.2.ri.2 (2.RI.2 identify the main topic of an informational text) is the grade-2 main-idea standard"
+    },
+    "reading.mainidea.3": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no 3.RI.2 skill; contenders ccss.ela.3.rl.2 (right grade but literary central message) vs ccss.ela.4.ri.2 (informational main idea but gradeBand 4)"
+    },
+    "reading.mainidea.4": {
+      "graphId": "ccss.ela.4.ri.2",
+      "confidence": "high",
+      "evidence": "grade 4 exact and skill exact: ccss.ela.4.ri.2 (4.RI.2 determine the main idea and supporting details)"
+    },
+    "reading.phonics.1": {
+      "graphId": "ccss.ela.1.rf.3",
+      "confidence": "high",
+      "evidence": "grade 1 exact and skill exact: ccss.ela.1.rf.3 (1.RF.3 decode words with grade-1 phonics patterns)"
+    },
+    "reading.phonics.2": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no 2.RF.3 skill (ccss.ela.2.rf.4 is fluency, a different skill); contender ccss.ela.1.rf.3 (decode with phonics patterns) is gradeBand 1"
+    },
+    "reading.phonics.k": {
+      "graphId": "ccss.ela.k.rf.3",
+      "confidence": "high",
+      "evidence": "grade K exact and skill exact: ccss.ela.k.rf.3 (RF.K.3 phonics and word recognition)"
+    },
+    "reading.point_of_view.6": {
+      "graphId": "ccss.ela.6.ri.6",
+      "confidence": "medium",
+      "evidence": "grade 6 exact; ccss.ela.6.ri.6 (6.RI.6 author's point of view) is the only g6 POV skill; informational-text-only scope, hence medium"
+    },
+    "reading.rhetoric.11": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "contenders ccss.ela.sl.11-12.3 (gradeBand 11 but speaker/SL rhetoric) vs ccss.ela.ri.9-10.6 (reading rhetoric but gradeBand 10)"
+    },
+    "reading.rhyming.k": {
+      "graphId": "ccss.ela.k.rf.2",
+      "confidence": "medium",
+      "evidence": "grade K exact; rhyming is a component of ccss.ela.k.rf.2 (RF.K.2 phonological awareness: sounds and syllables in spoken words), hence medium"
+    },
+    "reading.sounds.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no 1.RF.2 skill; contenders ccss.ela.k.rf.2 (phonological awareness, K) vs ccss.ela.1.rf.3 (letter-sound decoding, g1)"
+    },
+    "reading.sounds.k": {
+      "graphId": "ccss.ela.k.rf.2",
+      "confidence": "medium",
+      "evidence": "grade K exact; sounds = ccss.ela.k.rf.2 (RF.K.2 hear and play with sounds and syllables); phonics/decoding are separate v2 families mapped to k.rf.3, hence medium"
+    },
+    "reading.structure.4": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no 4.RI.5/4.RL.5 skill; nearest structure skill ccss.ela.8.rl.5 is gradeBand 8"
+    },
+    "reading.text-structure.10": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no RL/RI.9-10.5 skill; contender ccss.ela.rl.11-12.5 (authorial structure choices) is gradeBand 11"
+    },
+    "reading.text_structure.5": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no g5 structure skill (5.l.5 figurative language, 5.rl.6 POV); nearest structure skill ccss.ela.8.rl.5 is gradeBand 8"
+    },
+    "reading.text_structure.7": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no 7.RI.5/7.RL.5 skill; contender ccss.ela.8.rl.5 (compare structures of two texts) is gradeBand 8"
+    },
+    "reading.theme.11": {
+      "graphId": "ccss.ela.rl.11-12.2",
+      "confidence": "high",
+      "evidence": "grade 11 = gradeBand and skill exact: ccss.ela.rl.11-12.2 (RL.11-12.2 determine two or more themes and analyze how they interact)"
+    },
+    "reading.theme.4": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no 4.RL.2 skill; contender ccss.ela.3.rl.2 (recount stories and determine central message) is gradeBand 3"
+    },
+    "reading.theme.5": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no 5.RL.2 skill; nearest theme skills are ccss.ela.3.rl.2 (gradeBand 3) and ccss.ela.rl.9-10.2 (gradeBand 9), both two or more grades away"
+    },
+    "reading.theme.6": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no 6.RL.2 skill; g6 skills are word choice/tone (6.rl.4) and author's POV (6.ri.6)"
+    },
+    "reading.theme.9": {
+      "graphId": "ccss.ela.rl.9-10.2",
+      "confidence": "high",
+      "evidence": "grade 9 = gradeBand and skill exact: ccss.ela.rl.9-10.2 (RL.9-10.2 determine theme and summarize)"
+    },
+    "reading.tone.6": {
+      "graphId": "ccss.ela.6.rl.4",
+      "confidence": "high",
+      "evidence": "grade 6 exact and skill exact: ccss.ela.6.rl.4 (6.RL.4 analyse word choice and tone)"
+    },
+    "reading.vocabulary.10": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no g10 vocabulary skill; g10 skills are rhetoric, argument, literary word choice, presenting, research"
+    },
+    "reading.vocabulary.11": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no g11 vocabulary skill; ccss.ela.l.11-12.3 is syntax/style choices, not vocabulary acquisition"
+    },
+    "reading.vocabulary.12": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no g12 vocabulary skill (g12 has only ri.11-12.7, ri.11-12.8, w.11-12.7, 12.w.8)"
+    },
+    "reading.vocabulary.2": {
+      "graphId": "ccss.ela.2.l.4",
+      "confidence": "medium",
+      "evidence": "grade 2 exact; ccss.ela.2.l.4 (2.L.4 use context to figure out unknown words) is the only g2 vocabulary skill; generic family name, hence medium"
+    },
+    "reading.vocabulary.3": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no 3.L.4 skill; contender ccss.ela.2.l.4 (use context for unknown words) is gradeBand 2"
+    },
+    "reading.vocabulary.4": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no g4 vocabulary skill; ccss.ela.2.l.4 (context clues) is gradeBand 2 and ccss.ela.5.l.5 (figurative language) is a different construct"
+    },
+    "reading.vocabulary.9": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no L.9-10.4/5 skill; ccss.ela.l.9-10.1 is grammar command, not vocabulary"
+    },
+    "writing.conventions.10": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "contender ccss.ela.l.9-10.1 (conventions of grammar, code band 9-10) placed at gradeBand 9, not 10"
+    },
+    "writing.conventions.11": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no L.11-12.1/2 skill; contender ccss.ela.l.11-12.3 (gradeBand 11) is knowledge-of-language/style, adjacent to but not the conventions standard"
+    },
+    "writing.conventions.12": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no g12 conventions skill; ccss.ela.l.11-12.3 (gradeBand 11) is style/effectiveness, not conventions"
+    },
+    "writing.conventions.2": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no L.2.1/2.2 skill; g2 writing skills are genre (opinion, narrative); ccss.ela.1.l.1 (complete sentences, gradeBand 1) is narrower and off-grade"
+    },
+    "writing.conventions.3": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no L.3.1/2 skill; the only g3 writing skill is coherent production (3.w.4)"
+    },
+    "writing.conventions.4": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no L.4.1/2 skill; g4 skills are informative writing (4.w.2) and plan/revise/edit (4.w.5)"
+    },
+    "writing.conventions.5": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no L.5.1/2 skill; the only g5 writing skill is opinion writing (5.w.1)"
+    },
+    "writing.conventions.6": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no L.6.1/2 skill; g6 skills are informative writing (6.w.2) and drawing evidence (6.w.9)"
+    },
+    "writing.conventions.7": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no L.7.1/2 skill; the only g7 writing skill is argument writing (7.w.1)"
+    },
+    "writing.conventions.8": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no g8 conventions/L skill (8.w.4/8.w.5 are production/process); contender ccss.ela.l.9-10.1 (command of grammar) is gradeBand 9"
+    },
+    "writing.conventions.9": {
+      "graphId": "ccss.ela.l.9-10.1",
+      "confidence": "high",
+      "evidence": "grade 9 = gradeBand; L.9-10.1 (demonstrate command of standard English grammar) is the CCSS conventions-of-grammar standard for 9-10"
+    },
+    "writing.evidence.10": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "contenders ccss.writing.9.w.1 and ccss.ela.w.9-10.1 (W.9-10.1, code band covers 10) are both placed at gradeBand 9"
+    },
+    "writing.evidence.11": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "contender ccss.ela.w.11-12.1 (g11 extended argument with sustained evidence): evidence is a facet of that skill, not the skill itself"
+    },
+    "writing.evidence.12": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "contenders ccss.writing.12.w.8 (g12 synthesize credible sources) vs ccss.ela.w.11-12.7 (g12 research synthesis); neither is squarely evidence-in-writing"
+    },
+    "writing.evidence.4": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no 4.W.9 skill; g4 skills are informative writing (4.w.2) and process (4.w.5)"
+    },
+    "writing.evidence.5": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no 5.W.9 skill; contenders ccss.writing.5.w.1 (g5 opinion supported with facts) vs ccss.writing.6.w.9 (exact construct but gradeBand 6)"
+    },
+    "writing.evidence.6": {
+      "graphId": "ccss.writing.6.w.9",
+      "confidence": "high",
+      "evidence": "grade 6 exact and skill exact: ccss.writing.6.w.9 (6.W.9 draw evidence from texts to support analysis)"
+    },
+    "writing.evidence.7": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no 7.W.9 skill; contenders ccss.writing.7.w.1 (g7 argument with evidence) vs ccss.writing.6.w.9 (exact construct but gradeBand 6)"
+    },
+    "writing.evidence.8": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no g8 evidence skill (8.w.4/8.w.5 are production/process); contenders ccss.writing.7.w.1 (gradeBand 7) vs ccss.writing.9.w.1 (gradeBand 9)"
+    },
+    "writing.evidence.9": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "two g9 skills share code W.9-10.1 and both fit: ccss.writing.9.w.1 vs ccss.ela.w.9-10.1, both evidence-based argument writing"
+    },
+    "writing.grammar.4": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no grammar/L skill between gradeBand 1 (1.l.1) and gradeBand 9 (l.9-10.1)"
+    },
+    "writing.organization.10": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "contender ccss.writing.10.w.2 (g10, organize and explain a complex topic clearly) is genre-bound"
+    },
+    "writing.organization.11": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "contender ccss.writing.11.w.5 (g11, revise structure/evidence/style): a revision skill with a structure facet, not organization per se"
+    },
+    "writing.organization.12": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no g12 organization skill; ccss.writing.12.w.8 is source synthesis"
+    },
+    "writing.organization.2": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "g2 writing skills are genre-specific (2.w.1 opinion, 2.w.3 narrative); contender ccss.writing.3.w.4 (coherent writing) is gradeBand 3"
+    },
+    "writing.organization.3": {
+      "graphId": "ccss.writing.3.w.4",
+      "confidence": "medium",
+      "evidence": "grade 3 exact; ccss.writing.3.w.4 (3.W.4 produce coherent writing for task and audience) is the production/organization standard; organization is a facet, hence medium"
+    },
+    "writing.organization.4": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "two g4 partial fits: ccss.writing.4.w.2 (groups related facts) vs ccss.writing.4.w.5 (plan, revise, edit)"
+    },
+    "writing.organization.5": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "contender ccss.writing.5.w.1 (g5, logically grouped reasons): organization only within the opinion genre"
+    },
+    "writing.organization.6": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "contender ccss.writing.6.w.2 (g6, clear organised informative piece): organization only within the informative genre"
+    },
+    "writing.organization.7": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no 7.W.4 skill; ccss.writing.7.w.1 is argument content (reasons, evidence), not organization"
+    },
+    "writing.organization.8": {
+      "graphId": "ccss.writing.8.w.4",
+      "confidence": "medium",
+      "evidence": "grade 8 exact; ccss.writing.8.w.4 (8.W.4 style and structure match task, purpose, audience) is the production/organization standard; organization is a facet, hence medium"
+    },
+    "writing.organization.9": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no W.9-10.4 skill; contender ccss.ela.w.9-10.2 (g9, write an organized informational text) is genre-bound"
+    },
+    "writing.sentence-craft.2": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no g2 sentence-level skill; contender ccss.ela.1.l.1 (use complete sentences) is gradeBand 1"
+    },
+    "writing.sentence-craft.3": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no sentence-level skill near grade 3 (ccss.ela.1.l.1 is gradeBand 1, two grades away)"
+    },
+    "writing.sentence-craft.4": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no sentence-level skill between gradeBand 1 (1.l.1) and gradeBand 9 (l.9-10.1)"
+    },
+    "writing.sentence-craft.5": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no sentence-level skill between gradeBand 1 (1.l.1) and gradeBand 9 (l.9-10.1)"
+    },
+    "writing.sentence-craft.6": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no sentence-level skill between gradeBand 1 (1.l.1) and gradeBand 9 (l.9-10.1)"
+    },
+    "writing.sentence.10": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "contender ccss.ela.l.9-10.1 (code band 9-10) placed at gradeBand 9, not 10"
+    },
+    "writing.sentence.11": {
+      "graphId": "ccss.ela.l.11-12.3",
+      "confidence": "medium",
+      "evidence": "grade 11 = gradeBand; ccss.ela.l.11-12.3 (vary syntax for effect, apply style) is the g11 sentence-craft skill; family is generic, hence medium"
+    },
+    "writing.sentence.12": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "contender ccss.ela.l.11-12.3 (vary syntax, code band 11-12) placed at gradeBand 11, not 12"
+    },
+    "writing.sentence.8": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "no g8 sentence-level skill; contender ccss.ela.l.9-10.1 (phrase/clause command) is gradeBand 9"
+    },
+    "writing.sentence.9": {
+      "graphId": "ccss.ela.l.9-10.1",
+      "confidence": "medium",
+      "evidence": "grade 9 = gradeBand; ccss.ela.l.9-10.1 (parallel structure, varied phrase/clause types) is the only g9 sentence-level skill; family is generic, hence medium"
+    },
+    "writing.style.7": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "no L.7.3/style skill; nearest style skill ccss.ela.l.11-12.3 is gradeBand 11"
+    }
+  }
+}

@@ -360,6 +360,8 @@ jobs:
           # Single heavy files (each measured heaviest on its own in earlier runs).
           - id: learner-a11y
             specs: tests/ui/learner-redesign-a11y.ui.spec.ts
+          - id: learner-support-tray
+            specs: tests/ui/learner-redesign-support-tray.ui.spec.ts
           - id: learner-signin
             specs: tests/ui/learner-signin-journey.ui.spec.ts
           - id: parent-session-review
@@ -419,6 +421,7 @@ jobs:
             specs: >-
               tests/ui/parent-resource-detail.ui.spec.ts
               tests/ui/role-home-captures.ui.spec.ts
+              tests/ui/onboarding-dob-grade.ui.spec.ts
           - id: teacher
             specs: >-
               tests/ui/teacher-parity.ui.spec.ts
@@ -610,6 +613,48 @@ jobs:
 
       - name: Learning loop — real services (blocking)
         run: pnpm e2e:learning-loop
+
+  # Phase 13 — CARE-TEAM BASELINE READINESS (ADR 0014): scratch PostgreSQL
+  # 16 + the REAL assessment-svc, family-svc, data-governance-svc, comms-svc
+  # and brain-svc (python), driven over real HTTP through readiness, policy,
+  # relationship transitions, outbox delivery and baseline start/respond/
+  # finalize (e2e/tests/baseline-readiness.e2e.spec.ts). The spec self-skips
+  # without E2E_BASELINE_STACK=1, so the `api` project never executed it; this
+  # job sets it and runs the spec through its own config. The runner FAILS
+  # (never skips) on missing prerequisites, fails on any skipped test, and
+  # enforces a ran-count floor (BASELINE_READINESS_MIN_PASSED=16, every
+  # scenario), so it can never become a green no-op.
+  baseline-readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      E2E_BASELINE_STACK: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            services/brain-svc/requirements.txt
+
+      - name: Install root (lockfile-pinned — the launcher runs the services from source)
+        run: pnpm install --frozen-lockfile
+
+      - name: Baseline readiness — real services (blocking)
+        run: pnpm e2e:baseline-readiness
 
       - name: Upload the per-test payload screenshots
         if: always()

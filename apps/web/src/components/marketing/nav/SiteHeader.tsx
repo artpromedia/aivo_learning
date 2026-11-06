@@ -34,16 +34,16 @@ export async function SiteHeader({ compact = false }: { compact?: boolean }) {
     <header className="sticky top-0 z-40 border-b border-subtle bg-header-surface backdrop-blur-lg">
       <SkipLink />
       <div
-        className={`relative mx-auto flex max-w-marketing-home items-center gap-4 px-6 ${
+        className={`relative mx-auto grid max-w-marketing-home grid-cols-[1fr_auto] items-center gap-4 px-6 lg:grid-cols-[1fr_auto_1fr] ${
           compact ? "h-header-h-compact" : "h-header-h"
         }`}
       >
-        <Link href="/" className="flex min-h-11 shrink-0 items-center" aria-label={t("home")}>
+        <Link href="/" className="flex min-h-11 items-center justify-self-start" aria-label={t("home")}>
           <AivoLogo className={compact ? "h-[26px] w-auto" : "h-7 w-auto"} />
         </Link>
 
         <MegaMenu />
-        <div className="ms-auto flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center justify-self-end gap-2 sm:gap-3">
           {/* The shared, contract-driven switcher replaces the bespoke Arabic-only pill:
               every published locale, native names, no flags — same rows as every other
               surface. */}

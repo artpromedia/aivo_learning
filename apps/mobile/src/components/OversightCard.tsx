@@ -38,12 +38,13 @@ export function OversightCard({ learnerId }: { learnerId: string }) {
     );
   } else {
     const subjects = res.data.subjects.data ?? [];
+    const subjectsReason = res.data.subjects.reason;
     body = (
       <View style={{ gap: 10 }}>
-        {res.data.subjects.reason ? (
+        {subjectsReason ? (
           <View style={{ gap: 4 }}>
-            {chip(res.data.subjects.reason)}
-            <Text style={{ fontFamily: FONT.adultRegular, color: C.muted }}>{t(`stateHelp.${res.data.subjects.reason}`)}</Text>
+            {chip(subjectsReason)}
+            <Text style={{ fontFamily: FONT.adultRegular, color: C.muted }}>{t(`stateHelp.${subjectsReason}`)}</Text>
           </View>
         ) : null}
         {res.data.subjects.data && subjects.length === 0 ? <Text style={{ fontFamily: FONT.adultRegular, color: C.muted }}>{t("stateHelp.no_data")}</Text> : null}

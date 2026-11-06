@@ -1,0 +1,113 @@
+{
+  "kind": "aivo.k12-subdomain-tags/1",
+  "subject": "speech",
+  "tags": {
+    "asha.early.aac.request": {
+      "subDomain": "aac"
+    },
+    "asha.early.artic.initial": {
+      "subDomain": "articulation-phonology"
+    },
+    "asha.early.convo.turn": {
+      "subDomain": "pragmatics-social-communication"
+    },
+    "asha.early.narrate.event": {
+      "subDomain": "expressive-language"
+    },
+    "asha.early.vocab.core": {
+      "subDomain": "expressive-language",
+      "needsReview": true
+    },
+    "asha.school.aac.acad": {
+      "subDomain": "aac"
+    },
+    "asha.school.aac.peer": {
+      "subDomain": "aac"
+    },
+    "asha.school.advocacy": {
+      "subDomain": "pragmatics-social-communication",
+      "needsReview": true
+    },
+    "asha.school.art.connected": {
+      "subDomain": "articulation-phonology"
+    },
+    "asha.school.art.multi": {
+      "subDomain": "articulation-phonology"
+    },
+    "asha.school.flu.strategy": {
+      "subDomain": "fluency"
+    },
+    "asha.school.narr.expos": {
+      "subDomain": "expressive-language"
+    },
+    "asha.school.narr.story": {
+      "subDomain": "expressive-language"
+    },
+    "asha.school.prag.persp": {
+      "subDomain": "pragmatics-social-communication"
+    },
+    "asha.school.prag.persuade": {
+      "subDomain": "pragmatics-social-communication"
+    },
+    "asha.school.prag.repair": {
+      "subDomain": "pragmatics-social-communication"
+    },
+    "asha.school.sem.figurative": {
+      "subDomain": "receptive-language",
+      "needsReview": true
+    },
+    "asha.school.sem.word": {
+      "subDomain": "expressive-language"
+    },
+    "asha.school.syn.cohesion": {
+      "subDomain": "expressive-language"
+    },
+    "asha.school.syn.complex": {
+      "subDomain": "expressive-language"
+    },
+    "asha.speech.1.blends": {
+      "subDomain": "articulation-phonology"
+    },
+    "asha.speech.1.grammar": {
+      "subDomain": "expressive-language"
+    },
+    "asha.speech.1.phonological-awareness": {
+      "subDomain": "articulation-phonology",
+      "needsReview": true
+    },
+    "asha.speech.10.discourse": {
+      "subDomain": "expressive-language"
+    },
+    "asha.speech.11.self-advocacy": {
+      "subDomain": "pragmatics-social-communication",
+      "needsReview": true
+    },
+    "asha.speech.12.professional": {
+      "subDomain": "pragmatics-social-communication",
+      "needsReview": true
+    },
+    "asha.speech.2.pragmatics": {
+      "subDomain": "pragmatics-social-communication"
+    },
+    "asha.speech.2.syllables": {
+      "subDomain": "articulation-phonology"
+    },
+    "asha.speech.2.vocabulary": {
+      "subDomain": "expressive-language",
+      "needsReview": true
+    },
+    "asha.speech.9.audience": {
+      "subDomain": "pragmatics-social-communication"
+    },
+    "asha.speech.k.phonological-awareness": {
+      "subDomain": "articulation-phonology",
+      "needsReview": true
+    },
+    "asha.speech.k.vocabulary": {
+      "subDomain": "expressive-language"
+    },
+    "prek.speech.take-turn": {
+      "subDomain": "pragmatics-social-communication"
+    }
+  }
+}

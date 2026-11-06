@@ -34,6 +34,12 @@ export interface InsertParentInAppOnceInput {
   link?: string | null;
   /** Stable per-event key, e.g. "payment_failed:in_123". */
   eventKey: string;
+  /**
+   * Localizable parameters for clients that recognize `template`
+   * (docs/onboarding/part-b-frontend-requests.md item 1); `title`/`body`
+   * stay the English fallbacks.
+   */
+  params?: Record<string, string> | null;
 }
 
 /** URL- and LIKE-safe marker form of the event key
@@ -54,11 +60,13 @@ export async function insertParentInAppNotificationOnce(
   const body = input.body.slice(0, 4000);
   const learnerId = input.learnerId ?? null;
 
+  const params = input.params && Object.keys(input.params).length > 0 ? JSON.stringify(input.params) : null;
+
   const result = await db.execute(sql`
     INSERT INTO parent_in_app_notifications
-      (parent_id, learner_id, category, template, title, body, link)
+      (parent_id, learner_id, category, template, title, body, link, params)
     SELECT ${input.parentId}::uuid, ${learnerId}::uuid, ${input.category}, ${input.template},
-           ${title}, ${body}, ${link}
+           ${title}, ${body}, ${link}, ${params}::jsonb
     WHERE NOT EXISTS (
       SELECT 1 FROM parent_in_app_notifications
       WHERE parent_id = ${input.parentId}::uuid

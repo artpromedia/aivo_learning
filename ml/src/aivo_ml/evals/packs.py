@@ -395,12 +395,16 @@ def _jsonl_rows(path: Path) -> list[tuple[str, str | None]]:
 def load_cell_references(
     repo_root: Path, cell: Mapping[str, str], *, registry_path: Path | None = None
 ) -> tuple[list[tuple[str, str | None]], dict[str, str]]:
-    """``([(passage, code | None)], file digests)`` for a cell, from the SAME
-    registry the curriculum-svc grounding provider serves
-    (``packages/content-pack/data/sources/grounding-registry.json``) — the
+    """``([(passage, code | None)], file digests)`` for a cell, from a
+    governed registry the curriculum-svc grounding provider serves — the
     qualification run judges against the passages the provider would supply,
-    never a parallel asset. Only ``cleared`` sources load here, exactly as
-    the provider refuses anything else."""
+    never a parallel asset. The default is the third-party registry
+    (``packages/content-pack/data/sources/grounding-registry.json``);
+    ``registry_path`` selects another governed registry — e.g. the
+    AIVO-owned one (``grounding-registry.aivo-owned.json``, cleared under
+    decision D-25, decided 2026-11-05) — mirroring the provider's
+    ``GROUNDING_REFERENCES_REGISTRY``. Only ``cleared`` sources load here,
+    exactly as the provider refuses anything else."""
     registry = registry_path if registry_path is not None else repo_root / GROUNDING_REGISTRY
     document = json.loads(registry.read_text(encoding="utf-8"))
     root = registry.parent

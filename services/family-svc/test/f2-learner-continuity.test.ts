@@ -151,7 +151,7 @@ async function seedWorld(db: any, opts: { coParentSeat?: boolean; learnerFramewo
       userId: learnerUserRow.id,
       parentId: parent.id,
       name,
-      dateOfBirth: new Date("2015-04-05T00:00:00Z"),
+      dateOfBirth: "2015-04-05",
       curriculumFramework: opts.learnerFramework === undefined ? "Common Core" : opts.learnerFramework,
     } as any)
     .returning();

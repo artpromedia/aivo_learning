@@ -20,8 +20,10 @@ import { e2eDbDataDir } from "./utils/db-namespace";
  *     `sha` field must match the deployed commit. Without E2E_BASE_URL the project self-skips.
  *
  * `webServer` boots apps/web from the repo root — UNLESS E2E_BASE_URL points the run at an
- * external deployment. The default is `next dev`; override with E2E_WEB_CMD (e.g. a prebuilt
- * `next start`). The PGlite data directory is resolved by `utils/db-namespace.ts`, which HONOURS
+ * external deployment. The default is `next dev --turbopack`; override with E2E_WEB_CMD (e.g. a
+ * prebuilt `next start`). Webpack dev hit Next's 80%-of-heap self-restart mid-lane in CI; cold
+ * local parent-session-review/w1-a11y runs peaked at 6.1–6.7 GB RSS and took 103–127 s on
+ * webpack versus 4.3 GB and 65–70 s on Turbopack. The PGlite data directory is resolved by `utils/db-namespace.ts`, which HONOURS
  * an explicit PGLITE_DATA_DIR or E2E_DB_NAMESPACE instead of pinning every invocation to one
  * fixed path; the server auto-migrates + seeds the demo tenant on first request, so the seeded
  * roster (liam, maya, …) is available in whichever namespace the invocation was given.
@@ -235,7 +237,7 @@ export default defineConfig({
   webServer: EXTERNAL_BASE
     ? undefined
     : {
-        command: process.env.E2E_WEB_CMD ?? "pnpm --filter @aivo/web dev",
+        command: process.env.E2E_WEB_CMD ?? "pnpm --filter @aivo/web exec next dev --turbopack",
         cwd: repoRoot,
         url: `${baseURL}/api/health`,
         reuseExistingServer: !process.env.CI,

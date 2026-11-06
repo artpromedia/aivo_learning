@@ -8,6 +8,11 @@
 import * as React from "react";
 import { ADAPTIVE_PROMISE_RELEASE_EVIDENCE, COVERAGE_MATRIX, MODEL_PROGRAM_TRUTH, coverageCounts, type ReleaseLabelState } from "@aivo/serving-coverage";
 
+const DEPENDENCY_STATE_LABELS: Record<string, string> = {
+  open: "Open",
+  done: "Done",
+};
+
 const STATE_TONE: Record<ReleaseLabelState, string> = {
   complete: "bg-emerald-50 text-emerald-700 border-emerald-200",
   passing: "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -50,7 +55,7 @@ export function ReleaseEvidencePanel() {
               <td className="py-1.5 pr-3 font-bold text-[#34313F]">{d.role}</td>
               <td className="py-1.5 pr-3 text-[#34313F]">{d.action}</td>
               <td className="py-1.5 pr-3 text-[#5E5A6E]">{d.receipt}</td>
-              <td className="py-1.5 pr-3">{d.state}</td>
+              <td className="py-1.5 pr-3">{DEPENDENCY_STATE_LABELS[d.state] ?? "Unknown"}</td>
             </tr>
           ))}
         </tbody>

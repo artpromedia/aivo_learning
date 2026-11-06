@@ -10,6 +10,11 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react-nativ
  */
 const learnerId = "l-disc";
 
+// COPPA ordering: these runs belong to an already-consented learner.
+jest.mock("@/lib/api", () => ({
+  ...jest.requireActual("@/lib/api"),
+  getConsentStatus: jest.fn().mockResolvedValue({ status: "success", data: { learnerId: "l", active: true, thirdPartyAi: false } }),
+}));
 jest.mock("@/lib/api/baseline-new", () => {
   const actual = jest.requireActual("@/lib/api/baseline-new");
   return {

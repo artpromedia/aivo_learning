@@ -342,7 +342,7 @@ export function VoiceExperience({
                   {goal.nextStep?.value ? <p className="mt-2 text-sm text-primary">{t("voice.nextStep", { step: goal.nextStep.value })}</p> : null}
                   {goal.workloadFit === "exceeds_capacity" ? <p className="mt-2 text-sm font-semibold text-amber-800">{t("voice.overBudget")}</p> : null}
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {goal.status !== "withdrawn" ? <Button className="min-h-12" size="sm" variant="secondary" onClick={() => { setEditingGoal(goal.id); setEditText(expressionText(goal.statement)); }}>{t("voice.changeWords")}</Button> : null}
+                    {goal.status === "withdrawn" ? null : <Button className="min-h-12" size="sm" variant="secondary" onClick={() => { setEditingGoal(goal.id); setEditText(expressionText(goal.statement)); }}>{t("voice.changeWords")}</Button>}
                   </div>
                 </>
               )}

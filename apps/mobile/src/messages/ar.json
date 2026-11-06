@@ -1693,5 +1693,33 @@
       "shareSkip": "المشاركة اختيارية دائمًا — لست مضطرًا أبدًا.",
       "share": "أريد التحدث مع شخص ما"
     }
+  },
+  "mobile": {
+    "pages": {
+      "gradebook": {
+        "statusUnknown": "الحالة غير متوفرة"
+      }
+    }
+  },
+  "continuity": {
+    "externalStatuses": {
+      "active": "نشط",
+      "committed": "تم التطبيق",
+      "dismissed": "تم التجاهل",
+      "ended": "انتهى",
+      "failed": "فشل",
+      "linked": "مرتبط",
+      "unavailable": "غير متوفر",
+      "unknown": "الحالة غير متوفرة"
+    }
+  },
+  "learningExperience": {
+    "recommendationReasons": {
+      "consecutive_incorrect_checks": "كانت عدة عمليات تحقق متتالية غير صحيحة",
+      "did_not_join": "لم ينضم إلى الجلسة",
+      "evidence_backed_misconception": "تشير الأدلة إلى وجود مفهوم خاطئ",
+      "no_check_in_evidence": "لا تُظهر عمليات التحقق أي مشاكل",
+      "unknown": "السبب غير متوفر"
+    }
   }
 }

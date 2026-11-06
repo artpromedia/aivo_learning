@@ -45,6 +45,14 @@ export const socialStudiesK12Depth: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "C3", code: "D2.His.1.K-2" }],
       prerequisites: [],
+      subDomain: "history",
+      universeRefs: ["u.social-studies.c3.d2-his-1-k-2"],
+      evidenceStatements: [
+        "Places three or more event cards on a timeline strip in the order the events happened",
+        "Tells or shows which event came first and which came last after sequencing",
+      ],
+      // Deliberate progression start: opens this graph's history strand.
+      entryPoint: true,
     },
     {
       id: "c3.depth.1.Geo.1",
@@ -54,6 +62,14 @@ export const socialStudiesK12Depth: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "C3", code: "D2.Geo.1.K-2" }],
       prerequisites: [],
+      subDomain: "geography-in-social-studies",
+      universeRefs: ["u.social-studies.c3.d2-geo-1-k-2"],
+      evidenceStatements: [
+        "Draws or builds a simple map of a familiar place with at least three labeled or pictured features",
+        "Places picture labels on the map spots that match where the real things are",
+      ],
+      // Deliberate progression start: opens this graph's geography strand.
+      entryPoint: true,
     },
     {
       id: "c3.depth.1.Eco.1",
@@ -64,6 +80,14 @@ export const socialStudiesK12Depth: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "C3", code: "D2.Eco.1.K-2" }],
       prerequisites: [],
+      subDomain: "economics",
+      universeRefs: ["u.social-studies.c3.d2-eco-1-k-2"],
+      evidenceStatements: [
+        "Shows what to do when there are fewer items than people, such as sharing or taking turns, in an acted-out scenario",
+        "Tells or selects why a choice was needed when not everyone could have one",
+      ],
+      // Deliberate progression start: opens this graph's economics strand.
+      entryPoint: true,
     },
 
     // ---- Grade 2 ----
@@ -76,6 +100,14 @@ export const socialStudiesK12Depth: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "C3", code: "D2.Civ.1.K-2" }],
       prerequisites: [],
+      subDomain: "civics",
+      universeRefs: ["u.social-studies.c3.d2-civ-1-k-2"],
+      evidenceStatements: [
+        "Matches people in authority, like teacher, principal, and crossing guard, to the job each is responsible for",
+        "Tells or shows which person to go to for a named problem at school, and why that person",
+      ],
+      // Deliberate progression start: opens this graph's civics strand.
+      entryPoint: true,
     },
     {
       id: "c3.depth.2.His.2",
@@ -86,6 +118,12 @@ export const socialStudiesK12Depth: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "C3", code: "D2.His.2.K-2" }],
       prerequisites: ["c3.depth.1.His.1"],
+      subDomain: "history",
+      universeRefs: ["u.social-studies.c3.d2-his-2-k-2"],
+      evidenceStatements: [
+        "Sorts then-and-now picture pairs for school, travel, and communication and names one difference",
+        "Tells or shows one thing from daily life that has stayed the same from long ago to today",
+      ],
     },
     {
       id: "c3.depth.2.Geo.2",
@@ -96,6 +134,12 @@ export const socialStudiesK12Depth: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "C3", code: "D2.Geo.2.K-2" }],
       prerequisites: ["c3.depth.1.Geo.1"],
+      subDomain: "geography-in-social-studies",
+      universeRefs: ["u.social-studies.c3.d2-geo-2-k-2"],
+      evidenceStatements: [
+        "Uses a map or globe together with a photograph to tell or show two things about a named place",
+        "Finds the same place on a map and in a photo and points to one feature both show",
+      ],
     },
   ],
 };

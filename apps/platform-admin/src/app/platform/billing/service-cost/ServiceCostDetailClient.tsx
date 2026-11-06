@@ -89,6 +89,23 @@ export function serviceCostReconciliationStatusLabel(
   return labels[status];
 }
 
+/** Reason codes billing-svc records on denominators and reconciliation lines (service-cost read model / reconcile). */
+const SERVICE_COST_REASON_KEYS: Record<string, string> = {
+  denominator_not_computed: "denominatorNotComputed",
+  denominator_zero: "denominatorZero",
+  cost_incomplete: "costIncomplete",
+  no_provider_record: "noProviderRecord",
+  provider_record_not_tenant_attributed: "providerRecordNotTenantAttributed",
+  cohort_membership_not_declared: "cohortMembershipNotDeclared",
+  fx_rate_not_declared: "fxRateNotDeclared",
+  ledger_table_missing: "ledgerTableMissing",
+};
+
+export function serviceCostReasonLabel(reason: string | null | undefined, t: (key: string) => string) {
+  const key = reason ? SERVICE_COST_REASON_KEYS[reason] : undefined;
+  return key ? t(`reasons.${key}`) : t("reasons.unknown");
+}
+
 export function serviceCostReconciliationLineStatusLabel(
   status: NonNullable<ServiceCostDetailResponse["reconciliation"]>["lines"][number]["status"],
   t: (key: string) => string,
@@ -271,6 +288,7 @@ export function ServiceCostDetailClient({ periodId, canManage }: { periodId: str
   }
 
   const { period, components, revenue, reconciliation } = detail;
+  const periodClosed = period.status === "closed";
   const isPending = components.some((component) => component.valueStatus === "pending" || component.valueStatus === "unavailable") ||
     revenue.some((item) => item.valueStatus === "pending" || item.valueStatus === "unavailable");
   const formatted = (amount: number | null) => <Value amount={amount} currency={period.currency} locale={locale} t={t} />;
@@ -293,7 +311,7 @@ export function ServiceCostDetailClient({ periodId, canManage }: { periodId: str
           <p className="text-sm text-slate-600"><Badge tone={period.status === "open" ? "info" : "ok"}>{serviceCostPeriodStatusLabel(period.status, t)}</Badge> · {period.currency} · {t("version")} {period.version}</p>
         </div>
         {!canManage && <ReadOnlyPill />}
-        {canManage && period.status !== "closed" && (
+        {canManage && !periodClosed && (
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={busy || loading || stale} onClick={() => review("collect", () => collectServiceCost(periodId, period.version), "collected")} className="rounded-lg bg-aivo-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? t("pending") : t("collect")}</button>
             <button type="button" disabled={busy || loading || stale} onClick={() => review("collectRevenue", () => collectServiceCostRevenue(periodId, period.version), "revenueCollected")} className="rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50">{t("collectRevenue")}</button>
@@ -335,13 +353,14 @@ export function ServiceCostDetailClient({ periodId, canManage }: { periodId: str
           <section className="grid gap-3 md:grid-cols-2">
             {[["perActiveLearner", readModel.perActiveLearner], ["perCompletedValidSession", readModel.perCompletedValidSession]].map(([key, d]) => {
               const denominator = d as ServiceCostReadModel["perActiveLearner"];
+              const denominatorReason = denominator.reason ?? null;
               return <article key={key as string} className="rounded-xl border border-slate-200 bg-white p-4">
                 <h3 className="font-bold">{t(key as string)}</h3>
                 <p className="mt-2 text-sm">{denominator.definition}</p>
                 <p className="text-xs text-slate-500">{t("version")}: {denominator.version}</p>
                 <p className="mt-2 text-sm">{t("denominator")}: {denominator.denominator ?? t("notAvailable")}</p>
                 <p className="text-sm">{t("value")}: {costUnavailable ? t("notAvailable") : formatted(denominator.valueMinor)} · {statusLabel(costUnavailable ? "unavailable" : denominator.status)}</p>
-                {denominator.reason && <p className="text-xs text-slate-500">{t("reason")}: {denominator.reason}</p>}
+                {denominatorReason && <p className="text-xs text-slate-500">{t("reason")}: {serviceCostReasonLabel(denominatorReason, t)}</p>}
               </article>;
             })}
           </section>
@@ -363,7 +382,7 @@ export function ServiceCostDetailClient({ periodId, canManage }: { periodId: str
                 {item.fxProvenance && <pre className="mt-2 overflow-x-auto text-xs">{JSON.stringify(item.fxProvenance)}</pre>}
               </li>)}</ul>}
           </section>
-          {canManage && period.status !== "closed" && (
+          {canManage && !periodClosed && (
             <details className="rounded-xl border border-slate-200 bg-white p-4">
               <summary className="cursor-pointer font-semibold">{t("addManualComponents")}</summary>
               <form className="mt-3 grid gap-3 md:grid-cols-2" action={async (form) => submitManualComponent(form)}>
@@ -381,11 +400,14 @@ export function ServiceCostDetailClient({ periodId, canManage }: { periodId: str
             <h3 className="font-bold">{t("reconciliation")}</h3>
             {!reconciliation ? <p className="mt-2 text-sm">{t("noReconciliation")}</p> : <>
               <p className="mt-2 text-sm">{serviceCostReconciliationStatusLabel(reconciliation.status, t)} · {t("run")} {reconciliation.runNo} · {t("toleranceBps")}: {reconciliation.toleranceBps}</p>
-              {reconciliation.lines.map((line, index) => <div key={`${line.provider}-${index}`} className="mt-2 rounded-lg border p-3 text-sm">
-                <strong>{line.provider}</strong> · {serviceCostReconciliationLineStatusLabel(line.status, t)}
-                <div>{t("recorded")}: {formatted(line.recordedMinor)} · {t("ledger")}: {formatted(line.ledgerMinor)} · {t("variance")}: {formatted(line.varianceMinor)}</div>
-                {line.reason && <div>{t("reason")}: {line.reason}</div>}
-              </div>)}
+              {reconciliation.lines.map((line, index) => {
+                const lineReason = line.reason ?? null;
+                return <div key={`${line.provider}-${index}`} className="mt-2 rounded-lg border p-3 text-sm">
+                  <strong>{line.provider}</strong> · {serviceCostReconciliationLineStatusLabel(line.status, t)}
+                  <div>{t("recorded")}: {formatted(line.recordedMinor)} · {t("ledger")}: {formatted(line.ledgerMinor)} · {t("variance")}: {formatted(line.varianceMinor)}</div>
+                  {lineReason && <div>{t("reason")}: {serviceCostReasonLabel(lineReason, t)}</div>}
+                </div>;
+              })}
             </>}
           </section>
           <section className="rounded-xl border border-slate-200 bg-white p-4">

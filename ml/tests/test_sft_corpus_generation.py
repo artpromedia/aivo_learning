@@ -168,11 +168,20 @@ def test_only_documented_holds_remain(corpus):
 
     holds = corpus.coverage.holds
     assert holds, "the priority curricula without crosswalks must be HOLD, never silently PASS"
-    assert {h.dimension for h in holds} <= {"curriculum", "tutor_band_interaction"}, [
+    assert {h.dimension for h in holds} <= {"curriculum", "tutor_band", "tutor_band_interaction"}, [
         (h.dimension, h.key, h.count, h.minimum) for h in holds
     ]
     held = {h.key.split("/")[0] for h in holds if h.dimension == "curriculum"}
     assert held == {"gb-eng-dfe:nc-2014", "ng-nerdc:unspecified", "ae-moe:unspecified"}
+    # A whole band may be HOLD only when the catalogue covers it but no seed
+    # scenario serves it (e.g. echo/k-2 after the speech K-2 skills entered
+    # the exported catalogue): required but unserved, stated as such.
+    band_holds = [h for h in holds if h.dimension == "tutor_band"]
+    for h in band_holds:
+        tutor, band = h.key.split("/")
+        assert h.reason == "authoring gap: no seed scenarios authored for this tutor band", h
+        assert not corpus.bundle.scenarios_for(tutor, band), h
+    unserved_bands = {tuple(h.key.split("/")) for h in band_holds}
     gaps = [h for h in holds if h.dimension == "tutor_band_interaction"]
     assert gaps, "authoring gaps are required cells below minimum: HOLD, not NOT_APPLICABLE"
     verifiable = _verifiable_cells(corpus.bundle, verifier_sids())
@@ -189,7 +198,10 @@ def test_only_documented_holds_remain(corpus):
         elif interaction == "misconception_diagnosis":
             assert (tutor, band) not in bound, h
         else:
-            raise AssertionError(f"unexpected authoring-gap slice {h}")
+            # Any other interaction may hold only inside an unserved band,
+            # carrying that band's own gap reason.
+            assert (tutor, band) in unserved_bands, h
+            assert h.reason == "authoring gap: no seed scenarios authored for this tutor band", h
     for h in holds:
         assert h.reason, h.key
     assert corpus.coverage.status == "HOLD"
@@ -208,7 +220,13 @@ def test_every_not_applicable_slice_names_its_reason(corpus):
         assert s.reason and allowed.match(s.reason), s
         assert not s.reason.startswith("authoring gap"), s
         assert s.minimum == 0, s
-    assert any(s.key == "echo/k-2" for s in na), "speech has no K-2 catalogue skills"
+    # echo/k-2 left this set when the speech K-2 skills entered the exported
+    # catalogue (the export staleness fix): the band is REQUIRED now, and with
+    # no seed scenarios authored yet it is a documented HOLD, never NA.
+    assert not any(s.key == "echo/k-2" for s in na)
+    assert any(
+        h.dimension == "tutor_band" and h.key == "echo/k-2" for h in corpus.coverage.holds
+    ), "echo/k-2 must be a stated HOLD until speech K-2 seed scenarios are authored"
 
 
 def _wrong_regex(template: str) -> re.Pattern[str]:

@@ -28,6 +28,11 @@ const learnerId = "l-ada";
 // exact pair the defect was reported against. The factory re-implements the
 // tiny pure helpers verbatim (jest.mock is hoisted; it must not close over
 // imports).
+// COPPA ordering: these runs belong to an already-consented learner.
+jest.mock("@/lib/api", () => ({
+  ...jest.requireActual("@/lib/api"),
+  getConsentStatus: jest.fn().mockResolvedValue({ status: "success", data: { learnerId: "l", active: true, thirdPartyAi: false } }),
+}));
 jest.mock("@/lib/assessment/instrument", () => {
   const ASSESSMENT_SECTIONS = [
     { key: "communicationMode", questions: [{ id: "mode", labelKey: "q", helper: "pickClosest", multi: false, icons: false, opts: ["verbal", "aac_device"] }] },

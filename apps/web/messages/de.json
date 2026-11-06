@@ -1003,7 +1003,9 @@
       "terms": "Ich akzeptiere die <termsLink>Nutzungsbedingungen</termsLink> und die <privacyLink>Datenschutzerklärung</privacyLink>.",
       "guardianAttest": "Ich bin Elternteil oder Erziehungsberechtigte:r, mindestens 18 Jahre alt, und richte Aivo für meine Familie ein.",
       "childDataNote": "Als Nächstes fragen wir nach Ihrem Kind — seine Angaben bleiben sicher in Aivo und landen nie in Ihrem Anmeldeprofil.",
-      "cta": "Weiter"
+      "cta": "Weiter",
+      "confirmSaveError": "Ihre Zustimmung konnte gerade nicht gespeichert werden. Es ist nichts verloren gegangen — bitte versuchen Sie es erneut.",
+      "confirmFailed": "Ihre Bestätigungen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut."
     },
     "context": {
       "multiTitle": "Wie möchten Sie sich heute anmelden?",
@@ -1233,7 +1235,50 @@
       "gradeRequired": "Wählen Sie die Klasse Ihres Kindes, um fortzufahren.",
       "iepUnsureTitle": "Was ist ein IEP oder 504-Plan?",
       "iepUnsureBody": "Das ist ein schriftlicher Förderplan der Schule Ihres Kindes, der Hilfen wie mehr Zeit, einen ruhigen Platz oder Vorlesen auflistet. Wenn Sie unsicher sind, ist das in Ordnung. Sie können ihn später hinzufügen, und nichts wird verwendet, bevor Sie es prüfen.",
-      "iepYesNext": "Danke. Sie können den IEP oder 504-Plan im Schritt „Offizielle Unterlagen“ hochladen und prüfen jedes Detail, bevor es verwendet wird."
+      "iepYesNext": "Danke. Sie können den IEP oder 504-Plan im Schritt „Offizielle Unterlagen“ hochladen und prüfen jedes Detail, bevor es verwendet wird.",
+      "dobLabel": "Geburtsdatum",
+      "dobWhy": "Wir nutzen es, um die passende Klassenstufe vorzuschlagen und altersabhängige Schutzmaßnahmen anzuwenden. Nur Sie und das von Ihnen eingeladene Familienteam können es sehen.",
+      "dobRequired": "Bitte geben Sie das Geburtsdatum Ihres Kindes ein.",
+      "dobFuture": "Das Geburtsdatum kann nicht in der Zukunft liegen.",
+      "dobTooYoung": "Aivo begleitet Lernende ab 2 Jahren.",
+      "dobTooOld": "Aivo begleitet Lernende bis 22 Jahre.",
+      "gradeFromDobHint": "Geben Sie oben Geburtsdatum und Postleitzahl ein, dann schlagen wir die Klassenstufe vor.",
+      "suggestLoading": "Stichtag für Ihre Region wird geprüft…",
+      "suggestLikely": "{name} ist dieses Schuljahr wahrscheinlich in {grade}.",
+      "suggestNearCutoff": "Der Geburtstag von {name} liegt nah am Stichtag Ihrer Region, daher kommen beide Klassenstufen infrage. Wählen Sie eine:",
+      "suggestCheckNote": "Bitte prüfen: Für den angegebenen Ort liegt uns kein belegter Stichtag vor.",
+      "suggestDistrictNote": "Die Bezirke Ihres Bundesstaats können einen anderen Stichtag verwenden — fragen Sie im Zweifel bei der Schule nach.",
+      "suggestTooYoung": "{name} ist jünger als die meisten Kita-Kinder. Wir beginnen mit der Kita-Stufe.",
+      "suggestPastGrade12": "{name} ist über die üblichen Klassenstufen hinaus. Wählen Sie Inhalte der Klasse 12 oder den Übergangsweg.",
+      "transitionTrack": "Übergang (18–22)",
+      "transitionNote": "Die Lektionen nutzen Inhalte der Klasse 12. Passende Ziele legen Sie in der folgenden Einschätzung fest.",
+      "suggestConfirm": "{grade} bestätigen",
+      "suggestConfirmed": "{grade} ✓",
+      "suggestChange": "Ändern",
+      "useSuggested": "Vorgeschlagene Klassenstufe verwenden ({grade})",
+      "overrideNote": "Das weicht etwas von dem ab, was das Geburtsdatum nahelegt — kein Problem, Sie kennen {name} am besten.",
+      "yourLearner": "Ihr Kind",
+      "dobDay": "Tag",
+      "dobMonth": "Monat",
+      "dobYear": "Jahr",
+      "dobDayPlaceholder": "TT",
+      "dobYearPlaceholder": "JJJJ",
+      "dobMonthPlaceholder": "Monat wählen",
+      "dobInvalid": "Prüfen Sie das Datum. Es muss ein echter Tag in der Vergangenheit sein.",
+      "gradeAfterDob": "Geben Sie das Geburtsdatum und Ihren Wohnort ein, dann schlagen wir die Klassenstufe vor.",
+      "gradeSuggestionLoading": "Übliche Klassenstufe wird ermittelt…",
+      "gradeSuggestion": "{name} ist in diesem Schuljahr ({schoolYear}) wahrscheinlich in {grade}.",
+      "gradeConfirm": "Ja, das stimmt",
+      "gradeChange": "Klassenstufe ändern",
+      "gradeNearCutoff": "Der Geburtstag von {name} liegt nahe am Einschulungsstichtag, daher kommen beide Klassenstufen infrage. Wählen Sie die richtige.",
+      "gradeCheckNote": "Bitte prüfen Sie das. Schulen in Ihrer Nähe nutzen eventuell einen anderen Stichtag.",
+      "gradeTooYoungNote": "{name} ist jünger als die meisten Vorschulkinder. Sie können trotzdem mit der Vorschule beginnen.",
+      "gradePastTwelveNote": "{name} hat das übliche Alter der 12. Klasse überschritten. Die 12. Klasse ist die nächstliegende Stufe, die wir anbieten.",
+      "gradeFarNote": "Kein Problem. Viele Kinder sind in einer anderen Klassenstufe, als ihr Alter vermuten lässt.",
+      "gradeSuggestionFailed": "Wir konnten gerade keine Klassenstufe vorschlagen. Wählen Sie die Klassenstufe von {name}.",
+      "gradeBackToSuggestion": "Vorgeschlagene Klassenstufe verwenden ({grade})",
+      "correctionsNotApplied": "{name} wurde hinzugefügt, aber Ihre letzten Änderungen wurden nicht gespeichert.",
+      "correctionsFix": "Angaben zu {name} prüfen"
     },
     "assessment": {
       "sections": {
@@ -1723,7 +1768,8 @@
       "summaryFirstPaidNote": "— bezahlte:r Lernende:r {position}",
       "summaryDiscountAuto": "wird automatisch nach Haushaltsposition angewendet",
       "summaryTotalLabel": "Monatssumme deines Haushalts",
-      "ladderBody": "{name} ist ein Kind mit einem eigenen Abo. Füge später weitere Lernende hinzu — jede:r spart automatisch mehr, auf den Preis des eigenen Tarifs:"
+      "ladderBody": "{name} ist ein Kind mit einem eigenen Abo. Füge später weitere Lernende hinzu — jede:r spart automatisch mehr, auf den Preis des eigenen Tarifs:",
+      "freeErrContinueNote": "Sie können jetzt ohne bestätigten Tarif weitermachen und später unter Einstellungen → Abrechnung einen auswählen."
     },
     "school": {
       "title": "Wo geht {name} zur Schule?",
@@ -1855,7 +1901,8 @@
       "preparationRunning": "Wir bereiten diese Lektion vor",
       "preparationReady": "Diese Lektion ist verfügbar",
       "preparationFailed": "Wir konnten diese Lektion nicht vorbereiten",
-      "preparationOutdated": "Die Einrichtung dieser Lektion muss aktualisiert werden"
+      "preparationOutdated": "Die Einrichtung dieser Lektion muss aktualisiert werden",
+      "placementDeferred": "Wir starten vorerst auf deiner Klassenstufe — dein genau passendes Niveau finden wir später"
     },
     "topicIntake": {
       "title": "Was möchtest du lernen?",
@@ -3599,7 +3646,10 @@
       "savedWorkBack": "Zurück zu den Stufen",
       "savedWorkKeepSaved": "Deine Arbeit ist gespeichert.",
       "savedWorkTryUpdated": "Deine Arbeit ist gespeichert. Du kannst die aktualisierte Lektion ausprobieren.",
-      "savedWorkTeacherReview": "Deine Arbeit ist gespeichert. Eine Lehrkraft schaut sie sich an."
+      "savedWorkTeacherReview": "Deine Arbeit ist gespeichert. Eine Lehrkraft schaut sie sich an.",
+      "placementDeferred": {
+        "note": "Fangen wir hier an. Dein genau passendes Niveau finden wir etwas später."
+      }
     },
     "scratchPad": {
       "toolbarLabel": "Zeichenwerkzeuge",
@@ -4718,7 +4768,26 @@
       "greetingMorningNoName": "Guten Morgen",
       "greetingAfternoonNoName": "Guten Tag",
       "greetingEveningNoName": "Guten Abend",
-      "aLearner": "eine lernende Person"
+      "aLearner": "eine lernende Person",
+      "gradeConfirm": {
+        "title": "Eine kurze Prüfung für {name}",
+        "bodyDob": "Fügen Sie das Geburtsdatum von {name} hinzu und bestätigen Sie die Klassenstufe. Das hilft uns, das passende Niveau vorzuschlagen und altersabhängige Schutzmaßnahmen anzuwenden — der Unterricht läuft in jedem Fall weiter.",
+        "bodyGrade": "Bitte bestätigen Sie die Klassenstufe von {name} für dieses Schuljahr. Der Unterricht läuft in jedem Fall weiter.",
+        "gradePlaceholder": "Klassenstufe wählen",
+        "save": "Speichern",
+        "saving": "Wird gespeichert…",
+        "later": "Später",
+        "error": "Speichern fehlgeschlagen — bitte erneut versuchen."
+      },
+      "learnerDetails": {
+        "dobTitle": "Geburtsdatum von {name} hinzufügen",
+        "gradeTitle": "Klassenstufe von {name} prüfen",
+        "dobBody": "Wir nutzen es, um die passende Klassenstufe vorzuschlagen. Es bleibt privat in Ihrer Familie.",
+        "gradeBody": "Bestätigen Sie die Klassenstufe, damit die Lektionen zum Unterricht von {name} passen.",
+        "dobCta": "Geburtsdatum hinzufügen",
+        "gradeCta": "Klassenstufe prüfen",
+        "later": "Nicht jetzt"
+      }
     },
     "calendar": {
       "added": "Zu deinem Kalender hinzugefügt.",
@@ -4946,8 +5015,14 @@
         "nameRequired": "Bitte geben Sie einen Namen ein.",
         "save": "Änderungen speichern",
         "saving": "Wird gespeichert…",
-        "subtitle": "Aktualisieren Sie den Namen oder die Klassenstufe Ihres Lernenden.",
-        "title": "Profil bearbeiten"
+        "subtitle": "Aktualisieren Sie Name, Geburtsdatum oder Klassenstufe Ihres Kindes.",
+        "title": "Profil bearbeiten",
+        "dobMissing": "Fügen Sie das Geburtsdatum hinzu, damit wir die passende Klassenstufe vorschlagen und altersabhängige Schutzmaßnahmen anwenden können.",
+        "dobOnFile": "Das Geburtsdatum ist hinterlegt. Geben Sie nur zum Korrigieren ein Datum ein.",
+        "gradeConfirmHint": "Bitte bestätigen Sie die Klassenstufe — sie stammt aus einer älteren Einrichtung.",
+        "dateRefused": "Dieses Geburtsdatum wurde nicht akzeptiert — bitte prüfen und erneut versuchen.",
+        "gradeRefused": "Diese Klassenstufe wurde nicht akzeptiert — wählen Sie eine aus der Liste.",
+        "dobKeep": "Lassen Sie das Geburtsdatum leer, um das gespeicherte zu behalten."
       },
       "editProfile": "Profil bearbeiten",
       "gradebook": {
@@ -5223,7 +5298,8 @@
       "amendedToastNoValue": "Ihre Anpassung wurde genehmigt und auf den Plan von {learner} angewendet",
       "open": "Öffnen: {text}",
       "notice": "Hinweis",
-      "markReadFailed": "Konnte nicht als gelesen markiert werden"
+      "markReadFailed": "Konnte nicht als gelesen markiert werden",
+      "changeGrade": "Klassenstufe ändern"
     },
     "privacy": {
       "active": "aktiv",
@@ -9024,7 +9100,12 @@
       "cancel": "Abbrechen",
       "empty": "Noch keine adaptiven Aufgaben.",
       "withdrawn": "Zurückgezogen",
-      "changedBy": "von {teacher}"
+      "changedBy": "von {teacher}",
+      "errors": {
+        "conflict": "Diese Zuweisung hat sich seit dem Öffnen geändert. Neu laden und erneut versuchen.",
+        "notFound": "Diese Zuweisung ist nicht mehr verfügbar.",
+        "generic": "Die Änderung konnte nicht gespeichert werden. Bitte erneut versuchen."
+      }
     },
     "reviewQueue": {
       "title": "Zu prüfende Antworten",
@@ -17864,7 +17945,13 @@
       "objectivesCount": "{count} Lernziele",
       "previousVersionHint": "Die vorherige Version {title} kann erneut veröffentlicht werden, um zurückzusetzen.",
       "noDistrictIds": "Für die Lernenden dieses Mandanten wurde noch keine Bezirks-Identität gefunden.",
-      "unassignedSchool": "Keine Schule"
+      "unassignedSchool": "Keine Schule",
+      "assignStatus": {
+        "active": "Aktiv",
+        "scheduled": "Geplant",
+        "ended": "Beendet",
+        "unknown": "Unbekannt"
+      }
     },
     "baselinePolicies": {
       "title": "Baseline-Richtlinien",
@@ -28835,7 +28922,12 @@
         "accommodationNote": "Immer aktiv und nie als Hilfe gezählt: {list}.",
         "supportedNote": "Zählt als mit Hilfe, nicht als eigenständig.",
         "uncertain": "Noch unsicher",
-        "noneUncertain": "Nichts aus dieser Lektion ist als unsicher markiert."
+        "noneUncertain": "Nichts aus dieser Lektion ist als unsicher markiert.",
+        "uncertainReason": {
+          "regressed": "ein späteres, schwächeres Ergebnis hat das Vertrauen gesenkt — AIVO prüft erneut, bevor es sich darauf stützt",
+          "fewObservations": "weniger Beobachtungen, als die Richtlinie verlangt",
+          "mixed": "die Ergebnisse sind gemischt; es sind mehr selbstständige Aufgaben nötig"
+        }
       },
       "next": {
         "heading": "Was Aivo als Nächstes ändert — und warum",
@@ -28903,7 +28995,8 @@
           "approved": "Freigegebene Aufgabe",
           "notApproved": "Kein freigegebener Lehrplaninhalt (Status: {status})"
         },
-        "note": "Aus den vom Server gespeicherten Antwortbelegen. Eine richtige Form zu wählen ist nicht dasselbe, wie sie in einem neuen Satz zu verwenden. Dies ist keine Diagnose und ändert für sich allein keinen Plan."
+        "note": "Aus den vom Server gespeicherten Antwortbelegen. Eine richtige Form zu wählen ist nicht dasselbe, wie sie in einem neuen Satz zu verwenden. Dies ist keine Diagnose und ändert für sich allein keinen Plan.",
+        "unknown": "Nicht erkannt"
       },
       "lasting": {
         "heading": "Bleibend vs. erledigt",
@@ -29912,6 +30005,24 @@
       "availabilityStatuses": {
         "available": "Verfügbar",
         "on_leave": "Abwesend"
+      },
+      "eventKinds": {
+        "created": "Fall erstellt",
+        "assigned": "Zugewiesen",
+        "reassigned": "Neu zugewiesen",
+        "deadline_set": "Prüffrist gesetzt",
+        "acknowledged": "Bestätigt",
+        "action_recorded": "Maßnahme erfasst",
+        "outcome_recorded": "Ergebnis erfasst",
+        "handoff": "Übergeben",
+        "escalated": "Eskaliert",
+        "resolved": "Gelöst",
+        "closed": "Geschlossen",
+        "reopened": "Wieder geöffnet",
+        "reviewer_unavailable": "Prüfer nicht verfügbar",
+        "safe_policy_applied": "Sicherheitsrichtlinie angewendet",
+        "signal_merged": "Signal zusammengeführt",
+        "unknown": "Fallereignis"
       }
     },
     "title": "Supportfälle",
@@ -30739,7 +30850,20 @@
         "stale": "Möglicherweise nicht aktuell",
         "unavailable": "Noch nicht genug Informationen"
       },
-      "classLiveTitle": "Deine Klasse ist live"
+      "classLiveTitle": "Deine Klasse ist live",
+      "assignmentStatusValues": {
+        "active": "Aktiv",
+        "withdrawn": "Zurückgezogen",
+        "archived": "Archiviert",
+        "unknown": "Unbekannt"
+      },
+      "recommendationReasons": {
+        "consecutive_incorrect_checks": "Mehrere Überprüfungen hintereinander waren falsch.",
+        "did_not_join": "Der Lernende ist dieser Sitzung nicht beigetreten.",
+        "evidence_backed_misconception": "Die Belege deuten auf ein gemeinsames Missverständnis hin.",
+        "no_check_in_evidence": "Keine Überprüfung ergab Bedenken.",
+        "unknown": "Auf Grundlage der Belege dieser Sitzung."
+      }
     },
     "offline": {
       "title": "Lektionen herunterladen",

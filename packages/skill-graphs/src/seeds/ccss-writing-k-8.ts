@@ -38,6 +38,15 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "K",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "K.W.1" }],
       prerequisites: [],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-k-1"],
+      evidenceStatements: [
+        "Produces an opinion piece about a named topic or book by drawing, dictating, writing, or assembling pictures and words",
+        "States or shows what they think about the topic, such as liking or not liking it, with a preference word",
+      ],
+      // K12-2 annotation: deliberate progression start for the opinion
+      // strand (no id/title/description/frameworkRefs/prereq changes).
+      entryPoint: true,
     },
     {
       id: "ccss-writing.K.W.3",
@@ -48,6 +57,15 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "K",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "K.W.3" }],
       prerequisites: [],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-k-3"],
+      evidenceStatements: [
+        "Narrates a real event by drawing, dictating, writing, or sequencing picture cards in the order it happened",
+        "Adds a reaction to what happened, by telling, selecting a feeling word, or drawing",
+      ],
+      // K12-2 annotation: deliberate progression start for the narrative
+      // strand.
+      entryPoint: true,
     },
 
     // ---- Grade 1 ----
@@ -59,6 +77,17 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "1.W.2" }],
       prerequisites: [],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-1-2"],
+      evidenceStatements: [
+        "Writes, dictates, or assembles a piece that names a topic and gives at least two facts about it",
+        "Closes the piece with an ending sentence or phrase about the topic",
+      ],
+      // K12-2 annotation: graph-local entry point — the informative
+      // progression's K step (W.K.2) is a K12-2 draft skill in the
+      // k12w1-writing-k-8 graph, which this attested graph cannot
+      // reference (see sme-review-writing.md).
+      entryPoint: true,
     },
     {
       id: "ccss-writing.1.W.5",
@@ -68,6 +97,12 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "1.W.5" }],
       prerequisites: ["ccss-writing.K.W.1"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-1-5"],
+      evidenceStatements: [
+        "After hearing a peer's or adult's question or suggestion, adds a detail or word that strengthens the draft",
+        "Keeps the piece focused on its topic, revising a part that wanders, with support",
+      ],
     },
 
     // ---- Grade 2 ----
@@ -80,6 +115,12 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "2.W.1" }],
       prerequisites: ["ccss-writing.1.W.2"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-2-1"],
+      evidenceStatements: [
+        "Writes, types, or dictates an opinion piece that names its topic or book, states an opinion, and gives supporting reasons",
+        "Joins the opinion and reasons with linking words such as because and also, and ends with a concluding sentence",
+      ],
     },
     {
       id: "ccss-writing.2.W.3",
@@ -90,6 +131,12 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "2.W.3" }],
       prerequisites: ["ccss-writing.K.W.3"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-2-3"],
+      evidenceStatements: [
+        "Writes, types, or dictates a story about one elaborated event or a short series, in the order it happened",
+        "Includes details about actions, thoughts, and feelings, uses time-order words, and closes the story",
+      ],
     },
 
     // ---- Grade 3 ----
@@ -102,6 +149,12 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "3.W.4" }],
       prerequisites: ["ccss-writing.2.W.1"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-3-4"],
+      evidenceStatements: [
+        "With adult guidance, produces a piece whose development and organization match the given task and purpose",
+        "Adjusts a draft's structure or level of detail when the task or intended reader changes",
+      ],
     },
 
     // ---- Grade 4 ----
@@ -113,6 +166,16 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "4.W.2" }],
       prerequisites: ["ccss-writing.1.W.2"],
+      subDomain: "informative",
+      // Parent extension: the attested description ("groups related
+      // facts and includes a closing") honestly covers the umbrella and
+      // letter e (concluding statement tied to the information); letters
+      // a-d are K12-2 draft skills in k12w1-writing-k-8.
+      universeRefs: ["u.writing.ccss.w-4-2", "u.writing.ccss.w-4-2e"],
+      evidenceStatements: [
+        "Writes an article that keeps related facts grouped together in paragraphs",
+        "Closes with a concluding statement or section tied to the information the article presented",
+      ],
     },
     {
       id: "ccss-writing.4.W.5",
@@ -122,6 +185,12 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "4.W.5" }],
       prerequisites: ["ccss-writing.1.W.5"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-4-5"],
+      evidenceStatements: [
+        "Plans a piece before drafting, then revises it with guidance and support from peers and adults",
+        "Edits the revised draft for clarity in a distinct pass, acting on specific feedback",
+      ],
     },
 
     // ---- Grade 5 ----
@@ -134,6 +203,17 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "5",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "5.W.1" }],
       prerequisites: ["ccss-writing.2.W.1"],
+      subDomain: "opinion-argument",
+      // Parent extension: the attested description ("groups my reasons
+      // logically and supports them with facts") honestly covers the
+      // umbrella plus letters a (logically grouped structure) and b
+      // (reasons backed by facts, in order); letters c and d are K12-2
+      // draft skills in k12w1-writing-k-8.
+      universeRefs: ["u.writing.ccss.w-5-1", "u.writing.ccss.w-5-1a", "u.writing.ccss.w-5-1b"],
+      evidenceStatements: [
+        "Introduces a topic or text, states an opinion, and organizes the reasons into logical groups",
+        "Orders the reasons deliberately and backs each with facts and details",
+      ],
     },
 
     // ---- Grade 6 ----
@@ -146,6 +226,17 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "6",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "6.W.2" }],
       prerequisites: ["ccss-writing.4.W.2"],
+      subDomain: "informative",
+      // Parent extension: the attested description ("uses facts,
+      // definitions, and quotations from sources") honestly covers the
+      // umbrella and letter b (develop with relevant facts, definitions,
+      // details, quotations); letters a, c, d, e, f are K12-2 draft
+      // skills in k12w1-writing-k-8.
+      universeRefs: ["u.writing.ccss.w-6-2", "u.writing.ccss.w-6-2b"],
+      evidenceStatements: [
+        "Writes a clear, organized informative piece developing its topic with relevant facts, definitions, concrete details, and quotations",
+        "Draws that development from sources, keeping each piece of information relevant to its section",
+      ],
     },
     {
       id: "ccss-writing.6.W.9",
@@ -155,6 +246,17 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "6",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "6.W.9" }],
       prerequisites: [],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-6-9"],
+      evidenceStatements: [
+        "Draws evidence from literary or informational texts to support written analysis, reflection, or research",
+        "Ties each piece of cited evidence to the specific idea it supports",
+      ],
+      // K12-2 annotation: graph-local entry point — its true
+      // prerequisites (grade-5 evidence skills) are K12-2 draft skills
+      // in k12w1-writing-k-8, which this attested graph cannot
+      // reference (see sme-review-writing.md).
+      entryPoint: true,
     },
 
     // ---- Grade 7 ----
@@ -167,6 +269,17 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "7.W.1" }],
       prerequisites: ["ccss-writing.5.W.1"],
+      subDomain: "opinion-argument",
+      // Parent extension: the attested description ("clear reasons,
+      // evidence, and acknowledgement of other views") honestly covers
+      // the umbrella and letter a (introduce claims, acknowledge
+      // alternate or opposing claims, organize logically); letters b-e
+      // are K12-2 draft skills in k12w1-writing-k-8.
+      universeRefs: ["u.writing.ccss.w-7-1", "u.writing.ccss.w-7-1a"],
+      evidenceStatements: [
+        "Writes an argument that introduces its claims and acknowledges alternate or opposing claims",
+        "Organizes the reasons and evidence logically so the claim, counterclaim, and support are each in view",
+      ],
     },
 
     // ---- Grade 8 ----
@@ -179,6 +292,12 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "8",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "8.W.4" }],
       prerequisites: ["ccss-writing.3.W.4"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-8-4"],
+      evidenceStatements: [
+        "Produces clear, coherent writing in which the development, organization, and style are appropriate to task, purpose, and audience",
+        "Matches structure and register choices to the assignment across different genres",
+      ],
     },
     {
       id: "ccss-writing.8.W.5",
@@ -189,6 +308,12 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "8",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "8.W.5" }],
       prerequisites: ["ccss-writing.4.W.5"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-8-5"],
+      evidenceStatements: [
+        "Strengthens a piece through planning, revising, editing, rewriting, or trying a new approach, with some peer and adult support",
+        "Judges each change by how well purpose and audience have been addressed",
+      ],
     },
   ],
 };

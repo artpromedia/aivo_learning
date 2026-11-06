@@ -1693,5 +1693,33 @@
       "shareSkip": "Teilen ist immer freiwillig — du musst nie.",
       "share": "Ich möchte mit jemandem sprechen"
     }
+  },
+  "mobile": {
+    "pages": {
+      "gradebook": {
+        "statusUnknown": "Status nicht verfügbar"
+      }
+    }
+  },
+  "continuity": {
+    "externalStatuses": {
+      "active": "Aktiv",
+      "committed": "Angewendet",
+      "dismissed": "Verworfen",
+      "ended": "Beendet",
+      "failed": "Fehlgeschlagen",
+      "linked": "Verknüpft",
+      "unavailable": "Nicht verfügbar",
+      "unknown": "Status nicht verfügbar"
+    }
+  },
+  "learningExperience": {
+    "recommendationReasons": {
+      "consecutive_incorrect_checks": "Mehrere Verständnischecks in Folge waren falsch",
+      "did_not_join": "Hat nicht an der Sitzung teilgenommen",
+      "evidence_backed_misconception": "Die Belege deuten auf eine Fehlvorstellung hin",
+      "no_check_in_evidence": "Die Verständnischecks zeigen keine Auffälligkeiten",
+      "unknown": "Grund nicht verfügbar"
+    }
   }
 }

@@ -1,0 +1,1267 @@
+{
+  "kind": "aivo.k12-universe-source/1",
+  "subject": "social",
+  "entries": [
+    {
+      "id": "u.social.aivo.self-awareness.prek.match-feeling-faces",
+      "subDomain": "self-awareness",
+      "grade": "PreK",
+      "descriptor": "Match photo cards of happy, sad, and mad faces to the same feeling shown by a puppet or storybook character"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.prek.feeling-symbol-checkin",
+      "subDomain": "self-awareness",
+      "grade": "PreK",
+      "descriptor": "Point to or place a feeling symbol (happy, sad, mad) on a check-in board when an adult asks how they feel"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.prek.favorite-activity-photo",
+      "subDomain": "self-awareness",
+      "grade": "PreK",
+      "descriptor": "Pick the photo of a favorite activity from a choice board to show what they like"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.k.five-feeling-checkin",
+      "subDomain": "self-awareness",
+      "grade": "K",
+      "descriptor": "Choose among five feeling symbols (adding scared and excited) to show their own feeling at daily check-in"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.k.sort-situation-feelings",
+      "subDomain": "self-awareness",
+      "grade": "K",
+      "descriptor": "Sort picture cards of familiar situations (lost toy, birthday) under the feeling face each one usually brings"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.k.show-likes-dislikes",
+      "subDomain": "self-awareness",
+      "grade": "K",
+      "descriptor": "Place activity cards under thumbs-up or thumbs-down to show their own likes and dislikes"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.1.wider-feeling-words",
+      "subDomain": "self-awareness",
+      "grade": "1",
+      "descriptor": "Use a wider feeling vocabulary (frustrated, worried, proud, calm) by naming or selecting the word at check-in"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.1.body-outline-feelings",
+      "subDomain": "self-awareness",
+      "grade": "1",
+      "descriptor": "Mark on a body outline where a feeling shows up (tight fists, fast heart, wiggly legs)"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.1.choose-strength-card",
+      "subDomain": "self-awareness",
+      "grade": "1",
+      "descriptor": "Choose one strength card (building, drawing, remembering, helping) that fits them and show an example of it"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.2.rate-feeling-size",
+      "subDomain": "self-awareness",
+      "grade": "2",
+      "descriptor": "Rate the size of a feeling as small, medium, or big on a feelings thermometer during real check-ins"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.2.feeling-when-frame",
+      "subDomain": "self-awareness",
+      "grade": "2",
+      "descriptor": "Complete the frame 'I felt ___ when ___' about a real event using speech, writing, or AAC"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.2.strengths-chart",
+      "subDomain": "self-awareness",
+      "grade": "2",
+      "descriptor": "Fill a strengths chart with two things they do well and one thing they are still learning"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.3.two-feelings-at-once",
+      "subDomain": "self-awareness",
+      "grade": "3",
+      "descriptor": "Identify two feelings happening at once about the same event (excited and nervous for a trip)"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.3.name-personal-triggers",
+      "subDomain": "self-awareness",
+      "grade": "3",
+      "descriptor": "Name two situations that usually set off a big feeling for them, using a trigger checklist"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.3.early-warning-signals",
+      "subDomain": "self-awareness",
+      "grade": "3",
+      "descriptor": "List two early body signals that warn them a feeling is growing, before it gets big"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.4.exact-feeling-words",
+      "subDomain": "self-awareness",
+      "grade": "4",
+      "descriptor": "Swap a basic feeling word for a more exact one (annoyed, disappointed, relieved) when describing a real event"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.4.think-feel-do-triangle",
+      "subDomain": "self-awareness",
+      "grade": "4",
+      "descriptor": "Map one personal example onto a think-feel-do triangle to show how a thought changed a feeling and an action"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.4.name-learning-needs",
+      "subDomain": "self-awareness",
+      "grade": "4",
+      "descriptor": "Name one condition that helps them learn or stay regulated (movement break, quiet corner, fidget) and when they use it"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.5.sort-self-talk",
+      "subDomain": "self-awareness",
+      "grade": "5",
+      "descriptor": "Sort self-talk statements into helpful and unhelpful piles and rewrite one unhelpful statement from their own week"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.5.week-feelings-log",
+      "subDomain": "self-awareness",
+      "grade": "5",
+      "descriptor": "Track their feelings in a log for a week and point out one pattern (a time, place, or person it links to)"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.5.strengths-profile-page",
+      "subDomain": "self-awareness",
+      "grade": "5",
+      "descriptor": "Build a one-page profile of their strengths, interests, and supports to share with a new teacher"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.6.four-part-stress-story",
+      "subDomain": "self-awareness",
+      "grade": "6",
+      "descriptor": "Describe a recent stress response in four parts: the situation, body signals, the thought, and what they did"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.6.choose-personal-values",
+      "subDomain": "self-awareness",
+      "grade": "6",
+      "descriptor": "Choose three personal values from a values deck and describe one real choice that matched one of them"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.6.identity-profile",
+      "subDomain": "self-awareness",
+      "grade": "6",
+      "descriptor": "Describe parts of their identity (interests, culture, communication style) in a profile they decide how to share"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.7.rewrite-fixed-statement",
+      "subDomain": "self-awareness",
+      "grade": "7",
+      "descriptor": "Rewrite a fixed statement about their ability ('I'm bad at math') into a specific, evidence-based one"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.7.feeling-shaped-decision",
+      "subDomain": "self-awareness",
+      "grade": "7",
+      "descriptor": "Explain how a feeling shaped one recent decision of theirs and how the decision might have gone without it"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.7.rank-top-stressors",
+      "subDomain": "self-awareness",
+      "grade": "7",
+      "descriptor": "Rank their top stressors from a two-week log and mark which ones they can actually change"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.8.compare-feedback-selfview",
+      "subDomain": "self-awareness",
+      "grade": "8",
+      "descriptor": "Compare feedback they received with their own self-view and name one match and one surprise"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.8.learning-sensory-profile",
+      "subDomain": "self-awareness",
+      "grade": "8",
+      "descriptor": "Describe their own learning and sensory profile and which tools or supports to request in each class"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.8.media-mood-tracking",
+      "subDomain": "self-awareness",
+      "grade": "8",
+      "descriptor": "Track how social media time changes their mood using before-and-after ratings across one week"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.9.analyze-own-conflict-role",
+      "subDomain": "self-awareness",
+      "grade": "9",
+      "descriptor": "Analyze their own role in a recent conflict, naming the signals they noticed and the ones they missed"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.9.evidence-based-strengths",
+      "subDomain": "self-awareness",
+      "grade": "9",
+      "descriptor": "State three strengths with concrete evidence from school, home, or activities for a goal-setting conference"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.9.values-in-tension",
+      "subDomain": "self-awareness",
+      "grade": "9",
+      "descriptor": "Describe a time two of their values pulled in opposite directions and which one they acted on"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.10.identity-shapes-reading",
+      "subDomain": "self-awareness",
+      "grade": "10",
+      "descriptor": "Explain how one part of their identity shapes how they read a text or news story differently from a classmate"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.10.stress-threshold-scale",
+      "subDomain": "self-awareness",
+      "grade": "10",
+      "descriptor": "Monitor their stress on a weekly 1-5 scale and define the score at which they will use a support"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.10.spot-thinking-traps",
+      "subDomain": "self-awareness",
+      "grade": "10",
+      "descriptor": "Find one thinking trap (all-or-nothing, mind-reading, catastrophizing) in their own written thought record"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.11.interests-to-pathways",
+      "subDomain": "self-awareness",
+      "grade": "11",
+      "descriptor": "Match their assessed interests and strengths against three post-secondary paths and shortlist two"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.11.review-mood-data",
+      "subDomain": "self-awareness",
+      "grade": "11",
+      "descriptor": "Review a month of their own mood or stress data and change one routine based on what it shows"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.11.write-accommodation-needs",
+      "subDomain": "self-awareness",
+      "grade": "11",
+      "descriptor": "Write out the conditions and accommodations they work best under, and where to request them in college or work"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.12.present-self-profile",
+      "subDomain": "self-awareness",
+      "grade": "12",
+      "descriptor": "Present a self-profile of strengths, values, and support needs during a transition meeting or mock interview"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.12.assess-own-growth",
+      "subDomain": "self-awareness",
+      "grade": "12",
+      "descriptor": "Assess their own growth since grade 9 using saved work and name two specific skills that changed"
+    },
+    {
+      "id": "u.social.aivo.self-awareness.12.post-grad-checkin",
+      "subDomain": "self-awareness",
+      "grade": "12",
+      "descriptor": "Design a personal check-in routine (signals to watch, who to contact) for life after graduation"
+    },
+    {
+      "id": "u.social.aivo.self-management.prek.use-calm-space",
+      "subDomain": "self-management",
+      "grade": "PreK",
+      "descriptor": "Move to the calm-down space or take an offered sensory tool (squeeze toy, headphones) during a big feeling"
+    },
+    {
+      "id": "u.social.aivo.self-management.prek.copy-slow-breathing",
+      "subDomain": "self-management",
+      "grade": "PreK",
+      "descriptor": "Copy an adult's slow-breathing model (smell the flower, blow the pinwheel) for three breaths"
+    },
+    {
+      "id": "u.social.aivo.self-management.prek.wait-with-sand-timer",
+      "subDomain": "self-management",
+      "grade": "PreK",
+      "descriptor": "Wait for a turn during play while watching a sand timer, with an adult narrating the wait"
+    },
+    {
+      "id": "u.social.aivo.self-management.k.pick-from-calm-menu",
+      "subDomain": "self-management",
+      "grade": "K",
+      "descriptor": "Pick one calming step from a visual menu (breaths, water, squeeze, quiet corner) and do it with a reminder"
+    },
+    {
+      "id": "u.social.aivo.self-management.k.ask-break-with-card",
+      "subDomain": "self-management",
+      "grade": "K",
+      "descriptor": "Hand over a break card or press a break symbol to ask for a break instead of leaving the activity"
+    },
+    {
+      "id": "u.social.aivo.self-management.k.switch-on-signal",
+      "subDomain": "self-management",
+      "grade": "K",
+      "descriptor": "Stop and switch activities when the clean-up signal comes, finishing within the visual timer"
+    },
+    {
+      "id": "u.social.aivo.self-management.1.three-step-calming",
+      "subDomain": "self-management",
+      "grade": "1",
+      "descriptor": "Run a three-step calming routine (notice, breathe, choose) from a posted visual when upset"
+    },
+    {
+      "id": "u.social.aivo.self-management.1.daily-goal-card",
+      "subDomain": "self-management",
+      "grade": "1",
+      "descriptor": "Pick one small goal for the day from a picture or word menu and mark whether it got done at day's end"
+    },
+    {
+      "id": "u.social.aivo.self-management.1.ten-minute-work-block",
+      "subDomain": "self-management",
+      "grade": "1",
+      "descriptor": "Stay with a task for ten minutes using a timer, taking one planned movement break partway"
+    },
+    {
+      "id": "u.social.aivo.self-management.2.match-strategy-to-size",
+      "subDomain": "self-management",
+      "grade": "2",
+      "descriptor": "Match the size of a strategy to the size of the feeling (small: breathe in place; big: take a break away)"
+    },
+    {
+      "id": "u.social.aivo.self-management.2.week-goal-steps",
+      "subDomain": "self-management",
+      "grade": "2",
+      "descriptor": "Set a goal for the week, split it into two or three steps, and tick each step off on a chart"
+    },
+    {
+      "id": "u.social.aivo.self-management.2.return-after-break",
+      "subDomain": "self-management",
+      "grade": "2",
+      "descriptor": "Come back to the same task after a planned two-minute break with no more than one reminder"
+    },
+    {
+      "id": "u.social.aivo.self-management.3.try-strategy-first",
+      "subDomain": "self-management",
+      "grade": "3",
+      "descriptor": "Try a self-chosen regulation strategy before asking an adult, then report whether it worked"
+    },
+    {
+      "id": "u.social.aivo.self-management.3.split-assignment-dates",
+      "subDomain": "self-management",
+      "grade": "3",
+      "descriptor": "Split a multi-day assignment into steps with a date written next to each step"
+    },
+    {
+      "id": "u.social.aivo.self-management.3.focus-tool-fifteen",
+      "subDomain": "self-management",
+      "grade": "3",
+      "descriptor": "Use a chosen focus tool (desk screen, headphones, seat change) to finish fifteen minutes of work in a busy room"
+    },
+    {
+      "id": "u.social.aivo.self-management.4.coping-script-pause",
+      "subDomain": "self-management",
+      "grade": "4",
+      "descriptor": "Say or display a coping script ('I can pause and come back') and act on it during a frustrating task"
+    },
+    {
+      "id": "u.social.aivo.self-management.4.midpoint-goal-check",
+      "subDomain": "self-management",
+      "grade": "4",
+      "descriptor": "Check progress on a personal goal at its midpoint and change one step that is not working"
+    },
+    {
+      "id": "u.social.aivo.self-management.4.build-calm-kit",
+      "subDomain": "self-management",
+      "grade": "4",
+      "descriptor": "Assemble a personal calm kit (sensory tools, break card, playlist) and state when each item helps"
+    },
+    {
+      "id": "u.social.aivo.self-management.5.if-then-trigger-plan",
+      "subDomain": "self-management",
+      "grade": "5",
+      "descriptor": "Write an if-then plan for a known trigger (if the cafeteria is loud, then I sit at the end or use earplugs) and use it once"
+    },
+    {
+      "id": "u.social.aivo.self-management.5.measurable-goal-track",
+      "subDomain": "self-management",
+      "grade": "5",
+      "descriptor": "Set a goal with a measurable finish line and track progress toward it for two weeks"
+    },
+    {
+      "id": "u.social.aivo.self-management.5.pre-test-routine",
+      "subDomain": "self-management",
+      "grade": "5",
+      "descriptor": "Run a pre-chosen routine (breathing, stretch, positive script) right before a test or performance"
+    },
+    {
+      "id": "u.social.aivo.self-management.6.plan-week-downtime",
+      "subDomain": "self-management",
+      "grade": "6",
+      "descriptor": "Plan homework across a week on a calendar, protecting one daily downtime or recovery block"
+    },
+    {
+      "id": "u.social.aivo.self-management.6.rate-stress-technique",
+      "subDomain": "self-management",
+      "grade": "6",
+      "descriptor": "Apply one stress-reduction technique (paced breathing, walk, music) before a stressor and rate its effect"
+    },
+    {
+      "id": "u.social.aivo.self-management.6.self-requested-break",
+      "subDomain": "self-management",
+      "grade": "6",
+      "descriptor": "Leave for and return from a self-requested regulation break using the signal agreed with the teacher"
+    },
+    {
+      "id": "u.social.aivo.self-management.7.counter-procrastination",
+      "subDomain": "self-management",
+      "grade": "7",
+      "descriptor": "Catch one procrastination pattern of theirs and counter it with a five-minute starter or timed sprint"
+    },
+    {
+      "id": "u.social.aivo.self-management.7.two-week-habit-data",
+      "subDomain": "self-management",
+      "grade": "7",
+      "descriptor": "Track one habit for two weeks with simple data and adjust the plan based on the numbers"
+    },
+    {
+      "id": "u.social.aivo.self-management.7.exit-and-return",
+      "subDomain": "self-management",
+      "grade": "7",
+      "descriptor": "Step out of a heated moment using a chosen exit line or signal, then return once regulated"
+    },
+    {
+      "id": "u.social.aivo.self-management.8.commitment-audit",
+      "subDomain": "self-management",
+      "grade": "8",
+      "descriptor": "Audit one week of commitments, then drop, shrink, or reschedule at least one to protect sleep"
+    },
+    {
+      "id": "u.social.aivo.self-management.8.high-pressure-plan",
+      "subDomain": "self-management",
+      "grade": "8",
+      "descriptor": "Rehearse a plan for a high-pressure moment (tryout, audition, exam) and use it on the day"
+    },
+    {
+      "id": "u.social.aivo.self-management.8.pause-before-sending",
+      "subDomain": "self-management",
+      "grade": "8",
+      "descriptor": "Pause before replying to a provoking message: draft it, wait an agreed time, then send, edit, or delete"
+    },
+    {
+      "id": "u.social.aivo.self-management.9.semester-milestones",
+      "subDomain": "self-management",
+      "grade": "9",
+      "descriptor": "Set a semester goal with monthly milestones and two scheduled self-review dates"
+    },
+    {
+      "id": "u.social.aivo.self-management.9.exam-period-plan",
+      "subDomain": "self-management",
+      "grade": "9",
+      "descriptor": "Follow a written exam-period plan that schedules study blocks, sleep, meals, and breaks"
+    },
+    {
+      "id": "u.social.aivo.self-management.9.setback-debrief",
+      "subDomain": "self-management",
+      "grade": "9",
+      "descriptor": "Debrief a setback in writing: what happened, what was controllable, and the single next step"
+    },
+    {
+      "id": "u.social.aivo.self-management.10.self-set-deadlines",
+      "subDomain": "self-management",
+      "grade": "10",
+      "descriptor": "Drive a multi-week project to done using self-set interim deadlines, without daily reminders"
+    },
+    {
+      "id": "u.social.aivo.self-management.10.hardest-class-plan",
+      "subDomain": "self-management",
+      "grade": "10",
+      "descriptor": "Apply a persistence plan in their hardest class for a month and track what the results show"
+    },
+    {
+      "id": "u.social.aivo.self-management.10.swap-coping-habit",
+      "subDomain": "self-management",
+      "grade": "10",
+      "descriptor": "Replace one unhelpful coping habit with a planned substitute activity and log a week of the swaps"
+    },
+    {
+      "id": "u.social.aivo.self-management.11.balance-weekly-schedule",
+      "subDomain": "self-management",
+      "grade": "11",
+      "descriptor": "Keep a weekly schedule balancing school, work, and activities that still preserves recovery time"
+    },
+    {
+      "id": "u.social.aivo.self-management.11.renegotiate-before-crunch",
+      "subDomain": "self-management",
+      "grade": "11",
+      "descriptor": "Ask a teacher or employer to adjust a deadline or load before the crunch, proposing a workable alternative"
+    },
+    {
+      "id": "u.social.aivo.self-management.11.pre-performance-routine",
+      "subDomain": "self-management",
+      "grade": "11",
+      "descriptor": "Execute a pre-performance routine (sleep, food, arrival time, calming step) before a high-stakes test or interview"
+    },
+    {
+      "id": "u.social.aivo.self-management.12.post-grad-system",
+      "subDomain": "self-management",
+      "grade": "12",
+      "descriptor": "Build the self-management system they will use after graduation: calendar, reminders, routines, and backups"
+    },
+    {
+      "id": "u.social.aivo.self-management.12.portable-regulation-plan",
+      "subDomain": "self-management",
+      "grade": "12",
+      "descriptor": "Write a portable regulation plan naming their best strategies, early signs, and chosen disclosure level"
+    },
+    {
+      "id": "u.social.aivo.self-management.12.semester-long-goal",
+      "subDomain": "self-management",
+      "grade": "12",
+      "descriptor": "Sustain one self-chosen goal for a semester (saving, training, portfolio) with logged evidence"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.prek.point-to-feeling-child",
+      "subDomain": "social-awareness",
+      "grade": "PreK",
+      "descriptor": "Point to the child in a photo who looks happy, sad, or mad during a picture game"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.prek.return-dropped-toy",
+      "subDomain": "social-awareness",
+      "grade": "PreK",
+      "descriptor": "Hand a dropped toy or item back to a peer when an adult points out what happened"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.prek.caring-pretend-play",
+      "subDomain": "social-awareness",
+      "grade": "PreK",
+      "descriptor": "Copy caring actions in pretend play, such as feeding a doll or patting a stuffed animal gently"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.k.match-classmate-feeling",
+      "subDomain": "social-awareness",
+      "grade": "K",
+      "descriptor": "Match a feeling card to a classmate's real face or body during a circle-time feelings game"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.k.choose-helping-action",
+      "subDomain": "social-awareness",
+      "grade": "K",
+      "descriptor": "Choose a helping-action card (get a bandage, get the teacher, share) for the child in a picture who needs help"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.k.same-different-sort",
+      "subDomain": "social-awareness",
+      "grade": "K",
+      "descriptor": "Sort likes-and-dislikes cards with a partner into same-and-different piles to see how the two of them compare"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.1.predict-character-feeling",
+      "subDomain": "social-awareness",
+      "grade": "1",
+      "descriptor": "Predict how a story character will feel after an event before the page is turned"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.1.spot-peer-wants",
+      "subDomain": "social-awareness",
+      "grade": "1",
+      "descriptor": "Spot what a peer wants from their actions (reaching, searching, waiting) and offer the matching help"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.1.decode-common-gestures",
+      "subDomain": "social-awareness",
+      "grade": "1",
+      "descriptor": "Match common gestures and phrases (wave, thumbs-up, 'stop') to what the person usually means by them"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.2.retell-other-view",
+      "subDomain": "social-awareness",
+      "grade": "2",
+      "descriptor": "Retell a playground disagreement from the other child's point of view"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.2.same-event-different-feelings",
+      "subDomain": "social-awareness",
+      "grade": "2",
+      "descriptor": "Explain how the same event (a surprise, a loud assembly) can feel great to one person and awful to another"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.2.match-helpers-problems",
+      "subDomain": "social-awareness",
+      "grade": "2",
+      "descriptor": "Match school adults (nurse, counselor, teacher, office staff) to the kinds of problems each one helps with"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.3.feeling-clue-checklist",
+      "subDomain": "social-awareness",
+      "grade": "3",
+      "descriptor": "Use a clue checklist (face, body, tone, situation) to make a best guess about how someone feels, then check by asking"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.3.state-both-sides",
+      "subDomain": "social-awareness",
+      "grade": "3",
+      "descriptor": "State what each side wants in a story disagreement, using two different perspective sentences"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.3.compare-setting-rules",
+      "subDomain": "social-awareness",
+      "grade": "3",
+      "descriptor": "Compare what is expected in two school settings (library vs gym) and name one rule that changes between them"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.4.find-hidden-expectations",
+      "subDomain": "social-awareness",
+      "grade": "4",
+      "descriptor": "Work out an unstated expectation in a new setting by watching what others do and asking one clarifying question"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.4.name-feeling-response",
+      "subDomain": "social-awareness",
+      "grade": "4",
+      "descriptor": "Respond to a peer's stated feeling with a fitting statement that names the feeling without judging it"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.4.spot-exclusion",
+      "subDomain": "social-awareness",
+      "grade": "4",
+      "descriptor": "Identify who is being left out in a scenario and describe how the exclusion likely feels to them"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.5.intent-vs-impact",
+      "subDomain": "social-awareness",
+      "grade": "5",
+      "descriptor": "Separate what someone meant from how it landed in a scenario, labeling the intent and the impact"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.5.spot-unfair-generalization",
+      "subDomain": "social-awareness",
+      "grade": "5",
+      "descriptor": "Spot an unfair generalization about a group in a story or ad and say who it leaves out"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.5.compare-without-ranking",
+      "subDomain": "social-awareness",
+      "grade": "5",
+      "descriptor": "Describe two different family or cultural ways of doing the same thing (greetings, meals) without ranking them"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.6.three-viewpoint-analysis",
+      "subDomain": "social-awareness",
+      "grade": "6",
+      "descriptor": "Analyze one social situation from three viewpoints, including a bystander who saw it happen"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.6.list-group-norms",
+      "subDomain": "social-awareness",
+      "grade": "6",
+      "descriptor": "List the unwritten norms of a new group (team, club, group chat) after observing one session"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.6.name-pressure-moves",
+      "subDomain": "social-awareness",
+      "grade": "6",
+      "descriptor": "Point out the pressure moves (teasing, counting down, 'everyone does it') used in a peer-pressure scene"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.7.two-tone-rewrite",
+      "subDomain": "social-awareness",
+      "grade": "7",
+      "descriptor": "Rewrite the same message in two tones and predict how each version lands with the reader"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.7.include-communication-styles",
+      "subDomain": "social-awareness",
+      "grade": "7",
+      "descriptor": "Describe how classmates communicate differently (speech, writing, AAC, signing) and one way to include each in a group"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.7.steelman-restate",
+      "subDomain": "social-awareness",
+      "grade": "7",
+      "descriptor": "Restate an opinion they disagree with accurately enough that its holder would accept the restatement"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.8.counter-a-stereotype",
+      "subDomain": "social-awareness",
+      "grade": "8",
+      "descriptor": "Identify a stereotype or bias at work in a school scenario and describe one move that counters it"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.8.read-group-signals",
+      "subDomain": "social-awareness",
+      "grade": "8",
+      "descriptor": "Read a group's reactions during a presentation using an observable-signals checklist, then adjust one thing"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.8.find-missing-voices",
+      "subDomain": "social-awareness",
+      "grade": "8",
+      "descriptor": "Identify whose voices are missing from a class or school decision and say what they might add"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.9.behavior-across-settings",
+      "subDomain": "social-awareness",
+      "grade": "9",
+      "descriptor": "Compare what the same behavior signals in different settings (class, job, online, family dinner)"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.9.respond-to-disclosure",
+      "subDomain": "social-awareness",
+      "grade": "9",
+      "descriptor": "Respond to a role-played disclosure by listening, reflecting back, and asking what the person needs, not fixing"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.9.curated-vs-real",
+      "subDomain": "social-awareness",
+      "grade": "9",
+      "descriptor": "Contrast curated social media lives with offline reality and describe one effect on how people judge each other"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.10.map-stakeholder-interests",
+      "subDomain": "social-awareness",
+      "grade": "10",
+      "descriptor": "Map the stakeholders in a live school or community conflict and state each party's interest fairly"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.10.summarize-group-barrier",
+      "subDomain": "social-awareness",
+      "grade": "10",
+      "descriptor": "Summarize a barrier a group faces using at least two sources, keeping the summary fair to that group"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.10.decode-professional-rules",
+      "subDomain": "social-awareness",
+      "grade": "10",
+      "descriptor": "Decode the conventions of a professional setting (interview, shift work) as learnable rules, not instincts"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.11.balanced-issue-brief",
+      "subDomain": "social-awareness",
+      "grade": "11",
+      "descriptor": "Write a balanced brief presenting multiple perspectives on a contested issue, steel-manning each one"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.11.recognize-peer-distress",
+      "subDomain": "social-awareness",
+      "grade": "11",
+      "descriptor": "Recognize warning signs that a peer may be struggling (withdrawal, mood shift) and name the referral steps"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.11.even-out-airtime",
+      "subDomain": "social-awareness",
+      "grade": "11",
+      "descriptor": "Analyze who talks most and least in a real group and propose one structure that evens participation"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.12.negotiate-with-restating",
+      "subDomain": "social-awareness",
+      "grade": "12",
+      "descriptor": "Negotiate a workplace or civic scenario by first stating the other side's position to their satisfaction"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.12.assess-community-need",
+      "subDomain": "social-awareness",
+      "grade": "12",
+      "descriptor": "Assess one community need through interviews or observation and propose a response that fits the evidence"
+    },
+    {
+      "id": "u.social.aivo.social-awareness.12.plan-culture-learning",
+      "subDomain": "social-awareness",
+      "grade": "12",
+      "descriptor": "Lay out a plan for learning a new workplace's culture: who to observe, what to ask, and when to ask it"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.prek.exchange-toy-play",
+      "subDomain": "relationship-skills",
+      "grade": "PreK",
+      "descriptor": "Hand a toy to a peer or take an offered toy during side-by-side play"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.prek.respond-to-greeting",
+      "subDomain": "relationship-skills",
+      "grade": "PreK",
+      "descriptor": "Respond to a greeting by waving, nodding, signing, or pressing a greeting button"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.prek.back-and-forth-turns",
+      "subDomain": "relationship-skills",
+      "grade": "PreK",
+      "descriptor": "Roll or pass a ball back and forth with a partner for several adult-supported turns"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.k.ask-to-join-play",
+      "subDomain": "relationship-skills",
+      "grade": "K",
+      "descriptor": "Ask to join play with words, sign, an AAC symbol, or by offering a prop to the group"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.k.share-with-timer",
+      "subDomain": "relationship-skills",
+      "grade": "K",
+      "descriptor": "Share or trade materials during a joint activity, using a timer when both want the same item"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.k.follow-turn-cards",
+      "subDomain": "relationship-skills",
+      "grade": "K",
+      "descriptor": "Take turns in a small-group game, following the visual turn-order cards"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.1.invite-lone-peer",
+      "subDomain": "relationship-skills",
+      "grade": "1",
+      "descriptor": "Invite a peer who is alone to join an activity, using words, a gesture, or a symbol card"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.1.words-not-grabbing",
+      "subDomain": "relationship-skills",
+      "grade": "1",
+      "descriptor": "Use taught words or symbols ('stop', 'my turn', 'help please') instead of grabbing or pushing"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.1.split-partner-task",
+      "subDomain": "relationship-skills",
+      "grade": "1",
+      "descriptor": "Finish a two-person task with a partner by splitting the steps between them"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.2.dispute-script",
+      "subDomain": "relationship-skills",
+      "grade": "2",
+      "descriptor": "Work through a small dispute with a taught script: say the problem, hear the other side, pick a fix together"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.2.specific-compliment",
+      "subDomain": "relationship-skills",
+      "grade": "2",
+      "descriptor": "Give a classmate a specific compliment or thank-you tied to something they actually did"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.2.carry-group-role",
+      "subDomain": "relationship-skills",
+      "grade": "2",
+      "descriptor": "Carry out an assigned role (leader, timekeeper, materials) through a whole group game"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.3.agreed-listening-signal",
+      "subDomain": "relationship-skills",
+      "grade": "3",
+      "descriptor": "Show listening with an agreed signal (orienting, nodding, or a listening card) and say back one thing heard"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.3.apologize-and-repair",
+      "subDomain": "relationship-skills",
+      "grade": "3",
+      "descriptor": "Apologize for a specific action and offer a concrete repair (fix it, redo it, help out)"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.3.disagree-with-idea",
+      "subDomain": "relationship-skills",
+      "grade": "3",
+      "descriptor": "Disagree with an idea, not the person, using a sentence frame during group work"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.4.negotiate-and-rotate",
+      "subDomain": "relationship-skills",
+      "grade": "4",
+      "descriptor": "Negotiate who gets which role in a group task and rotate the roles the next round"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.4.friendship-checkin",
+      "subDomain": "relationship-skills",
+      "grade": "4",
+      "descriptor": "Check in with a friend after a falling-out and name one thing to do differently next time"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.4.adapt-game-rules",
+      "subDomain": "relationship-skills",
+      "grade": "4",
+      "descriptor": "Change a game's rules so a classmate who plays or communicates differently can fully join"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.5.keep-change-feedback",
+      "subDomain": "relationship-skills",
+      "grade": "5",
+      "descriptor": "Give feedback with a frame (one thing to keep, one to change) and take feedback without arguing it down"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.5.stand-up-safely",
+      "subDomain": "relationship-skills",
+      "grade": "5",
+      "descriptor": "Stand up for a teased peer with a safe script or by getting an adult, as the situation requires"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.5.run-group-project",
+      "subDomain": "relationship-skills",
+      "grade": "5",
+      "descriptor": "Plan and finish a small-group project with shared task lists and two mid-project check-ins"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.6.openers-and-followups",
+      "subDomain": "relationship-skills",
+      "grade": "6",
+      "descriptor": "Start and hold a conversation with a new person using taught openers and follow-up questions"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.6.cool-down-group-chat",
+      "subDomain": "relationship-skills",
+      "grade": "6",
+      "descriptor": "Cool down a group-chat conflict by pausing, asking what was meant, or moving it to voice or in person"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.6.refuse-and-stay-friends",
+      "subDomain": "relationship-skills",
+      "grade": "6",
+      "descriptor": "Turn down a friend's request with a reason and an alternative, keeping the friendship intact"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.7.mediate-peer-dispute",
+      "subDomain": "relationship-skills",
+      "grade": "7",
+      "descriptor": "Mediate a dispute between two peers by running the steps: each side speaks, restate, generate options, agree"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.7.pick-the-channel",
+      "subDomain": "relationship-skills",
+      "grade": "7",
+      "descriptor": "Pick the right channel for a hard conversation (face-to-face over text) and open it with a planned line"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.7.keep-distant-friendship",
+      "subDomain": "relationship-skills",
+      "grade": "7",
+      "descriptor": "Keep a friendship going across a change (new school, new team) with planned, regular contact"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.8.state-and-honor-boundaries",
+      "subDomain": "relationship-skills",
+      "grade": "8",
+      "descriptor": "State a personal boundary clearly and hold it, and back off when someone states one to them"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.8.raise-missed-work",
+      "subDomain": "relationship-skills",
+      "grade": "8",
+      "descriptor": "Raise a teammate's missed work with them respectfully before escalating, using an agreed team norm"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.8.sort-relationship-patterns",
+      "subDomain": "relationship-skills",
+      "grade": "8",
+      "descriptor": "Sort scenario relationships into healthy and unhealthy, pointing to the control or pressure behaviors"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.9.prepared-introduction",
+      "subDomain": "relationship-skills",
+      "grade": "9",
+      "descriptor": "Introduce themselves in a new setting (club, job, class) with a prepared two-line intro and a question"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.9.resolve-without-adult",
+      "subDomain": "relationship-skills",
+      "grade": "9",
+      "descriptor": "Resolve a conflict with a peer start-to-finish using interest-based steps, without adult prompting"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.9.connect-friend-to-help",
+      "subDomain": "relationship-skills",
+      "grade": "9",
+      "descriptor": "Support a friend in distress by listening and connecting them to an adult or service when it exceeds peer help"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.10.situation-behavior-impact",
+      "subDomain": "relationship-skills",
+      "grade": "10",
+      "descriptor": "Deliver difficult feedback to a peer or leader using a situation-behavior-impact structure"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.10.divide-by-styles",
+      "subDomain": "relationship-skills",
+      "grade": "10",
+      "descriptor": "Divide team work to use members' different working and communication styles, and explain the split"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.10.plan-safe-step-back",
+      "subDomain": "relationship-skills",
+      "grade": "10",
+      "descriptor": "Plan a safe step-back from an unhealthy relationship: the script, the timing, and the supports"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.11.lead-delegate-credit",
+      "subDomain": "relationship-skills",
+      "grade": "11",
+      "descriptor": "Lead a group effort: delegate tasks, run short meetings, and credit each member's contribution"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.11.repair-after-error",
+      "subDomain": "relationship-skills",
+      "grade": "11",
+      "descriptor": "Repair a working relationship after an error by owning it, fixing it, and following up later"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.11.maintain-through-transition",
+      "subDomain": "relationship-skills",
+      "grade": "11",
+      "descriptor": "Maintain chosen relationships through a transition (graduation, move) with a realistic contact plan"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.12.map-support-network",
+      "subDomain": "relationship-skills",
+      "grade": "12",
+      "descriptor": "Map their post-graduation support network (people, services, communities) and make two live contacts"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.12.negotiate-real-agreement",
+      "subDomain": "relationship-skills",
+      "grade": "12",
+      "descriptor": "Negotiate a real agreement (shift schedule, roommate norms, project terms) to a win-win in writing"
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.12.mentor-younger-student",
+      "subDomain": "relationship-skills",
+      "grade": "12",
+      "descriptor": "Mentor a younger student across several sessions with planned goals and a handoff at the end"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.prek.choose-between-two",
+      "subDomain": "responsible-decision-making",
+      "grade": "PreK",
+      "descriptor": "Choose between two offered options (snack, song, activity) by pointing, reaching, or placing a card"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.prek.follow-safety-cue",
+      "subDomain": "responsible-decision-making",
+      "grade": "PreK",
+      "descriptor": "Follow a simple safety rule with a visual cue, like stopping at the red stop sign on the door"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.prek.cleanup-when-cued",
+      "subDomain": "responsible-decision-making",
+      "grade": "PreK",
+      "descriptor": "Put toys into the labeled bin when the clean-up song or signal starts"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.k.pick-a-pictured-fix",
+      "subDomain": "responsible-decision-making",
+      "grade": "K",
+      "descriptor": "Pick one of two pictured fixes when a small problem happens (paper rips: tape it or get a new sheet)"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.k.sort-safe-not-safe",
+      "subDomain": "responsible-decision-making",
+      "grade": "K",
+      "descriptor": "Sort picture cards into safe and not-safe piles and show a not-safe card to an adult"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.k.stay-with-choice",
+      "subDomain": "responsible-decision-making",
+      "grade": "K",
+      "descriptor": "Pick a center or activity and stay with that choice until the timer ends"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.1.name-problem-first",
+      "subDomain": "responsible-decision-making",
+      "grade": "1",
+      "descriptor": "Say or show what the problem is (using words, pictures, or AAC) before choosing a fix"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.1.predict-two-outcomes",
+      "subDomain": "responsible-decision-making",
+      "grade": "1",
+      "descriptor": "Predict what happens next for each of two choices a story character could make"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.1.explain-class-rule",
+      "subDomain": "responsible-decision-making",
+      "grade": "1",
+      "descriptor": "Explain how one class agreement keeps people safe or makes things fair"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.2.stop-think-choose",
+      "subDomain": "responsible-decision-making",
+      "grade": "2",
+      "descriptor": "Run a stop-think-choose routine from a visual card when a small problem comes up"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.2.accident-or-on-purpose",
+      "subDomain": "responsible-decision-making",
+      "grade": "2",
+      "descriptor": "Tell apart an accident and an on-purpose act in scenarios and pick a fair response to each"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.2.size-the-problem",
+      "subDomain": "responsible-decision-making",
+      "grade": "2",
+      "descriptor": "Sort problems into ones they can handle alone and ones that need an adult, using problem-size pictures"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.3.two-solutions-first",
+      "subDomain": "responsible-decision-making",
+      "grade": "3",
+      "descriptor": "Come up with at least two different solutions to a problem before picking one"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.3.pros-cons-t-chart",
+      "subDomain": "responsible-decision-making",
+      "grade": "3",
+      "descriptor": "Weigh a real choice on a pros-and-cons T-chart and pick the side with the stronger case"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.3.own-up-and-repair",
+      "subDomain": "responsible-decision-making",
+      "grade": "3",
+      "descriptor": "Own up to a mistake and pick a repair action without being told which one"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.4.check-effects-on-others",
+      "subDomain": "responsible-decision-making",
+      "grade": "4",
+      "descriptor": "Check a decision for its effect on others, not just on themselves, before going ahead"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.4.pressure-decision-steps",
+      "subDomain": "responsible-decision-making",
+      "grade": "4",
+      "descriptor": "Walk a peer-pressure scenario through the decision steps and choose an exit or refusal line"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.4.block-report-tell",
+      "subDomain": "responsible-decision-making",
+      "grade": "4",
+      "descriptor": "Choose the right response to an unkind or unsafe online act in a scenario: block, report, save, or tell"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.5.score-options-criteria",
+      "subDomain": "responsible-decision-making",
+      "grade": "5",
+      "descriptor": "Score two or three real options (clubs, electives) against criteria they chose, and pick the top score"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.5.review-past-decision",
+      "subDomain": "responsible-decision-making",
+      "grade": "5",
+      "descriptor": "Review a recent decision afterward: what worked, what did not, and what to change next time"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.5.fairness-check",
+      "subDomain": "responsible-decision-making",
+      "grade": "5",
+      "descriptor": "Test a group decision for fairness by checking who benefits and who carries the cost"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.6.plan-exit-moves",
+      "subDomain": "responsible-decision-making",
+      "grade": "6",
+      "descriptor": "Plan exit lines and exit moves for risky offers (a dare, vaping, shoplifting) before they happen"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.6.check-before-sharing",
+      "subDomain": "responsible-decision-making",
+      "grade": "6",
+      "descriptor": "Check a claim's source before sharing or acting on it, using a two-question source test"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.6.group-decision-method",
+      "subDomain": "responsible-decision-making",
+      "grade": "6",
+      "descriptor": "Use an agreed group method (vote, consensus, criteria) for a real group choice and accept the result"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.7.short-vs-long-term",
+      "subDomain": "responsible-decision-making",
+      "grade": "7",
+      "descriptor": "Lay out the short-term and long-term consequences of a realistic dilemma and justify the final choice"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.7.spot-skew-and-delay",
+      "subDomain": "responsible-decision-making",
+      "grade": "7",
+      "descriptor": "Name how urgency, mood, or group pressure is skewing a decision and apply a delay tactic"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.7.loyalty-versus-rules",
+      "subDomain": "responsible-decision-making",
+      "grade": "7",
+      "descriptor": "Decide a loyalty-versus-rules dilemma (a friend cheating, a leaked secret) and defend the reasoning"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.8.data-driven-course-choice",
+      "subDomain": "responsible-decision-making",
+      "grade": "8",
+      "descriptor": "Choose next year's courses using real data: goals, workload, prerequisites, and recovery time"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.8.digital-footprint-audit",
+      "subDomain": "responsible-decision-making",
+      "grade": "8",
+      "descriptor": "Audit their own digital footprint and remove or adjust posts a future employer could read"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.8.bystander-four-d",
+      "subDomain": "responsible-decision-making",
+      "grade": "8",
+      "descriptor": "Choose a bystander move (direct, distract, delegate, delay) for each of several harassment scenarios"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.9.document-full-decision",
+      "subDomain": "responsible-decision-making",
+      "grade": "9",
+      "descriptor": "Document a significant personal decision end-to-end with a model: options, criteria, choice, review date"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.9.decision-autopsy",
+      "subDomain": "responsible-decision-making",
+      "grade": "9",
+      "descriptor": "Take apart a decision that went wrong (a case or their own) and name the step that was skipped"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.9.read-before-signing",
+      "subDomain": "responsible-decision-making",
+      "grade": "9",
+      "descriptor": "Read the obligations in a simple agreement (club, team, phone plan) before signing and list what it commits them to"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.10.risk-with-data",
+      "subDomain": "responsible-decision-making",
+      "grade": "10",
+      "descriptor": "Compare the actual likelihood and stakes of risky choices (speeding, substances) using data, and set a personal rule"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.10.decide-under-uncertainty",
+      "subDomain": "responsible-decision-making",
+      "grade": "10",
+      "descriptor": "Make a choice with incomplete information, stating what is unknown and setting a review point"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.10.two-ethical-lenses",
+      "subDomain": "responsible-decision-making",
+      "grade": "10",
+      "descriptor": "Judge a real scenario with two ethical lenses (fairness and care, or rules and outcomes) and compare the verdicts"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.11.post-secondary-matrix",
+      "subDomain": "responsible-decision-making",
+      "grade": "11",
+      "descriptor": "Build a post-secondary decision matrix weighing cost, fit, and evidence for at least three options"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.11.trace-stakeholder-effects",
+      "subDomain": "responsible-decision-making",
+      "grade": "11",
+      "descriptor": "Trace the consequences of a community decision across its stakeholder groups and recommend a path"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.11.plan-disclosure-choice",
+      "subDomain": "responsible-decision-making",
+      "grade": "11",
+      "descriptor": "Decide whether, when, and how to disclose a disability or support need in an application or job, with pros and cons"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.12.defend-transition-decision",
+      "subDomain": "responsible-decision-making",
+      "grade": "12",
+      "descriptor": "Make and defend a major transition decision in writing, with the reasoning, the runner-up, and a backup plan"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.12.personal-decision-rules",
+      "subDomain": "responsible-decision-making",
+      "grade": "12",
+      "descriptor": "Write three personal decision rules (values-based lines they will not cross) with an example for each"
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.12.evaluate-contract-offer",
+      "subDomain": "responsible-decision-making",
+      "grade": "12",
+      "descriptor": "Evaluate a lease, contract, or job offer for obligations and red flags, and name who to consult before signing"
+    }
+  ],
+  "gaps": []
+}

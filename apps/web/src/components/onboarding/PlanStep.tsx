@@ -366,9 +366,18 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                       {busy ? tp("freeActivating") : tp("freeCta")}
                     </Button>
                     {freeError && (
-                      <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-bold text-red-700">
-                        {tp("freeErr")}
-                      </p>
+                      <div role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+                        <p className="font-bold">{tp("freeErr")}</p>
+                        <p className="mt-1 font-semibold">{tp("freeErrContinueNote")}</p>
+                        <button
+                          type="button"
+                          data-testid="plan-free-error-continue"
+                          onClick={() => router.push(assessmentHref)}
+                          className="mt-2 min-h-11 font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        >
+                          {tp("continueFreeInstead")}
+                        </button>
+                      </div>
                     )}
                   </div>
                 )}

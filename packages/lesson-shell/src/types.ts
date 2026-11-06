@@ -807,8 +807,50 @@ export const PREPARE_STATUSES = [
    * (`resume.sessionId`).
    */
   "support_unavailable",
+  /**
+   * Onboarding decision 5: the learner has no baseline AND the approved
+   * assessment bank cannot measure their enrolled grade, so the baseline
+   * cannot start (assessment-svc answers `bank_insufficient`). Instead of the
+   * `baseline_required` dead end, a lesson IS served — exactly like `ready`
+   * (`sessionId`, `lesson`, …) — at the enrolled grade's entry level, with
+   * no placement claimed, and `placementDeferral` says so. Placement is
+   * retried: once the bank covers the grade, prepare answers
+   * `baseline_required` again. Never returned when the bank can measure the
+   * grade, and never ahead of the consent / teach gates.
+   *
+   * ADDITIVE: sent only to a client that lists it in the prepare body's
+   * `acceptsStatuses` (a build that predates it would treat an unknown
+   * status as a gate card). Any other client gets `ready` with the SAME
+   * `placementDeferral` block, so every build still starts the lesson.
+   */
+  "placement_deferred",
 ] as const;
+
+/** Prepare statuses a client must opt into via the prepare body's `acceptsStatuses`. */
+export const OPT_IN_PREPARE_STATUSES = ["placement_deferred"] as const satisfies readonly PrepareStatus[];
 export type PrepareStatus = (typeof PREPARE_STATUSES)[number];
+
+/**
+ * Why placement is deferred and when it is retried (status
+ * `placement_deferred`). Server-owned; clients render honest copy from it
+ * ("we'll find your level once we can"), never a grade label to the learner.
+ */
+export interface PlacementDeferral {
+  state: "deferred";
+  /**
+   * `bank_cannot_measure_grade`: the approved bank has too few items near
+   * the enrolled grade; `no_servable_bank`: no approved bank is servable.
+   */
+  reason: "bank_cannot_measure_grade" | "no_servable_bank";
+  /** The learner's enrolled grade as stored ("Grade 7", "K", …). */
+  enrolledGrade: string;
+  /** The band the lesson is delivered at: the enrolled grade's entry level. */
+  entryLevel: string;
+  /** Placement is retried as soon as the bank can measure the enrolled grade. */
+  retry: "when_bank_covers_grade";
+  /** When placement was first deferred (ISO). */
+  deferredAt: string;
+}
 
 export interface TutorShellIdentity {
   slug: TutorKey | "homework";
@@ -891,6 +933,14 @@ export interface PrepareLessonResponse {
   whyLesson?: WhyLessonDescriptor | null;
   /** WS8 E: learner-safe goal + warm-up chip. Absent when no plan was built. */
   lessonGoal?: LessonGoal | null;
+  /**
+   * Onboarding decision 5: present on a lesson served with placement
+   * deferred — status `placement_deferred`, or `ready` for a client that did
+   * not opt into that status. The lesson serves at the enrolled grade's entry
+   * level because the bank cannot measure that grade yet; placement is
+   * retried once it can.
+   */
+  placementDeferral?: PlacementDeferral | null;
   /**
    * BX06: the planner's verdict on this week's class objective, learner-safe
    * subset. "From your class" copy only when `classClaimAllowed` (bound or

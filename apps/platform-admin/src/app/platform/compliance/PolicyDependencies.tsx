@@ -27,11 +27,12 @@ export async function PolicyDependencies({ billing, canModels, canStatus, canRig
     permission_limited: t("billingPermissionLimited"),
     unavailable: t("billingUnavailable"),
   };
+  const billingOk = billing.state === "ok";
   return <section className="my-6 space-y-4 rounded-xl border border-plane-200 bg-white p-5">
     <h2>{t("title")}</h2>
     <h3>{t("billingHeading")}</h3>
     <p>{t("billingSource", { readAt: billing.readAt })}</p>
-    {billing.state !== "ok" ? <p>{billingReadState[billing.state] ?? t("unknown")}</p> : <>
+    {!billingOk ? <p>{billingReadState[billing.state] ?? t("unknown")}</p> : <>
       <p>{t("proposedDefault", { state: billing.data.proposedDefaultPresent ? t("proposalOnly") : t("notReturned") })}</p>
       {billing.data.policies.length ? <ul>{billing.data.policies.map((policy, i) => <li key={policy.version + i}>{t("version", { version: policy.version })}: <PolicyApproval policy={policy} /></li>)}</ul> : <p>{t("noPolicyVersions")}</p>}
     </>}

@@ -62,9 +62,9 @@ async function world() {
       userId: c.id,
       parentId: parent.id,
       name: c.name,
-      dateOfBirth: new Date("2015-01-01"),
+      dateOfBirth: "2015-01-01",
     })),
-    { tenantId: otherTenant.id, userId: otherChild.id, parentId: otherParent.id, name: "WS3 Other Child", dateOfBirth: new Date("2015-01-01") },
+    { tenantId: otherTenant.id, userId: otherChild.id, parentId: otherParent.id, name: "WS3 Other Child", dateOfBirth: "2015-01-01" },
   ]);
   const [operatorLogin, parentLogin, otherLogin] = await db!
     .insert(sessions)

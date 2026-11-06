@@ -125,6 +125,7 @@ export function ItemBankClient({ canManage, me, operator }: { canManage: boolean
           <tbody>
             {items.map((it) => {
               const selfApproval = Boolean(it.authoredBy && it.authoredBy === me);
+              const retirable = it.status !== "retired";
               return (
                 <tr key={it.itemId} className="border-b border-default last:border-0">
                   <td className="py-2 pr-3 font-medium text-ink">{it.itemKey} <span className="text-muted">v{it.version}</span></td>
@@ -141,7 +142,7 @@ export function ItemBankClient({ canManage, me, operator }: { canManage: boolean
                         {it.status === "in_review" && (
                           <button disabled={busy.startsWith(it.itemId) || selfApproval} title={selfApproval ? t("selfApprovalBlocked") : undefined} onClick={() => void act(it.itemId, "approve")} className="rounded-md border border-default px-2 py-1 text-xs disabled:opacity-40">{t("approve")}</button>
                         )}
-                        {it.status !== "retired" && <button disabled={busy.startsWith(it.itemId)} onClick={() => setConfirm({
+                        {retirable && <button disabled={busy.startsWith(it.itemId)} onClick={() => setConfirm({
                           operationKey: `domain-item.retire:${it.itemId}`,
                           title: t("retireTitle", { item: it.itemKey }),
                           body: t("retireBody", { item: it.itemKey }),

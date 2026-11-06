@@ -1,0 +1,59 @@
+# Add learner: date of birth (day, month name, year), then the server's grade
+# suggestion is confirmed with "Yes, that's right". Needs the ZIP or country
+# already entered: the suggestion reads that location's school-entry cutoff.
+appId: com.aivo.mobile
+---
+- scrollUntilVisible:
+    element:
+      id: "onboarding-dob-day"
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- tapOn:
+    id: "onboarding-dob-day"
+- runFlow:
+    file: type-verified.yaml
+    env:
+      TEXT: "4"
+      FIELD_ID: "onboarding-dob-day"
+# Number-pad, no return key: Android hideKeyboard is the back key; on iOS tap
+# the field's own label (above the field, never under the keyboard).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Day"
+- tapOn:
+    id: "onboarding-dob-month"
+- tapOn:
+    id: "onboarding-dob-month-6"
+- tapOn:
+    id: "onboarding-dob-year"
+- runFlow:
+    file: type-verified.yaml
+    env:
+      TEXT: "2017"
+      FIELD_ID: "onboarding-dob-year"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Year"
+- scrollUntilVisible:
+    element:
+      id: "onboarding-grade-confirm"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "onboarding-grade-confirm"

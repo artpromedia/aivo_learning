@@ -1328,7 +1328,18 @@
     "marginPercent": "Margin %",
     "confirmScope": "Single period: {period} · Subject: {subject} · Version: {version} · Currency: {currency}. The server checks this version before applying the action. Collection creates a new version; it is not reversible.",
     "defaultActiveDefinition": "distinct learners with ≥ 1 completed lesson session in the period",
-    "defaultSessionDefinition": "lesson sessions completed with server-verified evidence"
+    "defaultSessionDefinition": "lesson sessions completed with server-verified evidence",
+    "reasons": {
+      "denominatorNotComputed": "Denominator not computed yet",
+      "denominatorZero": "Denominator is zero",
+      "costIncomplete": "Cost data is incomplete",
+      "noProviderRecord": "No imported provider record for this period",
+      "providerRecordNotTenantAttributed": "The provider record is not attributed to this tenant",
+      "cohortMembershipNotDeclared": "Cohort membership is not declared",
+      "fxRateNotDeclared": "No declared FX rate for the currency conversion",
+      "ledgerTableMissing": "The ledger table is unavailable",
+      "unknown": "Unrecognized reason code"
+    }
   },
   "schoolDeployments": {
     "title": "School deployments",
@@ -1787,7 +1798,13 @@
         "failed": "Their sessions couldn’t be ended — they may still be signed in."
       },
       "reference": "Reference {operationId}",
-      "dismiss": "Dismiss"
+      "dismiss": "Dismiss",
+      "deliveryReasons": {
+        "timeout": "the email service timed out",
+        "unreachable": "the email service could not be reached",
+        "providerNotConfigured": "email delivery is not configured in this environment",
+        "providerError": "the email service reported an error"
+      }
     },
     "row": {
       "privilegedSeat": "Privileged seat — only the identity service’s grants allow changes."
@@ -2801,7 +2818,12 @@
         "noMode": "no recent serve record carries a generationMode — nothing has been served yet, or the rows predate the provenance columns",
         "learningUnconfigured": "LEARNING_SVC_URL is not configured for the control plane",
         "servesAbsent": "learning-svc exports no {path} read — the effective AIVO_LESSON_SCRIPT_MODE is not published on any endpoint this console can reach"
-      }
+      },
+      "invalidNotJson": "the file is not valid JSON",
+      "invalidNotJsonObject": "the document is not a JSON object",
+      "invalidMissingSeal": "the sha256 seal is missing",
+      "invalidSealMismatch": "the sha256 seal does not match the document body",
+      "invalidReasonUnknown": "an unrecognized validation check failed"
     },
     "batchFive": {
       "unavailable": "Unavailable",
@@ -3862,7 +3884,8 @@
         "aivoAqua": "Aivo Aqua",
         "midnightNavy": "Midnight Navy",
         "lavenderTeal": "Lavender + Teal",
-        "orchidPurple": "Orchid Purple"
+        "orchidPurple": "Orchid Purple",
+        "unknown": "Unknown color"
       }
     },
     "provision": {
@@ -4585,6 +4608,15 @@
         "fulfilledScoped": "Fulfilled, scope unconfirmed",
         "rejected": "Rejected",
         "unknown": "Unknown status"
+      },
+      "types": {
+        "access": "Access",
+        "erasure": "Erasure",
+        "portability": "Portability",
+        "rectification": "Rectification",
+        "restriction": "Restriction",
+        "objection": "Objection",
+        "unknown": "Unknown type"
       }
     },
     "privacyRequestDetail": {

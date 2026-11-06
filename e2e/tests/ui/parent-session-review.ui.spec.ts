@@ -18,7 +18,7 @@ import { stepAnswerer, submitStep, type LessonStep as Step } from "../../utils/s
 let appUp = false;
 let sessionId = "";
 
-test.beforeAll(async ({ baseURL }) => {
+test.beforeAll(async ({ baseURL, browser }) => {
   test.setTimeout(900_000); // lesson completion + warm-up pay every cold compile serially
   const request = await apiRequest.newContext({ baseURL });
   try {
@@ -63,6 +63,36 @@ test.beforeAll(async ({ baseURL }) => {
   } finally {
     await request.dispose();
   }
+  if (!appUp) return;
+  // The unauthenticated GETs above never reach what the signed-in page
+  // actually fetches first: /api/account/language-preferences,
+  // /api/public/locale-options and the BFF catch-all, each a 37–40s first-hit
+  // compile on a cold runner (E2E runs 41912815585 and 41922121125, this
+  // lane). The client's read timeout is shorter than that, so the first
+  // paint rendered the slow-network ErrorState with no "Lesson summaries"
+  // region and the 60s budget expired — twice in a row. Visit both parent
+  // surfaces in a real browser so page, API routes and client chunks compile
+  // once, revisiting until the summaries region renders; a surface that still
+  // shows no region on compiled routes fails the hook as a product signal.
+  const context = await roleContext(browser, baseURL!, "parent");
+  const page = await context.newPage();
+  for (const path of ["/parent/sessions", `/parent/learners/${LEARNER_ID}/sessions/${encodeURIComponent(sessionId)}`]) {
+    const expected =
+      path === "/parent/sessions"
+        ? page.getByRole("region", { name: "Lesson summaries" })
+        : page.getByRole("heading", { level: 1, name: "Session review" });
+    let warmed = false;
+    for (let visit = 1; visit <= 4 && !warmed; visit += 1) {
+      await page.goto(path, { timeout: 120_000 });
+      await Promise.race([
+        expected.first().waitFor({ timeout: 120_000 }),
+        page.locator("main [role='alert']").first().waitFor({ timeout: 120_000 }),
+      ]).catch(() => undefined);
+      warmed = await expected.first().isVisible();
+    }
+    expect(warmed, `${path} never rendered its content after warm-up visits`).toBeTruthy();
+  }
+  await context.close();
 });
 test.beforeEach(() => {
   test.skip(!appUp, "apps/web not reachable (webServer not booted / E2E_BASE_URL down)");
@@ -102,8 +132,12 @@ test("an unknown session id renders the honest not-found state", async ({ browse
   const context = await roleContext(browser, baseURL!, "parent");
   const page = await context.newPage();
   await page.goto(`/parent/learners/${LEARNER_ID}/sessions/00000000-0000-4000-8000-00000000e2e0`);
-  await expect(page.getByText("We couldn't find this session")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Back to sessions" })).toBeVisible();
+  // First paint after a Next memory restart pays the review page's compiles
+  // again (run 41922121125: the restart landed between this test and the
+  // previous one), so it gets the same cold-compile budget as the other
+  // first paints in this file; the assertions are unchanged.
+  await expect(page.getByText("We couldn't find this session")).toBeVisible({ timeout: COLD_COMPILE_MS });
+  await expect(page.getByRole("link", { name: "Back to sessions" })).toBeVisible({ timeout: COLD_COMPILE_MS });
   await context.close();
 });
 

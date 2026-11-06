@@ -1,0 +1,1382 @@
+{
+  "kind": "aivo.k12-universe-source/1",
+  "subject": "social-studies",
+  "entries": [
+    {
+      "id": "u.social-studies.aivo.civics.prek.follow-picture-rules",
+      "subDomain": "civics",
+      "grade": "PreK",
+      "descriptor": "Follow a two-step classroom rule shown as picture cues (sit on rug, hands to self) when an adult points to each cue"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.prek.take-turns-signal",
+      "subDomain": "civics",
+      "grade": "PreK",
+      "descriptor": "Hand over a shared toy when a turn-taking timer or card shows the turn has ended"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.prek.cleanup-matching-bins",
+      "subDomain": "civics",
+      "grade": "PreK",
+      "descriptor": "Put classroom materials back into bins with matching picture labels when the cleanup signal is given"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.k.sort-rule-cards",
+      "subDomain": "civics",
+      "grade": "K",
+      "descriptor": "Sort picture cards of classroom actions onto follows-our-rules and breaks-our-rules boards"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.k.match-school-helpers",
+      "subDomain": "civics",
+      "grade": "K",
+      "descriptor": "Match photos of school helpers (teacher, nurse, custodian, bus driver) to pictures of the jobs they do"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.k.token-class-vote",
+      "subDomain": "civics",
+      "grade": "K",
+      "descriptor": "Vote in a class choice by placing one token under one of two pictures, then point to the taller stack as the winner"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.1.sort-setting-rules",
+      "subDomain": "civics",
+      "grade": "1",
+      "descriptor": "Sort rule cards onto home, school, and playground boards to show that different places have different rules"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.1.match-rule-reasons",
+      "subDomain": "civics",
+      "grade": "1",
+      "descriptor": "Match three familiar rules to the reason each exists, choosing between keeps-us-safe and keeps-things-fair cards"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.1.helpers-solve-problems",
+      "subDomain": "civics",
+      "grade": "1",
+      "descriptor": "Match community helpers (firefighter, mail carrier, librarian) to picture cards of the problems each one solves"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.2.match-government-services",
+      "subDomain": "civics",
+      "grade": "2",
+      "descriptor": "Match local government services (trash pickup, library, park, fire station) to the community needs each one meets"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.2.class-civic-project",
+      "subDomain": "civics",
+      "grade": "2",
+      "descriptor": "Complete one small civic act for the class or school (poster, cleanup, kindness drive) and show its before-and-after result"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.2.fair-solution-script",
+      "subDomain": "civics",
+      "grade": "2",
+      "descriptor": "Resolve a staged playground disagreement using a two-step script: state the problem, then offer a fair fix"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.3.laws-prevent-harm",
+      "subDomain": "civics",
+      "grade": "3",
+      "descriptor": "Explain why communities make laws by pairing three example laws with the harm each one prevents"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.3.three-branches-jobs",
+      "subDomain": "civics",
+      "grade": "3",
+      "descriptor": "Name the three branches of US government and match each to its job: makes laws, carries out laws, interprets laws",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.civics.3.community-decisions",
+      "subDomain": "civics",
+      "grade": "3",
+      "descriptor": "Describe one way a community makes decisions together (vote, town meeting, council) using a local or classroom example"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.4.state-government-parts",
+      "subDomain": "civics",
+      "grade": "4",
+      "descriptor": "Identify the governor, state legislature, and state courts and match each to its main job in state government",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.civics.4.idea-to-rule",
+      "subDomain": "civics",
+      "grade": "4",
+      "descriptor": "Trace an idea through proposal, discussion, and vote to become a real classroom or school rule"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.4.rights-responsibilities",
+      "subDomain": "civics",
+      "grade": "4",
+      "descriptor": "List two rights and two responsibilities of community members and give an example of each in action"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.5.constitution-purpose",
+      "subDomain": "civics",
+      "grade": "5",
+      "descriptor": "Explain the US Constitution as a plan for government, naming two things it sets up and one thing it limits",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.civics.5.bill-of-rights-match",
+      "subDomain": "civics",
+      "grade": "5",
+      "descriptor": "Match three Bill of Rights freedoms (speech, press, religion) to everyday scenarios that use them",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.civics.5.compare-government-forms",
+      "subDomain": "civics",
+      "grade": "5",
+      "descriptor": "Compare how a monarchy and a representative democracy choose leaders and make laws, using one example of each"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.6.athens-rome-decisions",
+      "subDomain": "civics",
+      "grade": "6",
+      "descriptor": "Compare how the Athenian assembly and the Roman republic made decisions, naming one feature of each",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.civics.6.ancient-citizenship-today",
+      "subDomain": "civics",
+      "grade": "6",
+      "descriptor": "Describe who counted as a citizen in ancient Athens and compare that with who holds citizenship today",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.civics.6.rule-of-law-sort",
+      "subDomain": "civics",
+      "grade": "6",
+      "descriptor": "Sort historical and modern examples into rule-of-law and rule-by-one-person categories and justify two placements"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.7.checks-balances-examples",
+      "subDomain": "civics",
+      "grade": "7",
+      "descriptor": "Explain checks and balances by giving one real example of each US branch limiting another",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.civics.7.bill-to-law-diagram",
+      "subDomain": "civics",
+      "grade": "7",
+      "descriptor": "Diagram how a bill becomes a US federal law from introduction through committee, votes, and signature or veto",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.civics.7.first-amendment-scenarios",
+      "subDomain": "civics",
+      "grade": "7",
+      "descriptor": "Decide which First Amendment freedom each of four scenarios involves and explain each choice in a sentence",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.civics.8.federal-state-powers",
+      "subDomain": "civics",
+      "grade": "8",
+      "descriptor": "Sort six government powers into federal, state, and shared columns as the US Constitution divides them",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.civics.8.voting-rights-amendments",
+      "subDomain": "civics",
+      "grade": "8",
+      "descriptor": "Trace the growth of US voting rights through the 15th, 19th, and 26th Amendments, stating who gained the vote in each",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.civics.8.landmark-case-effects",
+      "subDomain": "civics",
+      "grade": "8",
+      "descriptor": "Summarize a landmark Supreme Court case (e.g. Brown v. Board of Education): the question, the ruling, and one effect",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.civics.9.election-influencers",
+      "subDomain": "civics",
+      "grade": "9",
+      "descriptor": "Analyze one current election issue, describing how parties, interest groups, and media each try to shape it"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.9.presidential-parliamentary",
+      "subDomain": "civics",
+      "grade": "9",
+      "descriptor": "Compare presidential and parliamentary systems, naming one real country using each and one key difference",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.civics.9.influence-between-elections",
+      "subDomain": "civics",
+      "grade": "9",
+      "descriptor": "Explain three ways residents influence policy between elections (petition, public comment, protest) with a real example of each"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.10.un-conflict-case",
+      "subDomain": "civics",
+      "grade": "10",
+      "descriptor": "Evaluate how the United Nations responded to one conflict or crisis, judging what it could and could not do",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.civics.10.map-local-policy-power",
+      "subDomain": "civics",
+      "grade": "10",
+      "descriptor": "Map who has power over one local policy issue: the offices, boards, and agencies that could change it"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.10.human-rights-compare",
+      "subDomain": "civics",
+      "grade": "10",
+      "descriptor": "Compare how two countries' laws protect one right named in the Universal Declaration of Human Rights",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.civics.11.interpretation-shifts",
+      "subDomain": "civics",
+      "grade": "11",
+      "descriptor": "Explain how the Supreme Court's reading of equal protection changed from Plessy to Brown and what drove the change",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.civics.11.electoral-college-debate",
+      "subDomain": "civics",
+      "grade": "11",
+      "descriptor": "Evaluate arguments for and against the Electoral College, citing evidence from at least two sources",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.civics.11.civil-disobedience-compare",
+      "subDomain": "civics",
+      "grade": "11",
+      "descriptor": "Compare two arguments for civil disobedience (e.g. Thoreau and King's Birmingham letter) on when breaking a law is just",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.civics.12.constitutional-question-brief",
+      "subDomain": "civics",
+      "grade": "12",
+      "descriptor": "Defend a position on a current constitutional question, citing constitutional text and one precedent on each side"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.12.voter-registration-run",
+      "subDomain": "civics",
+      "grade": "12",
+      "descriptor": "Complete their state's voter registration steps and a sample ballot, meeting every stated deadline and rule"
+    },
+    {
+      "id": "u.social-studies.aivo.civics.12.civic-action-plan",
+      "subDomain": "civics",
+      "grade": "12",
+      "descriptor": "Design a civic action plan for a local issue naming the decision-maker, two allies, and one measurable outcome"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.prek.choose-and-give-up",
+      "subDomain": "economics",
+      "grade": "PreK",
+      "descriptor": "Choose one item from a two-item choice board and give up the other, showing that picking one means not the other"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.prek.match-worker-products",
+      "subDomain": "economics",
+      "grade": "PreK",
+      "descriptor": "Match picture cards of workers (baker, farmer, builder) to the things each one makes"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.prek.token-for-item",
+      "subDomain": "economics",
+      "grade": "PreK",
+      "descriptor": "Hand a token to the pretend shopkeeper to receive one item during store play"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.k.sort-needs-wants",
+      "subDomain": "economics",
+      "grade": "K",
+      "descriptor": "Sort picture cards of needs (food, water, home, clothes) and wants (toys, candy) onto two labeled boards"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.k.count-tokens-to-buy",
+      "subDomain": "economics",
+      "grade": "K",
+      "descriptor": "Count out one to three tokens to match an item's posted price in the classroom store"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.k.one-choice-at-a-time",
+      "subDomain": "economics",
+      "grade": "K",
+      "descriptor": "Move their name card to one activity board at choice time, showing the other activity is given up"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.1.goods-services-sort",
+      "subDomain": "economics",
+      "grade": "1",
+      "descriptor": "Sort picture cards into goods (things you can hold) and services (work someone does for you) columns"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.1.producer-consumer-tag",
+      "subDomain": "economics",
+      "grade": "1",
+      "descriptor": "Label people in picture scenes as producers or consumers and show what each one makes or uses"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.1.spend-three-tokens",
+      "subDomain": "economics",
+      "grade": "1",
+      "descriptor": "Spend three tokens among five priced items, then point to or name what was given up"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.2.farm-to-table-sequence",
+      "subDomain": "economics",
+      "grade": "2",
+      "descriptor": "Sequence picture cards tracing one good from producer to consumer (farm, truck, store, home)"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.2.barter-vs-money",
+      "subDomain": "economics",
+      "grade": "2",
+      "descriptor": "Act out trading by barter and by money, then state one problem barter has that money fixes"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.2.jobs-earn-income",
+      "subDomain": "economics",
+      "grade": "2",
+      "descriptor": "Match jobs to the good or service each one sells and show that work is how people earn income"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.3.price-up-or-down",
+      "subDomain": "economics",
+      "grade": "3",
+      "descriptor": "Predict whether price rises or falls in simple stories (frost ruins the orange crop) and explain the shortage or surplus"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.3.three-resource-types",
+      "subDomain": "economics",
+      "grade": "3",
+      "descriptor": "List one natural, one human, and one capital resource used to make a familiar product like bread or a pencil"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.3.why-people-trade",
+      "subDomain": "economics",
+      "grade": "3",
+      "descriptor": "Explain why two groups trade after a specialization game, naming what each side makes best"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.4.competition-prices",
+      "subDomain": "economics",
+      "grade": "4",
+      "descriptor": "Compare two seller scenarios to explain how competition pushes prices down or quality up"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.4.opportunity-cost-choice",
+      "subDomain": "economics",
+      "grade": "4",
+      "descriptor": "Identify the opportunity cost of a real decision by naming the next-best option given up"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.4.resources-shape-work",
+      "subDomain": "economics",
+      "grade": "4",
+      "descriptor": "Link a region's resources to its common jobs using two example regions (farmland, coast, forest)"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.5.market-day-prices",
+      "subDomain": "economics",
+      "grade": "5",
+      "descriptor": "Run a class market day, then explain one price that changed and the supply or demand shift behind it"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.5.public-goods-payers",
+      "subDomain": "economics",
+      "grade": "5",
+      "descriptor": "Analyze one public good (park, road, streetlight), telling who pays, who benefits, and why stores do not sell it"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.5.incentives-change-behavior",
+      "subDomain": "economics",
+      "grade": "5",
+      "descriptor": "Identify the incentive in everyday situations (sale, fine, reward points) and predict how each changes behavior"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.6.economic-systems-sort",
+      "subDomain": "economics",
+      "grade": "6",
+      "descriptor": "Classify described societies as traditional, command, or market economies and justify each classification"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.6.silk-road-exchange",
+      "subDomain": "economics",
+      "grade": "6",
+      "descriptor": "Name two goods and one idea that moved along the Silk Road and explain one effect of that exchange",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.economics.6.product-web-interdependence",
+      "subDomain": "economics",
+      "grade": "6",
+      "descriptor": "Diagram the workers, materials, and transport behind one everyday product to show specialization and interdependence"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.7.find-market-price",
+      "subDomain": "economics",
+      "grade": "7",
+      "descriptor": "Read a supply and demand schedule to find the market-clearing price and explain what a shift does to it"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.7.banks-connect",
+      "subDomain": "economics",
+      "grade": "7",
+      "descriptor": "Diagram how a bank connects savers and borrowers, labeling deposits, loans, and the two interest rates"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.7.trade-winners-costs",
+      "subDomain": "economics",
+      "grade": "7",
+      "descriptor": "Weigh the benefits and costs of trade between two partners in a case, naming who gains and who bears costs"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.8.technology-changes-work",
+      "subDomain": "economics",
+      "grade": "8",
+      "descriptor": "Explain how one technology (cotton gin, assembly line) changed production costs and workers' lives",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.economics.8.read-economy-graphs",
+      "subDomain": "economics",
+      "grade": "8",
+      "descriptor": "Interpret a ten-year graph of unemployment or inflation and describe one pattern and one possible cause"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.8.policy-gains-costs",
+      "subDomain": "economics",
+      "grade": "8",
+      "descriptor": "Analyze one economic policy (tax, tariff, minimum wage) by listing who gains, who pays, and one side effect"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.9.cost-benefit-decision",
+      "subDomain": "economics",
+      "grade": "9",
+      "descriptor": "Apply cost-benefit analysis to a personal or policy decision, quantifying at least two costs and two benefits"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.9.market-structure-sort",
+      "subDomain": "economics",
+      "grade": "9",
+      "descriptor": "Classify real markets as competitive, monopoly, or oligopoly and defend each classification with evidence"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.9.price-controls-effects",
+      "subDomain": "economics",
+      "grade": "9",
+      "descriptor": "Predict the shortage or surplus a price ceiling or floor creates in a modeled market and show it on a graph"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.10.fed-policy-tools",
+      "subDomain": "economics",
+      "grade": "10",
+      "descriptor": "Describe how the Federal Reserve raises or lowers interest rates to fight inflation or recession, with one historical use",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.economics.10.economy-health-report",
+      "subDomain": "economics",
+      "grade": "10",
+      "descriptor": "Interpret GDP, CPI, and unemployment figures for one country and write a one-paragraph economic health summary"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.10.crisis-cause-response",
+      "subDomain": "economics",
+      "grade": "10",
+      "descriptor": "Analyze one economic crisis (Great Depression or 2008) by identifying one cause and evaluating one policy response",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.economics.11.globalization-evidence",
+      "subDomain": "economics",
+      "grade": "11",
+      "descriptor": "Evaluate globalization claims about jobs and prices using evidence from two sources with opposing views"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.11.comparative-advantage-table",
+      "subDomain": "economics",
+      "grade": "11",
+      "descriptor": "Compute comparative advantage from a two-country, two-good table and state who should specialize in what"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.11.inequality-policy-compare",
+      "subDomain": "economics",
+      "grade": "11",
+      "descriptor": "Analyze income distribution data, then compare two policy approaches to inequality on costs and effects"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.12.policy-debate-brief",
+      "subDomain": "economics",
+      "grade": "12",
+      "descriptor": "Argue one side of a current economic policy debate using data from two credible sources and address one rebuttal"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.12.currency-shift-effects",
+      "subDomain": "economics",
+      "grade": "12",
+      "descriptor": "Predict how a currency's rise or fall changes a country's imports, exports, and tourism, using one worked example"
+    },
+    {
+      "id": "u.social-studies.aivo.economics.12.budget-tradeoffs-sim",
+      "subDomain": "economics",
+      "grade": "12",
+      "descriptor": "Allocate a simulated national budget under a deficit limit and defend two trade-offs made"
+    },
+    {
+      "id": "u.social-studies.aivo.history.prek.order-daily-photos",
+      "subDomain": "history",
+      "grade": "PreK",
+      "descriptor": "Put three photos of the daily routine (arrive, play, go home) in order on a first-next-last strip"
+    },
+    {
+      "id": "u.social-studies.aivo.history.prek.baby-now-sort",
+      "subDomain": "history",
+      "grade": "PreK",
+      "descriptor": "Sort photos onto me-as-a-baby and me-now boards to show personal change over time"
+    },
+    {
+      "id": "u.social-studies.aivo.history.prek.point-past-events",
+      "subDomain": "history",
+      "grade": "PreK",
+      "descriptor": "Point to pictures of past family or class events in a photo book when an adult names them"
+    },
+    {
+      "id": "u.social-studies.aivo.history.k.first-next-last-year",
+      "subDomain": "history",
+      "grade": "K",
+      "descriptor": "Order three pictures from the school year (first day, field trip, today) using first, next, and last cards"
+    },
+    {
+      "id": "u.social-studies.aivo.history.k.long-ago-today-objects",
+      "subDomain": "history",
+      "grade": "K",
+      "descriptor": "Sort object pictures (candle and lamp, wagon and car) onto long-ago and today boards"
+    },
+    {
+      "id": "u.social-studies.aivo.history.k.celebration-match",
+      "subDomain": "history",
+      "grade": "K",
+      "descriptor": "Match pictures of familiar celebrations to one thing people do on each (candles, flags, lanterns)"
+    },
+    {
+      "id": "u.social-studies.aivo.history.1.personal-timeline-three",
+      "subDomain": "history",
+      "grade": "1",
+      "descriptor": "Build a personal timeline with three dated events using photos or drawings placed in order"
+    },
+    {
+      "id": "u.social-studies.aivo.history.1.school-then-now",
+      "subDomain": "history",
+      "grade": "1",
+      "descriptor": "Sort pictures of school life long ago and today (slate and tablet, bell and speaker) and name one difference"
+    },
+    {
+      "id": "u.social-studies.aivo.history.1.biography-story-strip",
+      "subDomain": "history",
+      "grade": "1",
+      "descriptor": "Sequence the main events of a read-aloud biography on a three-picture story strip"
+    },
+    {
+      "id": "u.social-studies.aivo.history.2.three-generation-timeline",
+      "subDomain": "history",
+      "grade": "2",
+      "descriptor": "Construct a family or community timeline across three generations, placing one story or artifact per generation"
+    },
+    {
+      "id": "u.social-studies.aivo.history.2.task-across-time",
+      "subDomain": "history",
+      "grade": "2",
+      "descriptor": "Compare how one daily task (washing clothes, getting water) was done in two time periods, naming what changed"
+    },
+    {
+      "id": "u.social-studies.aivo.history.2.local-landmark-story",
+      "subDomain": "history",
+      "grade": "2",
+      "descriptor": "Identify what a local monument, building, or place name honors and state one fact about it"
+    },
+    {
+      "id": "u.social-studies.aivo.history.3.community-change-timeline",
+      "subDomain": "history",
+      "grade": "3",
+      "descriptor": "Place four changes in their community (founding, new road or rail, big growth, today) on a class timeline"
+    },
+    {
+      "id": "u.social-studies.aivo.history.3.indigenous-nation-change",
+      "subDomain": "history",
+      "grade": "3",
+      "descriptor": "Describe daily life of an Indigenous nation of their region before European contact and name one change after it",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.3.cause-effect-chain",
+      "subDomain": "history",
+      "grade": "3",
+      "descriptor": "Build a three-link cause-and-effect chain for one community change (railroad arrives, businesses open, town grows)"
+    },
+    {
+      "id": "u.social-studies.aivo.history.4.state-eras-timeline",
+      "subDomain": "history",
+      "grade": "4",
+      "descriptor": "Sequence key eras of their state (Indigenous nations, newcomers and settlement, statehood, today) on an illustrated timeline",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.4.push-pull-migration",
+      "subDomain": "history",
+      "grade": "4",
+      "descriptor": "Explain one push factor and one pull factor behind a migration into or within their state or region"
+    },
+    {
+      "id": "u.social-studies.aivo.history.4.two-accounts-compare",
+      "subDomain": "history",
+      "grade": "4",
+      "descriptor": "Compare two accounts of the same state or regional event and point out one difference in what each tells"
+    },
+    {
+      "id": "u.social-studies.aivo.history.5.revolution-causes",
+      "subDomain": "history",
+      "grade": "5",
+      "descriptor": "Link two British policies (taxes, quartering) to colonial responses that led to the American Revolution",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.5.columbian-exchange-effects",
+      "subDomain": "history",
+      "grade": "5",
+      "descriptor": "Describe the Columbian Exchange by naming two things that crossed the Atlantic and one effect of each",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.5.three-perspectives-1770s",
+      "subDomain": "history",
+      "grade": "5",
+      "descriptor": "Retell one 1770s event from the views of a colonist, a British official, and a Native leader",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.6.river-valley-map-timeline",
+      "subDomain": "history",
+      "grade": "6",
+      "descriptor": "Place four river-valley civilizations (Mesopotamia, Egypt, Indus, China) on a map and order their rise on a timeline",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.6.surplus-to-cities",
+      "subDomain": "history",
+      "grade": "6",
+      "descriptor": "Explain how farming surpluses led to cities, specialized jobs, and writing, using one ancient civilization as the example",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.6.law-codes-fairness",
+      "subDomain": "history",
+      "grade": "6",
+      "descriptor": "Compare two ancient law codes or belief systems on how each defined fair treatment, citing one rule from each",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.7.spread-trace-map",
+      "subDomain": "history",
+      "grade": "7",
+      "descriptor": "Trace the spread of one religion or trade network (Islam, Silk Road, trans-Saharan routes) across a mapped region",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.7.black-death-effects",
+      "subDomain": "history",
+      "grade": "7",
+      "descriptor": "Explain one cause and two effects of the Black Death on medieval societies, using population or wage evidence",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.7.expansion-compare-1400s",
+      "subDomain": "history",
+      "grade": "7",
+      "descriptor": "Compare the overseas expansion choices of Ming China, the Ottomans, and Portugal in the 1400s",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.8.constitution-from-articles",
+      "subDomain": "history",
+      "grade": "8",
+      "descriptor": "Explain two weaknesses of the Articles of Confederation and how the US Constitution fixed each",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.8.civil-war-causes",
+      "subDomain": "history",
+      "grade": "8",
+      "descriptor": "Connect disputes over slavery's expansion to secession using excerpts from two primary sources",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.8.reconstruction-gains-rollbacks",
+      "subDomain": "history",
+      "grade": "8",
+      "descriptor": "Evaluate Reconstruction by citing one gain for freed African Americans and one rollback that followed",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.9.ww1-causes-ranked",
+      "subDomain": "history",
+      "grade": "9",
+      "descriptor": "Rank four long-term causes of World War I with one piece of evidence for each ranking",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.9.industrial-workers-compare",
+      "subDomain": "history",
+      "grade": "9",
+      "descriptor": "Compare industrialization's effects on workers in two countries using primary-source accounts",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.9.imperialism-two-views",
+      "subDomain": "history",
+      "grade": "9",
+      "descriptor": "Explain how imperialism reshaped one African or Asian region, presenting colonizer and colonized perspectives",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.10.ww2-causes-links",
+      "subDomain": "history",
+      "grade": "10",
+      "descriptor": "Connect the Treaty of Versailles, the Depression, and expansionism to the outbreak of World War II",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.10.holocaust-steps-evidence",
+      "subDomain": "history",
+      "grade": "10",
+      "descriptor": "Trace how the Holocaust unfolded from propaganda and laws to genocide, citing documented evidence at each step",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.10.decolonization-paths",
+      "subDomain": "history",
+      "grade": "10",
+      "descriptor": "Compare the independence paths of two nations (e.g. India and Ghana), including each movement's strategy",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.11.civil-rights-strategies",
+      "subDomain": "history",
+      "grade": "11",
+      "descriptor": "Link three civil rights movement strategies (court cases, boycotts, marches) each to a specific outcome",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.11.depression-new-deal",
+      "subDomain": "history",
+      "grade": "11",
+      "descriptor": "Evaluate one cause of the Great Depression and judge the evidence on two New Deal responses",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.11.cold-war-flashpoints",
+      "subDomain": "history",
+      "grade": "11",
+      "descriptor": "Explain how two Cold War crises (e.g. Berlin blockade, Cuban missile crisis) escalated and how direct war was avoided",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.history.12.contested-question-argument",
+      "subDomain": "history",
+      "grade": "12",
+      "descriptor": "Construct an evidence-based argument on a contested historical question, answering one counterargument"
+    },
+    {
+      "id": "u.social-studies.aivo.history.12.historiography-shift",
+      "subDomain": "history",
+      "grade": "12",
+      "descriptor": "Analyze how historians' interpretations of one event changed over time and what new evidence or questions drove it"
+    },
+    {
+      "id": "u.social-studies.aivo.history.12.current-event-roots",
+      "subDomain": "history",
+      "grade": "12",
+      "descriptor": "Trace a current event back through a documented causal chain of at least three historical steps"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.prek.point-activity-places",
+      "subDomain": "geography-in-social-studies",
+      "grade": "PreK",
+      "descriptor": "Point to where eating, sleeping, and playing happen on photos of rooms at home or school"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.prek.move-toy-directions",
+      "subDomain": "geography-in-social-studies",
+      "grade": "PreK",
+      "descriptor": "Move a toy up, down, in, and out of a box when shown the matching picture-and-gesture cue"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.k.classroom-map-cards",
+      "subDomain": "geography-in-social-studies",
+      "grade": "K",
+      "descriptor": "Place picture cards of classroom areas (door, rug, cubbies) onto the matching spots on a simple classroom map"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.k.land-water-sort",
+      "subDomain": "geography-in-social-studies",
+      "grade": "K",
+      "descriptor": "Sort pictures of land and water scenes onto green and blue boards"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.k.walk-the-route",
+      "subDomain": "geography-in-social-studies",
+      "grade": "K",
+      "descriptor": "Follow a picture-map route from the classroom to another school spot, checking off each pictured landmark passed"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.1.map-key-symbols",
+      "subDomain": "geography-in-social-studies",
+      "grade": "1",
+      "descriptor": "Match three map symbols (school, park, hospital) to photos of the real places using a simple key"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.1.my-places-map",
+      "subDomain": "geography-in-social-studies",
+      "grade": "1",
+      "descriptor": "Mark their home, school, and one familiar place on a simple neighborhood map"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.1.hot-cold-places-sort",
+      "subDomain": "geography-in-social-studies",
+      "grade": "1",
+      "descriptor": "Sort pictures of clothing and houses by whether they fit hot places or cold places"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.2.grid-map-directions",
+      "subDomain": "geography-in-social-studies",
+      "grade": "2",
+      "descriptor": "Follow two-step directions using north, south, east, and west to reach a target on a grid map"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.2.nested-maps-locate",
+      "subDomain": "geography-in-social-studies",
+      "grade": "2",
+      "descriptor": "Point out their town, their state, and their country on three maps that zoom out"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.2.community-types-sort",
+      "subDomain": "geography-in-social-studies",
+      "grade": "2",
+      "descriptor": "Sort pictures of features into urban, suburban, and rural community boards and add one card of their own"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.3.location-shapes-settlement",
+      "subDomain": "geography-in-social-studies",
+      "grade": "3",
+      "descriptor": "Explain why a community grew where it did (river, harbor, crossroads) using one labeled map example"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.3.environment-use-compare",
+      "subDomain": "geography-in-social-studies",
+      "grade": "3",
+      "descriptor": "Compare how two communities use their land differently (farming valley, fishing port) and name one reason"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.3.continents-oceans-locate",
+      "subDomain": "geography-in-social-studies",
+      "grade": "3",
+      "descriptor": "Locate the seven continents and five oceans on an unlabeled world map"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.4.state-landforms-settlement",
+      "subDomain": "geography-in-social-studies",
+      "grade": "4",
+      "descriptor": "Read a physical map of their state or region and name two landforms that shaped where people settled"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.4.change-environment-costs",
+      "subDomain": "geography-in-social-studies",
+      "grade": "4",
+      "descriptor": "Describe one way people changed an environment (dam, canal, irrigation) and list one benefit and one cost"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.4.latitude-longitude-cities",
+      "subDomain": "geography-in-social-studies",
+      "grade": "4",
+      "descriptor": "Use latitude and longitude to place five world cities in the correct hemisphere and continent"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.5.colonies-geography-economy",
+      "subDomain": "geography-in-social-studies",
+      "grade": "5",
+      "descriptor": "Map the New England, Middle, and Southern colonies and link each region's geography to its economy",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.5.migration-route-factors",
+      "subDomain": "geography-in-social-studies",
+      "grade": "5",
+      "descriptor": "Trace one major migration route on a map and explain one geographic push or pull factor along it"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.6.flood-farming-civilizations",
+      "subDomain": "geography-in-social-studies",
+      "grade": "6",
+      "descriptor": "Explain how river flooding supported farming in two ancient civilizations, using physical maps",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.6.trade-route-why-there",
+      "subDomain": "geography-in-social-studies",
+      "grade": "6",
+      "descriptor": "Use climate, resource, and terrain maps to explain why one ancient trade route ran where it did"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.7.geography-spread-barriers",
+      "subDomain": "geography-in-social-studies",
+      "grade": "7",
+      "descriptor": "Analyze how mountains, seas, and steppes sped or blocked movement of goods, people, and disease in the medieval world"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.7.two-maps-one-conclusion",
+      "subDomain": "geography-in-social-studies",
+      "grade": "7",
+      "descriptor": "Overlay two thematic maps of the same region and state one supported conclusion about where people settled"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.8.territorial-growth-map",
+      "subDomain": "geography-in-social-studies",
+      "grade": "8",
+      "descriptor": "Map two US territorial acquisitions (Louisiana Purchase, Mexican Cession) and describe an effect on peoples already there",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.8.rails-redraw-map",
+      "subDomain": "geography-in-social-studies",
+      "grade": "8",
+      "descriptor": "Compare before-and-after maps to explain how canals and railroads shifted where Americans lived and worked",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.9.border-change-maps",
+      "subDomain": "geography-in-social-studies",
+      "grade": "9",
+      "descriptor": "Compare maps of Europe before and after World War I and explain one border change and one consequence",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.9.resource-geopolitics-case",
+      "subDomain": "geography-in-social-studies",
+      "grade": "9",
+      "descriptor": "Evaluate how a resource (oil, water, rare minerals) shapes relations between two countries in one case study"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.10.population-flow-patterns",
+      "subDomain": "geography-in-social-studies",
+      "grade": "10",
+      "descriptor": "Analyze a mapped population or refugee flow, describing the pattern and explaining one cause"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.10.colonial-borders-conflicts",
+      "subDomain": "geography-in-social-studies",
+      "grade": "10",
+      "descriptor": "Evaluate how colonial-era borders contribute to one modern conflict, using historical and current maps",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.11.redlining-lasting-patterns",
+      "subDomain": "geography-in-social-studies",
+      "grade": "11",
+      "descriptor": "Compare a 1930s redlining map with present-day data for one US city and describe one lasting spatial pattern",
+      "flags": [
+        "sme_accuracy_review"
+      ]
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.11.gis-layers-policy",
+      "subDomain": "geography-in-social-studies",
+      "grade": "11",
+      "descriptor": "Stack GIS-style map layers (transit, income, hazards) to answer one local policy question with evidence"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.12.map-policy-brief",
+      "subDomain": "geography-in-social-studies",
+      "grade": "12",
+      "descriptor": "Produce a policy brief on a local or global issue supported by at least two mapped data sources"
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.12.climate-shift-scenarios",
+      "subDomain": "geography-in-social-studies",
+      "grade": "12",
+      "descriptor": "Evaluate mapped climate projections to argue where farming or settlement may shift, citing the data's limits"
+    },
+    {
+      "id": "u.social-studies.aivo.inquiry-and-sources.prek.point-photo-answers",
+      "subDomain": "inquiry-and-sources",
+      "grade": "PreK",
+      "descriptor": "Point to the detail in a class photo that answers an adult's who or where question"
+    },
+    {
+      "id": "u.social-studies.aivo.inquiry-and-sources.prek.object-box-explore",
+      "subDomain": "inquiry-and-sources",
+      "grade": "PreK",
+      "descriptor": "Explore a box of real objects (keys, shells, photos) and hold up the one that answers a show-me question"
+    },
+    {
+      "id": "u.social-studies.aivo.inquiry-and-sources.k.photo-drawing-sort",
+      "subDomain": "inquiry-and-sources",
+      "grade": "K",
+      "descriptor": "Sort picture sources onto photograph and drawing boards and point to which kind shows a real moment"
+    },
+    {
+      "id": "u.social-studies.aivo.inquiry-and-sources.k.look-and-tally",
+      "subDomain": "inquiry-and-sources",
+      "grade": "K",
+      "descriptor": "Answer a class question (how many doors do we pass?) by going to look and marking a tally for each one"
+    },
+    {
+      "id": "u.social-studies.aivo.inquiry-and-sources.k.question-card-pick",
+      "subDomain": "inquiry-and-sources",
+      "grade": "K",
+      "descriptor": "Pick a who, what, or where question card to ask about a mystery object or photo"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.k.spend-save-jars",
+      "subDomain": "personal-finance",
+      "grade": "K",
+      "descriptor": "Place earned tokens into a spend jar or a save jar after the class store visit to show a choice"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.k.where-money-comes-from",
+      "subDomain": "personal-finance",
+      "grade": "K",
+      "descriptor": "Match picture cards of ways children get money (gift, chores, allowance) onto a money-comes-from board"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.1.save-toward-goal",
+      "subDomain": "personal-finance",
+      "grade": "1",
+      "descriptor": "Pick a goal item with a posted token price and add saved tokens to a chart until the goal is reached"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.1.needs-first-shopping",
+      "subDomain": "personal-finance",
+      "grade": "1",
+      "descriptor": "Choose needs before wants from a picture shopping list while staying within a five-token budget"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.2.cheaper-choice",
+      "subDomain": "personal-finance",
+      "grade": "2",
+      "descriptor": "Compare the prices of two similar items, pick the cheaper one, and state how many tokens were saved"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.2.ten-day-savings-chart",
+      "subDomain": "personal-finance",
+      "grade": "2",
+      "descriptor": "Track savings on a ten-day chart toward a posted goal, marking progress and the days left each day"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.3.first-budget",
+      "subDomain": "personal-finance",
+      "grade": "3",
+      "descriptor": "Build a simple budget for a pretend monthly allowance with amounts for spending, saving, and sharing"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.3.bank-savings-grow",
+      "subDomain": "personal-finance",
+      "grade": "3",
+      "descriptor": "Explain why saved money in a bank grows by adding simple interest to a play-money account twice"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.3.ways-to-pay",
+      "subDomain": "personal-finance",
+      "grade": "3",
+      "descriptor": "Act out paying with cash and with a card and tell where the money comes from in each case"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.4.unit-price-deal",
+      "subDomain": "personal-finance",
+      "grade": "4",
+      "descriptor": "Compare unit prices of two package sizes to find the better deal and justify the choice with the math"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.4.weeks-to-goal",
+      "subDomain": "personal-finance",
+      "grade": "4",
+      "descriptor": "Make a savings plan for a real goal, computing the weeks needed at a set amount saved per week"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.4.ad-tricks-spot",
+      "subDomain": "personal-finance",
+      "grade": "4",
+      "descriptor": "Spot two persuasion tricks (limited time, everyone has one) in sample ads and restate just the facts"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.5.class-economy-ledger",
+      "subDomain": "personal-finance",
+      "grade": "5",
+      "descriptor": "Keep a running balance of income and expenses in a month-long class economy without going negative"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.5.simple-interest-compute",
+      "subDomain": "personal-finance",
+      "grade": "5",
+      "descriptor": "Calculate simple interest earned on a savings amount over one year and over three years"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.5.windfall-split",
+      "subDomain": "personal-finance",
+      "grade": "5",
+      "descriptor": "Divide a pretend windfall among spending, saving, and giving, and justify the split in two sentences"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.6.checking-vs-savings",
+      "subDomain": "personal-finance",
+      "grade": "6",
+      "descriptor": "Compare checking and savings accounts, stating what each is for and one fee or limit to watch"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.6.compound-beats-simple",
+      "subDomain": "personal-finance",
+      "grade": "6",
+      "descriptor": "Build a five-year table showing compound interest beating simple interest on the same deposit"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.6.scenario-budget",
+      "subDomain": "personal-finance",
+      "grade": "6",
+      "descriptor": "Create a monthly budget from a scenario income that covers essentials and keeps spending within income"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.7.credit-balance-cost",
+      "subDomain": "personal-finance",
+      "grade": "7",
+      "descriptor": "Compute what a credit card balance costs when carried for three months at a stated interest rate"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.7.read-pay-stub",
+      "subDomain": "personal-finance",
+      "grade": "7",
+      "descriptor": "Read a sample pay stub and identify gross pay, each withholding, and net pay"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.7.debit-or-credit-when",
+      "subDomain": "personal-finance",
+      "grade": "7",
+      "descriptor": "Decide whether debit or credit fits each of four purchase scenarios and justify each choice"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.8.loan-total-cost",
+      "subDomain": "personal-finance",
+      "grade": "8",
+      "descriptor": "Compare two loan offers by computing total repayment from the rate and term, then pick and defend one"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.8.credit-score-actions",
+      "subDomain": "personal-finance",
+      "grade": "8",
+      "descriptor": "List three actions that raise a credit score and three that lower it, and explain why lenders track them"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.8.scam-red-flags",
+      "subDomain": "personal-finance",
+      "grade": "8",
+      "descriptor": "Identify the red flags (pressure, secrecy, guaranteed returns) in three sample scam messages"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.9.first-job-budget",
+      "subDomain": "personal-finance",
+      "grade": "9",
+      "descriptor": "Build a monthly budget for a scenario first job covering rent share, food, transport, and 10% savings"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.9.car-vs-transit",
+      "subDomain": "personal-finance",
+      "grade": "9",
+      "descriptor": "Compare the full cost of car ownership with transit for one scenario, including insurance and maintenance"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.9.insurance-basics",
+      "subDomain": "personal-finance",
+      "grade": "9",
+      "descriptor": "Match premium, deductible, and coverage limit to their roles in a worked insurance claim scenario"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.10.pathway-cost-compare",
+      "subDomain": "personal-finance",
+      "grade": "10",
+      "descriptor": "Compare college, trade school, and direct-work pathways on cost, debt, and typical earnings using published data"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.10.award-letter-real-cost",
+      "subDomain": "personal-finance",
+      "grade": "10",
+      "descriptor": "Compute the real yearly cost of a postsecondary option from a sample award letter (tuition, aid, living costs)"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.10.w2-tax-computation",
+      "subDomain": "personal-finance",
+      "grade": "10",
+      "descriptor": "Compute federal income tax owed for a sample W-2 earner using a simplified bracket table"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.11.investment-risk-return",
+      "subDomain": "personal-finance",
+      "grade": "11",
+      "descriptor": "Rank savings accounts, bonds, index funds, and single stocks by risk and long-run return, citing data"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.11.start-early-compounding",
+      "subDomain": "personal-finance",
+      "grade": "11",
+      "descriptor": "Project retirement savings from starting at 22 versus 32 to show compounding's effect on the gap"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.11.rent-vs-buy",
+      "subDomain": "personal-finance",
+      "grade": "11",
+      "descriptor": "Compare renting and buying a home over five years for one scenario, computing total costs of each"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.12.post-grad-plan",
+      "subDomain": "personal-finance",
+      "grade": "12",
+      "descriptor": "Build a post-graduation financial plan with budget, emergency fund, debt payoff order, and one savings goal"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.12.sample-1040",
+      "subDomain": "personal-finance",
+      "grade": "12",
+      "descriptor": "Complete a simplified federal 1040 tax return for a single filer with one W-2 and the standard deduction"
+    },
+    {
+      "id": "u.social-studies.aivo.personal-finance.12.benefits-total-comp",
+      "subDomain": "personal-finance",
+      "grade": "12",
+      "descriptor": "Compare two job offers' total compensation including salary, retirement match, and health premiums"
+    }
+  ],
+  "gaps": [
+    {
+      "subDomain": "inquiry-and-sources",
+      "grades": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    }
+  ]
+}

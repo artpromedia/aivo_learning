@@ -104,13 +104,16 @@ export function Chip(p: {
   onPress: () => void;
   testID: string;
   tint?: "cyan" | "purple";
+  /** "radio" inside a single-choice radiogroup; multi-select chips stay checkboxes. */
+  role?: "checkbox" | "radio";
 }) {
   const on = p.tint === "purple" ? { border: C.primary, bg: C.primaryWash2, ink: C.primaryDeep } : { border: C.infoAccent, bg: C.infoWash, ink: C.infoInkOcean };
   return (
     <Pressable
       onPress={p.onPress}
-      accessibilityRole="checkbox"
+      accessibilityRole={p.role ?? "checkbox"}
       accessibilityState={{ checked: p.selected }}
+      aria-checked={p.selected}
       testID={p.testID}
       style={({ pressed }) => [
         {
