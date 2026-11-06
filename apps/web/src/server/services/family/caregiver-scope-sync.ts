@@ -100,9 +100,11 @@ async function resolveCallerBearer(): Promise<string | null> {
 async function removeEndedCaregiverMemberships(
   db: Db,
   actor: Actor,
-  endedGrants: EndedGrant[],
+  accessList: AccessibleLearnersResponse,
 ): Promise<void> {
-  for (const grant of endedGrants) {
+  const acceptedIds = new Set(acceptedCaregiverLearnerIdsFromList(accessList));
+  for (const grant of accessList.endedGrants) {
+    if (acceptedIds.has(grant.learnerId)) continue;
     await db
       .update(learners)
       .set({ guardianIds: sql`array_remove(${learners.guardianIds}, ${actor.id})` })
@@ -152,13 +154,11 @@ async function accessListForActor(actor: Actor): Promise<AccessibleLearnersRespo
 }
 
 function acceptedCaregiverLearnerIdsFromList(accessList: AccessibleLearnersResponse): string[] {
-  const endedIds = new Set(accessList.endedGrants.map((grant) => grant.learnerId));
   return accessList.learners
     .filter(
       (item) =>
         item.relationship === "caregiver" &&
-        item.status === "ACCEPTED" &&
-        !endedIds.has(item.learnerId),
+        item.status === "ACCEPTED",
     )
     .map((item) => item.learnerId);
 }
@@ -170,7 +170,7 @@ export async function acceptedCaregiverLearnerIds(db: Db, actor: Actor): Promise
   if (!accessList) return [];
 
   try {
-    await removeEndedCaregiverMemberships(db, actor, accessList.endedGrants);
+    await removeEndedCaregiverMemberships(db, actor, accessList);
     return acceptedCaregiverLearnerIdsFromList(accessList);
   } catch {
     return [];
@@ -188,7 +188,7 @@ export async function caregiverHasAcceptedGrant(
   if (!accessList) return false;
 
   try {
-    await removeEndedCaregiverMemberships(db, actor, accessList.endedGrants);
+    await removeEndedCaregiverMemberships(db, actor, accessList);
     return acceptedCaregiverLearnerIdsFromList(accessList).includes(learnerId);
   } catch {
     return false;
