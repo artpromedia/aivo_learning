@@ -7977,6 +7977,3744 @@
     }
   },
   "readiness": "not evaluated (run under tsx to exercise decideLessonReadiness)",
+  "translation": {
+    "kind": "aivo.k12-translation-coverage/1",
+    "note": "Per target locale x subject x layer: English source units and their localized variants (missing, machine draft, stale = recorded stale or source hash changed, reviewed), next to the locale x subject certification record. Placement items are always served reviewed-only; lessons follow each locale's L-2 setting (translationServing).",
+    "sourceLocale": "en",
+    "variantStore": "none: no localized variant store exists yet (K-T1 adds it), so every unit counts as missing",
+    "sourceUnits": {
+      "skill_text": 1946,
+      "items": 321,
+      "lessons": 59
+    },
+    "unattributed": {
+      "items": 0,
+      "lessons": 2
+    },
+    "targetLocales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "ja",
+      "ko",
+      "pt",
+      "zh"
+    ],
+    "totals": {
+      "ar": {
+        "units": 2326,
+        "missing": 2326,
+        "machineDraft": 0,
+        "stale": 0,
+        "reviewed": 0
+      },
+      "de": {
+        "units": 2326,
+        "missing": 2326,
+        "machineDraft": 0,
+        "stale": 0,
+        "reviewed": 0
+      },
+      "es": {
+        "units": 2326,
+        "missing": 2326,
+        "machineDraft": 0,
+        "stale": 0,
+        "reviewed": 0
+      },
+      "fr": {
+        "units": 2326,
+        "missing": 2326,
+        "machineDraft": 0,
+        "stale": 0,
+        "reviewed": 0
+      },
+      "hi": {
+        "units": 2326,
+        "missing": 2326,
+        "machineDraft": 0,
+        "stale": 0,
+        "reviewed": 0
+      },
+      "ja": {
+        "units": 2326,
+        "missing": 2326,
+        "machineDraft": 0,
+        "stale": 0,
+        "reviewed": 0
+      },
+      "ko": {
+        "units": 2326,
+        "missing": 2326,
+        "machineDraft": 0,
+        "stale": 0,
+        "reviewed": 0
+      },
+      "pt": {
+        "units": 2326,
+        "missing": 2326,
+        "machineDraft": 0,
+        "stale": 0,
+        "reviewed": 0
+      },
+      "zh": {
+        "units": 2326,
+        "missing": 2326,
+        "machineDraft": 0,
+        "stale": 0,
+        "reviewed": 0
+      }
+    },
+    "cells": {
+      "ar": {
+        "translationServing": "reviewed_only",
+        "subjects": {
+          "math": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 309,
+              "missing": 309,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 82,
+              "missing": 82,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 8,
+              "missing": 8,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "reading": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 341,
+              "missing": 341,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 81,
+              "missing": 81,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "writing": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 328,
+              "missing": 328,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 45,
+              "missing": 45,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "science": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 195,
+              "missing": 195,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 50,
+              "missing": 50,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "social-studies": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 371,
+              "missing": 371,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 41,
+              "missing": 41,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "coding": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 28,
+              "missing": 28,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "speech": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 33,
+              "missing": 33,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 3,
+              "missing": 3,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "social": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 149,
+              "missing": 149,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "geography": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "music": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 27,
+              "missing": 27,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "physical-education": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 28,
+              "missing": 28,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "world-languages": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 26,
+              "missing": 26,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "engineering": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 24,
+              "missing": 24,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "executive-function": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 14,
+              "missing": 14,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "life": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 29,
+              "missing": 29,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "art": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          }
+        }
+      },
+      "de": {
+        "translationServing": "reviewed_only",
+        "subjects": {
+          "math": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 309,
+              "missing": 309,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 82,
+              "missing": 82,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 8,
+              "missing": 8,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "reading": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 341,
+              "missing": 341,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 81,
+              "missing": 81,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "writing": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 328,
+              "missing": 328,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 45,
+              "missing": 45,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "science": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 195,
+              "missing": 195,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 50,
+              "missing": 50,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "social-studies": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 371,
+              "missing": 371,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 41,
+              "missing": 41,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "coding": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 28,
+              "missing": 28,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "speech": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 33,
+              "missing": 33,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 3,
+              "missing": 3,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "social": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 149,
+              "missing": 149,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "geography": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "music": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 27,
+              "missing": 27,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "physical-education": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 28,
+              "missing": 28,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "world-languages": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 26,
+              "missing": 26,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "engineering": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 24,
+              "missing": 24,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "executive-function": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 14,
+              "missing": 14,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "life": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 29,
+              "missing": 29,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "art": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          }
+        }
+      },
+      "es": {
+        "translationServing": "reviewed_only",
+        "subjects": {
+          "math": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 309,
+              "missing": 309,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 82,
+              "missing": 82,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 8,
+              "missing": 8,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "reading": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 341,
+              "missing": 341,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 81,
+              "missing": 81,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "writing": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 328,
+              "missing": 328,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 45,
+              "missing": 45,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "science": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 195,
+              "missing": 195,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 50,
+              "missing": 50,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "social-studies": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 371,
+              "missing": 371,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 41,
+              "missing": 41,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "coding": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 28,
+              "missing": 28,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "speech": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 33,
+              "missing": 33,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 3,
+              "missing": 3,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "social": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 149,
+              "missing": 149,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "geography": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "music": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 27,
+              "missing": 27,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "physical-education": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 28,
+              "missing": 28,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "world-languages": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 26,
+              "missing": 26,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "engineering": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 24,
+              "missing": 24,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "executive-function": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 14,
+              "missing": 14,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "life": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 29,
+              "missing": 29,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "art": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          }
+        }
+      },
+      "fr": {
+        "translationServing": "reviewed_only",
+        "subjects": {
+          "math": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 309,
+              "missing": 309,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 82,
+              "missing": 82,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 8,
+              "missing": 8,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "reading": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 341,
+              "missing": 341,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 81,
+              "missing": 81,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "writing": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 328,
+              "missing": 328,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 45,
+              "missing": 45,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "science": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 195,
+              "missing": 195,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 50,
+              "missing": 50,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "social-studies": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 371,
+              "missing": 371,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 41,
+              "missing": 41,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "coding": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 28,
+              "missing": 28,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "speech": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 33,
+              "missing": 33,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 3,
+              "missing": 3,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "social": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 149,
+              "missing": 149,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "geography": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "music": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 27,
+              "missing": 27,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "physical-education": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 28,
+              "missing": 28,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "world-languages": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 26,
+              "missing": 26,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "engineering": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 24,
+              "missing": 24,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "executive-function": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 14,
+              "missing": 14,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "life": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 29,
+              "missing": 29,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "art": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          }
+        }
+      },
+      "hi": {
+        "translationServing": "reviewed_only",
+        "subjects": {
+          "math": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 309,
+              "missing": 309,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 82,
+              "missing": 82,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 8,
+              "missing": 8,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "reading": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 341,
+              "missing": 341,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 81,
+              "missing": 81,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "writing": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 328,
+              "missing": 328,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 45,
+              "missing": 45,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "science": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 195,
+              "missing": 195,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 50,
+              "missing": 50,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "social-studies": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 371,
+              "missing": 371,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 41,
+              "missing": 41,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "coding": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 28,
+              "missing": 28,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "speech": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 33,
+              "missing": 33,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 3,
+              "missing": 3,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "social": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 149,
+              "missing": 149,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "geography": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "music": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 27,
+              "missing": 27,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "physical-education": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 28,
+              "missing": 28,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "world-languages": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 26,
+              "missing": 26,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "engineering": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 24,
+              "missing": 24,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "executive-function": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 14,
+              "missing": 14,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "life": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 29,
+              "missing": 29,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "art": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          }
+        }
+      },
+      "ja": {
+        "translationServing": "reviewed_only",
+        "subjects": {
+          "math": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 309,
+              "missing": 309,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 82,
+              "missing": 82,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 8,
+              "missing": 8,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "reading": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 341,
+              "missing": 341,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 81,
+              "missing": 81,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "writing": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 328,
+              "missing": 328,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 45,
+              "missing": 45,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "science": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 195,
+              "missing": 195,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 50,
+              "missing": 50,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "social-studies": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 371,
+              "missing": 371,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 41,
+              "missing": 41,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "coding": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 28,
+              "missing": 28,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "speech": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 33,
+              "missing": 33,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 3,
+              "missing": 3,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "social": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 149,
+              "missing": 149,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "geography": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "music": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 27,
+              "missing": 27,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "physical-education": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 28,
+              "missing": 28,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "world-languages": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 26,
+              "missing": 26,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "engineering": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 24,
+              "missing": 24,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "executive-function": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 14,
+              "missing": 14,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "life": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 29,
+              "missing": 29,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "art": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          }
+        }
+      },
+      "ko": {
+        "translationServing": "reviewed_only",
+        "subjects": {
+          "math": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 309,
+              "missing": 309,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 82,
+              "missing": 82,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 8,
+              "missing": 8,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "reading": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 341,
+              "missing": 341,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 81,
+              "missing": 81,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "writing": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 328,
+              "missing": 328,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 45,
+              "missing": 45,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "science": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 195,
+              "missing": 195,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 50,
+              "missing": 50,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "social-studies": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 371,
+              "missing": 371,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 41,
+              "missing": 41,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "coding": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 28,
+              "missing": 28,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "speech": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 33,
+              "missing": 33,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 3,
+              "missing": 3,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "social": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 149,
+              "missing": 149,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "geography": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "music": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 27,
+              "missing": 27,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "physical-education": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 28,
+              "missing": 28,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "world-languages": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 26,
+              "missing": 26,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "engineering": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 24,
+              "missing": 24,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "executive-function": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 14,
+              "missing": 14,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "life": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 29,
+              "missing": 29,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "art": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          }
+        }
+      },
+      "pt": {
+        "translationServing": "reviewed_only",
+        "subjects": {
+          "math": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 309,
+              "missing": 309,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 82,
+              "missing": 82,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 8,
+              "missing": 8,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "reading": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 341,
+              "missing": 341,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 81,
+              "missing": 81,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "writing": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 328,
+              "missing": 328,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 45,
+              "missing": 45,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "science": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 195,
+              "missing": 195,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 50,
+              "missing": 50,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "social-studies": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 371,
+              "missing": 371,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 41,
+              "missing": 41,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "coding": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 28,
+              "missing": 28,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "speech": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 33,
+              "missing": 33,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 3,
+              "missing": 3,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "social": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 149,
+              "missing": 149,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "geography": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "music": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 27,
+              "missing": 27,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "physical-education": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 28,
+              "missing": 28,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "world-languages": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 26,
+              "missing": 26,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "engineering": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 24,
+              "missing": 24,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "executive-function": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 14,
+              "missing": 14,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "life": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 29,
+              "missing": 29,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "art": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          }
+        }
+      },
+      "zh": {
+        "translationServing": "reviewed_only",
+        "subjects": {
+          "math": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 309,
+              "missing": 309,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 82,
+              "missing": 82,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 8,
+              "missing": 8,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "reading": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 341,
+              "missing": 341,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 81,
+              "missing": 81,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "writing": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 328,
+              "missing": 328,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 45,
+              "missing": 45,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "science": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 195,
+              "missing": 195,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 50,
+              "missing": 50,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "social-studies": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 371,
+              "missing": 371,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 41,
+              "missing": 41,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "coding": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 28,
+              "missing": 28,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "speech": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 33,
+              "missing": 33,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 3,
+              "missing": 3,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "social": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 149,
+              "missing": 149,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "geography": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "music": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 27,
+              "missing": 27,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "physical-education": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 28,
+              "missing": 28,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "world-languages": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 26,
+              "missing": 26,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "engineering": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 24,
+              "missing": 24,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "executive-function": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 14,
+              "missing": 14,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "life": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 29,
+              "missing": 29,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          },
+          "art": {
+            "contentState": "UNAVAILABLE",
+            "recordMatchesCounts": true,
+            "skill_text": {
+              "units": 22,
+              "missing": 22,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "items": {
+              "units": 0,
+              "missing": 0,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            },
+            "lessons": {
+              "units": 4,
+              "missing": 4,
+              "machineDraft": 0,
+              "stale": 0,
+              "reviewed": 0
+            }
+          }
+        }
+      }
+    }
+  },
   "entries": [
     {
       "id": "u.math.aivo.counting-cardinality.prek.count-three-by-touch",

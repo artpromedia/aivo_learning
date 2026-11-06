@@ -15,6 +15,7 @@
     "@aivo/adaptive-baseline": "workspace:*",
     "@aivo/aivo-intelligence-contracts": "workspace:*",
     "@aivo/brand": "workspace:*",
+    "@aivo/content-pack": "workspace:*",
     "@aivo/db": "workspace:*",
     "@aivo/enterprise-core": "workspace:*",
     "@aivo/events": "workspace:*",

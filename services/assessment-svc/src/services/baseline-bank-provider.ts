@@ -19,6 +19,7 @@ import { pickFallbackBaseline } from "@aivo/item-bank";
 import { makeSnapshot, type BankSnapshot, type ScoredBankItem } from "./baseline-bank.js";
 import { difficultyForItem } from "./baseline-difficulty.js";
 import { buildBaselineSnapshotFromDb, type BuildFromDbParams } from "./assessment-bank-db.js";
+import { snapshotContentLanguage } from "./placement-locale.js";
 
 export interface BuildSnapshotParams {
   learnerId: string;
@@ -28,6 +29,8 @@ export interface BuildSnapshotParams {
   bankVersion?: string;
   /** Pinned selection algorithm (DB bank only; see BuildFromDbParams). */
   selectionVersion?: BuildFromDbParams["selectionVersion"];
+  /** K-T0: the learner's instruction language, when resolved (see BuildFromDbParams). */
+  instructionalLocale?: BuildFromDbParams["instructionalLocale"];
 }
 
 /** Reading-heavy subjects render through the reading modality (and are not light-reading). */
@@ -87,7 +90,7 @@ export function buildBaselineSnapshot(params: BuildSnapshotParams): BankSnapshot
   return makeSnapshot({
     bankId: "baseline-fallback",
     bankVersion: "itembank-v1",
-    contentLanguage: "en",
+    contentLanguage: snapshotContentLanguage(items, params.instructionalLocale),
     items,
   });
 }
