@@ -4,6 +4,38 @@
   "private": true,
   "type": "module",
   "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js",
+      "default": "./dist/client.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "react-server": "./dist/server.js",
+      "browser": "./dist/server-only.js",
+      "import": "./dist/server.js",
+      "default": "./dist/server.js"
+    }
+  },
+  "sideEffects": [
+    "./dist/index.js",
+    "./src/index.ts",
+    "./dist/server.js",
+    "./src/server.ts",
+    "./dist/server-only.js",
+    "./src/server-only.ts",
+    "./dist/answer-key.js",
+    "./src/answer-key.ts",
+    "./dist/templates/*.js",
+    "./src/templates/*.ts"
+  ],
   "scripts": {
     "build": "tsc",
     "prepare": "tsc",
