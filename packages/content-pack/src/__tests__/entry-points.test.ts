@@ -73,11 +73,25 @@ const SERVER_ONLY_MODULE = [
 ];
 const isServerOnly = (file: string) => SERVER_ONLY_MODULE.some((re) => re.test(file));
 
+/**
+ * Workspace modules the client graph may load. Each is a pure helper with no
+ * registry, seed or fixture behind it: K-T3's numeral parser, whose only
+ * dependency is @aivo/i18n-contract's root (already in every web and mobile
+ * client). Anything else from @aivo/* stays forbidden.
+ */
+const CLIENT_SAFE_EXTERNAL = new Set(["@aivo/i18n-contract/numerals"]);
+
 describe("@aivo/content-pack/client", () => {
   it("never loads a registry, seed, fixture, validate-floor or a package root", () => {
     const { files, external } = moduleGraph(join(srcDir, "client.ts"));
     expect(files.filter(isServerOnly)).toEqual([]);
-    expect(external.filter((s) => s.startsWith("@aivo/"))).toEqual([]);
+    expect(external.filter((s) => s.startsWith("@aivo/") && !CLIENT_SAFE_EXTERNAL.has(s))).toEqual([]);
+  });
+
+  it("the workspace modules it may load reach no other workspace package", () => {
+    const numerals = moduleGraph(join(pkgRoot, "../i18n-contract/src/numerals.ts"));
+    expect(numerals.files.length).toBeGreaterThan(0);
+    expect(numerals.external.filter((s) => s.startsWith("@aivo/"))).toEqual([]);
   });
 
   it("exports only root names, bound to the same values, and none of the registries", () => {
