@@ -62,7 +62,19 @@ type Phase = "addLearner" | "plan" | "assessment" | "contributors" | "officialRe
  * and REVALIDATED against server truth on mount — see onboardingProgress.ts.
  * Requires an authenticated parent session; no mock fallback.
  */
-export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: { onDone: () => void; onCancel: () => void; initialLearnerId?: string; initialName?: string }) {
+export function Onboarding({
+  onDone,
+  onCancel,
+  initialLearnerId,
+  initialName,
+  startAt,
+}: {
+  onDone: () => void;
+  onCancel: () => void;
+  initialLearnerId?: string;
+  initialName?: string;
+  startAt?: "consent";
+}) {
   const t = useTranslations("mobile.pages.onboarding");
   // FX10 (web parity): the ZIP sets the curriculum; outside the US, the country.
   const tz = useTranslations("onboarding.addLearner");
@@ -82,11 +94,14 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   // authenticated parent session, so a missing user is a fabricated session
   // and must throw to the ErrorBoundary — never issue backend calls with "".
   const userId = useSessionUserId();
+  const startAtConsent = startAt === "consent" && Boolean(initialLearnerId);
   // When a guardian arrives from an accepted invite, the learner is already
   // provisioned — skip straight to the shared assessment (the plan station
   // belongs to the inviting parent's flow).
   const entry: "full" | "invite" = initialLearnerId ? "invite" : "full";
-  const [phase, setPhase] = React.useState<Phase>(initialLearnerId ? "assessment" : "addLearner");
+  const [phase, setPhase] = React.useState<Phase>(
+    startAtConsent ? "baseline" : initialLearnerId ? "assessment" : "addLearner",
+  );
   const [name, setName] = React.useState(initialName ?? "");
   const [grade, setGrade] = React.useState<ExactGrade | null>(null);
   const [dob, setDob] = React.useState<DobFields>(EMPTY_DOB);
@@ -138,6 +153,12 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   const freeChosenRef = React.useRef(false);
   React.useEffect(() => {
     let alive = true;
+    if (startAtConsent) {
+      setRestoring(false);
+      return () => {
+        alive = false;
+      };
+    }
     (async () => {
       try {
         if (!userId) return;
@@ -320,7 +341,12 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
       <View style={{ flex: 1, backgroundColor: C.card }}>
         <Header onCancel={onCancel} />
         <StationBar phase={phase} stages={stationStages} pad />
-        <Baseline learnerId={learnerId} name={who} onComplete={() => advance("review", learnerId)} />
+        <Baseline learnerId={learnerId}
+          name={who}
+          onComplete={() => advance("review", learnerId)}
+          onConsentDeclined={startAtConsent ? onCancel : undefined}
+          initialPhase={startAtConsent ? "guardianConsent" : undefined}
+        />
       </View>
     );
   }

@@ -186,7 +186,21 @@ const BLOCKER_KEY_BY_CODE: Record<string, string> = {
   required_relationship_suspended: "suspended",
   required_relationship_revoked: "revoked",
   required_document_missing: "documentMissing",
+  required_guardian_consent: "guardianConsent",
 };
+
+/** Readiness blocker: the guardian has not yet consented to the child's discovery (COPPA). */
+export const GUARDIAN_CONSENT_BLOCKER = "required_guardian_consent";
+
+/** True when the canonical projection says discovery waits on guardian consent. */
+export function hasGuardianConsentBlocker(readiness: Partial<Pick<BaselineReadiness, "blockers">>): boolean {
+  return Array.isArray(readiness.blockers) && readiness.blockers.some((b) => b.code === GUARDIAN_CONSENT_BLOCKER);
+}
+
+/** Deep link to the guardian-consent step of the discovery runner. */
+export function guardianConsentHref(learnerId: string, learnerName: string): string {
+  return `/onboarding/baseline-adaptive?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(learnerName)}&step=consent`;
+}
 
 /** i18n leaf under parent.readiness.blockers.* — unknown codes get the generic leaf. */
 export function blockerKeyFor(code: string): string {
@@ -277,4 +291,73 @@ export function contributorRows(
       .filter((entry) => entry.requirementId != null)
       .map((entry) => ({ entry, required: false })),
   ];
+}
+
+// ---------------------------------------------------------------------------
+// Contributor next steps (FD-1): what an adult's submission counted toward
+// ---------------------------------------------------------------------------
+
+/** What a submitter's input counts toward, from their OWN requirement rows. */
+export type ContributionCounted =
+  | "required_confirmed"
+  | "required_syncing"
+  | "required_attention"
+  | "optional"
+  | "context_only";
+
+/** The learner's readiness, as an adult contributor may see it. */
+export type ContributorReadinessState = "ready" | "needs_decision" | "waiting";
+
+export interface ContributionSummary {
+  counted: ContributionCounted;
+  state: ContributorReadinessState;
+}
+
+/**
+ * The submitter's own row: assessment-svc already strips a contributor's
+ * projection to their own entries; for a full-access reader the row is
+ * matched by the member's role so another adult's row is never claimed.
+ */
+function ownEntry(
+  entries: BaselineReadinessEntry[],
+  role: string,
+): BaselineReadinessEntry | null {
+  const r = role.toLowerCase();
+  return entries.find((e) => (e.member?.role ?? "").toLowerCase() === r) ?? null;
+}
+
+export function contributionSummaryFor(readiness: BaselineReadiness, role: string): ContributionSummary {
+  const state: ContributorReadinessState = readiness.canStart
+    ? "ready"
+    : readiness.status === "needs_parent_decision"
+      ? "needs_decision"
+      : "waiting";
+  const required = ownEntry(readiness.required, role);
+  if (required) {
+    const visual = gateVisualFor(required);
+    const counted: ContributionCounted =
+      visual === "done"
+        ? "required_confirmed"
+        : visual === "attention"
+          ? "required_attention"
+          : "required_syncing";
+    return { counted, state };
+  }
+  if (ownEntry(readiness.optional, role)) return { counted: "optional", state };
+  return { counted: "context_only", state };
+}
+
+// ---------------------------------------------------------------------------
+// Learner hub (FD-1): "Discovery is ready"
+// ---------------------------------------------------------------------------
+
+/**
+ * The learner sees the calm "Discovery is ready" card only when the server
+ * says discovery can start AND that it hasn't finished. A projection without
+ * the learner discovery state (older assessment-svc) never shows the card.
+ */
+export function learnerDiscoveryReady(readiness: BaselineReadiness | null | undefined): boolean {
+  if (!readiness || readiness.canStart !== true) return false;
+  const state = readiness.learnerDiscovery?.state;
+  return state === "not_started" || state === "in_progress";
 }

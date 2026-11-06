@@ -1,0 +1,68 @@
+appId: com.aivo.mobile
+name: fd2-teacher-counted-parent-still-waiting
+tags:
+  - android
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Teacher"
+      ROLE_ID: "auth-role-teacher"
+      EMAIL: ${MAESTRO_FD2_REQUIRED_TEACHER_EMAIL}
+      PASSWORD: ${MAESTRO_FD2_REQUIRED_TEACHER_PASSWORD}
+- runFlow:
+    file: ../helpers/reveal-learner-chip.yaml
+    env:
+      CHIP_LEARNER_ID: ${MAESTRO_FD2_REQUIRED_TEACHER_LEARNER_ID}
+- tapOn:
+    id: "learner-switch-chip-${MAESTRO_FD2_REQUIRED_TEACHER_LEARNER_ID}"
+    childOf:
+      id: "learner-switcher"
+- tapOn:
+    text: "Provide your assessment"
+- extendedWaitUntil:
+    visible:
+      id: "assessment-root"
+    timeout: 30000
+- tapOn:
+    text: "I'm not sure"
+    optional: true
+- tapOn:
+    text: "Continue"
+    optional: true
+- tapOn:
+    text: "Submit assessment"
+- extendedWaitUntil:
+    visible:
+      id: "contribution-next-steps"
+    timeout: 30000
+- assertVisible:
+    id: "contribution-next-steps-waiting"
+- stopApp
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_FD2_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_FD2_PARENT_PASSWORD}
+- runFlow:
+    file: ../helpers/reveal-learner-chip.yaml
+    env:
+      CHIP_LEARNER_ID: ${MAESTRO_FD2_REQUIRED_TEACHER_LEARNER_ID}
+- tapOn:
+    id: "learner-switch-chip-${MAESTRO_FD2_REQUIRED_TEACHER_LEARNER_ID}"
+    childOf:
+      id: "learner-switcher"
+- tapOn:
+    id: "nav-tab-more"
+- tapOn:
+    id: "more-item-care-team"
+- tapOn:
+    id: "care-team-readiness-link"
+- extendedWaitUntil:
+    visible:
+      id: "readiness-root"
+    timeout: 30000
+- assertVisible:
+    text: "Your parent assessment"

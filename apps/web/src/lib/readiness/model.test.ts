@@ -12,7 +12,12 @@ import {
   blockerKeyFor,
   blockingOrgSource,
   consequencePreviewFor,
+  contributionSummaryFor,
   contributorRows,
+  GUARDIAN_CONSENT_BLOCKER,
+  guardianConsentHref,
+  hasGuardianConsentBlocker,
+  learnerDiscoveryReady,
   entryForMember,
   gateRowActionsFor,
   gateVisualFor,
@@ -300,5 +305,67 @@ describe("hub joins — both hubs read the SAME canonical entry", () => {
     expect(rows[0].required).toBe(true);
     expect(rows[1]).toMatchObject({ required: false });
     expect(rows[1].entry.requirementId).toBe("opt-stored");
+  });
+});
+
+describe("guardian consent blocker (FD-1)", () => {
+  it("humanizes the consent code and detects it in the projection", () => {
+    expect(blockerKeyFor(GUARDIAN_CONSENT_BLOCKER)).toBe("guardianConsent");
+    expect(hasGuardianConsentBlocker(readiness({ blockers: [{ code: GUARDIAN_CONSENT_BLOCKER }] }))).toBe(true);
+    expect(hasGuardianConsentBlocker(readiness({ blockers: [{ code: "required_invite_pending" }] }))).toBe(false);
+  });
+
+  it("deep-links to the consent step of the discovery runner", () => {
+    expect(guardianConsentHref("l 1", "Ada & Co")).toBe(
+      "/onboarding/baseline-adaptive?learnerId=l%201&name=Ada%20%26%20Co&step=consent",
+    );
+  });
+});
+
+describe("contributionSummaryFor — what a submitter's input counted toward (FD-1)", () => {
+  const confirmed = { completionStatus: "completed" as const, assessmentStatus: "completed", syncStatus: "canonical_complete" as const };
+
+  it("a confirmed required row counts toward discovery; ready only when the server says canStart", () => {
+    const r = readiness({ canStart: true, status: "ready", required: [entry(confirmed)] });
+    expect(contributionSummaryFor(r, "teacher")).toEqual({ counted: "required_confirmed", state: "ready" });
+  });
+
+  it("a syncing required row is not claimed as counted yet", () => {
+    const r = readiness({ required: [entry({ assessmentStatus: "submitted_sync_pending" })] });
+    expect(contributionSummaryFor(r, "teacher")).toEqual({ counted: "required_syncing", state: "waiting" });
+  });
+
+  it("a failed sync is flagged for attention", () => {
+    const r = readiness({ required: [entry({ assessmentStatus: "submitted_sync_failed" })] });
+    expect(contributionSummaryFor(r, "teacher").counted).toBe("required_attention");
+  });
+
+  it("an optional row and no row at all are told apart", () => {
+    const optional = readiness({ optional: [entry({ member: { id: "u", displayName: "C", role: "caregiver" } })] });
+    expect(contributionSummaryFor(optional, "caregiver").counted).toBe("optional");
+    expect(contributionSummaryFor(readiness(), "therapist").counted).toBe("context_only");
+  });
+
+  it("never claims another adult's row for a full-access reader", () => {
+    const r = readiness({ required: [entry({ ...confirmed, member: { id: "p", displayName: "P", role: "parent" } })] });
+    expect(contributionSummaryFor(r, "teacher").counted).toBe("context_only");
+  });
+
+  it("maps needs_parent_decision to its own state", () => {
+    expect(contributionSummaryFor(readiness({ status: "needs_parent_decision" }), "teacher").state).toBe("needs_decision");
+  });
+});
+
+describe("learnerDiscoveryReady (FD-1)", () => {
+  it("needs canStart AND an unfinished learner discovery state", () => {
+    expect(learnerDiscoveryReady(readiness({ canStart: true, learnerDiscovery: { state: "not_started" } }))).toBe(true);
+    expect(learnerDiscoveryReady(readiness({ canStart: true, learnerDiscovery: { state: "in_progress" } }))).toBe(true);
+    expect(learnerDiscoveryReady(readiness({ canStart: true, learnerDiscovery: { state: "complete" } }))).toBe(false);
+    expect(learnerDiscoveryReady(readiness({ canStart: false, learnerDiscovery: { state: "not_started" } }))).toBe(false);
+  });
+
+  it("fails closed without the learner discovery state or a projection", () => {
+    expect(learnerDiscoveryReady(readiness({ canStart: true }))).toBe(false);
+    expect(learnerDiscoveryReady(null)).toBe(false);
   });
 });

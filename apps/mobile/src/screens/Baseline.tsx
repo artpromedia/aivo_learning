@@ -11,6 +11,7 @@ import {
   finalizeFailureFrom,
   ADULT_BASELINE_UNSUPPORTED,
   BASELINE_BANK_INSUFFICIENT,
+  type AccessPreferences,
   type FinalizeFailure,
   type RenderItem,
 } from "@/lib/api/baseline-new";
@@ -48,23 +49,59 @@ type Phase =
  * time, no pass/fail. If the service is unavailable it never blocks onboarding —
  * the parent can continue and the learner runs baseline later.
  */
+const ACCESS_MODES: ReadonlyArray<{ id: NonNullable<AccessPreferences["responseMode"]>; labelKey: string }> = [
+  { id: "touch", labelKey: "modeTouch" },
+  { id: "keyboard", labelKey: "modeKeyboard" },
+  { id: "speech", labelKey: "modeSpeech" },
+  { id: "partner", labelKey: "modePartner" },
+];
+const READ_ALOUD_OPTIONS: ReadonlyArray<{ id: NonNullable<AccessPreferences["readAloud"]>; labelKey: string }> = [
+  { id: "always", labelKey: "readAloudAlways" },
+  { id: "onRequest", labelKey: "readAloudOnRequest" },
+  { id: "off", labelKey: "readAloudOff" },
+];
+
+function AccessChip({ label, selected, onPress, testID }: { label: string; selected: boolean; onPress: () => void; testID: string }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      aria-checked={selected}
+      accessibilityLabel={label}
+      testID={testID}
+      style={[s.chip, selected && s.chipOn]}
+    >
+      <Text style={[s.chipText, selected && s.chipTextOn]}>{label}</Text>
+    </Pressable>
+  );
+}
+
 export function Baseline({
   learnerId,
   name,
   onComplete,
+  onConsentDeclined,
   audience = "parent",
+  initialPhase,
 }: {
   learnerId: string;
   name: string;
   onComplete: () => void;
+  onConsentDeclined?: () => void;
   /** FX01: whose copy the "here is where you start" screen uses. */
   audience?: "learner" | "parent";
+  initialPhase?: "guardianConsent";
 }) {
   const t = useTranslations("mobile.pages.baseline");
   const tob = useTranslations("onboarding.baseline");
   const tae = useTranslations("assessmentEcosystem.baseline");
   const tone = audience === "learner" ? "learner" : "adult";
-  const [phase, setPhase] = React.useState<Phase>("intro");
+  const [phase, setPhase] = React.useState<Phase>(initialPhase ?? "intro");
+  // Access check (web parity): how the learner wants to answer and whether
+  // to read aloud. PRESENTATION only — never an ability signal (ADR 0009 §4).
+  const [responseMode, setResponseMode] = React.useState<AccessPreferences["responseMode"] | null>(null);
+  const [readAloud, setReadAloud] = React.useState<NonNullable<AccessPreferences["readAloud"]>>("onRequest");
   const [item, setItem] = React.useState<RenderItem | null>(null);
   const [sessionId, setSessionId] = React.useState<string | null>(null);
   const [answered, setAnswered] = React.useState(0);
@@ -177,7 +214,9 @@ export function Baseline({
       return;
     }
     setPhase("loading");
-    const r = await startAdaptiveBaseline(learnerId);
+    const r = await startAdaptiveBaseline(learnerId, {
+      accessPreferences: { ...(responseMode ? { responseMode } : {}), readAloud },
+    });
     if (r.status === "success" && r.data) {
       setSessionId(r.data.sessionId);
       if (r.data.discovery) setDiscovery(r.data.discovery);
@@ -209,7 +248,7 @@ export function Baseline({
     } else {
       setPhase("error");
     }
-  }, [learnerId, finish]);
+  }, [learnerId, finish, responseMode, readAloud]);
 
   const pick = async (choiceId: string) => {
     if (busy || !item || !sessionId) return;
@@ -328,7 +367,7 @@ export function Baseline({
               disabled={!attested || consentBusy}
               testID="baseline-consent-grant"
             />
-            <MobileButton label={tae("consentGate.notNow")} onPress={onComplete} variant="outline" testID="baseline-consent-not-now" />
+            <MobileButton label={tae("consentGate.notNow")} onPress={() => (onConsentDeclined ?? onComplete)()} variant="outline" testID="baseline-consent-not-now" />
           </MobileCard>
         </View>
       </MobileThemeProvider>
@@ -343,6 +382,30 @@ export function Baseline({
             <Text style={s.eyebrow}>{t("eyebrow")}</Text>
             <Text style={s.title}>{t("introTitle", { name })}</Text>
             <Text style={s.sub}>{t("introSub")}</Text>
+            <Text style={s.accessHead} accessibilityRole="header">{tae("accessTitle")}</Text>
+            <View style={s.chipRow} accessibilityRole="radiogroup">
+              {ACCESS_MODES.map((m) => (
+                <AccessChip
+                  key={m.id}
+                  label={tae(m.labelKey)}
+                  selected={responseMode === m.id}
+                  onPress={() => setResponseMode(responseMode === m.id ? null : m.id)}
+                  testID={`baseline-access-${m.id}`}
+                />
+              ))}
+            </View>
+            <Text style={s.accessHead} accessibilityRole="header">{tae("readAloudTitle")}</Text>
+            <View style={s.chipRow} accessibilityRole="radiogroup">
+              {READ_ALOUD_OPTIONS.map((o) => (
+                <AccessChip
+                  key={o.id}
+                  label={tae(o.labelKey)}
+                  selected={readAloud === o.id}
+                  onPress={() => setReadAloud(o.id)}
+                  testID={`baseline-read-aloud-${o.id}`}
+                />
+              ))}
+            </View>
             <MobileButton label={t("startCta", { name })} onPress={begin} testID="baseline-start" />
             <MobileButton label={t("saveLater")} onPress={onComplete} variant="outline" testID="baseline-save-later" />
           </MobileCard>
@@ -577,6 +640,12 @@ function DiscoveryProgress({
 
 const s = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center", padding: SPACE.lg, gap: SPACE.md },
+  accessHead: { fontFamily: FONT.bodyBold, fontSize: 15, color: C.ink, marginTop: SPACE.sm },
+  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm },
+  chip: { minHeight: TARGET.min, justifyContent: "center", paddingHorizontal: SPACE.md, borderRadius: RADIUS.chip, borderWidth: 1, borderColor: C.ink2, backgroundColor: C.card },
+  chipOn: { borderColor: C.actionBg, borderWidth: 2 },
+  chipText: { fontFamily: FONT.bodyMd, fontSize: 15, color: C.ink },
+  chipTextOn: { fontFamily: FONT.bodyBold, color: C.actionBg },
   itemWrap: { flex: 1, justifyContent: "center", padding: SPACE.lg, gap: SPACE.md },
   card: { width: "100%", maxWidth: 560, alignSelf: "center", borderRadius: RADIUS.panel, padding: SPACE.xl, gap: SPACE.sm },
   eyebrow: { fontFamily: FONT.bodyBold, fontSize: 12, color: C.primaryDeep, letterSpacing: 1.2 },

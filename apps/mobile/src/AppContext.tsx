@@ -91,6 +91,7 @@ export interface DetailRef {
    *  assessment screen so the submission's `relationship` reflects the invited
    *  role rather than whatever the session's active role happens to be. */
   assessRole?: AssessInviteRole;
+  startAt?: "consent";
 }
 
 interface AppState {
@@ -421,7 +422,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const active = activeDestination(prev);
       const stack = prev.stacks[active];
       const top = stack[stack.length - 1];
-      if (top.detail?.id === d?.id && top.detail?.title === d?.title && top.detail?.assessRole === d?.assessRole) return prev;
+      if (
+        top.detail?.id === d?.id &&
+        top.detail?.title === d?.title &&
+        top.detail?.assessRole === d?.assessRole &&
+        top.detail?.startAt === d?.startAt
+      ) return prev;
       return {
         trail: prev.trail,
         stacks: { ...prev.stacks, [active]: [...stack.slice(0, -1), { ...top, detail: d }] },

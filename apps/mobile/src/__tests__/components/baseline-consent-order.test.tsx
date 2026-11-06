@@ -64,6 +64,20 @@ describe("mobile baseline consent ordering", () => {
     expect(await screen.findByText(ITEM.prompt)).toBeTruthy();
   });
 
+  it("can open directly at guardian consent", async () => {
+    consentStatusMock.mockResolvedValue(status(false));
+    render(
+      <Baseline
+        learnerId="l-ada"
+        name="Ada"
+        onComplete={jest.fn()}
+        initialPhase="guardianConsent"
+      />,
+    );
+    expect(await screen.findByTestId("baseline-consent-attest")).toBeTruthy();
+    expect(startMock).not.toHaveBeenCalled();
+  });
+
   it("starts straight away when consent is already on file", async () => {
     consentStatusMock.mockResolvedValue(status(true));
     render(<Baseline learnerId="l-ada" name="Ada" onComplete={jest.fn()} />);
@@ -102,5 +116,33 @@ describe("mobile baseline consent ordering", () => {
     expect(onComplete).toHaveBeenCalled();
     expect(startMock).not.toHaveBeenCalled();
     expect(grantMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("mobile baseline access check (FD-1, web parity)", () => {
+  it("sends the learner's chosen response mode and read-aloud setting on start", async () => {
+    consentStatusMock.mockResolvedValue(status(true));
+    render(<Baseline learnerId="l-ada" name="Ada" onComplete={jest.fn()} />);
+    await waitFor(() => expect(consentStatusMock).toHaveBeenCalled());
+    fireEvent.press(screen.getByTestId("baseline-access-partner"));
+    fireEvent.press(screen.getByTestId("baseline-read-aloud-always"));
+    await waitFor(() => {
+      fireEvent.press(screen.getByTestId("baseline-start"));
+      expect(startMock).toHaveBeenCalled();
+    });
+    expect(startMock).toHaveBeenCalledWith("l-ada", {
+      accessPreferences: { responseMode: "partner", readAloud: "always" },
+    });
+  });
+
+  it("never invents a response mode the learner didn't choose", async () => {
+    consentStatusMock.mockResolvedValue(status(true));
+    render(<Baseline learnerId="l-ada" name="Ada" onComplete={jest.fn()} />);
+    await waitFor(() => expect(consentStatusMock).toHaveBeenCalled());
+    await waitFor(() => {
+      fireEvent.press(screen.getByTestId("baseline-start"));
+      expect(startMock).toHaveBeenCalled();
+    });
+    expect(startMock).toHaveBeenCalledWith("l-ada", { accessPreferences: { readAloud: "onRequest" } });
   });
 });

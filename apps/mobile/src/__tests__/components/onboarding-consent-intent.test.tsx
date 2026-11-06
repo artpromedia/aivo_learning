@@ -1,0 +1,97 @@
+import * as React from "react";
+import { fireEvent, render, screen } from "@testing-library/react-native";
+
+const mockGetItem = jest.fn(async () => null);
+jest.mock("@mobile/AppContext", () => ({
+  useApp: () => ({ role: "parent", navigate: jest.fn() }),
+  useSessionUserId: () => "parent-1",
+}));
+jest.mock("@mobile/lib/secureStorage", () => ({
+  secureKeyValueStore: {
+    getItem: (...args: unknown[]) => mockGetItem(...args),
+    setItem: jest.fn(async () => undefined),
+    removeItem: jest.fn(async () => undefined),
+  },
+}));
+jest.mock("@/lib/api", () => ({
+  ...jest.requireActual("@/lib/api"),
+  getConsentStatus: jest.fn(),
+  getBrainProfile: jest.fn(),
+}));
+jest.mock("@/lib/api/onboarding-projection", () => ({
+  ...jest.requireActual("@/lib/api/onboarding-projection"),
+  getAdaptiveOnboardingProjection: jest.fn(async () => ({
+    status: "success",
+    data: { stages: [] },
+  })),
+}));
+jest.mock("@mobile/components/AssessmentForm", () => {
+  const React = require("react");
+  const { View } = require("react-native");
+  return { AssessmentForm: () => React.createElement(View, { testID: "onboarding-assessment-form" }) };
+});
+
+import { Onboarding } from "@mobile/screens/Onboarding";
+import * as api from "@/lib/api";
+
+const consentStatusMock = api.getConsentStatus as unknown as jest.Mock;
+const brainProfileMock = api.getBrainProfile as unknown as jest.Mock;
+
+describe("Onboarding consent start intent", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    consentStatusMock.mockResolvedValue({
+      status: "success",
+      data: { learnerId: "learner-1", active: false, thirdPartyAi: false },
+    });
+  });
+
+  it("opens consent on a cold learner start without reading a stored cursor", async () => {
+    render(
+      <Onboarding
+        onDone={jest.fn()}
+        onCancel={jest.fn()}
+        initialLearnerId="learner-1"
+        initialName="Maya"
+        startAt="consent"
+      />,
+    );
+
+    expect(await screen.findByTestId("baseline-consent-attest")).toBeTruthy();
+    expect(screen.queryByTestId("onboarding-assessment-form")).toBeNull();
+    expect(mockGetItem).not.toHaveBeenCalled();
+  });
+
+  it("keeps the assessment station as the default for an existing learner", async () => {
+    render(
+      <Onboarding
+        onDone={jest.fn()}
+        onCancel={jest.fn()}
+        initialLearnerId="learner-1"
+        initialName="Maya"
+      />,
+    );
+
+    expect(await screen.findByTestId("onboarding-assessment-form")).toBeTruthy();
+    expect(screen.queryByTestId("baseline-consent-attest")).toBeNull();
+    expect(mockGetItem).toHaveBeenCalled();
+  });
+
+  it("returns to the caller when consent is declined from the direct blocker entry", async () => {
+    const onCancel = jest.fn();
+    render(
+      <Onboarding
+        onDone={jest.fn()}
+        onCancel={onCancel}
+        initialLearnerId="learner-1"
+        initialName="Maya"
+        startAt="consent"
+      />,
+    );
+
+    fireEvent.press(await screen.findByTestId("baseline-consent-not-now"));
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(brainProfileMock).not.toHaveBeenCalled();
+  });
+});

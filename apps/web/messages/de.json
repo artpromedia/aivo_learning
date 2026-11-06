@@ -3649,7 +3649,8 @@
       "savedWorkTeacherReview": "Deine Arbeit ist gespeichert. Eine Lehrkraft schaut sie sich an.",
       "placementDeferred": {
         "note": "Fangen wir hier an. Dein genau passendes Niveau finden wir etwas später."
-      }
+      },
+      "voiceUnavailable": "Vorlesen ist auf diesem Gerät auf {language} nicht verfügbar. Der Text bleibt auf dem Bildschirm."
     },
     "scratchPad": {
       "toolbarLabel": "Zeichenwerkzeuge",
@@ -4508,6 +4509,12 @@
       "footer": "Wiederholungen werden als „erinnert“, „fast geschafft“ oder „wir bringen es zurück“ markiert — nie als bestanden oder durchgefallen.",
       "unavailableTitle": "Diese Wiederholung ist noch nicht bereit",
       "unavailableBody": "Wähle etwas anderes von Heute — Aivo bringt dies zurück."
+    },
+    "discoveryReady": {
+      "title": "Die Entdeckung ist bereit",
+      "body": "Lass uns herausfinden, was du schon weißt. Nimm dir Zeit. Es gibt keine falschen Antworten.",
+      "cta": "Entdeckung starten",
+      "readAloud": "Vorlesen"
     },
     "discoveryProgress": {
       "label": "Dein Entdeckungs-Fortschritt",
@@ -6852,6 +6859,13 @@
         "support_plan": "Förderplan",
         "other_authorized_evidence": "Anderer autorisierter Nachweis"
       },
+      "consent": {
+        "eyebrow": "Vor der Entdeckung",
+        "title": "Einwilligung der Erziehungsberechtigten nötig",
+        "body": "Bei der Entdeckung werden die eigenen Antworten von {learner} erfasst. Deshalb muss zuerst ein Elternteil oder eine erziehungsberechtigte Person einwilligen.",
+        "cta": "Einwilligung geben",
+        "reassurance": "Das dauert eine Minute, und Sie können genau lesen, wozu Sie zustimmen."
+      },
       "blockers": {
         "notInvited": "Ein erforderliches Teammitglied wurde noch nicht eingeladen",
         "invitePending": "Eine Einladung wartet noch auf Annahme",
@@ -6861,6 +6875,7 @@
         "suspended": "Der Zugang eines erforderlichen Teammitglieds ist pausiert",
         "revoked": "Der Zugang eines erforderlichen Teammitglieds wurde entzogen",
         "documentMissing": "Ein erforderliches Dokument fehlt",
+        "guardianConsent": "Die Einwilligung der Erziehungsberechtigten fehlt noch",
         "generic": "Ein erforderlicher Beitrag fehlt"
       },
       "error": "Die Baseline-Bereitschaft konnte nicht geladen werden.",
@@ -22461,6 +22476,10 @@
         "syncPendingBadge": "Noch nicht bestätigt",
         "syncPendingBody": "Wir haben Ihre Übermittlung gespeichert und senden sie an das Aivo-Team. Sie zählt erst nach der Bestätigung für {name}s Einrichtung — schauen Sie gleich noch einmal vorbei.",
         "checkAgain": "Erneut prüfen",
+        "syncFailedTitle": "Wir konnten Ihre Antworten noch nicht senden",
+        "syncFailedBody": "Ihre Antworten zu {name} sind gespeichert, haben das Betreuungsteam aber noch nicht erreicht. Senden Sie sie erneut.",
+        "sendAgain": "Erneut senden",
+        "sending": "Wird gesendet…",
         "checking": "Wird geprüft…",
         "queuedTitle": "Auf diesem Gerät gespeichert",
         "queuedBadge": "Wartet auf eine Verbindung",
@@ -26089,6 +26108,24 @@
     }
   },
   "assessmentEcosystem": {
+    "nextSteps": {
+      "title": "Wie es weitergeht",
+      "loading": "Stand der Entdeckung wird geprüft…",
+      "unavailable": "Wir können den Stand der Entdeckung gerade nicht anzeigen. Ihre Antworten sind gespeichert.",
+      "retry": "Erneut prüfen",
+      "counted": {
+        "required_confirmed": "Ihr Beitrag zählt zu den erforderlichen Angaben für die Entdeckung von {name}.",
+        "required_syncing": "Ihr Beitrag ist eine der erforderlichen Angaben für die Entdeckung von {name}. Er zählt, sobald er bestätigt ist.",
+        "required_attention": "Ihr Beitrag ist für die Entdeckung von {name} erforderlich, wurde aber noch nicht bestätigt.",
+        "optional": "Ihr Beitrag wurde als optionaler Kontext für das Profil von {name} geteilt. Er hält die Entdeckung nie auf.",
+        "context_only": "Ihr Beitrag ergänzt das Lernprofil von {name}. Die Entdeckung wartet nicht darauf."
+      },
+      "state": {
+        "ready": "Bereit: Die Familie kann mit der Entdeckung beginnen.",
+        "waiting": "Es fehlen noch andere erforderliche Angaben, bevor die Familie mit der Entdeckung beginnen kann.",
+        "needs_decision": "Die Familie muss noch eine Entscheidung treffen, bevor die Entdeckung beginnen kann."
+      }
+    },
     "baseline": {
       "assentTitle": "{name}, hast du Lust, mit mir ein paar Aktivitäten auszuprobieren?",
       "assentSub": "Es gibt keine Noten und keine falschen Antworten — ich lerne nur, wie DU am liebsten arbeitest.",
@@ -26267,6 +26304,8 @@
       "continueCta": "Weiter",
       "syncFailedBlockedBody": "Wir konnten die Synchronisierung mit dem Betreuungsteam-Eintrag noch nicht bestätigen. Versuchen Sie es jetzt erneut oder kommen Sie später wieder — Ihre Antworten sind sicher gespeichert.",
       "retrySync": "Synchronisierung wiederholen",
+      "checkSync": "Erneut prüfen",
+      "checkingSync": "Wird geprüft…",
       "contextProjectionFailed": "Der Lernkontext konnte nicht im Familienprofil gespeichert werden, daher wurde nichts eingereicht. Bitte erneut versuchen.",
       "sectionProgress": "Abschnitt {step} von {total}",
       "provenance": {

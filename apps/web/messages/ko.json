@@ -3649,7 +3649,8 @@
       "savedWorkTeacherReview": "작업이 저장되었습니다. 선생님이 확인합니다.",
       "placementDeferred": {
         "note": "여기서 시작해요. 딱 맞는 수준은 조금 있다가 찾아볼게요."
-      }
+      },
+      "voiceUnavailable": "이 기기에서는 {language} 읽어 주기를 사용할 수 없어요. 글자는 화면에 그대로 있어요."
     },
     "scratchPad": {
       "toolbarLabel": "그리기 도구",
@@ -4508,6 +4509,12 @@
       "footer": "복습은 “기억함”, “거의 다 왔어요”, “다시 가져올게요”처럼 표시돼요 — 통과나 실패로는 절대 나누지 않아요.",
       "unavailableTitle": "이 복습은 아직 준비되지 않았어요",
       "unavailableBody": "오늘 목록에서 다른 걸 골라보세요 — Aivo가 이걸 다시 가져올게요."
+    },
+    "discoveryReady": {
+      "title": "탐험 준비 완료",
+      "body": "이미 알고 있는 것을 함께 알아봐요. 천천히 해도 괜찮아요. 틀린 답은 없어요.",
+      "cta": "탐험 시작하기",
+      "readAloud": "소리 내어 읽기"
     },
     "discoveryProgress": {
       "label": "탐험 진행 상황",
@@ -6852,6 +6859,13 @@
         "support_plan": "지원 계획",
         "other_authorized_evidence": "기타 승인된 자료"
       },
+      "consent": {
+        "eyebrow": "탐험 전에",
+        "title": "보호자 동의가 필요합니다",
+        "body": "{learner}의 탐험은 아이의 답변을 직접 수집하므로 먼저 부모나 보호자의 동의가 필요합니다.",
+        "cta": "동의하기",
+        "reassurance": "1분이면 끝나며, 동의하는 내용을 그대로 읽어 볼 수 있습니다."
+      },
       "blockers": {
         "notInvited": "필수 팀 구성원이 아직 초대되지 않았어요",
         "invitePending": "초대가 아직 수락되지 않았어요",
@@ -6861,6 +6875,7 @@
         "suspended": "필수 팀 구성원의 접근이 일시중지되었어요",
         "revoked": "필수 팀 구성원의 접근이 해제되었어요",
         "documentMissing": "필수 문서가 없어요",
+        "guardianConsent": "아직 보호자 동의가 없습니다",
         "generic": "필수 입력이 아직 없어요"
       },
       "error": "기초 평가 준비 상태를 불러오지 못했어요.",
@@ -22461,6 +22476,10 @@
         "syncPendingBadge": "아직 확인 전",
         "syncPendingBody": "제출 내용을 저장했고 Aivo 팀으로 보내는 중이에요. 확인이 완료되기 전에는 {name}의 설정에 반영되지 않아요 — 잠시 후 다시 확인해 주세요.",
         "checkAgain": "다시 확인하기",
+        "syncFailedTitle": "아직 답변을 보내지 못했습니다",
+        "syncFailedBody": "{name}에 대한 답변은 저장되어 있지만 아직 지원 팀에 전달되지 않았습니다. 다시 보내 주세요.",
+        "sendAgain": "다시 보내기",
+        "sending": "보내는 중…",
         "checking": "확인하는 중…",
         "queuedTitle": "이 기기에 저장됨",
         "queuedBadge": "연결 대기 중",
@@ -26089,6 +26108,24 @@
     }
   },
   "assessmentEcosystem": {
+    "nextSteps": {
+      "title": "다음 단계",
+      "loading": "탐험 진행 상황을 확인하는 중…",
+      "unavailable": "지금은 탐험 진행 상황을 보여 드릴 수 없습니다. 답변은 저장되어 있습니다.",
+      "retry": "다시 확인",
+      "counted": {
+        "required_confirmed": "입력하신 내용이 {name}의 탐험에 필요한 필수 정보로 반영되었습니다.",
+        "required_syncing": "입력하신 내용은 {name}의 탐험에 필요한 필수 정보 중 하나입니다. 확인되면 반영됩니다.",
+        "required_attention": "입력하신 내용은 {name}의 탐험에 필요하지만 아직 확인되지 않았습니다.",
+        "optional": "입력하신 내용은 {name}의 프로필에 선택 참고 정보로 공유되었습니다. 탐험을 늦추지 않습니다.",
+        "context_only": "입력하신 내용은 {name}의 학습 프로필에 더해집니다. 탐험은 이를 기다리지 않습니다."
+      },
+      "state": {
+        "ready": "준비 완료: 가족이 탐험을 시작할 수 있습니다.",
+        "waiting": "가족이 탐험을 시작하기 전에 다른 필수 정보를 기다리고 있습니다.",
+        "needs_decision": "탐험을 시작하기 전에 가족의 결정을 기다리고 있습니다."
+      }
+    },
     "baseline": {
       "assentTitle": "{name}, 나랑 같이 활동을 해 볼래?",
       "assentSub": "점수도 없고 틀린 답도 없어요. 그냥 네가 어떻게 배우는 걸 좋아하는지 알아가는 중이에요.",
@@ -26267,6 +26304,8 @@
       "continueCta": "계속하기",
       "syncFailedBlockedBody": "케어팀 기록으로의 동기화를 아직 확인하지 못했어요. 지금 다시 시도하시거나 나중에 다시 오세요 — 답변은 안전하게 저장되어 있어요.",
       "retrySync": "동기화 다시 시도",
+      "checkSync": "다시 확인",
+      "checkingSync": "확인하는 중…",
       "contextProjectionFailed": "학습 환경을 가족 프로필에 저장하지 못해 아무것도 제출되지 않았습니다. 다시 시도해 주세요.",
       "sectionProgress": "{total}개 섹션 중 {step}",
       "provenance": {

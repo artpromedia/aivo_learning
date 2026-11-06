@@ -130,7 +130,7 @@ async function seedFamily(): Promise<Family> {
   const [child] = await db.insert(users).values({ tenantId: t.id, name: "K", email: `bh09-l-${stamp}@t.local`, role: "LEARNER" } as any).returning();
   // A 14-year-old in grade 9: a minor with a known age (the US floor's
   // rights-transfer age is 18; an unknown age serves nothing).
-  const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "K", gradeLevel: "9", dateOfBirth: new Date(Date.now() - 14 * 365.25 * 864e5) } as any).returning();
+  const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "K", gradeLevel: "9", dateOfBirth: new Date(Date.now() - 14 * 365.25 * 864e5).toISOString().slice(0, 10) } as any).returning();
   await db.insert(brainStates).values({
     tenantId: t.id, learnerId: learner.id, masteryLevels: { math: 0.5, ela: 0.5 },
     functioningLevelProfile: { level: "STANDARD" }, activeAccommodations: [],
