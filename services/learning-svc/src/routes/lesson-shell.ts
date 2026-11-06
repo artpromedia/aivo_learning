@@ -188,6 +188,7 @@ import {
 import { requestWholeLearnerShare } from "../services/whole-learner-share.js";
 import {
   wholeLearnerServePolicy,
+  wholeLearnerServePolicyMemo,
   wholeLearnerStepGate,
   withholdWholeLearnerStepList,
   withholdWholeLearnerSteps,
@@ -1462,6 +1463,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!access) return;
     const tenantId = access.tenantId;
     const learnerId = body.learnerId;
+    // BH-09: the whole-learner serve policy for THIS learner, resolved once
+    // per prepare request (fresh from the database; never held across
+    // requests) and shared by whichever wire exit below answers.
+    const servePolicyFor = wholeLearnerServePolicyMemo(db, { tenantId, learnerId });
     const tutorSku = TUTOR_KEY_TO_SKU[tutorSlug];
     // Agentic discovery runs alongside the gate chain (bounded, never
     // throws) and is only awaited on the ready paths: a lesson the learner
@@ -1505,7 +1510,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return {
           status: "ready" as const,
           sessionId: replaySession.id,
-          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(replaySession.shell.lesson), await wholeLearnerServePolicy(db, tenantId)), replaySession.shell.renderProfile),
+          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(replaySession.shell.lesson), await servePolicyFor()), replaySession.shell.renderProfile),
           renderProfile: replaySession.shell.renderProfile,
           shellState: pickShellState(replaySession.shell.state),
           entry: replaySession.shell.entry ?? null,
@@ -1638,7 +1643,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         if (existing && existingShell) {
           return state("ready", {
             sessionId: existing.id,
-            lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(existingShell.lesson), await wholeLearnerServePolicy(db, tenantId)), existingShell.renderProfile),
+            lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(existingShell.lesson), await servePolicyFor()), existingShell.renderProfile),
             renderProfile: existingShell.renderProfile,
             shellState: pickShellState(existingShell.state),
             stepIndex: existingShell.state.stepIndex ?? 0,
@@ -2068,7 +2073,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return state(servedStatus, {
           ...(placementDeferral ? { placementDeferral: placementDeferralWire(placementDeferral) } : {}),
           sessionId: row.id,
-          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(resumed.lesson), await wholeLearnerServePolicy(db, tenantId)), resumed.renderProfile),
+          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(resumed.lesson), await servePolicyFor()), resumed.renderProfile),
           stepIndex: resumed.state.stepIndex,
           renderProfile: resumed.renderProfile,
           shellState: pickShellState(resumed.state),
@@ -4212,7 +4217,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // ever receives the projection (A06). Same rule on resume and GET.
       // The render profile decides per learner whether the reducedChoices
       // subsets travel (C03): they are an accommodation, not a hint.
-      lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(composed.lesson), await wholeLearnerServePolicy(db, tenantId)), adaptation.renderProfile),
+      lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(composed.lesson), await servePolicyFor()), adaptation.renderProfile),
       stepIndex: 0,
       renderProfile: adaptation.renderProfile,
       shellState: pickShellState(shellState),
@@ -4435,7 +4440,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // attempt row, nothing is scored or shared, the step is applied so
         // it is never re-served. Safety screening (below) still runs on any
         // text that reached the server.
-        const servePolicy = await wholeLearnerServePolicy(tx, scope.tenantId);
+        const servePolicy = await wholeLearnerServePolicy(tx, { tenantId: scope.tenantId, learnerId: scope.learnerId });
         const withheld = wholeLearnerStepGate(step, servePolicy);
         if (withheld) {
           request.log.info(
@@ -5096,7 +5101,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               support: decision.supportText ? { kind: prior.action, text: decision.supportText } : null,
               replacementSteps:
                 prior.disposition === "inserted" && startIdx >= 0
-                  ? projectStepsForClient(withholdWholeLearnerStepList(shellData.lesson.steps.slice(startIdx), await wholeLearnerServePolicy(db, access.tenantId)), shellData.renderProfile)
+                  ? projectStepsForClient(withholdWholeLearnerStepList(shellData.lesson.steps.slice(startIdx), await wholeLearnerServePolicy(db, { tenantId: access.tenantId, learnerId: row.learnerId })), shellData.renderProfile)
                   : null,
               learnerMessage: decision.learnerMessage,
               planVersion: ledger.planVersion,
@@ -5191,7 +5196,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           replayed: false,
           revision: revisionBody(revisionRow),
           support: supportText ? { kind: decision.action, text: supportText } : null,
-          replacementSteps: remaining ? projectStepsForClient(withholdWholeLearnerStepList(remaining, await wholeLearnerServePolicy(db, access.tenantId)), shellData.renderProfile) : null,
+          replacementSteps: remaining ? projectStepsForClient(withholdWholeLearnerStepList(remaining, await wholeLearnerServePolicy(db, { tenantId: access.tenantId, learnerId: row.learnerId })), shellData.renderProfile) : null,
           learnerMessage: disposition === "refused" ? "Let's keep going — I'll find another way in a moment." : decision.learnerMessage,
           // What the client may offer next (honest, from the decision).
           nextActions:
@@ -6653,7 +6658,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       status: row.status,
       tutorSlug: shellData.tutorSlug,
       mode: shellData.mode,
-      lesson: projectLessonForClient(withholdWholeLearnerSteps(shellData.lesson, await wholeLearnerServePolicy(db, access.tenantId)), shellData.renderProfile),
+      lesson: projectLessonForClient(withholdWholeLearnerSteps(shellData.lesson, await wholeLearnerServePolicy(db, { tenantId: access.tenantId, learnerId: row.learnerId })), shellData.renderProfile),
       renderProfile: shellData.renderProfile,
       stepIndex: shellData.state.stepIndex,
       shellState: pickShellState(shellData.state),
@@ -7075,7 +7080,7 @@ async function replayCommittedAttempt(
   }
   const replacementSteps =
     adjustRow && stepIndex >= 0 && result !== "incorrect"
-      ? projectStepsForClient(withholdWholeLearnerStepList(lesson.steps.slice(stepIndex + 1), await wholeLearnerServePolicy(tx, scope.tenantId)), current.renderProfile)
+      ? projectStepsForClient(withholdWholeLearnerStepList(lesson.steps.slice(stepIndex + 1), await wholeLearnerServePolicy(tx, { tenantId: scope.tenantId, learnerId: scope.learnerId })), current.renderProfile)
       : null;
   return {
     fresh: false,

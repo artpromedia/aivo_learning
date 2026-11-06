@@ -6,9 +6,13 @@ import { NextIntlClientProvider } from "next-intl";
 import enMessages from "../../../../../messages/en.json";
 
 const api = vi.hoisted(() => ({ getWholeLearnerConsents: vi.fn(), setWholeLearnerConsent: vi.fn() }));
+const shipped = vi.hoisted(() => ({ value: true }));
 vi.mock("@/lib/api/whole-learner-policy", async (orig) => ({
   ...(await orig<typeof import("@/lib/api/whole-learner-policy")>()),
   ...api,
+  get WHOLE_LEARNER_POLICY_API_SHIPPED() {
+    return shipped.value;
+  },
 }));
 
 import { WholeLearnerConsentSection } from "../WholeLearnerConsentSection";
@@ -21,15 +25,26 @@ function renderSection() {
   );
 }
 
-beforeEach(() => Object.values(api).forEach((f) => f.mockReset()));
+beforeEach(() => {
+  Object.values(api).forEach((f) => f.mockReset());
+  shipped.value = true;
+});
 afterEach(cleanup);
 
 describe("WholeLearnerConsentSection", () => {
-  it("says the topics stay off when the API isn't live, with no controls", async () => {
+  it("renders nothing and calls nothing until the policy routes ship", () => {
+    shipped.value = false;
+    const { container } = renderSection();
+    expect(container.innerHTML).toBe("");
+    expect(api.getWholeLearnerConsents).not.toHaveBeenCalled();
+  });
+
+  it("renders nothing when the API answers not-live", async () => {
     api.getWholeLearnerConsents.mockResolvedValue({ status: "error", error: { code: "WHOLE_LEARNER_POLICY_NOT_LIVE" } });
-    renderSection();
-    expect(await screen.findByText(/sensitive topics stay off for Maya/)).toBeTruthy();
-    expect(screen.queryByRole("button")).toBeNull();
+    const { container } = renderSection();
+    await waitFor(() => expect(api.getWholeLearnerConsents).toHaveBeenCalled());
+    await waitFor(() => expect(container.innerHTML).toBe(""));
+    expect(screen.queryByText(/sensitive topics stay off/)).toBeNull();
   });
 
   it("records an opt-in against the policy version it was shown", async () => {

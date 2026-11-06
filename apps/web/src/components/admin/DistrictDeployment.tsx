@@ -75,7 +75,7 @@ export function DistrictDeployment({ districtTenantId }: { districtTenantId: str
     );
   }
   if (load.kind === "unavailable") {
-    return <AdminNotConfiguredPanel title="School deployment isn&apos;t available yet" body="Seat assignment to schools hasn&apos;t been enabled for your district. No seat numbers are shown until billing can report them accurately." />;
+    return <AdminNotConfiguredPanel title="School deployment is unavailable" body="Seat assignment to schools hasn&apos;t been enabled for your district. No seat numbers are shown until billing can report them accurately." />;
   }
   if (load.kind === "denied") {
     return <AdminPermissionDeniedPanel body="You don&apos;t have access to seat deployment for this district." />;

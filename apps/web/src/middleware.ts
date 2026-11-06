@@ -24,6 +24,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { clerkMiddleware } from "@clerk/nextjs/server";
 import { defaultLocale, isValidLocale, LOCALE_COOKIE } from "@/i18n/config";
 import { isPlatformSurfaceRequest, isAdminPath } from "@/lib/admin-isolation";
+import { isUnshippedWholeLearnerRoute } from "@/lib/api/whole-learner-policy-shipped";
 import { clerkWebEnabled } from "@/lib/auth/provider-mode";
 import { buildCsp, clerkCspOrigins } from "@/lib/auth/clerk-csp";
 import {
@@ -278,6 +279,12 @@ export function coreMiddleware(req: NextRequest): NextResponse {
   // operator it belongs to; unauthenticated and customer-role paths still
   // see nothing.
   if (isPlatformSurfaceRequest(pathname)) {
+    return withSecurityHeaders(
+      new NextResponse("Not Found", { status: 404, headers: { "content-type": "text/plain" } }),
+    );
+  }
+
+  if (isUnshippedWholeLearnerRoute(unprefixedPath)) {
     return withSecurityHeaders(
       new NextResponse("Not Found", { status: 404, headers: { "content-type": "text/plain" } }),
     );

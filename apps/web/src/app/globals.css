@@ -226,3 +226,10 @@ section[data-testid^="literacy-"][data-register="g912"] [role="group"] { gap: va
 section[data-testid^="literacy-"] button[aria-pressed="true"]::before {
   content: "✓ ";
 }
+
+/* FE-T1: graphs, number lines and diagrams keep their left-to-right axes in
+   right-to-left locales; text inside them still shapes by its own script. */
+[dir="rtl"] [data-content-band] svg {
+  direction: ltr;
+  unicode-bidi: isolate;
+}

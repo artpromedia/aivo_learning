@@ -4,11 +4,18 @@ export type LocaleNumberResult =
   | { ok: true; value: number }
   | { ok: false; reason: "empty" | "invalid" | "ambiguous" };
 
-function normalizeDigits(input: string): string {
+/** Maps Arabic-Indic, Persian, Devanagari, Bengali and full-width digits to ASCII. */
+export function normalizeDigits(input: string): string {
   return Array.from(input, (char) => {
     const code = char.codePointAt(0)!;
     if (code >= 0x0660 && code <= 0x0669) return String(code - 0x0660);
     if (code >= 0x06f0 && code <= 0x06f9) return String(code - 0x06f0);
+    if (code >= 0x0966 && code <= 0x096f) return String(code - 0x0966);
+    if (code >= 0x09e6 && code <= 0x09ef) return String(code - 0x09e6);
+    if (code >= 0xff10 && code <= 0xff19) return String(code - 0xff10);
+    if (code === 0xff0e) return ".";
+    if (code === 0xff0c) return ",";
+    if (code === 0xff0d) return "-";
     return char;
   }).join("");
 }

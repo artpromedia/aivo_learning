@@ -277,7 +277,8 @@
                 "test/pg-error-fields.test.ts": 5,
                 "test/bx06-mapping-grade-validation.test.ts": 20,
                 "test/bx08-holiday-lifecycle.test.ts": 15,
-                "test/ix03-contract-mappings-and-settings.test.ts": 4
+                "test/ix03-contract-mappings-and-settings.test.ts": 4,
+                "test/whole-learner-consents.test.ts": 13
               },
               "iep-svc": {
                 "src/lib/apply-saga-runner.test.ts": 4,
@@ -419,7 +420,9 @@
                 "tests/ix03-learner-payload-levels.test.ts": 7,
                 "tests/p2-served-surface-projection.test.ts": 1,
                 "tests/p3-engagement-events.test.ts": 2,
-                "tests/p4-representations.test.ts": 3
+                "tests/p4-representations.test.ts": 3,
+                "tests/whole-learner-policy-resolution.test.ts": 7,
+                "tests/whole-learner-item-bank-policy-topic.test.ts": 1
               },
               "integration-svc": {
                 "__tests__/ws1-provider-registry-receipts.test.ts": 5,

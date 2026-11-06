@@ -13,6 +13,8 @@
  * "platform default" is surfaced as such via `source`.
  */
 
+import { jurisdictionLabel } from "./whole-learner-jurisdiction.js";
+
 export type OrgType = "district" | "school" | "nonprofit" | "foundation" | "program";
 
 type Json = Record<string, unknown>;
@@ -32,6 +34,12 @@ export interface DistrictSettingsInput {
     ssoConfig?: Json | null;
     branding?: Json | null;
     featureOverrides?: Json | null;
+    // Whole-learner district policy (migration 0384): the legal jurisdiction.
+    jurisdictionCountry?: string | null;
+    jurisdictionSubdivision?: string | null;
+    jurisdictionNcesId?: string | null;
+    jurisdictionVerifiedAt?: Date | string | null;
+    jurisdictionSetAt?: Date | string | null;
   } | null;
   seatPool: { total: number; allocated: number; used: number } | null;
   subscription: { plan?: string | null; status?: string | null; currentPeriodEnd?: Date | string | null } | null;
@@ -180,6 +188,20 @@ export interface DistrictSettingsView {
   /** Privacy posture (design §7): per-learner drill-down is OFF unless the
    *  district has stored an explicit `perLearnerDrilldown: true` override. */
   privacy: { perLearnerDrilldownEnabled: boolean; source: "configured" | "default" };
+  /**
+   * Legal jurisdiction for the whole-learner (health & SEL) policy. `source`
+   * is "not_configured" until a district admin sets it (step-up) — and until
+   * then no sensitive content is served, which the settings page says plainly.
+   */
+  jurisdiction: {
+    country: string | null;
+    subdivision: string | null;
+    ncesId: string | null;
+    label: string | null;
+    verifiedAt: string | null;
+    setAt: string | null;
+    source: "configured" | "not_configured";
+  };
   provisioningPolicy: {
     districtLearnerProvisioning: boolean;
     schoolLearnerProvisioning: boolean;
@@ -327,6 +349,20 @@ export function buildDistrictSettings(input: DistrictSettingsInput): DistrictSet
     source: pool ? "seat_pool" : input.subscription ? "subscription" : "tenant",
   };
 
+  // --- Jurisdiction (whole-learner policy): real columns or "not configured";
+  //     never a guessed country. ---
+  const jCountry = asString(row.jurisdictionCountry)?.toUpperCase() ?? null;
+  const jSubdivision = jCountry ? (asString(row.jurisdictionSubdivision)?.toUpperCase() ?? null) : null;
+  const jurisdiction: DistrictSettingsView["jurisdiction"] = {
+    country: jCountry,
+    subdivision: jSubdivision,
+    ncesId: jCountry ? asString(row.jurisdictionNcesId) : null,
+    label: jCountry ? jurisdictionLabel(jCountry, jSubdivision) : null,
+    verifiedAt: jCountry ? isoOrNull(row.jurisdictionVerifiedAt ?? null) : null,
+    setAt: jCountry ? isoOrNull(row.jurisdictionSetAt ?? null) : null,
+    source: jCountry ? "configured" : "not_configured",
+  };
+
   return {
     notificationPrefs,
     ssoConfig,
@@ -355,6 +391,7 @@ export function buildDistrictSettings(input: DistrictSettingsInput): DistrictSet
     brandingSummary,
     features,
     privacy,
+    jurisdiction,
     provisioningPolicy,
     license,
   };

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useSelectThenPlace } from "@aivo/learner-ui";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
-import { sortBinsAnswerCorrect, type SortAssignments } from "@aivo/lesson-shell";
+import type { SortAssignments } from "@aivo/lesson-shell";
 import { controlStyle, registerTarget, targetStyle } from "./kitStyles";
 
 export interface SortItem {
@@ -22,41 +22,30 @@ export interface SortBinsProps {
   register: AgeBand;
   items: readonly SortItem[];
   bins: readonly SortBin[];
-  acceptedAssignments: readonly SortAssignments[];
   singleSwitch?: boolean;
-  showCheck?: boolean;
   onAssignmentsChange?: (assignments: SortAssignments) => void;
-  onCheck?: (correct: boolean, assignments: SortAssignments) => void;
 }
+
+/** Reports assignments only; the owning surface submits them and the server scores them. */
 
 export function SortBins({
   register,
   items,
   bins,
-  acceptedAssignments,
   singleSwitch = false,
-  showCheck = true,
   onAssignmentsChange,
-  onCheck,
 }: SortBinsProps) {
   const t = useTranslations("learner.lesson.stage.kit");
   const [assignments, setAssignments] = React.useState<SortAssignments>({});
-  const [status, setStatus] = React.useState("");
   const [scanIndex, setScanIndex] = React.useState(0);
   const place = React.useCallback((itemId: string, binId: string) => {
     setAssignments((current) => ({ ...current, [itemId]: binId }));
-    setStatus("");
   }, []);
   React.useEffect(() => {
     onAssignmentsChange?.(assignments);
   }, [assignments, onAssignmentsChange]);
   const interaction = useSelectThenPlace(place);
   const pick = (itemId: string) => interaction.select(itemId);
-  const check = () => {
-    const correct = sortBinsAnswerCorrect(assignments, acceptedAssignments);
-    setStatus(correct ? "" : t("tryAgain"));
-    onCheck?.(correct, assignments);
-  };
   const scanTargets = [
     ...items.map((item) => ({ id: item.id, label: item.label, item: true })),
     ...bins.map((bin) => ({ id: bin.id, label: bin.label, item: false })),
@@ -145,14 +134,6 @@ export function SortBins({
           </button>
         ))}
       </div>
-      {showCheck && (
-        <>
-          <button type="button" style={{ ...controlStyle, minHeight: registerTarget(register) }} onClick={check}>
-            {t("check")}
-          </button>
-          <p aria-live="polite" role="status">{status}</p>
-        </>
-      )}
     </section>
   );
 }

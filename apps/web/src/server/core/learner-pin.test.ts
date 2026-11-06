@@ -35,7 +35,12 @@ describe("hashPin + verifyPin", () => {
   it("round-trips the correct PIN", async () => {
     const stored = await hashPin("1234");
     expect(stored.startsWith("scrypt$")).toBe(true);
-    expect(stored).not.toContain("1234"); // never stored in the clear
+    const parts = stored.split("$");
+    expect(parts).toHaveLength(3);
+    expect(parts[0]).toBe("scrypt");
+    expect(parts[1]).toMatch(/^[0-9a-f]{32}$/);
+    expect(parts[2]).toMatch(/^[0-9a-f]{64}$/);
+    expect(parts).not.toContain("1234");
     expect(await verifyPin("1234", stored)).toBe(true);
   });
 

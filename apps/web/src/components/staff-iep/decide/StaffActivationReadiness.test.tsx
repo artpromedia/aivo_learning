@@ -148,7 +148,7 @@ describe("StaffActivationReadiness", () => {
     // NO activation control renders while the server says canActivate:false
     // — the action is absent, not disabled (design handoff Surface E2).
     expect(Array.from(container.querySelectorAll("button")).some((b) => /activate version/i.test(b.textContent ?? ""))).toBe(false);
-    expect(text).toContain("Activation isn't available yet — 2 readiness checks are outstanding.");
+    expect(text).toContain("Activation is blocked — 2 readiness checks are outstanding.");
     // No real activation call was ever made from a blocked gate render.
     expect(activatePlan).not.toHaveBeenCalled();
   });

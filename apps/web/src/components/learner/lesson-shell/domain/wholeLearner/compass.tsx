@@ -12,7 +12,7 @@ export function RoutineBuilder({ payload }: { payload: Payload<"COMP-ROUT@v1"> }
   const [order, setOrder] = React.useState(checklist ? [] as string[] : payload.steps.map(s => s.id));
   return <>
     <p>{t(checklist ? "checklistHelp" : "routineHelp")}</p>
-    {checklist ? <Choices options={payload.steps} multiple selected={order} onSelect={id => setOrder(o => o.includes(id) ? o.filter(v => v !== id) : [...o, id])} label={t("routine")} /> : <Paged items={order} label={t("routine")}>{ids => <Sequencer register={variant.register} items={payload.steps.filter(s => ids.includes(s.id))} order={order} acceptedOrders={[]} showCheck={false} onOrderChange={setOrder} />}</Paged>}
+    {checklist ? <Choices options={payload.steps} multiple selected={order} onSelect={id => setOrder(o => o.includes(id) ? o.filter(v => v !== id) : [...o, id])} label={t("routine")} /> : <Paged items={order} label={t("routine")}>{ids => <Sequencer register={variant.register} items={payload.steps.filter(s => ids.includes(s.id))} order={order} onOrderChange={setOrder} />}</Paged>}
     <Describe>{t("orderState", { value: order.map(id => payload.steps.find(s => s.id === id)?.label).join(" → ") || t("none") })}</Describe>
     <Save value={{ order } satisfies Value<"COMP-ROUT@v1">} />
   </>;
@@ -82,7 +82,7 @@ export function SortBins({ payload }: { payload: Payload<"COMP-SORT@v1"> }) {
   const { variant, t } = useWhole();
   const [assignments, setAssignments] = React.useState<Record<string, string>>({});
   return <>
-    <Paged items={payload.items} label={t("choicesPages")}>{items => <Paged items={payload.bins} label={t("placeGroup")}>{bins => <KitSortBins register={variant.register} singleSwitch={variant.singleSwitch} items={items.map(i => ({ ...i, label: `${i.label} · ${i.description}` }))} bins={bins} acceptedAssignments={[]} showCheck={false} onAssignmentsChange={setAssignments} />}</Paged>}</Paged>
+    <Paged items={payload.items} label={t("choicesPages")}>{items => <Paged items={payload.bins} label={t("placeGroup")}>{bins => <KitSortBins register={variant.register} singleSwitch={variant.singleSwitch} items={items.map(i => ({ ...i, label: `${i.label} · ${i.description}` }))} bins={bins} onAssignmentsChange={setAssignments} />}</Paged>}</Paged>
     <Describe>{t("sortState", { value: payload.items.map(i => `${i.label}: ${payload.bins.find(b => b.id === assignments[i.id])?.label ?? t("unplaced")}`).join("; ") })}</Describe>
     <Save value={{ assignments } satisfies Value<"COMP-SORT@v1">} />
   </>;
