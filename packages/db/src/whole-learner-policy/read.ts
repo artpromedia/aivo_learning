@@ -228,7 +228,8 @@ export interface WholeLearnerLearnerFacts {
   tenantId: string;
   userId: string;
   gradeLevel: string | null;
-  dateOfBirth: Date | null;
+  // A `YYYY-MM-DD` day: learners.date_of_birth is a date read in string mode.
+  dateOfBirth: string | null;
 }
 
 /** The learner facts the resolver needs (grade band, age, consent subject ids); null when the learner is not in the tenant. */
