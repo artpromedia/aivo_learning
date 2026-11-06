@@ -31,7 +31,7 @@
       "platform-admin": {
         "routes": 81,
         "apis": 15,
-        "controls": 656
+        "controls": 655
       },
       "help-center": {
         "routes": 15,
@@ -48,7 +48,7 @@
       "routes": 467,
       "apis": 311,
       "screens": 107,
-      "controls": 1748
+      "controls": 1747
     }
   },
   "routes": [
@@ -11272,14 +11272,6 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/platform/usage-trends?days=*",
-            "store": "services/admin-svc"
-          },
-          {
-            "name": "listDomainItems",
-            "kind": "read",
-            "wire": "bff-service",
-            "method": "GET",
-            "path": "admin/api/admin-svc/domain-items*",
             "store": "services/admin-svc"
           },
           {
