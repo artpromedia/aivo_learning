@@ -391,17 +391,29 @@ export function DomainTextField({
   type?: "text" | "number";
   disabled?: boolean;
 }) {
+  // A number field is a text input (FE-T1: locale digits and decimal commas),
+  // and its callers echo back the PARSED value. While the learner types, show
+  // their own text so "2.", "-" or "2," are not replaced mid-entry; once they
+  // leave the field, show the stored value.
+  const [draft, setDraft] = React.useState<string | null>(null);
+  const isNumber = type === "number";
   return (
     <label style={{ display: "grid", gap: `var(--register-${register}-gap)` }}>
       <span style={{ fontSize: `var(--register-${register}-type-label)` }}>{label}</span>
       <input
         type="text"
-        inputMode={type === "number" ? "decimal" : undefined}
+        inputMode={isNumber ? "decimal" : undefined}
         data-testid={testId}
         disabled={disabled}
         aria-label={label}
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value)}
+        value={isNumber && draft !== null && !disabled ? draft : value}
+        onFocus={isNumber ? () => setDraft(value) : undefined}
+        onBlur={isNumber ? () => setDraft(null) : undefined}
+        onChange={(event) => {
+          const raw = event.currentTarget.value;
+          if (isNumber) setDraft(raw);
+          onChange(raw);
+        }}
         data-register-target={register}
         style={{
           ...targetStyle(register),
