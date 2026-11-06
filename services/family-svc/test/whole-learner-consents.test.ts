@@ -178,11 +178,14 @@ async function tokenFor(claims: Record<string, unknown>): Promise<string> {
   return signJWT(claims as any, "10m");
 }
 
-function yearsAgo(years: number, extraDays = 0): Date {
+// learners.date_of_birth is a calendar-day string column (migration 0382,
+// date(..., { mode: "string" })): return YYYY-MM-DD, never a JS Date, whose
+// toString() form Postgres rejects on insert.
+function yearsAgo(years: number, extraDays = 0): string {
   const d = new Date();
   d.setUTCFullYear(d.getUTCFullYear() - years);
   d.setUTCDate(d.getUTCDate() - extraDays);
-  return d;
+  return d.toISOString().slice(0, 10);
 }
 
 /** The one active US / federal_baseline pack row (a partial unique index allows one per jurisdiction+layer). */
