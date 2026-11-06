@@ -110,6 +110,10 @@
           "minCases": 2
         },
         {
+          "file": "test/bk-f2-mastery-catalogue-fields.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "test/brain-approval-sync.test.ts",
           "minCases": 2
         },
@@ -974,6 +978,10 @@
         {
           "file": "tests/banked-domain-answer-route.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "tests/bk-f2-readable-skills.test.ts",
+          "minCases": 7
         },
         {
           "file": "tests/whole-learner-not-yet-route.test.ts",

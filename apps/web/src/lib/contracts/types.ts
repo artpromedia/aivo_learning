@@ -146,7 +146,20 @@ export interface LearnerRewards {
   milestones: LearnerRewardMilestone[];
 }
 
-export interface SkillMastery { skill: string; subject: Subject; pct: number; level: MasteryLevel }
+export interface SkillMastery {
+  skill: string;
+  subject: Subject;
+  pct: number;
+  level: MasteryLevel;
+  /** BK-F2 (family-svc /mastery): the catalogue's readable fields when `skill` is a
+   *  catalogue skill id; null otherwise (most keys are lesson topics today). Absent on older servers. */
+  label?: string | null;
+  /** The catalogue's canonical subject id (`subject` stays the legacy bucket). */
+  catalogueSubject?: string | null;
+  subDomain?: string | null;
+  gradeBand?: string | null;
+  frameworkRefs?: Array<{ framework: string; code: string; label?: string }> | null;
+}
 export type MasteryLevel = "new" | "building" | "on_grade" | "advanced";
 export interface MasteryMap {
   learnerId: ID;
@@ -154,6 +167,8 @@ export interface MasteryMap {
   deltaPct: number; // vs prior period
   skills: SkillMastery[];
   bySubject: { subject: Subject; pct: number; level: MasteryLevel }[];
+  /** BK-F2: whether family-svc could read the skill catalogue (absent on older servers). */
+  skillCatalogue?: "available" | "unavailable";
 }
 
 export type Subject = "math" | "ela" | "science" | "history" | "coding" | "speech"

@@ -634,6 +634,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/learning/learners/:param/adaptive/domains/:param" },
     { method: "POST", pattern: "/api/learning/learners/:param/adaptive/domains/:param/objective-pin" },
     { method: "DELETE", pattern: "/api/learning/learners/:param/adaptive/domains/:param/objective-pin" },
+    // BK-F2: one domain's skill tiles, paged / filtered / searchable (listAdaptiveDomainSkills).
+    { method: "GET", pattern: "/api/learning/learners/:param/adaptive/domains/:param/skills" },
     { method: "GET", pattern: "/api/learning/learners/:param/adaptive/objective-pins" },
     { method: "GET", pattern: "/api/learning/learners/:param/adaptive/sessions/latest-summary" },
     { method: "GET", pattern: "/api/learning/learners/:param/assignments" },

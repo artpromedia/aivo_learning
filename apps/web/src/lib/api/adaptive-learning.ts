@@ -15,6 +15,8 @@
 import { taskEvidenceReceiptSchema, type TaskEvidenceReceipt } from "@aivo/lesson-shell/client";
 import type { Result } from "@/lib/contracts/types";
 import { viaService, viaServiceWrite } from "./wire/transport";
+import type { SkillCatalogueFields, SkillCatalogueState, SkillListFilters, SkillListQuery, SkillSixState } from "./main-brain";
+import { skillListParams } from "./skill-list-params";
 
 const SVC = "learning";
 
@@ -138,7 +140,8 @@ export interface AdaptiveDomainsResponse {
   invariants: { noGlobalLevel: true; noMentalAge: true; noMasteryPercent: true; exactGradeEquivalent: string };
 }
 
-export interface AdaptiveSkillTile {
+/** BK-F2: every tile carries the catalogue's readable fields (optional on older servers). */
+export interface AdaptiveSkillTile extends SkillCatalogueFields {
   skillId: string;
   standardCode: string | null;
   isBridge: boolean;
@@ -251,10 +254,43 @@ export interface AdaptiveDomainDetail {
     at: string | null;
     rubricVersion: string | null;
     counted: true;
-  }>;
+  } & SkillCatalogueFields>;
   sessions: Array<{ id: string; completedAt: string | null; contentSource: string | null; fallbackReason: string | null; servedRole: string | null; targetStatus: string | null; contractDigest: string | null }>;
   explanations: Array<{ id: string; decision: string; parentFacingSummary: string; teacherFacingSummary: string; createdAt: string | null; lessonSessionId: string | null }>;
+  /** BK-F2: whether the catalogue fields could be resolved (absent on older servers). */
+  skillCatalogue?: SkillCatalogueState;
   policyVersion: string;
+}
+
+/** BK-F2: one sub-domain's counts over the filtered skills (every filter except `state`). */
+export interface AdaptiveSkillGroup {
+  subDomain: string | null;
+  skills: number;
+  byState: Record<SkillSixState, number>;
+  /** Catalogue skills in this sub-domain for the tutor's subjects (and `grade`); null for the no-sub-domain group. */
+  catalogueSkills: number | null;
+}
+
+/** BK-F2: GET /adaptive/domains/:tutorSlug/skills — one page of the domain's skill tiles. */
+export interface AdaptiveDomainSkillsPage {
+  contract: "adaptive-domain-skills.v1";
+  learnerId: string;
+  tutorSlug: string;
+  subject: string;
+  subjectKey: string | null;
+  state: "ok" | "empty";
+  reason: "no_evidence_recorded" | "no_match_for_filter" | null;
+  readAt: string;
+  skills: AdaptiveSkillTile[];
+  limit: number;
+  nextCursor: string | null;
+  matched: number;
+  sort: "subdomain" | "recent";
+  filters: SkillListFilters;
+  groups: AdaptiveSkillGroup[];
+  /** Tiles come from the domain's newest `rowLimit` evidence rows. */
+  evidenceWindow: { rows: number; rowLimit: number; truncated: boolean };
+  skillCatalogue: SkillCatalogueState;
 }
 
 export interface SessionAdaptiveSummary {
@@ -344,6 +380,28 @@ export function getAdaptiveDomain(
     `/api/learning/learners/${encodeURIComponent(learnerId)}/adaptive/domains/${encodeURIComponent(tutorSlug)}`,
     (w) => w,
     () => unavailable<AdaptiveDomainDetail>(),
+    { supportReason: opts?.supportReason },
+  );
+}
+
+/**
+ * BK-F2: one page of a domain's skill tiles, filtered / searched server-side.
+ * `sort` is "subdomain" (default: sub-domain, then label) or "recent"; pass
+ * `nextCursor` back as `cursor` with the same filters and sort.
+ */
+export function listAdaptiveDomainSkills(
+  learnerId: string,
+  tutorSlug: string,
+  query: SkillListQuery & { sort?: "subdomain" | "recent" } = {},
+  opts?: SupportAccessOptions,
+): Promise<Result<AdaptiveDomainSkillsPage>> {
+  const params = skillListParams(query);
+  const suffix = params.toString() ? `?${params.toString()}` : "";
+  return viaService<AdaptiveDomainSkillsPage, AdaptiveDomainSkillsPage>(
+    SVC,
+    `/api/learning/learners/${encodeURIComponent(learnerId)}/adaptive/domains/${encodeURIComponent(tutorSlug)}/skills${suffix}`,
+    (w) => w,
+    () => unavailable<AdaptiveDomainSkillsPage>(),
     { supportReason: opts?.supportReason },
   );
 }

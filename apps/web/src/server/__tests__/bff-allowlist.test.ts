@@ -37,9 +37,9 @@ function fakeBearer(sub: string): string {
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
-async function call(method: Method, svc: string, segments: string[], body?: string) {
+async function call(method: Method, svc: string, segments: string[], body?: string, search = "") {
   const route = await import("../../app/api/bff/[svc]/[...path]/route");
-  const req = new Request(`http://localhost/api/bff/${svc}/${segments.join("/")}`, {
+  const req = new Request(`http://localhost/api/bff/${svc}/${segments.join("/")}${search}`, {
     method,
     ...(body !== undefined ? { body, headers: { "content-type": "application/json" } } : {}),
   });
@@ -207,6 +207,34 @@ describe("BFF proxy — allowlisted calls are unchanged", () => {
     const res = await call("GET", "learning", ["api", "learning", "progress", LEARNER]);
     expect(res.status).toBe(503);
     expect(upstream).not.toHaveBeenCalled();
+  });
+});
+
+describe("BFF proxy — BK-F2 paged skill reads", () => {
+  // The allowlist matches (service, method, path) only: paging, filter and
+  // search parameters travel in the query string, which is forwarded as is.
+  const SEARCH = "?limit=2&cursor=eyJ0IjoiMjAyNi0xMC0wMVQxMDowNzowMC4wMDBaIn0&subject=math%2Cwriting&subDomain=fractions-decimals&grade=3%2C4&state=emerging&q=ratio%20rate&sort=recent";
+
+  it("GET learning …/adaptive/domains/:tutor/skills is allowlisted and forwards the query unchanged", async () => {
+    expect(allowlist.isAllowed("learning", "GET", ["api", "learning", "learners", LEARNER, "adaptive", "domains", "nova", "skills"])).toBe(true);
+    const res = await call("GET", "learning", ["api", "learning", "learners", LEARNER, "adaptive", "domains", "nova", "skills"], undefined, SEARCH);
+    expect(res.status).toBe(200);
+    expect(upstream).toHaveBeenCalledTimes(1);
+    const [target] = upstream.mock.calls[0] as unknown as [string, RequestInit];
+    expect(target).toBe(`http://learning_svc_url.internal/api/learning/learners/${LEARNER}/adaptive/domains/nova/skills${SEARCH}`);
+  });
+
+  it("GET learning …/mastery-evidence forwards cursor, filters and search unchanged", async () => {
+    const res = await call("GET", "learning", ["api", "learning", "learners", LEARNER, "mastery-evidence"], undefined, SEARCH);
+    expect(res.status).toBe(200);
+    const [target] = upstream.mock.calls[0] as unknown as [string, RequestInit];
+    expect(target).toBe(`http://learning_svc_url.internal/api/learning/learners/${LEARNER}/mastery-evidence${SEARCH}`);
+  });
+
+  it("only GET is open on the skills route, and nothing below it", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    await expectDenied(await call("POST", "learning", ["api", "learning", "learners", LEARNER, "adaptive", "domains", "nova", "skills"], "{}"));
+    await expectDenied(await call("GET", "learning", ["api", "learning", "learners", LEARNER, "adaptive", "domains", "nova", "skills", "extra"]));
   });
 });
 
