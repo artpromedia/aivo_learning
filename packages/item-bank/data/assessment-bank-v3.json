@@ -690,6 +690,524 @@
       }
     },
     {
+      "itemKey": "k12.v3.aivo.engineering.3.build-paperclip-switch.e0.easier",
+      "skillId": "aivo.engineering.3.build-paperclip-switch",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Your teacher set up a cell and lamp with a gap in the loop. Put the loose end of the hinged clip on the empty post. Lift the clip off that post. Mark the lamp as on or off for each position. You may direct a helper.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The clip stays fixed at the first post. I mark on when its loose end touches the second post and off when I lift the end.",
+        "criteria": [
+          "Uses the hinged clip to touch and leave the second post.",
+          "Matches the touching position to lamp on and the gap to lamp off."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.build-paperclip-switch.e0.on_level",
+      "skillId": "aivo.engineering.3.build-paperclip-switch",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "There is a gap between two posts in a cell and lamp kit. One post has a hinge. Use the clip to make a switch. Show how the clip moves. Mark what the lamp does when the clip touches both posts and when it leaves a gap.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I fit the metal clip to the hinge on one post and swing its free end onto the other post. The lamp lights. I swing the free end away and the lamp goes out.",
+        "criteria": [
+          "Places the clip between the two posts so one end stays fixed and the free end can join or open the lamp loop.",
+          "Records both positions and their observed lamp states."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.build-paperclip-switch.e0.harder",
+      "skillId": "aivo.engineering.3.build-paperclip-switch",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The clip swings past the second post, and the lamp stays dark. Use the class cell and lamp kit. With the cell out, move the loose post to a spot the clip can reach. Ask your teacher to check the loop and put the cell back. Test both clip spots. Draw where the clip was when the lamp lit and when it went out.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I put the second post under the path of the free end. When the clip touches both posts, the lamp lights. When I swing the clip away from the second post, it goes out.",
+        "criteria": [
+          "Fixes the reach of the free end so the two posts can be joined or separated by the hinged clip.",
+          "Records the two positions and their matching lamp results after the repair."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.label-six-machines.e0.easier",
+      "skillId": "aivo.engineering.3.label-six-machines",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Match six name cards to the parts in the sketches. A bar tips on a block to lift a lid. A model bike wheel and its shaft turn as one. A sloped board leads to a truck bed. A rope runs over a grooved wheel atop a flagpole. An axe edge splits a log. A jar lid twists down on threads. Use each card once: lever, wheel and axle, ramp, pulley, wedge, screw.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The bar is a lever. The model bike wheel and its shaft are a wheel and axle. The board is a ramp. The rope wheel is a pulley. The axe edge is a wedge. The lid threads form a screw.",
+        "criteria": [
+          "Identifies the pry bar, bike rim and shaft, and loading board as lever, wheel and axle, and ramp.",
+          "Identifies the flagpole rope wheel, axe edge, and jar threads as pulley, wedge, and screw."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.label-six-machines.e0.on_level",
+      "skillId": "aivo.engineering.3.label-six-machines",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Make six tags. One sketch shows a pry bar on a block. One shows a model bike wheel fixed to a shaft. They turn as one. One shows a board up to a truck. There is a rope wheel at the top of a flagpole. There is an axe edge. The last sketch shows jar lid threads. Tag the kind of machine in each sketch.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Pry bar: lever. Model bike wheel and shaft: wheel and axle. Loading board: ramp. Flagpole rope wheel: pulley. Axe edge: wedge. Jar lid threads: screw.",
+        "criteria": [
+          "Uses six different machine names with the correct part in each of the six sketches.",
+          "Locates the working parts, including the axle with the bike wheel, the axe edge, and the jar lid threads."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.label-six-machines.e0.harder",
+      "skillId": "aivo.engineering.3.label-six-machines",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A museum mixed up two wheel tags. It calls the flagpole rope wheel a wheel and axle and calls a model bike wheel fixed to its shaft a pulley. The model wheel and shaft turn as one. Fix both tags and show how each wheel works. Fill in four more tags for the pry bar, loading ramp, axe edge, and jar lid threads. Give each part its machine type.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The flagpole wheel is a pulley because the rope runs over its groove. The model bike wheel turns with its shaft as a wheel and axle. The pry bar is a lever. The ramp is an inclined plane. The axe edge is a wedge. The jar lid threads form a screw.",
+        "criteria": [
+          "Correctly names the six machine types and matches them to the parts.",
+          "Distinguishes the pulley with its moving rope from the shaft that turns with the model bike wheel."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.light-first-bulb.e0.easier",
+      "skillId": "aivo.engineering.3.light-first-bulb",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use a class lamp kit with one cell in a holder and two leads. One lead starts at each end of the cell. The bulb has a tip at the base and a metal side. Clip one lead to the tip and the other to the side. Ask the teacher to check before you put the cell in. Show the two paths when the bulb lights.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "One lead joins one end of the cell to the base tip. A second lead joins the other end to the metal side. The bulb lights when both leads are in place.",
+        "criteria": [
+          "Joins opposite ends of the cell to the two distinct bulb contacts.",
+          "Shows both paths and confirms that the bulb lights."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.light-first-bulb.e0.on_level",
+      "skillId": "aivo.engineering.3.light-first-bulb",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Make the bulb light with the class cell holder and two leads. The teacher marked the metal side and the small tip on the bulb. Use the two ends of the cell holder. Ask the teacher to check the setup before you put the cell in. Draw or point to the path of each lead when the lamp is on.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I link one cell terminal to the tip and the opposite terminal to the side. The bulb turns on with both links made.",
+        "criteria": [
+          "Connects one lead to the bulb tip and the other to the metal side, each from a different cell terminal.",
+          "Demonstrates or records the lit bulb and locates both connections."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.light-first-bulb.e0.harder",
+      "skillId": "aivo.engineering.3.light-first-bulb",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The cell is out of the class lamp kit. Both leads end on the metal side of the bulb. The leads start at the two ends of the holder. Move one bulb lead to close the path through the bulb. Ask the teacher to check before you put the cell in. Test your fix and mark both links.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I leave one lead on the metal side and move the other lead to the base tip. After the cell goes back in, the bulb lights. My marks trace opposite cell ends to the metal side and the tip.",
+        "criteria": [
+          "Moves one bulb-end lead from the side to the base tip while preserving the opposite cell connections.",
+          "Shows the repaired paths and confirms that the bulb lights."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.measure-ramp-force.e0.easier",
+      "skillId": "aivo.engineering.3.measure-ramp-force",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use a spring scale marked in newtons. Pull the small load up the ramp to the shelf mark. Keep the scale in line with the ramp. Then lift the same load straight up to that height. Read each steady pull while the load moves. Fill in ramp force and lift force.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "With the scale in line with each path, I record the steady readings for the ramp and the straight lift. My results are labeled ramp and lift in newtons.",
+        "criteria": [
+          "Uses one load and one final height, with the scale aligned to each path.",
+          "Records observed steady force in newtons for both trials."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.measure-ramp-force.e0.on_level",
+      "skillId": "aivo.engineering.3.measure-ramp-force",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Compare two ways to get the same small load to a bench. One way uses a ramp. The other goes straight up. Use the class scale. Keep the load moving at a slow, even pace in both runs. Show where you held the scale, then record the two steady readings in newtons.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "For the ramp, I hold the scale along the ramp. For the lift, I hold it upright. I write the steady force in newtons for each run as the same load goes to the bench height.",
+        "criteria": [
+          "Keeps the load and rise the same and aligns the spring scale to each path.",
+          "Reads the scale while motion is steady and labels both readings in newtons."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.measure-ramp-force.e0.harder",
+      "skillId": "aivo.engineering.3.measure-ramp-force",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A test card shows a scale at a slant while a load goes straight up. Check that lift again. Then pull the same load up a ramp to the same shelf. Hold the scale in line with each path. Read the steady force in newtons. Use both readings to say which path took more pull, or if they matched.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I fix the lift by holding the scale straight up. On the ramp I line the scale up with the slope. Both tests use one load and reach the same shelf. I record both steady readings in newtons and compare them.",
+        "criteria": [
+          "Corrects scale alignment for the lift and matches alignment to the ramp.",
+          "Records both steady forces using the same load and height.",
+          "Compares the two recorded forces."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.plan-then-build.e0.easier",
+      "skillId": "aivo.engineering.3.plan-then-build",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "You have a wide block, a tall block, and a flat block. Before you stack them, draw a plan. Mark the wide block as the base, the tall block as the support, and the flat block as the cap. Build your tower. Point to the part that goes with each label.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My plan shows the wide base at the bottom, the tall support in the middle, and the flat cap on top. I make the tower and match those three blocks to my plan.",
+        "criteria": [
+          "Draws and labels a plan with base, upright support, and cap before stacking.",
+          "Builds the tower and matches all three built parts to their planned locations."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.plan-then-build.e0.on_level",
+      "skillId": "aivo.engineering.3.plan-then-build",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Plan a small tower from the class blocks. Before you build, sketch the part that sits on the desk, the part that stands up, and the part that goes on top. Give each part a name. Build from your sketch. Show where each block in the tower is in your plan.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I label my base at the desk, the upright support above it, and the cap at the top. Then I stack them in that order and use the sketch to identify all three.",
+        "criteria": [
+          "Shows the base, upright support, and cap with their positions in a labeled pre-build plan.",
+          "Builds and maps the three parts back to the plan."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.plan-then-build.e0.harder",
+      "skillId": "aivo.engineering.3.plan-then-build",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A tower needs to hold a small card flat on top. Pick blocks for the base, the upright support, and the cap. First draw and label your plan. Build the tower and set the card on it. If you change a block, mark the change on the plan. Match all three parts to their spots on the final sketch.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I sketch a wide base, a tall support, and a flat cap. I build and match the blocks to my labels. If I switch to a wider cap to hold the card, I update the cap in the sketch and point to the new match.",
+        "criteria": [
+          "Plans and labels all three parts before building.",
+          "Matches the built base, upright support, and cap to the drawing, marking any revision."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.record-lever-force.e0.easier",
+      "skillId": "aivo.engineering.3.record-lever-force",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use the class lever with a fixed pivot and a pull mark. Set one load at each of the three dots in turn. Keep the pivot and pull mark in place. Use the spring scale. Read the force as the load first lifts. On the chart, put a point at each dot's distance from the pivot and its force.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I keep the pivot and scale at their marks. I log three forces at first lift and put each force above its marked distance on the chart.",
+        "criteria": [
+          "Tests the same load at all three marks without moving the pivot or pull point.",
+          "Reads the scale at first lift for each mark and plots three matched distance and force pairs."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.record-lever-force.e0.on_level",
+      "skillId": "aivo.engineering.3.record-lever-force",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "How does the load spot change the pull on this lever? Keep the pivot block and scale hook at their marks. Use one load at the near, mid, and far marks. Record the force when it just rises each time. Draw a graph of force and load distance from the pivot. Label both axes.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My table has the three distances and the three first-lift readings in newtons. My graph has distance from the pivot across and pull force up the side. Each point matches one table row.",
+        "criteria": [
+          "Keeps pivot, pull point, and load mass fixed while changing load distance at three marks.",
+          "Records the first-lift force and plots each measured distance and force with labeled axes."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.record-lever-force.e0.harder",
+      "skillId": "aivo.engineering.3.record-lever-force",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Lee claims the pull is the same at all three load spots. Test the claim on the marked class lever. Use one load. Keep the pivot and pull point in place. Read the scale as the load just rises at each spot. Plot pull force and load distance. Use your three points to check the claim.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I plot the three scale readings above their matching distances. If the farther marks take more force, the points rise and do not support Lee's claim. If the readings are the same within the scale marks, the data support it.",
+        "criteria": [
+          "Records three force readings at first lift with the pivot, pull point, and load unchanged.",
+          "Plots the three correct distance and force pairs.",
+          "Uses the observed pattern to assess the claim."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.reinforce-weak-point.e0.easier",
+      "skillId": "aivo.engineering.3.reinforce-weak-point",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Test a straw frame from behind the class shield. Ask a helper to add one equal mass at a time. Stop at the first bend. Mark that spot and count the masses. Use a fresh twin frame. Put one brace at the spot that bent. Repeat the test and compare the two counts.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The left joint first bent at three masses. I brace that joint on a matching frame. With the same steps, the braced frame first bends at five masses. The bend starts two masses later.",
+        "criteria": [
+          "Finds and records the first bent spot and its load using equal steps and the shield.",
+          "Braces the observed spot on a matched frame and compares first-bend loads from equivalent tests."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.reinforce-weak-point.e0.on_level",
+      "skillId": "aivo.engineering.3.reinforce-weak-point",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Your teacher set up two twin straw frames and a clear shield. Add equal loads in steps to one frame. Mark where it first bends or shifts and record the load then. Add one brace at the matching spot on the twin. Test the twin with the same steps. Tell how the brace changed the first sign of strain.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I see the center straw bow first at four loads. I brace that straw on the second frame and repeat from zero. I record the first bow at six loads and report that the first change came two steps later.",
+        "criteria": [
+          "Locates the first visible change and records its load under the fixed steps.",
+          "Adds a local brace to the twin frame, repeats the same steps, and compares the observed loads."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.reinforce-weak-point.e0.harder",
+      "skillId": "aivo.engineering.3.reinforce-weak-point",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team says a brace always makes a straw frame hold more. Test one frame from behind the shield. Add the same small load each step and mark the first bend and its load. Brace that spot on a fresh twin frame. Run the same test. Use both results to tell if the team is right for these frames.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "If the first frame bends at four loads and the braced frame bends at four loads at a different joint, the brace moved the weak spot but did not raise the load at first bend in this test.",
+        "criteria": [
+          "Records first-deformation location and load for the original frame under equal loading steps.",
+          "Braces the matched location and repeats with the same load steps on the twin.",
+          "Uses both observed onset loads to judge the claim for these frames."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.sort-conductors.e0.easier",
+      "skillId": "aivo.engineering.3.sort-conductors",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Check the class cell tester. Lay the known metal strip across the gap. Look for the light. Then test each dry sample in the tray the same way. Put each name on the lights or stays dark side of your chart.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The check strip lights the lamp. I put each sample across both clips. I log metal strip and foil on lights if they light the lamp, and wood and plastic on stays dark if they do not.",
+        "criteria": [
+          "Verifies the tester first using the known metal strip.",
+          "Bridges the gap with each dry sample in turn and sorts samples by the actual lamp result."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.sort-conductors.e0.on_level",
+      "skillId": "aivo.engineering.3.sort-conductors",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use the dry sample tray and the class cell and lamp tester. Make a two-part chart. Show that the tester works with the marked metal link first. Then bridge the gap with each sample. Record where each sample belongs and what the lamp did.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I see the lamp light on the check link. For each dry sample, I make contact at both clips and record its result in the lamp on or lamp off column.",
+        "criteria": [
+          "Checks the low-voltage tester first with the known metal link and records the check result.",
+          "Tests each dry object across the two contacts and records the correct group for its observed result."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.sort-conductors.e0.harder",
+      "skillId": "aivo.engineering.3.sort-conductors",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "All the samples looked dark in a first test. The known metal link was skipped. Use that link before you trust the test. Ask for help if the lamp stays dark on the link. Then test the dry objects with the working tester. Use the lamp results to sort them. Show why the check matters.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The check link lights the lamp once the tester works. I then test the dry samples and sort them by whether the lamp lights. If the check failed, I could not tell whether a dark lamp came from a sample or the tester.",
+        "criteria": [
+          "Uses the known metal link to verify the tester first and waits for a working check before scoring samples.",
+          "Tests every dry sample across the gap and sorts by observed lamp state.",
+          "Explains why a failed tester check makes dark readings unusable."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.span-stick-bridge.e0.easier",
+      "skillId": "aivo.engineering.3.span-stick-bridge",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two supports sit 30 cm apart over a tray. Use class sticks to make a deck that rests on both marks. Ask a helper to set the 200 gram mass on the deck mark. Record if the deck holds it above the tray.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My stick deck touches both support marks. The helper puts the test mass at the deck mark. I record pass if the deck holds it clear of the tray and fail if it falls or rests on the tray.",
+        "criteria": [
+          "Builds and places a stick deck on the marked supports over the 30 cm gap and catch tray.",
+          "Records whether the deck holds the 200 gram mass above the tray at the marked spot."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.span-stick-bridge.e0.on_level",
+      "skillId": "aivo.engineering.3.span-stick-bridge",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Build a stick deck for the 30 cm gap at your test stand. Set it on both support marks, with the tray below. Put the 200 gram test mass at the marked point, or direct a helper. Mark hold or drop from what you see. Show how the deck sits on both supports.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I show both deck ends on their marks. I put the test mass on the dot and log the observed result. A load that drops into the tray does not pass.",
+        "criteria": [
+          "Makes and seats a stick deck at the two fixed supports over the catch tray.",
+          "Runs the 200 gram test at the marked point and records the observed result."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.3.span-stick-bridge.e0.harder",
+      "skillId": "aivo.engineering.3.span-stick-bridge",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team puts the test mass by one support and says its bridge passed. The test dot is at the middle. Build your own stick deck for the 30 cm span. Set the deck on the support marks over the tray. Ask a helper to place the 200 gram mass on the dot. Record the result and say why the first test did not count.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I run the test on the center dot after seating the deck at both marks. I log whether it holds the load above the tray. The first team used a spot closer to a support, so its result does not answer the test at the dot.",
+        "criteria": [
+          "Builds and positions a stick deck across the marked 30 cm span above a catch tray.",
+          "Records whether the deck carries the 200 gram mass at the specified point.",
+          "Identifies the off-mark load as a change to the test condition."
+        ]
+      }
+    },
+    {
       "itemKey": "k12.v3.aivo.engineering.k.copy-structure-model.e0.easier",
       "skillId": "aivo.engineering.k.copy-structure-model",
       "evidenceStatement": 0,
@@ -4496,6 +5014,450 @@
         "criteria": [
           "Identifies both equal minima and excludes the other shells from that group.",
           "Uses the table to mark gray as the unique longest shell."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.claim-because-evidence.e0.easier",
+      "skillId": "aivo.science.3.claim-because-evidence",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two dishes hold 12 mL of water each. One sits in sun and one in shade. At noon the sun dish has 3 mL left. The shade dish has 9 mL left. Finish this claim. The dish in the sun lost more water because ___.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The dish in the sun lost more water because it had 3 mL left and the one in shade had 9 mL left. They started with the same amount.",
+        "criteria": [
+          "Makes the claim about the sun dish and uses recorded volumes to support it."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.claim-because-evidence.e0.on_level",
+      "skillId": "aivo.science.3.claim-because-evidence",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "One toy car coasts on two mats. It rolls 35 cm on smooth card and 12 cm on felt in each test. Make a claim about which mat lets the car coast farther. Use because and a number from the tests.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The car goes farther on smooth card because it rolled 35 cm there and 12 cm on felt.",
+        "criteria": [
+          "States which mat lets the car coast farther and uses the recorded distances to support the claim."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.claim-because-evidence.e0.harder",
+      "skillId": "aivo.science.3.claim-because-evidence",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use the same cup in each test. It starts with 100 mL of water at 40 degrees C each time. In five minutes the lid with no gap loses 2 degrees. The lid with a gap loses 6 degrees. With no lid the water loses 9 degrees. Make a claim about the two lids. Use because and the data to back it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The lid with no gap kept the water warmer because the water lost only 2 degrees with that lid, compared with 6 degrees with a gap.",
+        "criteria": [
+          "Compares the two lids rather than the lid and no-lid tests.",
+          "Supports the comparison with the two recorded drops in temperature."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.claim-because-evidence.e1.easier",
+      "skillId": "aivo.science.3.claim-because-evidence",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class says beans grew most in the bright spot. Here is its table. Bright: 9 cm. Dim: 5 cm. Dark: 1 cm. Mark the row that best backs the claim.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Bright: 9 cm.",
+        "criteria": [
+          "Picks the bright-spot row with the recorded growth of 9 cm."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.claim-because-evidence.e1.on_level",
+      "skillId": "aivo.science.3.claim-because-evidence",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A table shows how far toy cars roll on two slopes. Trial 1: low 20 cm, high 40 cm. Trial 2: low 32 cm, high 39 cm. Which row best backs the claim that the high slope can make the car go twice as far as the low slope? Point to it or name it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Trial 1. The high slope sent the car 40 cm, twice the low slope's 20 cm.",
+        "criteria": [
+          "Selects trial 1 as the row with a two-to-one comparison."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.claim-because-evidence.e1.harder",
+      "skillId": "aivo.science.3.claim-because-evidence",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class claims the blue cup cools more quickly than the white cup in the same spot. Which row best tests that claim? Row A: Both start at 40 degrees. After 5 minutes, blue is 30 and white is 36. Row B: Blue starts at 35 and ends at 30. White starts at 40 and ends at 36. Row C: Both start at 40 and end at 34. Show which row you picked and why.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Row A. They start at the same temperature, and the blue cup loses 10 degrees while the white one loses 4.",
+        "criteria": [
+          "Selects row A.",
+          "Identifies the matched start and larger recorded drop for blue."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.frame-testable-question.e0.easier",
+      "skillId": "aivo.science.3.frame-testable-question",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Sam wonders why a sheet of paper falls slowly. He can fold the sheet or leave it flat and time its fall. Use this frame to ask one question he can test. How does changing ___ change ___?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "How does folding a sheet of paper change how long it takes to fall?",
+        "criteria": [
+          "Names paper shape as what changes and fall time as what is observed in one testable question."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.frame-testable-question.e0.on_level",
+      "skillId": "aivo.science.3.frame-testable-question",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Jo says, \"I wonder why one cloth dries fast.\" She can put two wet cloths in places with different air flow. She can check the water left in each after ten minutes. Turn her thought into a question for a test. Name what will change and what she will check.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Does more air flow change how much water is left in a cloth after ten minutes?",
+        "criteria": [
+          "Poses a testable question that changes airflow and observes water left at a fixed time."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.frame-testable-question.e0.harder",
+      "skillId": "aivo.science.3.frame-testable-question",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Zuri says, \"What makes a good toy raft?\" The class has equal-size flat foam pieces, clay and small weights. It can change the shape or the load. Choose one thing to change. Write or say one test question that uses a result the class could see or count.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "How does the height of a clay rim around the edge of a foam raft change how many weights it can hold before it sinks?",
+        "criteria": [
+          "Changes one feasible design feature or load factor.",
+          "Poses a question with a directly observable result and a feasible test using the supplied materials."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.frame-testable-question.e1.easier",
+      "skillId": "aivo.science.3.frame-testable-question",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Sort these cards into Can Test and Needs a Change. Card A asks if a taller slope makes a car roll farther. Card B asks if toy cars are fun. Which card names both what to change and what to check?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Can Test: A, slope height and distance rolled. Needs a Change: B.",
+        "criteria": [
+          "Puts A in Can Test and B in Needs a Change."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.frame-testable-question.e1.on_level",
+      "skillId": "aivo.science.3.frame-testable-question",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Mark each plant question as ready for a test or needs work. A: Does more light change how tall a bean plant grows? B: What is the best plant? C: Does the amount of water change the number of new leaves?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A and C are ready. B needs work.",
+        "criteria": [
+          "Sorts A and C as testable and B as needing work."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.frame-testable-question.e1.harder",
+      "skillId": "aivo.science.3.frame-testable-question",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A group can test toy boats in a tub. Sort the cards. A: Does sail size change how far the boat moves in ten seconds? B: Does a blue sail feel more like the sea? C: Does the number of blocks on the boat change how far down it sits? D: Does the boat do well? Then name what changes and what you can check for each card you could test.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A and C can be tested. In A, change sail size and check distance in ten seconds. In C, change block count and check how deep the boat sits. B and D need more specific results.",
+        "criteria": [
+          "Sorts A and C as testable and B and D as needing work.",
+          "Names the change and observable result for both testable cards."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.graph-collected-data.e0.easier",
+      "skillId": "aivo.science.3.graph-collected-data",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use a ruler with cm marks and one leaf. Put one end of the leaf at zero and read its length to the nearest cm. Lift the leaf and line it up again for each new read. Take three reads. Write or mark all three in a table. Use a heading to show the unit.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My table has Read and Leaf length in cm. First: 7, second: 7, third: 7.",
+        "criteria": [
+          "Records three readings of the same leaf after setting it up again each time.",
+          "Labels the readings and gives the length unit in cm."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.graph-collected-data.e0.on_level",
+      "skillId": "aivo.science.3.graph-collected-data",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use one toy car, a short slope, tape and a ruler. Let the car go from the same line three times. Mark where the front stops each time. Read how far it went from the foot of the slope to each stop. Make a table with the three runs and the distance in cm for each run.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My table has Run and Distance from the foot of the slope in cm. Run 1: 18, run 2: 21, run 3: 19.",
+        "criteria": [
+          "Collects three stop distances under the same setup.",
+          "Enters each observed value in its own run row and labels distance in cm."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.graph-collected-data.e0.harder",
+      "skillId": "aivo.science.3.graph-collected-data",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Find a ruler and two paper strips. Mark the strips X and Y. Read the length of each to the nearest cm. Move the strips off the ruler and set them up again for a new read. Take two reads of each strip. Make one table so a reader can find all four reads. Use cm each time.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My headings are Strip, Read 1 in cm and Read 2 in cm. X: 14 and 14. Y: 16 and 16.",
+        "criteria": [
+          "Measures or directs two readings of each strip, resetting the measuring setup between readings.",
+          "Labels both strips and both readings with the correct unit so all four observations can be identified."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.graph-collected-data.e1.easier",
+      "skillId": "aivo.science.3.graph-collected-data",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class counts seeds in three cups. Cup A has 2. Cup B has 5. Cup C has 4. Make a bar graph. Label the cup axis and the seed count axis. Start the count at zero and use steps of one.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The x-axis is Cup with A, B and C. The y-axis is Number of seeds from 0 to at least 5. The bars reach 2, 5 and 4.",
+        "criteria": [
+          "Labels both axes and draws bars of height 2, 5 and 4 for A, B and C on the given scale."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.graph-collected-data.e1.on_level",
+      "skillId": "aivo.science.3.graph-collected-data",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "This table shows how far a toy moved in three runs. Run 1: 6 cm. Run 2: 10 cm. Run 3: 8 cm. Make a bar graph with one bar for each run. Pick a count step that fits the data. Label both axes.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The axes show Run and Distance in cm. The scale goes 0, 2, 4, 6, 8, 10. The bars reach 6, 10 and 8.",
+        "criteria": [
+          "Labels run and distance in cm.",
+          "Uses a consistent zero-based scale with bars matching all three distances."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.graph-collected-data.e1.harder",
+      "skillId": "aivo.science.3.graph-collected-data",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The class counts visits to a feeder on four days. Mon: 8. Tue: 0. Wed: 12. Thu: 4. Make a bar graph on a grid with room for just six steps up from zero. Choose a step size that fits. Label all four days and both axes.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I label the axes Day and Visits. With steps of two, the scale is 0 to 12. The bars reach 8, 0, 12 and 4. Tuesday stays on the axis.",
+        "criteria": [
+          "Chooses a consistent scale that fits the maximum in six steps and labels the axes.",
+          "Maps all four values, including zero visits on Tuesday, to the correct days."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.predict-with-model.e0.easier",
+      "skillId": "aivo.science.3.predict-with-model",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A model shows the moon's lit shape on three dates. On Monday the lit part is a thin curve. On Thursday it is a half circle. On Sunday it is bigger than a half circle. If that pattern goes on for a few days, what do you think the next shape will look like? Use a sketch or words.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "More of the circle will look lit, since the lit part got larger each time.",
+        "criteria": [
+          "Predicts a larger lit part and refers to the growing lit area in the model."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.predict-with-model.e0.on_level",
+      "skillId": "aivo.science.3.predict-with-model",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A model shows a drop of rain on a hill. The drop is at point A. A shallow path leads down from A to B. The path from B to C goes down again. Point D is up from A. A new drop lands at A. Trace or say where it will go next and why.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "It goes down from A to B, then down from B to C. It follows the low path, so it does not go up to D.",
+        "criteria": [
+          "Uses the slopes shown in the model to predict the drop path through B to C."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.predict-with-model.e0.harder",
+      "skillId": "aivo.science.3.predict-with-model",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A map model shows how seeds can blow from three plants. One arrow points east from each plant. A fence blocks the first arrow halfway to the east edge. There is no fence on the other two paths. If seeds move along the arrows and stop at the fence, mark two places that could get seeds. Show why the fence changes one result.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I mark the east side by the open paths and the west side of the fence where the first arrow hits it. The fence stops seeds on the first path but does not block the other paths.",
+        "criteria": [
+          "Predicts a reachable place beyond an unblocked path and a stopping point on the near side of the fence.",
+          "Uses the model's direction and barrier rule to justify both predictions."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.predict-with-model.e1.easier",
+      "skillId": "aivo.science.3.predict-with-model",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use a paper track marked 0, 1 and 2 from left to right. The arrow from 0 points to 1. The arrow from 1 points to 2. Predict where a token will land if you start at 0 and move along two arrows. Try it. Mark if your guess held and show what you saw.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I chose 2. I moved from 0 to 1 and then to 2. My guess held because the token ended on 2.",
+        "criteria": [
+          "Records a prediction, follows two arrows and compares the actual end point with the prediction using the observed move."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.predict-with-model.e1.on_level",
+      "skillId": "aivo.science.3.predict-with-model",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Set two cups side by side and mark one A and one B. A drawing shows a ball on a ramp with its low end lined up at Cup A. Use a ruler or a stiff strip of card as the ramp and a small paper ball. Predict which cup will catch it. Try the model. Mark if your guess held, and tell why with one clue from the run.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I picked A because the end was over A. My guess held. The ball went down the strip and fell into A. If it missed, I would mark no and note where it fell.",
+        "criteria": [
+          "Sets or directs the described setup and makes a prediction before the run.",
+          "Compares the prediction to what actually happened and cites one observed clue, including when the test misses the cup."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.3.predict-with-model.e1.harder",
+      "skillId": "aivo.science.3.predict-with-model",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Make a simple dam model in a tray with a strip of clay. The strip runs across a short, shallow water path. Leave one gap at the left end. Predict where a spoon of water will pass the dam. Try it with a helper or tell the helper what to do. Move the gap to the right, predict again and try it. For each test, mark if your guess held and give one reason based on what you saw.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I guessed left, then right. The first test held because the water came out at the left gap. The second held because I saw water pass the right gap after I moved it. If water passed a different place, I would mark no and say where it passed.",
+        "criteria": [
+          "Records both predictions before their respective tests and runs both observations.",
+          "Marks whether each prediction held and links each mark to where the water actually went."
         ]
       }
     },
@@ -62268,6 +63230,2621 @@
         "criteria": [
           "Uses both observed states and the return to solid ice to correct the claim.",
           "Distinguishes the return to a solid from the original ice shape."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-5-ets1-1.e0.easier",
+      "skillId": "ngss.3-5-ets1-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class needs a stand to hold a sign. The sign must stay up for one minute and face the door. In your own words, say what you need to design. Name two things the stand must do to work well.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I need to design a sign stand. It must keep the sign up for a minute and hold it facing the door.",
+        "criteria": [
+          "States a need-based design problem and identifies both success criteria."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-5-ets1-1.e0.on_level",
+      "skillId": "ngss.3-5-ets1-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A bird seed tray keeps getting wet in rain. The class wants a cover. The cover must keep ten drops of test water off the tray and leave a gap wide enough for a toy bird to pass. Write or say the design problem and two ways to tell that a cover works.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Design a roof for the tray that keeps it dry in the drop test and leaves a gap the toy bird can fit through.",
+        "criteria": [
+          "States a design problem that addresses the wet tray.",
+          "States the no-water and pass-through success checks."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-5-ets1-1.e0.harder",
+      "skillId": "ngss.3-5-ets1-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A school has a box of wet boots that drips on the floor. The class can build a rack with just card and tape. It must hold four boots and keep drips off the floor for five minutes. Give a design problem and two test results that would show success.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Make a boot rack that holds four boots and catches their drips. The rack holds four boots without falling, and after five minutes the floor is dry.",
+        "criteria": [
+          "States a design problem that addresses wet boots and drips.",
+          "Distinguishes the capacity and dry-floor outcomes from the materials limit."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-5-ets1-1.e1.easier",
+      "skillId": "ngss.3-5-ets1-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The class will make a roof for a toy hut. You may use one sheet of card and four strips of tape. You have ten minutes. The roof must keep the toy dry. List what limits the class must work within.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "One sheet of card, four strips of tape and ten minutes.",
+        "criteria": [
+          "Names the material amounts and time limit."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-5-ets1-1.e1.on_level",
+      "skillId": "ngss.3-5-ets1-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Make a holder for six pencils. The base may use one card that is no wider than 12 cm. The full set of parts may cost no more than 3 tokens. The holder must stay up with all six pencils in it. Which details limit the design?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "One base card no wider than 12 cm, and at most 3 tokens for all parts.",
+        "criteria": [
+          "Identifies the card quantity, width and cost limits rather than listing the pencil test as a resource limit."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-5-ets1-1.e1.harder",
+      "skillId": "ngss.3-5-ets1-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class can build a small cart to take two books across a table. It may use a box, up to four wheels and up to two rods. The cart has to fit on a path 15 cm wide. A trial will count if it moves the two books to the end. The team has 20 minutes, and no glue is allowed. List the limits the builders must use when they plan.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Use the box with no more than four wheels and two rods. Keep the cart within the 15 cm path. Finish in 20 minutes and do not use glue.",
+        "criteria": [
+          "Identifies the parts, size, time and no-glue limits.",
+          "Separates those limits from the books-reaching-the-end result."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-5-ets1-2.e0.easier",
+      "skillId": "ngss.3-5-ets1-2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Wind keeps blowing a paper name card off a desk. You have a clip, a small block, tape and a string. Sketch or tell two different ways to keep the card on the desk. Show how each one holds it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I clip the card to the edge in one plan. In another plan I set the block on its top edge to weigh it down.",
+        "criteria": [
+          "Gives two distinct feasible ways to secure the same card and shows how each works."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-5-ets1-2.e0.on_level",
+      "skillId": "ngss.3-5-ets1-2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A cup tips when a ball hits its side. Use up to two craft sticks and a lump of clay to plan two ways to keep the cup up. Draw or tell how each change could help.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I make a clay ring at the bottom to widen the base. In a second plan I use the sticks as braces from the cup wall to a small clay foot on each side.",
+        "criteria": [
+          "Proposes two different feasible ways to stabilize the cup within the material limit.",
+          "Shows how each proposed change counters tipping."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-5-ets1-2.e0.harder",
+      "skillId": "ngss.3-5-ets1-2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A bee model must move from one desk to the next without a hand holding it. The desks are a hand span apart. You may use a sheet of card, a string, a straw and tape. Make two plans that move it in different ways. In each plan, show how it starts and how it reaches the other desk.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I fold the card into a stiff bridge and push the model on it from the first desk to the next. In the other plan I tape a string across the gap, put the straw on the string as a slider and tape the model to the straw. I push the slider along the string to the next desk.",
+        "criteria": [
+          "Provides two different workable movement mechanisms within the available parts.",
+          "Shows how the model starts and crosses the gap in each plan."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-5-ets1-2.e1.easier",
+      "skillId": "ngss.3-5-ets1-2",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two boxes were made to hold blocks. A box should hold at least 6 blocks and use no more than 4 sheets. Box A holds 6 blocks and uses 3 sheets. Box B holds 8 blocks and uses 5 sheets. Make a yes or no grid for both rules and both boxes. Which box meets both?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A: holds at least 6 yes, sheet limit yes. B: holds at least 6 yes, sheet limit no. Choose A.",
+        "criteria": [
+          "Checks both rules for each box in a visible comparison.",
+          "Selects A as the only box that meets both rules."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-5-ets1-2.e1.on_level",
+      "skillId": "ngss.3-5-ets1-2",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two trays must pass two tests. A tray must hold at least 5 cubes and slide at least 8 cm. It may cost no more than 4 tokens. Tray P holds 6 cubes, slides 9 cm and costs 4. Tray Q holds 4 cubes, slides 12 cm and costs 3. Make a grid that shows a pass or fail for each tray on each rule. Rank the trays by how many rules they meet.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "P passes all three and ranks first. Q fails the cube test and passes the slide and cost rules, so it ranks second with two passes.",
+        "criteria": [
+          "Scores both trays against each of the three rules.",
+          "Ranks P above Q using the count of rules met."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-5-ets1-2.e1.harder",
+      "skillId": "ngss.3-5-ets1-2",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A shelter model must keep a paper animal dry and stay up in wind. Each pass earns a point. Models that cost more than 6 tokens cannot be picked. Model A stays up and keeps the animal dry. It costs 7. Model B stays up, leaks and costs 5. Model C falls, keeps the animal dry in the rain test and costs 4. Score all three. Of the models you can pick, break a tie in favor of the one that keeps the animal dry. Show your scores and choice.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A: 2 points but over cost. B: 1 point and in budget. C: 1 point and in budget. C wins the tie because it keeps the animal dry.",
+        "criteria": [
+          "Gives the correct scores and budget check for A, B and C.",
+          "Applies the cost limit before using the stated tie rule to choose C."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-5-ets1-3.e0.easier",
+      "skillId": "ngss.3-5-ets1-3",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A paper bridge bends under blocks. You want to find out if folds help. Plan a test with a flat bridge and a folded bridge. What will you keep the same, and what will you count?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I use the same sheet size and paper type, the same gap and the same kind of block. I place the blocks in the same spot one by one and count how many each bridge holds before it bends.",
+        "criteria": [
+          "Changes only the folds and controls the support setup and blocks.",
+          "Gives a common measured result and loading rule."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-5-ets1-3.e0.on_level",
+      "skillId": "ngss.3-5-ets1-3",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class builds a toy sled. It can change the size of its runners. Plan a fair test to find out if runner size changes how far the sled slides. Say what will change, what will stay the same, and what you will record.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Make two sets of runners of different sizes from the same stuff. Use the same sled and load. Let go from the same mark on the same slope with no push. Record the slide length in cm for each run.",
+        "criteria": [
+          "Varies runner size alone and holds the sled, load, starting point and slope constant.",
+          "Plans to record a distance for each design using the same release method."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-5-ets1-3.e0.harder",
+      "skillId": "ngss.3-5-ets1-3",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A toy cart rolls into a foam strip and must stop before a line. You want to test if the height of its bumper changes where it stops. One cart has a tall soft bumper. The other has a low hard bumper. Fix the plan so you can test just height. Say what you will change, what you will keep the same, and what you will track.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I use one cart with two bumper heights made of the same soft material. I keep the foam strip, start mark, slope and line fixed. I make the same number of runs with each bumper and mark if the cart ends before the line.",
+        "criteria": [
+          "Removes the differences in bumper material and cart so only height changes.",
+          "Holds the launch, foam strip and track conditions steady and compares the same stopping result across runs."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-5-ets1-3.e1.easier",
+      "skillId": "ngss.3-5-ets1-3",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A tower holds up a toy. In a test, the top tilts left and the toy falls. The bottom stays flat. Write or mark where the tower failed. Name one change that could fix what you saw.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The top tilted, so the toy fell. I would brace the top shelf on both sides to help it stay flat.",
+        "criteria": [
+          "Records the top tilt and loss of the toy.",
+          "Proposes a change that addresses the observed tilt."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-5-ets1-3.e1.on_level",
+      "skillId": "ngss.3-5-ets1-3",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team rolls a cart down a ramp three times. Test 1: the front right wheel sticks and the cart turns right. Test 2: the same wheel sticks and it turns right. Test 3: it rolls straight. Add a note to the test log that names the weak spot. Then plan a change to help it roll straight more often.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "In 2 of 3 tests the front right wheel stuck and the cart turned right. I would check whether the wheel rubs the frame and add a spacer so it can spin free.",
+        "criteria": [
+          "Logs the recurring failure with its frequency and location.",
+          "Proposes an improvement directed at the sticking wheel."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-5-ets1-3.e1.harder",
+      "skillId": "ngss.3-5-ets1-3",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class tests a tray on a slide. Its goal is to get three cubes to the end. Run 1: a cube falls from the left side halfway down. Run 2: all three reach the end. Run 3: two cubes fall from the left side halfway down. Make a test note that shows where and when the tray falls short. Name one change to try based on that pattern.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Runs 1 and 3 lost cubes from the left side halfway down. Run 2 met the goal. I would add a lip along the left side to keep cubes on the tray.",
+        "criteria": [
+          "Records the failed and successful runs and locates the failure using the test record.",
+          "Proposes a modification that addresses losses from the left side."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ess2-1.e0.easier",
+      "skillId": "ngss.3-ess2-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Here are four rain notes. Spring: 5 cm. Fall: 4 cm. Winter: 3 cm. Summer: 2 cm. Make a table with the seasons in order from spring to winter. Put each rain note in the right row. Label the rain column with its unit.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Season and Rain in cm are the headings. Spring: 5, summer: 2, fall: 4, winter: 3.",
+        "criteria": [
+          "Places all four measurements under the correct season and labels the rainfall unit."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ess2-1.e0.on_level",
+      "skillId": "ngss.3-ess2-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "These notes show the high for two days in each season. All are in degrees C. Summer day 2: 24. Fall day 1: 12. Summer day 1: 27. Fall day 2: 15. Make a table with a row for each season and a column for each day. Put all four highs in the right cells.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My headings are Season, Day 1 high in degrees C and Day 2 high in degrees C. Summer: 27, 24. Fall: 12, 15.",
+        "criteria": [
+          "Organizes data by season and day and records all highs in the correct cells.",
+          "Labels the high-temperature unit."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ess2-1.e0.harder",
+      "skillId": "ngss.3-ess2-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A park has rain notes for fall, spring and summer. They are 3, 7 and 2 cm, in that order. The high was 28 degrees C in summer, 17 in spring and 14 in fall. Make a table. Put the rain and the high next to each season. Label both units.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The headings are Season, Rain in cm and High in degrees C. Spring: 7, 17. Summer: 2, 28. Fall: 3, 14.",
+        "criteria": [
+          "Enters both measurements under the correct season without swapping measurement types.",
+          "Includes the appropriate units for both columns."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ess2-1.e1.easier",
+      "skillId": "ngss.3-ess2-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A table gives typical rain for one month in each season at a park. Spring: 6 cm. Summer: 2 cm. Fall: 4 cm. Winter: 3 cm. Draw bars on a scale of one mark per cm. Label the axes. Use your graph to tell what rain is typical for the spring month.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I show Season and Rain in cm. The bars reach 6, 2, 4 and 3. The spring month typically gets 6 cm and is the wettest in the table.",
+        "criteria": [
+          "Draws labeled bars with correct heights.",
+          "Identifies 6 cm as the typical rain for the spring month."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ess2-1.e1.on_level",
+      "skillId": "ngss.3-ess2-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A park kept notes for years on how warm it was at noon. Here are its usual noon readings in degrees C. Spring: 12. Summer: 24. Fall: 16. Winter: 4. Draw a bar graph with a scale and labels. Is fall at noon cooler or warmer than spring? How about summer? Use the graph.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Season and Noon temperature in degrees C are the axes. I use steps of 4 and draw bars at 12, 24, 16 and 4. Fall is usually warmer than spring and cooler than summer.",
+        "criteria": [
+          "Makes a labeled graph with consistent scale and all four correct bars.",
+          "Uses the fall bar to compare the typical noon temperature to both spring and summer."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ess2-1.e1.harder",
+      "skillId": "ngss.3-ess2-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A table lists total rain in three months. Each row is for the same month at the same site in three years. A spring month: 6, 7 and 8 cm. A summer month: 2, 4 and 3 cm. A fall month: 5, 6 and 5 cm. Draw three bars for each row, one per year. Label the graph so a reader can tell seasons and years apart. Use it to state what amount of rain is typical for the summer month.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I group bars by season and label Year 1, Year 2 and Year 3 within each group. The rain axis in cm starts at zero and shows all nine values. The summer month was usually near 3 cm, with a range of 2 to 4 cm.",
+        "criteria": [
+          "Shows the nine amounts on a common scale with season and year labels.",
+          "Uses the three summer values to describe a typical amount near 3 cm or the range from 2 to 4 cm."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ess2-2.e0.easier",
+      "skillId": "ngss.3-ess2-2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read two cards. Amazon Basin: warm and rainy most months. Central Sahara: hot most days and little rain. Fill in a fact for each region. Use the words Warm, Hot, Much rain, or Little rain. You can point or make two notes.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Amazon Basin: much rain. Central Sahara: little rain.",
+        "criteria": [
+          "Records one correct climate fact from each card.",
+          "Keeps each fact with its region."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ess2-2.e0.on_level",
+      "skillId": "ngss.3-ess2-2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read these climate notes. Near the coast in southern Chile: cool and wet for much of the year. Central Sahara: hot days and very little rain in most months. Make a chart with one row per place. Record the usual warmth and rain for each.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Southern Chile coast: cool, wet. Central Sahara: hot days, very little rain.",
+        "criteria": [
+          "Records both a temperature fact and a rain fact for each region.",
+          "Puts facts in the correct place and part of the chart."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ess2-2.e0.harder",
+      "skillId": "ngss.3-ess2-2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Fill in a chart for two places. On the heat map, the Amazon Basin is warm. The land deep in Antarctica is very cold. On the rain and snow map, the Amazon Basin is wet. The land deep in Antarctica is very dry. Fill in the heat and wetness facts. Show which map gave each kind of fact.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Amazon Basin: warm from the heat map and wet from the rain and snow map. Inside Antarctica: very cold from the heat map and very dry from the rain and snow map.",
+        "criteria": [
+          "Collects and sorts two climate facts for each region.",
+          "Uses the heat map for temperature and the rain and snow map for precipitation."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ess2-2.e1.easier",
+      "skillId": "ngss.3-ess2-2",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use the World Climate Cards. The Congo Basin is hot. It gets a lot of rain. The land deep in Antarctica is very cold. It gets little snow. Which place is warmer? Which gets more rain or snow? Name or point to the cards you used.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The Congo Basin is warmer and gets more rain or snow. My source is the World Climate Cards.",
+        "criteria": [
+          "Compares typical temperature and precipitation in the correct direction.",
+          "Identifies the supplied cards as the source."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ess2-2.e1.on_level",
+      "skillId": "ngss.3-ess2-2",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use the Coast and Desert Notes. The west coast of Norway has cool summers and gets rain or snow in many months. The Sonoran Desert has hot summers and gets much less rain. Compare the two regions' summer warmth and usual rain or snow. Name the notes you used.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The Sonoran Desert has hotter summers. The west coast of Norway usually gets more rain or snow. I used the Coast and Desert Notes.",
+        "criteria": [
+          "States which region has hotter summers and which is wetter.",
+          "Names or points to the Coast and Desert Notes."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ess2-2.e1.harder",
+      "skillId": "ngss.3-ess2-2",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read the Climate Strip. On the coast of Ghana, most months are warm. It has wet and dry months. Most rain falls from March to June and from September to November. On the west coast of Ireland, summers are cool. Rain falls in all seasons. Today is dry at both sites. How do the two regions differ in warmth and when rain falls? Name the source you used.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The coast of Ghana is warmer and most of its rain falls in two wet parts of the year. Ireland's west coast has cool summers and rain in all seasons. I used the Climate Strip. One dry day does not show the usual climate.",
+        "criteria": [
+          "Compares the warmer coast of Ghana with the cooler west coast of Ireland and contrasts rain falling mostly in two wet parts of the year with rain in all seasons.",
+          "Names the Climate Strip and uses the longer pattern instead of the single day."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ess3-1.e0.easier",
+      "skillId": "ngss.3-ess3-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two trays model rain by a shed. With no wall, water flows to the shed. With a low wall, water flows past it. Make a claim about whether the wall helps keep the shed dry in this test. You may say it or mark a card.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The wall helps keep the shed dry in this test.",
+        "criteria": [
+          "Makes a clear claim that the wall reduces the risk of water reaching the shed.",
+          "Links the claim to the specific hazard and model."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ess3-1.e0.on_level",
+      "skillId": "ngss.3-ess3-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A model town is built by a river. A test shows that a levee sends high river water away from the town model. The water still rises in the river. What claim would you make about the levee's value for the town during a flood?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The levee can help protect the town from flood water by keeping some of it away from homes.",
+        "criteria": [
+          "Claims a specific benefit of the levee during a flood.",
+          "Limits the claim to reducing harm to the town."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ess3-1.e0.harder",
+      "skillId": "ngss.3-ess3-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A school tests two model shade covers for a hot play yard. Cover A shades the bench at noon and later in the day. Cover B shades it at noon only. Which cover has more value if children sit there at both times? Make a claim that fits the test.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Cover A is the better choice for that bench because it gives shade at both times children sit there.",
+        "criteria": [
+          "Makes a claim about the merit of one design for reducing exposure to heat.",
+          "Ties the claim to the stated times and location."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ess3-1.e1.easier",
+      "skillId": "ngss.3-ess3-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "In a rain test, one model door has a small roof over it. Rain drips off the roof before it reaches the door. The other door gets wet. Eli says the roof helps keep the door dry. Point to or tell one test fact that backs Eli's claim.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Rain drips off the small roof before it reaches that door. The door with no roof gets wet.",
+        "criteria": [
+          "Selects at least one test observation that supports the claim.",
+          "Connects the observation to how the small roof shields the door."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ess3-1.e1.on_level",
+      "skillId": "ngss.3-ess3-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A model yard has loose dirt by a path. In the first rain test, dirt washes onto the path. In the second test, the same rain falls on dirt held by a plant mat. Less dirt reaches the path. Use one fact from the test to back a claim about the mat.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The plant mat helps cut down mud on the path. Less dirt washed there when the mat held the soil during the same rain.",
+        "criteria": [
+          "Uses a relevant comparison from the two trials.",
+          "Explains how the mat's effect on soil supports the claim about the path."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ess3-1.e1.harder",
+      "skillId": "ngss.3-ess3-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two model homes face the same amount of flood water. Water covers the floor in the home set on the ground. Water stays below the floor in the home set on posts. A card also says the second home has a green roof. Use the most useful test fact to explain how posts help. Say why the roof color is not useful here.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Water reaches the floor of the low home but stays under the raised floor. The posts lift the floor above the tested water level. Roof color does not show how high the water reached.",
+        "criteria": [
+          "Selects the floor and water evidence and connects it to the design feature.",
+          "Sets aside the roof color as unrelated to the water test."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls1-1.e0.easier",
+      "skillId": "ngss.3-ls1-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Make a line with these frog cards. An old frog dies. A tadpole hatches. A female frog lays eggs. A tadpole grows legs. Put the cards in order for one female frog. You can point to show the order.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A female frog hatches as a tadpole, grows legs, grows up and lays eggs, then dies.",
+        "criteria": [
+          "Places hatching, growth, reproduction and death in the correct order."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls1-1.e0.on_level",
+      "skillId": "ngss.3-ls1-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Make a life cycle for a bean plant. Use these notes. A sprout comes out of a seed. The plant grows leaves. Its flowers make new seeds. The old plant dies. Draw four boxes or say what goes in them. Add an arrow to show where the new seeds can start.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Sprout comes out of a seed, leaves grow, the plant makes new seeds, then the old plant dies. The new seeds can sprout to start the next generation.",
+        "criteria": [
+          "Places the start of the new plant, growth, reproduction and death in order.",
+          "Shows that the new seeds can start another cycle."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls1-1.e0.harder",
+      "skillId": "ngss.3-ls1-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class makes a life cycle for one chicken. It puts these cards in this order. A hen lays an egg. The hen dies. The chick hatches. The chick grows into a hen. Fix the order so the chart follows one animal from birth to death. Show how the egg can start a new cycle.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The chick hatches, grows into a hen, lays an egg, then dies. An egg can hatch into a chick to start the next cycle.",
+        "criteria": [
+          "Corrects the diagram so all four stages follow one chicken in order.",
+          "Links the egg to the next generation."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls1-1.e1.easier",
+      "skillId": "ngss.3-ls1-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read the steps for a moth. It hatches. It grows. It lays eggs. Now read the steps for a bean plant. It sprouts. It grows leaves. It makes seeds. Point to the step in each list that can start a new life. Tell what each one makes.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The adult moth lays eggs. The adult bean plant makes seeds. Both can lead to a new generation.",
+        "criteria": [
+          "Matches egg laying and seed making as reproduction steps.",
+          "Identifies the different products."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls1-1.e1.on_level",
+      "skillId": "ngss.3-ls1-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read two diagrams. Frog: egg hatches, tadpole grows legs, adult female lays eggs, frog dies. Robin: egg hatches, chick grows feathers, adult female lays eggs, bird dies. Pick the steps that show growth. Explain what is the same about their job and what looks different.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A tadpole grows legs and a robin chick grows feathers. Both are changes as the young animal grows, but the new body parts look different.",
+        "criteria": [
+          "Identifies a growth stage in each diagram.",
+          "Compares the shared function and different visible change."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls1-1.e1.harder",
+      "skillId": "ngss.3-ls1-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read two charts. Maple: seed sprouts, young plant grows leaves. Moth: young moth hatches as a larva, larva gets big. Kim says the sprout and larva are at different steps. They do look different. Find two pairs of steps that do the same job. Use the chart labels.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A seed sprouting and a larva hatching both mark the start of a new plant or animal in these charts. The young plant growing leaves and the larva getting bigger both show growth.",
+        "criteria": [
+          "Matches the two start stages using the diagrams.",
+          "Matches the two growth stages and explains the different visible changes."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls2-1.e0.easier",
+      "skillId": "ngss.3-ls2-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A group of meerkats looks for food. One stands high and calls when a hawk comes. The others hide when they hear it. Make a claim about how being in this group helps a meerkat. Use one fact from the note.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Being in a group can help a meerkat stay safe. One meerkat spots a hawk and warns the others so they can hide.",
+        "criteria": [
+          "States a survival benefit of group living for a meerkat.",
+          "Uses the call and hiding as evidence."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls2-1.e0.on_level",
+      "skillId": "ngss.3-ls2-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A field note says a wolf pack works together to hunt. One wolf moves prey toward two others that wait ahead. How might the pack help a wolf get food? State a claim and use the note as evidence.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Living in a pack can help a wolf catch food. One wolf moves prey toward the waiting wolves so the pack can catch it together.",
+        "criteria": [
+          "Makes a claim about access to food for a wolf in a pack.",
+          "Uses the observed roles to explain the benefit."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls2-1.e0.harder",
+      "skillId": "ngss.3-ls2-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A note shows two ways a musk ox group acts. When a wolf comes, adults form a ring around the calves. When the wolf leaves, the herd spreads out to eat. Make a claim about the value of the ring. Choose the part of the note that best backs your claim and tell why.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The ring helps keep calves safe from wolves. Adults stand between the calves and the wolf, which makes it harder to reach the calves. Spreading out to eat does not show the ring's value.",
+        "criteria": [
+          "States a defense benefit for a musk ox calf.",
+          "Selects the observation about the ring and explains how it provides protection."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls2-1.e1.easier",
+      "skillId": "ngss.3-ls2-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Match these notes to two kinds of help. Bees fan their wings together at a hot hive. Young birds in a nest get food from both parents. Choose between cool the home and feed the young. You can draw lines or say the pairs.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Bees fanning cool the hive. Both parent birds bringing food helps feed the chicks.",
+        "criteria": [
+          "Matches each group action to its survival help."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls2-1.e1.on_level",
+      "skillId": "ngss.3-ls2-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Pair each action with a survival help. A fish school turns as one when a large fish comes. Ant workers carry food to the nest. Penguin adults take turns keeping an egg warm. Use these labels. Protect from attack. Bring in food. Help young develop.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Fish turn as a school to help protect from attack. Ants bring in food. Penguins taking turns keep the egg warm so the young can develop.",
+        "criteria": [
+          "Matches each of the three group actions to its stated survival role."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls2-1.e1.harder",
+      "skillId": "ngss.3-ls2-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A field chart shows three group actions. Geese take turns in front during a long flight. Elephants stand close around calves when a lion comes. A dolphin group herds fish into a tight bunch. The labels are save effort during travel, protect the young, and catch food. Match each label. Pick one pair and explain how the action helps.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Geese save effort during travel. Elephants protect the young. Dolphins catch food. Herding fish close together helps the dolphins reach the fish to feed.",
+        "criteria": [
+          "Matches all three actions to plausible survival benefits.",
+          "Explains how one specific group action provides its matched benefit."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls3-1.e0.easier",
+      "skillId": "ngss.3-ls3-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A chart shows that two bean plants have purple flowers. Three new plants grew from seeds those two plants made. All three have purple flowers. Pick a trait the young plants share with their parents. Use the chart to show the match.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Purple flowers. Both parent plants and all three young plants have purple flowers.",
+        "criteria": [
+          "Uses the chart to name a shared parent and offspring trait.",
+          "States the matching form of the trait."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls3-1.e0.on_level",
+      "skillId": "ngss.3-ls3-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A chart shows two dog parents. One has floppy ears and one has upright ears. Three pups have floppy, floppy, and upright ears. Show how each kind of pup ear is like one parent's ear. Use the chart.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Two pups have floppy ears like the floppy-eared parent. The third has upright ears like the upright-eared parent.",
+        "criteria": [
+          "Uses the offspring data to compare both forms of the trait with the matching parent.",
+          "Accounts for all three pups."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls3-1.e0.harder",
+      "skillId": "ngss.3-ls3-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A chart shows two squash plants. Both parents have yellow fruit. Three of their young plants have yellow fruit and one has green fruit. Rai says the young plants do not look like the parents at all. Use the counts to explain what the chart does show.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Three young plants have yellow fruit like both parents. One has green fruit. The data show that most young plants match the parents for fruit color, with one different plant.",
+        "criteria": [
+          "Uses the count of matching offspring to support resemblance.",
+          "Acknowledges the exception without treating it as loss of all resemblance."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls3-1.e1.easier",
+      "skillId": "ngss.3-ls3-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read the notes on three sibling kittens. Pip has stripes, Dot has spots, and Ash has stripes. Pick the two kittens that show a difference in coat pattern. Say or mark each pattern.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Pip has stripes and Dot has spots. Dot and Ash is also a valid pair.",
+        "criteria": [
+          "Selects any striped kitten and the spotted kitten.",
+          "Names each form of the same trait using the record."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls3-1.e1.on_level",
+      "skillId": "ngss.3-ls3-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Four young plants came from the same parent plant. The leaf edge chart says smooth, toothed, smooth, toothed. Make a tally or say how many young plants have each kind. Tell what varies in this group.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Two have smooth edges and two have toothed edges. The leaf edge varies among the young plants.",
+        "criteria": [
+          "Counts each leaf edge form correctly.",
+          "Identifies variation within the group as two forms of one trait."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls3-1.e1.harder",
+      "skillId": "ngss.3-ls3-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Five sibling rabbits have black, white, black, brown, and white fur. They all have short ears. Lee says both fur color and ear length vary in this group. Use the chart to show which claim fits the data. Include at least two examples.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Fur color varies. For example, one rabbit has black fur and another has white fur. There is also a brown rabbit. Ear length does not vary in the chart because all five have short ears.",
+        "criteria": [
+          "Uses at least two fur colors to show variation in one trait.",
+          "Distinguishes the varying trait from ear length, which is constant in the supplied records."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls3-2.e0.easier",
+      "skillId": "ngss.3-ls3-2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two bean plants of the same kind have the same light and soil. One pot gets water each day and its leaves stand up. The other pot stays dry and its leaves droop. Match the droop to the difference that can explain it. You may point or say it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The leaves drooped on the plant in the dry pot. The lack of water can explain the change.",
+        "criteria": [
+          "Matches drooping to the dry condition.",
+          "Identifies the differing environmental factor as water."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls3-2.e0.on_level",
+      "skillId": "ngss.3-ls3-2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Match each change to what differed around it. Grass under a box turned pale. Grass next to it stayed green. Both spots got the same water. In a second test, a plant in damp soil stayed firm and a plant in dry soil drooped. Both pots had the same light. Use the labels less light and less water.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Pale grass under the box matches less light. The drooping plant in dry soil matches less water.",
+        "criteria": [
+          "Matches both plant changes to the differing conditions in their own tests."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls3-2.e0.harder",
+      "skillId": "ngss.3-ls3-2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two groups of bean plants start the same size. Both get the same light and warmth. Only Group A gets enough water. After a week, Group B grows less. A second test uses the same amount of water for both groups. Only Group C gets full light. Group D grows less. Match each slow group to the likely cause. What clue rules out the other cause each time?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "B grew less with less water while both groups got the same light. D grew less with less light while both groups got the same water.",
+        "criteria": [
+          "Matches each slow group to its differing environmental factor.",
+          "Uses what stayed the same to distinguish the two causes."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls3-2.e1.easier",
+      "skillId": "ngss.3-ls3-2",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A plant stood tall. Its pot dried out, and its leaves drooped. Mo gave it water. The same plant stood tall once more. Use one fact from the note to show why its leaves drooped.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The same plant stood up again after it got water. Its leaves changed when the water changed.",
+        "criteria": [
+          "Uses the same plant and the water change as evidence.",
+          "Explains how the response to water supports an environmental cause."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls3-2.e1.on_level",
+      "skillId": "ngss.3-ls3-2",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class cuts two stems from one mint plant to grow new plants. Both get the same soil and water. One is put by a sunny window and grows dark green leaves. The other is put in shade and grows pale leaves. Why does the test point to light as the cause of the color difference? Use a fact about where the stems came from and a fact about how they grew.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The stems came from the same mint plant and got the same soil and water. The pale leaves grew in shade. Light was the difference in how they were grown, so it is the likely cause.",
+        "criteria": [
+          "Uses the shared origin and same care as evidence against an inherited difference.",
+          "Connects leaf color to the changed light condition."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls3-2.e1.harder",
+      "skillId": "ngss.3-ls3-2",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two cuttings from one plant grow in the same soil with the same water. A is in shade and grows pale new leaves. B is in bright light and grows green new leaves. Then the class swaps their spots. A grows green new leaves and B grows pale new leaves. Explain what the swap tells you. Use both changes as evidence.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The color followed the light. A changed from pale to green new leaves in bright light. B changed from green to pale new leaves in shade. Each plant stayed the same plant, so the change points to the new light, not a change in what it inherited.",
+        "criteria": [
+          "Uses both within-plant changes after the swap.",
+          "Explains why following the light supports an environmental cause rather than inheritance."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-1.e0.easier",
+      "skillId": "ngss.3-ls4-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read two fossil notes. Find A has a row of bones and a fin. Find B is shaped like a leaf. It has a line down its center. Show which find came from a fish. Show which came from a plant.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A came from a fish. B came from a plant.",
+        "criteria": [
+          "Correctly identifies the broad organism type for both fossil records."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-1.e0.on_level",
+      "skillId": "ngss.3-ls4-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A museum tray holds three fossil casts. The first shows a shell made of two halves joined at one edge. The next shows a backbone and a fin. The last shows a stem with leaves. Use the cast clues to label each as a clam, fish, or plant. Give one clue for each.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Clam: two shell halves joined at one edge. Fish: backbone and fin. Plant: stem and leaves.",
+        "criteria": [
+          "Identifies the kind of organism for each cast.",
+          "Records a visible feature that supports each label."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-1.e0.harder",
+      "skillId": "ngss.3-ls4-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A fossil photo guide shows four finds. A has a row of back bones and fin marks. B has a fan of small leaves on one stem. C has a curled shell with one wide opening. D is a stone with no clear body shape. Make a record for the tray. Label the kinds you can tell and mark any find with too little evidence.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A fish, B plant, C animal with a coiled shell, D too little evidence to tell.",
+        "criteria": [
+          "Labels A as fish, B as plant and C as an animal with a coiled shell from their features.",
+          "Marks D as unknown instead of guessing."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-1.e1.easier",
+      "skillId": "ngss.3-ls4-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A fish fossil was found in rock in a dry place. The fish had fins and lived in water. What does the fossil suggest about the place when the fish lived? You may use the words wet, dry, or ice and tell why.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The place likely had water long ago because the fish lived in water.",
+        "criteria": [
+          "Infers an old watery setting from the fish fossil.",
+          "Connects the inference to the needs of the organism."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-1.e1.on_level",
+      "skillId": "ngss.3-ls4-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A field card says a hill is dry today. A rock bed on the hill holds many coral fossils. The card says those kinds of coral lived on the sea floor. What was the place likely like when those animals lived? Use one clue from the card.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The place was likely covered by sea water long ago. The coral fossils are evidence because these animals lived on the sea floor.",
+        "criteria": [
+          "Infers a marine environment from the fossil evidence.",
+          "Uses the stated habitat of the kind of coral to support the inference."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-1.e1.harder",
+      "skillId": "ngss.3-ls4-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A rock bed near a road has many fossils of a fish and a snail that the guide says lived in fresh water. A higher bed has fossils of animals the guide says lived in salt water. The road is dry now. What past setting does each bed point to? Use the guide to say why the fossils tell more than the dry road.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The first bed points to fresh water because both kinds lived in it. The higher bed points to salt water because the animals there lived in it. The dry road tells how the place looks now, not the settings when those organisms lived.",
+        "criteria": [
+          "Uses fossil habitat evidence to infer fresh water for one bed and salt water for the other.",
+          "Distinguishes fossil evidence about earlier environments from the site's current condition."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-2.e0.easier",
+      "skillId": "ngss.3-ls4-2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two young crabs are the same kind. One has a light shell. One has a dark shell. They rest on dark rocks. A bird hunts crabs it can see. Which crab is more likely to live? Show why.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The dark crab is more likely to live. It blends in with the dark rocks, so the bird is less likely to spot it.",
+        "criteria": [
+          "Chooses the dark-shelled crab.",
+          "Connects shell shade to hiding from a bird on the dark rocks."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-2.e0.on_level",
+      "skillId": "ngss.3-ls4-2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two plants are the same kind. One has long thorns. One has short thorns. A deer eats more leaves from plants it can reach past the thorns. The long thorns keep the deer from reaching most leaves. Which plant is more likely to live if deer keep feeding here? Explain.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The plant with long thorns is more likely to live. The long thorns keep most of its leaves out of reach, so the deer will remove fewer leaves.",
+        "criteria": [
+          "Chooses the individual with longer thorns.",
+          "Explains how reduced leaf loss under deer browsing helps that individual survive."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-2.e0.harder",
+      "skillId": "ngss.3-ls4-2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two mice are the same kind. One is tan and one is gray. Hawks see prey from above. Each mouse is harder to see on ground that matches its fur. In spring, the ground is mostly tan sand. A flood leaves a layer of dark gray mud. Show which mouse has a better chance before and after the flood. Explain what made your answer change.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The tan mouse is harder for hawks to see on sand. After the flood, the gray mouse blends in with the mud. The color of the ground changed, so the fur color that helps a mouse hide changed.",
+        "criteria": [
+          "Chooses the tan mouse before the flood and the gray mouse after the flood.",
+          "Links both predictions to the contrast between fur and ground under the same hunting pressure."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-2.e1.easier",
+      "skillId": "ngss.3-ls4-2",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A bird hunts snails of one kind. Some shells are striped. Others are plain. Ten striped snails and ten plain snails start on striped rocks. After one hour, eight striped snails and three plain snails are left. Which shell pattern helped more snails stay safe? Use both counts.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The striped shells helped in this test. Eight striped snails were left, but only three plain snails were left.",
+        "criteria": [
+          "Chooses striped shells as better supported in the stated test.",
+          "Uses both numbers as evidence from equal starting groups."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-2.e1.on_level",
+      "skillId": "ngss.3-ls4-2",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "At a windy site, twelve plants with short stems and twelve plants with tall stems grow in the same kind of soil. After a storm, ten short plants and five tall plants are still rooted. Both groups are the same species. Which stem trait helped plants stay rooted in this test? Use the records to explain why you picked it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Short stems helped more plants stay rooted in this storm. Ten short plants stayed rooted, while only five tall plants did. Both groups started with twelve plants.",
+        "criteria": [
+          "Identifies short stems and cites ten versus five rooted plants.",
+          "Uses the equal starting sizes to compare the two groups under the same storm."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-2.e1.harder",
+      "skillId": "ngss.3-ls4-2",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class tests two colors of model beetle on two mats. Each test starts with ten green and ten brown models. On the leaf mat, a finder misses seven green and two brown models. On the dirt mat, the finder misses one green and six brown models. Which color would help a beetle hide on each ground? Use the counts to explain both picks.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "On the leaf mat, green helps a beetle hide because seven green and two brown models were missed. On the dirt mat, brown helps because six brown and one green model were missed. A model that is missed is harder for the finder to see.",
+        "criteria": [
+          "Uses the correct pairs of counts to choose green on leaves and brown on dirt.",
+          "Explains how being missed in the model provides evidence about hiding."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-3.e0.easier",
+      "skillId": "ngss.3-ls4-3",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A new tank has fresh water and lots of plants to eat. Fish A needs fresh water and eats plants. Fish B needs fresh water but eats small insects. There are a few insects. Fish C needs salt water. Put each fish in one group: does well, has a hard time, or cannot live here. Point to the need that helped you sort each one.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Fish A does well because the tank has fresh water and lots of its food. Fish B has a hard time because its water is right but its food is scarce. Fish C cannot live there because the tank has no salt water.",
+        "criteria": [
+          "Sorts A as thrives, B as struggles, and C as cannot survive.",
+          "For each placement, links a habitat feature to the animal's water or food need."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-3.e0.on_level",
+      "skillId": "ngss.3-ls4-3",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A field has deep soil and gets full sun. It has a little water near the surface after rain. The top of the soil dries for two days between rains. Deep soil stays wet. Plant A has deep roots and needs full sun. Plant B has shallow roots and needs wet soil most days. It can live through brief dry spells. Plant C needs shade all day and dies in full sun. Sort the three plants into does well, has a hard time, and cannot live here. Show one reason for each.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A does well because it can reach water deep in the ground and gets full sun. B has a hard time because its roots reach little water most days, though some rain helps. C cannot live there because the field lacks the shade it needs.",
+        "criteria": [
+          "Places all three plants in the correct categories.",
+          "Explains the placement of each plant using the location of water or the amount of shade and the stated need."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-3.e0.harder",
+      "skillId": "ngss.3-ls4-3",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A pond edge once had wet mud all year. A new ditch sends most of the water away in fall. Only one small pool stays wet. A frog needs wet ground and can move to that pool. Many frogs share the pool. There are few bugs for them to eat. A snail needs wet mud all year and cannot reach the pool. A grass plant grows well in wet or dry soil. Sort the three living things for the pond edge after the ditch is dug. Use one need or trait for each choice. Tell how the ditch changed the snail's chances.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Grass does well because it can grow in wet or dry soil. The frog has a hard time because it can reach water but has few bugs to eat in the pool. The snail cannot live there because its patch dries and it cannot reach wet mud. Before the ditch, its patch of mud stayed wet all year.",
+        "criteria": [
+          "Sorts grass as thrives, frog as struggles, and snail as cannot survive after the change.",
+          "Explains each placement from the supplied needs and shows how loss of wet mud lowers the snail's chance."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-3.e1.easier",
+      "skillId": "ngss.3-ls4-3",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "An oyster lives in salty bay water. It cannot stay alive in fresh water. A new pond has fresh water all year. It has lots of food for the oyster. Make a claim about whether the oyster can live there. Use the water facts to back your claim.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The oyster cannot live in this pond. It needs salty water, and the pond is fresh all year. Having food does not meet its water need.",
+        "criteria": [
+          "States that the oyster cannot survive there.",
+          "Cites both the oyster's salt-water requirement and the pond's fresh water as evidence."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-3.e1.on_level",
+      "skillId": "ngss.3-ls4-3",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A cave has damp rock and no light past its mouth. A young oak needs damp soil and light to make food. Light never reaches the back wall. Can the oak live on the cave floor by that wall? Use two facts about the site and the tree to defend your claim.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The oak cannot live by the back wall. It needs light to make food, but no light reaches that spot. Damp ground by itself cannot meet the light need.",
+        "criteria": [
+          "Makes a survival claim about the named spot by the back wall.",
+          "Links the oak's need for light to the site's lack of light and distinguishes dampness from that requirement."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-3.e1.harder",
+      "skillId": "ngss.3-ls4-3",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Fish X can live only where water stays below 23 degrees. It also needs stones to hide under. Pool A has stones, but its water reaches 29 degrees each day in summer. Pool B stays at 21 degrees and has stones. A friend says both pools work since both have stones. Use the pool records to show why Pool A cannot support Fish X. Show why the same claim does not apply to Pool B.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Pool A cannot support Fish X because its water reaches 29 degrees. That is above the fish's limit of less than 23 degrees. The stones help it hide, but they do not make the water cool. Pool B has stones and stays at 21 degrees, so this heat problem does not apply there.",
+        "criteria": [
+          "Refutes the claim for Pool A by comparing 29 with the limit of below 23 degrees.",
+          "Uses the 21-degree record and the presence of stones to explain why Pool B meets the two stated needs."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-4.e0.easier",
+      "skillId": "ngss.3-ls4-4",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A road crew drains a pond. The wet bed turns to dry dirt. A frog lays eggs in pond water. A hawk nests in a tall tree by the pond. The tree stays in place. What changed? Which animal lost the place it uses to raise its young? Show why.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The pond lost its water and the bed dried. The frog lost its place to lay eggs because it lays them in water. The hawk still has its tree.",
+        "criteria": [
+          "Describes the loss of pond water.",
+          "Names the frog as the animal losing its breeding site and connects the change to its eggs."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-4.e0.on_level",
+      "skillId": "ngss.3-ls4-4",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A school cuts the tall grass in one field and leaves a strip of tall grass on the edge. Mice use tall grass to hide. Bees get food from blooms in the field. The cut part has no blooms left. Show what changed in the cut part and how the change affects the mice and bees there.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The cut part lost its tall grass and blooms. Mice lost cover from animals that hunt them there. Bees lost a place to get food there.",
+        "criteria": [
+          "Identifies the loss of tall grass and blooms in the cut area.",
+          "Explains a different effect on each animal based on its stated use of the field."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-4.e0.harder",
+      "skillId": "ngss.3-ls4-4",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A storm fills a shallow creek with sand. Before the storm, rocks at the bottom had gaps. After the storm, only a short stretch still has open gaps. Small fish hide in the gaps. A bird drinks from the bank, and water still flows past that spot. Compare what the storm changed for the fish and the bird. Use the map facts to tell where the fish can still hide.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Sand filled most of the gaps. The fish lost most hiding spots but can still hide in the short stretch with gaps. The bird still has flowing water at the bank, so the stated change does not take away that place to drink.",
+        "criteria": [
+          "Identifies sand filling rock gaps as the environmental change and names the remaining stretch as fish refuge.",
+          "Distinguishes the fish's loss of cover from the bird's continued access to drinking water."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-4.e1.easier",
+      "skillId": "ngss.3-ls4-4",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A new wall cuts across the route frogs use to reach a pond. Frogs in the area move through a low gap when the ground in it stays damp. A plan adds a damp gap under the wall. Does the plan help the frogs reach the pond? Use the test fact in your answer.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The plan is likely to help. The frogs already move through low damp gaps, so a damp gap under the wall gives them a way through to the pond.",
+        "criteria": [
+          "Makes a judgment about the plan.",
+          "Uses the stated frog movement evidence to connect a damp gap to the blocked route."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-4.e1.on_level",
+      "skillId": "ngss.3-ls4-4",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A path splits a patch of low bushes. Small birds feed in the bushes. In a trial, nine birds crossed when pots with thick bushes stood along the path. Two crossed when the pots held no bushes. The town plans to put thick bushes along the path. Judge the plan using both trial counts. What does the trial tell you about crossing?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The bush plan looks more likely to help birds cross. Nine crossed with bush cover, but only two crossed with bare pots. The trial shows more crossings with bushes.",
+        "criteria": [
+          "Uses both trial counts and states which plan is better supported.",
+          "Explains that the evidence concerns crossing under the two tested conditions."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ls4-4.e1.harder",
+      "skillId": "ngss.3-ls4-4",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A drought dries the shallow pools used by frogs and water beetles. Plan A adds one deep pool. A test finds eight beetles there but no frog eggs. Plan B keeps two shallow pools wet through spring. A test finds six beetles and frog eggs in both pools. The goal is a place for both animals. Which plan meets the goal better? Name one check you would make next spring to see if it still works.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Plan B meets the goal better. It had beetles and frog eggs, while Plan A had more beetles but no frog eggs. Next spring I would check that both pools still hold water and look for beetles and frog eggs again.",
+        "criteria": [
+          "Judges Plan B against the two-animal goal using evidence from both plans.",
+          "Proposes a repeat check tied to the water and at least one stated animal outcome."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-1.e0.easier",
+      "skillId": "ngss.3-ps2-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use a small cart on a smooth, flat track. A helper can set two pull lines, one at each end. You have a card for pulls that match and a card for one pull that is stronger. Use the cards to plan two tests from rest. Run the tests or direct the helper. Show when the cart stayed still and when it moved. Use a big enough change in pull to make the cart roll.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I put one pull at each end. In the first test I use matching pulls and the cart stays still. In the next test I use a stronger pull at one end. The cart starts to move toward that end.",
+        "criteria": [
+          "Plans and runs or directs one matched and one unequal opposing-pull trial from rest.",
+          "Shows the observed motion in both trials and identifies the trial in which the stronger pull changes motion."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-1.e0.on_level",
+      "skillId": "ngss.3-ps2-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Set a toy cart on a smooth, flat track. The two pull lines have gauges that show how hard each line pulls. Plan a fair test of matched pulls and pulls that do not match. Run it or tell a helper what to do. Mark where the cart starts and tell what changes in each test. Use a big enough change in pull to make the cart roll.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I use the same cart, track, and start line. I pull with the gauges on opposite ends. When the marks on the gauges match, the cart stays on the line. In the next trial one gauge shows a stronger pull. The cart moves toward that pull.",
+        "criteria": [
+          "Keeps the cart, track, and start line fixed while changing the relative pulls.",
+          "Runs or directs both trials and records stillness versus motion from the marked line."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-1.e0.harder",
+      "skillId": "ngss.3-ps2-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team wants to show that the same cart can move left or right from rest. Use two pull lines with force marks on a smooth, flat track. Plan and run a set of tests. Include a test that keeps the cart still. Start on the same mark each time. Tell how your pulls explain all three results. Use a big enough change in pull to make the cart roll.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "First I use equal pulls and the cart stays at the mark. Next I make the left pull stronger and the cart moves left. I reset the cart, use a stronger right pull, and it moves right. The side with the stronger pull changes between the last two tests.",
+        "criteria": [
+          "Plans and runs or directs three trials under the same starting conditions.",
+          "Uses observed motion and relative pulls to account for stillness and for motion in opposite directions."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-1.e1.easier",
+      "skillId": "ngss.3-ps2-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A toy cart starts at the same mark twice. In test 1, two matching pulls act from opposite ends. The cart stays on the mark. In test 2, the right pull is stronger. The cart rolls right. Make a record of each test. Mark the test with pulls that did not balance.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Test 1, stayed on the mark. Test 2, rolled right. Test 2 had unbalanced pulls because the right pull was stronger.",
+        "criteria": [
+          "Records motion correctly for both trials.",
+          "Identifies test 2 as the only trial with unbalanced pulls."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-1.e1.on_level",
+      "skillId": "ngss.3-ps2-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A cart starts at rest each time. In test A the left and right pulls are both 2 marks, and it stays still. In B the left pull is 3 and the right is 1, and it rolls left. In C the left pull is 2 and the right is 4, and it rolls right. Make a chart of the motion in each test. Use the pull marks to show which pulls did not match.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A stayed still with both pulls at 2. B rolled left with 3 on the left and 1 on the right. C rolled right with 2 on the left and 4 on the right. B and C had unbalanced pulls.",
+        "criteria": [
+          "Records the motion for all three trials.",
+          "Identifies B and C as unbalanced from the unequal pull marks and connects each stronger pull to the recorded motion."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-1.e1.harder",
+      "skillId": "ngss.3-ps2-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A cart starts from rest on a flat track. In round A it sits at the line with both pull gauges on mark 3. In round B it rolls left with the left gauge on 4 and the right gauge on 2. In round C it rolls right with the left gauge on 1 and the right gauge on 3. One class note says only round B had pulls that did not balance. Make a motion log and use the gauge marks to fix the note.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A stayed still, with 3 on both sides. B rolled left, with 4 greater than 2. C rolled right, with 3 on the right greater than 1 on the left. B and C both had unbalanced pulls.",
+        "criteria": [
+          "Records the correct motion and compares gauge marks for each round.",
+          "Corrects the class note by identifying both B and C and supporting each with its unequal readings."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-2.e0.easier",
+      "skillId": "ngss.3-ps2-2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Watch a toy swing go from left to right and back again. You can use a live swing or watch a clip. Put a mark for each end it reaches. Make at least four marks in order. Show the part that repeats.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My marks are left, right, left, right. It keeps reaching the left end and then the right end in the same order.",
+        "criteria": [
+          "Records at least four successive end positions from the observation.",
+          "Identifies the repeating sequence of alternating ends."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-2.e0.on_level",
+      "skillId": "ngss.3-ps2-2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Watch the dot on a slow wheel. Each time the dot lines up with one of four marks, record the spot. The marks are top, right, bottom, and left. Ask a helper to turn the wheel the same way for two full turns. Use your record to show which four spots repeat.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "With the wheel turned to the right from the top, I record top, right, bottom, left, then top, right, bottom, left. The four spots repeat in that order.",
+        "criteria": [
+          "Records two observed cycles in order from the learner's chosen starting position and direction.",
+          "Identifies the four-position repeating unit without requiring a particular direction or drawing mode."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-2.e0.harder",
+      "skillId": "ngss.3-ps2-2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use a short clip of a ball on a spring. It moves down, then up, and repeats. Pause the clip each time it reaches its lowest or highest spot. Use marks or words to record at least six spots. In a second pass, add the middle spot each time the ball crosses it. Show what the two records have in common.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My first record is low, high, low, high, low, high. My second record starts low, middle, high, middle, low. Both records show the ball going from low to high and back. The middle marks show that the ball crosses the middle between ends.",
+        "criteria": [
+          "Records at least six ordered extremes and inserts a middle crossing between consecutive extremes in the expanded record.",
+          "Identifies the same repeating change between high and low in both records."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-2.e1.easier",
+      "skillId": "ngss.3-ps2-2",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A swing log says left, right, left, right. Before you see the next move, mark which end comes next. Then watch the swing or ask a helper to turn over the card for the next move. Did the check fit your guess?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I predict left because the ends take turns. The check shows left, so it fits the pattern.",
+        "criteria": [
+          "Predicts left before the check from the alternating record.",
+          "Compares the next observation or revealed card with that prediction."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-2.e1.on_level",
+      "skillId": "ngss.3-ps2-2",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A lift model stops at low, middle, high, middle, low, middle. Use the stop log to predict the next two stops. Save your prediction first. Then watch the next two stops or ask a helper to turn over the check cards for them. Tell whether each stop fit your prediction.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I predict high, then middle. The lift goes from low through middle to high, then back through middle. The check is high, then middle, so both match.",
+        "criteria": [
+          "Predicts high followed by middle using the full repeated cycle.",
+          "Compares each predicted stop with its corresponding check result."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-2.e1.harder",
+      "skillId": "ngss.3-ps2-2",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A windup toy swings its arm. The log reads up, mid, down, mid, up, mid. One person says the next spot is up since the arm was just there. Use the whole log to make your prediction. Tell why the last mid spot is on the way up or down. Then ask a helper to show the next two marks. Check your guess.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I predict down next. The last mid comes just after up, and the earlier up-to-mid step led to down. The revealed down mark fits my guess. The next mid starts the return toward up.",
+        "criteria": [
+          "Predicts down and explains the direction by using the position immediately before mid and the earlier cycle.",
+          "Uses the revealed marks to confirm the prediction and distinguish the two crossings of mid."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-3.e0.easier",
+      "skillId": "ngss.3-ps2-3",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A helper gives you a bar magnet and a steel clip. Hold the magnet near the clip with a gap, or ask the helper to do it. Watch for motion before they touch. Ask a question about what changing the gap could do to the clip.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "How does making the gap smaller change whether the clip moves before it touches the magnet?",
+        "criteria": [
+          "Poses a cause-and-effect question about changing the gap and observing clip motion.",
+          "Keeps the observation focused on interaction before contact."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-3.e0.on_level",
+      "skillId": "ngss.3-ps2-3",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Rub a plastic strip on cloth, or ask a helper to do it. Hold the strip near small paper bits with a gap. Watch what the bits do before contact. Ask a question that changes one thing and looks for a change in how the bits move.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "At the same gap, does rubbing the strip first change how many paper bits lift before they touch it?",
+        "criteria": [
+          "Identifies one controllable change and a visible motion outcome in question form.",
+          "Frames the interaction so the objects start separated and the outcome concerns motion before contact."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-3.e0.harder",
+      "skillId": "ngss.3-ps2-3",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Try two bar magnets on a flat tray. Keep one still and bring the other close with a small gap. Turn one magnet and try again. Ask a question that tests how the turn changes what the free magnet does. Use a way to keep the starting gap the same.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "If I turn the fixed magnet end for end and keep the same gap, will the free magnet slide toward it or away before they touch?",
+        "criteria": [
+          "Poses a question linking a changed pole orientation to motion toward or away without contact.",
+          "States the same starting gap as a fair-test control."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-3.e1.easier",
+      "skillId": "ngss.3-ps2-3",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Your kit has a magnet, steel clips, and a ruler. Which question can the kit help you test? Can the magnet move a clip across a gap? Can the magnet pull on a clip on the Moon? Put each question in can test now or cannot test now. Tell why.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I can test whether the clip moves across a gap by trying it with the magnet and ruler. I cannot test what happens on the Moon with this kit because I cannot set up that place here.",
+        "criteria": [
+          "Sorts both questions by whether the supplied kit can answer them.",
+          "Gives a tool-based reason for the first and identifies the unavailable test setting for the second."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-3.e1.on_level",
+      "skillId": "ngss.3-ps2-3",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team has two bar magnets, a tray, and a ruler. It has no other tools. Sort these questions into can test now or cannot test now. Does turning one magnet change how the free one slides? Does the free magnet move when the gap is two ruler marks wide? Does a third magnet make the motion change? Give a reason for each sort.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "We can test the turn by watching the free magnet on the tray. We can test the gap with the ruler and watch for motion. We cannot test a third magnet because we have only two.",
+        "criteria": [
+          "Places both orientation and measured-gap questions in can test now.",
+          "Places the third-magnet question in cannot test now and ties each placement to available or missing materials."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-3.e1.harder",
+      "skillId": "ngss.3-ps2-3",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The class has a plastic strip, cloth, dry paper bits, and a ruler. There is no way to measure the dampness of the air. Sort the questions. Does rubbing the strip change how many bits lift at the same gap? Does a wider gap change how many bits lift after the same rub? Do more bits lift when the air is damp? Then say what the class would need to test the last question fairly.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The class can test the rub and gap questions with the cloth and ruler. It cannot test the air question well with this kit. It would need a way to set up and tell apart dry and damp air while keeping the way the strip is rubbed, gap, and paper the same.",
+        "criteria": [
+          "Identifies the rub and gap questions as testable using the stated materials.",
+          "Identifies the dampness question as untestable now and proposes a way to compare air conditions while holding other factors fixed."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-4.e0.easier",
+      "skillId": "ngss.3-ps2-4",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A small box lid pops up on a model. The rim has a steel tab. A magnet can pull on steel across a small gap. Say what problem needs to be fixed. Show where the magnet could go and tell how it would help.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The lid needs to stay down. I can fix the magnet on the lid near the steel tab on the rim. When the lid comes close, the magnet pulls the tab and helps keep the lid shut.",
+        "criteria": [
+          "Identifies the unwanted lid opening as the design problem.",
+          "Places the magnet and steel tab where their attraction can hold the lid down."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-4.e0.on_level",
+      "skillId": "ngss.3-ps2-4",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class wants to take steel washers out of a tray of sand. It wants most of the sand to stay in the tray. The sand does not stick to a magnet. Show a way to use a magnet and name the property that lets it solve the problem.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The problem is to lift the steel washers without lifting most of the sand. I pass a magnet just over the sand. It pulls the steel washers toward it but does not attract the sand.",
+        "criteria": [
+          "States the separation problem and proposes a placement or motion of the magnet that addresses it.",
+          "Explains the design using the difference between attraction to steel and lack of attraction to the sand."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-4.e0.harder",
+      "skillId": "ngss.3-ps2-4",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A model gate swings open when the desk shakes. The gate and its post are wood. You have a magnet and a small steel plate. A friend wants to stick the magnet to the gate and stop there. Explain the problem with that plan. Show where both parts should go so the gate can stay shut.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The gate needs to stay shut when the desk shakes. A magnet fixed to the gate cannot hold it to the wood post by itself. I fix the steel plate to the post where it lines up with the magnet when the gate shuts. The magnet attracts the steel across the small gap.",
+        "criteria": [
+          "States the gate retention problem and explains why bare wood is insufficient for the proposed magnetic hold.",
+          "Places magnet and steel on opposite parts so they line up and attract when shut."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-4.e1.easier",
+      "skillId": "ngss.3-ps2-4",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class makes a magnet catch for a small model gate. The gate should stay shut when the base is bumped. Give one rule you can check to tell whether the catch works.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The gate should stay shut through three gentle taps on the base.",
+        "criteria": [
+          "Gives at least one observable success criterion for the magnet catch under a stated bump or tap condition."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-4.e1.on_level",
+      "skillId": "ngss.3-ps2-4",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A school makes a magnet holder for a steel card on a model board. The card must stay up during a light shake. A child must still be able to take it down by hand. Write two pass rules. Make each rule easy to check.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The card must stay on the board through two light shakes. A child must be able to lift the card off by hand with no tool.",
+        "criteria": [
+          "Gives an observable retention rule under a defined shake condition.",
+          "Gives an observable hand-removal rule that addresses the second design need."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.3-ps2-4.e1.harder",
+      "skillId": "ngss.3-ps2-4",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two magnet catches hold the lid of a class kit. The lid must stay shut when the kit tilts. It must also open with one hand. Write a pass rule for each need and say what you would see if a catch passed one rule but failed the other. A helper can tilt the kit or open it for you.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The lid must stay shut when a helper holds the kit at the marked tilt for five seconds. The lid must open with one hand and no tool once the kit sits flat. A catch might keep the lid shut at the tilt but hold it too hard to open with one hand.",
+        "criteria": [
+          "Gives separate observable pass rules for retention and opening.",
+          "Explains a mixed result that shows why testing both rules matters."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.3-5.ets1-1.e0.easier",
+      "skillId": "ngss.eng.3-5.ets1-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A child using a chair with wheels wants to reach the play table. The path has a step. The new path must be smooth all the way to the table. The class can use four mats at most. Fill three cards: the block in the way, what the new path must do, and the limit on mats.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The step blocks the route to the table. A good path stays smooth all the way to it. The class may use up to four mats.",
+        "criteria": [
+          "Identifies the step as the user's obstacle.",
+          "Distinguishes the smooth route as the success condition from the four-mat material limit."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.3-5.ets1-1.e0.on_level",
+      "skillId": "ngss.eng.3-5.ets1-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A child who uses a walker wants to get to the sand table. The path has deep gravel where its feet sink. A new path must let the child reach the table with the walker. The class can spend up to 30 dollars. Make a short design brief. Label the problem, the sign of success, and the cost cap.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The gravel traps the walker feet. The path works if the child can get all the way to the sand table with the walker. The class can spend no more than 30 dollars.",
+        "criteria": [
+          "States the specific barrier in the route and the intended user action.",
+          "Labels a workable route as a success condition and the price cap as a distinct cost limit."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.3-5.ets1-1.e0.harder",
+      "skillId": "ngss.eng.3-5.ets1-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "One group says that a shade spot is done if it costs less than 20 dollars. A child asked for shade at the game table because sun shines on the cards. The shade must cover the whole table at noon. Fix the group's brief. Mark the obstacle, what counts as success, and what the group can spend.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Glare from the sun keeps the child from seeing the cards well. The design succeeds if it shades the whole table at noon. It also has to cost less than 20 dollars. Meeting the price limit alone does not show it gives shade.",
+        "criteria": [
+          "Identifies glare on the game table as the user's obstacle.",
+          "Separates whole-table shade at noon from the stated cost limit and explains why both matter."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.3-5.ets1-2.e0.easier",
+      "skillId": "ngss.eng.3-5.ets1-2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A clay ball needs a safe ride in a box. A good pack keeps the ball in the middle after a shake and leaves no dent after a short drop. Each plan can use three paper pads at most. Sketch two ways to place the pads. For each plan, mark how you think it will do on both checks and count the pads.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Plan A cups the ball in two bent pads and sets a third under it. Plan B folds three pads into a loose sleeve. A may limit slide and soften the drop. B may soften the drop but let the ball move. Both use three pads.",
+        "criteria": [
+          "Develops two distinct layouts that each use no more than three pads.",
+          "Compares the two predicted results using both ball position after shaking and dents after dropping."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.3-5.ets1-2.e0.on_level",
+      "skillId": "ngss.eng.3-5.ets1-2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Make two pack plans for a chalk piece that will ride in the same box. Each plan may use up to four scraps of soft card. The chalk must stay in its marked zone after a shake and have no crack after a drop. Show both plans in a chart. For each, show how the card helps on each check and state the count of scraps.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I sketch a four-card nest and a two-card cradle with one card over it. Both use the allowed card. The nest has walls on more sides and may keep the chalk in its zone. The cradle uses less card and its folds may take the shock. I mark what I expect for the same shake and drop checks.",
+        "criteria": [
+          "Develops two visibly different plans and records a card count within the limit for each.",
+          "Explains both designs against the same position and damage checks using features of each plan."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.3-5.ets1-2.e0.harder",
+      "skillId": "ngss.eng.3-5.ets1-2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A small model egg rolls in its box and chips on a drop. It must stay in its mark on a shake and show no new chip on a short drop. Each pack may use one strip of tape and up to five foam bits. Draw two distinct plans. Compare them on both checks. Pick a plan to test first and use the same limits for both.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I draw a four-piece nest taped to the box and a five-piece cradle around the egg. I check each drawing against the tape and foam caps. The nest may keep the egg in its mark, while the cradle wraps more sides. I choose the nest to test first because it fixes the support to the box while leaving a pad underneath for the drop.",
+        "criteria": [
+          "Designs two different feasible packs within the tape and foam limits.",
+          "Compares both designs on position after a shake and damage after a drop.",
+          "Uses the comparison to justify which plan to test first."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.3-5.ets1-3.iterate.e0.easier",
+      "skillId": "ngss.eng.3-5.ets1-3.iterate",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two stick decks cross the same gap. Deck A bent at the middle on the third mass. Deck B bent at the middle on the fifth mass. Pick one change to Deck B for the next test. Draw where it goes and use the two test notes to show why.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I add a stick brace under the middle of Deck B. It lasted longer than A, but both bent at the middle. My sketch shows the brace under the weak spot.",
+        "criteria": [
+          "Uses the supplied records to locate the shared middle weak spot and choose a revision tied to it.",
+          "Sketches the revision at the weak spot and shows how it supports that part."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.3-5.ets1-3.iterate.e0.on_level",
+      "skillId": "ngss.eng.3-5.ets1-3.iterate",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two decks have the same gap and load marks. Deck A split at its left seam on load four. Deck B held that same load. On load five its left seam began to peel. Use the two records to choose one fix for Deck B. Sketch the fix and show how it would help the weak spot.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I draw a strip across Deck B's left seam to link the pieces on either side. Both records point to the left seam even though B lasted longer. The strip spreads the pull across the joint.",
+        "criteria": [
+          "Locates the left seam using both test records.",
+          "Chooses and sketches one local change with a plausible explanation of how it reinforces that seam."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.3-5.ets1-3.iterate.e0.harder",
+      "skillId": "ngss.eng.3-5.ets1-3.iterate",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Deck A sagged at the center with four masses. Deck B had a stiff center, but its right end slipped at five masses. The decks used the same gap and load spot. Keep Deck B's strong part. Choose one change for the next test. Sketch it and use each record to show why you put it there.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I keep Deck B's stiff middle and add an end stop at the right support. Deck A's center bent, but Deck B failed at the right end. My drawing shows the stop meeting the support to keep that end from sliding.",
+        "criteria": [
+          "Uses both records to distinguish Deck A's bend from Deck B's slip and preserves Deck B's center.",
+          "Sketches one change at the right support with a clear account of how it addresses the slip."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.3-5.ets1-3.test.e0.easier",
+      "skillId": "ngss.eng.3-5.ets1-3.test",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two paper decks are the same size and use the same card. One has one layer and the other has two. Plan a fair load test. Put the supports at one gap and mark one load spot for both decks. Show the one thing you plan to change and what you will count.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I use the same gap and put each matching mass on the center mark in both tests. I count how many masses each deck holds before it bends to the stop line. Only the number of layers changes.",
+        "criteria": [
+          "Plans the same support span and load placement for both decks and a common load test.",
+          "Identifies deck thickness as the single planned change."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.3-5.ets1-3.test.e0.on_level",
+      "skillId": "ngss.eng.3-5.ets1-3.test",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "You have two decks made from the same card. One is twice as thick as the other. Plan a test to find which holds more. Draw where the supports and the load go. State what stays the same and what changes. Show when you will stop counting the load.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I put the supports on the same marks in both tests. I add one matching mass at a time on the same center mark. I count the masses held before the deck touches a fixed line. Only deck thickness changes.",
+        "criteria": [
+          "Specifies an equal span, identical load placement and procedure, and a shared stopping point.",
+          "Names thickness as the only planned change."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.3-5.ets1-3.test.e0.harder",
+      "skillId": "ngss.eng.3-5.ets1-3.test",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "3",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A test put the thick deck on a short gap and the thin deck on a wide gap. It also put the load near one end on just the thick deck. Redraw the test so it checks thickness. Mark both support spots and the load spot. State how you will use equal masses to get a result for each deck.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I give both decks the same gap and mark the center for every load. With the same card and deck size, the number of layers is the only change. I add matching masses in the same steps and compare the counts at the first bend to a set line.",
+        "criteria": [
+          "Corrects both the span and load placement confounds.",
+          "Plans the same test procedure and outcome rule for each deck with thickness as the only change."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.depth.4.compare-solutions.e0.easier",
+      "skillId": "ngss.eng.depth.4.compare-solutions",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A toy cart ramp must fit on a 40 cm board. The cart must reach the base in 3 seconds or less and stop in 10 cm or less. The test team makes these guesses. A has a smooth run and a rough end: 37 cm long, 2 seconds, 8 cm to stop. B is short and slick: 30 cm, 2 seconds, 13 cm to stop. C has a long rough end: 44 cm, 3 seconds, 5 cm to stop. Make a check grid for all three ramps. Mark a feature of each that may help it meet one goal.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I mark A yes for size, time, and stop. The rough end may help it stop in 8 cm. B fits and meets time but does not stop in 10 cm. Its slick run may help it meet time. C is too long, but meets time and stop. The rough end may help it stop in 5 cm.",
+        "criteria": [
+          "Checks each ramp against the same length, time, and stop limits, including equality at 3 seconds.",
+          "Uses a plausible feature of each ramp to explain one expected result."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.depth.4.compare-solutions.e0.on_level",
+      "skillId": "ngss.eng.depth.4.compare-solutions",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Three model ramps guide a cart to a bin. The class needs a ramp no more than 32 cm long. It must move the cart to the bin in 5 seconds or less. At most 1 cart in 5 may miss the bin. The team gives its best guesses. P has side rails and a soft pad: 32 cm, 6 seconds, no misses. Q has a smooth track and one guide rail: 29 cm, 4 seconds, 1 miss. R has a steep track and no rails: 28 cm, 3 seconds, 3 misses. Compare the three ramps using the same checks. For each ramp, name one feature that may help it pass a check.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "P fits and meets the miss limit but is too slow. Its rails may guide the cart. Q passes all three checks. Its smooth track may help it reach the bin in time. R fits and meets time but misses too often. Its steep track may help it meet time.",
+        "criteria": [
+          "Compares all three candidates against the 32 cm, 5 second, and 1 miss limits.",
+          "Connects at least one feature of each candidate to an expected result."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.depth.4.compare-solutions.e0.harder",
+      "skillId": "ngss.eng.depth.4.compare-solutions",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A display needs a model ramp for a cart. The ramp must fit in 45 cm. It must guide the cart to a stop zone in 6 seconds or less. The cart must land in the zone on at least 4 of 5 runs. Here are the team's guesses. X has a rough mat: 41 cm, 7 seconds, 5 hits. Y has rails and a smooth deck: 45 cm, 6 seconds, 4 hits. Z has a steep deck with a short side rail: 43 cm, 4 seconds, 3 hits. Use a grid or notes to compare all three. Link a feature of each ramp to one goal. Pick one ramp to test first and say what the test might still show.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "X fits and hits the zone enough, but is too slow. Its mat may help the cart stay in the zone. Y meets all three rules. Its rails may help guide the cart. Z fits and meets time but may miss too much. Its steep deck may help with time. I test Y first. Real tests could show that it runs late or misses the zone more than guessed.",
+        "criteria": [
+          "Checks all three candidates against identical size and success limits and selects Y to test first.",
+          "Links a relevant feature to one expected result per ramp.",
+          "Identifies an unresolved outcome to measure in a real trial."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.depth.4.controlled-test.e0.easier",
+      "skillId": "ngss.eng.depth.4.controlled-test",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two card roof frames start the same. One gets two card braces. One stays bare. Plan a load test. Show where the same bag goes on each roof. Mark which part of the build changes and what you would watch.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I use the same card, frame size, and taped joints. I put the same bag at the center of each frame for the same time. I note how far each roof bends. Only the braces change.",
+        "criteria": [
+          "Specifies bracing as the planned difference between the roof models.",
+          "Holds roof material, applied load, and load placement constant and states one shared outcome measure."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.depth.4.controlled-test.e0.on_level",
+      "skillId": "ngss.eng.depth.4.controlled-test",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The class has two matchstick roof frames. Both use sticks from the same pack. You can add stick braces to one frame. Plan a fair test to see if braces cut down on sag. Draw where you will put the test load. Explain how you will make both trials match.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I start with equal frames from the same sticks and add braces to one. I put the same small bag at the peak of each roof and measure the drop of the peak from its start mark after the same wait.",
+        "criteria": [
+          "Changes bracing on only one model and preserves the other build details and material.",
+          "Uses the same load, spot and wait for each roof and compares sag from its starting position."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.depth.4.controlled-test.e0.harder",
+      "skillId": "ngss.eng.depth.4.controlled-test",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team used a braced card roof and a bare wood roof. It put a heavy load on just the card roof. Fix the trial so the team can find what bracing does. Draw two new roof plans and label the load spot. Say what will be the same and what you will record.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I make both roofs from the same card with the same spans and joints. One gets card braces and the other does not. The same bag goes on each peak for the same time. I record how far each peak drops under the bag.",
+        "criteria": [
+          "Corrects both the material mismatch and the unequal applied load.",
+          "Draws equivalent roof plans that differ in bracing and matches load position and procedure.",
+          "Records a shared outcome that can be compared."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.depth.4.failure-points.e0.easier",
+      "skillId": "ngss.eng.depth.4.failure-points",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A model shelf has taped joints at the left and right ends. Mark which joint you think will open first. Watch through the class shield as a helper sets on small bags. Stop the test at the first change. Mark the spot that changed and say if it matched your first mark.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I predict the right joint will open first. During the test, the left tape lifts at the second bag. I mark left as the first change, so it does not match my prediction.",
+        "criteria": [
+          "Marks a predicted joint before the guarded loading trial.",
+          "Records the location and type of the first observed change and says whether it agrees with the prediction."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.depth.4.failure-points.e0.on_level",
+      "skillId": "ngss.eng.depth.4.failure-points",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Look at the paper chair model. A tape seam joins the seat to each side. Put a dot where you think a seam will open under load. Watch from behind the shield while a helper adds the class loads. Log the first change you see and compare it with your dot.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I mark the seat seam on the left where the tape edge is loose. I watch from behind the shield. If that tape lifts first under the third load, I record left seam opens on load three and mark that it matched.",
+        "criteria": [
+          "Locates the predicted opening on the model before the guarded test.",
+          "Inspects and records the first observed change with enough detail to locate it, then compares it with the prediction."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.depth.4.failure-points.e0.harder",
+      "skillId": "ngss.eng.depth.4.failure-points",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The base of a model sign has two taped joints. One connects the post to the foot. One connects a brace to the foot. Mark the joint you expect to open first and give one reason. A helper adds the loads behind a shield. Watch for the first change. Record what you see, then state what your test says about your guess.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I mark the post joint first because it must resist the tilt of the tall post. If the brace lifts at its tape edge before the post seam opens, I record the brace joint as the first change and say the prediction did not hold in this trial.",
+        "criteria": [
+          "Predicts a specific joint opening and gives a reason tied to the model or load.",
+          "Observes from behind the shield and records the first visible change, which may occur at a different location.",
+          "Uses the observation to judge the prediction without assuming what the test will show."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.depth.5.communicate-solution.e0.easier",
+      "skillId": "ngss.eng.depth.5.communicate-solution",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The class wants a model screen that traps at least 8 of 10 beads. It can use up to two mesh sheets. Filter A used one sheet and trapped 7. Filter B used two sheets and trapped 9. Pick a filter for the class. Cite a test result and the sheet limit in your note.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I pick B. It trapped 9, which meets the goal of 8. It used two sheets, which fits the limit.",
+        "criteria": [
+          "Selects Filter B and cites its recorded bead result against the goal.",
+          "Uses the stated two-sheet limit to support the choice."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.depth.5.communicate-solution.e0.on_level",
+      "skillId": "ngss.eng.depth.5.communicate-solution",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two model filters caught paper bits in a class test. To pass, a filter must catch at least 9 of 12 bits and cost at most $3. Filter P caught 11 and cost $4. Filter Q caught 9 and cost $3. Make a short pitch for one filter. Use the test count and cost rule. Say why the other test result does not change your pick.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I pick Q. Its count of 9 meets the goal and $3 fits the cap. P caught two more bits, but it costs $4 and cannot be used under the cap.",
+        "criteria": [
+          "Selects Filter Q and cites its recorded catch count and cost with the relevant limits.",
+          "Explains why P's higher catch count does not overcome its cost."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.depth.5.communicate-solution.e0.harder",
+      "skillId": "ngss.eng.depth.5.communicate-solution",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The team must choose one model filter to trap at least 14 of 16 bits. It may use up to three pads. It should also send at least 80 mL of water through in one minute. Filter S used two pads, trapped 15 bits, and let 78 mL through. Filter T used three pads, trapped 14 bits, and let 83 mL through. Tell the team which one to use. Cite a measured result and the pad limit. Explain a trade-off in the choice.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I choose T. It lets 83 mL through, traps 14, and uses three pads, which fits the cap. S catches one more bit and uses one fewer pad, but its 78 mL misses the flow target.",
+        "criteria": [
+          "Chooses T and links recorded measurements and the pad limit to the choice.",
+          "Identifies a real trade-off using the measured results for both designs."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.depth.5.evidence-improve.e0.easier",
+      "skillId": "ngss.eng.depth.5.evidence-improve",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The class tested two model wind flags on the same fan setting. The flag must turn at least 10 times in 20 seconds and stay on its stand. A turned 12 times and its stand slid 5 cm. B turned 11 times and did not slide. Draw one change to A. Mark the test number that led you to that change.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I draw a wide grip pad under the foot of A. It turned 12 times, so I keep the spinner. The 5 cm slide shows I need to fix the stand.",
+        "criteria": [
+          "Chooses one revision to A tied to the stand rather than the functioning spinner.",
+          "Cites the 5 cm slide as the failed measurement and shows the change in a labeled response."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.depth.5.evidence-improve.e0.on_level",
+      "skillId": "ngss.eng.depth.5.evidence-improve",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two model lifts used the same load and the same test time. The lift must rise 15 cm in 10 seconds or less. After it stops, it must drop by no more than 1 cm. Lift A rose 15 cm in 8 seconds, then fell 4 cm. Lift B rose 15 cm in 9 seconds, then fell 1 cm. Choose a part of A to revise. Show the result that led to your change and why that part is a good target.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I draw a catch on the wheel so it cannot turn back as far when the pull stops. A lifted the load in 8 seconds, but it fell 4 cm, past the 1 cm limit. The catch targets that drop.",
+        "criteria": [
+          "Uses A's measured 4 cm drop and the 1 cm limit to justify a revision.",
+          "Names or sketches a part change that plausibly reduces the drop after stopping."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.depth.5.evidence-improve.e0.harder",
+      "skillId": "ngss.eng.depth.5.evidence-improve",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two model carts went down the same track. Each carried the same block and started at the same mark. A cart must take no more than 5 seconds and the block must slide no more than 2 cm. Cart L took 4 seconds and its block slid 6 cm. Cart M took 5 seconds and its block slid 1 cm. Plan one change to L. Mark the part in a sketch. Cite the failed result and name one result to check again after the change.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I add a low stop to the cart bed to limit the block's slide. L passed time, but its block slid 6 cm, beyond 2 cm. I will recheck slide and time because the stop might add weight.",
+        "criteria": [
+          "Proposes a local change to reduce L's measured 6 cm slide and cites the 2 cm limit.",
+          "Identifies a result to verify in a repeat test that uses the same protocol."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.depth.5.full-cycle.e0.easier",
+      "skillId": "ngss.eng.depth.5.full-cycle",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Test a small block sled on the class track. Mark one start point. Let the sled go with no push and record how far it goes. Put the class felt strip under the sled. Keep the track, start point, and load the same. Run it again. Record both distances and draw one change to try next if the goal is a short stop.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I record 36 cm for the bare sled and 22 cm with felt on the same track. My next sketch adds more felt contact under the sled to see if the stop gets shorter.",
+        "criteria": [
+          "Runs and records a controlled comparison with felt as the only planned change.",
+          "Uses the observed distances to choose a plausible next revision for a shorter stop."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.depth.5.full-cycle.e0.on_level",
+      "skillId": "ngss.eng.depth.5.full-cycle",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use the class fan and two sails for one model cart. The sail shapes differ, but they use the same sheet material and mount. Your goal is to travel as far as you can in five seconds. Test both shapes from one start line. Set the fan in one spot and use one speed. Log both distances. Use the result to plan one revision for the cart.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I record 45 cm with the square shape and 35 cm with the round shape. I keep the cart and fan settings and draw a square sail with a small lip as the next change to see if it catches more air.",
+        "criteria": [
+          "Runs both cart trials with sail shape as the only planned change and logs each distance after five seconds.",
+          "Proposes one revision that is traceable to the observed comparison and the travel goal."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.eng.depth.5.full-cycle.e0.harder",
+      "skillId": "ngss.eng.depth.5.full-cycle",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A model landing pad should slow a small ball so it bounces less. Use the class drop guide and two pads. One pad has a soft top and the other has a firm top. The pads match in size and thickness. Drop the same ball from the same height. Log the bounce height for three drops per pad. Use the results to draw one pad change. Tell why your change is worth the next test.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My soft pad bounces were 3, 4, and 3 cm. My firm pad bounces were 6, 7, and 6 cm. I sketch a thicker soft layer as one next change since the soft top cut the bounce in all three trials.",
+        "criteria": [
+          "Runs repeated trials while holding the ball, release height, and pad dimensions constant and changing only the top material.",
+          "Records the six bounce heights and links a plausible single revision to the observed pattern."
         ]
       }
     },

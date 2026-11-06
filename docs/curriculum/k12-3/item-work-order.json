@@ -5,8 +5,8 @@
     "skills": 4235,
     "statements": 6270,
     "slots": 18810,
-    "drafted": 3351,
-    "missing": 15459,
+    "drafted": 3540,
+    "missing": 15270,
     "skillLayerBlockedEntries": 0,
     "unmappedLegacyIds": 209
   },
@@ -195,19 +195,19 @@
       "skills": 13,
       "statements": 13,
       "slots": 39,
-      "drafted": 0
+      "drafted": 39
     },
     "engineering|4": {
       "skills": 12,
       "statements": 12,
       "slots": 36,
-      "drafted": 0
+      "drafted": 9
     },
     "engineering|5": {
       "skills": 12,
       "statements": 12,
       "slots": 36,
-      "drafted": 0
+      "drafted": 9
     },
     "engineering|6": {
       "skills": 13,
@@ -819,7 +819,7 @@
       "skills": 22,
       "statements": 44,
       "slots": 132,
-      "drafted": 0
+      "drafted": 132
     },
     "science|4": {
       "skills": 19,
@@ -6129,9 +6129,9 @@
           "index": 0,
           "text": "Place a hinged clip between two terminals in a low-voltage bulb loop and mark the touching and separated positions against their on and off results.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.3.build-paperclip-switch.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.3.build-paperclip-switch.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.3.build-paperclip-switch.e0.harder"
           }
         }
       ]
@@ -6148,9 +6148,9 @@
           "index": 0,
           "text": "From diagrams of a pry bar, bicycle wheel, loading ramp, flagpole pulley, axe, and jar lid, label the working part with the six different machine types.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.3.label-six-machines.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.3.label-six-machines.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.3.label-six-machines.e0.harder"
           }
         }
       ]
@@ -6167,9 +6167,9 @@
           "index": 0,
           "text": "On a teacher-provided low-voltage bulb and cell holder, connect the cell's opposite terminals to the bulb's base tip and metal side so the bulb lights.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.3.light-first-bulb.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.3.light-first-bulb.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.3.light-first-bulb.e0.harder"
           }
         }
       ]
@@ -6186,9 +6186,9 @@
           "index": 0,
           "text": "With a spring scale aligned to motion, record the steady force for one small load moved up a ramp and lifted vertically to the same height, in newtons.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.3.measure-ramp-force.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.3.measure-ramp-force.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.3.measure-ramp-force.e0.harder"
           }
         }
       ]
@@ -6205,9 +6205,9 @@
           "index": 0,
           "text": "Before assembling a block tower, sketch and label the base, upright support and cap, then match each part in the build to its position in the plan.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.3.plan-then-build.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.3.plan-then-build.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.3.plan-then-build.e0.harder"
           }
         }
       ]
@@ -6224,9 +6224,9 @@
           "index": 0,
           "text": "For three marked load positions, hold pivot and effort point fixed, record the scale force as the load just rises, and plot effort against load distance from pivot.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.3.record-lever-force.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.3.record-lever-force.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.3.record-lever-force.e0.harder"
           }
         }
       ]
@@ -6243,9 +6243,9 @@
           "index": 0,
           "text": "Load a small straw structure behind a clear screen in equal steps until the first joint or member visibly deforms, add a local brace, and compare the onset of deformation in a repeat trial.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.3.reinforce-weak-point.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.3.reinforce-weak-point.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.3.reinforce-weak-point.e0.harder"
           }
         }
       ]
@@ -6262,9 +6262,9 @@
           "index": 0,
           "text": "Check the low-voltage tester first with a known metal link, then bridge its gap with each dry object and sort the tested objects by the bulb outcome.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.3.sort-conductors.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.3.sort-conductors.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.3.sort-conductors.e0.harder"
           }
         }
       ]
@@ -6281,9 +6281,9 @@
           "index": 0,
           "text": "Build a stick deck for the given 30-centimeter span, set it on the marked supports over a catch tray and record whether it carries a 200-gram test mass at the marked point.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.3.span-stick-bridge.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.3.span-stick-bridge.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.3.span-stick-bridge.e0.harder"
           }
         }
       ]
@@ -29426,18 +29426,18 @@
           "index": 0,
           "text": "Writes or states a claim about an investigation using 'because', citing one piece of recorded data as the evidence",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.3.claim-because-evidence.e0.easier",
+            "on_level": "k12.v3.aivo.science.3.claim-because-evidence.e0.on_level",
+            "harder": "k12.v3.aivo.science.3.claim-because-evidence.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Picks, from a data table, the row or value that best supports a given claim",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.3.claim-because-evidence.e1.easier",
+            "on_level": "k12.v3.aivo.science.3.claim-because-evidence.e1.on_level",
+            "harder": "k12.v3.aivo.science.3.claim-because-evidence.e1.harder"
           }
         }
       ]
@@ -29454,18 +29454,18 @@
           "index": 0,
           "text": "Restates a wondering as a testable question that names the one thing to change and the one thing to observe",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.3.frame-testable-question.e0.easier",
+            "on_level": "k12.v3.aivo.science.3.frame-testable-question.e0.on_level",
+            "harder": "k12.v3.aivo.science.3.frame-testable-question.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Sorts proposed questions by whether they name something changeable and something observable",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.3.frame-testable-question.e1.easier",
+            "on_level": "k12.v3.aivo.science.3.frame-testable-question.e1.on_level",
+            "harder": "k12.v3.aivo.science.3.frame-testable-question.e1.harder"
           }
         }
       ]
@@ -29482,18 +29482,18 @@
           "index": 0,
           "text": "Collects repeated measurements into a labeled data table",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.3.graph-collected-data.e0.easier",
+            "on_level": "k12.v3.aivo.science.3.graph-collected-data.e0.on_level",
+            "harder": "k12.v3.aivo.science.3.graph-collected-data.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Builds a bar graph from the table with labeled axes and bars that match the recorded values",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.3.graph-collected-data.e1.easier",
+            "on_level": "k12.v3.aivo.science.3.graph-collected-data.e1.on_level",
+            "harder": "k12.v3.aivo.science.3.graph-collected-data.e1.harder"
           }
         }
       ]
@@ -29510,18 +29510,18 @@
           "index": 0,
           "text": "Uses a diagram or physical model to make a prediction about what happens next",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.3.predict-with-model.e0.easier",
+            "on_level": "k12.v3.aivo.science.3.predict-with-model.e0.on_level",
+            "harder": "k12.v3.aivo.science.3.predict-with-model.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Runs the test or observation and marks whether the prediction held, with one sentence or selection about why",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.3.predict-with-model.e1.easier",
+            "on_level": "k12.v3.aivo.science.3.predict-with-model.e1.on_level",
+            "harder": "k12.v3.aivo.science.3.predict-with-model.e1.harder"
           }
         }
       ]
@@ -94866,18 +94866,18 @@
           "index": 0,
           "text": "States a design problem from a given need or want and lists at least two success criteria",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-5-ets1-1.e0.easier",
+            "on_level": "k12.v3.ngss.3-5-ets1-1.e0.on_level",
+            "harder": "k12.v3.ngss.3-5-ets1-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Names the limits on the design, such as allowed materials, time, or cost",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-5-ets1-1.e1.easier",
+            "on_level": "k12.v3.ngss.3-5-ets1-1.e1.on_level",
+            "harder": "k12.v3.ngss.3-5-ets1-1.e1.harder"
           }
         }
       ]
@@ -94894,18 +94894,18 @@
           "index": 0,
           "text": "Generates at least two different solutions to the same problem",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-5-ets1-2.e0.easier",
+            "on_level": "k12.v3.ngss.3-5-ets1-2.e0.on_level",
+            "harder": "k12.v3.ngss.3-5-ets1-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Scores or ranks each solution against the shared criteria and constraints and shows the comparison",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-5-ets1-2.e1.easier",
+            "on_level": "k12.v3.ngss.3-5-ets1-2.e1.on_level",
+            "harder": "k12.v3.ngss.3-5-ets1-2.e1.harder"
           }
         }
       ]
@@ -94922,18 +94922,18 @@
           "index": 0,
           "text": "Plans a fair test of a prototype, changing one variable at a time",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-5-ets1-3.e0.easier",
+            "on_level": "k12.v3.ngss.3-5-ets1-3.e0.on_level",
+            "harder": "k12.v3.ngss.3-5-ets1-3.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Records where the model performed poorly or failed and names one improvement the results point to",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-5-ets1-3.e1.easier",
+            "on_level": "k12.v3.ngss.3-5-ets1-3.e1.on_level",
+            "harder": "k12.v3.ngss.3-5-ets1-3.e1.harder"
           }
         }
       ]
@@ -94950,18 +94950,18 @@
           "index": 0,
           "text": "Enters weather measurements, such as temperature or rainfall, into a table organized by season",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ess2-1.e0.easier",
+            "on_level": "k12.v3.ngss.3-ess2-1.e0.on_level",
+            "harder": "k12.v3.ngss.3-ess2-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Makes a graph from the table and uses it to state, write, or select the conditions typical for a named season",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ess2-1.e1.easier",
+            "on_level": "k12.v3.ngss.3-ess2-1.e1.on_level",
+            "harder": "k12.v3.ngss.3-ess2-1.e1.harder"
           }
         }
       ]
@@ -94978,18 +94978,18 @@
           "index": 0,
           "text": "Gathers climate facts for two or more world regions from maps, tables, or texts",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ess2-2.e0.easier",
+            "on_level": "k12.v3.ngss.3-ess2-2.e0.on_level",
+            "harder": "k12.v3.ngss.3-ess2-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Describes how the regions' typical temperature and precipitation differ, citing the source used",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ess2-2.e1.easier",
+            "on_level": "k12.v3.ngss.3-ess2-2.e1.on_level",
+            "harder": "k12.v3.ngss.3-ess2-2.e1.harder"
           }
         }
       ]
@@ -95006,18 +95006,18 @@
           "index": 0,
           "text": "Makes a claim about the merit of a design, such as a lightning rod or a levee, that reduces a weather-related hazard's impact",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ess3-1.e0.easier",
+            "on_level": "k12.v3.ngss.3-ess3-1.e0.on_level",
+            "harder": "k12.v3.ngss.3-ess3-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Supports the claim with at least one piece of evidence about how the design works",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ess3-1.e1.easier",
+            "on_level": "k12.v3.ngss.3-ess3-1.e1.on_level",
+            "harder": "k12.v3.ngss.3-ess3-1.e1.harder"
           }
         }
       ]
@@ -95034,18 +95034,18 @@
           "index": 0,
           "text": "Builds or completes a life-cycle diagram for a chosen plant or animal, placing birth, growth, reproduction, and death stages in order",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ls1-1.e0.easier",
+            "on_level": "k12.v3.ngss.3-ls1-1.e0.on_level",
+            "harder": "k12.v3.ngss.3-ls1-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Compares the life-cycle diagrams of two organisms, such as a butterfly and a bean plant, pointing out stages that look different but serve the same step",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ls1-1.e1.easier",
+            "on_level": "k12.v3.ngss.3-ls1-1.e1.on_level",
+            "harder": "k12.v3.ngss.3-ls1-1.e1.harder"
           }
         }
       ]
@@ -95062,18 +95062,18 @@
           "index": 0,
           "text": "States a claim that group living helps a named animal, supported by evidence such as shared defense, hunting together, or raising young",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ls2-1.e0.easier",
+            "on_level": "k12.v3.ngss.3-ls2-1.e0.on_level",
+            "harder": "k12.v3.ngss.3-ls2-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Matches examples of group behavior, such as a bee hive or a wolf pack, to the survival help each provides",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ls2-1.e1.easier",
+            "on_level": "k12.v3.ngss.3-ls2-1.e1.on_level",
+            "harder": "k12.v3.ngss.3-ls2-1.e1.harder"
           }
         }
       ]
@@ -95090,18 +95090,18 @@
           "index": 0,
           "text": "Uses trait data, such as flower color or coat pattern, to show offspring resembling their parents",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ls3-1.e0.easier",
+            "on_level": "k12.v3.ngss.3-ls3-1.e0.on_level",
+            "harder": "k12.v3.ngss.3-ls3-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Points out variation in one trait among siblings or members of the same group in the data",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ls3-1.e1.easier",
+            "on_level": "k12.v3.ngss.3-ls3-1.e1.on_level",
+            "harder": "k12.v3.ngss.3-ls3-1.e1.harder"
           }
         }
       ]
@@ -95118,18 +95118,18 @@
           "index": 0,
           "text": "Matches cases, such as a well-watered versus dry plant or a well-fed versus underfed animal, to the environmental cause of the trait difference",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ls3-2.e0.easier",
+            "on_level": "k12.v3.ngss.3-ls3-2.e0.on_level",
+            "harder": "k12.v3.ngss.3-ls3-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses one case's evidence to explain that the trait change came from the environment rather than from inheritance",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ls3-2.e1.easier",
+            "on_level": "k12.v3.ngss.3-ls3-2.e1.on_level",
+            "harder": "k12.v3.ngss.3-ls3-2.e1.harder"
           }
         }
       ]
@@ -95146,18 +95146,18 @@
           "index": 0,
           "text": "Examines fossil pictures or casts and records what kind of organism each one was",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ls4-1.e0.easier",
+            "on_level": "k12.v3.ngss.3-ls4-1.e0.on_level",
+            "harder": "k12.v3.ngss.3-ls4-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses fossil evidence, such as a fish fossil found in a desert, to infer what the environment was like long ago",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ls4-1.e1.easier",
+            "on_level": "k12.v3.ngss.3-ls4-1.e1.on_level",
+            "harder": "k12.v3.ngss.3-ls4-1.e1.harder"
           }
         }
       ]
@@ -95174,18 +95174,18 @@
           "index": 0,
           "text": "Given two individuals of one species with different versions of a trait, such as thicker thorns, explains which is more likely to survive a named pressure and why",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ls4-2.e0.easier",
+            "on_level": "k12.v3.ngss.3-ls4-2.e0.on_level",
+            "harder": "k12.v3.ngss.3-ls4-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Cites evidence from a card set or data table when making the comparison",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ls4-2.e1.easier",
+            "on_level": "k12.v3.ngss.3-ls4-2.e1.on_level",
+            "harder": "k12.v3.ngss.3-ls4-2.e1.harder"
           }
         }
       ]
@@ -95202,18 +95202,18 @@
           "index": 0,
           "text": "Sorts organisms into thrive, struggle, and cannot-survive groups for a described habitat and defends each placement with a need-based reason",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ls4-3.e0.easier",
+            "on_level": "k12.v3.ngss.3-ls4-3.e0.on_level",
+            "harder": "k12.v3.ngss.3-ls4-3.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses evidence about one organism's needs to argue why it cannot survive in a named habitat",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ls4-3.e1.easier",
+            "on_level": "k12.v3.ngss.3-ls4-3.e1.on_level",
+            "harder": "k12.v3.ngss.3-ls4-3.e1.harder"
           }
         }
       ]
@@ -95230,18 +95230,18 @@
           "index": 0,
           "text": "Describes a given environmental change, such as a drained pond or a cleared field, and which organisms it affects",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ls4-4.e0.easier",
+            "on_level": "k12.v3.ngss.3-ls4-4.e0.on_level",
+            "harder": "k12.v3.ngss.3-ls4-4.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Judges a proposed solution, such as a wildlife corridor, by how well it helps the affected organisms, citing evidence",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ls4-4.e1.easier",
+            "on_level": "k12.v3.ngss.3-ls4-4.e1.on_level",
+            "harder": "k12.v3.ngss.3-ls4-4.e1.harder"
           }
         }
       ]
@@ -95258,18 +95258,18 @@
           "index": 0,
           "text": "Plans and runs a test, such as a tug-of-war or a rolling cart, that shows an object staying still when forces balance and moving when they do not",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ps2-1.e0.easier",
+            "on_level": "k12.v3.ngss.3-ps2-1.e0.on_level",
+            "harder": "k12.v3.ngss.3-ps2-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Records what happened to the object's motion in each trial and states, writes, or selects which trials had unbalanced forces",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ps2-1.e1.easier",
+            "on_level": "k12.v3.ngss.3-ps2-1.e1.on_level",
+            "harder": "k12.v3.ngss.3-ps2-1.e1.harder"
           }
         }
       ]
@@ -95286,18 +95286,18 @@
           "index": 0,
           "text": "Observes or measures a repeating motion, such as a swing or a bouncing ball, and records its pattern",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ps2-2.e0.easier",
+            "on_level": "k12.v3.ngss.3-ps2-2.e0.on_level",
+            "harder": "k12.v3.ngss.3-ps2-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses the recorded pattern to predict the object's next motion and checks the prediction",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ps2-2.e1.easier",
+            "on_level": "k12.v3.ngss.3-ps2-2.e1.on_level",
+            "harder": "k12.v3.ngss.3-ps2-2.e1.harder"
           }
         }
       ]
@@ -95314,18 +95314,18 @@
           "index": 0,
           "text": "After exploring magnets or statically charged objects, writes or states a cause-and-effect question about two objects interacting without touching",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ps2-3.e0.easier",
+            "on_level": "k12.v3.ngss.3-ps2-3.e0.on_level",
+            "harder": "k12.v3.ngss.3-ps2-3.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Sorts the group's questions by whether an investigation with the available materials could answer them",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ps2-3.e1.easier",
+            "on_level": "k12.v3.ngss.3-ps2-3.e1.on_level",
+            "harder": "k12.v3.ngss.3-ps2-3.e1.harder"
           }
         }
       ]
@@ -95342,18 +95342,18 @@
           "index": 0,
           "text": "States a problem, such as keeping a cabinet door shut, and explains how a magnet's properties could solve it",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ps2-4.e0.easier",
+            "on_level": "k12.v3.ngss.3-ps2-4.e0.on_level",
+            "harder": "k12.v3.ngss.3-ps2-4.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Lists at least one success criterion the magnetic solution would need to meet",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.3-ps2-4.e1.easier",
+            "on_level": "k12.v3.ngss.3-ps2-4.e1.on_level",
+            "harder": "k12.v3.ngss.3-ps2-4.e1.harder"
           }
         }
       ]
@@ -96154,9 +96154,9 @@
           "index": 0,
           "text": "Given a play-space user request, state the specific obstacle and distinguish a workable condition from a limit on materials or cost using a labeled brief or AAC.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.eng.3-5.ets1-1.e0.easier",
+            "on_level": "k12.v3.ngss.eng.3-5.ets1-1.e0.on_level",
+            "harder": "k12.v3.ngss.eng.3-5.ets1-1.e0.harder"
           }
         }
       ]
@@ -96173,9 +96173,9 @@
           "index": 0,
           "text": "Develop two solutions for protecting a model object in transit, then compare the designs using the same two given success measures and a material limit in an annotated chart or AAC response.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.eng.3-5.ets1-2.e0.easier",
+            "on_level": "k12.v3.ngss.eng.3-5.ets1-2.e0.on_level",
+            "harder": "k12.v3.ngss.eng.3-5.ets1-2.e0.harder"
           }
         }
       ]
@@ -96192,9 +96192,9 @@
           "index": 0,
           "text": "From two supplied bridge test records, choose one revision tied to the recorded weak spot and sketch how the change addresses it.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.eng.3-5.ets1-3.iterate.e0.easier",
+            "on_level": "k12.v3.ngss.eng.3-5.ets1-3.iterate.e0.on_level",
+            "harder": "k12.v3.ngss.eng.3-5.ets1-3.iterate.e0.harder"
           }
         }
       ]
@@ -96211,9 +96211,9 @@
           "index": 0,
           "text": "Plan a comparison of two deck thicknesses with equal span and load placement; identify thickness as the only planned change.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.eng.3-5.ets1-3.test.e0.easier",
+            "on_level": "k12.v3.ngss.eng.3-5.ets1-3.test.e0.on_level",
+            "harder": "k12.v3.ngss.eng.3-5.ets1-3.test.e0.harder"
           }
         }
       ]
@@ -96230,9 +96230,9 @@
           "index": 0,
           "text": "Use the same success thresholds and size limit to compare three candidate model ramps, identifying with an annotated grid or AAC which expected feature helps each meet a threshold.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.eng.depth.4.compare-solutions.e0.easier",
+            "on_level": "k12.v3.ngss.eng.depth.4.compare-solutions.e0.on_level",
+            "harder": "k12.v3.ngss.eng.depth.4.compare-solutions.e0.harder"
           }
         }
       ]
@@ -96249,9 +96249,9 @@
           "index": 0,
           "text": "For two roof models, lay out a trial that changes the bracing and holds material and applied load constant.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.eng.depth.4.controlled-test.e0.easier",
+            "on_level": "k12.v3.ngss.eng.depth.4.controlled-test.e0.on_level",
+            "harder": "k12.v3.ngss.eng.depth.4.controlled-test.e0.harder"
           }
         }
       ]
@@ -96268,9 +96268,9 @@
           "index": 0,
           "text": "Mark where a model joint is likely to open under load, inspect the joint during a guarded test and record whether the first observed change agrees.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.eng.depth.4.failure-points.e0.easier",
+            "on_level": "k12.v3.ngss.eng.depth.4.failure-points.e0.on_level",
+            "harder": "k12.v3.ngss.eng.depth.4.failure-points.e0.harder"
           }
         }
       ]
@@ -96287,9 +96287,9 @@
           "index": 0,
           "text": "Choose between two tested model filters and cite a recorded outcome and a stated limit supporting that choice in a short explanation, annotation or AAC response.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.eng.depth.5.communicate-solution.e0.easier",
+            "on_level": "k12.v3.ngss.eng.depth.5.communicate-solution.e0.on_level",
+            "harder": "k12.v3.ngss.eng.depth.5.communicate-solution.e0.harder"
           }
         }
       ]
@@ -96306,9 +96306,9 @@
           "index": 0,
           "text": "From a common-protocol set of prototype results, choose a part to revise and link the choice to a specific failed measurement in a diagram or AAC response.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.eng.depth.5.evidence-improve.e0.easier",
+            "on_level": "k12.v3.ngss.eng.depth.5.evidence-improve.e0.on_level",
+            "harder": "k12.v3.ngss.eng.depth.5.evidence-improve.e0.harder"
           }
         }
       ]
@@ -96325,9 +96325,9 @@
           "index": 0,
           "text": "Take a tabletop prototype through a controlled trial with one change and record the test result and a revision based on that result.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.eng.depth.5.full-cycle.e0.easier",
+            "on_level": "k12.v3.ngss.eng.depth.5.full-cycle.e0.on_level",
+            "harder": "k12.v3.ngss.eng.depth.5.full-cycle.e0.harder"
           }
         }
       ]
