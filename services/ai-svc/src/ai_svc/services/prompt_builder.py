@@ -75,6 +75,17 @@ def _resolve_locale(value: str | None) -> str:
     return _resolve_locale_opt(value) or DEFAULT_LOCALE
 
 
+def explicit_response_locale(response_language: str | None, locale: str | None) -> str | None:
+    """K-T3: the explicit locale for a learner-facing model call.
+
+    The lesson's response language, when the caller sends one that resolves
+    to a language, is the explicit locale: it drives the Response Language
+    directive, routing, the withholding ladder and the safe fallbacks.
+    Otherwise the caller's legacy ``locale`` stands, unchanged — so a request
+    without ``response_language`` behaves exactly as before."""
+    return _resolve_locale_opt(response_language) or locale
+
+
 def _effective_locale(explicit: str | None, brain_context: dict) -> str:
     """The locale the tutor should actually respond in. An explicit caller
     locale (UI override) wins, BUT only when it resolves to a real language —

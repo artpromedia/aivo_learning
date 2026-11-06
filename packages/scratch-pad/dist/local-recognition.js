@@ -1,3 +1,4 @@
+import { foldNumeralInput, isNonEnglishNumeralContext, localeNumeralsEqual, } from "@aivo/i18n-contract/numerals";
 export const LOCAL_RECOGNITION_MODEL_VERSION = "scratch-pad-local-v1";
 const norm = (v) => v.replace(/\s+/g, " ").trim().toLowerCase();
 function typedText(snapshot) {
@@ -28,7 +29,18 @@ export function recognizeSnapshotLocal(input) {
         case "sentence_ocr":
         case "math_expression": {
             if (text) {
-                const match = expectedList.length === 0 ? null : expectedList.includes(norm(text));
+                let match = expectedList.length === 0 ? null : expectedList.includes(norm(text));
+                const locale = { answerLocale: input.answerLocale, inputLocale: input.inputLocale };
+                if (match === false && isNonEnglishNumeralContext(locale)) {
+                    const raw = Array.isArray(input.expected) ? input.expected : [input.expected ?? ""];
+                    if (input.recognitionType === "number") {
+                        match = raw.some((e) => localeNumeralsEqual(text, e, locale) === true);
+                    }
+                    else if (input.recognitionType === "math_expression") {
+                        const folded = norm(foldNumeralInput(text, locale));
+                        match = raw.some((e) => norm(foldNumeralInput(e, locale)) === folded);
+                    }
+                }
                 return {
                     result: {
                         kind: input.recognitionType === "math_expression" ? "typed_expression" : "typed_text",

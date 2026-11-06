@@ -24,6 +24,7 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { domainItems, domainItemResponses, domainItemStats, domainResponseReviews } from "@aivo/db";
 import { domainScorerFor, SCORER_VERSION, type DomainScoreResult } from "./domain-scorers.js";
+import type { NumeralLocaleContext } from "@aivo/i18n-contract/numerals";
 
 
 export type DomainItemStatus = "draft" | "in_review" | "approved" | "retired";
@@ -167,6 +168,8 @@ export async function scoreBankedDomainResponse(
      */
     persistedResponse?: unknown;
     idempotencyKey: string;
+    /** K-T3: the answer locale and the learner's response language (typed numeric cells). */
+    numeralLocale?: NumeralLocaleContext;
   },
 ): Promise<DomainScoreOutcome> {
   // Scoped replay: the client-chosen idempotency key (attempt clientEventId)
@@ -253,7 +256,7 @@ export async function scoreBankedDomainResponse(
     return { itemId: item.id, itemVersion: item.version, scorerVersion: null, result: "recorded", feedsMastery: false, correct: null, replayed: false, responseId };
   }
 
-  const result = scorer(input.response, item.answerKey as Record<string, unknown>);
+  const result = scorer(input.response, item.answerKey as Record<string, unknown>, input.numeralLocale);
   const feedsMastery = result === "correct" || result === "incorrect";
   const responseId = await record(result, SCORER_VERSION, new Date());
   if (feedsMastery) await updateCalibrationStats(db, item, result === "correct");

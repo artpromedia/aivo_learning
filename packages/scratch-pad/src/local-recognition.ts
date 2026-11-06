@@ -13,12 +13,25 @@ import type {
   ScratchPadCanvasSnapshot,
   ScratchPadRecognitionType,
 } from "./types.js";
+import {
+  foldNumeralInput,
+  isNonEnglishNumeralContext,
+  localeNumeralsEqual,
+} from "@aivo/i18n-contract/numerals";
 
 export interface LocalRecognitionInput {
   recognitionType: ScratchPadRecognitionType;
   snapshot: ScratchPadCanvasSnapshot;
   /** Expected value(s) for deterministic checks (labels, answer, glyph). */
   expected?: string | string[];
+  /**
+   * K-T3: the locale the expected answer is written in, and the learner's
+   * response language. With a non-English locale a typed `number` is matched
+   * by value in that locale and a typed `math_expression` after folding native
+   * digits. Absent or English: the exact match, unchanged.
+   */
+  answerLocale?: string | null;
+  inputLocale?: string | null;
 }
 
 export interface LocalRecognitionOutput {
@@ -67,7 +80,17 @@ export function recognizeSnapshotLocal(input: LocalRecognitionInput): LocalRecog
     case "sentence_ocr":
     case "math_expression": {
       if (text) {
-        const match = expectedList.length === 0 ? null : expectedList.includes(norm(text));
+        let match = expectedList.length === 0 ? null : expectedList.includes(norm(text));
+        const locale = { answerLocale: input.answerLocale, inputLocale: input.inputLocale };
+        if (match === false && isNonEnglishNumeralContext(locale)) {
+          const raw = Array.isArray(input.expected) ? input.expected : [input.expected ?? ""];
+          if (input.recognitionType === "number") {
+            match = raw.some((e) => localeNumeralsEqual(text, e, locale) === true);
+          } else if (input.recognitionType === "math_expression") {
+            const folded = norm(foldNumeralInput(text, locale));
+            match = raw.some((e) => norm(foldNumeralInput(e, locale)) === folded);
+          }
+        }
         return {
           result: {
             kind: input.recognitionType === "math_expression" ? "typed_expression" : "typed_text",

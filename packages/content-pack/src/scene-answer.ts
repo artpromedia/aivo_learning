@@ -8,12 +8,13 @@
  */
 import type { SceneSpec } from "./scene-spec.js";
 import { assignCorrect, isValidFlowPath, parsePixelText, pixelProgramPasses, type PixelProgram } from "./p7-activities.js";
-import { interpretNumeric } from "./numeric-interpretation.js";
+import { foldNumeralDigits, isNonEnglishNumeralContext } from "@aivo/i18n-contract/numerals";
+import { interpretNumeric, type NumeralLocaleContext } from "./numeric-interpretation.js";
 import { novaFractionCorrect, novaRepresentationCorrect } from "./nova-math.js";
 import { validProofOrder } from "./math-workbench.js";
 import { deriveBandValues, isP4ActivityKind } from "./science-engine.js";
 export { interpretNumeric } from "./numeric-interpretation.js";
-export type { NumericGrammar, NumericInterpretation } from "./numeric-interpretation.js";
+export type { NumericGrammar, NumericInterpretation, NumeralLocaleContext } from "./numeric-interpretation.js";
 
 /** One arrow chip of a code-grid plan (Pixel `code` scenes). */
 export type CodeDirection = "u" | "d" | "l" | "r";
@@ -137,8 +138,13 @@ export type SceneVerdict = "correct" | "incorrect" | "accepted";
 /**
  * Evaluate a response against the scene's success rule. `accepted` means
  * the scene is unscored (`answer.kind: "none"`) — every answer advances.
+ *
+ * `locale` (K-T3): the expected answer's locale and the learner's response
+ * language, read from the lesson's language fields. English or absent keeps
+ * every rule exactly as before; a non-English locale reads typed numbers in
+ * the answer locale (count/range) and folds native digits (choice).
  */
-export function evaluateSceneAnswer(scene: SceneSpec, response: SceneResponse): SceneVerdict {
+export function evaluateSceneAnswer(scene: SceneSpec, response: SceneResponse, locale?: NumeralLocaleContext): SceneVerdict {
   const answer = scene.answer;
   switch (answer.kind) {
     case "assign": return assignCorrect(answer.accepted, response.assigned) ? "correct" : "incorrect";
@@ -154,12 +160,15 @@ export function evaluateSceneAnswer(scene: SceneSpec, response: SceneResponse): 
       return "accepted";
     case "choice": {
       if (response.value === undefined) return "incorrect";
-      // Numeric options may arrive as strings from a number pad.
-      const normalize = (v: number | string) => String(v);
+      // Numeric options may arrive as strings from a number pad — in a
+      // non-English lesson, in the locale's own digits ("٣" for 3).
+      const localized = isNonEnglishNumeralContext(locale);
+      const normalize = (v: number | string) =>
+        localized ? foldNumeralDigits(String(v), locale?.answerLocale, locale?.inputLocale).trim() : String(v);
       return normalize(response.value) === normalize(answer.correct) ? "correct" : "incorrect";
     }
     case "count": {
-      const parsed = interpretNumeric(response.value, "count", answer.numericGrammar);
+      const parsed = interpretNumeric(response.value, "count", answer.numericGrammar, locale);
       return parsed.status === "valid" && parsed.value === answer.target ? "correct" : "incorrect";
     }
     case "placement":
@@ -176,7 +185,7 @@ export function evaluateSceneAnswer(scene: SceneSpec, response: SceneResponse): 
       if (!isCodePlan(response.plan) || response.plan.length === 0) return "incorrect";
       return simulateCodePlan(scene, response.plan).reachedGoal ? "correct" : "incorrect";
     case "range": {
-      const parsed = interpretNumeric(response.value, "range", answer.numericGrammar);
+      const parsed = interpretNumeric(response.value, "range", answer.numericGrammar, locale);
       return parsed.status === "valid" && parsed.value !== null && Math.abs(parsed.value - answer.target) <= answer.tolerance ? "correct" : "incorrect";
     }
     case "values": {

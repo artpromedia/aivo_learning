@@ -11,6 +11,8 @@ BCP-47 tables. Before this package those existed in **eight** drifting copies.
 |---|---|---|
 | `@aivo/i18n-contract` | `SupportedLocale` + `LocaleDefinition` registry, validation, direction/RTL, fallback chain, BCP-47 normalization (`zh-TW`→`zh`, `pt-PT`→`pt`, …), `Accept-Language` negotiation, `resolveLocale` precedence, cookie/storage keys, namespace manifest, glossary (`DO_NOT_TRANSLATE`/`PROPER_NOUNS`/`glossaryViolations`), language-context types | **none** (RN-safe) |
 | `@aivo/i18n-contract/format` | Intl formatters: number, currency (minor-unit), percent, unit, date, time, relative time, list, plural category, `withLatinDigits` | none (Intl) |
+| `@aivo/i18n-contract/numerals` | Typed-answer numerals per locale (K-T3): decimal comma and thousands separators, Arabic-Indic / full-width / Devanagari digits, ambiguity; read in the EXPECTED answer's locale | none |
+| `@aivo/i18n-contract/response-language` | Deterministic check that a model reply is in the requested language (script + function words; documented limits) | none |
 | `@aivo/i18n-contract/schema` | Zod schemas for locale, user language preferences, org policy, the stable-error envelope | `zod` |
 | `@aivo/i18n-contract/locales.json` | the registry mirrored for non-TS consumers (Python `ai-svc`) | — |
 
@@ -28,7 +30,12 @@ BCP-47 tables. Before this package those existed in **eight** drifting copies.
 pnpm --filter @aivo/i18n-contract test      # unit tests (registry, BCP-47, negotiation, format)
 pnpm --filter @aivo/i18n-contract build     # tsc → dist
 pnpm --filter @aivo/i18n-contract gen:json  # regenerate locales.json from the TS registry
+pnpm --filter @aivo/i18n-contract eval:model-language   # model-language eval sets: DRY RUN by default
 ```
+
+The model-language evaluation sets (`evals/model-language/<locale>.json`) are machine-drafted
+and unreviewed. The runner never calls a model unless a person passes `--execute --endpoint`,
+writes results only outside the repository, and changes no locale certification record.
 
 Platform audit + gates that consume this contract: `pnpm i18n:audit` (see
 `docs/i18n/platform-i18n-audit.md`).

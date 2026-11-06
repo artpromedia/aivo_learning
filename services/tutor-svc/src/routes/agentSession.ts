@@ -25,6 +25,7 @@ import {
 } from "@aivo/db";
 import { refusalForLookup } from "../lib/instructional-context.js";
 import { createLogger } from "@aivo/observability";
+import { namedResponseLanguage } from "../lib/response-language.js";
 import { internalServiceHeaders } from "@aivo/security";
 import type { TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import {
@@ -1137,6 +1138,8 @@ export function registerAgentSessionRoutes(
           : undefined;
       },
       correlationId: String(request.id ?? ""),
+      // K-T3: the lesson's response language, when the turn names one.
+      responseLanguage: namedResponseLanguage(body),
       receipt: { source: "lesson_shell_step", eventId: verdict.eventId },
       // G07: server-resolved capture + the learner's own verified
       // authorization — score_pronunciation accepts nothing else.

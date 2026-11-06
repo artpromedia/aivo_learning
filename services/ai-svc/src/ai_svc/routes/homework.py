@@ -9,7 +9,7 @@ import os
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from ..routing import signals as routing_signals
 from ..routing.errors import HighImpactReviewQueued, SelfHostedUnavailable
@@ -44,6 +44,7 @@ from ..services.prompt_builder import (
     _build_language_directive,
     _effective_locale,
     build_tutor_system_prompt,
+    explicit_response_locale,
 )
 from ..services.quality_gate import run_quality_gate
 from ..services.responsible_ai_client import (
@@ -306,11 +307,19 @@ class HomeworkChatRequest(BaseModel):
     # turn would 503 with every aivo-* model up.
     max_tokens: PlaneOutputTokens = PLANE_MAX_OUTPUT_TOKENS
     locale: str | None = None
+    # K-T3: the lesson's response language; when it resolves it becomes the
+    # explicit `locale` for the turn. Absent: unchanged.
+    response_language: str | None = None
     # Four-area Discovery P04: the ONE per-subject instructional context resolved
     # fresh each turn. Feeds the readability gate, routing and the prompt block
     # (appended UNtruncated, unlike the persona). When homework_context reports
     # a stale adaptation, the original problems are used.
     instructional_context: dict | None = None
+
+    @model_validator(mode="after")
+    def _response_language_is_the_explicit_locale(self) -> "HomeworkChatRequest":
+        self.locale = explicit_response_locale(self.response_language, self.locale)
+        return self
 
 
 _HOMEWORK_AGENT_SYSTEM_PROMPT = """You are the AIVO Homework Helper — a patient, encouraging tutor that helps students work through their homework.

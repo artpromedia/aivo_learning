@@ -1,6 +1,8 @@
+import { isNonEnglishNumeralContext, parseLocaleNumeral } from "@aivo/i18n-contract/numerals";
+
 export type LocaleNumberResult =
   | { ok: true; value: number }
-  | { ok: false; reason: "empty" | "invalid" };
+  | { ok: false; reason: "empty" | "invalid" | "ambiguous" };
 
 function normalizeDigits(input: string): string {
   return Array.from(input, (char) => {
@@ -11,7 +13,8 @@ function normalizeDigits(input: string): string {
   }).join("");
 }
 
-export function parseLocaleNumber(input: string, locale = "en"): LocaleNumberResult {
+/** The original English (and unknown-locale) parse, unchanged. */
+function parseEnglishNumber(input: string, locale: string): LocaleNumberResult {
   const trimmed = input.trim();
   if (!trimmed) return { ok: false, reason: "empty" };
 
@@ -20,9 +23,9 @@ export function parseLocaleNumber(input: string, locale = "en"): LocaleNumberRes
   const group = parts.find((part) => part.type === "group")?.value;
   let normalized = normalizeDigits(trimmed)
     .replace(/[−﹣]/g, "-")
-    .replace(/[\u00a0\u202f]/g, " ")
-    .replace(/\u066c/g, "")
-    .replace(/\u066b/g, ".");
+    .replace(/[  ]/g, " ")
+    .replace(/٬/g, "")
+    .replace(/٫/g, ".");
 
   if (group) normalized = normalized.split(group).join("");
   if (decimal !== ".") normalized = normalized.split(decimal).join(".");
@@ -31,6 +34,24 @@ export function parseLocaleNumber(input: string, locale = "en"): LocaleNumberRes
   }
   const value = Number(normalized);
   return Number.isFinite(value) ? { ok: true, value } : { ok: false, reason: "invalid" };
+}
+
+/**
+ * Parse a number the learner typed. `locale` should be the lesson's
+ * instruction language (the language the expected answer is written in).
+ *
+ * English, and any tag that is not a supported non-English locale, keep the
+ * original parse. Other locales use the shared normaliser
+ * (`@aivo/i18n-contract/numerals`): decimal comma with real thousands
+ * separators (de, fr, es, pt), Arabic-Indic digits (ar), full-width digits
+ * (ja, zh) and Devanagari digits (hi). A lone grouping mark ("1.5" in de) is
+ * `ambiguous`, never a different number.
+ */
+export function parseLocaleNumber(input: string, locale = "en"): LocaleNumberResult {
+  if (!isNonEnglishNumeralContext({ answerLocale: locale })) return parseEnglishNumber(input, locale);
+  const read = parseLocaleNumeral(input, { answerLocale: locale });
+  if (read.status === "valid") return { ok: true, value: read.value };
+  return { ok: false, reason: read.status === "empty" ? "empty" : read.status === "ambiguous" ? "ambiguous" : "invalid" };
 }
 
 export function formatLocaleNumber(

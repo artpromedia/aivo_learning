@@ -23,6 +23,7 @@ import {
   type WordProblemStage,
   WORD_PROBLEM_STAGES,
 } from "./vocabulary.js";
+import type { NumeralLocaleContext } from "@aivo/i18n-contract/numerals";
 
 export interface WordProblemScore {
   verdicts: RawDimensionVerdict[];
@@ -74,7 +75,17 @@ function barMatches(expected: BarModel, got: BarModel, answer: number | null): b
   return false;
 }
 
-export function scoreWordProblem(payload: WordProblemPayload, key: WordProblemKey, response: WordProblemResponse): WordProblemScore {
+/**
+ * `locale` (K-T3): the answer locale and the learner's response language. Only
+ * the learner's typed equations are read with it; the authored accepted forms
+ * stay canonical.
+ */
+export function scoreWordProblem(
+  payload: WordProblemPayload,
+  key: WordProblemKey,
+  response: WordProblemResponse,
+  locale?: NumeralLocaleContext,
+): WordProblemScore {
   const role = (d: WordProblemDimension): ConstructRole => key.roles[d] ?? DEFAULT_ROLE;
   const out: RawDimensionVerdict[] = [];
   let qualified = true;
@@ -128,7 +139,7 @@ export function scoreWordProblem(payload: WordProblemPayload, key: WordProblemKe
     let code: string | null = "relationship.not_matching";
     let decided = false;
     if (r.equations?.length) {
-      const learner = canonicalForm(r.equations);
+      const learner = canonicalForm(r.equations, locale);
       if (!learner) {
         status = "uncertain";
         code = null;

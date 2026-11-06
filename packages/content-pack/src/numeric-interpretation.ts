@@ -1,3 +1,15 @@
+import {
+  foldDigitScripts,
+  foldNumeralInput,
+  isNonEnglishNumeralContext,
+  numeralConventionFor,
+  parseLocaleNumeral,
+  type NumeralDigitScript,
+  type NumeralLocaleContext,
+} from "@aivo/i18n-contract/numerals";
+
+export type { NumeralLocaleContext } from "@aivo/i18n-contract/numerals";
+
 /** N1: whole-response, item-owned numeric grammar. Never infer grammar from UI locale. */
 export const NUMERIC_INTERPRETATION_VERSION =
   "numeric-interpretation/v1" as const;
@@ -22,31 +34,52 @@ export interface NumericInterpretation {
   reason: string;
   value: number | null;
   unit: string | null;
+  /**
+   * K-T3: the answer locale the response was read in. Present only when a
+   * non-English language input was given; English interpretations are
+   * unchanged and carry no `locale`.
+   */
+  locale?: string;
 }
 
 const DEFAULT_GRAMMAR: NumericGrammar = { version: "numeric/v1", decimal: "." };
 const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Approved digits: ASCII, Arabic-Indic, Eastern Arabic-Indic and full-width. */
-function normalize(raw: string): string {
-  return raw
-    .replace(/[٠-٩۰-۹０-９]/g, (c) => {
-      const n = c.charCodeAt(0);
-      return String(
-        n >= 0xff10 ? n - 0xff10 : n >= 0x06f0 ? n - 0x06f0 : n - 0x0660,
-      );
-    })
+/** Approved digits in every item: ASCII, Arabic-Indic, Eastern Arabic-Indic and full-width. */
+const APPROVED_DIGITS: readonly NumeralDigitScript[] = ["arab", "arabext", "fullwide"];
+
+/**
+ * Fold approved digits and sign/space variants. With a non-English language
+ * input (K-T3) the locale's own digits (Devanagari for `hi`), full-width IME
+ * punctuation and RTL bidi marks are folded first, through the shared
+ * normaliser; without one this is the original fold, character for character.
+ */
+function normalize(raw: string, locale?: NumeralLocaleContext): string {
+  const text = locale ? foldNumeralInput(raw, locale) : raw;
+  return foldDigitScripts(text, APPROVED_DIGITS)
     .replace(/−/g, "-")
     .replace(/[\u00a0\u202f]/g, " ")
     .trim();
 }
 
+/**
+ * Interpret a whole typed response against the item's numeric grammar.
+ *
+ * `locale` (K-T3) names the expected answer's locale and the learner's
+ * response language. With English or no locale the item grammar alone decides,
+ * exactly as before. With a non-English answer locale and NO authored grammar,
+ * separators are read in the answer locale through the shared normaliser
+ * (`@aivo/i18n-contract/numerals`); an authored grammar always wins.
+ */
 export function interpretNumeric(
   raw: number | string | undefined,
   construct: "count" | "range",
   supplied?: NumericGrammar,
+  locale?: NumeralLocaleContext,
 ): NumericInterpretation {
   const grammar = supplied ?? DEFAULT_GRAMMAR;
+  const localized = isNonEnglishNumeralContext(locale) ? locale : undefined;
+  const answerLocale = localized ? numeralConventionFor(localized.answerLocale).locale : undefined;
   const result = (
     status: NumericInterpretation["status"],
     reason: string,
@@ -60,6 +93,7 @@ export function interpretNumeric(
     reason,
     value,
     unit,
+    ...(answerLocale ? { locale: answerLocale } : {}),
   });
   if (
     grammar.version !== "numeric/v1" ||
@@ -87,7 +121,7 @@ export function interpretNumeric(
   }
   if (typeof raw !== "string" || !raw.trim()) return result("invalid", "empty");
   if (raw.length > 128) return result("unsupported", "representation_too_long");
-  let text = normalize(raw);
+  let text = normalize(raw, localized);
   let multiplier = 1;
   if (grammar.units?.length) {
     const matched = [...grammar.units]
@@ -131,6 +165,15 @@ export function interpretNumeric(
   }
   if (/[eE]/.test(text) && (!grammar.exponent || construct === "count"))
     return result("unsupported", "exponent_not_approved");
+  // K-T3: no authored grammar and a non-English answer locale — the answer
+  // locale's separators are read by the shared normaliser, and the canonical
+  // ASCII number then meets the same construct/precision rules below.
+  if (!supplied && localized && answerLocale !== "en") {
+    const read = parseLocaleNumeral(text, localized);
+    if (read.status === "ambiguous") return result("ambiguous", read.reason);
+    if (read.status !== "valid") return result("invalid", "malformed_number");
+    text = read.canonical;
+  }
   const grouping = grammar.grouping === "space" ? " " : grammar.grouping;
   // Unknown separators cannot be guessed as decimal points or stripped away.
   if (

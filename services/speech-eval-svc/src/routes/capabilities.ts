@@ -41,6 +41,41 @@ export function configuredLanguages(): string[] {
     .filter(Boolean);
 }
 
+/** Base language of a BCP-47 tag, lower-cased ("en-US" → "en"). */
+function baseLanguage(tag: string): string {
+  return tag.trim().toLowerCase().replace(/_/g, "-").split("-")[0] ?? "";
+}
+
+/**
+ * K-T3: may speech-therapy evaluation score this language? True when its base
+ * language is the base of a configured language, so every English tag a caller
+ * sends today (en, en-us, en-GB) keeps working while fr-FR is refused until a
+ * French evaluation exists and ops configures it.
+ */
+export function isEvaluationLanguageConfigured(tag: string): boolean {
+  const base = baseLanguage(tag);
+  return base !== "" && configuredLanguages().some((configured) => baseLanguage(configured) === base);
+}
+
+/**
+ * K-T3: what this service is for, stated on the wire. Speech-therapy
+ * evaluation (pronunciation/fluency scoring) stays limited to the configured
+ * languages above. A spoken answer in any other subject is NOT evaluated
+ * here: it goes to the general recogniser — the browser's Web Speech
+ * recogniser, or ai-svc `POST /api/ai/transcribe` — set to the lesson's
+ * response language by the capture policy (family-svc speech-capture-policy,
+ * enforced by ai-svc capture_upload_policy).
+ */
+export const SPEECH_EVAL_SCOPE = "speech_therapy_evaluation" as const;
+export const GENERAL_RECOGNITION = Object.freeze({
+  recognizer: "web-speech-or-ai-svc-transcribe",
+  route: "/api/ai/transcribe",
+  languageSource: "lesson.responseLanguage",
+  note:
+    "Spoken answers in other subjects use the general recogniser with the lesson's response language; " +
+    "this service's language list applies to speech-therapy evaluation only.",
+});
+
 export function registerCapabilitiesRoute(app: FastifyInstance, db: any | null = null) {
   app.get(
     "/api/speech-eval/capabilities",
@@ -94,6 +129,17 @@ export function registerCapabilitiesRoute(app: FastifyInstance, db: any | null =
                 },
               },
               languagesNote: { type: "string" },
+              scope: { type: "string", enum: [SPEECH_EVAL_SCOPE] },
+              generalRecognition: {
+                type: "object",
+                additionalProperties: true,
+                properties: {
+                  recognizer: { type: "string" },
+                  route: { type: "string" },
+                  languageSource: { type: "string" },
+                  note: { type: "string" },
+                },
+              },
               retention: {
                 type: "object",
                 required: ["audioPersisted", "ttlSeconds", "policy"],
@@ -185,6 +231,8 @@ export function registerCapabilitiesRoute(app: FastifyInstance, db: any | null =
         ...(capture ? { capture } : {}),
         languagesNote:
           "Only languages listed here are configured/evaluated; any other BCP-47 code is unsupported.",
+        scope: SPEECH_EVAL_SCOPE,
+        generalRecognition: GENERAL_RECOGNITION,
         retention: {
           audioPersisted: false,
           ttlSeconds: null,

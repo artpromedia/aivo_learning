@@ -13,6 +13,13 @@
  * number by a relationship the rubric does not accept.
  */
 
+import {
+  foldNumeralInput,
+  isNonEnglishNumeralContext,
+  parseLocaleNumeral,
+  type NumeralLocaleContext,
+} from "@aivo/i18n-contract/numerals";
+
 export type Expr =
   | { kind: "num"; value: number }
   | { kind: "unk" }
@@ -29,15 +36,32 @@ const UNKNOWN_SYMBOLS = new Set(["?", "□", "_", "▢", "◻"]);
 
 type Tok = { t: "num"; v: number } | { t: "op"; v: "+" | "-" | "*" | "/" } | { t: "lp" } | { t: "rp" } | { t: "eq" } | { t: "unk" } | { t: "x" };
 
-function tokenize(src: string): Tok[] {
+/** K-T3: one run of digits and separators, read in the answer locale. */
+const LOCALE_NUMBER_RUN = /^[0-9](?:[0-9.,٫٬]*[0-9])?/;
+
+function tokenize(src: string, locale?: NumeralLocaleContext): Tok[] {
   const out: Tok[] = [];
   let i = 0;
-  const s = src.trim();
+  // A non-English answer locale (K-T3): native digits are folded and each
+  // number is read by the shared normaliser ("2,5" in de). An unreadable
+  // number is a syntax error — the rubric records `uncertain`, never wrong.
+  const localized = isNonEnglishNumeralContext(locale);
+  const s = (localized ? foldNumeralInput(src, locale!) : src).trim();
   while (i < s.length) {
     const c = s[i];
     if (/\s/.test(c)) {
       i++;
       continue;
+    }
+    if (localized) {
+      const run = LOCALE_NUMBER_RUN.exec(s.slice(i));
+      if (run) {
+        const read = parseLocaleNumeral(run[0], locale!);
+        if (read.status !== "valid") throw new EquationSyntaxError(`unreadable number "${run[0]}"`);
+        out.push({ t: "num", v: read.value });
+        i += run[0].length;
+        continue;
+      }
     }
     const num = /^\d+(?:\.\d+)?/.exec(s.slice(i));
     if (num) {
@@ -116,9 +140,14 @@ class Parser {
   }
 }
 
-export function parseEquation(src: string): Equation {
+/**
+ * Parse one equation. `locale` (K-T3) reads the LEARNER's numbers in the
+ * answer locale; authored keys are never passed one (K-T1 never translates
+ * math, so accepted forms stay canonical ASCII).
+ */
+export function parseEquation(src: string, locale?: NumeralLocaleContext): Equation {
   if (src.length > 80) throw new EquationSyntaxError("too long");
-  return new Parser(tokenize(src)).parseEquation();
+  return new Parser(tokenize(src, locale)).parseEquation();
 }
 
 function countUnknowns(e: Expr): number {
@@ -213,8 +242,8 @@ export interface NumericRelationship {
  *     that is a bare number is treated as the learner's result and the
  *     relationship is read from the other side, with arithmeticHeld false.
  */
-export function readRelationship(src: string): NumericRelationship {
-  const eq = parseEquation(src);
+export function readRelationship(src: string, locale?: NumeralLocaleContext): NumericRelationship {
+  const eq = parseEquation(src, locale);
   const unknowns = countUnknowns(eq.left) + countUnknowns(eq.right);
   if (unknowns > 1) throw new EquationSyntaxError("more than one unknown");
   let numeric: Equation;
@@ -237,9 +266,9 @@ export function readRelationship(src: string): NumericRelationship {
 }
 
 /** Canonical multiset of a list of step equations; null if any fails to parse. */
-export function canonicalForm(equations: readonly string[]): string[] | null {
+export function canonicalForm(equations: readonly string[], locale?: NumeralLocaleContext): string[] | null {
   try {
-    return equations.map((e) => readRelationship(e).canonical).sort();
+    return equations.map((e) => readRelationship(e, locale).canonical).sort();
   } catch {
     return null;
   }

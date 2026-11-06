@@ -19,6 +19,7 @@
     "package.json"
   ],
   "dependencies": {
+    "@aivo/i18n-contract": "workspace:*",
     "@aivo/learner-ui": "workspace:*"
   },
   "scripts": {

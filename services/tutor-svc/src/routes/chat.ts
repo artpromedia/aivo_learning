@@ -4,6 +4,7 @@ import { TUTORS } from "@aivo/brand";
 import { tutorSessions, learners, resolveLearnerAccess } from "@aivo/db";
 import { internalServiceHeaders } from "@aivo/security";
 import { createLogger, recordSubjectBrainCall } from "@aivo/observability";
+import { checkReplyLanguage, namedResponseLanguage, responseLanguageField } from "../lib/response-language.js";
 import { resolveTenantIdForLearner } from "../lib/tenant.js";
 import {
   checkLearnerSessionAccess,
@@ -58,6 +59,7 @@ import {
 } from "./schemas.js";
 
 const logger = createLogger("tutor-svc.chat");
+const logReplyLanguage = (event: Record<string, unknown>) => logger.info("model_response_language", event);
 
 /**
  * Tutor SKU → subject-brain-svc subject key.
@@ -502,6 +504,8 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
       const { sessionId } = request.params as any;
       const { message, locale } = request.body as any;
       if (!message) return reply.code(400).send({ error: "message required" });
+      // K-T3: the lesson's response language, when the request names one.
+      const responseLanguage = namedResponseLanguage(request.body);
 
       const [session] = await db
         .select()
@@ -670,6 +674,7 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
             instructional_context: instructionalContext,
             messages: chatMessages,
             locale: typeof locale === "string" && locale ? locale : undefined,
+            ...responseLanguageField(responseLanguage),
             // BX07 contract item 3.
             rung,
             hint_count: hintCount,
@@ -681,6 +686,7 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
         }
 
         const data = await res.json();
+        checkReplyLanguage(logReplyLanguage, "tutor_chat", responseLanguage, data?.response);
 
         // Responsible-AI evaluation. A `allowed: false` verdict is ENFORCED:
         // the flagged reply is replaced with the deterministic safe line

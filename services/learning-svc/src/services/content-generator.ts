@@ -86,6 +86,10 @@ export async function generateLessonContent(params: {
    * pre-generation job, eval lanes). Omitted — every learner-bound call —
    * means ai-svc declares the restrictive real_learner class to the plane. */
   trafficDataClass?: "synthetic";
+  /** K-T3: the lesson's response language. Callers pass it only when it is not
+   * English, so an English request stays byte-identical to today. ai-svc writes
+   * the content in it ("Written entirely in …"). */
+  responseLanguage?: string;
 }): Promise<{
   content: string;
   model: string;
@@ -110,6 +114,7 @@ export async function generateLessonContent(params: {
       ...(params.masteryTrend !== undefined ? { mastery_trend: params.masteryTrend } : {}),
       ...(params.curriculumContext ? { curriculum_context: params.curriculumContext } : {}),
       ...(params.trafficDataClass ? { traffic_data_class: params.trafficDataClass } : {}),
+      ...(params.responseLanguage ? { response_language: params.responseLanguage } : {}),
     }),
   });
 
@@ -135,6 +140,8 @@ export async function chatWithTutor(params: {
   functioningLevel: string;
   brainContext: Record<string, unknown>;
   messages: Array<{ role: string; content: string }>;
+  /** K-T3: the lesson's response language, when the caller has one. */
+  responseLanguage?: string;
 }): Promise<{
   response: string;
   model: string;
@@ -150,6 +157,7 @@ export async function chatWithTutor(params: {
       functioning_level: params.functioningLevel,
       brain_context: params.brainContext,
       messages: params.messages,
+      ...(params.responseLanguage ? { response_language: params.responseLanguage } : {}),
     }),
   });
 

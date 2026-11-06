@@ -68,6 +68,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aivo/i18n-contract": "workspace:*",
     "@aivo/skill-graphs": "workspace:*",
     "zod": "^3.24.1"
   },

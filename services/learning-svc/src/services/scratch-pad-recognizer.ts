@@ -28,6 +28,13 @@ export interface RecognizeSnapshotInput {
   learnerId: string;
   subjectId?: string;
   prompt?: string;
+  /**
+   * K-T3: the expected answer's locale and the learner's response language,
+   * passed to the shared local recognizer. Scratch-pad sessions record no
+   * lesson language yet, so the routes pass none (English match, unchanged).
+   */
+  answerLocale?: string | null;
+  inputLocale?: string | null;
 }
 
 export interface RecognizeSnapshotOutput {
@@ -99,6 +106,8 @@ export async function recognizeSnapshot(
     recognitionType: input.recognitionType,
     snapshot: input.snapshot,
     expected: input.expected,
+    ...(input.answerLocale ? { answerLocale: input.answerLocale } : {}),
+    ...(input.inputLocale ? { inputLocale: input.inputLocale } : {}),
   });
   // Math ink (no typed content) gets a chance at the real recognizer.
   if (input.recognitionType === "math_expression" && local.inkFallback) {
