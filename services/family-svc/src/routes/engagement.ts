@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { eq, and, gte, desc } from "drizzle-orm";
-import { learnerStreaks, learnerBadges, learnerMilestones, brainStates, lessonSessions, parentAssessments } from "@aivo/db";
+import { learnerStreaks, learnerBadges, learnerMilestones, brainStates, lessonSessions, parentAssessments, learners } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
 import {
   authorizeLearnerRead,
@@ -9,6 +9,7 @@ import {
 } from "../lib/learner-read-access.js";
 import { deriveBrainProfile } from "../lib/derive-brain-profile.js";
 import { normalizeMasteryPct } from "../lib/mastery.js";
+import { parentPlacementDeferral } from "../lib/placement-deferral.js";
 import {
   getLearnersByLearnerIdEngagementSchema,
   getLearnersByLearnerIdMasterySchema,
@@ -369,11 +370,17 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
     if (!decision.allow) {
       return reply.code(403).send({ error: "Access denied", code: decision.reason });
     }
-    const [engagement, mastery, lessonRuns] = await Promise.all([
+    const [engagement, mastery, lessonRuns, learnerRow] = await Promise.all([
       loadEngagement(db, learnerId),
       loadMastery(db, learnerId),
       loadLessonRuns(db, learnerId),
+      db.select({ curriculumAlignment: learners.curriculumAlignment }).from(learners).where(eq(learners.id, learnerId)).limit(1),
     ]);
-    return { engagement, mastery, lessonRuns };
+    // Placement deferral (docs/onboarding/part-b-frontend-requests.md item 3):
+    // learning-svc's marker on the learner row, read-only, so the parent home
+    // can say lessons begin at the start of the enrolled grade while the
+    // level check becomes available. Null when no (valid) marker is on file.
+    const placementDeferral = parentPlacementDeferral(learnerRow[0]?.curriculumAlignment);
+    return { engagement, mastery, lessonRuns, placementDeferral };
   });
 }

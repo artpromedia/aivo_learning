@@ -1003,7 +1003,9 @@
       "terms": "<termsLink>利用規約</termsLink>と<privacyLink>プライバシーポリシー</privacyLink>に同意します。",
       "guardianAttest": "私は 18 歳以上の親または法的保護者であり、家族のために Aivo を設定しています。",
       "childDataNote": "次に学習者についてお伺いします — その情報は Aivo の中に安全に保管され、あなたのサインインプロフィールには入りません。",
-      "cta": "続行"
+      "cta": "続行",
+      "confirmSaveError": "同意を記録できませんでした。データは失われていません。もう一度お試しください。",
+      "confirmFailed": "確認内容を保存できませんでした。もう一度お試しください。"
     },
     "context": {
       "multiTitle": "今日はどの立場でサインインしますか？",
@@ -1233,7 +1235,50 @@
       "gradeRequired": "続けるにはお子さまの学年を選んでください。",
       "iepUnsureTitle": "IEPや504プランとは？",
       "iepUnsureBody": "お子さまの学校が作成する書面の計画で、時間延長、静かな場所、読み上げなどの支援が記載されています。わからなくても大丈夫です。後から追加でき、ご確認いただくまで何も使われません。",
-      "iepYesNext": "ありがとうございます。IEPまたは504プランは公式記録のステップでアップロードでき、使用前にすべての内容をご確認いただけます。"
+      "iepYesNext": "ありがとうございます。IEPまたは504プランは公式記録のステップでアップロードでき、使用前にすべての内容をご確認いただけます。",
+      "dobLabel": "生年月日",
+      "dobWhy": "適切な学年の提案と年齢に応じた保護の適用に使います。ご本人と招待したご家族チームだけが見られます。",
+      "dobRequired": "お子さまの生年月日を入力してください。",
+      "dobFuture": "生年月日に未来の日付は指定できません。",
+      "dobTooYoung": "Aivoは2歳からの学習者をサポートします。",
+      "dobTooOld": "Aivoは22歳までの学習者をサポートします。",
+      "gradeFromDobHint": "上に生年月日と郵便番号を入力すると、学年を提案します。",
+      "suggestLoading": "お住まいの地域の入学基準日を確認しています…",
+      "suggestLikely": "{name}さんは今年度、{grade}の可能性が高いです。",
+      "suggestNearCutoff": "{name}さんの誕生日は地域の基準日に近いため、どちらの学年もあり得ます。1つ選んでください:",
+      "suggestCheckNote": "ご確認ください: 指定された地域の公的な基準日の情報がありません。",
+      "suggestDistrictNote": "州内の学区によって基準日が異なる場合があります。学校にご確認ください。",
+      "suggestTooYoung": "{name}さんは年少・年中の多くのお子さまより年下です。年少・年中から始めます。",
+      "suggestPastGrade12": "{name}さんは通常の学年を超えています。12年生の内容か、移行トラックを選んでください。",
+      "transitionTrack": "移行(18〜22歳)",
+      "transitionNote": "レッスンは12年生の内容を使います。次のアセスメントで合った目標を設定できます。",
+      "suggestConfirm": "{grade}で確定",
+      "suggestConfirmed": "{grade} ✓",
+      "suggestChange": "変更",
+      "useSuggested": "提案された学年を使う({grade})",
+      "overrideNote": "生年月日から推定される学年とは少し異なりますが、問題ありません。{name}さんのことはあなたが一番よく知っています。",
+      "yourLearner": "お子さま",
+      "dobDay": "日",
+      "dobMonth": "月",
+      "dobYear": "年",
+      "dobDayPlaceholder": "日",
+      "dobYearPlaceholder": "年",
+      "dobMonthPlaceholder": "月を選択",
+      "dobInvalid": "日付を確認してください。過去の実在する日付である必要があります。",
+      "gradeAfterDob": "生年月日とお住まいの地域を入力すると、学年を提案します。",
+      "gradeSuggestionLoading": "通常の学年を確認しています…",
+      "gradeSuggestion": "{name}さんは今年度（{schoolYear}）、{grade}の可能性が高いです。",
+      "gradeConfirm": "はい、合っています",
+      "gradeChange": "学年を変更",
+      "gradeNearCutoff": "{name}さんの誕生日は入学基準日に近いため、どちらの学年の可能性もあります。正しい学年を選んでください。",
+      "gradeCheckNote": "ご確認ください。お近くの学校では誕生日の基準日が異なる場合があります。",
+      "gradeTooYoungNote": "{name}さんはプレKの多くの子どもより年下です。それでもプレKから始められます。",
+      "gradePastTwelveNote": "{name}さんは通常の12年生の年齢を超えています。12年生が提供している最も近い学年です。",
+      "gradeFarNote": "大丈夫です。年齢から想定される学年と違う学年の子どもはたくさんいます。",
+      "gradeSuggestionFailed": "現在、学年を提案できませんでした。{name}さんの学年を選んでください。",
+      "gradeBackToSuggestion": "提案された学年を使う（{grade}）",
+      "correctionsNotApplied": "{name}さんを追加しましたが、最新の変更は保存されませんでした。",
+      "correctionsFix": "{name}さんの情報を確認"
     },
     "assessment": {
       "sections": {
@@ -1723,7 +1768,8 @@
       "summaryFirstPaidNote": "— 有料学習者 {position}",
       "summaryDiscountAuto": "ご家庭内の順位に応じて自動適用",
       "summaryTotalLabel": "ご家庭の毎月の合計",
-      "ladderBody": "{name} は 1 人の学習者・1 つのサブスクリプションです。あとから学習者を追加すると、それぞれ自分のプラン料金から自動的にさらにお得になります："
+      "ladderBody": "{name} は 1 人の学習者・1 つのサブスクリプションです。あとから学習者を追加すると、それぞれ自分のプラン料金から自動的にさらにお得になります：",
+      "freeErrContinueNote": "プランが確定していなくても、このまま続けられます。プランはあとで「設定 → お支払い」で選べます。"
     },
     "school": {
       "title": "{name}さんはどちらの学校に通っていますか？",
@@ -1855,7 +1901,8 @@
       "preparationRunning": "このレッスンを準備しています",
       "preparationReady": "このレッスンを利用できます",
       "preparationFailed": "このレッスンを準備できませんでした",
-      "preparationOutdated": "このレッスンの設定を更新する必要があります"
+      "preparationOutdated": "このレッスンの設定を更新する必要があります",
+      "placementDeferred": "今はあなたの学年から始めます。ぴったりのレベルはあとで見つけます"
     },
     "topicIntake": {
       "title": "何を学びたい？",
@@ -3599,7 +3646,10 @@
       "savedWorkBack": "ステージにる",
       "savedWorkKeepSaved": "あなたのはされています。",
       "savedWorkTryUpdated": "あなたのはされています。されたレッスンをすことができます。",
-      "savedWorkTeacherReview": "あなたのはされています。がします。"
+      "savedWorkTeacherReview": "あなたのはされています。がします。",
+      "placementDeferred": {
+        "note": "まずはここから始めよう。ぴったりのレベルはもう少しあとで見つけるよ。"
+      }
     },
     "scratchPad": {
       "toolbarLabel": "描画ツール",
@@ -4761,7 +4811,26 @@
       "greetingMorningNoName": "おはようございます",
       "greetingAfternoonNoName": "こんにちは",
       "greetingEveningNoName": "こんばんは",
-      "aLearner": "学習者"
+      "aLearner": "学習者",
+      "gradeConfirm": {
+        "title": "{name}さんのかんたん確認",
+        "bodyDob": "{name}さんの生年月日を追加し、学年を確認してください。適切なレベルの提案と年齢に応じた保護に役立ちます。レッスンはそのまま続きます。",
+        "bodyGrade": "今年度の{name}さんの学年をご確認ください。レッスンはそのまま続きます。",
+        "gradePlaceholder": "学年を選択",
+        "save": "保存",
+        "saving": "保存中…",
+        "later": "あとで",
+        "error": "保存できませんでした。もう一度お試しください。"
+      },
+      "learnerDetails": {
+        "dobTitle": "{name}さんの生年月日を追加",
+        "gradeTitle": "{name}さんの学年を確認",
+        "dobBody": "正しい学年の提案に使います。ご家族の中だけで管理されます。",
+        "gradeBody": "レッスンを{name}さんのクラスの学習内容に合わせるため、学年を確認してください。",
+        "dobCta": "生年月日を追加",
+        "gradeCta": "学年を確認",
+        "later": "今はしない"
+      }
     },
     "learnerProfile": {
       "activeLearning": "アクティブな学習",
@@ -4941,13 +5010,19 @@
       },
       "edit": {
         "error": "保存できませんでした。もう一度お試しください。",
-        "gradeLabel": "学年帯",
+        "gradeLabel": "学年",
         "nameLabel": "名",
         "nameRequired": "名前を入力してください。",
         "save": "変更を保存",
         "saving": "保存中…",
-        "subtitle": "学習者の名前または学年帯を更新します。",
-        "title": "プロフィールを編集"
+        "subtitle": "お子さまの名前、生年月日、学年を更新します。",
+        "title": "プロフィールを編集",
+        "dobMissing": "生年月日を追加すると、適切な学年の提案と年齢に応じた保護の適用ができます。",
+        "dobOnFile": "生年月日は登録済みです。修正する場合のみ日付を入力してください。",
+        "gradeConfirmHint": "学年をご確認ください。以前の設定から引き継がれています。",
+        "dateRefused": "この生年月日は受け付けられませんでした。確認してもう一度お試しください。",
+        "gradeRefused": "この学年は受け付けられませんでした。一覧から選んでください。",
+        "dobKeep": "登録済みの生年月日を使う場合は空欄のままにしてください。"
       },
       "editProfile": "プロフィールを編集",
       "gradebook": {
@@ -5223,7 +5298,8 @@
       "amendedToastNoValue": "修正が承認され、{learner}さんのプランに適用されました",
       "open": "開く: {text}",
       "notice": "お知らせ",
-      "markReadFailed": "既読にできませんでした"
+      "markReadFailed": "既読にできませんでした",
+      "changeGrade": "学年を変更"
     },
     "privacy": {
       "active": "有効",
@@ -9024,7 +9100,12 @@
       "cancel": "キャンセル",
       "empty": "アダプティブ課題はまだありません。",
       "withdrawn": "取り下げ済み",
-      "changedBy": "変更者：{teacher}"
+      "changedBy": "変更者：{teacher}",
+      "errors": {
+        "conflict": "この課題は開いた後に変更されました。再読み込みしてからやり直してください。",
+        "notFound": "この課題は利用できなくなりました。",
+        "generic": "変更を保存できませんでした。もう一度お試しください。"
+      }
     },
     "reviewQueue": {
       "title": "レビュー待ちの回答",
@@ -17864,7 +17945,13 @@
       "objectivesCount": "学習目標 {count} 件",
       "previousVersionHint": "前のバージョン {title} を再公開してロールバックできます。",
       "noDistrictIds": "このテナントの学習者には、まだ学区の識別情報が見つかりません。",
-      "unassignedSchool": "学校なし"
+      "unassignedSchool": "学校なし",
+      "assignStatus": {
+        "active": "有効",
+        "scheduled": "予約済み",
+        "ended": "終了",
+        "unknown": "不明"
+      }
     },
     "baselinePolicies": {
       "title": "ベースラインポリシー",
@@ -28835,7 +28922,12 @@
         "accommodationNote": "常にオンで、支援として数えられないもの：{list}。",
         "supportedNote": "支援ありとして数え、自力には数えません。",
         "uncertain": "まだ不確か",
-        "noneUncertain": "このレッスンで不確かとされたものはありません。"
+        "noneUncertain": "このレッスンで不確かとされたものはありません。",
+        "uncertainReason": {
+          "regressed": "後のより弱い結果により確度が下がりました — AIVO は依拠する前に再確認します",
+          "fewObservations": "ポリシーが必要とする観察数に達していません",
+          "mixed": "結果にばらつきがあります。自力で解く問題がさらに必要です"
+        }
       },
       "next": {
         "heading": "Aivoが次に変えること — とその理由",
@@ -28903,7 +28995,8 @@
           "approved": "承認済みの問題",
           "notApproved": "承認されたカリキュラムではありません（状態：{status}）"
         },
-        "note": "サーバーが保存した解答記録にもとづきます。正しい形を選べることと、新しい文で使えることは同じではありません。これは診断ではなく、これだけで計画が変わることはありません。"
+        "note": "サーバーが保存した解答記録にもとづきます。正しい形を選べることと、新しい文で使えることは同じではありません。これは診断ではなく、これだけで計画が変わることはありません。",
+        "unknown": "不明"
       },
       "lasting": {
         "heading": "定着 vs. 完了",
@@ -29912,6 +30005,24 @@
       "availabilityStatuses": {
         "available": "対応可能",
         "on_leave": "休暇中"
+      },
+      "eventKinds": {
+        "created": "ケース作成",
+        "assigned": "割り当て",
+        "reassigned": "再割り当て",
+        "deadline_set": "レビュー期限設定",
+        "acknowledged": "確認済み",
+        "action_recorded": "対応を記録",
+        "outcome_recorded": "結果を記録",
+        "handoff": "引き継ぎ",
+        "escalated": "エスカレーション",
+        "resolved": "解決",
+        "closed": "クローズ",
+        "reopened": "再オープン",
+        "reviewer_unavailable": "レビュー担当者不在",
+        "safe_policy_applied": "セーフポリシー適用",
+        "signal_merged": "シグナル統合",
+        "unknown": "ケースイベント"
       }
     },
     "title": "サポートケース",
@@ -30739,7 +30850,20 @@
         "stale": "古い情報の可能性があります",
         "unavailable": "判断するには情報が不足しています"
       },
-      "classLiveTitle": "クラスの授業中です"
+      "classLiveTitle": "クラスの授業中です",
+      "assignmentStatusValues": {
+        "active": "有効",
+        "withdrawn": "取り下げ済み",
+        "archived": "アーカイブ済み",
+        "unknown": "不明"
+      },
+      "recommendationReasons": {
+        "consecutive_incorrect_checks": "連続して複数のチェックが不正解でした。",
+        "did_not_join": "この学習者はこのセッションに参加しませんでした。",
+        "evidence_backed_misconception": "証拠は共通の誤解を示しています。",
+        "no_check_in_evidence": "チェックで懸念は見つかりませんでした。",
+        "unknown": "このセッションの証拠に基づきます。"
+      }
     },
     "offline": {
       "title": "ダウンロードできるレッスン",

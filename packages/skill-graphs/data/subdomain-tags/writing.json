@@ -1,0 +1,26 @@
+{
+  "kind": "aivo.k12-subdomain-tags/1",
+  "subject": "writing",
+  "tags": {
+    "ccss.writing.1.w.2": { "subDomain": "informative" },
+    "ccss.writing.1.w.5": { "subDomain": "revision" },
+    "ccss.writing.10.w.2": { "subDomain": "informative" },
+    "ccss.writing.11.w.5": { "subDomain": "revision" },
+    "ccss.writing.12.w.8": { "subDomain": "research" },
+    "ccss.writing.2.w.1": { "subDomain": "opinion-argument" },
+    "ccss.writing.2.w.3": { "subDomain": "narrative" },
+    "ccss.writing.3.w.4": { "subDomain": "revision" },
+    "ccss.writing.4.w.2": { "subDomain": "informative" },
+    "ccss.writing.4.w.5": { "subDomain": "revision" },
+    "ccss.writing.5.w.1": { "subDomain": "opinion-argument" },
+    "ccss.writing.6.w.2": { "subDomain": "informative" },
+    "ccss.writing.6.w.9": { "subDomain": "research" },
+    "ccss.writing.7.w.1": { "subDomain": "opinion-argument" },
+    "ccss.writing.8.w.4": { "subDomain": "revision" },
+    "ccss.writing.8.w.5": { "subDomain": "revision" },
+    "ccss.writing.9.w.1": { "subDomain": "opinion-argument" },
+    "ccss.writing.k.w.1": { "subDomain": "opinion-argument" },
+    "ccss.writing.k.w.3": { "subDomain": "narrative" },
+    "prek.writing.make-a-mark": { "subDomain": "handwriting-transcription", "needsReview": true }
+  }
+}

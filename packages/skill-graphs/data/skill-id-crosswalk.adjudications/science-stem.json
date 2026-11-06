@@ -1,0 +1,410 @@
+{
+  "kind": "aivo.skill-id-crosswalk-adjudications/1",
+  "entries": {
+    "ngss.HS-ESS2-4.g10": {
+      "graphId": "ngss.hs-ess2-4",
+      "confidence": "high",
+      "evidence": "NGSS code HS-ESS2-4 unique in catalogue; gradeBand 10 matches .g10 suffix; climate-system model skill."
+    },
+    "ngss.HS-ESS3-6.g12": {
+      "graphId": "ngss.hs-ess3-6",
+      "confidence": "high",
+      "evidence": "NGSS code HS-ESS3-6 unique in catalogue; gradeBand 12 matches .g12; computational Earth-systems skill."
+    },
+    "ngss.HS-ETS1-4.g12": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders ngss.hs-ets1-4 and ngss.hs-ets1-4.stem: both carry HS-ETS1-4 at gradeBand 12 with near-identical computer-simulation summaries; id shape (no .stem) slightly favors ngss.hs-ets1-4."
+    },
+    "ngss.HS-LS1-1.g9": {
+      "graphId": "ngss.hs-ls1-1",
+      "confidence": "high",
+      "evidence": "NGSS code HS-LS1-1 unique in catalogue; gradeBand 9 matches .g9; DNA-to-proteins skill."
+    },
+    "ngss.HS-LS2-4.g10": {
+      "graphId": "ngss.hs-ls2-4",
+      "confidence": "high",
+      "evidence": "NGSS code HS-LS2-4 unique in catalogue; gradeBand 10 matches .g10; ecosystem matter/energy math."
+    },
+    "ngss.HS-LS3-2.g11": {
+      "graphId": "ngss.hs-ls3-2",
+      "confidence": "high",
+      "evidence": "NGSS code HS-LS3-2 unique in catalogue; gradeBand 11 matches .g11; causes of genetic variation."
+    },
+    "ngss.HS-LS4-2.g11": {
+      "graphId": "ngss.hs-ls4-2",
+      "confidence": "high",
+      "evidence": "NGSS code HS-LS4-2 unique in catalogue; gradeBand 11 matches .g11; natural-selection explanation."
+    },
+    "ngss.HS-PS1-1.g9": {
+      "graphId": "ngss.hs-ps1-1",
+      "confidence": "high",
+      "evidence": "NGSS code HS-PS1-1 unique in catalogue; gradeBand 9 matches .g9; periodic-table property prediction."
+    },
+    "ngss.HS-PS1-7.g10": {
+      "graphId": "ngss.hs-ps1-7",
+      "confidence": "high",
+      "evidence": "NGSS code HS-PS1-7 unique in catalogue; gradeBand 10 matches .g10; conservation-of-mass mathematics."
+    },
+    "ngss.HS-PS1-8.g12": {
+      "graphId": "ngss.hs-ps1-8",
+      "confidence": "high",
+      "evidence": "NGSS code HS-PS1-8 unique in catalogue; gradeBand 12 matches .g12; fission/fusion/decay models."
+    },
+    "ngss.HS-PS2-1.g9": {
+      "graphId": "ngss.hs-ps2-1",
+      "confidence": "high",
+      "evidence": "NGSS code HS-PS2-1 unique in catalogue; gradeBand 9 matches .g9; Newton's second law analysis."
+    },
+    "ngss.HS-PS4-1.g11": {
+      "graphId": "ngss.hs-ps4-1",
+      "confidence": "high",
+      "evidence": "NGSS code HS-PS4-1 unique in catalogue; gradeBand 11 matches .g11; wave-equation skill."
+    },
+    "science.animal-structures.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Grade-1 catalogue science is only the 1-PS4 sound/light cluster; animal structures (1-LS1-1) absent."
+    },
+    "science.atomic-structure.10": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ngss.hs-ps1-1 (periodic-table prediction from electron patterns) is topically adjacent but gradeBand 9 vs source grade 10, and it describes property prediction, not atomic structure itself."
+    },
+    "science.cell-biology.9": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Two grade-9 contenders both fit the broad topic: ngss.hs-ls1-1 (DNA determines proteins in specialized cells) and ngss.hs-ls1-5 (photosynthesis); neither alone covers 'cell biology'."
+    },
+    "science.cells.6": {
+      "graphId": "ngss.ms-ls1-1.g6",
+      "confidence": "high",
+      "evidence": "Grade 6 exact; 'Cells are the building blocks of life' (MS-LS1-1) matches topic cells."
+    },
+    "science.cells.7": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ngss.ms-ls1-1.g6 is the same cells skill but gradeBand 6 vs source grade 7; no grade-7 cells skill exists."
+    },
+    "science.chemical-bonding.10": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No bonding skill in catalogue (HS-PS1-2/HS-PS1-3 absent); grade-10 chemistry is hs-ps1-7 conservation of mass, a different skill."
+    },
+    "science.chemical-reactions.8": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No grade-8 chemistry skill (MS-PS1-2/MS-PS1-5 absent); nearest hs-ps1-7 is grade 10 and narrower (conservation-of-mass math)."
+    },
+    "science.conservation-of-matter.5": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Grade-5 cluster 5-PS1 exists but catalogue's ngss.5-ps1-1 is the particle model (5-PS1-1), not conservation of matter (5-PS1-2, absent)."
+    },
+    "science.earth-changes.2": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Grade-2 catalogue science is only the 2-PS1 materials cluster; Earth changes (2-ESS1/2-ESS2) absent."
+    },
+    "science.earth-processes.7": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No middle-school Earth-processes skill (MS-ESS2 absent); grade-7 catalogue science is ecosystems and forces."
+    },
+    "science.ecology.9": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ngss.hs-ls2-4 (ecosystem matter/energy flow) fits the topic but gradeBand 10 vs source grade 9."
+    },
+    "science.ecosystems.5": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Grade-5 ecosystems (5-LS2-1) absent; grade-5 catalogue science is stars (5-ess1-1) and particle model (5-ps1-1)."
+    },
+    "science.ecosystems.7": {
+      "graphId": "ngss.ms-ls2-4.g7",
+      "confidence": "medium",
+      "evidence": "Grade 7 exact; 'Ecosystem disruption' (MS-LS2-4) is the catalogue's only grade-7 ecosystems skill; label is a facet of the topic."
+    },
+    "science.electricity.12": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No electricity/circuits skill at any grade in the catalogue."
+    },
+    "science.electromagnetism.12": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No electromagnetism skill; ngss.hs-ps4-1 covers the wave equation at grade 11, a different skill and grade."
+    },
+    "science.energy-in-organisms.9": {
+      "graphId": "ngss.hs-ls1-5",
+      "confidence": "medium",
+      "evidence": "Grade 9 exact; 'Model photosynthesis as energy capture' (HS-LS1-5) is the grade-9 energy-in-organisms skill; respiration side (HS-LS1-7) absent."
+    },
+    "science.energy.11": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ngss.hs-ps3-1 (quantify energy in a closed system) is the next energy skill in the progression but gradeBand 10 vs source grade 11."
+    },
+    "science.energy.4": {
+      "graphId": "ngss.4-ps3-1",
+      "confidence": "high",
+      "evidence": "Grade 4 exact; 'Energy and motion' (4-PS3-1) matches topic energy."
+    },
+    "science.equilibrium.11": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No equilibrium skill (HS-PS1-6 absent); grade-11 catalogue science is climate evidence, genetics, evolution, and waves."
+    },
+    "science.forces.7": {
+      "graphId": "ngss.ms-ps2-2.g7",
+      "confidence": "high",
+      "evidence": "Grade 7 exact; 'Forces between interacting objects' (MS-PS2-2) matches topic forces."
+    },
+    "science.fossils.3": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Fossils (3-LS4-1) absent; grade-3 catalogue science is life cycles and balanced/unbalanced forces."
+    },
+    "science.genetics.9": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders: ngss.hs-ls3-2 (genetic variation, the heredity skill, but gradeBand 11) and ngss.hs-ls1-1 (grade 9 but molecular DNA-to-protein, not heredity)."
+    },
+    "science.heredity.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Grade-1 heredity (1-LS3-1) absent; grade-1 catalogue science is only the 1-PS4 sound/light cluster."
+    },
+    "science.heredity.8": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No middle-school heredity skill (MS-LS3 absent); ngss.hs-ls3-2 is grade 11, the wrong band for a grade-8 item."
+    },
+    "science.kinematics.11": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No kinematics skill; ngss.hs-ps2-1 (grade 9) is Newton's-law dynamics and ngss.hs-ps4-1 (grade 11) is waves."
+    },
+    "science.life-cycles.3": {
+      "graphId": "ngss.3-ls1-1",
+      "confidence": "high",
+      "evidence": "Grade 3 exact; 'Life cycles of organisms' (3-LS1-1) matches topic."
+    },
+    "science.lifecycle.3": {
+      "graphId": "ngss.3-ls1-1",
+      "confidence": "high",
+      "evidence": "Grade 3 exact; v1 alias of life-cycles.3; 'Life cycles of organisms' (3-LS1-1)."
+    },
+    "science.light-vision.4": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Grade-4 light/vision (4-PS4-2) absent; grade-1 light skills (1-ps4-2/3) are a different band and depth."
+    },
+    "science.light.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Two grade-1 light contenders both fit: ngss.1-ps4-2 (light needed to see objects) and ngss.1-ps4-3 (light passes through, around, or off materials)."
+    },
+    "science.magnets.3": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Magnets (3-PS2-3/3-PS2-4) absent; grade-3 forces skill 3-ps2-1 covers balanced/unbalanced forces, not magnetism."
+    },
+    "science.matter.5": {
+      "graphId": "ngss.5-ps1-1",
+      "confidence": "medium",
+      "evidence": "Grade 5 exact; 'Particle model of matter' (5-PS1-1) is the catalogue's grade-5 matter skill; generic topic mapped to its core skill (conservation-of-matter.5 handled separately)."
+    },
+    "science.matter.8": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No grade-8 matter skill; matter skills exist only at grades 2 (2-ps1-*), 5 (5-ps1-1) and 6 (ms-ps1-1.g6), the wrong grades for a grade-8 item."
+    },
+    "science.momentum.12": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Momentum (HS-PS2-2) absent; grade-12 catalogue physics is nuclear processes (hs-ps1-8)."
+    },
+    "science.newtons-laws.11": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ngss.hs-ps2-1 ('Analyze motion using Newton's second law') is the exact topic but gradeBand 9 vs source grade 11."
+    },
+    "science.particle-model.6": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders: ngss.ms-ps1-1.g6 (grade 6, molecular models of substances) and ngss.5-ps1-1 (label exactly 'Particle model of matter' but grade 5)."
+    },
+    "science.periodic-table.10": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ngss.hs-ps1-1 ('Use the periodic table to predict properties') is the exact topic but gradeBand 9 vs source grade 10."
+    },
+    "science.photosynthesis.6": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Middle-school photosynthesis (MS-LS1-6) absent; the only photosynthesis skill is ngss.hs-ls1-5 at grade 9, the wrong band for a grade-6 item."
+    },
+    "science.plant-needs.2": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Plant needs (2-LS2-1) absent; grade-2 catalogue science is only the 2-PS1 materials cluster."
+    },
+    "science.plant-structures.4": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Plant structures (4-LS1-1) absent; grade-4 catalogue science is weathering (4-ess2-1) and energy (4-ps3-1)."
+    },
+    "science.plate-tectonics.8": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Plate tectonics (MS-ESS2-3) absent; grade-8 Earth skill ms-ess1-1.g8 is the Earth-Sun-Moon system, a different skill."
+    },
+    "science.seed-dispersal.2": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Seed dispersal (2-LS2-2) absent; grade-2 catalogue science is only the 2-PS1 materials cluster."
+    },
+    "science.space-patterns.1": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Sky patterns (1-ESS1-1) absent; grade-1 catalogue science is only the 1-PS4 sound/light cluster."
+    },
+    "science.stars.5": {
+      "graphId": "ngss.5-ess1-1",
+      "confidence": "high",
+      "evidence": "Grade 5 exact; 'Stars and the Sun' (5-ESS1-1) matches topic stars."
+    },
+    "science.states-of-matter.2": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Two grade-2 matter contenders partially fit: ngss.2-ps1-1 (classify materials by properties) and ngss.2-ps1-4 (reversible/irreversible heating-cooling); neither squarely describes solid/liquid/gas states."
+    },
+    "science.stoichiometry.10": {
+      "graphId": "ngss.hs-ps1-7",
+      "confidence": "high",
+      "evidence": "Grade 10 exact; HS-PS1-7 (mathematical representations of conservation of mass in reactions) is the stoichiometry performance expectation."
+    },
+    "science.water-cycle.6": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Water cycle (MS-ESS2-4) absent; grade-6 catalogue science is cells and molecular models."
+    },
+    "science.water-distribution.5": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Water distribution (5-ESS2-2) absent; grade-5 catalogue science is stars and particle model."
+    },
+    "science.waves.12": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ngss.hs-ps4-1 (apply the wave equation) is the exact topic but gradeBand 11 vs source grade 12."
+    },
+    "science.weather-climate.3": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Grade-3 weather/climate (3-ESS2) absent; grade-3 catalogue science is life cycles and forces."
+    },
+    "science.weathering-erosion.4": {
+      "graphId": "ngss.4-ess2-1",
+      "confidence": "high",
+      "evidence": "Grade 4 exact; label 'Weathering and erosion' (4-ESS2-1) matches the topic exactly."
+    },
+    "stem_engineering.1.ideate": {
+      "graphId": "ngss.engineering.1.ets1",
+      "confidence": "medium",
+      "evidence": "Grade 1 exact; sole grade-1 engineering skill; K-2-ETS1-2 'Sketch a solution' is the ideation step at this band."
+    },
+    "stem_engineering.10.decomposition": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders ngss.hs-ets1-2 and ngss.hs-ets1-2.stem: both HS-ETS1-2 at gradeBand 10 with near-identical decompose/break-down summaries."
+    },
+    "stem_engineering.10.systems": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No systems-thinking skill at grade 10; the hs-ets1-2 variants cover decomposition and hs-ets1-4 system simulation is grade 12."
+    },
+    "stem_engineering.11.impacts": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders ngss.hs-ets1-3 and ngss.hs-ets1-3.stem (duplicate HS-ETS1-3 evaluation skills at gradeBand 11 whose criteria include environmental impact); no standalone impacts skill."
+    },
+    "stem_engineering.11.tradeoffs": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders ngss.hs-ets1-3 and ngss.hs-ets1-3.stem: both HS-ETS1-3 at gradeBand 11, evaluating solutions against cost/safety/reliability criteria, i.e. tradeoff analysis."
+    },
+    "stem_engineering.12.optimization": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No optimization skill at grade 12; the hs-ets1-4 variants describe computer simulation (claimed by stem_engineering.12.simulation) and ngss.stem.capstone is the full design project."
+    },
+    "stem_engineering.12.simulation": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders ngss.hs-ets1-4 and ngss.hs-ets1-4.stem: both HS-ETS1-4 computer-simulation skills at gradeBand 12 with near-identical summaries."
+    },
+    "stem_engineering.2.testing": {
+      "graphId": "ngss.engineering.2.ets1",
+      "confidence": "medium",
+      "evidence": "Grade 2 exact; sole grade-2 engineering skill; K-2-ETS1-3 'Compare test results' is the testing step at this band."
+    },
+    "stem_engineering.3.constraints": {
+      "graphId": "ngss.eng.3-5.ets1-1",
+      "confidence": "high",
+      "evidence": "Grade 3 exact; 'Define a design problem with constraints' (3-5-ETS1-1) names constraints."
+    },
+    "stem_engineering.4.testing": {
+      "graphId": "ngss.eng.depth.4.controlled-test",
+      "confidence": "medium",
+      "evidence": "Grade 4 exact; 'Plan a fair test with controlled variables' (3-5-ETS1-3) is the grade-4 testing skill; eng.3-5.ets1-3.test is the band-3 variant."
+    },
+    "stem_engineering.5.iteration": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Two grade-5 contenders both fit iteration: ngss.eng.depth.5.evidence-improve (use test evidence to improve next) and ngss.eng.depth.5.full-cycle (carry a design through a full improvement cycle)."
+    },
+    "stem_engineering.6.criteria": {
+      "graphId": "ngss.ms-ets1-1",
+      "confidence": "high",
+      "evidence": "Grade 6 exact; 'Define the criteria and constraints of a design problem' (MS-ETS1-1)."
+    },
+    "stem_engineering.7.analysis": {
+      "graphId": "ngss.ms-ets1-3",
+      "confidence": "high",
+      "evidence": "Grade 7 exact; 'Analyze data from tests to identify best features' (MS-ETS1-3)."
+    },
+    "stem_engineering.7.evaluation": {
+      "graphId": "ngss.ms-ets1-2",
+      "confidence": "high",
+      "evidence": "Grade 7 exact; 'Evaluate competing design solutions' (MS-ETS1-2)."
+    },
+    "stem_engineering.8.iteration": {
+      "graphId": "ngss.ms-ets1-4",
+      "confidence": "high",
+      "evidence": "Grade 8 exact; 'Iteratively test a model and modify based on data' (MS-ETS1-4)."
+    },
+    "stem_engineering.8.testing": {
+      "graphId": "ngss.ms-ets1-4",
+      "confidence": "medium",
+      "evidence": "Grade 8 exact; MS-ETS1-4 is the sole grade-8 engineering skill and covers testing a model with data (same target as stem_engineering.8.iteration)."
+    },
+    "stem_engineering.9.problem-framing": {
+      "graphId": "ngss.hs-ets1-1.stem",
+      "confidence": "high",
+      "evidence": "Grade 9 exact; 'Analyze a global challenge for major problems' with criteria and constraints (HS-ETS1-1) is problem framing; sole grade-9 engineering skill."
+    },
+    "stem_engineering.9.stakeholders": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No stakeholder-analysis skill; the grade-9 engineering skill hs-ets1-1.stem covers criteria and constraints only."
+    },
+    "stem_engineering.K.define": {
+      "graphId": "ngss.engineering.k.ets1",
+      "confidence": "high",
+      "evidence": "Grade K exact; sole K engineering skill; K-2-ETS1-1 (ask what a design needs to do) is the define step."
+    }
+  }
+}

@@ -57,7 +57,7 @@ test(
       userId: child.id,
       parentId: parent.id,
       name: "Child",
-      dateOfBirth: new Date("2015-01-01"),
+      dateOfBirth: "2015-01-01",
     });
     const [login] = await db!
       .insert(sessions)

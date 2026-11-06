@@ -29,6 +29,7 @@ module.exports = function babelConfig(api) {
             // password screens import so their hints/gates can't drift from identity-svc.)
             "@aivo/security/password-policy-shared": "../../packages/security/src/password-policy-shared",
             "@aivo/billing-entitlements": "../../packages/billing-entitlements/src/index",
+            "@aivo/grade-placement": "../../packages/grade-placement/src/index",
             // Learner Stage: the pure scene engine + the SceneSpec contract,
             // mapped to their source DIRECTORIES so subpath imports
             // (@aivo/content-pack/scene-spec, @aivo/stage-engine/scene-engine)

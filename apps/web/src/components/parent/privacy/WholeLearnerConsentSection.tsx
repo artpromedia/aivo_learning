@@ -20,6 +20,14 @@ import {
 
 type Load = { kind: "loading" } | { kind: "notLive" } | { kind: "error" } | { kind: "ready"; topics: WholeLearnerTopicConsent[] };
 
+const CONSENT_STATE_KEYS: Record<string, string> = {
+  granted: "state.granted",
+  not_granted: "state.not_granted",
+  included_unless_opted_out: "state.included_unless_opted_out",
+  opted_out: "state.opted_out",
+  rights_transferred: "state.rights_transferred",
+};
+
 export function WholeLearnerConsentSection({ learnerId, learnerName }: { learnerId: string; learnerName: string }) {
   const t = useTranslations("parent.privacy.wholeLearner");
   const [state, setState] = React.useState<Load>({ kind: "loading" });
@@ -72,11 +80,12 @@ export function WholeLearnerConsentSection({ learnerId, learnerName }: { learner
           {offered.map((c) => {
             const optIn = c.consentMode === "parent_opt_in_written" || c.consentMode === "parent_opt_in_separate";
             const on = c.state === "granted" || c.state === "included_unless_opted_out";
+            const stateKey = (c.state && CONSENT_STATE_KEYS[c.state]) || "state.unknown";
             return (
               <li key={c.topic} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold text-ink">{t(`topic.${c.topic}`)}</p>
-                  <p className="text-xs text-muted">{c.state ? t(`state.${c.state}`, { name: learnerName }) : t("state.unknown")}</p>
+                  <p className="text-xs text-muted">{t(stateKey, { name: learnerName })}</p>
                   {c.materialsHref ? (
                     <Link href={c.materialsHref} className="text-xs font-bold text-action hover:underline">
                       {t("materials", { name: learnerName })}

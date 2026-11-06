@@ -57,7 +57,35 @@ def test_matrix_counts_are_derived_and_honest(tmp_path):
     assert summary["countries"] == 21
     # BX10: +18 CCSS proxy packs (same skills, honest standards role).
     assert summary["contentPacks"] == 62
-    assert summary["uniqueSkills"] == 1538
+    # K12-0: +62 planner skills that were seeded but never exported until
+    # the catalogue staleness fix (1538 -> 1600). K12-2 pilot: +1 — the
+    # expansion graph's new skills share ids with the CCSS import's
+    # standards/components except ccss.math.1.nbt.c.4.regrouping, the
+    # scope-remainder draft skill (1600 -> 1601). K12-2 SEL slice: +122
+    # aivo.sel.* draft skills, the first subject with no framework id
+    # space to merge into (1601 -> 1723). K12-2 science slice: +149
+    # (113 NGSS-coded incl. .g6 engineering variants + 36 aivo.science.*;
+    # the CCSS import covers only math/ELA, so none merge) (1723 -> 1872).
+    # K12-2 math 2-8 slice: +1 — all 212 CCSS-coded ids (letters included)
+    # merge with the CCSS import's; only the 6.SP.B.5.context variant is
+    # new (1872 -> 1873). SEL adversarial review: +1 — the
+    # casel.sa.feelings.3 adoption was reverted into the split draft skill
+    # aivo.sel.3.early-warning-signals (1873 -> 1874). K12-2 reading +
+    # writing slices: +603 — the ELA seed id convention (grade-first,
+    # ccss.ela.3.rf.4) differs from the CCSS import's spelling, so unlike
+    # math none of the 604 new skills merge; the same asymmetry already
+    # held for the pre-K12-2 ELA seeds (1874 -> 2477). K12-2
+    # social-studies slice + science review fixes: +326 — 323 new
+    # social-studies draft skills (312 core + 11 split/replacement
+    # skills; C3 and aivo.social-studies.* ids have no import to merge
+    # into) and 3 science scope-remainder variants (2477 -> 2803).
+    # Math adversarial-review fixes: +6 scope-remainder variants
+    # (2.G.A.1.draw, 2.MD.A.1.tools, 3.MD.C.7b.represent,
+    # 4.OA.A.3.modeling, 6.EE.B.5.inequalities, 8.F.A.1.graph)
+    # (2803 -> 2809). Reading adversarial-review fixes: +3 remainders
+    # (2.RI.2.paragraphs, 2.RF.4.expression, 6.RL.4.meaning)
+    # (2809 -> 2812).
+    assert summary["uniqueSkills"] == 2812
 
     # Nothing may claim production_qualified: no task-quality evidence exists.
     assert summary["cellsByStatus"]["production_qualified"] == 0

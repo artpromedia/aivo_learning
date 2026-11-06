@@ -60,10 +60,14 @@ parent account (never the CI fixture account; no controller verb was run).
 - `staging-fixture-controller-core.mts` now proves the contract's lesson tutor
   is startable for the lesson learner through the same two reads the app makes
   (learner detail → availability with that `gradeBand`). `unavailable` /
-  `unsupported_band` fails `billing.pro_upgrade_subject` (the alias that
-  publishes `MAESTRO_LESSON_TUTOR_SLUG`) with postcondition
-  `lesson-tutor.content-qualified`, so the run stops at fixtures with the gap
-  named instead of three minutes into `learner-lesson-complete`.
+  `unsupported_band` fails `lesson_tutor.content_qualified` (the alias that
+  publishes `MAESTRO_LESSON_TUTOR_SLUG`; fixture revision `r2026-11-04.1`) with
+  postcondition `lesson-tutor.content-qualified`, so the run stops at fixtures
+  with the gap named instead of three minutes into `learner-lesson-complete`.
+  The alias↔env bridge selects that alias only for lanes whose flows read the
+  slug, so the gap never reaches the deployment's web convergence subset
+  (Deploy #1095 failed journey-evidence while the check lived inside
+  `billing.pro_upgrade_subject`, which the web lane selects).
   `staging-fixture-health.mjs` makes the same check (7d-3).
 - Still open, by design: making Nova qualified for grades 3–5 means content,
   not fixture data — author seeded `math-3/4/5-fall-2026` packs (the grade-2
@@ -106,7 +110,7 @@ parent account (never the CI fixture account; no controller verb was run).
 
 ### Verification
 
-- `node --test scripts/__tests__/staging-fixture-controller.test.mjs` — 161/161.
+- `node --test scripts/__tests__/staging-fixture-controller.test.mjs` — 163/163 (two lane-scoping regressions added with `r2026-11-04.1`).
 - `vitest apps/web/src/lib/api/__tests__/create-learner-idempotency.test.ts` — 3/3.
 - Next exact-release lane: expect the onboarding and session-review flows to
   pass, and the lesson lanes to fail at `lesson-tutor.content-qualified` until

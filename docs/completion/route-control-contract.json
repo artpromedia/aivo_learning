@@ -5,8 +5,8 @@
     "perApp": {
       "web": {
         "routes": 371,
-        "apis": 283,
-        "controls": 725
+        "apis": 286,
+        "controls": 728
       },
       "platform-admin": {
         "routes": 81,
@@ -21,14 +21,14 @@
       "mobile": {
         "screens": 107,
         "registered": 107,
-        "controls": 290
+        "controls": 291
       }
     },
     "repo": {
       "routes": 467,
-      "apis": 308,
+      "apis": 311,
       "screens": 107,
-      "controls": 1741
+      "controls": 1745
     }
   },
   "apps": {
@@ -4275,6 +4275,13 @@
               "auditWired": null
             },
             {
+              "name": "getParentOnboardingContext",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/parent/onboarding-context",
+              "auditWired": false
+            },
+            {
               "name": "listBrainTasks",
               "wire": "service",
               "store": "services/comms-svc",
@@ -4885,6 +4892,13 @@
               "store": "services/family-svc",
               "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
               "auditWired": null
+            },
+            {
+              "name": "getParentOnboardingContext",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/parent/onboarding-context",
+              "auditWired": false
             },
             {
               "name": "updateLearner",
@@ -5571,6 +5585,13 @@
               "store": "services/billing-svc",
               "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/usage",
               "auditWired": null
+            },
+            {
+              "name": "getParentOnboardingContext",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/parent/onboarding-context",
+              "auditWired": false
             },
             {
               "name": "getResourceLibrary",
@@ -8920,6 +8941,25 @@
         {
           "route": "/api/parent/learners/[learnerId]/pin",
           "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/parent/learners/grade-suggestion",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/parent/onboarding-context",
+          "methods": [
+            "GET"
+          ]
+        },
+        {
+          "route": "/api/parent/onboarding/confirmations",
+          "methods": [
+            "GET",
             "POST"
           ]
         },
@@ -16323,6 +16363,12 @@
               "wire": "service",
               "store": "services/family-svc",
               "path": "/api/family/learners/${encodeURIComponent(id)}/detail"
+            },
+            {
+              "name": "getParentOnboardingContext",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/parent/onboarding-context"
             },
             {
               "name": "updateLearner",

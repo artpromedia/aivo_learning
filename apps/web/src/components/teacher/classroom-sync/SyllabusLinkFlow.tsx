@@ -132,6 +132,7 @@ export function SyllabusLinkFlow() {
   if (targets.status === "loading") return <Loading label={t("title")} />;
   if (targets.status === "error") return <ErrorState onRetry={targets.reload} />;
   const classrooms = targets.data?.classrooms ?? [];
+  const pickingSource = outcome.kind !== "parsing" && outcome.kind !== "linked";
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
@@ -168,7 +169,7 @@ export function SyllabusLinkFlow() {
         </div>
       </section>
 
-      {classId && outcome.kind !== "parsing" && outcome.kind !== "linked" && (
+      {classId && pickingSource && (
         <section aria-labelledby="pick-source-title" className="space-y-3">
           <h2 id="pick-source-title" className="text-base font-bold text-ink">
             {t("pickSource")}

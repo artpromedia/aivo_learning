@@ -1,7 +1,7 @@
 {
   "generator": "services/curriculum-svc/scripts/build_coverage_matrix.py",
   "generatedFrom": {
-    "curriculumVersion": "cv-6a821685c72833b5",
+    "curriculumVersion": "cv-885dd3432889a2c4",
     "graphVersion": "cag-f75e67554498d8f4",
     "snapshot": "services/curriculum-svc/src/curriculum_svc/data/skill_graphs.json",
     "authorityGraph": "services/curriculum-svc/src/curriculum_svc/data/curriculum_authorities.json",
@@ -42,12 +42,12 @@
       "ZA"
     ],
     "contentPacks": 62,
-    "uniqueSkills": 1538,
+    "uniqueSkills": 2812,
     "districts": 106,
-    "cells": 227,
+    "cells": 248,
     "cellsByStatus": {
       "registered": 0,
-      "seed_content": 209,
+      "seed_content": 230,
       "imported": 18,
       "production_qualified": 0
     },
@@ -290,6 +290,38 @@
       "frameworkVersionId": "aivo-platform:seed",
       "versionAttribution": "sole_edition",
       "subject": "art",
+      "gradeBand": "1",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-art",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 3,
+        "skillsServed": 3,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "art",
       "gradeBand": "10",
       "language": "unattributed",
       "licenses": [],
@@ -370,6 +402,38 @@
       "counts": {
         "skillsIngested": 1,
         "skillsServed": 1,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "art",
+      "gradeBand": "2",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-art",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 3,
+        "skillsServed": 3,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -674,6 +738,38 @@
       "frameworkVersionId": "aivo-platform:seed",
       "versionAttribution": "sole_edition",
       "subject": "coding",
+      "gradeBand": "1",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-coding",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 3,
+        "skillsServed": 3,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "coding",
       "gradeBand": "10",
       "language": "unattributed",
       "licenses": [],
@@ -754,6 +850,70 @@
       "counts": {
         "skillsIngested": 2,
         "skillsServed": 2,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "coding",
+      "gradeBand": "2",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-coding",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 3,
+        "skillsServed": 3,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "coding",
+      "gradeBand": "3",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-coding",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 3,
+        "skillsServed": 3,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -1040,8 +1200,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 4,
+        "skillsServed": 4,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -1234,6 +1394,70 @@
       "counts": {
         "skillsIngested": 5,
         "skillsServed": 5,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "engineering",
+      "gradeBand": "4",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-engineering",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 3,
+        "skillsServed": 3,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "engineering",
+      "gradeBand": "5",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-engineering",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 3,
+        "skillsServed": 3,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -1890,6 +2114,38 @@
       "frameworkVersionId": "aivo-platform:seed",
       "versionAttribution": "sole_edition",
       "subject": "geography",
+      "gradeBand": "1",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-geography",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 3,
+        "skillsServed": 3,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "geography",
       "gradeBand": "10",
       "language": "unattributed",
       "licenses": [],
@@ -1970,6 +2226,38 @@
       "counts": {
         "skillsIngested": 1,
         "skillsServed": 1,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "geography",
+      "gradeBand": "2",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-geography",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 3,
+        "skillsServed": 3,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -2704,8 +2992,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 5,
-        "skillsServed": 5,
+        "skillsIngested": 24,
+        "skillsServed": 24,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -2832,8 +3120,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 5,
-        "skillsServed": 5,
+        "skillsIngested": 30,
+        "skillsServed": 30,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -2864,8 +3152,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 33,
+        "skillsServed": 33,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -2896,8 +3184,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 34,
+        "skillsServed": 34,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -2928,8 +3216,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 32,
+        "skillsServed": 32,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -2960,8 +3248,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 43,
+        "skillsServed": 43,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -2992,8 +3280,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 37,
+        "skillsServed": 37,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -3024,8 +3312,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 32,
+        "skillsServed": 32,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -3088,8 +3376,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 16,
-        "skillsServed": 16,
+        "skillsIngested": 24,
+        "skillsServed": 24,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -3138,6 +3426,38 @@
       "frameworkVersionId": "aivo-platform:seed",
       "versionAttribution": "sole_edition",
       "subject": "music",
+      "gradeBand": "1",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-music",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 3,
+        "skillsServed": 3,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "music",
       "gradeBand": "10",
       "language": "unattributed",
       "licenses": [],
@@ -3218,6 +3538,38 @@
       "counts": {
         "skillsIngested": 1,
         "skillsServed": 1,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "music",
+      "gradeBand": "2",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-music",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 3,
+        "skillsServed": 3,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -3522,6 +3874,38 @@
       "frameworkVersionId": "aivo-platform:seed",
       "versionAttribution": "sole_edition",
       "subject": "physical-education",
+      "gradeBand": "1",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-physical-education",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 3,
+        "skillsServed": 3,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "physical-education",
       "gradeBand": "10",
       "language": "unattributed",
       "licenses": [],
@@ -3587,6 +3971,70 @@
       "versionAttribution": "sole_edition",
       "subject": "physical-education",
       "gradeBand": "12",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-physical-education",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 2,
+        "skillsServed": 2,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "physical-education",
+      "gradeBand": "2",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-physical-education",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 3,
+        "skillsServed": 3,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "physical-education",
+      "gradeBand": "3",
       "language": "unattributed",
       "licenses": [],
       "importProvenance": [],
@@ -3888,8 +4336,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 46,
+        "skillsServed": 46,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4016,8 +4464,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 41,
+        "skillsServed": 41,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4048,8 +4496,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 37,
+        "skillsServed": 37,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4080,8 +4528,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 33,
+        "skillsServed": 33,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4112,8 +4560,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 31,
+        "skillsServed": 31,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4144,8 +4592,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 30,
+        "skillsServed": 30,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4176,8 +4624,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 30,
+        "skillsServed": 30,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4208,8 +4656,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 29,
+        "skillsServed": 29,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4272,8 +4720,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 41,
+        "skillsServed": 41,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4336,8 +4784,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 4,
-        "skillsServed": 4,
+        "skillsIngested": 13,
+        "skillsServed": 13,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4432,8 +4880,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 1,
-        "skillsServed": 1,
+        "skillsIngested": 3,
+        "skillsServed": 3,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4464,8 +4912,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 4,
-        "skillsServed": 4,
+        "skillsIngested": 15,
+        "skillsServed": 15,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4496,8 +4944,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 22,
+        "skillsServed": 22,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4528,8 +4976,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 19,
+        "skillsServed": 19,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4560,8 +5008,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 17,
+        "skillsServed": 17,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4592,8 +5040,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 60,
+        "skillsServed": 60,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4624,8 +5072,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 6,
+        "skillsServed": 6,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4656,8 +5104,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 6,
+        "skillsServed": 6,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4720,8 +5168,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 4,
-        "skillsServed": 4,
+        "skillsIngested": 18,
+        "skillsServed": 18,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4754,6 +5202,38 @@
       "counts": {
         "skillsIngested": 1,
         "skillsServed": 1,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "social",
+      "gradeBand": "1",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-social",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 16,
+        "skillsServed": 16,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4866,6 +5346,38 @@
       "frameworkVersionId": "aivo-platform:seed",
       "versionAttribution": "sole_edition",
       "subject": "social",
+      "gradeBand": "2",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-social",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 15,
+        "skillsServed": 15,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "social",
       "gradeBand": "3",
       "language": "unattributed",
       "licenses": [],
@@ -4880,8 +5392,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 1,
-        "skillsServed": 1,
+        "skillsIngested": 16,
+        "skillsServed": 16,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4912,8 +5424,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 16,
+        "skillsServed": 16,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4944,8 +5456,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 17,
+        "skillsServed": 17,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4976,8 +5488,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 1,
-        "skillsServed": 1,
+        "skillsIngested": 16,
+        "skillsServed": 16,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5008,8 +5520,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 16,
+        "skillsServed": 16,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5040,8 +5552,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 1,
-        "skillsServed": 1,
+        "skillsIngested": 16,
+        "skillsServed": 16,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5104,8 +5616,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 5,
-        "skillsServed": 5,
+        "skillsIngested": 14,
+        "skillsServed": 14,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5138,6 +5650,38 @@
       "counts": {
         "skillsIngested": 1,
         "skillsServed": 1,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "social-studies",
+      "gradeBand": "1",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-social-studies",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 17,
+        "skillsServed": 17,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5250,6 +5794,38 @@
       "frameworkVersionId": "aivo-platform:seed",
       "versionAttribution": "sole_edition",
       "subject": "social-studies",
+      "gradeBand": "2",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-social-studies",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 17,
+        "skillsServed": 17,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "social-studies",
       "gradeBand": "3",
       "language": "unattributed",
       "licenses": [],
@@ -5264,8 +5840,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 4,
-        "skillsServed": 4,
+        "skillsIngested": 86,
+        "skillsServed": 86,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5296,8 +5872,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 18,
+        "skillsServed": 18,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5328,8 +5904,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 17,
+        "skillsServed": 17,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5360,8 +5936,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 88,
+        "skillsServed": 88,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5392,8 +5968,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 17,
+        "skillsServed": 17,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5424,8 +6000,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 4,
-        "skillsServed": 4,
+        "skillsIngested": 18,
+        "skillsServed": 18,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5488,8 +6064,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 5,
-        "skillsServed": 5,
+        "skillsIngested": 76,
+        "skillsServed": 76,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5522,6 +6098,38 @@
       "counts": {
         "skillsIngested": 1,
         "skillsServed": 1,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "speech",
+      "gradeBand": "1",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-speech",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 3,
+        "skillsServed": 3,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5618,6 +6226,38 @@
       "counts": {
         "skillsIngested": 1,
         "skillsServed": 1,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "speech",
+      "gradeBand": "2",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-speech",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 3,
+        "skillsServed": 3,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5842,6 +6482,38 @@
       "counts": {
         "skillsIngested": 1,
         "skillsServed": 1,
+        "packs": 1,
+        "importedPacks": 0,
+        "seedPacks": 1
+      },
+      "status": "seed_content"
+    },
+    {
+      "country": null,
+      "jurisdiction": null,
+      "authorityId": "aivo-platform",
+      "authorityName": "AIVO platform baseline (seed catalogue)",
+      "authorityType": "platform",
+      "frameworkFamilyId": "aivo-internal",
+      "frameworkVersionId": "aivo-platform:seed",
+      "versionAttribution": "sole_edition",
+      "subject": "speech",
+      "gradeBand": "K",
+      "language": "unattributed",
+      "licenses": [],
+      "importProvenance": [],
+      "packs": [
+        {
+          "id": "aivo-seed-speech",
+          "origin": "seed",
+          "license": null,
+          "scope": "aivo_global",
+          "lifecycleStatus": "approved"
+        }
+      ],
+      "counts": {
+        "skillsIngested": 2,
+        "skillsServed": 2,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -6352,8 +7024,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 28,
+        "skillsServed": 28,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -6480,8 +7152,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 25,
+        "skillsServed": 25,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -6512,8 +7184,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 1,
-        "skillsServed": 1,
+        "skillsIngested": 46,
+        "skillsServed": 46,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -6544,8 +7216,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 45,
+        "skillsServed": 45,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -6576,8 +7248,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 1,
-        "skillsServed": 1,
+        "skillsIngested": 42,
+        "skillsServed": 42,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -6608,8 +7280,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 39,
+        "skillsServed": 39,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -6640,8 +7312,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 1,
-        "skillsServed": 1,
+        "skillsIngested": 36,
+        "skillsServed": 36,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -6672,8 +7344,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 39,
+        "skillsServed": 39,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -6736,8 +7408,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 2,
-        "skillsServed": 2,
+        "skillsIngested": 23,
+        "skillsServed": 23,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1

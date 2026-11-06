@@ -118,8 +118,9 @@ test("a parent's grade change enqueues brain.enrolled_grade.set with the new gra
     });
     assert.equal(res.statusCode, 200, res.body);
 
+    // The grade is stored in the platform's spelling ("Grade 5", @aivo/grade-placement).
     const [row] = await db.select().from(learners).where(eq(learners.id, fam.learner.id));
-    assert.equal(row.gradeLevel, "5");
+    assert.equal(row.gradeLevel, "Grade 5");
     assert.equal((row.curriculumAlignment as any).grade_band, "5");
 
     const commands = (await outboxRowsFor(db, fam.learner.id)).filter(
@@ -139,7 +140,7 @@ test("a parent's grade change enqueues brain.enrolled_grade.set with the new gra
     assert.equal(envelope.idempotencyKey, cmd.idempotencyKey);
     assert.ok(!Number.isNaN(Date.parse(envelope.observedAt)), "observedAt is an RFC3339 timestamp");
     assert.equal(envelope.payload.gradeBand, "5");
-    assert.equal(envelope.payload.gradeLevel, "5");
+    assert.equal(envelope.payload.gradeLevel, "Grade 5");
     assert.equal(envelope.payload.previousGradeLevel, "4");
     assert.equal(envelope.payload.previousGradeBand, "4");
     // A grade change is never an ability signal: nothing but the grade travels.
@@ -159,6 +160,8 @@ test("a parent's grade change enqueues brain.enrolled_grade.set with the new gra
 
 test("an unparseable grade enqueues nothing (alignment unchanged, nothing to propagate)", { skip: SKIP }, async () => {
   const { app, db } = await setup();
+  const { learners } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
   const fam = await seedFamily(db);
   try {
     const res = await app.inject({
@@ -167,7 +170,12 @@ test("an unparseable grade enqueues nothing (alignment unchanged, nothing to pro
       headers: { authorization: `Bearer ${fam.parentToken}` },
       payload: { gradeLevel: "sophomore-ish" },
     });
-    assert.equal(res.statusCode, 200, res.body);
+    // Refused with a typed 400 (the grade contract) instead of being stored as is.
+    assert.equal(res.statusCode, 400, res.body);
+    assert.equal(res.json().code, "INVALID_GRADE");
+    const [row] = await db.select().from(learners).where(eq(learners.id, fam.learner.id));
+    assert.equal(row.gradeLevel, "4", "the grade on file is untouched");
+    assert.equal((row.curriculumAlignment as any).grade_band, "4", "alignment unchanged");
     const commands = (await outboxRowsFor(db, fam.learner.id)).filter(
       (r: any) => r.aggregateType === "brain.enrolled_grade.set",
     );

@@ -29,6 +29,12 @@ export const caselSel3To12: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "CASEL", code: "Self-Awareness" }],
       prerequisites: [],
+      // K12-2 adversarial review reverted this skill's adoption of the
+      // early-warning-signals entry: the attested description teaches
+      // naming feelings and noticing them in the body, while the entry
+      // requires catching signals EARLY, before the feeling grows — that
+      // deepening lives in the draft skill aivo.sel.3.early-warning-signals
+      // (k12w1-sel-k-8), per the scope_conflict pattern.
     },
     {
       id: "casel.sa.strengths.6",
@@ -58,6 +64,13 @@ export const caselSel3To12: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "CASEL", code: "Self-Management" }],
       prerequisites: ["casel.sa.feelings.3"],
+      // K12-2 completion — annotation fields only.
+      subDomain: "self-management",
+      universeRefs: ["u.social.aivo.self-management.4.coping-script-pause"],
+      evidenceStatements: [
+        "During a frustrating task, says or displays a coping script such as 'I can pause and come back' and follows it",
+        "Picks the coping strategy that fits the moment and shows it worked by returning to the task",
+      ],
     },
     {
       id: "casel.sm.goals.7",
@@ -67,6 +80,13 @@ export const caselSel3To12: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "CASEL", code: "Self-Management" }],
       prerequisites: ["casel.sa.strengths.6"],
+      // K12-2 completion — annotation fields only.
+      subDomain: "self-management",
+      universeRefs: ["u.social.aivo.self-management.7.two-week-habit-data"],
+      evidenceStatements: [
+        "Tracks one chosen habit for two weeks with a simple count or checklist",
+        "Reads the tracked numbers at the end of each week and keeps or adjusts one step of the plan",
+      ],
     },
     {
       id: "casel.sm.stress.10",

@@ -220,9 +220,11 @@ export interface CanonicalContract {
   /**
    * The EXACT lesson tutor the learner lesson journeys drive
    * (`canonical.lessonTutor`), or null when the contract omits it. Published
-   * as MAESTRO_LESSON_TUTOR_SLUG so flows tap tutors-card-<slug> instead of a
-   * broad "Meet .*" first-match, and so the health gate can prove the slug is
-   * UNLOCKED through the learner-facing entitlement endpoint.
+   * as MAESTRO_LESSON_TUTOR_SLUG by the lesson_tutor.content_qualified alias
+   * so flows tap tutors-card-<slug> instead of a broad "Meet .*" first-match,
+   * so the health gate can prove the slug is UNLOCKED through the
+   * learner-facing entitlement endpoint, and only once that alias has proven
+   * the tutor's content is qualified for the lesson learner's level.
    */
   lessonTutor: { slug: string; learner: string } | null;
   /**
@@ -4073,26 +4075,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
                     "(a previous platform's mutation inherited, or this run could not re-arm it)",
           );
 
-          // 3. LESSON TUTOR CONTENT — this alias publishes MAESTRO_LESSON_TUTOR_SLUG,
-          //    so it must also prove the lesson learner can START that tutor:
-          //    the Tutors card gates "start" on tutor-svc's effective
-          //    availability (D02), and `content.state: "unavailable"` renders
-          //    as "Lessons for your level are still being checked" — the
-          //    gate learner-lesson-complete died behind in exact-release run
-          //    41819158346 (every seeded Nova pack is PreK–2; learner.alpha is
-          //    grades 3–5). Read with the learner's own gradeBand exactly as
-          //    the app sends it; an unqualified tutor fails HERE, before a
-          //    simulator boots, with the reason in the manifest.
-          const lessonContent = await verifyLessonTutorContent();
-
-          if (target && selectionExact && targetUnselected && !configuredMissing && lessonContent.ok) {
+          if (target && selectionExact && targetUnselected && !configuredMissing) {
             put(
               "billing.pro_upgrade_subject",
               action,
               verified(
                 `subject "${subjectName(target)}" reads eligible and unselected on an ACTIVE Pro plan; ` +
-                  `selection matches the canonical set exactly (ordinary subjects read)` +
-                  (lessonContent.detail ? `; ${lessonContent.detail}` : ""),
+                  `selection matches the canonical set exactly (ordinary subjects read)`,
               ),
               { subject: subjectName(target), subjectId: target.id },
               {
@@ -4101,16 +4090,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
                 planId: "pro",
                 selectionExact: true,
                 selectionReset: subjectReport.reset,
-                ...(canonical.lessonTutor ? { lessonTutorContentQualified: true } : {}),
               },
-            );
-          } else if (target && selectionExact && targetUnselected && !configuredMissing) {
-            put(
-              "billing.pro_upgrade_subject",
-              action,
-              failedV(`lesson tutor content is not qualified for the lesson learner: ${lessonContent.detail}`),
-              { subject: subjectName(target), subjectId: target.id },
-              { eligible: true, selected: false, planId: "pro", selectionExact: true, lessonTutorContentQualified: false },
             );
           } else {
             put(
@@ -4132,6 +4112,51 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           put("billing.pro_upgrade_subject", "reused", failedV(darkOr(err, "pro-subject convergence errored")));
         }
       }
+    }
+  }
+
+  // ── lesson_tutor.content_qualified — the contract's lesson tutor can START ──
+  // The Tutors card gates "start" on tutor-svc's effective availability (D02):
+  // `content.state: "unavailable"` renders "Lessons for your level are still
+  // being checked", the gate learner-lesson-complete died behind in
+  // exact-release run 41819158346 (every seeded Nova pack is PreK–2;
+  // learner.alpha is grades 3–5). Read with the learner's own gradeBand exactly
+  // as the app sends it; an unqualified tutor fails HERE, before a simulator
+  // boots, with the reason in the manifest. This is its OWN alias, selected by
+  // the alias↔env bridge only for lanes whose flows read
+  // MAESTRO_LESSON_TUTOR_SLUG (the lesson journeys): the deploy's web
+  // convergence subset selects billing.pro_upgrade_subject for the Pro
+  // subject-selection journey and must never inherit a lesson-content gap
+  // (Deploy #1095, run 41894826937, failed journey-evidence exactly that way).
+  diagAlias("lesson_tutor.content_qualified");
+  if (sel("lesson_tutor.content_qualified")) {
+    const lt = canonical.lessonTutor;
+    if (!lt) {
+      put(
+        "lesson_tutor.content_qualified",
+        "reused",
+        failedV("blocked: required-state.yaml names no canonical.lessonTutor — there is no tutor slug to publish"),
+      );
+    } else if (entries.get("billing.pro_upgrade_subject")?.verification.status !== "verified") {
+      put(
+        "lesson_tutor.content_qualified",
+        "reused",
+        failedV(
+          "blocked: billing.pro_upgrade_subject must verify before the lesson tutor content check " +
+            "(the Pro entitlement is what unlocks the tutor the flow taps)",
+        ),
+      );
+    } else {
+      const content = await verifyLessonTutorContent();
+      const lessonLearnerId =
+        lt.learner === "learner.alpha" ? alphaId : entries.get(lt.learner as FixtureAlias)?.resolvedIds.learnerId;
+      put(
+        "lesson_tutor.content_qualified",
+        "reused",
+        content.ok ? verified(content.detail) : failedV(content.detail),
+        { tutorSlug: lt.slug, ...(lessonLearnerId ? { learnerId: lessonLearnerId } : {}) },
+        { contentQualified: content.ok, learner: lt.learner },
+      );
     }
   }
 
@@ -5100,10 +5125,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   putResolvedEnv("caregiver.restricted", { MAESTRO_CAREGIVER_UNGRANTED_SECTION: withheldSection });
   putResolvedEnv("billing.pro_upgrade_subject", {
     MAESTRO_PRO_SUBJECT: rid("billing.pro_upgrade_subject", "subject"),
-    // The contract-selected lesson tutor. Emitted only when the entitlement
-    // alias VERIFIED (putResolvedEnv's own gate), so a flow can never tap a
-    // tutor slug whose entitlement state this run did not converge.
-    MAESTRO_LESSON_TUTOR_SLUG: canonical.lessonTutor?.slug,
+  });
+  putResolvedEnv("lesson_tutor.content_qualified", {
+    // The contract-selected lesson tutor. Emitted only when the content alias
+    // VERIFIED (putResolvedEnv's own gate) — which itself requires the
+    // entitlement alias verified — so a flow can never tap a tutor slug the
+    // lesson learner cannot start.
+    MAESTRO_LESSON_TUTOR_SLUG: rid("lesson_tutor.content_qualified", "tutorSlug"),
   });
   putResolvedEnv("notification.destination_rows", {
     MAESTRO_NOTIF_SESSION_ID: rid("notification.destination_rows", "sessionId"),

@@ -58,12 +58,18 @@ describe("createConsentedLearner", () => {
 
     const res = await bind().createConsentedLearner({
       nickname: "Alex",
-      gradeBand: "g3_5",
+      grade: "3",
       affirmation: AFFIRMATION,
     });
 
     expect(res).toEqual({ learnerId: "l-1", consentRowId: "c-1" });
-    expect(mocked.createLearner).toHaveBeenCalledWith({ firstName: "Alex", grade: "g3_5" });
+    expect(mocked.createLearner).toHaveBeenCalledWith(
+      expect.objectContaining({
+        firstName: "Alex",
+        grade: "3",
+        idempotencyKey: expect.stringMatching(/^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/),
+      }),
+    );
     const [learnerId, guardianId, method, opts] = (mocked.grantConsent as jest.Mock).mock.calls[0];
     expect(learnerId).toBe("l-1");
     expect(guardianId).toBeUndefined();
@@ -82,7 +88,7 @@ describe("createConsentedLearner", () => {
 
     await bind().createConsentedLearner({
       nickname: "Alex",
-      gradeBand: "g3_5",
+      grade: "3",
       affirmation: { ...AFFIRMATION, aiProcessingAllowed: true },
     });
 
@@ -98,18 +104,36 @@ describe("createConsentedLearner", () => {
 
     const bound = bind();
     await expect(
-      bound.createConsentedLearner({ nickname: "Alex", gradeBand: "g3_5", affirmation: AFFIRMATION }),
+      bound.createConsentedLearner({ nickname: "Alex", grade: "3", affirmation: AFFIRMATION }),
     ).rejects.toThrow(/grantConsent/);
 
     const res = await bound.createConsentedLearner({
       nickname: "Alex",
-      gradeBand: "g3_5",
+      grade: "3",
       affirmation: AFFIRMATION,
     });
 
     expect(res).toEqual({ learnerId: "l-1", consentRowId: "c-2" });
     expect(mocked.createLearner).toHaveBeenCalledTimes(1); // never a duplicate
     expect(mocked.grantConsent).toHaveBeenCalledTimes(2);
+  });
+
+  it("reuses the create key when learner creation has an uncertain outcome", async () => {
+    (mocked.createLearner as jest.Mock)
+      .mockResolvedValueOnce({ status: "error", error: { code: "NETWORK", message: "offline" } })
+      .mockResolvedValueOnce({ status: "success", data: { id: "l-1", firstName: "Alex" } });
+    (mocked.grantConsent as jest.Mock).mockResolvedValue({ status: "success", data: { id: "c-1", status: "active" } });
+    const bound = bind();
+    const input = { nickname: "Alex", grade: "3", affirmation: AFFIRMATION };
+
+    await expect(bound.createConsentedLearner(input)).rejects.toThrow(/createLearner/);
+    await bound.createConsentedLearner(input);
+
+    expect(mocked.createLearner).toHaveBeenCalledTimes(2);
+    expect(mocked.createLearner.mock.calls[0]).toEqual(mocked.createLearner.mock.calls[1]);
+    expect(mocked.createLearner.mock.calls[0]?.[0].idempotencyKey).toMatch(
+      /^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/,
+    );
   });
 
   it("reports an existing same-named learner as duplicateOf without creating", async () => {
@@ -120,7 +144,7 @@ describe("createConsentedLearner", () => {
 
     const res = await bind().createConsentedLearner({
       nickname: "Alex",
-      gradeBand: "g3_5",
+      grade: "3",
       affirmation: AFFIRMATION,
     });
 
@@ -135,7 +159,7 @@ describe("createConsentedLearner", () => {
       error: { code: "VALIDATION", message: "bad" },
     });
     await expect(
-      bind().createConsentedLearner({ nickname: "Alex", gradeBand: "g3_5", affirmation: AFFIRMATION }),
+      bind().createConsentedLearner({ nickname: "Alex", grade: "3", affirmation: AFFIRMATION }),
     ).rejects.toThrow(/createLearner/);
     expect(mocked.grantConsent).not.toHaveBeenCalled();
   });

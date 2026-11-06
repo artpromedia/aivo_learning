@@ -98,7 +98,6 @@ tags:
 # on both platforms — never with hideKeyboard, whose iOS implementation is
 # the flake the sign-in helper documents. Then bring the CTA into view.
 - pressKey: Enter
-- tapOn: "3–5 .8–10."
 # FX10: the ZIP is required at add-learner. MAESTRO_SCHOOL_ZIP spans several
 # districts, so the split-ZIP picker follows; the school step below still owns
 # the district binding in this flow, so it is answered "Not sure".
@@ -127,6 +126,9 @@ tags:
       platform: iOS
     commands:
       - tapOn: "ZIP code"
+# The date of birth suggests the exact grade; the parent confirms it.
+- runFlow:
+    file: ../helpers/enter-dob-confirm-grade.yaml
 - scrollUntilVisible:
     element:
       text: "Continue to choose a plan.*"

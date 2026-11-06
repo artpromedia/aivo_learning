@@ -236,7 +236,7 @@ test(
         method: "POST",
         url: "/api/users/learners",
         headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${parentToken}` },
-        payload: { name, country: "US" },
+        payload: { name, gradeLevel: "3", country: "US" },
       });
       assert.equal(res.statusCode, 200, `${name}: ${res.body}`);
     }

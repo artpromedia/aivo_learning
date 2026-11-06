@@ -65,5 +65,15 @@ qualification CLI refuses it by name.
    `services/model-serving-svc/tests/test_guardrails_grounding.py` (matrix validity) —
    only then does the gateway stop answering `unsupported` for that cell.
 
+Grounding sources for a cell load from a governed registry, `cleared` sources only:
+third-party sources ride `packages/content-pack/data/sources/grounding-registry.json`;
+AIVO-owned sources — cleared under decision D-25, decided 2026-11-05 by the owner
+(`docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25`) — ride
+`grounding-registry.aivo-owned.json`. The probe-pack and qualification CLIs select the
+registry with `--grounding-registry`, mirroring the provider's
+`GROUNDING_REFERENCES_REGISTRY`, so the run judges against the passages the provider
+would supply. Clearance makes a source *loadable*; it flips no cell — states here
+change only through the measured, signed steps above.
+
 Request scope fields the gateway resolves: `curriculumScope.{subject, gradeBand, language,
 jurisdiction, curriculum}`; language compares on the primary subtag (`en-US` ≡ `en`).

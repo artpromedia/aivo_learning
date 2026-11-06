@@ -43,6 +43,7 @@ import { AUTHORIZATION_UNAVAILABLE_BODY, AuthorizationUnavailableError } from ".
 import { registerBaselineRunRoutes, configuredServingEstimator } from "./routes/baseline-run.js";
 import { loadPinnedScaleArtifacts, scaleArtifactBootSummary } from "./services/scale-artifacts.js";
 import { registerBaselineRequirementRoutes } from "./routes/baseline-requirements.js";
+import { registerBaselineCoverageRoutes } from "./routes/baseline-coverage.js";
 import { registerOnboardingProjectionRoutes } from "./routes/onboarding-projection.js";
 import { registerBaselinePolicyTemplateRoutes } from "./routes/baseline-policy-templates.js";
 import { registerBaselinePolicyExceptionRoutes } from "./routes/baseline-policy-exceptions.js";
@@ -158,6 +159,9 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   await registerCareTeamLearningProfileRoutes(app);
   await registerBaselineRunRoutes(app);
   await registerBaselineRequirementRoutes(app);
+  // Onboarding decision 5: learning-svc asks whether the bank can measure a
+  // grade before it sends a child to a baseline that cannot start.
+  await registerBaselineCoverageRoutes(app);
   await registerOnboardingProjectionRoutes(app);
   await registerBaselinePolicyTemplateRoutes(app);
   await registerBaselinePolicyExceptionRoutes(app);

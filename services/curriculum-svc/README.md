@@ -214,15 +214,19 @@ sets `GROUNDING_EVAL_LANE_ENABLED=1`, and in production additionally
 `AIVO_EVAL_ENVIRONMENT=1`. Serving callers (B08's ai-svc client) never
 send `evalLane`; a test pins its absence from ai-svc.
 
-### AIVO-owned sources (pending governance D-25)
+### AIVO-owned sources (decision D-25, decided 2026-11-05)
 
 `packages/content-pack/scripts/build-aivo-grounding-sources.mjs` compiles
 AIVO-authored skill summaries and lesson copy into
 `data/sources/aivo-owned/*.jsonl` plus the separate registry
-`data/sources/grounding-registry.aivo-owned.json`, whose every entry is
-`servingClearance: "pending-governance-D-25"`. The provider REFUSES to
-load that registry until decision D-25 flips the entries to `cleared`
-(`docs/launch-redteam-2026-10-27/05-human-decisions.md`).
+`data/sources/grounding-registry.aivo-owned.json`. Under decision D-25
+(decided 2026-11-05 by the owner;
+`docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25`) every entry
+is `servingClearance: "cleared"`: AIVO-owned text is the grounding
+reference source for all 14 subjects. The provider still refuses any
+source whose clearance is not `cleared`, and serving to learners stays
+gated by the coverage matrix (`unsupported` until qualified) and the
+eval-lane flags above.
 
 ## Authoring / CMS write path (Sprint 4)
 

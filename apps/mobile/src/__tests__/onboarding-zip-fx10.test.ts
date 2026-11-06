@@ -11,6 +11,7 @@ import { join } from "node:path";
 const root = join(import.meta.dirname, "..", "..", "..", "..");
 const mobile = readFileSync(join(root, "apps/mobile/src/screens/Onboarding.tsx"), "utf8");
 const web = readFileSync(join(root, "apps/web/src/app/onboarding/learner/new/page.tsx"), "utf8");
+const operation = readFileSync(join(root, "apps/web/src/lib/api/learner-create-operation.ts"), "utf8");
 
 test("both surfaces use the shared ZIP helpers", () => {
   const districtConfirm = readFileSync(join(root, "apps/web/src/lib/onboarding/district-confirm.ts"), "utf8");
@@ -29,7 +30,12 @@ test("both surfaces use the shared ZIP helpers", () => {
 });
 
 test("mobile Continue is gated on a valid ZIP or country, and forwards it", () => {
-  assert.match(mobile, /disabled=\{!name\.trim\(\) \|\| !placeOk \|\| busy\} onPress=\{createLearner\}/);
+  assert.match(mobile, /const canCreate = !!name\.trim\(\) && dobState\.kind === "ok" && !serverDobProblem && !!grade && placeOk;/);
+  assert.match(mobile, /disabled=\{!canCreate \|\| busy\} onPress=\{createLearner\}/);
+  assert.match(mobile, /submitLearnerCreate\(pendingLearnerCreateRef\.current,/);
+  assert.match(mobile, /pendingLearnerCreateRef\.current = pending/);
+  assert.match(operation, /create\(\{ \.\.\.pending\.body, idempotencyKey: pending\.key \}\)/);
+  assert.match(operation, /create\(\{ \.\.\.next\.body, idempotencyKey: next\.key \}\)/);
   assert.match(mobile, /\{ zipCode: zip5, country: "US" \}/);
   assert.match(mobile, /\{ country: countryCode \}/);
   for (const id of ["onboarding-zip-input", "onboarding-country-input", "onboarding-outside-us", "onboarding-district", "district-not-sure"]) {

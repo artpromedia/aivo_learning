@@ -21,15 +21,27 @@ export interface WelcomeCardProps {
    * card renders exactly as before.
    */
   explainerSlot?: React.ReactNode;
+  /**
+   * Onboarding decision 5 (docs/onboarding/dob-grade-wire-contract.md): the
+   * prepare answered `placement_deferred`, so this lesson serves at the
+   * enrolled grade's entry level. A light note, no grade label — never a
+   * block or a claim about the learner's measured level.
+   */
+  placementDeferred?: boolean;
 }
 
 /** "Lesson ready" welcome: objective, prior knowledge, goal and the why. */
-export function WelcomeCard({ lesson, renderProfile, tutor, busy, onStart, onNotToday, explainerSlot }: WelcomeCardProps) {
+export function WelcomeCard({ lesson, renderProfile, tutor, busy, onStart, onNotToday, explainerSlot, placementDeferred }: WelcomeCardProps) {
   const t = useTranslations("learner.lesson");
   return (
     <section className="space-y-4">
       <h2 className="font-heading text-xl font-bold leading-snug text-ink">{t("todayWeLearn", { title: lesson.title })}</h2>
       <p className="text-sm font-semibold leading-relaxed text-muted">{lesson.objective}</p>
+      {placementDeferred && (
+        <p data-testid="placement-deferred-note" className="text-sm font-semibold leading-relaxed text-muted">
+          {t("placementDeferred.note")}
+        </p>
+      )}
 
       {lesson.already.length > 0 && (
         <div className="rounded-lg border border-subtle bg-surface px-4 py-3.5">

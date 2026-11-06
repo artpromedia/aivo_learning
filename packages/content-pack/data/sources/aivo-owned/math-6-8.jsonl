@@ -1,9 +1,112 @@
+{"passage":"Exponents in expressions: I can write repeated multiplication with an exponent and work out expressions that use one.","aliases":["ccss.math.6.ee.a.1"]}
+{"passage":"From words to variable expressions: I can turn a spoken or written instruction into an expression that mixes numbers and letters.","aliases":["ccss.math.6.ee.a.2a"]}
+{"passage":"Name an expression's parts: I can point out the terms, factors, and coefficients in an expression and treat a bracketed part as one chunk.","aliases":["ccss.math.6.ee.a.2b"]}
+{"passage":"Plug in values and evaluate: I can swap numbers in for the letters of an expression or formula and work it out in the right order.","aliases":["ccss.math.6.ee.a.2c"]}
+{"passage":"Rewrite expressions with properties: I can use spreading out and collecting to turn an expression into a different-looking equal one.","aliases":["ccss.math.6.ee.a.3"]}
+{"passage":"When two expressions always agree: I can tell whether two expressions stand for the same number no matter what value the letter takes.","aliases":["ccss.math.6.ee.a.4"]}
 {"passage":"Solve one-variable equations: I can find the value of x in an equation like x + 3 = 7.","aliases":["ccss.math.6.ee.b.5"]}
+{"passage":"Which values satisfy an inequality: I can try numbers from a set in an inequality and sort out the ones that keep it true.","aliases":["ccss.math.6.ee.b.5.inequalities"]}
+{"passage":"Let a letter hold the unknown: I can bring in a variable to stand for a number I do not know yet, or for every number allowed in a situation.","aliases":["ccss.math.6.ee.b.6"]}
+{"passage":"Solve one-step equations: I can write an addition or multiplication equation for a story and find the value that makes it true.","aliases":["ccss.math.6.ee.b.7"]}
+{"passage":"Inequalities for real limits: I can write a greater-than or less-than condition for a real limit and shade all its answers on a number line.","aliases":["ccss.math.6.ee.b.8"]}
+{"passage":"Two variables that move together: I can link a changing amount to the one it depends on with an equation, and watch the link in a table and graph.","aliases":["ccss.math.6.ee.c.9"]}
+{"passage":"Areas by cutting and rearranging: I can find the area of triangles and other straight-sided shapes by turning them into rectangles and triangles I know.","aliases":["ccss.math.6.g.a.1"]}
+{"passage":"Volume with fraction edges: I can find the space inside a box even when its edges are fractions, and show why the formula still works.","aliases":["ccss.math.6.g.a.2"]}
+{"passage":"Polygons on the coordinate plane: I can draw a straight-sided shape from its corner points and measure its flat or upright sides from the coordinates.","aliases":["ccss.math.6.g.a.3"]}
+{"passage":"Nets and surface area: I can unfold a solid into a flat net and add up the net's faces to get the surface area.","aliases":["ccss.math.6.g.a.4"]}
+{"passage":"Divide a fraction by a fraction: I can divide one fraction by another, show what the answer counts, and use it in a story.","aliases":["ccss.math.6.ns.a.1"]}
+{"passage":"Long division all the way: I can carry out long division on big numbers, keeping every step of the written method straight.","aliases":["ccss.math.6.ns.b.2"]}
+{"passage":"Decimal arithmetic by algorithm: I can add, subtract, multiply, and divide decimals of any length with the standard written methods.","aliases":["ccss.math.6.ns.b.3"]}
+{"passage":"Greatest common factor and least common multiple: I can find what two numbers share as a factor or meet at as a multiple, and use a shared factor to rewrite a sum.","aliases":["ccss.math.6.ns.b.4"]}
+{"passage":"Numbers below zero: I can use negative numbers for real amounts that point the opposite way, and say what zero stands for there.","aliases":["ccss.math.6.ns.c.5"]}
+{"passage":"Opposites on the number line: I can find a number's opposite across zero and show that flipping twice brings it back.","aliases":["ccss.math.6.ns.c.6a"]}
+{"passage":"Signs tell the quadrant: I can tell which quadrant a point lands in from its signs, and see sign flips as mirror moves across the axes.","aliases":["ccss.math.6.ns.c.6b"]}
+{"passage":"Plot rational numbers anywhere: I can find the right spot for any positive or negative number on a line that runs across or up and down, and use two at once to mark a point on a grid.","aliases":["ccss.math.6.ns.c.6c"]}
+{"passage":"Inequalities are position statements: I can read a greater-than or less-than statement as telling which number sits farther right on the number line.","aliases":["ccss.math.6.ns.c.7a"]}
+{"passage":"Order statements in real life: I can write and explain which real amount is greater when the numbers have signs.","aliases":["ccss.math.6.ns.c.7b"]}
+{"passage":"Absolute value is distance from zero: I can read the absolute value of a number as how far it sits from zero, whatever its sign.","aliases":["ccss.math.6.ns.c.7c"]}
+{"passage":"Bigger in size is not farther right: I can keep size comparisons and order comparisons straight when numbers are negative.","aliases":["ccss.math.6.ns.c.7d"]}
+{"passage":"Solve problems across four quadrants: I can plot points with any signs to solve problems and measure straight across or straight up between them.","aliases":["ccss.math.6.ns.c.8"]}
+{"passage":"Talk about ratios: I can describe how two amounts go together using ratio words like for every and for each.","aliases":["ccss.math.6.rp.a.1"]}
+{"passage":"Find the unit rate: I can turn a ratio into a how-much-for-one amount and talk about it with the word per.","aliases":["ccss.math.6.rp.a.2"]}
 {"passage":"Use ratio and rate reasoning: I can use ratios and unit rates to solve real-world problems (recipes, prices, speeds).","aliases":["ccss.math.6.rp.a.3"]}
+{"passage":"Ratio tables and their graphs: I can grow a table of matching ratios, plot its pairs, and use tables to compare two ratios.","aliases":["ccss.math.6.rp.a.3a"]}
+{"passage":"Percent as a rate per hundred: I can work out a percent of an amount, and find the whole amount when I know a part and its percent.","aliases":["ccss.math.6.rp.a.3c"]}
+{"passage":"Convert units with ratios: I can change measurement units by multiplying with a conversion ratio and check that the units cancel the way they should.","aliases":["ccss.math.6.rp.a.3d"]}
+{"passage":"What makes a question statistical: I can tell when a question needs data that will vary, instead of having one fixed answer.","aliases":["ccss.math.6.sp.a.1"]}
+{"passage":"Center, spread, and shape: I can describe a batch of data by where it clusters, how widely it stretches, and the shape it makes.","aliases":["ccss.math.6.sp.a.2"]}
+{"passage":"Center numbers versus spread numbers: I can explain the different jobs of a center measure and a variation measure for the same data.","aliases":["ccss.math.6.sp.a.3"]}
+{"passage":"Dot plots, histograms, and box plots: I can choose a number-line display for a data set and build it correctly.","aliases":["ccss.math.6.sp.b.4"]}
 {"passage":"Summarize numerical data sets: I can describe a data set using mean, median, mode, and range.","aliases":["ccss.math.6.sp.b.5"]}
+{"passage":"Say what the data set is: I can report how many observations a data set holds and what each one measures, with its units.","aliases":["ccss.math.6.sp.b.5.context"]}
+{"passage":"Quantify center and variability: I can compute a center number and a spread number for a data set and note any surprises in the pattern.","aliases":["ccss.math.6.sp.b.5c"]}
+{"passage":"Pick measures that fit the data: I can choose which center and spread numbers suit a data set from its shape and story.","aliases":["ccss.math.6.sp.b.5d"]}
+{"passage":"Work with linear expressions: I can combine, factor, and expand expressions whose coefficients are fractions or decimals.","aliases":["ccss.math.7.ee.a.1"]}
+{"passage":"Rewrite to reveal: I can put an expression in a different form that makes a hidden fact about the situation easy to see.","aliases":["ccss.math.7.ee.a.2"]}
+{"passage":"Multi-step problems in any number form: I can solve longer problems whose numbers arrive as fractions, decimals, or percents, switching forms when it helps, and estimate to check.","aliases":["ccss.math.7.ee.b.3"]}
+{"passage":"Two-step equations from stories: I can turn a story into an equation like rate times amount plus fee, and solve it two ways.","aliases":["ccss.math.7.ee.b.4a"]}
+{"passage":"Two-step inequalities from stories: I can write a two-step inequality for a real limit, solve it, and show what the whole answer set means.","aliases":["ccss.math.7.ee.b.4b"]}
+{"passage":"Scale drawings: I can read real sizes off a scale drawing and redraw the figure using a different scale.","aliases":["ccss.math.7.g.a.1"]}
+{"passage":"When measures make a triangle: I can try to build shapes from given measures and discover when a triangle is forced, flexible, or impossible.","aliases":["ccss.math.7.g.a.2"]}
+{"passage":"Slice a solid: I can predict the flat shape that appears when a solid is cut straight through.","aliases":["ccss.math.7.g.a.3"]}
+{"passage":"Circumference and circle area: I can use the two circle formulas in problems and show how the area formula grows out of the circumference.","aliases":["ccss.math.7.g.b.4"]}
+{"passage":"Angle facts as equations: I can use the special angle pairs in a figure to set up an equation and solve for a missing angle.","aliases":["ccss.math.7.g.b.5"]}
 {"passage":"Solve area, surface area, and volume problems: I can find the area, surface area, and volume of 2D and 3D shapes I see every day.","aliases":["ccss.math.7.g.b.6"]}
 {"passage":"Add and subtract rational numbers (incl. negatives): I can add or subtract positive and negative fractions and decimals.","aliases":["ccss.math.7.ns.a.1"]}
+{"passage":"Opposites cancel to zero: I can describe real situations where two opposite amounts wipe each other out.","aliases":["ccss.math.7.ns.a.1a"]}
+{"passage":"Adding means moving a signed distance: I can add a signed number by walking its size along the number line in the direction its sign points.","aliases":["ccss.math.7.ns.a.1b"]}
+{"passage":"Subtracting is adding the opposite: I can swap any subtraction for adding the opposite, and read the gap between two numbers as the size of their difference.","aliases":["ccss.math.7.ns.a.1c"]}
+{"passage":"Reorganize signed sums: I can reorder and regroup a string of signed numbers so the easy pieces combine first.","aliases":["ccss.math.7.ns.a.1d"]}
+{"passage":"Why the sign rules work: I can multiply signed numbers and explain the sign of the answer, not just follow the rule.","aliases":["ccss.math.7.ns.a.2a"]}
+{"passage":"Divide signed numbers: I can divide integers when the divisor is not zero and show where the quotient's minus sign can live.","aliases":["ccss.math.7.ns.a.2b"]}
+{"passage":"Shortcut signed products and quotients: I can lean on swapping, regrouping, and spreading out to make signed multiplication and division easier.","aliases":["ccss.math.7.ns.a.2c"]}
+{"passage":"Every fraction becomes a decimal: I can long-divide a fraction into its decimal and tell whether the decimal stops or repeats.","aliases":["ccss.math.7.ns.a.2d"]}
+{"passage":"Rational-number problem solving: I can work real problems that mix positive and negative fractions and decimals across all four operations.","aliases":["ccss.math.7.ns.a.3"]}
+{"passage":"Unit rates from fraction ratios: I can find a per-one rate even when both amounts in the ratio are fractions.","aliases":["ccss.math.7.rp.a.1"]}
 {"passage":"Recognize and represent proportional relationships: I can tell whether two quantities are proportional and find the constant.","aliases":["ccss.math.7.rp.a.2"]}
+{"passage":"Equations for proportional relationships: I can capture a proportional relationship in an equation that multiplies by its constant.","aliases":["ccss.math.7.rp.a.2c"]}
+{"passage":"What points on a proportional graph say: I can read any point on a proportional relationship's line as a fact about the situation, including the special points at zero and one.","aliases":["ccss.math.7.rp.a.2d"]}
+{"passage":"Multistep percent problems: I can chain proportional steps to solve problems about tax, tips, discounts, interest, and percent change.","aliases":["ccss.math.7.rp.a.3"]}
+{"passage":"Why random samples work: I can explain why a randomly chosen sample lets me talk sensibly about a whole group I never measured.","aliases":["ccss.math.7.sp.a.1"]}
+{"passage":"Estimate a population from samples: I can use a random sample to estimate something about the whole group, and take more samples to see how steady my estimate is.","aliases":["ccss.math.7.sp.a.2"]}
+{"passage":"How far apart are two distributions?: I can judge the gap between two data sets by measuring it in units of their spread.","aliases":["ccss.math.7.sp.b.3"]}
+{"passage":"Compare two groups with samples: I can use center and spread numbers from two random samples to argue which group tends to be bigger.","aliases":["ccss.math.7.sp.b.4"]}
+{"passage":"Probability lives between 0 and 1: I can grade how likely an event is with a number from 0 to 1 and say what numbers near each end mean.","aliases":["ccss.math.7.sp.c.5"]}
+{"passage":"Probability from long-run data: I can estimate an event's chance by running it many times, and predict counts from a known chance.","aliases":["ccss.math.7.sp.c.6"]}
+{"passage":"Equal-chance models: I can build a model where every outcome gets the same chance and use it to figure event probabilities.","aliases":["ccss.math.7.sp.c.7a"]}
+{"passage":"Models built from observed data: I can build a chance model from what actually happened and explain why its predictions and reality can differ.","aliases":["ccss.math.7.sp.c.7b"]}
+{"passage":"Compound events as outcome fractions: I can find the chance of a two-part event by counting the matching outcomes out of all of them.","aliases":["ccss.math.7.sp.c.8a"]}
+{"passage":"Map every outcome: I can lay out all the outcomes of a multi-part event in a list, table, or tree and mark the ones that match.","aliases":["ccss.math.7.sp.c.8b"]}
+{"passage":"Simulate a compound event: I can design a stand-in random process, run it, and use the runs to estimate a harder chance.","aliases":["ccss.math.7.sp.c.8c"]}
+{"passage":"Rules of integer exponents: I can simplify expressions with whole and negative exponents by using how powers combine.","aliases":["ccss.math.8.ee.a.1"]}
+{"passage":"Square roots and cube roots: I can undo a squared or cubed number with a root symbol and spot when the root refuses to be a fraction.","aliases":["ccss.math.8.ee.a.2"]}
+{"passage":"Sizes as single digits times powers of ten: I can shrink a huge or tiny quantity to one digit times a power of ten and compare two such sizes.","aliases":["ccss.math.8.ee.a.3"]}
+{"passage":"Compute in scientific notation: I can calculate with numbers written as a digit times a power of ten, even mixed with ordinary decimals, and pick sensible units.","aliases":["ccss.math.8.ee.a.4"]}
 {"passage":"Graph proportional relationships: I can graph a proportional relationship and read the unit rate as the slope.","aliases":["ccss.math.8.ee.b.5"]}
+{"passage":"Why slope is the same everywhere: I can use matching triangles to show a line's steepness never changes, and build the line's equation from it.","aliases":["ccss.math.8.ee.b.6"]}
+{"passage":"One, none, or every number: I can simplify an equation until it confesses whether it has one answer, no answer, or all of them.","aliases":["ccss.math.8.ee.c.7a"]}
+{"passage":"Solve any linear equation: I can untangle a linear equation with fractions, parentheses, and like terms until the variable stands alone.","aliases":["ccss.math.8.ee.c.7b"]}
+{"passage":"A system's solution is a crossing point: I can explain why the answer to two linear equations at once is where their lines meet.","aliases":["ccss.math.8.ee.c.8a"]}
+{"passage":"Solve a pair of linear equations: I can crack two-equation systems with algebra, sketch them to estimate, and spot the obvious cases at a glance.","aliases":["ccss.math.8.ee.c.8b"]}
+{"passage":"Stories that need two equations: I can turn a two-condition story into a pair of equations and read the crossing point as the story's answer.","aliases":["ccss.math.8.ee.c.8c"]}
 {"passage":"Understand functions: I can tell whether a rule is a function (each input gives one output).","aliases":["ccss.math.8.f.a.1"]}
+{"passage":"A function's graph is its pairs: I can treat every point on a function's graph as one input matched with its output.","aliases":["ccss.math.8.f.a.1.graph"]}
+{"passage":"Compare functions across formats: I can weigh two functions against each other even when one arrives as a graph and the other as a table, rule, or sentence.","aliases":["ccss.math.8.f.a.2"]}
+{"passage":"Linear functions make straight lines: I can recognize when a function's rule draws a straight line, and show rules that bend instead.","aliases":["ccss.math.8.f.a.3"]}
+{"passage":"Build a linear model: I can write a straight-line rule for a real relationship, pulling its rate and starting amount from whatever I am given.","aliases":["ccss.math.8.f.b.4"]}
+{"passage":"Read a graph's story: I can narrate where a graph climbs, falls, or runs straight, and sketch a graph from such a story.","aliases":["ccss.math.8.f.b.5"]}
+{"passage":"What rigid motions keep safe: I can slide, flip, and turn figures and check that lengths, angles, and parallel lines all survive.","aliases":["ccss.math.8.g.a.1"]}
+{"passage":"Congruent means a rigid path exists: I can prove two figures match exactly by naming the slides, flips, and turns that land one on the other.","aliases":["ccss.math.8.g.a.2"]}
+{"passage":"Transformations in coordinates: I can predict the new coordinates of a figure after it is slid, flipped, turned, or rescaled.","aliases":["ccss.math.8.g.a.3"]}
+{"passage":"Similar means congruent after rescaling: I can show two figures have the same shape by finding the resize-and-move sequence connecting them.","aliases":["ccss.math.8.g.a.4"]}
+{"passage":"Angle arguments: I can argue, not just measure, why triangle angles total a straight line and why matching angles appear at parallel lines.","aliases":["ccss.math.8.g.a.5"]}
+{"passage":"Prove the Pythagorean relationship: I can walk through why the two leg squares always fill the hypotenuse square, and why the reverse test works too.","aliases":["ccss.math.8.g.b.6"]}
 {"passage":"Apply the Pythagorean theorem: I can use a² + b² = c² to find a missing side length of a right triangle.","aliases":["ccss.math.8.g.b.7"]}
+{"passage":"Distance between any two points: I can measure the straight-line gap between two plotted points by building a right triangle on them.","aliases":["ccss.math.8.g.b.8"]}
+{"passage":"Cones, cylinders, and spheres: I can pick the right volume formula for a curved solid and use it on real containers and objects.","aliases":["ccss.math.8.g.c.9"]}
+{"passage":"Rational or irrational: I can sort numbers by whether their decimals repeat, and turn a repeating decimal back into a fraction.","aliases":["ccss.math.8.ns.a.1"]}
+{"passage":"Pin down irrational numbers: I can squeeze an irrational number between rational guesses to compare it, plot it, and estimate with it.","aliases":["ccss.math.8.ns.a.2"]}
+{"passage":"Scatter plots and association: I can plot paired measurements and describe the cloud they form: its direction, straightness, clusters, and strays.","aliases":["ccss.math.8.sp.a.1"]}
+{"passage":"Eyeball a line of best fit: I can lay a straight line through a linear-looking cloud of points and judge how faithfully it follows them.","aliases":["ccss.math.8.sp.a.2"]}
+{"passage":"Put the fitted line to work: I can use a fitted line's equation to make predictions and translate its slope and intercept into the data's units.","aliases":["ccss.math.8.sp.a.3"]}
+{"passage":"Two-way tables for two categories: I can cross-tabulate two yes-or-no style variables and read the table for signs they travel together.","aliases":["ccss.math.8.sp.a.4"]}

@@ -44,6 +44,7 @@ export default function DistrictLearnersPage() {
   const data = res.status === "success" ? res.data : undefined;
   const state = gridStateFrom(res, (result) => ({ rows: result.items, total: result.total }));
   const settingsRes = useResult(() => api.getDistrictSettings(), []);
+  const settingsSettled = settingsRes.status !== "loading";
   const drilldown = settingsRes.status === "success" && !!settingsRes.data && perLearnerDrilldownEnabled(settingsRes.data);
   const schoolRes = useResult(() => api.listDistrictSchools(), []);
   const schools = schoolRes.status === "success" ? schoolRes.data ?? [] : [];
@@ -81,7 +82,7 @@ export default function DistrictLearnersPage() {
         }
       />
 
-      {settingsRes.status !== "loading" && !drilldown && res.status === "success" ? (
+      {settingsSettled && !drilldown && res.status === "success" ? (
         <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-default bg-surface px-4 py-3">
           <Lock className="mt-0.5 size-4 shrink-0 text-muted-faint" aria-hidden />
           <p className="text-sm text-muted-strong">

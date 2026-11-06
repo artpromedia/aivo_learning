@@ -1,0 +1,280 @@
+{
+  "kind": "aivo.skill-id-crosswalk-adjudications/1",
+  "entries": {
+    "social_studies.1.needs-wants": {
+      "graphId": "c3.depth.1.eco.1",
+      "confidence": "high",
+      "evidence": "gradeBand 1 = seed grade; D2.Eco.1.K-2 'Tell needs from wants' is exactly the seed topic (item: pick the need, clean water)"
+    },
+    "social_studies.10.global-institutions": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No catalogue skill covers international institutions; nearest c3.9-12.d2.civ.5 is band 11 and an effectiveness-evaluation skill, while the item is UN-founding-purpose recall"
+    },
+    "social_studies.10.historical-sources": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Two band-10 source-analysis contenders both fit the 1936-campaign-speech item: c3.9-12.d2.his.5 (context shapes author's perspective/purpose) vs c3.9-12.d3.src.2 (evaluate sources by origin/authority/audience)"
+    },
+    "social_studies.11.judicial-review": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender c3.8.d2.civ.4 ('branches limit each other' describes judicial review/Marbury) but band 8 vs seed grade 11; catalogue has no 9-12 D2.Civ.4 skill"
+    },
+    "social_studies.11.reconstruction": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No Reconstruction/amendments skill at any band; band-11 c3.9-12.d2.his.16 is historical-argument construction, while the item is 14th Amendment recall"
+    },
+    "social_studies.12.checks-balances": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender c3.8.d2.civ.4 matches the skill verbatim (branches limit each other; item: veto and override) but sits at band 8 vs seed grade 12; no 9-12 checks-and-balances skill exists"
+    },
+    "social_studies.12.monetary-policy": {
+      "graphId": "c3.9-12.d2.eco.5",
+      "confidence": "high",
+      "evidence": "gradeBand 12 = seed grade; D2.Eco.5.9-12 'central-bank decisions affect employment and prices' matches the item on raising rates to cool inflation"
+    },
+    "social_studies.2.map-skills": {
+      "graphId": "c3.depth.2.geo.2",
+      "confidence": "medium",
+      "evidence": "gradeBand 2 = seed grade; only grade-2 social-studies map skill (D2.Geo.2.K-2, use simple maps to describe places); seed item reads a map-key symbol, within that scope"
+    },
+    "social_studies.3.local-government": {
+      "graphId": "c3.3.d2.civ.6",
+      "confidence": "medium",
+      "evidence": "gradeBand 3 = seed grade; only grade-3 civics skill, and its 'how leaders are chosen' (D2.Civ.6.3-5) covers the item on the mayor as elected city leader"
+    },
+    "social_studies.4.settlement": {
+      "graphId": "c3.4.d2.geo.6",
+      "confidence": "high",
+      "evidence": "gradeBand 4 = seed grade; D2.Geo.6.3-5 summary 'why people settle near rivers' matches the item (why towns grew along rivers) verbatim"
+    },
+    "social_studies.5.founding-documents": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders: c3.8.d2.his.5 (exact topic 'analyze the founding documents' but band 8 vs seed grade 5) vs c3.5.d2.his.3 (band 5 founding-era content but a timeline-ordering skill; item is Declaration recall)"
+    },
+    "social_studies.6.ancient-civilizations": {
+      "graphId": "c3.6.d2.his.2",
+      "confidence": "medium",
+      "evidence": "gradeBand 6 = seed grade; D2.His.14.6-8 causes/effects in ancient societies covers the item on why the Nile mattered to Egyptian farmers"
+    },
+    "social_studies.7.government-systems": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No catalogue skill on comparing government systems/hereditary monarchy at any band; band 7 has no civics skill and c3.8.d2.civ.4 is US branch checks"
+    },
+    "social_studies.7.trade-networks": {
+      "graphId": "c3.7.d2.geo.9",
+      "confidence": "medium",
+      "evidence": "gradeBand 7 = seed grade; D2.Geo.9.6-8 'how migration, trade, and conflict link distant places' matches the Silk Road trade-network item; grade-6 c3.6.d2.eco.3 rejected on grade"
+    },
+    "social_studies.8.american-revolution": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders: c3.7.d2.his.4 (explain causes of a major change — item is a Revolution grievance — but band 7 vs seed grade 8) vs c3.8.d2.his.5 (band 8 founding-era but a document-analysis skill)"
+    },
+    "social_studies.8.constitution": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Two band-8 contenders both fit the legislative-branch-power item: c3.8.d2.civ.4 (branch powers and checks) vs c3.8.d2.his.5 (analyze founding documents incl. the Constitution)"
+    },
+    "social_studies.9.human-geography": {
+      "graphId": "c3.9-12.d2.geo.2",
+      "confidence": "medium",
+      "evidence": "gradeBand 9 = seed grade; D2.Geo.2.9-12 'use maps and spatial data to analyze human features of a place' covers population-density interpretation"
+    },
+    "social_studies.9.industrial-revolution": {
+      "graphId": "c3.9-12.d2.his.14",
+      "confidence": "medium",
+      "evidence": "gradeBand 9 = seed grade; D2.His.14.9-12 multi-cause analysis of a historical development is the catalogue's skill for IR-era content (the v2 bank tags its IR items with this code); item characterizes the shift to factory production"
+    },
+    "social_studies.K.community-helpers": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders: prek.social-studies.community-role (exact topic 'recognize a community helper' but PRE_K vs seed grade K) vs c3.k2.d2.civ.1 (band K 'rules and roles in a community'; item is helpers' jobs)"
+    },
+    "social_studies.civics.10": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank item tagged C3.D2.Civ.8.9-12 (social contract -> consent of the governed); c3.9-12.d2.civ.8 carries that exact code but sits at band 12 vs source band 10"
+    },
+    "social_studies.civics.11": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Bank item (band 11, Brown v. Board equal protection, tag C3.D2.Civ.12.9-12) has no code match; band-11 c3.9-12.d2.civ.5 (institution effectiveness) and band-12 civ.8 (liberty/equality systems) describe different skills than constitutional-principle recall"
+    },
+    "social_studies.civics.12": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank items (band 12: federalism + judicial review, both tagged C3.D2.Civ.4.9-12, absent from catalogue); contender c3.8.d2.civ.4 is the 6-8 version at band 8 and fits the judicial-review item; the federalism item fits nothing"
+    },
+    "social_studies.civics.3": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank item (band 3, why communities have laws, tag D2.Civ.3.3-5 absent); contenders: c3.k2.d2.civ.1 (same skill — rules and why we have them — but band K) vs c3.3.d2.civ.6 (band 3 but leaders' roles)"
+    },
+    "social_studies.civics.4": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank item (band 4, tasks of local government, tag D2.Civ.5.3-5 absent from catalogue); sole contender c3.3.d2.civ.6 (community leaders' roles, how leaders are chosen) is band 3 vs 4"
+    },
+    "social_studies.civics.5": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank item (band 5, legislative branch's main job); contender c3.8.d2.civ.4 covers branch roles/limits but band 8 vs 5; band-5 c3.5.d2.civ.2 is rights/responsibilities, a different standard (D2.Civ.2)"
+    },
+    "social_studies.civics.6": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Bank item (band 6, source of power in a democracy, tag D2.Civ.5.6-8 absent); catalogue has no band-6 civics skill and no forms-of-government skill at any band"
+    },
+    "social_studies.civics.7": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank item carries exactly D2.Civ.4.6-8 (purpose of checks and balances) = c3.8.d2.civ.4's code and skill, but that skill's catalogue band is 8 vs source grade 7"
+    },
+    "social_studies.civics.8": {
+      "graphId": "c3.8.d2.civ.4",
+      "confidence": "high",
+      "evidence": "Bank item band 8 = catalogue band; code C3.D2.Civ.4.6-8 exact; which-branch-writes-laws sits within 'explain how the branches limit each other'"
+    },
+    "social_studies.economics.10": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank item tagged C3.D2.Eco.15.9-12 (mercantilism and colonies); c3.9-12.d2.eco.15 carries the exact code but band 12 vs source 10; band-10 c3.9-12.d2.eco.1 (incentives) is a weaker topical fit"
+    },
+    "social_studies.economics.11": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank item (band 11, New Deal goal) tagged C3.D2.Civ.13.9-12; c3.9-12.d2.civ.13 (evaluate public policies) carries the exact code but band 12 vs 11; catalogue has no band-11 economics skill"
+    },
+    "social_studies.economics.12": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank items split: the Fed-raises-rates item matches c3.9-12.d2.eco.5 (band 12, central-bank policy) though tagged D2.Eco.12.9-12; the opportunity-cost item (D2.Eco.2.9-12) matches no catalogue skill"
+    },
+    "social_studies.economics.3": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Bank item (band 3, goods vs services, tag D2.Eco.3.3-5 absent); the only 3-5 economics skill, c3.4.d2.eco.1, is scarcity/choice — a different standard — and band 4"
+    },
+    "social_studies.economics.4": {
+      "graphId": "c3.4.d2.eco.1",
+      "confidence": "high",
+      "evidence": "Bank item band 4 = catalogue band; code D2.Eco.1.3-5 exact; opportunity-cost choice (book vs puzzle) is the 'scarcity and choice — how they decide' skill"
+    },
+    "social_studies.economics.5": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank item (band 5, surplus lowers price; no standard tag); contender c3.8.d2.eco.6 'prices and incentives guide allocation' fits the skill but band 8 vs 5; catalogue has no band-5 economics skill"
+    },
+    "social_studies.economics.6": {
+      "graphId": "c3.6.d2.eco.3",
+      "confidence": "medium",
+      "evidence": "Bank item band 6 = catalogue band; money-vs-barter in early societies sits in 'explain trade and exchange across ancient societies' (D2.Eco.3.6-8); the bank's tag D2.Eco.5.6-8 is absent from the catalogue"
+    },
+    "social_studies.economics.7": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank item (band 7, demand shift raises price; no standard tag); contender c3.8.d2.eco.6 (markets, prices and incentives) fits the skill but band 8 vs 7"
+    },
+    "social_studies.economics.8": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank item (band 8, tariffs and sectionalism, tag C3.D2.Eco.15.6-8 absent); contenders: c3.8.d2.eco.6 (band 8, price/incentive reasoning) vs c3.9-12.d2.eco.15 (trade-policy content but the 9-12 code at band 12)"
+    },
+    "social_studies.economics.9": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank item tagged C3.D2.Eco.1.9-12 (define scarcity); contenders: c3.9-12.d2.eco.1 (exact code but band 10 vs 9, incentives framing) vs c3.4.d2.eco.1 (scarcity topic verbatim but band 4)"
+    },
+    "social_studies.geography.10": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Bank item (band 10, consequences of Berlin Conference borders, tag C3.D2.Geo.8.9-12 absent); no band-10 geography skill; c3.9-12.d2.geo.10 (band 11) is 'factors shape policy', not consequences of imposed borders"
+    },
+    "social_studies.geography.3": {
+      "graphId": "c3.3.d2.geo.2",
+      "confidence": "high",
+      "evidence": "Bank item band 3 = catalogue band; 'what does the map key tell you' matches the skill summary verbatim ('use a map's key, scale, and directions'); bank tag D2.Geo.1.3-5 vs catalogue D2.Geo.2.3-5, same 3-5 map-use family"
+    },
+    "social_studies.geography.4": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank item (band 4, define peninsula, tag D2.Geo.2.3-5); contenders: ncge.std4.elem (band 4, 'describe physical characteristics of places' — but NCGE framework, subject geography) vs c3.3.d2.geo.2 (carries D2.Geo.2.3-5 but band 3 and a map-reading skill)"
+    },
+    "social_studies.geography.5": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Bank item (band 5, hemispheres and continents); catalogue has no band-5 geography skill; continent/globe skills (ncge.k2.s3.1, c3.depth.2.geo.2) sit at bands K-2"
+    },
+    "social_studies.geography.6": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank item (band 6, why river valleys suited settlement, tag D2.Geo.4.6-8); contenders: c3.6.d2.geo.4 (exact code and band but a thematic-map skill the item does not use) vs c3.4.d2.geo.6 (skill matches verbatim — why people settle near rivers — but band 4)"
+    },
+    "social_studies.geography.7": {
+      "graphId": "c3.7.d2.geo.9",
+      "confidence": "medium",
+      "evidence": "Bank item band 7 = catalogue band; push/pull migration sits in 'how migration, trade, and conflict link distant places' (D2.Geo.9.6-8); bank tag D2.Geo.4.6-8 is the thematic-maps skill, which the item does not use"
+    },
+    "social_studies.geography.8": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank item (band 8, Erie Canal economic effect, tag C3.D2.Geo.7.6-8 absent); contenders: ncge.std14.ms (band 8, humans modify the environment — NCGE framework, subject geography) vs c3.7.d2.geo.9 (trade linking regions, band 7)"
+    },
+    "social_studies.geography.9": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Bank items (band 9: equator/climate tagged C3.D2.Geo.4.9-12, Silk Road diffusion tagged C3.D2.Geo.7.9-12) — neither code in catalogue; band-9 c3.9-12.d2.geo.2 is map/spatial-data analysis, which neither item exercises"
+    },
+    "social_studies.history.10": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank item tagged C3.D2.His.14.9-12 (why the Industrial Revolution began in Britain — multi-cause, exact skill match) but c3.9-12.d2.his.14 sits at band 9 vs source band 10"
+    },
+    "social_studies.history.11": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Bank items (band 11: containment tagged C3.D2.His.1.9-12, Great Migration tagged C3.D2.Geo.7.9-12) — neither code in catalogue; band-11 c3.9-12.d2.his.16 is argument construction, not these recall items"
+    },
+    "social_studies.history.3": {
+      "graphId": "c3.3.d2.his.1",
+      "confidence": "high",
+      "evidence": "Bank item band 3 = catalogue band; code D2.His.1.3-5 exact; town-history timeline = change/continuity in my community"
+    },
+    "social_studies.history.4": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank item (band 4, why families moved west, tag D2.His.14.3-5 absent from catalogue); contenders: c3.7.d2.his.4 (explain causes of a major change, band 7) vs c3.4.d2.his.2 (band 4 but a comparing-perspectives skill)"
+    },
+    "social_studies.history.5": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank item (band 5, why colonists protested British taxes, tag D2.His.14.3-5 absent); contenders: c3.5.d2.his.3 (band 5 founding-era content but a sequencing skill) vs c3.7.d2.his.4 (cause explanation, band 7)"
+    },
+    "social_studies.history.6": {
+      "graphId": "c3.6.d2.his.2",
+      "confidence": "high",
+      "evidence": "Bank item band 6 = catalogue band; code D2.His.14.6-8 exact; how farming changed early peoples' lives = causes/effects in ancient societies"
+    },
+    "social_studies.history.7": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Bank item (band 7, effect of Silk Road trade, tag D2.His.14.6-8); two band-7 contenders: c3.7.d2.his.4 (carries the tagged code but is multi-cause analysis; item asks an effect) vs c3.7.d2.geo.9 (trade linking distant places fits the content)"
+    },
+    "social_studies.history.8": {
+      "graphId": "c3.8.d2.his.5",
+      "confidence": "medium",
+      "evidence": "Bank item band 8 = catalogue band; the Great Compromise at the Constitutional Convention sits in 'analyze the founding documents' (D2.His.5.6-8); bank tag C3.D2.Civ.3.6-8 is absent from the catalogue"
+    },
+    "social_studies.history.9": {
+      "graphId": "c3.9-12.d2.his.14",
+      "confidence": "high",
+      "evidence": "Bank item band 9 = catalogue band; code C3.D2.His.14.9-12 exact; why civilizations arose in river valleys = multi-cause analysis of a historical development"
+    }
+  }
+}

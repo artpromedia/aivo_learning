@@ -5,7 +5,7 @@ Every migration system in this repo is exercised through a full
 integration-tests** cycle against a real Postgres 16 before it can merge.
 The gate is the `migration-cycle` job defined in
 `.github/workflows/migrations.yml` and invoked from `ci.yml` (required on
-every PR that touches a migration path, on every push to `main`/`claude/**`,
+every PR that touches a migration path, on every push to `main`,
 and nightly on a deeper window). **No `continue-on-error`, no `|| true`** — a
 missing, failing, or *unexercised* down migration is a red PR.
 

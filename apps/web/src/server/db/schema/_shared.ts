@@ -5,7 +5,7 @@
  * legacy AIVO-LMS convention `tenant_id uuid().references(tenants.id).notNull()`).
  * IDs are app-generated UUIDs (portable across PGlite and Postgres 16).
  */
-import { pgTable, text, timestamp, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, date } from "drizzle-orm/pg-core";
 
 /** Primary-key column with an app-generated UUID default. */
 export const pk = () => text("id").primaryKey().$defaultFn(() => crypto.randomUUID());
@@ -56,6 +56,30 @@ export const learners = pgTable("learners", {
   // per-device sign-in chooser uses so a returning learner appears even when the
   // PIN is stored remotely and pin_hash is null.
   stagePinSetAt: timestamp("stage_pin_set_at", { withTimezone: true }),
+  // Onboarding date of birth and grade provenance (0070; docs/onboarding/
+  // dob-grade-wire-contract.md). The date of birth is a CALENDAR date read
+  // and written as 'YYYY-MM-DD' (mode "string"): it never passes through a
+  // JS Date, so no time zone can move it by a day. It stays inside this
+  // store and identity-svc: AI payloads, analytics and logs only ever get
+  // the age band derived from it. Null = the parent has not given it yet
+  // (`needsDateOfBirth`).
+  dateOfBirth: date("date_of_birth", { mode: "string" }),
+  // How the stored grade was chosen (@aivo/grade-placement GradeSource):
+  // suggested_auto | suggested_confirmed | parent_selected | parent_override
+  // | legacy_band | legacy_default. Null on rows that pre-date 0070.
+  gradeSource: text("grade_source"),
+  /** School year the grade was chosen for, e.g. "2026-27". */
+  gradeSchoolYear: text("grade_school_year"),
+  /** Rule + cutoff-table version that chose the grade (traceability). */
+  gradeRuleVersion: text("grade_rule_version"),
+  /** Asked once, never blocking: near a cutoff, the default rule, or a legacy band. */
+  gradeNeedsConfirmation: boolean("grade_needs_confirmation").notNull().default(false),
+  /** in_school | homeschool | hybrid | not_in_school | unknown, as the parent gave it. */
+  schoolingMode: text("schooling_mode"),
+  /** US five-digit ZIP the parent gave at onboarding (prefill only). */
+  postalCode: text("postal_code"),
+  /** ISO 3166-1 alpha-2 country the parent gave at onboarding (prefill only). */
+  country: text("country"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

@@ -1693,5 +1693,33 @@
       "shareSkip": "Partager est toujours facultatif — jamais obligatoire.",
       "share": "Je veux parler à quelqu'un"
     }
+  },
+  "mobile": {
+    "pages": {
+      "gradebook": {
+        "statusUnknown": "Statut indisponible"
+      }
+    }
+  },
+  "continuity": {
+    "externalStatuses": {
+      "active": "Actif",
+      "committed": "Appliqué",
+      "dismissed": "Ignoré",
+      "ended": "Terminé",
+      "failed": "Échec",
+      "linked": "Lié",
+      "unavailable": "Indisponible",
+      "unknown": "Statut non disponible"
+    }
+  },
+  "learningExperience": {
+    "recommendationReasons": {
+      "consecutive_incorrect_checks": "Plusieurs vérifications de suite étaient incorrectes",
+      "did_not_join": "N'a pas rejoint la séance",
+      "evidence_backed_misconception": "Les éléments observés indiquent une idée fausse",
+      "no_check_in_evidence": "Les vérifications ne montrent aucun problème",
+      "unknown": "Motif non disponible"
+    }
   }
 }

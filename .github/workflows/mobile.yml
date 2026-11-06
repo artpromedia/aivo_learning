@@ -36,7 +36,7 @@ name: Mobile
 
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main]
     paths:
       - "apps/mobile/**"
       # The mobile bundle reuses the web app's shared data layer / catalog / assets,

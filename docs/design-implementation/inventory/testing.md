@@ -105,7 +105,7 @@ All customer visual specs gated on **`E2E_VISUAL=1`** (`test.skip(!visual, ...)`
 
 ## 6. How e2e serves the web app
 
-- Main config `webServer` (skipped entirely when `E2E_BASE_URL` set): command `E2E_WEB_CMD ?? "pnpm --filter @aivo/web dev"` (next dev), cwd = repo root, readiness URL `${baseURL}/api/health`, timeout 180s, `reuseExistingServer: !CI`; env spreads `process.env` (so NATS/COOKIE_SECRET flow through) and pins `PORT` and `PGLITE_DATA_DIR=<repo>/e2e/.aivo-e2e-data`.
+- Main config `webServer` (skipped entirely when `E2E_BASE_URL` set): command `E2E_WEB_CMD ?? "pnpm --filter @aivo/web exec next dev --turbopack"` (Turbopack dev), cwd = repo root, readiness URL `${baseURL}/api/health`, timeout 180s, `reuseExistingServer: !CI`; env spreads `process.env` (so NATS/COOKIE_SECRET flow through) and pins `PORT` and `PGLITE_DATA_DIR=<repo>/e2e/.aivo-e2e-data`.
 - Plane config boots TWO Next dev servers: `pnpm --filter @aivo/platform-admin dev` on 3200 with `NEXT_PUBLIC_PLATFORM_FIXTURES=true`, `TZ=UTC`; and `next dev --port 3201` with fixtures `false`, `NEXT_DIST_DIR=.next-degraded`, `PLATFORM_ADMIN_ALLOWED_HOSTS=admin.aivolearning.com,localhost:3201,127.0.0.1:3201`.
 - Help-center config boots `pnpm --filter @aivo/help-center dev` on 3100.
 - Infra/baseline/iep-canonical configs have NO webServer by design.

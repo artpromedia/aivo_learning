@@ -70,6 +70,14 @@ export function TeacherTeachReview() {
     "address_misconception",
     "continue_to_next_objective",
   ]);
+  // Wire `reason` codes (services/learning-svc classroom live-state) → reviewed
+  // copy; an unrecognised code renders the unknown label, never the code itself.
+  const recommendationReasonKeys: Record<string, string> = {
+    consecutive_incorrect_checks: "recommendationReasons.consecutive_incorrect_checks",
+    did_not_join: "recommendationReasons.did_not_join",
+    evidence_backed_misconception: "recommendationReasons.evidence_backed_misconception",
+    no_check_in_evidence: "recommendationReasons.no_check_in_evidence",
+  };
   return (
     <ScrollView contentContainerStyle={{ gap: SPACE.md, padding: SPACE.md }}>
       <ScreenTitle title={t("classroom.reviewTitle")} />
@@ -84,11 +92,12 @@ export function TeacherTeachReview() {
                   <SectionTitle>
                     {localizedRecommendationKinds.has(item.kind) ? tRecommendation(item.kind) : item.title}
                   </SectionTitle>
-                  <BodyText>{item.reason}</BodyText>
+                  <BodyText>{t(recommendationReasonKeys[item.reason] ?? "recommendationReasons.unknown")}</BodyText>
                   {item.approveVia ? (
                     <MobileButton
                       label={t("classroom.approveAssignment", {
-                        title: typeof item.approveVia.body.title === "string" ? item.approveVia.body.title : item.kind,
+                        title: typeof item.approveVia.body.title === "string" ? item.approveVia.body.title
+                          : localizedRecommendationKinds.has(item.kind) ? tRecommendation(item.kind) : item.title,
                       })}
                       onPress={() => void approve(item.approveVia!, index)}
                       disabled={approvingIndex !== null}

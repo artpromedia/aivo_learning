@@ -51,6 +51,8 @@ export interface StepActivityProps {
    * chosen, and every step offers exactly what it already offered.
    */
   responseMethod?: ResponseMethod | null;
+  /** Onboarding decision 5: the prepare deferred placement — the welcome card shows its light note. */
+  placementDeferred?: boolean;
   sessionId?: string | null;
   turnId?: string | null;
   onNext: () => void;
@@ -130,6 +132,7 @@ export function StepActivity({
   onLearnerEvent,
   explainerSlot,
   responseMethod,
+  placementDeferred,
   sessionId,
   turnId,
   online,
@@ -167,6 +170,7 @@ export function StepActivity({
           }}
           onNotToday={onExit}
           explainerSlot={explainerSlot}
+          placementDeferred={placementDeferred}
         />
       );
     case "teach":

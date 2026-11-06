@@ -178,6 +178,12 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
             error: {
               code: "COPPA_CONSENT_REQUIRED",
               message: "A guardian's consent is required before the child's assessment responses can be processed.",
+              // Typed next step: the client opens the consent step for this
+              // learner instead of retrying (a retry cannot succeed until a
+              // guardian records consent).
+              action: "record_consent",
+              retryable: false,
+              learnerId: gatedLearnerId,
               ref: "AIVO-BFF-COPPA-409",
             },
           },

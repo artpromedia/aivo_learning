@@ -1,3 +1,6 @@
 {"passage":"Create programs with loops and events: I can use loops, events, and conditionals to build a program.","aliases":["csta.1b-ap-10"]}
 {"passage":"Decompose a problem into smaller parts: I can break a big problem into smaller parts I can solve one at a time.","aliases":["csta.1b-ap-11"]}
 {"passage":"Organize and present data: I can organize data and use it to make a chart or answer a question.","aliases":["csta.1b-da-06"]}
+{"passage":"Compare algorithms for the same task: I can compare two ways of solving the same task and pick the one that fits the problem best.","aliases":["csta.depth.3.ap.08"]}
+{"passage":"Use variables to store and change data: I can create a program that uses a variable to store a value and change it while the program runs.","aliases":["csta.depth.3.ap.09"]}
+{"passage":"Test and debug a program: I can test my program, find where it does not run as intended, and fix the errors.","aliases":["csta.depth.3.ap.15"]}
