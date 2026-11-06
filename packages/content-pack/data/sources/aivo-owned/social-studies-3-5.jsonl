@@ -5,23 +5,23 @@
 {"passage":"Seven continents, five oceans: I can point out every continent and ocean on a blank world map.","aliases":["aivo.social-studies.3.continents-oceans-locate"]}
 {"passage":"Two communities, two ways to use land: I can compare how two communities use their land and tell one reason they differ.","aliases":["aivo.social-studies.3.environment-use-compare"]}
 {"passage":"My first budget: I can split a pretend allowance into spending, saving, and sharing amounts.","aliases":["aivo.social-studies.3.first-budget"]}
-{"passage":"An Indigenous nation of our region, then and after: I can describe daily life of an Indigenous nation of my region before European contact and one change contact brought.","aliases":["aivo.social-studies.3.indigenous-nation-change"]}
+{"passage":"An Indigenous nation of our region, then and after: I can show what daily life looked like in one Indigenous nation of my region before Europeans arrived and explain one way contact changed it.","aliases":["aivo.social-studies.3.indigenous-nation-change"]}
 {"passage":"Laws and the harm they prevent: I can explain what could go wrong without each of several everyday laws.","aliases":["aivo.social-studies.3.laws-prevent-harm"]}
 {"passage":"Why the town grew right there: I can explain why a community grew in its spot, using the map to back me up.","aliases":["aivo.social-studies.3.location-shapes-settlement"]}
 {"passage":"Will the price rise or fall?: I can predict which way a price moves when something changes what is available.","aliases":["aivo.social-studies.3.price-up-or-down"]}
 {"passage":"Three branches, three jobs: I can name the three branches of the US government and tell what each one does.","aliases":["aivo.social-studies.3.three-branches-jobs"]}
 {"passage":"Natural, human, capital: I can name a natural resource, a human resource, and a capital resource behind one product.","aliases":["aivo.social-studies.3.three-resource-types"]}
 {"passage":"Cash or card: where the money is: I can show where the money comes from when someone pays with cash and with a card.","aliases":["aivo.social-studies.3.ways-to-pay"]}
-{"passage":"Trade after the making game: I can explain why two groups traded in our game by telling what each side makes best.","aliases":["aivo.social-studies.3.why-people-trade"]}
+{"passage":"Trade after the making game: I can use our making game to show that trading happens because each group is better at making a different thing.","aliases":["aivo.social-studies.3.why-people-trade"]}
 {"passage":"See through the ad: I can spot the tricks an ad uses to push me and restate only its facts.","aliases":["aivo.social-studies.4.ad-tricks-spot"]}
 {"passage":"Big changes to the land: worth it?: I can describe a big change people made to an environment with one benefit and one cost.","aliases":["aivo.social-studies.4.change-environment-costs"]}
 {"passage":"What rivals do to prices: I can explain what happens to prices or quality when two sellers compete for the same buyers.","aliases":["aivo.social-studies.4.competition-prices"]}
 {"passage":"From idea to rule: I can follow an idea through proposal, discussion, and vote until it becomes a real rule.","aliases":["aivo.social-studies.4.idea-to-rule"]}
-{"passage":"Find cities by coordinates: I can use latitude and longitude to place cities in the right hemisphere and continent.","aliases":["aivo.social-studies.4.latitude-longitude-cities"]}
+{"passage":"Find cities by coordinates: I can take a city's coordinates and work out which hemisphere and which continent it sits in.","aliases":["aivo.social-studies.4.latitude-longitude-cities"]}
 {"passage":"The next-best thing given up: I can name the next-best thing I gave up when I made a choice.","aliases":["aivo.social-studies.4.opportunity-cost-choice"]}
 {"passage":"Pushed out, pulled in: I can explain what pushed people away from one place and pulled them toward my region.","aliases":["aivo.social-studies.4.push-pull-migration"]}
 {"passage":"A region's resources, a region's jobs: I can link what a region has, like rich soil, a coast, or a forest, to the jobs many people there do.","aliases":["aivo.social-studies.4.resources-shape-work"]}
-{"passage":"Rights and responsibilities in action: I can list rights and responsibilities of community members and show each one in action.","aliases":["aivo.social-studies.4.rights-responsibilities"]}
+{"passage":"Rights and responsibilities in action: I can match everyday situations to the rights people hold in them and to the responsibilities that travel with those rights.","aliases":["aivo.social-studies.4.rights-responsibilities"]}
 {"passage":"My state's story in eras: I can order the major eras of my state's story on an illustrated timeline.","aliases":["aivo.social-studies.4.state-eras-timeline"]}
 {"passage":"The parts of state government: I can name my state's governor, legislature, and courts and tell each one's main job.","aliases":["aivo.social-studies.4.state-government-parts"]}
 {"passage":"Landforms behind my state's towns: I can read my state's physical map and tell which landforms shaped where people settled.","aliases":["aivo.social-studies.4.state-landforms-settlement"]}
@@ -33,13 +33,13 @@
 {"passage":"Three colonial regions, three economies: I can map the three colonial regions and link each one's geography to how it made a living.","aliases":["aivo.social-studies.5.colonies-geography-economy"]}
 {"passage":"What crossed the Atlantic: I can describe what moved across the Atlantic in the Columbian Exchange and one effect of each crossing.","aliases":["aivo.social-studies.5.columbian-exchange-effects"]}
 {"passage":"Monarchy vs. representative democracy: I can compare a monarchy with a representative democracy on choosing leaders and making laws.","aliases":["aivo.social-studies.5.compare-government-forms"]}
-{"passage":"The Constitution as a plan: I can describe the US Constitution as the plan for our government, with things it sets up and limits.","aliases":["aivo.social-studies.5.constitution-purpose"]}
+{"passage":"The Constitution as a plan: I can show how the US Constitution works like a blueprint that builds the parts of our government and fences in what they may do.","aliases":["aivo.social-studies.5.constitution-purpose"]}
 {"passage":"Predict what the incentive does: I can predict how a sale, fine, or reward will change what people do.","aliases":["aivo.social-studies.5.incentives-change-behavior"]}
 {"passage":"Why our stall's price moved: I can run a market-day stall and explain why one of our prices moved.","aliases":["aivo.social-studies.5.market-day-prices"]}
 {"passage":"Follow the route, find the reason: I can trace a big migration route on a map and explain a geographic reason behind it.","aliases":["aivo.social-studies.5.migration-route-factors"]}
 {"passage":"Who pays for the park: I can analyze a public good: who pays for it, who benefits, and why stores don't sell it.","aliases":["aivo.social-studies.5.public-goods-payers"]}
 {"passage":"Policies that sparked a revolution: I can connect British policies to the colonial responses that led toward revolution.","aliases":["aivo.social-studies.5.revolution-causes"]}
-{"passage":"Compute the interest: I can calculate the interest a savings amount earns in one year and in three years.","aliases":["aivo.social-studies.5.simple-interest-compute"]}
+{"passage":"Compute the interest: I can work out how much interest savings will add after one year, then after three, and show how I got each number.","aliases":["aivo.social-studies.5.simple-interest-compute"]}
 {"passage":"One event, three sets of eyes: I can retell one 1770s event through the eyes of three different people who lived it.","aliases":["aivo.social-studies.5.three-perspectives-1770s"]}
 {"passage":"Split the surprise money: I can split surprise money among spending, saving, and giving and defend my split.","aliases":["aivo.social-studies.5.windfall-split"]}
 {"passage":"Ask focused questions about a community: I can ask a focused question about how people live and work in my community.","aliases":["c3.3.d1.q1"]}

@@ -47,6 +47,11 @@ export const stemEngineeringK12Depth: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "3-5-ETS1-2" }],
       prerequisites: [],
+      // Graph-local entry point: Earlier solution generation is in ngss.eng.3-5.ETS1-2 in another graph.
+      subDomain: "developing-solutions",
+      universeRefs: ["u.engineering.ngss.3-5-ets1-2"],
+      evidenceStatements: ["Use the same success thresholds and size limit to compare three candidate model ramps, identifying with an annotated grid or AAC which expected feature helps each meet a threshold."],
+      entryPoint: true,
     },
     {
       id: "ngss.eng.depth.4.controlled-test",
@@ -57,6 +62,11 @@ export const stemEngineeringK12Depth: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "3-5-ETS1-3" }],
       prerequisites: [],
+      // Graph-local entry point: Earlier trial planning is in ngss.eng.3-5.ETS1-3.test in another graph.
+      subDomain: "testing-optimizing",
+      universeRefs: ["u.engineering.ngss.3-5-ets1-3"],
+      evidenceStatements: ["For two roof models, lay out a trial that changes the bracing and holds material and applied load constant."],
+      entryPoint: true,
     },
     {
       id: "ngss.eng.depth.4.failure-points",
@@ -67,6 +77,9 @@ export const stemEngineeringK12Depth: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "3-5-ETS1-3" }],
       prerequisites: ["ngss.eng.depth.4.controlled-test"],
+      subDomain: "testing-optimizing",
+      universeRefs: ["u.engineering.ngss.3-5-ets1-3"],
+      evidenceStatements: ["Mark where a model joint is likely to open under load, inspect the joint during a guarded test and record whether the first observed change agrees."],
     },
 
     // ---- Grade 5 ----
@@ -79,6 +92,9 @@ export const stemEngineeringK12Depth: SkillGraph = {
       gradeBand: "5",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "3-5-ETS1-3" }],
       prerequisites: ["ngss.eng.depth.4.controlled-test", "ngss.eng.depth.4.failure-points"],
+      subDomain: "testing-optimizing",
+      universeRefs: ["u.engineering.ngss.3-5-ets1-3"],
+      evidenceStatements: ["From a common-protocol set of prototype results, choose a part to revise and link the choice to a specific failed measurement in a diagram or AAC response."],
     },
     {
       id: "ngss.eng.depth.5.communicate-solution",
@@ -89,6 +105,9 @@ export const stemEngineeringK12Depth: SkillGraph = {
       gradeBand: "5",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "3-5-ETS1-2" }],
       prerequisites: ["ngss.eng.depth.4.compare-solutions"],
+      subDomain: "developing-solutions",
+      universeRefs: ["u.engineering.ngss.3-5-ets1-2"],
+      evidenceStatements: ["Choose between two tested model filters and cite a recorded outcome and a stated limit supporting that choice in a short explanation, annotation or AAC response."],
     },
     {
       id: "ngss.eng.depth.5.full-cycle",
@@ -102,6 +121,9 @@ export const stemEngineeringK12Depth: SkillGraph = {
         { framework: "NGSS-Engineering", code: "3-5-ETS1-3" },
       ],
       prerequisites: ["ngss.eng.depth.5.evidence-improve"],
+      subDomain: "testing-optimizing",
+      universeRefs: ["u.engineering.ngss.3-5-ets1-3"],
+      evidenceStatements: ["Take a tabletop prototype through a controlled trial with one change and record the test result and a revision based on that result."],
     },
   ],
 };

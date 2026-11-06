@@ -70,7 +70,9 @@ describe("edit learner — date of birth and grade", () => {
   it("prefills the exact grade and saves name and grade without a date when none is entered", async () => {
     view = await renderWithIntl(<EditLearnerPage />);
     await flush();
-    expect(view.container.textContent).toContain("Add the date of birth so we can suggest the right grade and apply age-based protections.");
+    expect(view.container.textContent).toContain(
+      "Add the date of birth so we can suggest the right grade and apply age-based protections.",
+    );
     expect(q('[data-testid="exact-grade-4"]')?.getAttribute("aria-pressed")).toBe("true");
     await act(async () => save().click());
     expect(updateLearner).toHaveBeenCalledWith("L1", { name: "Maya", gradeLevel: "Grade 4" });
@@ -105,3 +107,38 @@ describe("edit learner — date of birth and grade", () => {
     expect(push).not.toHaveBeenCalled();
   });
 });
+
+  // Ported pins from the superseded part-b suite (edit-learner.test.tsx),
+  // retargeted at the current page contract; the duplicated pins live in
+  // the tests above (save-without-date, server-refusal mapping, dobMissing
+  // prompt). See the retiring commit for the full mapping.
+  it("offers all 14 exact grades, prefilled from the stored spelling, with no band codes", async () => {
+    view = await renderWithIntl(<EditLearnerPage />);
+    await flush();
+    const chips = view.container.querySelectorAll('button[data-testid^="exact-grade-"]');
+    expect(chips).toHaveLength(14);
+    expect(q('[data-testid="exact-grade-4"]')?.getAttribute("aria-pressed")).toBe("true");
+    expect(view.container.textContent).not.toContain("K–2");
+  });
+
+  it("changing the grade sends the stored spelling through updateLearner and returns to the profile", async () => {
+    view = await renderWithIntl(<EditLearnerPage />);
+    await flush();
+    await act(async () => q('[data-testid="exact-grade-3"]')!.click());
+    await act(async () => save().click());
+    await flush();
+    expect(updateLearner).toHaveBeenCalledWith("L1", { name: "Maya", gradeLevel: "Grade 3" });
+    expect(push).toHaveBeenCalledWith("/parent/learners/L1");
+  });
+
+  it("refuses an impossible date client-side with the shared rule and keeps Save disabled", async () => {
+    view = await renderWithIntl(<EditLearnerPage />);
+    await flush();
+    await pickMonth("1");
+    await typeInto("#edit-dob-day", "1");
+    await typeInto("#edit-dob-year", "2031");
+    await flush();
+    expect(view.container.textContent).toContain("Check the date. It should be a real day in the past.");
+    expect(save().disabled).toBe(true);
+    expect(updateLearner).not.toHaveBeenCalled();
+  });

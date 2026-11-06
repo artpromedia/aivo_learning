@@ -107,6 +107,7 @@
 {"passage":"Establish a formal arguing voice: I can write my argument in a formal style, without slang, contractions overload, or chatty asides.","aliases":["ccss.writing.6.w.1d"]}
 {"passage":"Conclude what the argument earned: I can end an argument with a conclusion that follows from the claims and evidence I gave.","aliases":["ccss.writing.6.w.1e"]}
 {"passage":"Informative writing with relevant evidence: I can write a clear, organised piece that uses facts, definitions, and quotations from sources.","aliases":["ccss.writing.6.w.2"]}
+{"passage":"Deliver a grade-six explanation whole: I can run one organizing strategy, clear transitions, exact terms, and a formal voice through a single finished explanation.","aliases":["ccss.writing.6.w.2.whole-piece"]}
 {"passage":"Organize by the strategy the topic needs: I can structure an informative piece by definition, classification, comparison, or cause and effect.","aliases":["ccss.writing.6.w.2a"]}
 {"passage":"Signal how concepts relate: I can choose transitions that tell the reader whether ideas contrast, continue, or cause each other.","aliases":["ccss.writing.6.w.2c"]}
 {"passage":"Speak the discipline's language: I can explain a topic in precise wording and the vocabulary its field actually uses.","aliases":["ccss.writing.6.w.2d"]}
@@ -120,7 +121,7 @@
 {"passage":"Close the arc you opened: I can end a story with a conclusion that completes the experiences the narrative built.","aliases":["ccss.writing.6.w.3e"]}
 {"passage":"Make development, organization, and style agree: I can produce writing where what I say, how I order it, and how it sounds all fit the assignment.","aliases":["ccss.writing.6.w.4"]}
 {"passage":"Drive your own revision cycle: I can improve a piece through planning, revising, editing, or a fresh approach, using guidance when I need it.","aliases":["ccss.writing.6.w.5"]}
-{"passage":"Publish three keyboard-fluent pages: I can use technology to produce, publish, and collaborate on writing, typing three or more pages in a sitting.","aliases":["ccss.writing.6.w.6"]}
+{"passage":"Publish three keyboard-fluent pages: I can draft long pieces straight at the keyboard, put them online, and build on my teammates' changes.","aliases":["ccss.writing.6.w.6"]}
 {"passage":"Let the question steer the search: I can run a research project that answers a question, pulling several sources and refocusing when needed.","aliases":["ccss.writing.6.w.7"]}
 {"passage":"Vet sources and borrow honestly: I can judge whether a source is credible, then quote or paraphrase it without plagiarizing, with credit.","aliases":["ccss.writing.6.w.8"]}
 {"passage":"Draw evidence from texts to support analysis: I can pull evidence from what I read to support my own ideas in writing.","aliases":["ccss.writing.6.w.9"]}
@@ -136,6 +137,7 @@
 {"passage":"Edit for economy of language: I can apply precision and concision choices across a whole piece, not just in single sentences.","aliases":["ccss.writing.7.l.3"]}
 {"passage":"Cut the words that earn nothing: I can say things precisely and concisely, trimming wordiness and repeats from my sentences.","aliases":["ccss.writing.7.l.3a"]}
 {"passage":"Argument writing with logical reasoning: I can write an argument with clear reasons, evidence, and acknowledgement of other views.","aliases":["ccss.writing.7.w.1"]}
+{"passage":"Carry a whole argument from claim to close: I can join sourced reasoning, cohesion, formality, and a supporting close into one finished argument.","aliases":["ccss.writing.7.w.1.whole-piece"]}
 {"passage":"Balance deadlines across writing projects: I can keep several pieces moving: long ones through research and revision, short ones to their due dates.","aliases":["ccss.writing.7.w.10"]}
 {"passage":"Reason logically from accurate sources: I can support claims with logical reasoning and evidence from sources that are accurate and credible.","aliases":["ccss.writing.7.w.1b"]}
 {"passage":"Weave claims, reasons, and evidence into one fabric: I can use connecting words and clauses to create cohesion across my whole argument.","aliases":["ccss.writing.7.w.1c"]}
@@ -152,9 +154,9 @@
 {"passage":"Establish a point of view on the events: I can open a story that sets its context, fixes who sees the events, and orders them logically.","aliases":["ccss.writing.7.w.3a"]}
 {"passage":"Deploy technique where the story needs it: I can decide which moments need dialogue, which need pacing changes, and which need description.","aliases":["ccss.writing.7.w.3b"]}
 {"passage":"Keep a layered timeline readable: I can use varied transitions so readers follow sequence even through flashbacks or setting changes.","aliases":["ccss.writing.7.w.3c"]}
-{"passage":"Write action a reader can feel: I can capture action and experience with precise words, relevant details, and sensory language.","aliases":["ccss.writing.7.w.3d"]}
+{"passage":"Write action a reader can feel: I can write a scene so the reader sees the movement and feels what it was like to be there.","aliases":["ccss.writing.7.w.3d"]}
 {"passage":"End with reflection, not just resolution: I can close a story with an ending that follows from events and looks back on what they meant.","aliases":["ccss.writing.7.w.3e"]}
-{"passage":"Deliver reader-ready work on any task: I can produce writing whose development, organization, and style fit whatever task, purpose, and audience I am given.","aliases":["ccss.writing.7.w.4"]}
+{"passage":"Deliver reader-ready work on any task: I can reshape the same ideas for different assignments, changing how much I say, in what order, and in what voice.","aliases":["ccss.writing.7.w.4"]}
 {"passage":"Revise with purpose and audience as the test: I can judge each revision by whether it serves my purpose and audience better, not just by length.","aliases":["ccss.writing.7.w.5"]}
 {"passage":"Publish with links and cited sources: I can publish writing online that links to its sources and cites them, working with others as I go.","aliases":["ccss.writing.7.w.6"]}
 {"passage":"Let findings breed better questions: I can research a question across sources and come away with sharper follow-up questions to pursue.","aliases":["ccss.writing.7.w.7"]}
@@ -189,7 +191,7 @@
 {"passage":"Synthesize the categories in your close: I can end an explanation by drawing its separate categories together into one supported takeaway.","aliases":["ccss.writing.8.w.2f"]}
 {"passage":"Deliver a narrative with full command: I can write a story that runs viewpoint, technique, connected events, and reflection as one craft.","aliases":["ccss.writing.8.w.3"]}
 {"passage":"Open with context, viewpoint, and momentum: I can engage the reader with an opening whose context and point of view launch a logical event flow.","aliases":["ccss.writing.8.w.3a"]}
-{"passage":"Add reflection to your narrative toolkit: I can develop events and characters with dialogue, pacing, description, and moments of reflection.","aliases":["ccss.writing.8.w.3b"]}
+{"passage":"Add reflection to your narrative toolkit: I can let my characters talk, act, and then pause to think, so each scene deepens the story.","aliases":["ccss.writing.8.w.3b"]}
 {"passage":"Show how the events bear on each other: I can use transitions that reveal not just when events happen but how they connect and matter.","aliases":["ccss.writing.8.w.3c"]}
 {"passage":"Hold sensory precision through every scene: I can sustain precise wording, telling details, and sensory language from first scene to last.","aliases":["ccss.writing.8.w.3d"]}
 {"passage":"Reflect on the journey at the close: I can end with a conclusion that follows the events and says what the experience came to mean.","aliases":["ccss.writing.8.w.3e"]}

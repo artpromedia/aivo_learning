@@ -141,7 +141,7 @@
 {"passage":"Match the picture to the story: I can look at a picture in a story and show what part of the story it goes with, with help.","aliases":["ccss.ela.k.rl.7"]}
 {"passage":"Compare two story friends: I can show what is the same and different about what happens to characters in two stories I know, with help.","aliases":["ccss.ela.k.rl.9"]}
 {"passage":"Share an opinion in writing: I can draw, dictate, or write to tell my opinion about a topic or book.","aliases":["ccss.ela.k.w.1"]}
-{"passage":"Use grade-one grammar in your own sentences: I can use the right word forms, like matching verbs and pronouns, when I write and talk.","aliases":["ccss.writing.1.l.1"]}
+{"passage":"Use grade-one grammar in your own sentences: I can use the right word forms, like matching verbs and pronouns, when I write and talk.","aliases":["ccss.writing.1.l.1.word-forms"]}
 {"passage":"Print the whole alphabet: I can print every uppercase and lowercase letter so people can read them.","aliases":["ccss.writing.1.l.1a"]}
 {"passage":"Use names, naming words, and owner words: I can use naming words, special names like Rosa, and owner words like Rosa's.","aliases":["ccss.writing.1.l.1b"]}
 {"passage":"Match the verb to one or many: I can pick the verb that fits when my sentence is about one or about many.","aliases":["ccss.writing.1.l.1c"]}
@@ -162,6 +162,7 @@
 {"passage":"Informational writing: name a topic: I can write to share facts about a topic and close with one sentence about it.","aliases":["ccss.writing.1.w.2"]}
 {"passage":"Tell a story of what happened next: I can write about two or more things that happened, in order, with words like first and then.","aliases":["ccss.writing.1.w.3"]}
 {"passage":"Revise writing with help: I can use feedback from a grown-up or friend to make my writing better.","aliases":["ccss.writing.1.w.5"]}
+{"passage":"Keep your piece about one topic: I can check that every part of my piece stays about my one topic.","aliases":["ccss.writing.1.w.5.topic-focus"]}
 {"passage":"Make and share writing with digital tools: I can use a tablet or computer to write a piece and share it with others.","aliases":["ccss.writing.1.w.6"]}
 {"passage":"Use books together to make a how-to: I can work with others to learn from books and write the steps or facts we found.","aliases":["ccss.writing.1.w.7"]}
 {"passage":"Collect answers and write them down: I can find the answer to a question in what I remember or in a source, and write it myself.","aliases":["ccss.writing.1.w.8"]}
@@ -181,6 +182,7 @@
 {"passage":"Match your language to the moment: I can choose words that fit who I am talking to and where I am.","aliases":["ccss.writing.2.l.3"]}
 {"passage":"Hear the difference between formal and casual talk: I can tell when words sound formal, like 'Hello, everyone,' and when they sound casual, like 'Hey!'","aliases":["ccss.writing.2.l.3a"]}
 {"passage":"Opinion writing with linking words: I can write an opinion piece that uses linking words like 'because' and 'also'.","aliases":["ccss.writing.2.w.1"]}
+{"passage":"Back your opinion and land the ending: I can add reasons that tell why I think what I think, and finish my piece with an ending.","aliases":["ccss.writing.2.w.1.reasons-closure"]}
 {"passage":"Explain a topic with facts and definitions: I can introduce a topic, teach about it with facts and word meanings, and end with a wrap-up.","aliases":["ccss.writing.2.w.2"]}
 {"passage":"Narrative writing with details: I can write a story with a beginning, middle, and end that includes details about what happened.","aliases":["ccss.writing.2.w.3"]}
 {"passage":"Revise and edit to make writing stronger: I can work with others to revise my ideas and edit my fixes until my piece is stronger.","aliases":["ccss.writing.2.w.5"]}
@@ -202,6 +204,7 @@
 {"passage":"Opinion writing: state a topic and an opinion: I can draw, dictate, or write to tell what book I like and why.","aliases":["ccss.writing.k.w.1"]}
 {"passage":"Teach about a topic with pictures and words: I can pick a topic I know and use drawing, telling, or writing to share facts about it.","aliases":["ccss.writing.k.w.2"]}
 {"passage":"Narrative writing: tell about one event: I can draw or write about something that happened to me, in the order it happened.","aliases":["ccss.writing.k.w.3"]}
+{"passage":"Add your reaction to a story: I can show how I felt about the thing that happened in my story.","aliases":["ccss.writing.k.w.3.reaction"]}
 {"passage":"Make your writing stronger with help: I can listen to questions about my writing and add a detail that makes it better.","aliases":["ccss.writing.k.w.5"]}
 {"passage":"Explore digital tools for writing: I can try tools on a tablet or computer to help make and share a piece of writing.","aliases":["ccss.writing.k.w.6"]}
 {"passage":"Explore one topic together and write about it: I can work with my class to learn about one topic and add my part to our writing.","aliases":["ccss.writing.k.w.7"]}

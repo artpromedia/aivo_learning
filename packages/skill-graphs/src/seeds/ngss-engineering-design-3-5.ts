@@ -24,6 +24,11 @@ export const ngssEngineeringDesign35: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "3-5-ETS1-1" }],
       prerequisites: [],
+      // Graph-local entry point: The earlier tool-purpose skill ngss.engineering.K.ETS1 is in a different graph.
+      subDomain: "defining-problems",
+      universeRefs: ["u.engineering.ngss.3-5-ets1-1"],
+      evidenceStatements: ["Given a play-space user request, state the specific obstacle and distinguish a workable condition from a limit on materials or cost using a labeled brief or AAC."],
+      entryPoint: true,
     },
     {
       id: "ngss.eng.3-5.ETS1-2",
@@ -33,6 +38,9 @@ export const ngssEngineeringDesign35: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "3-5-ETS1-2" }],
       prerequisites: ["ngss.eng.3-5.ETS1-1"],
+      subDomain: "developing-solutions",
+      universeRefs: ["u.engineering.ngss.3-5-ets1-2"],
+      evidenceStatements: ["Develop two solutions for protecting a model object in transit, then compare the designs using the same two given success measures and a material limit in an annotated chart or AAC response."],
     },
     {
       id: "ngss.eng.3-5.ETS1-3.test",
@@ -42,6 +50,9 @@ export const ngssEngineeringDesign35: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "3-5-ETS1-3" }],
       prerequisites: ["ngss.eng.3-5.ETS1-2"],
+      subDomain: "testing-optimizing",
+      universeRefs: ["u.engineering.ngss.3-5-ets1-3"],
+      evidenceStatements: ["Plan a comparison of two deck thicknesses with equal span and load placement; identify thickness as the only planned change."],
     },
     {
       id: "ngss.eng.3-5.ETS1-3.iterate",
@@ -51,6 +62,9 @@ export const ngssEngineeringDesign35: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "3-5-ETS1-3" }],
       prerequisites: ["ngss.eng.3-5.ETS1-3.test"],
+      subDomain: "testing-optimizing",
+      universeRefs: ["u.engineering.ngss.3-5-ets1-3"],
+      evidenceStatements: ["From two supplied bridge test records, choose one revision tied to the recorded weak spot and sketch how the change addresses it."],
     },
     {
       id: "ngss.eng.3-5.notebook",

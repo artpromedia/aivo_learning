@@ -1,18 +1,75 @@
 {"passage":"Develop a model of the Sun's energy from fusion: I can develop a model showing how the Sun releases energy through nuclear fusion.","aliases":["ngss.hs-ess1-1"]}
+{"passage":"Trace sunlight from a star's core: I can show where the Sun is in its life and follow its energy as far as Earth.","aliases":["ngss.hs-ess1-1.lifetime"]}
+{"passage":"Connect three clues about the early universe: I can build a case for a hotter, denser early universe by connecting measurements that tell different parts of the story.","aliases":["ngss.hs-ess1-2"]}
+{"passage":"Trace where elements in stars come from: I can use the mass and stage of a star to account for which nuclei its core can make.","aliases":["ngss.hs-ess1-3"]}
+{"passage":"Predict where an orbiting object will travel: I can use an orbit's shape and period to forecast when an object will reach a marked position.","aliases":["ngss.hs-ess1-4"]}
+{"passage":"Read the age pattern of Earth's crust: I can use ages and movement clues from rocks to decide how ocean floor and continents got their present pattern.","aliases":["ngss.hs-ess1-5"]}
+{"passage":"Build a timeline for Earth's beginnings: I can piece together evidence from places where Earth's oldest history has been preserved.","aliases":["ngss.hs-ess1-6"]}
+{"passage":"Build a landform at two scales: I can make a model showing how slow motion below the surface and faster events at the surface can change a landscape.","aliases":["ngss.hs-ess2-1"]}
+{"passage":"Follow a change across Earth systems: I can trace what happens next when a change in one Earth system changes another.","aliases":["ngss.hs-ess2-2"]}
+{"passage":"Show what moves Earth's solid interior: I can use evidence of heat and density to model why mantle rock can move slowly.","aliases":["ngss.hs-ess2-3"]}
 {"passage":"Use a model to analyze Earth's climate system: I can use a model to analyze how Earth's energy flows drive changes in climate.","aliases":["ngss.hs-ess2-4"]}
+{"passage":"Measure how water changes rock or sediment: I can test one property of water and use my measurements to account for a surface change.","aliases":["ngss.hs-ess2-5"]}
+{"passage":"Keep a carbon ledger across Earth systems: I can check that the carbon I put into one Earth reservoir came from another reservoir or a stated outside source.","aliases":["ngss.hs-ess2-6"]}
+{"passage":"Connect changes in living things and Earth: I can build an argument for a two-way change using traces left in rocks and in the history of life.","aliases":["ngss.hs-ess2-7"]}
+{"passage":"Explain why a community changed its plans: I can use environmental records to account for where people settled, moved, or built infrastructure.","aliases":["ngss.hs-ess3-1"]}
+{"passage":"Compare resource projects with common measures: I can use the same assumptions to see which resource plan gives more benefit for its full cost.","aliases":["ngss.hs-ess3-2"]}
+{"passage":"Simulate what happens when a harvest rule changes: I can try a resource rule in a model and track what it does to people and other species.","aliases":["ngss.hs-ess3-3"]}
+{"passage":"Find out whether a mitigation device helps: I can use a performance record to decide which change would make a technology reduce harm more reliably.","aliases":["ngss.hs-ess3-4"]}
 {"passage":"Analyze evidence of human impact on climate: I can analyze geoscience data and model results to make a forecast about climate change.","aliases":["ngss.hs-ess3-5"]}
+{"passage":"Read a climate projection for downstream effects: I can use a projected climate trend to estimate what could change in a connected Earth system.","aliases":["ngss.hs-ess3-5.impacts"]}
 {"passage":"Use computational representations of Earth-system relationships: I can use a computational representation to show how Earth's systems interact and how human activity modifies those relationships.","aliases":["ngss.hs-ess3-6"]}
+{"passage":"Turn a broad environmental need into design rules: I can use observations and community requirements to set checks that a proposed design must pass.","aliases":["ngss.hs-ets1-1"]}
 {"passage":"Break a complex design problem into solvable parts: I can break a major global challenge into smaller engineering problems I can solve.","aliases":["ngss.hs-ets1-2"]}
 {"passage":"Evaluate a solution against criteria and constraints: I can evaluate a solution based on cost, safety, reliability, and environmental impact.","aliases":["ngss.hs-ets1-3"]}
 {"passage":"Use a computer simulation to model a complex system: I can use a computer simulation to model a complex real-world system to test design solutions.","aliases":["ngss.hs-ets1-4"]}
 {"passage":"Explain how DNA codes for proteins: I can explain how the structure of DNA determines the proteins that carry out life functions.","aliases":["ngss.hs-ls1-1"]}
+{"passage":"Map a job from cell to organ system: I can follow one job through the parts of an organism and show which parts depend on each other.","aliases":["ngss.hs-ls1-2"]}
+{"passage":"Test a body's stabilizing response: I can plan a way to check how an organism returns an internal condition toward its usual range.","aliases":["ngss.hs-ls1-3"]}
+{"passage":"Connect new cells with different jobs: I can show how a growing tissue can make more cells and give some of those cells different roles.","aliases":["ngss.hs-ls1-4"]}
 {"passage":"Model photosynthesis as energy capture: I can model how plants capture light energy and store it in chemical bonds.","aliases":["ngss.hs-ls1-5"]}
+{"passage":"Rearrange food atoms into a cell building block: I can account for which atoms in a new cell molecule can come from sugar and which must enter from elsewhere.","aliases":["ngss.hs-ls1-6"]}
+{"passage":"Track energy and atoms as a cell uses sugar: I can use a before-and-after model to show where atoms go and why usable energy becomes available.","aliases":["ngss.hs-ls1-7"]}
+{"passage":"Predict what limits a population at two scales: I can use counts and resource data to explain why a habitat can support different population sizes.","aliases":["ngss.hs-ls2-1"]}
+{"passage":"Revise a biodiversity explanation when the scale changes: I can check whether a pattern in one plot still holds after I combine data across a larger area.","aliases":["ngss.hs-ls2-2"]}
+{"passage":"Compare breakdown with and without oxygen: I can follow matter and usable energy through two kinds of decomposition and change my explanation if the data disagree.","aliases":["ngss.hs-ls2-3"]}
 {"passage":"Use mathematical reasoning for ecosystem matter and energy flow: I can use math to show how matter and energy move through an ecosystem at trophic levels.","aliases":["ngss.hs-ls2-4"]}
+{"passage":"Trace carbon moved by organisms: I can follow the same carbon atom through a plant, air, water and ground over different paths.","aliases":["ngss.hs-ls2-5"]}
+{"passage":"Tell a temporary disturbance from a lasting shift: I can use a population record to decide whether an ecosystem returned to its earlier pattern.","aliases":["ngss.hs-ls2-6"]}
+{"passage":"Try a change that could protect local species: I can improve a habitat plan after comparing its effects on the species that use the site.","aliases":["ngss.hs-ls2-7"]}
+{"passage":"Test when living in a group helps: I can weigh what group size changes for an individual and for later generations.","aliases":["ngss.hs-ls2-8"]}
+{"passage":"Ask how a trait follows a family pattern: I can pose a question that connects a family trait pattern to a chromosome or gene model.","aliases":["ngss.hs-ls3-1"]}
 {"passage":"Explain causes of genetic variation: I can explain how genetic variation arises from mutations, meiosis, and sexual reproduction.","aliases":["ngss.hs-ls3-2"]}
+{"passage":"Use trait counts to evaluate a probability model: I can work out how a population's observed traits compare with what an inheritance model predicts.","aliases":["ngss.hs-ls3-3"]}
+{"passage":"Compare independent clues to common ancestry: I can use separate lines of evidence to see which organisms most likely share a more recent ancestor.","aliases":["ngss.hs-ls4-1"]}
 {"passage":"Construct an explanation of evolution by natural selection: I can construct an evidence-based explanation of how natural selection leads to adaptation.","aliases":["ngss.hs-ls4-2"]}
+{"passage":"Track a favorable inherited trait through generations: I can use counts to check whether a trait becomes more common when it helps its carriers leave offspring.","aliases":["ngss.hs-ls4-3"]}
+{"passage":"Explain why a trait helps in one setting: I can connect a change in the environment to which inherited traits become more common over generations.","aliases":["ngss.hs-ls4-4"]}
+{"passage":"Compare how lineages respond to a changed habitat: I can use records over time to distinguish a population gain, lineage separation and loss.","aliases":["ngss.hs-ls4-5"]}
+{"passage":"Test a conservation choice in a model: I can change a conservation rule and check whether the model keeps more species or genetic variety.","aliases":["ngss.hs-ls4-6"]}
 {"passage":"Use the periodic table to predict properties: I can use the patterns of the periodic table to predict the relative properties of elements.","aliases":["ngss.hs-ps1-1"]}
+{"passage":"Use outer electrons to explain a table pattern: I can connect where a main-group element sits to a prediction I can test about its behavior.","aliases":["ngss.hs-ps1-1.valence"]}
+{"passage":"Use electron patterns to explain reaction products: I can work back from a simple reaction's products to the outer-electron choices that make them plausible.","aliases":["ngss.hs-ps1-2"]}
+{"passage":"Infer attraction from a bulk property: I can measure a property I can see and use particle models to decide which attractions best explain the difference.","aliases":["ngss.hs-ps1-3"]}
+{"passage":"Keep an energy ledger for bonds: I can check whether building the new bonds returns more energy than taking the old bonds apart requires.","aliases":["ngss.hs-ps1-4"]}
+{"passage":"Connect collision conditions to reaction rate: I can use data to explain why a reaction changes pace when I alter the starting mixture or its temperature.","aliases":["ngss.hs-ps1-5"]}
+{"passage":"Shift a reaction mixture toward more product: I can change one condition so a reversible reaction settles at a more useful mixture.","aliases":["ngss.hs-ps1-6"]}
 {"passage":"Use mathematical representations to show conservation of mass: I can show, using equations, that the total mass of atoms doesn't change in a chemical reaction.","aliases":["ngss.hs-ps1-7"]}
 {"passage":"Model fission, fusion, and radioactive decay: I can develop models showing how the nucleus changes and energy is released during fission, fusion, and radioactive decay.","aliases":["ngss.hs-ps1-8"]}
 {"passage":"Analyze motion using Newton's second law: I can use F = ma to analyze the motion of an object under different forces.","aliases":["ngss.hs-ps2-1"]}
+{"passage":"Find momentum before and after impact: I can add the motions of objects in one direction to check whether their combined momentum changed.","aliases":["ngss.hs-ps2-2"]}
+{"passage":"Reduce the peak force in a model crash: I can revise a protective device using the recorded force from the same collision test.","aliases":["ngss.hs-ps2-3"]}
+{"passage":"Compare two inverse-square forces: I can use distance and signed charge or mass information to predict how pairs attract or repel.","aliases":["ngss.hs-ps2-4"]}
+{"passage":"Make a field with a current and a current with a changing field: I can use two controlled trials to distinguish what an electric current does from what a changing magnetic field does.","aliases":["ngss.hs-ps2-5"]}
+{"passage":"Explain a material's design from its particles: I can connect a material's internal structure to the job it performs in a device.","aliases":["ngss.hs-ps2-6"]}
 {"passage":"Quantify energy changes in a closed system: I can create a model to calculate how energy moves between objects in a closed system.","aliases":["ngss.hs-ps3-1"]}
+{"passage":"Account for energy crossing a system boundary: I can use an energy record to find a missing component change when some energy enters or leaves the system.","aliases":["ngss.hs-ps3-1.boundary"]}
+{"passage":"Connect bulk energy to smaller parts: I can use the movement and arrangement of smaller parts to explain a change I can measure in a whole object.","aliases":["ngss.hs-ps3-2"]}
+{"passage":"Improve a device that transfers energy: I can use a measured output to revise a device that changes one form of energy into another.","aliases":["ngss.hs-ps3-3"]}
+{"passage":"Predict the temperature after mixing: I can use temperature records to check where thermal energy goes when two parts start at different temperatures.","aliases":["ngss.hs-ps3-4"]}
+{"passage":"Track energy as a field brings objects together: I can use force arrows and an energy sketch to show what changes when a pair of objects moves in a field.","aliases":["ngss.hs-ps3-5"]}
 {"passage":"Apply the wave equation to mechanical and electromagnetic waves: I can use the relationship v = fλ to analyze waves traveling through different media.","aliases":["ngss.hs-ps4-1"]}
+{"passage":"Test what a digital signal preserves: I can compare how two representations of a message survive copying through noise.","aliases":["ngss.hs-ps4-2"]}
+{"passage":"Choose a wave or photon model for a result: I can pick the model that makes the useful prediction for a particular light experiment.","aliases":["ngss.hs-ps4-3"]}
+{"passage":"Check a claim about absorbed radiation: I can compare the evidence behind two claims about what radiation does to a material.","aliases":["ngss.hs-ps4-4"]}
+{"passage":"Trace what a wave-based device sends and receives: I can connect what a wave does inside a device to the energy or information that comes out.","aliases":["ngss.hs-ps4-5"]}

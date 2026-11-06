@@ -32,6 +32,11 @@ export const ngssEngineeringDesign6To12: SkillGraph = {
       gradeBand: "6",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "MS-ETS1-1" }],
       prerequisites: [],
+      // Graph-local entry point: Earlier constraints work is in ngss.eng.3-5.ETS1-1 in another graph.
+      subDomain: "defining-problems",
+      universeRefs: ["u.engineering.ngss.ms-ets1-1"],
+      evidenceStatements: ["Turn a tabletop rainwater-collection brief into one measurable performance threshold and two enforceable limits, distinguished in an annotated specification."],
+      entryPoint: true,
     },
     {
       id: "ngss.MS-ETS1-2",
@@ -42,6 +47,9 @@ export const ngssEngineeringDesign6To12: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "MS-ETS1-2" }],
       prerequisites: ["ngss.MS-ETS1-1"],
+      subDomain: "testing-optimizing",
+      universeRefs: ["u.engineering.ngss.ms-ets1-2"],
+      evidenceStatements: ["Compare two roof layouts by filling the same scoring grid for load capacity and stability and use the totals to explain a relative ranking by annotation or AAC."],
     },
     {
       id: "ngss.MS-ETS1-3",
@@ -52,6 +60,9 @@ export const ngssEngineeringDesign6To12: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "MS-ETS1-3" }],
       prerequisites: ["ngss.MS-ETS1-2"],
+      subDomain: "testing-optimizing",
+      universeRefs: ["u.engineering.ngss.ms-ets1-3"],
+      evidenceStatements: ["From a table comparing three tabletop heat shields, select separately the features most strongly supported for strength and insulation, then combine the features and predict whether the new configuration can meet both targets."],
     },
     {
       id: "ngss.MS-ETS1-4",
@@ -62,6 +73,9 @@ export const ngssEngineeringDesign6To12: SkillGraph = {
       gradeBand: "8",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "MS-ETS1-4" }],
       prerequisites: ["ngss.MS-ETS1-3"],
+      subDomain: "developing-solutions",
+      universeRefs: ["u.engineering.ngss.ms-ets1-4"],
+      evidenceStatements: ["Run successive trials with an existing catchment model, change one feature after the first result, and record whether the revision meets the performance target under the same conditions."],
     },
 
     // ---- HS-ETS1 (grades 9–12) ----
@@ -74,6 +88,9 @@ export const ngssEngineeringDesign6To12: SkillGraph = {
       gradeBand: "9",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "HS-ETS1-1" }],
       prerequisites: ["ngss.MS-ETS1-1"],
+      subDomain: "defining-problems",
+      universeRefs: ["u.engineering.ngss.hs-ets1-1"],
+      evidenceStatements: ["From a packet on drinking-water access, write a measurable capacity target, a maintainability requirement, a fixed resource cap and a limit on specialized training. Annotate which documented community need supports each choice."],
     },
     {
       id: "ngss.HS-ETS1-2.stem",
@@ -84,6 +101,9 @@ export const ngssEngineeringDesign6To12: SkillGraph = {
       gradeBand: "10",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "HS-ETS1-2" }],
       prerequisites: ["ngss.HS-ETS1-1.stem"],
+      subDomain: "developing-solutions",
+      // Full universe coverage remains open in the SME sheet.
+      evidenceStatements: ["For a distributed flood warning problem, draw a task map separating measurement, message transmission and delivery, stating the required input and output for each subproblem."],
     },
     {
       id: "ngss.HS-ETS1-3.stem",
@@ -94,6 +114,10 @@ export const ngssEngineeringDesign6To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "HS-ETS1-3" }],
       prerequisites: ["ngss.HS-ETS1-2.stem"],
+      subDomain: "testing-optimizing",
+      // Shared science and engineering performance expectation. See the K12-2 SME sheets.
+      universeRefs: ["u.engineering.ngss.hs-ets1-3", "u.science.ngss.hs-ets1-3"],
+      evidenceStatements: ["Use a ranked rubric to evaluate a rural transport proposal against cost, safety, reliability, appearance and documented community, cultural and environmental priorities, explaining which trade-off most affects the recommendation by annotation or AAC."],
     },
     {
       id: "ngss.HS-ETS1-4.stem",
@@ -104,6 +128,9 @@ export const ngssEngineeringDesign6To12: SkillGraph = {
       gradeBand: "12",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "HS-ETS1-4" }],
       prerequisites: ["ngss.HS-ETS1-3.stem", "ngss.MS-ETS1-4"],
+      subDomain: "developing-solutions",
+      universeRefs: ["u.engineering.ngss.hs-ets1-4"],
+      evidenceStatements: ["In a coupled runoff and traffic simulation, change one drainage feature and compare each system’s outputs before and after the change. Trace how modeled road closures alter travel, then check the new result against the stated performance and cost limits."],
     },
 
     // ---- Capstone / cross-cutting ----

@@ -79,7 +79,8 @@ export const ccssEla1To8: SkillGraph = {
       // K steps are K12-2 draft skills in k12w1-writing-k-8 (see
       // sme-review-writing.md). Evidence stays within this skill's
       // attested "complete sentences" scope; the umbrella entry's word-form
-      // remainder is the draft skill ccss-writing.1.L.1 (scope_conflict).
+      // remainder is the draft skill ccss-writing.1.L.1.word-forms
+      // (scope_conflict).
       entryPoint: true,
     },
 
@@ -321,6 +322,13 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "7.SL.4" }],
       prerequisites: [],
+      subDomain: "expressive-language",
+      universeRefs: ["u.speech.ccss.sl-7-4"],
+      evidenceStatements: [
+        "Presents one claim from a supplied project using two pertinent findings and links each finding to the claim through speech, sign, or an AAC device.",
+      ],
+      // Graph-local entry: The clear-claim progression from ccss-ela.6.SL.4 is in the separate Wave 2 speech graph.
+      entryPoint: true,
     },
 
     // ---- Grade 8 ----

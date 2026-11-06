@@ -84,8 +84,18 @@ def test_matrix_counts_are_derived_and_honest(tmp_path):
     # 4.OA.A.3.modeling, 6.EE.B.5.inequalities, 8.F.A.1.graph)
     # (2803 -> 2809). Reading adversarial-review fixes: +3 remainders
     # (2.RI.2.paragraphs, 2.RF.4.expression, 6.RL.4.meaning)
-    # (2809 -> 2812).
-    assert summary["uniqueSkills"] == 2812
+    # (2809 -> 2812). Writing adversarial-review fixes: +8 (four
+    # scope-conflict remainders, four whole-piece genre integration
+    # skills; the 1.L.1 bare-id rename is net zero) (2812 -> 2820).
+    # Social-studies adversarial-review fixes: +3 scope-remainders
+    # (D3.Src.1.pick-the-source, Geo.2.photographs,
+    # Civ.4.officials-levels) (2820 -> 2823).
+    # K12-2 Wave 2 adds 2,503 normalized seed ids. 0 merge with
+    # existing source ids, so the Wave 1 snapshot grows from 2,823 to 5,326.
+    # The owner included 12 calculus and 12 AP Statistics Aivo-native IDs.
+    # They are distinct from the imported source IDs (5,326 + 24 = 5,350).
+    # One draft integration skill covers the shared HS-ETS1-2 expectation.
+    assert summary["uniqueSkills"] == 5351
 
     # Nothing may claim production_qualified: no task-quality evidence exists.
     assert summary["cellsByStatus"]["production_qualified"] == 0

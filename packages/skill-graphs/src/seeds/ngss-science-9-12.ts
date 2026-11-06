@@ -42,6 +42,11 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "9",
       frameworkRefs: [{ framework: "NGSS", code: "HS-PS1-1" }],
       prerequisites: [],
+      // Graph-local entry point: Middle-grade atomic composition in ngss.MS-PS1-1.g6 is in another graph.
+      subDomain: "chemistry",
+      universeRefs: ["u.science.ngss.hs-ps1-1"],
+      evidenceStatements: ["Use a main-group element's position on a periodic table and supplied data from its group to predict which of two elements is more likely to share the demonstrated reaction behavior."],
+      entryPoint: true,
     },
     {
       id: "ngss.HS-PS1-7",
@@ -52,6 +57,9 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "10",
       frameworkRefs: [{ framework: "NGSS", code: "HS-PS1-7" }],
       prerequisites: ["ngss.HS-PS1-1"],
+      subDomain: "chemistry",
+      universeRefs: ["u.science.ngss.hs-ps1-7"],
+      evidenceStatements: ["Balance a supplied reaction equation, tally atoms of each element before and after, and check that reactant and product mass totals match using given molar masses."],
     },
     {
       id: "ngss.HS-PS2-1",
@@ -61,6 +69,11 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "9",
       frameworkRefs: [{ framework: "NGSS", code: "HS-PS2-1" }],
       prerequisites: [],
+      // Graph-local entry point: Prior force and motion work is in ngss.MS-PS2-2.g7 in another graph.
+      subDomain: "physics",
+      universeRefs: ["u.science.ngss.hs-ps2-1"],
+      evidenceStatements: ["With data from carts with varied masses and forces, calculate predicted accelerations, compare predicted and measured values and determine whether the data support the expected net force-to-mass relationship within uncertainty."],
+      entryPoint: true,
     },
     {
       id: "ngss.HS-PS3-1",
@@ -71,6 +84,9 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "10",
       frameworkRefs: [{ framework: "NGSS", code: "HS-PS3-1" }],
       prerequisites: ["ngss.HS-PS2-1"],
+      subDomain: "physics",
+      universeRefs: ["u.science.ngss.hs-ps3-1"],
+      evidenceStatements: ["Use a spreadsheet to calculate the change in one component of a system from the measured energy changes of other components when no energy crosses the system boundary."],
     },
     {
       id: "ngss.HS-PS4-1",
@@ -81,6 +97,9 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "NGSS", code: "HS-PS4-1" }],
       prerequisites: ["ngss.HS-PS3-1"],
+      subDomain: "physics",
+      universeRefs: ["u.science.ngss.hs-ps4-1"],
+      evidenceStatements: ["Use measured frequency and wavelength to calculate speed for two supplied media and use the results to check a claim about how a wave changes when it crosses their boundary."],
     },
     {
       id: "ngss.HS-PS1-8",
@@ -91,6 +110,9 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "12",
       frameworkRefs: [{ framework: "NGSS", code: "HS-PS1-8" }],
       prerequisites: ["ngss.HS-PS1-1"],
+      subDomain: "chemistry",
+      universeRefs: ["u.science.ngss.hs-ps1-8"],
+      evidenceStatements: ["Given three supplied nuclear examples, use nuclide tiles to model a fission, a fusion and a decay, checking charge and nucleon totals and labeling where released energy is transferred in each example."],
     },
 
     // ---- Life Sciences (HS-LS) ----
@@ -103,6 +125,11 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "9",
       frameworkRefs: [{ framework: "NGSS", code: "HS-LS1-1" }],
       prerequisites: [],
+      // Graph-local entry point: Cell components and their roles were introduced in ngss.MS-LS1-2.g6 in another graph.
+      subDomain: "biology",
+      universeRefs: ["u.science.ngss.hs-ls1-1"],
+      evidenceStatements: ["Use a supplied DNA-to-protein model and data on a membrane transport protein to connect an example sequence change to an amino-acid change and a measured effect on cell transport, using annotation or AAC."],
+      entryPoint: true,
     },
     {
       id: "ngss.HS-LS1-5",
@@ -112,6 +139,9 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "9",
       frameworkRefs: [{ framework: "NGSS", code: "HS-LS1-5" }],
       prerequisites: ["ngss.HS-LS1-1"],
+      subDomain: "biology",
+      universeRefs: ["u.science.ngss.hs-ls1-5"],
+      evidenceStatements: ["Use a supplied illuminated plant-cell diagram to trace light input and the production of sugar, identifying sugar as matter that stores chemical energy for subsequent transfers."],
     },
     {
       id: "ngss.HS-LS2-4",
@@ -122,6 +152,9 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "10",
       frameworkRefs: [{ framework: "NGSS", code: "HS-LS2-4" }],
       prerequisites: ["ngss.HS-LS1-5"],
+      subDomain: "biology",
+      universeRefs: ["u.science.ngss.hs-ls2-4"],
+      evidenceStatements: ["Use trophic-level mass and energy data to calculate transfer fractions between levels, distinguish carbon recycling through decomposers from energy transfer to surroundings, and label both pathways in a model."],
     },
     {
       id: "ngss.HS-LS3-2",
@@ -132,6 +165,9 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "NGSS", code: "HS-LS3-2" }],
       prerequisites: ["ngss.HS-LS1-1"],
+      subDomain: "biology",
+      universeRefs: ["u.science.ngss.hs-ls3-2"],
+      evidenceStatements: ["Use chromosome diagrams to trace an example new allele combination through meiosis and fertilization, then compare data for a viable inherited replication change and an environmentally induced change in a germ cell to distinguish how each arose."],
     },
     {
       id: "ngss.HS-LS4-2",
@@ -142,6 +178,9 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "NGSS", code: "HS-LS4-2" }],
       prerequisites: ["ngss.HS-LS3-2"],
+      subDomain: "biology",
+      universeRefs: ["u.science.ngss.hs-ls4-2"],
+      evidenceStatements: ["Using supplied seed abundance and offspring data for a simulated plant population, connect potential offspring, heritable differences, competition for a limited resource and differential reproduction to a change in the relative frequency of a trait."],
     },
 
     // ---- Earth & Space Sciences (HS-ESS) ----
@@ -154,6 +193,11 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "9",
       frameworkRefs: [{ framework: "NGSS", code: "HS-ESS1-1" }],
       prerequisites: [],
+      // Graph-local entry point: The middle-grade Earth-Sun system in ngss.MS-ESS1-1.g8 is in another graph.
+      subDomain: "earth-space-hs",
+      universeRefs: ["u.science.ngss.hs-ess1-1"],
+      evidenceStatements: ["Given a supplied model of the solar core, label hydrogen nuclei, resulting helium and energy transferred outward from the fusion region."],
+      entryPoint: true,
     },
     {
       id: "ngss.HS-ESS2-4",
@@ -164,6 +208,9 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "10",
       frameworkRefs: [{ framework: "NGSS", code: "HS-ESS2-4" }],
       prerequisites: ["ngss.HS-PS3-1"],
+      subDomain: "earth-space-hs",
+      universeRefs: ["u.science.ngss.hs-ess2-4"],
+      evidenceStatements: ["Use a supplied energy-balance model to change reflected sunlight and outgoing infrared energy separately, comparing the sign of the energy imbalance and the resulting warming or cooling trend."],
     },
     {
       id: "ngss.HS-ESS3-5",
@@ -174,6 +221,9 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "NGSS", code: "HS-ESS3-5" }],
       prerequisites: ["ngss.HS-ESS2-4"],
+      subDomain: "environmental-science",
+      universeRefs: ["u.science.ngss.hs-ess3-5"],
+      evidenceStatements: ["Compare a historical temperature record with two modeled projections and calculate projected change per decade over a common interval, identifying the scenario and uncertainty for each."],
     },
     {
       id: "ngss.HS-ESS3-6",
@@ -184,6 +234,9 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "12",
       frameworkRefs: [{ framework: "NGSS", code: "HS-ESS3-6" }],
       prerequisites: ["ngss.HS-ESS2-4", "ngss.HS-ESS3-5"],
+      subDomain: "environmental-science",
+      universeRefs: ["u.science.ngss.hs-ess3-6"],
+      evidenceStatements: ["In a supplied coupled atmosphere-ocean model, change a human-emissions input, trace its effect on carbon transfer and identify one result that depends on the modeled exchange assumption."],
     },
 
     // ---- Engineering Design (HS-ETS) ----
@@ -196,6 +249,11 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "10",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "HS-ETS1-2" }],
       prerequisites: [],
+      // Graph-local entry point: Earlier complex design comparison is in ngss.MS-ETS1-2.g6 in another graph.
+      subDomain: "engineering-in-science",
+      // Full universe coverage remains open in the SME sheet.
+      evidenceStatements: ["From a supplied coastal flood warning challenge, create an annotated dependency map showing separate detection, communication and response subproblems and how one subproblem's output supplies the next."],
+      entryPoint: true,
     },
     {
       id: "ngss.HS-ETS1-3",
@@ -206,6 +264,9 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "HS-ETS1-3" }],
       prerequisites: ["ngss.HS-ETS1-2"],
+      subDomain: "engineering-in-science",
+      // Full universe coverage remains open in the SME sheet.
+      evidenceStatements: ["Given costs, safety tests, reliability records and runoff measures for an existing water-treatment proposal, weigh its trade-offs in an annotated grid or AAC response against the four stated criteria."],
     },
     {
       id: "ngss.HS-ETS1-4",
@@ -216,6 +277,9 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "12",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "HS-ETS1-4" }],
       prerequisites: ["ngss.HS-ETS1-3"],
+      subDomain: "engineering-in-science",
+      universeRefs: ["u.science.ngss.hs-ets1-4"],
+      evidenceStatements: ["Run two configurations of a computer model for a flood-control system with a fixed budget and a safety threshold, tracing how a change in a levee component shifts water levels downstream into a connected area."],
     },
   ],
 };
