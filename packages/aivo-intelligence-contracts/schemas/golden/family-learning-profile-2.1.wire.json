@@ -57,7 +57,8 @@
       },
       "baselineArea": "math",
       "source": "baseline",
-      "baselineScope": "in_blueprint"
+      "baselineScope": "in_blueprint",
+      "measuredInLanguage": "es"
     },
     {
       "subjectKey": "reading",
@@ -111,7 +112,8 @@
       "baselineArea": "ela",
       "subdomain": "reading",
       "source": "baseline",
-      "baselineScope": "in_blueprint"
+      "baselineScope": "in_blueprint",
+      "measuredInLanguage": "en"
     },
     {
       "subjectKey": "writing",
@@ -156,7 +158,8 @@
       "baselineArea": "ela",
       "subdomain": "writing",
       "source": "carried_forward",
-      "baselineScope": "in_blueprint"
+      "baselineScope": "in_blueprint",
+      "measuredInLanguage": "en"
     },
     {
       "subjectKey": "science",
@@ -200,7 +203,8 @@
       "supportedEvidence": null,
       "baselineArea": null,
       "source": "legacy",
-      "baselineScope": "out_of_blueprint"
+      "baselineScope": "out_of_blueprint",
+      "measuredInLanguage": "en"
     },
     {
       "subjectKey": "social-studies",
@@ -244,7 +248,8 @@
       "supportedEvidence": null,
       "baselineArea": null,
       "source": "baseline",
-      "baselineScope": "out_of_blueprint"
+      "baselineScope": "out_of_blueprint",
+      "measuredInLanguage": "en"
     },
     {
       "subjectKey": "social",
@@ -288,7 +293,8 @@
       "supportedEvidence": null,
       "baselineArea": null,
       "source": "baseline",
-      "baselineScope": "out_of_blueprint"
+      "baselineScope": "out_of_blueprint",
+      "measuredInLanguage": "en"
     }
   ],
   "accessProfile": {
