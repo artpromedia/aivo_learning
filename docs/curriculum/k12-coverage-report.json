@@ -4,7 +4,7 @@
   "itemCoverageSource": "v3 draft bank, using exact skill IDs, evidence indices, and difficulty slots. Draft coverage does not qualify items for serving.",
   "totals": {
     "entries": 4445,
-    "complete": 6,
+    "complete": 11,
     "approvedExclusions": 0,
     "proposedExclusions": 0,
     "descriptorPending": 0
@@ -21,7 +21,7 @@
       "excluded": 0
     },
     "engineering": {
-      "complete": 0,
+      "complete": 2,
       "total": 116,
       "excluded": 0
     },
@@ -61,7 +61,7 @@
       "excluded": 0
     },
     "science": {
-      "complete": 0,
+      "complete": 3,
       "total": 257,
       "excluded": 0
     },
@@ -253,7 +253,7 @@
       "excluded": 0
     },
     "engineering|K": {
-      "complete": 0,
+      "complete": 2,
       "total": 6,
       "excluded": 0
     },
@@ -748,7 +748,7 @@
       "excluded": 0
     },
     "science|2": {
-      "complete": 0,
+      "complete": 1,
       "total": 15,
       "excluded": 0
     },
@@ -788,7 +788,7 @@
       "excluded": 0
     },
     "science|K": {
-      "complete": 0,
+      "complete": 2,
       "total": 17,
       "excluded": 0
     },
@@ -1205,12 +1205,12 @@
       "excluded": 0
     },
     "engineering|defining-problems": {
-      "complete": 0,
+      "complete": 1,
       "total": 7,
       "excluded": 0
     },
     "engineering|developing-solutions": {
-      "complete": 0,
+      "complete": 1,
       "total": 8,
       "excluded": 0
     },
@@ -1580,7 +1580,7 @@
       "excluded": 0
     },
     "science|physical-science": {
-      "complete": 0,
+      "complete": 3,
       "total": 51,
       "excluded": 0
     },
@@ -3131,8 +3131,6 @@
     "u.science.ngss.k-2-ets1-2",
     "u.science.ngss.k-2-ets1-3",
     "u.science.ngss.k-ls1-1",
-    "u.science.ngss.k-ps2-1",
-    "u.science.ngss.k-ps2-2",
     "u.science.ngss.k-ps3-1",
     "u.science.ngss.k-ps3-2",
     "u.science.aivo.science-practices.k.ask-with-question-card",
@@ -3159,7 +3157,6 @@
     "u.science.ngss.2-ls2-1",
     "u.science.ngss.2-ls2-2",
     "u.science.ngss.2-ls4-1",
-    "u.science.ngss.2-ps1-1",
     "u.science.ngss.2-ps1-2",
     "u.science.ngss.2-ps1-3",
     "u.science.ngss.2-ps1-4",
@@ -5346,8 +5343,6 @@
     "u.engineering.aivo.structures.prek.make-block-bridge",
     "u.engineering.aivo.structures.prek.rebuild-wider-base",
     "u.engineering.aivo.structures.prek.stack-five-tower",
-    "u.engineering.ngss.k-2-ets1-1",
-    "u.engineering.ngss.k-2-ets1-2",
     "u.engineering.aivo.structures.k.copy-structure-model",
     "u.engineering.aivo.structures.k.enclose-toy-animal",
     "u.engineering.aivo.structures.k.pick-steady-base",
@@ -45730,8 +45725,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.k-ess2-1#0:easier, ngss.k-ess2-1#0:on_level, ngss.k-ess2-1#0:harder, ngss.k-ess2-1#1:easier, ngss.k-ess2-1#1:on_level, ngss.k-ess2-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -45758,8 +45752,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.k-ess2-2#0:easier, ngss.k-ess2-2#0:on_level, ngss.k-ess2-2#0:harder, ngss.k-ess2-2#1:easier, ngss.k-ess2-2#1:on_level, ngss.k-ess2-2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -45786,8 +45779,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.k-ess3-1#0:easier, ngss.k-ess3-1#0:on_level, ngss.k-ess3-1#0:harder, ngss.k-ess3-1#1:easier, ngss.k-ess3-1#1:on_level, ngss.k-ess3-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -45814,8 +45806,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.k-ess3-2#0:easier, ngss.k-ess3-2#0:on_level, ngss.k-ess3-2#0:harder, ngss.k-ess3-2#1:easier, ngss.k-ess3-2#1:on_level, ngss.k-ess3-2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -45842,8 +45833,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.k-ess3-3#0:easier, ngss.k-ess3-3#0:on_level, ngss.k-ess3-3#0:harder, ngss.k-ess3-3#1:easier, ngss.k-ess3-3#1:on_level, ngss.k-ess3-3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -45870,8 +45860,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.k-2-ets1-1#0:easier, ngss.k-2-ets1-1#0:on_level, ngss.k-2-ets1-1#0:harder, ngss.k-2-ets1-1#1:easier, ngss.k-2-ets1-1#1:on_level, ngss.k-2-ets1-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -45898,8 +45887,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.k-2-ets1-2#0:easier, ngss.k-2-ets1-2#0:on_level, ngss.k-2-ets1-2#0:harder, ngss.k-2-ets1-2#1:easier, ngss.k-2-ets1-2#1:on_level, ngss.k-2-ets1-2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -45926,8 +45914,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.k-2-ets1-3#0:easier, ngss.k-2-ets1-3#0:on_level, ngss.k-2-ets1-3#0:harder, ngss.k-2-ets1-3#1:easier, ngss.k-2-ets1-3#1:on_level, ngss.k-2-ets1-3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -45954,8 +45941,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.k-ls1-1#0:easier, ngss.k-ls1-1#0:on_level, ngss.k-ls1-1#0:harder, ngss.k-ls1-1#1:easier, ngss.k-ls1-1#1:on_level, ngss.k-ls1-1#1:harder +3 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -45973,7 +45959,7 @@
       "grade": "K",
       "excludedApproved": false,
       "excludedProposed": false,
-      "complete": false,
+      "complete": true,
       "layers": {
         "skill": {
           "complete": true,
@@ -45982,8 +45968,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.k-ps2-1#0:easier, ngss.k-ps2-1#0:on_level, ngss.k-ps2-1#0:harder, ngss.k-ps2-1#1:easier, ngss.k-ps2-1#1:on_level, ngss.k-ps2-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": true,
@@ -46003,7 +45988,7 @@
       "grade": "K",
       "excludedApproved": false,
       "excludedProposed": false,
-      "complete": false,
+      "complete": true,
       "layers": {
         "skill": {
           "complete": true,
@@ -46013,8 +45998,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.k-ps2-2#0:easier, ngss.k-ps2-2#0:on_level, ngss.k-ps2-2#0:harder, ngss.k-ps2-2#1:easier, ngss.k-ps2-2#1:on_level, ngss.k-ps2-2#1:harder +6 more"
+          "complete": true
         },
         "lesson": {
           "complete": true,
@@ -46043,8 +46027,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.k-ps3-1#0:easier, ngss.k-ps3-1#0:on_level, ngss.k-ps3-1#0:harder, ngss.k-ps3-1#1:easier, ngss.k-ps3-1#1:on_level, ngss.k-ps3-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46071,8 +46054,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.k-ps3-2#0:easier, ngss.k-ps3-2#0:on_level, ngss.k-ps3-2#0:harder, ngss.k-ps3-2#1:easier, ngss.k-ps3-2#1:on_level, ngss.k-ps3-2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46099,8 +46081,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.k.ask-with-question-card#0:easier, aivo.science.k.ask-with-question-card#0:on_level, aivo.science.k.ask-with-question-card#0:harder, aivo.science.k.ask-with-question-card#1:easier, aivo.science.k.ask-with-question-card#1:on_level, aivo.science.k.ask-with-question-card#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46127,8 +46108,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.k.measure-with-cubes#0:easier, aivo.science.k.measure-with-cubes#0:on_level, aivo.science.k.measure-with-cubes#0:harder, aivo.science.k.measure-with-cubes#1:easier, aivo.science.k.measure-with-cubes#1:on_level, aivo.science.k.measure-with-cubes#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46155,8 +46135,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.k.point-to-evidence#0:easier, aivo.science.k.point-to-evidence#0:on_level, aivo.science.k.point-to-evidence#0:harder, aivo.science.k.point-to-evidence#1:easier, aivo.science.k.point-to-evidence#1:on_level, aivo.science.k.point-to-evidence#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46183,8 +46162,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.k.record-two-features#0:easier, aivo.science.k.record-two-features#0:on_level, aivo.science.k.record-two-features#0:harder, aivo.science.k.record-two-features#1:easier, aivo.science.k.record-two-features#1:on_level, aivo.science.k.record-two-features#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46211,8 +46189,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.1-ess1-1#0:easier, ngss.1-ess1-1#0:on_level, ngss.1-ess1-1#0:harder, ngss.1-ess1-1#1:easier, ngss.1-ess1-1#1:on_level, ngss.1-ess1-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46239,8 +46216,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.1-ess1-2#0:easier, ngss.1-ess1-2#0:on_level, ngss.1-ess1-2#0:harder, ngss.1-ess1-2#1:easier, ngss.1-ess1-2#1:on_level, ngss.1-ess1-2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46267,8 +46243,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.1-ls1-1#0:easier, ngss.1-ls1-1#0:on_level, ngss.1-ls1-1#0:harder, ngss.1-ls1-1#1:easier, ngss.1-ls1-1#1:on_level, ngss.1-ls1-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46295,8 +46270,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.1-ls1-2#0:easier, ngss.1-ls1-2#0:on_level, ngss.1-ls1-2#0:harder, ngss.1-ls1-2#1:easier, ngss.1-ls1-2#1:on_level, ngss.1-ls1-2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46323,8 +46297,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.1-ls3-1#0:easier, ngss.1-ls3-1#0:on_level, ngss.1-ls3-1#0:harder, ngss.1-ls3-1#1:easier, ngss.1-ls3-1#1:on_level, ngss.1-ls3-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46351,8 +46324,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.1-ps4-1#0:easier, ngss.1-ps4-1#0:on_level, ngss.1-ps4-1#0:harder, ngss.1-ps4-1#1:easier, ngss.1-ps4-1#1:on_level, ngss.1-ps4-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46379,8 +46351,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.1-ps4-2#0:easier, ngss.1-ps4-2#0:on_level, ngss.1-ps4-2#0:harder, ngss.1-ps4-2#1:easier, ngss.1-ps4-2#1:on_level, ngss.1-ps4-2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46407,8 +46378,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.1-ps4-3#0:easier, ngss.1-ps4-3#0:on_level, ngss.1-ps4-3#0:harder, ngss.1-ps4-3#1:easier, ngss.1-ps4-3#1:on_level, ngss.1-ps4-3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46435,8 +46405,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.1-ps4-4#0:easier, ngss.1-ps4-4#0:on_level, ngss.1-ps4-4#0:harder, ngss.1-ps4-4#1:easier, ngss.1-ps4-4#1:on_level, ngss.1-ps4-4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46463,8 +46432,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.1.chart-change-over-time#0:easier, aivo.science.1.chart-change-over-time#0:on_level, aivo.science.1.chart-change-over-time#0:harder, aivo.science.1.chart-change-over-time#1:easier, aivo.science.1.chart-change-over-time#1:on_level, aivo.science.1.chart-change-over-time#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46491,8 +46459,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.1.measure-nonstandard-units#0:easier, aivo.science.1.measure-nonstandard-units#0:on_level, aivo.science.1.measure-nonstandard-units#0:harder, aivo.science.1.measure-nonstandard-units#1:easier, aivo.science.1.measure-nonstandard-units#1:on_level, aivo.science.1.measure-nonstandard-units#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46519,8 +46486,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.1.model-a-real-thing#0:easier, aivo.science.1.model-a-real-thing#0:on_level, aivo.science.1.model-a-real-thing#0:harder, aivo.science.1.model-a-real-thing#1:easier, aivo.science.1.model-a-real-thing#1:on_level, aivo.science.1.model-a-real-thing#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46547,8 +46513,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.1.sort-testable-questions#0:easier, aivo.science.1.sort-testable-questions#0:on_level, aivo.science.1.sort-testable-questions#0:harder, aivo.science.1.sort-testable-questions#1:easier, aivo.science.1.sort-testable-questions#1:on_level, aivo.science.1.sort-testable-questions#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46575,8 +46540,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.2-ess1-1#0:easier, ngss.2-ess1-1#0:on_level, ngss.2-ess1-1#0:harder, ngss.2-ess1-1#1:easier, ngss.2-ess1-1#1:on_level, ngss.2-ess1-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46603,8 +46567,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.2-ess2-1#0:easier, ngss.2-ess2-1#0:on_level, ngss.2-ess2-1#0:harder, ngss.2-ess2-1#1:easier, ngss.2-ess2-1#1:on_level, ngss.2-ess2-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46631,8 +46594,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.2-ess2-2#0:easier, ngss.2-ess2-2#0:on_level, ngss.2-ess2-2#0:harder, ngss.2-ess2-2#1:easier, ngss.2-ess2-2#1:on_level, ngss.2-ess2-2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46659,8 +46621,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.2-ess2-3#0:easier, ngss.2-ess2-3#0:on_level, ngss.2-ess2-3#0:harder, ngss.2-ess2-3#1:easier, ngss.2-ess2-3#1:on_level, ngss.2-ess2-3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46687,8 +46648,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.2-ls2-1#0:easier, ngss.2-ls2-1#0:on_level, ngss.2-ls2-1#0:harder, ngss.2-ls2-1#1:easier, ngss.2-ls2-1#1:on_level, ngss.2-ls2-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46715,8 +46675,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.2-ls2-2#0:easier, ngss.2-ls2-2#0:on_level, ngss.2-ls2-2#0:harder, ngss.2-ls2-2#1:easier, ngss.2-ls2-2#1:on_level, ngss.2-ls2-2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46743,8 +46702,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.2-ls4-1#0:easier, ngss.2-ls4-1#0:on_level, ngss.2-ls4-1#0:harder, ngss.2-ls4-1#1:easier, ngss.2-ls4-1#1:on_level, ngss.2-ls4-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46762,7 +46720,7 @@
       "grade": "2",
       "excludedApproved": false,
       "excludedProposed": false,
-      "complete": false,
+      "complete": true,
       "layers": {
         "skill": {
           "complete": true,
@@ -46771,8 +46729,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.2-ps1-1#0:easier, ngss.2-ps1-1#0:on_level, ngss.2-ps1-1#0:harder, ngss.2-ps1-1#1:easier, ngss.2-ps1-1#1:on_level, ngss.2-ps1-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": true,
@@ -46801,8 +46758,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.2-ps1-2#0:easier, ngss.2-ps1-2#0:on_level, ngss.2-ps1-2#0:harder, ngss.2-ps1-2#1:easier, ngss.2-ps1-2#1:on_level, ngss.2-ps1-2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46829,8 +46785,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.2-ps1-3#0:easier, ngss.2-ps1-3#0:on_level, ngss.2-ps1-3#0:harder, ngss.2-ps1-3#1:easier, ngss.2-ps1-3#1:on_level, ngss.2-ps1-3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46857,8 +46812,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.2-ps1-4#0:easier, ngss.2-ps1-4#0:on_level, ngss.2-ps1-4#0:harder, ngss.2-ps1-4#1:easier, ngss.2-ps1-4#1:on_level, ngss.2-ps1-4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46885,8 +46839,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.2.claim-with-one-support#0:easier, aivo.science.2.claim-with-one-support#0:on_level, aivo.science.2.claim-with-one-support#0:harder, aivo.science.2.claim-with-one-support#1:easier, aivo.science.2.claim-with-one-support#1:on_level, aivo.science.2.claim-with-one-support#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46913,8 +46866,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.2.compare-model-to-real#0:easier, aivo.science.2.compare-model-to-real#0:on_level, aivo.science.2.compare-model-to-real#0:harder, aivo.science.2.compare-model-to-real#1:easier, aivo.science.2.compare-model-to-real#1:on_level, aivo.science.2.compare-model-to-real#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46941,8 +46893,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.2.keep-science-notebook#0:easier, aivo.science.2.keep-science-notebook#0:on_level, aivo.science.2.keep-science-notebook#0:harder, aivo.science.2.keep-science-notebook#1:easier, aivo.science.2.keep-science-notebook#1:on_level, aivo.science.2.keep-science-notebook#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -46969,8 +46920,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.2.measure-in-centimeters#0:easier, aivo.science.2.measure-in-centimeters#0:on_level, aivo.science.2.measure-in-centimeters#0:harder, aivo.science.2.measure-in-centimeters#1:easier, aivo.science.2.measure-in-centimeters#1:on_level, aivo.science.2.measure-in-centimeters#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -51895,16 +51845,17 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.hs-ets1-3.stem"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -107828,7 +107779,7 @@
       "grade": "K",
       "excludedApproved": false,
       "excludedProposed": false,
-      "complete": false,
+      "complete": true,
       "layers": {
         "skill": {
           "complete": true,
@@ -107838,8 +107789,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.engineering.k.ets1#0:easier, ngss.engineering.k.ets1#0:on_level, ngss.engineering.k.ets1#0:harder, ngss.k-2-ets1-1.observations#0:easier, ngss.k-2-ets1-1.observations#0:on_level, ngss.k-2-ets1-1.observations#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": true,
@@ -107859,7 +107809,7 @@
       "grade": "K",
       "excludedApproved": false,
       "excludedProposed": false,
-      "complete": false,
+      "complete": true,
       "layers": {
         "skill": {
           "complete": true,
@@ -107869,8 +107819,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.engineering.1.ets1#0:easier, ngss.engineering.1.ets1#0:on_level, ngss.engineering.1.ets1#0:harder, ngss.k-2-ets1-2.shape-function#0:easier, ngss.k-2-ets1-2.shape-function#0:on_level, ngss.k-2-ets1-2.shape-function#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": true,
@@ -107899,8 +107848,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.k.copy-structure-model#0:easier, aivo.engineering.k.copy-structure-model#0:on_level, aivo.engineering.k.copy-structure-model#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -107927,8 +107875,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.k.enclose-toy-animal#0:easier, aivo.engineering.k.enclose-toy-animal#0:on_level, aivo.engineering.k.enclose-toy-animal#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -107955,8 +107902,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.k.pick-steady-base#0:easier, aivo.engineering.k.pick-steady-base#0:on_level, aivo.engineering.k.pick-steady-base#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -107984,8 +107930,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.engineering.2.ets1#0:easier, ngss.engineering.2.ets1#0:on_level, ngss.engineering.2.ets1#0:harder, ngss.k-2-ets1-3.test-results#0:easier, ngss.k-2-ets1-3.test-results#0:on_level, ngss.k-2-ets1-3.test-results#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108012,8 +107957,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.1.lever-lift-books#0:easier, aivo.engineering.1.lever-lift-books#0:on_level, aivo.engineering.1.lever-lift-books#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108040,8 +107984,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.1.ramp-beats-lifting#0:easier, aivo.engineering.1.ramp-beats-lifting#0:on_level, aivo.engineering.1.ramp-beats-lifting#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108068,8 +108011,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.1.roll-on-rollers#0:easier, aivo.engineering.1.roll-on-rollers#0:on_level, aivo.engineering.1.roll-on-rollers#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108096,8 +108038,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.1.fold-standing-paper#0:easier, aivo.engineering.1.fold-standing-paper#0:on_level, aivo.engineering.1.fold-standing-paper#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108124,8 +108065,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.1.pass-shake-test#0:easier, aivo.engineering.1.pass-shake-test#0:on_level, aivo.engineering.1.pass-shake-test#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108152,8 +108092,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.1.triangle-vs-square#0:easier, aivo.engineering.1.triangle-vs-square#0:on_level, aivo.engineering.1.triangle-vs-square#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108180,8 +108119,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.2.compare-ramp-steepness#0:easier, aivo.engineering.2.compare-ramp-steepness#0:on_level, aivo.engineering.2.compare-ramp-steepness#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108208,8 +108146,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.2.find-best-pivot#0:easier, aivo.engineering.2.find-best-pivot#0:on_level, aivo.engineering.2.find-best-pivot#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108236,8 +108173,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.2.raise-with-pulley#0:easier, aivo.engineering.2.raise-with-pulley#0:on_level, aivo.engineering.2.raise-with-pulley#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108264,8 +108200,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.2.fold-paper-bridge#0:easier, aivo.engineering.2.fold-paper-bridge#0:on_level, aivo.engineering.2.fold-paper-bridge#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108292,8 +108227,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.2.test-base-width#0:easier, aivo.engineering.2.test-base-width#0:on_level, aivo.engineering.2.test-base-width#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108320,8 +108254,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.2.tube-column-book#0:easier, aivo.engineering.2.tube-column-book#0:on_level, aivo.engineering.2.tube-column-book#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -110320,8 +110253,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.hs-ets1-3.stem#0:easier, ngss.hs-ets1-3.stem#0:on_level, ngss.hs-ets1-3.stem#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,

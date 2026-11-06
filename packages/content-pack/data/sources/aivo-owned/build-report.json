@@ -2,7 +2,7 @@
   "kind": "aivo.aivo-owned-grounding-build-report/1",
   "builtFrom": {
     "catalogue": "packages/skill-graphs/data/catalogue.generated.json",
-    "catalogueSha256": "a25f7e41425c9e4c36c0761e299bd63bc0c12eadc8f9915bea6e8e66d961e1b0",
+    "catalogueSha256": "9f04ac9e1d6979776fcde4962764c094b0a0aa1a823a95af79ef5556cf2ff8ef",
     "lessons": "packages/content-pack/src/lessons/all-tutors.ts"
   },
   "passageCounts": {

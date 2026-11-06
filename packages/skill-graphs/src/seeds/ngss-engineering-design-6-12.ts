@@ -115,7 +115,8 @@ export const ngssEngineeringDesign6To12: SkillGraph = {
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "HS-ETS1-3" }],
       prerequisites: ["ngss.HS-ETS1-2.stem"],
       subDomain: "testing-optimizing",
-      universeRefs: ["u.engineering.ngss.hs-ets1-3"],
+      // Shared science and engineering performance expectation. See the K12-2 SME sheets.
+      universeRefs: ["u.engineering.ngss.hs-ets1-3", "u.science.ngss.hs-ets1-3"],
       evidenceStatements: ["Use a ranked rubric to evaluate a rural transport proposal against cost, safety, reliability, appearance and documented community, cultural and environmental priorities, explaining which trade-off most affects the recommendation by annotation or AAC."],
     },
     {

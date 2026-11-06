@@ -1,7 +1,8 @@
 # K12-3 draft item bank
 
-The draft bank covers all 533 math universe entries from Kindergarten through
-Grade 12. All v3 records have provenance `ai_drafted` and reviewer `null`.
+The draft bank covers all 533 K–12 math universe entries, all 63 K–2 science
+and engineering entries, and the shared high-school HS-ETS1-3 entries.
+All v3 records have provenance `ai_drafted` and reviewer `null`.
 Independent item checks support authoring coverage. Import, calibration and
 runtime delivery require separate decisions.
 
@@ -56,12 +57,38 @@ Revisions made function domains, diagram assumptions, and the conditions for
 probability comparisons explicit. Together the math tranches contain 75
 multiple-choice items and 2,928 constructed-response items.
 
+## Science and engineering
+
+| Subject | Catalogue grade | Universe entries | Skills | Evidence statements | Draft items |
+|---|---:|---:|---:|---:|---:|
+| Science | K | 17 | 18 | 37 | 111 |
+| Science | 1 | 13 | 13 | 26 | 78 |
+| Science | 2 | 15 | 15 | 30 | 90 |
+| Engineering | K | 6 | 7 | 7 | 21 |
+| Engineering | 1 | 6 | 7 | 7 | 21 |
+| Engineering | 2 | 6 | 7 | 7 | 21 |
+| Shared HS-ETS1-3 | 11 | 2 | 1 | 1 | 3 |
+| Total | | 65 | 68 | 115 | 345 |
+
+The K–2 items use observations, model building, picture cards and supplied
+test records. Learners can respond through actions, markings, AAC or another
+response mode that shows the targeted evidence. Prepare the materials and cards
+before presenting the task. A learner can direct a helper to handle materials or
+record observations when that shows the same evidence. Independent checks
+sharpened materials, test conditions and scoring.
+
+The shared HS-ETS1-3 entries use the existing engineering skill’s ranked
+design-evaluation evidence. Three Grade 11 engineering items assess the same
+performance expectation for both entries. Each universe entry remains pinned
+to the start of its high school band.
+
 ## Work order
 
 `item-work-order.json` lists the current catalogue evidence and all 18,807
-v3 slots. The math tranches fill 3,003, leaving 15,804 open. The work order
-also lists three science and engineering entries blocked at the skill layer. PreK and
-ADULT rows fall outside this K–12 work order.
+v3 slots. The draft bank fills 3,348, leaving 15,459 open. The two HS-ETS1-2
+entries remain blocked at the skill layer. The attested descriptions cover
+decomposition, and the entries also require an integrated solution.
+PreK and ADULT rows fall outside this K–12 work order.
 
 An item key has the form `k12.v3.<skillId>.e<index>.<difficulty>`. The
 evidence index is zero-based. The three allowed difficulty labels are

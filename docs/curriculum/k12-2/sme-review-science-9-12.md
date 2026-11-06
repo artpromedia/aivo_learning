@@ -4,9 +4,9 @@
 
 Universe `data/k12-universe/science.json`. Work order `manifest-science-9-12.json`.
 
-71 universe entries. 69 are mapped for full skill-layer coverage. 57 new draft skills and 18 existing nodes with draft annotations. The universe places every high-school science code at grade 9 as a band-start marker. Existing pins remain at grades 9–12.
+71 universe entries. 70 are mapped for full skill-layer coverage, including one shared engineering skill. The original slice added 57 draft skills and annotated 18 existing science nodes. The universe places every high-school science code at grade 9 as a band-start marker. Existing pins remain at grades 9–12.
 
-- Grade 9: 69 of 71 entries have draft evidence for full scope.
+- Grade 9: 70 of 71 entries have draft evidence for full scope.
 - Grades 10–12: 0 of 0 entries at each grade. The high-school band is pinned to grade 9 in the universe.
 
 ## Work-order decisions
@@ -21,7 +21,18 @@ Universe `data/k12-universe/science.json`. Work order `manifest-science-9-12.jso
 | Entry | Reason |
 |---|---|
 | `u.science.ngss.hs-ets1-2` | The existing node maps dependencies among smaller problems. Its description stops short of designing a solution that integrates the parts. Hold that clause for D-24. |
-| `u.science.ngss.hs-ets1-3` | The existing science node evaluates costs, safety, reliability and environmental impact. Explicit ranking and evaluation of appearance, social and cultural effects remain open for D-24. |
+
+## Shared design-evaluation skill
+
+The science and engineering universe entries for HS-ETS1-3 use the same code
+and descriptor. The existing engineering node `ngss.HS-ETS1-3.stem` already
+uses a ranked rubric that includes cost, safety, reliability, appearance,
+and community, cultural and environmental priorities. A universe reference
+shares that complete scope with `u.science.ngss.hs-ets1-3`. The skill and
+its assessments keep their Engineering Grade 11 catalogue placement. The
+science node `ngss.HS-ETS1-3` still teaches its narrower evaluation scope.
+This is shared catalogue coverage. Science lesson availability is tracked
+separately.
 
 ## Existing skills with annotation-only additions
 
@@ -40,7 +51,7 @@ Existing ids, titles, descriptions, framework references, prerequisites and grap
 | `ngss.HS-PS1-7` | `u.science.ngss.hs-ps1-7` | `HS-PS1-7` | 10 | chemistry | `ngss.HS-PS1-1` | Balance a supplied reaction equation, tally atoms of each element before and after, and check that reactant and product mass totals match using given molar masses. | band_scope_sequence_pending<br>subdomain_mapping_soft<br>Existing grade 10 retained; universe band starts in grade 9. |
 | `ngss.HS-PS3-1` | `u.science.ngss.hs-ps3-1` | `HS-PS3-1` | 10 | physics | `ngss.HS-PS2-1` | Use a spreadsheet to calculate the change in one component of a system from the measured energy changes of other components when no energy crosses the system boundary. | band_scope_sequence_pending<br>subdomain_mapping_soft<br>scope_conflict: The existing model assumes no energy crosses the boundary. The .boundary draft covers nonzero transfers.<br>Existing grade 10 retained; universe band starts in grade 9. |
 | `ngss.HS-ESS3-5` | `u.science.ngss.hs-ess3-5` | `HS-ESS3-5` | 11 | environmental-science | `ngss.HS-ESS2-4` | Compare a historical temperature record with two modeled projections and calculate projected change per decade over a common interval, identifying the scenario and uncertainty for each. | band_scope_sequence_pending<br>scope_conflict: Forecasting climate lies within this description. The projected effect on a connected Earth system is in .impacts.<br>Existing grade 11 retained; universe band starts in grade 9. |
-| `ngss.HS-ETS1-3` | Held for full coverage | `HS-ETS1-3` | 11 | engineering-in-science | `ngss.HS-ETS1-2` | Given costs, safety tests, reliability records and runoff measures for an existing water-treatment proposal, weigh its trade-offs in an annotated grid or AAC response against the four stated criteria. | band_scope_sequence_pending<br>duplicate_coverage: Existing .stem node covers engineering.<br>scope_conflict: The science node covers four criteria; explicit ranking and aesthetics, social and cultural criteria remain open.<br>Existing grade 11 retained; universe band starts in grade 9. |
+| `ngss.HS-ETS1-3` | Full scope mapped to `ngss.HS-ETS1-3.stem` | `HS-ETS1-3` | 11 | engineering-in-science | `ngss.HS-ETS1-2` | Given costs, safety tests, reliability records and runoff measures for an existing water-treatment proposal, weigh its trade-offs in an annotated grid or AAC response against the four stated criteria. | band_scope_sequence_pending<br>scope_conflict: The science node covers four criteria. The shared engineering node covers the full ranked criteria.<br>Existing grade 11 retained. |
 | `ngss.HS-LS3-2` | `u.science.ngss.hs-ls3-2` | `HS-LS3-2` | 11 | biology | `ngss.HS-LS1-1` | Use chromosome diagrams to trace an example new allele combination through meiosis and fertilization, then compare data for a viable inherited replication change and an environmentally induced change in a germ cell to distinguish how each arose. | band_scope_sequence_pending<br>sme_accuracy: Keep environmentally induced somatic changes separate from changes transmissible to offspring.<br>Existing grade 11 retained; universe band starts in grade 9. |
 | `ngss.HS-LS4-2` | `u.science.ngss.hs-ls4-2` | `HS-LS4-2` | 11 | biology | `ngss.HS-LS3-2` | Using supplied seed abundance and offspring data for a simulated plant population, connect potential offspring, heritable differences, competition for a limited resource and differential reproduction to a change in the relative frequency of a trait. | band_scope_sequence_pending<br>Existing grade 11 retained; universe band starts in grade 9. |
 | `ngss.HS-PS4-1` | `u.science.ngss.hs-ps4-1` | `HS-PS4-1` | 11 | physics | `ngss.HS-PS3-1` | Use measured frequency and wavelength to calculate speed for two supplied media and use the results to check a claim about how a wave changes when it crosses their boundary. | band_scope_sequence_pending<br>subdomain_mapping_soft<br>Existing grade 11 retained; universe band starts in grade 9. |
@@ -124,4 +135,6 @@ An independent adversarial pass checked the draft skills and changed legacy evid
 | Block | The device task let learners choose communications in both statements. The two statements now require one communications example and one photovoltaic example. |
 | Note | Induction evidence now distinguishes changing magnetic flux from motion alone and uses a closed coil circuit. The generator task traces mechanical input to electrical output and compares power under matched conditions. |
 
-The post-fix report counts 69 of 71 grade-9 band-start entries as skill-complete. The report leaves the two documented ETS1 entries incomplete. The build, all 14 package tests, catalogue drift and quality checks passed in the isolated verification copy.
+The Wave 2 post-fix report counted 69 of 71 Grade 9 band-start entries as
+skill-complete. The later shared HS-ETS1-3 mapping raises the count to 70.
+HS-ETS1-2 still requires evidence of a design that integrates the parts.

@@ -5,9 +5,9 @@
     "skills": 4234,
     "statements": 6269,
     "slots": 18807,
-    "drafted": 3003,
-    "missing": 15804,
-    "skillLayerBlockedEntries": 3,
+    "drafted": 3348,
+    "missing": 15459,
+    "skillLayerBlockedEntries": 2,
     "unmappedLegacyIds": 209
   },
   "bySubjectGrade": {
@@ -165,7 +165,7 @@
       "skills": 7,
       "statements": 7,
       "slots": 21,
-      "drafted": 0
+      "drafted": 21
     },
     "engineering|10": {
       "skills": 6,
@@ -177,7 +177,7 @@
       "skills": 7,
       "statements": 7,
       "slots": 21,
-      "drafted": 0
+      "drafted": 3
     },
     "engineering|12": {
       "skills": 7,
@@ -189,7 +189,7 @@
       "skills": 7,
       "statements": 7,
       "slots": 21,
-      "drafted": 0
+      "drafted": 21
     },
     "engineering|3": {
       "skills": 13,
@@ -237,7 +237,7 @@
       "skills": 7,
       "statements": 7,
       "slots": 21,
-      "drafted": 0
+      "drafted": 21
     },
     "executive-function|1": {
       "skills": 14,
@@ -789,7 +789,7 @@
       "skills": 13,
       "statements": 26,
       "slots": 78,
-      "drafted": 0
+      "drafted": 78
     },
     "science|10": {
       "skills": 4,
@@ -813,7 +813,7 @@
       "skills": 15,
       "statements": 30,
       "slots": 90,
-      "drafted": 0
+      "drafted": 90
     },
     "science|3": {
       "skills": 22,
@@ -861,7 +861,7 @@
       "skills": 18,
       "statements": 37,
       "slots": 111,
-      "drafted": 0
+      "drafted": 111
     },
     "social-studies|1": {
       "skills": 17,
@@ -1263,12 +1263,6 @@
     },
     {
       "entryId": "u.science.ngss.hs-ets1-2",
-      "subject": "science",
-      "grade": "9",
-      "reason": "no graph skill references this entry (universeRefs)"
-    },
-    {
-      "entryId": "u.science.ngss.hs-ets1-3",
       "subject": "science",
       "grade": "9",
       "reason": "no graph skill references this entry (universeRefs)"
@@ -5578,9 +5572,9 @@
           "index": 0,
           "text": "Fold card stock into a standing shape that holds a small counting toy without hand support, then point to a fold that helps it stay upright.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.1.fold-standing-paper.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.1.fold-standing-paper.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.1.fold-standing-paper.e0.harder"
           }
         }
       ]
@@ -5597,9 +5591,9 @@
           "index": 0,
           "text": "Set a short board across a stable pivot, place a light book near one end, and point to the spot to push to make the book rise.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.1.lever-lift-books.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.1.lever-lift-books.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.1.lever-lift-books.e0.harder"
           }
         }
       ]
@@ -5616,9 +5610,9 @@
           "index": 0,
           "text": "Build a tower above a supplied hand-height marker and use a fixed gentle wobble on a tray, then show with a card whether the tower remained upright.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.1.pass-shake-test.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.1.pass-shake-test.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.1.pass-shake-test.e0.harder"
           }
         }
       ]
@@ -5635,9 +5629,9 @@
           "index": 0,
           "text": "Move one small book to the same low shelf by each route with adult support and select which path takes a smaller steady pull with the supplied demonstration scale.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.1.ramp-beats-lifting.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.1.ramp-beats-lifting.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.1.ramp-beats-lifting.e0.harder"
           }
         }
       ]
@@ -5654,9 +5648,9 @@
           "index": 0,
           "text": "Move a light box from one mark to another with and without dowels beneath it on the same surface, then match a lower-effort picture card to the easier trial.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.1.roll-on-rollers.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.1.roll-on-rollers.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.1.roll-on-rollers.e0.harder"
           }
         }
       ]
@@ -5673,9 +5667,9 @@
           "index": 0,
           "text": "With bendable corner joints, push equally on a triangle and square made of equal-length craft sticks and match a picture of the changed outline to the correct frame.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.1.triangle-vs-square.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.1.triangle-vs-square.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.1.triangle-vs-square.e0.harder"
           }
         }
       ]
@@ -6034,9 +6028,9 @@
           "index": 0,
           "text": "Pull one toy steadily up two same-surface slopes to the same height with a marked rubber band, then select the trial that stretched the band farther.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.2.compare-ramp-steepness.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.2.compare-ramp-steepness.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.2.compare-ramp-steepness.e0.harder"
           }
         }
       ]
@@ -6053,9 +6047,9 @@
           "index": 0,
           "text": "Keep the book and hand positions fixed on a ruler, move its pivot to each marked spot, then select the pivot position with the smallest scale reading.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.2.find-best-pivot.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.2.find-best-pivot.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.2.find-best-pivot.e0.harder"
           }
         }
       ]
@@ -6072,9 +6066,9 @@
           "index": 0,
           "text": "Span the same gap with flat and folded copies of one sheet, then place ten equal coins one by one and select the deck that holds the set without touching the table.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.2.fold-paper-bridge.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.2.fold-paper-bridge.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.2.fold-paper-bridge.e0.harder"
           }
         }
       ]
@@ -6091,9 +6085,9 @@
           "index": 0,
           "text": "Use a secured classroom pulley to raise a light basket to the marked height. From the safe side, pull the free end or direct a helper with a picture or AAC while keeping hands clear of the spool.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.2.raise-with-pulley.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.2.raise-with-pulley.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.2.raise-with-pulley.e0.harder"
           }
         }
       ]
@@ -6110,9 +6104,9 @@
           "index": 0,
           "text": "With the same material and height, tip each model on a board and mark the board angle at its first tip, then point to the larger angle.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.2.test-base-width.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.2.test-base-width.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.2.test-base-width.e0.harder"
           }
         }
       ]
@@ -6129,9 +6123,9 @@
           "index": 0,
           "text": "Tape three equal-height paper tubes into a stable set and place a provided light hardcover across their tops without allowing a tube to collapse or lean.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.2.tube-column-book.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.2.tube-column-book.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.2.tube-column-book.e0.harder"
           }
         }
       ]
@@ -7288,9 +7282,9 @@
           "index": 0,
           "text": "Given a side-view card for a four-block arch, position the feet and top so that the opening and relative positions match the card.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.k.copy-structure-model.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.k.copy-structure-model.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.k.copy-structure-model.e0.harder"
           }
         }
       ]
@@ -7307,9 +7301,9 @@
           "index": 0,
           "text": "Make a block fence around a toy and move a size card around it to check that every section reaches the marked height and that no gap is wide enough for the toy to pass.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.k.enclose-toy-animal.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.k.enclose-toy-animal.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.k.enclose-toy-animal.e0.harder"
           }
         }
       ]
@@ -7326,9 +7320,9 @@
           "index": 0,
           "text": "With the same two-block top on two different bases, use an adult-set gentle tilt on a tray and match the steady-base card to the base that remains in its marked position.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.k.pick-steady-base.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.k.pick-steady-base.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.k.pick-steady-base.e0.harder"
           }
         }
       ]
@@ -29221,18 +29215,18 @@
           "index": 0,
           "text": "Observes the same object or spot at two different times and marks what changed and what stayed the same on a two-column chart with drawings or picture labels",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.1.chart-change-over-time.e0.easier",
+            "on_level": "k12.v3.aivo.science.1.chart-change-over-time.e0.on_level",
+            "harder": "k12.v3.aivo.science.1.chart-change-over-time.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Points to one recorded change and one stayed-the-same item when asked",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.1.chart-change-over-time.e1.easier",
+            "on_level": "k12.v3.aivo.science.1.chart-change-over-time.e1.on_level",
+            "harder": "k12.v3.aivo.science.1.chart-change-over-time.e1.harder"
           }
         }
       ]
@@ -29249,18 +29243,18 @@
           "index": 0,
           "text": "Measures an object with same-size nonstandard units laid end to end and records the count",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.1.measure-nonstandard-units.e0.easier",
+            "on_level": "k12.v3.aivo.science.1.measure-nonstandard-units.e0.on_level",
+            "harder": "k12.v3.aivo.science.1.measure-nonstandard-units.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Repeats the measurement and shows whether the two counts match, fixing gaps or overlaps if they do not",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.1.measure-nonstandard-units.e1.easier",
+            "on_level": "k12.v3.aivo.science.1.measure-nonstandard-units.e1.on_level",
+            "harder": "k12.v3.aivo.science.1.measure-nonstandard-units.e1.harder"
           }
         }
       ]
@@ -29277,18 +29271,18 @@
           "index": 0,
           "text": "Builds or draws a simple model of a real thing, such as a classroom map",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.1.model-a-real-thing.e0.easier",
+            "on_level": "k12.v3.aivo.science.1.model-a-real-thing.e0.on_level",
+            "harder": "k12.v3.aivo.science.1.model-a-real-thing.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Points first to a part of the model and then to the real thing that part stands for",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.1.model-a-real-thing.e1.easier",
+            "on_level": "k12.v3.aivo.science.1.model-a-real-thing.e1.on_level",
+            "harder": "k12.v3.aivo.science.1.model-a-real-thing.e1.harder"
           }
         }
       ]
@@ -29305,18 +29299,18 @@
           "index": 0,
           "text": "Sorts question cards into a 'we can observe or try it' group and a 'we need a book or an adult' group",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.1.sort-testable-questions.e0.easier",
+            "on_level": "k12.v3.aivo.science.1.sort-testable-questions.e0.on_level",
+            "harder": "k12.v3.aivo.science.1.sort-testable-questions.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Picks one testable question and shows or tells what the class could do to answer it",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.1.sort-testable-questions.e1.easier",
+            "on_level": "k12.v3.aivo.science.1.sort-testable-questions.e1.on_level",
+            "harder": "k12.v3.aivo.science.1.sort-testable-questions.e1.harder"
           }
         }
       ]
@@ -29333,18 +29327,18 @@
           "index": 0,
           "text": "States, signs, or selects a claim about what happened in a test and points to the recorded observation or count that supports it",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.2.claim-with-one-support.e0.easier",
+            "on_level": "k12.v3.aivo.science.2.claim-with-one-support.e0.on_level",
+            "harder": "k12.v3.aivo.science.2.claim-with-one-support.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Picks which of two recorded observations actually supports a given claim",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.2.claim-with-one-support.e1.easier",
+            "on_level": "k12.v3.aivo.science.2.claim-with-one-support.e1.on_level",
+            "harder": "k12.v3.aivo.science.2.claim-with-one-support.e1.harder"
           }
         }
       ]
@@ -29361,18 +29355,18 @@
           "index": 0,
           "text": "Marks or tells one way a model is like the real thing it represents and one way it is not",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.2.compare-model-to-real.e0.easier",
+            "on_level": "k12.v3.aivo.science.2.compare-model-to-real.e0.on_level",
+            "harder": "k12.v3.aivo.science.2.compare-model-to-real.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Suggests or selects one change that would make the model more like the real thing",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.2.compare-model-to-real.e1.easier",
+            "on_level": "k12.v3.aivo.science.2.compare-model-to-real.e1.on_level",
+            "harder": "k12.v3.aivo.science.2.compare-model-to-real.e1.harder"
           }
         }
       ]
@@ -29389,18 +29383,18 @@
           "index": 0,
           "text": "Makes a notebook entry with pictures plus words or picture labels that records an investigation's observations",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.2.keep-science-notebook.e0.easier",
+            "on_level": "k12.v3.aivo.science.2.keep-science-notebook.e0.on_level",
+            "harder": "k12.v3.aivo.science.2.keep-science-notebook.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "A partner looks at the entry and correctly shows or tells what was observed",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.2.keep-science-notebook.e1.easier",
+            "on_level": "k12.v3.aivo.science.2.keep-science-notebook.e1.on_level",
+            "harder": "k12.v3.aivo.science.2.keep-science-notebook.e1.harder"
           }
         }
       ]
@@ -29417,18 +29411,18 @@
           "index": 0,
           "text": "Measures objects in centimeters starting from the ruler's zero mark and records each value in a table",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.2.measure-in-centimeters.e0.easier",
+            "on_level": "k12.v3.aivo.science.2.measure-in-centimeters.e0.on_level",
+            "harder": "k12.v3.aivo.science.2.measure-in-centimeters.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses the table to show which measured object is longest and which is shortest",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.2.measure-in-centimeters.e1.easier",
+            "on_level": "k12.v3.aivo.science.2.measure-in-centimeters.e1.on_level",
+            "harder": "k12.v3.aivo.science.2.measure-in-centimeters.e1.harder"
           }
         }
       ]
@@ -30117,18 +30111,18 @@
           "index": 0,
           "text": "During exploration of an object or event, asks a question by pointing to a question picture card, signing, or saying it",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.k.ask-with-question-card.e0.easier",
+            "on_level": "k12.v3.aivo.science.k.ask-with-question-card.e0.on_level",
+            "harder": "k12.v3.aivo.science.k.ask-with-question-card.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Chooses between two question cards, such as 'what is it?' and 'what does it do?', to ask about a new object",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.k.ask-with-question-card.e1.easier",
+            "on_level": "k12.v3.aivo.science.k.ask-with-question-card.e1.on_level",
+            "harder": "k12.v3.aivo.science.k.ask-with-question-card.e1.harder"
           }
         }
       ]
@@ -30145,18 +30139,18 @@
           "index": 0,
           "text": "Lines up snap cubes end to end along an object with no big gaps and shows the count with cubes or a number card",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.k.measure-with-cubes.e0.easier",
+            "on_level": "k12.v3.aivo.science.k.measure-with-cubes.e0.on_level",
+            "harder": "k12.v3.aivo.science.k.measure-with-cubes.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses the cube counts to show which of two objects is longer",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.k.measure-with-cubes.e1.easier",
+            "on_level": "k12.v3.aivo.science.k.measure-with-cubes.e1.on_level",
+            "harder": "k12.v3.aivo.science.k.measure-with-cubes.e1.harder"
           }
         }
       ]
@@ -30173,18 +30167,18 @@
           "index": 0,
           "text": "When asked 'how do you know?', points to the object, picture, or drawing that shows what was observed",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.k.point-to-evidence.e0.easier",
+            "on_level": "k12.v3.aivo.science.k.point-to-evidence.e0.on_level",
+            "harder": "k12.v3.aivo.science.k.point-to-evidence.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Picks, from two or three choices, the drawing or photo that matches what the group observed",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.k.point-to-evidence.e1.easier",
+            "on_level": "k12.v3.aivo.science.k.point-to-evidence.e1.on_level",
+            "harder": "k12.v3.aivo.science.k.point-to-evidence.e1.harder"
           }
         }
       ]
@@ -30201,18 +30195,18 @@
           "index": 0,
           "text": "After looking at an object with a hand lens, draws or places picture labels for two features the object really has",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.k.record-two-features.e0.easier",
+            "on_level": "k12.v3.aivo.science.k.record-two-features.e0.on_level",
+            "harder": "k12.v3.aivo.science.k.record-two-features.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Points to each recorded feature on the real object when asked to show where it is",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.k.record-two-features.e1.easier",
+            "on_level": "k12.v3.aivo.science.k.record-two-features.e1.on_level",
+            "harder": "k12.v3.aivo.science.k.record-two-features.e1.harder"
           }
         }
       ]
@@ -94325,18 +94319,18 @@
           "index": 0,
           "text": "Uses recorded sky observations to show a repeating pattern, such as the sun up in the day and stars out at night",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.1-ess1-1.e0.easier",
+            "on_level": "k12.v3.ngss.1-ess1-1.e0.on_level",
+            "harder": "k12.v3.ngss.1-ess1-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Orders picture cards of the sun's place in the sky through a day into the pattern that repeats",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.1-ess1-1.e1.easier",
+            "on_level": "k12.v3.ngss.1-ess1-1.e1.on_level",
+            "harder": "k12.v3.ngss.1-ess1-1.e1.harder"
           }
         }
       ]
@@ -94353,18 +94347,18 @@
           "index": 0,
           "text": "Places or marks daylight-length records for different months on a chart and points to when days are longest and shortest",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.1-ess1-2.e0.easier",
+            "on_level": "k12.v3.ngss.1-ess1-2.e0.on_level",
+            "harder": "k12.v3.ngss.1-ess1-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Matches a season to the amount of daylight it usually brings",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.1-ess1-2.e1.easier",
+            "on_level": "k12.v3.ngss.1-ess1-2.e1.on_level",
+            "harder": "k12.v3.ngss.1-ess1-2.e1.harder"
           }
         }
       ]
@@ -94381,18 +94375,18 @@
           "index": 0,
           "text": "Matches a plant or animal outer part, such as a turtle shell or a thorn, to the job it does for the living thing",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.1-ls1-1.e0.easier",
+            "on_level": "k12.v3.ngss.1-ls1-1.e0.on_level",
+            "harder": "k12.v3.ngss.1-ls1-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Designs or builds a solution that copies that part, such as a helmet shaped like a shell, and shows which part it copies",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.1-ls1-1.e1.easier",
+            "on_level": "k12.v3.ngss.1-ls1-1.e1.on_level",
+            "harder": "k12.v3.ngss.1-ls1-1.e1.harder"
           }
         }
       ]
@@ -94409,18 +94403,18 @@
           "index": 0,
           "text": "After hearing or viewing sources about animal families, matches parent behaviors, such as feeding or calling back, to how each helps the young",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.1-ls1-2.e0.easier",
+            "on_level": "k12.v3.ngss.1-ls1-2.e0.on_level",
+            "harder": "k12.v3.ngss.1-ls1-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Shows or tells one behavior pattern seen across different animal families, such as babies signaling and parents responding",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.1-ls1-2.e1.easier",
+            "on_level": "k12.v3.ngss.1-ls1-2.e1.on_level",
+            "harder": "k12.v3.ngss.1-ls1-2.e1.harder"
           }
         }
       ]
@@ -94437,18 +94431,18 @@
           "index": 0,
           "text": "Matches pictures of young plants or animals to their parents and points to one way each pair is alike",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.1-ls3-1.e0.easier",
+            "on_level": "k12.v3.ngss.1-ls3-1.e0.on_level",
+            "harder": "k12.v3.ngss.1-ls3-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Points to or names one way a young plant or animal differs from its parent, such as size or spot pattern",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.1-ls3-1.e1.easier",
+            "on_level": "k12.v3.ngss.1-ls3-1.e1.on_level",
+            "harder": "k12.v3.ngss.1-ls3-1.e1.harder"
           }
         }
       ]
@@ -94465,18 +94459,18 @@
           "index": 0,
           "text": "Makes a rubber band, drum, or tuning fork sound and points to or describes the part that is shaking",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.1-ps4-1.e0.easier",
+            "on_level": "k12.v3.ngss.1-ps4-1.e0.on_level",
+            "harder": "k12.v3.ngss.1-ps4-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Shows that a sound can make rice or paper pieces move on a drumhead, and that stopping the shaking stops the sound",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.1-ps4-1.e1.easier",
+            "on_level": "k12.v3.ngss.1-ps4-1.e1.on_level",
+            "harder": "k12.v3.ngss.1-ps4-1.e1.harder"
           }
         }
       ]
@@ -94493,18 +94487,18 @@
           "index": 0,
           "text": "Predicts and then shows that an object in a dark box can only be seen when a light is turned on or let in",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.1-ps4-2.e0.easier",
+            "on_level": "k12.v3.ngss.1-ps4-2.e0.on_level",
+            "harder": "k12.v3.ngss.1-ps4-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses the dark-box observations to tell, sign, or select the statement that we need light to see things",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.1-ps4-2.e1.easier",
+            "on_level": "k12.v3.ngss.1-ps4-2.e1.on_level",
+            "harder": "k12.v3.ngss.1-ps4-2.e1.harder"
           }
         }
       ]
@@ -94521,18 +94515,18 @@
           "index": 0,
           "text": "Sorts materials into see-through, blurry, light-blocking, and mirror-like groups after shining a light at each one",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.1-ps4-3.e0.easier",
+            "on_level": "k12.v3.ngss.1-ps4-3.e0.on_level",
+            "harder": "k12.v3.ngss.1-ps4-3.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Predicts and then checks what a light beam will do when a chosen material is placed in its path",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.1-ps4-3.e1.easier",
+            "on_level": "k12.v3.ngss.1-ps4-3.e1.on_level",
+            "harder": "k12.v3.ngss.1-ps4-3.e1.harder"
           }
         }
       ]
@@ -94549,18 +94543,18 @@
           "index": 0,
           "text": "Builds a device such as a flashlight code, bell signal, or string telephone that sends a simple message across the room",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.1-ps4-4.e0.easier",
+            "on_level": "k12.v3.ngss.1-ps4-4.e0.on_level",
+            "harder": "k12.v3.ngss.1-ps4-4.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Shows a partner receiving the message and tells or points to what each signal means",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.1-ps4-4.e1.easier",
+            "on_level": "k12.v3.ngss.1-ps4-4.e1.on_level",
+            "harder": "k12.v3.ngss.1-ps4-4.e1.harder"
           }
         }
       ]
@@ -94577,18 +94571,18 @@
           "index": 0,
           "text": "Sorts pictured Earth events, such as a volcano erupting, an earthquake, and a canyon forming, into fast and slow groups",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ess1-1.e0.easier",
+            "on_level": "k12.v3.ngss.2-ess1-1.e0.on_level",
+            "harder": "k12.v3.ngss.2-ess1-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses information from one source to support where an event was sorted",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ess1-1.e1.easier",
+            "on_level": "k12.v3.ngss.2-ess1-1.e1.on_level",
+            "harder": "k12.v3.ngss.2-ess1-1.e1.harder"
           }
         }
       ]
@@ -94605,18 +94599,18 @@
           "index": 0,
           "text": "Tests or reviews two designs, such as a barrier and planted grass, against poured water or fanned air on a sand tray",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ess2-1.e0.easier",
+            "on_level": "k12.v3.ngss.2-ess2-1.e0.on_level",
+            "harder": "k12.v3.ngss.2-ess2-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Shows or tells which design held the land better and gives one reason from the test",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ess2-1.e1.easier",
+            "on_level": "k12.v3.ngss.2-ess2-1.e1.on_level",
+            "harder": "k12.v3.ngss.2-ess2-1.e1.harder"
           }
         }
       ]
@@ -94633,18 +94627,18 @@
           "index": 0,
           "text": "Builds or draws a map of a real or given area with its landforms and bodies of water shown",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ess2-2.e0.easier",
+            "on_level": "k12.v3.ngss.2-ess2-2.e0.on_level",
+            "harder": "k12.v3.ngss.2-ess2-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Points on the map to a named landform or kind of water body, such as a hill, lake, or river",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ess2-2.e1.easier",
+            "on_level": "k12.v3.ngss.2-ess2-2.e1.on_level",
+            "harder": "k12.v3.ngss.2-ess2-2.e1.harder"
           }
         }
       ]
@@ -94661,18 +94655,18 @@
           "index": 0,
           "text": "Marks on a map or globe places where water is found, including oceans, lakes, rivers, and ice",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ess2-3.e0.easier",
+            "on_level": "k12.v3.ngss.2-ess2-3.e0.on_level",
+            "harder": "k12.v3.ngss.2-ess2-3.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Sorts pictures of Earth's water, such as glaciers and lakes, into solid and liquid groups",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ess2-3.e1.easier",
+            "on_level": "k12.v3.ngss.2-ess2-3.e1.on_level",
+            "harder": "k12.v3.ngss.2-ess2-3.e1.harder"
           }
         }
       ]
@@ -94689,18 +94683,18 @@
           "index": 0,
           "text": "Helps set up matched plants where only light or only water differs, and predicts what will happen",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ls2-1.e0.easier",
+            "on_level": "k12.v3.ngss.2-ls2-1.e0.on_level",
+            "harder": "k12.v3.ngss.2-ls2-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Records how the plants change over days and uses the results to show or tell what plants need",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ls2-1.e1.easier",
+            "on_level": "k12.v3.ngss.2-ls2-1.e1.on_level",
+            "harder": "k12.v3.ngss.2-ls2-1.e1.harder"
           }
         }
       ]
@@ -94717,18 +94711,18 @@
           "index": 0,
           "text": "Builds a device or model that picks up and drops seeds, or moves pretend pollen between paper flowers, the way an animal would",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ls2-2.e0.easier",
+            "on_level": "k12.v3.ngss.2-ls2-2.e0.on_level",
+            "harder": "k12.v3.ngss.2-ls2-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Points to the animal behavior the model copies, such as fur carrying burrs",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ls2-2.e1.easier",
+            "on_level": "k12.v3.ngss.2-ls2-2.e1.on_level",
+            "harder": "k12.v3.ngss.2-ls2-2.e1.harder"
           }
         }
       ]
@@ -94745,18 +94739,18 @@
           "index": 0,
           "text": "Records the kinds of plants and animals observed in two different habitats, such as a lawn and a garden bed",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ls4-1.e0.easier",
+            "on_level": "k12.v3.ngss.2-ls4-1.e0.on_level",
+            "harder": "k12.v3.ngss.2-ls4-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Compares the records to show which habitat had more kinds of living things",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ls4-1.e1.easier",
+            "on_level": "k12.v3.ngss.2-ls4-1.e1.on_level",
+            "harder": "k12.v3.ngss.2-ls4-1.e1.harder"
           }
         }
       ]
@@ -94773,18 +94767,18 @@
           "index": 0,
           "text": "Sorts a set of materials by an observable property such as hardness, texture, color, or bendiness and names, signs, or points to the sorting rule",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ps1-1.e0.easier",
+            "on_level": "k12.v3.ngss.2-ps1-1.e0.on_level",
+            "harder": "k12.v3.ngss.2-ps1-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Records observations of several materials in a chart with drawings, words, or picture labels",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ps1-1.e1.easier",
+            "on_level": "k12.v3.ngss.2-ps1-1.e1.on_level",
+            "harder": "k12.v3.ngss.2-ps1-1.e1.harder"
           }
         }
       ]
@@ -94801,18 +94795,18 @@
           "index": 0,
           "text": "Uses test results in a chart to pick which material fits a job, such as the most absorbent paper for a spill, and points to the data that supports the pick",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ps1-2.e0.easier",
+            "on_level": "k12.v3.ngss.2-ps1-2.e0.on_level",
+            "harder": "k12.v3.ngss.2-ps1-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Rejects one material for the job and shows the recorded result that rules it out",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ps1-2.e1.easier",
+            "on_level": "k12.v3.ngss.2-ps1-2.e1.on_level",
+            "harder": "k12.v3.ngss.2-ps1-2.e1.harder"
           }
         }
       ]
@@ -94829,18 +94823,18 @@
           "index": 0,
           "text": "Builds an object from a small set of blocks or pieces, takes it apart, and builds a different object from the same pieces",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ps1-3.e0.easier",
+            "on_level": "k12.v3.ngss.2-ps1-3.e0.on_level",
+            "harder": "k12.v3.ngss.2-ps1-3.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Shows with before-and-after photos, drawings, or telling that the pieces stayed the same while the object changed",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ps1-3.e1.easier",
+            "on_level": "k12.v3.ngss.2-ps1-3.e1.on_level",
+            "harder": "k12.v3.ngss.2-ps1-3.e1.harder"
           }
         }
       ]
@@ -94857,18 +94851,18 @@
           "index": 0,
           "text": "Sorts picture cards of changes such as melting ice, frozen juice, a baked cake, and burned toast into can-be-undone and cannot-be-undone groups",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ps1-4.e0.easier",
+            "on_level": "k12.v3.ngss.2-ps1-4.e0.on_level",
+            "harder": "k12.v3.ngss.2-ps1-4.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses one observed example as evidence to argue, with words, signs, or selected cards, whether a heating or cooling change can be reversed",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.2-ps1-4.e1.easier",
+            "on_level": "k12.v3.ngss.2-ps1-4.e1.on_level",
+            "harder": "k12.v3.ngss.2-ps1-4.e1.harder"
           }
         }
       ]
@@ -96363,9 +96357,9 @@
           "index": 0,
           "text": "Given a toy that needs to cross a gap, sketch one tool that could help, or place supplied shapes on a drawing surface to create the sketch.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.engineering.1.ets1.e0.easier",
+            "on_level": "k12.v3.ngss.engineering.1.ets1.e0.on_level",
+            "harder": "k12.v3.ngss.engineering.1.ets1.e0.harder"
           }
         }
       ]
@@ -96382,9 +96376,9 @@
           "index": 0,
           "text": "Match two paper boat test records to their boat pictures and point to one boat change supported by the results.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.engineering.2.ets1.e0.easier",
+            "on_level": "k12.v3.ngss.engineering.2.ets1.e0.on_level",
+            "harder": "k12.v3.ngss.engineering.2.ets1.e0.harder"
           }
         }
       ]
@@ -96401,9 +96395,9 @@
           "index": 0,
           "text": "Choose or use an AAC question card to ask what a model carrier must do for a toy that keeps falling out.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.engineering.k.ets1.e0.easier",
+            "on_level": "k12.v3.ngss.engineering.k.ets1.e0.on_level",
+            "harder": "k12.v3.ngss.engineering.k.ets1.e0.harder"
           }
         }
       ]
@@ -96868,16 +96862,17 @@
       "subject": "engineering",
       "gradeBand": "11",
       "universeRefs": [
-        "u.engineering.ngss.hs-ets1-3"
+        "u.engineering.ngss.hs-ets1-3",
+        "u.science.ngss.hs-ets1-3"
       ],
       "statements": [
         {
           "index": 0,
           "text": "Use a ranked rubric to evaluate a rural transport proposal against cost, safety, reliability, appearance and documented community, cultural and environmental priorities, explaining which trade-off most affects the recommendation by annotation or AAC.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.hs-ets1-3.stem.e0.easier",
+            "on_level": "k12.v3.ngss.hs-ets1-3.stem.e0.on_level",
+            "harder": "k12.v3.ngss.hs-ets1-3.stem.e0.harder"
           }
         }
       ]
@@ -97891,18 +97886,18 @@
           "index": 0,
           "text": "After observing a situation, points to, draws, or tells the problem that needs solving",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-2-ets1-1.e0.easier",
+            "on_level": "k12.v3.ngss.k-2-ets1-1.e0.on_level",
+            "harder": "k12.v3.ngss.k-2-ets1-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Asks a question or gathers one fact about the situation before settling on the problem",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-2-ets1-1.e1.easier",
+            "on_level": "k12.v3.ngss.k-2-ets1-1.e1.on_level",
+            "harder": "k12.v3.ngss.k-2-ets1-1.e1.harder"
           }
         }
       ]
@@ -97919,9 +97914,9 @@
           "index": 0,
           "text": "Look at a tray that spills cubes and use a question card, sign or device to ask what must stay on the tray. Match the answer to an observed spill and select the picture showing what a replacement tray should do.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-2-ets1-1.observations.e0.easier",
+            "on_level": "k12.v3.ngss.k-2-ets1-1.observations.e0.on_level",
+            "harder": "k12.v3.ngss.k-2-ets1-1.observations.e0.harder"
           }
         }
       ]
@@ -97938,18 +97933,18 @@
           "index": 0,
           "text": "Sketches or builds a model of an object that could solve the given problem",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-2-ets1-2.e0.easier",
+            "on_level": "k12.v3.ngss.k-2-ets1-2.e0.on_level",
+            "harder": "k12.v3.ngss.k-2-ets1-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Points to the part of the model whose shape does the job, such as a wide base that stops tipping",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-2-ets1-2.e1.easier",
+            "on_level": "k12.v3.ngss.k-2-ets1-2.e1.on_level",
+            "harder": "k12.v3.ngss.k-2-ets1-2.e1.harder"
           }
         }
       ]
@@ -97966,9 +97961,9 @@
           "index": 0,
           "text": "For a toy that slips from a flat tray, build or sketch a model with an added edge and use a gesture, label or device to connect that shape to keeping the toy in.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-2-ets1-2.shape-function.e0.easier",
+            "on_level": "k12.v3.ngss.k-2-ets1-2.shape-function.e0.on_level",
+            "harder": "k12.v3.ngss.k-2-ets1-2.shape-function.e0.harder"
           }
         }
       ]
@@ -97985,18 +97980,18 @@
           "index": 0,
           "text": "After testing two built objects on the same task, uses a simple chart to show which did better on each part of the test",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-2-ets1-3.e0.easier",
+            "on_level": "k12.v3.ngss.k-2-ets1-3.e0.on_level",
+            "harder": "k12.v3.ngss.k-2-ets1-3.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Points to or tells one strength and one weakness of each tested object",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-2-ets1-3.e1.easier",
+            "on_level": "k12.v3.ngss.k-2-ets1-3.e1.on_level",
+            "harder": "k12.v3.ngss.k-2-ets1-3.e1.harder"
           }
         }
       ]
@@ -98013,9 +98008,9 @@
           "index": 0,
           "text": "Match two model shelters to picture records from the same fan tests. For each shelter, point to or select one wind direction in which it stayed in place and one in which it shifted.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-2-ets1-3.test-results.e0.easier",
+            "on_level": "k12.v3.ngss.k-2-ets1-3.test-results.e0.on_level",
+            "harder": "k12.v3.ngss.k-2-ets1-3.test-results.e0.harder"
           }
         }
       ]
@@ -98032,18 +98027,18 @@
           "index": 0,
           "text": "Adds the day's weather to a class chart by placing a sun, cloud, rain, or snow symbol",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ess2-1.e0.easier",
+            "on_level": "k12.v3.ngss.k-ess2-1.e0.on_level",
+            "harder": "k12.v3.ngss.k-ess2-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Looking back over the chart, points to or names the kind of weather that happened most",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ess2-1.e1.easier",
+            "on_level": "k12.v3.ngss.k-ess2-1.e1.on_level",
+            "harder": "k12.v3.ngss.k-ess2-1.e1.harder"
           }
         }
       ]
@@ -98060,18 +98055,18 @@
           "index": 0,
           "text": "Matches a plant or animal to the change it makes, such as a squirrel digging holes to bury nuts or roots cracking a sidewalk",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ess2-2.e0.easier",
+            "on_level": "k12.v3.ngss.k-ess2-2.e0.on_level",
+            "harder": "k12.v3.ngss.k-ess2-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses one observed or pictured example to argue, with words, signs, or cards, that the living thing changed its surroundings to meet a need",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ess2-2.e1.easier",
+            "on_level": "k12.v3.ngss.k-ess2-2.e1.on_level",
+            "harder": "k12.v3.ngss.k-ess2-2.e1.harder"
           }
         }
       ]
@@ -98088,18 +98083,18 @@
           "index": 0,
           "text": "Places animal and plant cards onto a habitat mat or diorama where their needs are met, such as a frog by the pond",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ess3-1.e0.easier",
+            "on_level": "k12.v3.ngss.k-ess3-1.e0.on_level",
+            "harder": "k12.v3.ngss.k-ess3-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Shows why a living thing fits its place by pointing to the need the place meets",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ess3-1.e1.easier",
+            "on_level": "k12.v3.ngss.k-ess3-1.e1.on_level",
+            "harder": "k12.v3.ngss.k-ess3-1.e1.harder"
           }
         }
       ]
@@ -98116,18 +98111,18 @@
           "index": 0,
           "text": "Asks a question about a pictured forecast or storm warning by pointing to a question card, signing, or saying it",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ess3-2.e0.easier",
+            "on_level": "k12.v3.ngss.k-ess3-2.e0.on_level",
+            "harder": "k12.v3.ngss.k-ess3-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Matches a forecast picture, such as a storm warning, to a way people get ready, such as going inside or closing windows",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ess3-2.e1.easier",
+            "on_level": "k12.v3.ngss.k-ess3-2.e1.on_level",
+            "harder": "k12.v3.ngss.k-ess3-2.e1.harder"
           }
         }
       ]
@@ -98144,18 +98139,18 @@
           "index": 0,
           "text": "Picks or shows one way to lessen harm, such as recycling paper or turning off the tap, and shares it with words, signs, or pictures",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ess3-3.e0.easier",
+            "on_level": "k12.v3.ngss.k-ess3-3.e0.on_level",
+            "harder": "k12.v3.ngss.k-ess3-3.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Sorts picture cards into actions that help nature and actions that harm it",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ess3-3.e1.easier",
+            "on_level": "k12.v3.ngss.k-ess3-3.e1.on_level",
+            "harder": "k12.v3.ngss.k-ess3-3.e1.harder"
           }
         }
       ]
@@ -98172,27 +98167,27 @@
           "index": 0,
           "text": "Matches picture cards of plants and animals to the things they need, such as food, water, and light",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ls1-1.e0.easier",
+            "on_level": "k12.v3.ngss.k-ls1-1.e0.on_level",
+            "harder": "k12.v3.ngss.k-ls1-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "After watching a class plant or pet over time, points to or tells one thing it needed again and again",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ls1-1.e1.easier",
+            "on_level": "k12.v3.ngss.k-ls1-1.e1.on_level",
+            "harder": "k12.v3.ngss.k-ls1-1.e1.harder"
           }
         },
         {
           "index": 2,
           "text": "Sorts need cards into what plants need and what animals need, showing what both groups share",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ls1-1.e2.easier",
+            "on_level": "k12.v3.ngss.k-ls1-1.e2.on_level",
+            "harder": "k12.v3.ngss.k-ls1-1.e2.harder"
           }
         }
       ]
@@ -98209,18 +98204,18 @@
           "index": 0,
           "text": "Sets up a test where the same ball or cart gets a gentle push and a strong push, and shows or tells what to watch for",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ps2-1.e0.easier",
+            "on_level": "k12.v3.ngss.k-ps2-1.e0.on_level",
+            "harder": "k12.v3.ngss.k-ps2-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "After a gentle pull and a strong pull on the same object, points to or places a marker where it stopped each time and compares how far it moved",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ps2-1.e1.easier",
+            "on_level": "k12.v3.ngss.k-ps2-1.e1.on_level",
+            "harder": "k12.v3.ngss.k-ps2-1.e1.harder"
           }
         }
       ]
@@ -98237,18 +98232,18 @@
           "index": 0,
           "text": "Gives a rolling or resting object a push or a pull and shows, signs, or says that it now moves a different way",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ps2-2.e0.easier",
+            "on_level": "k12.v3.ngss.k-ps2-2.e0.on_level",
+            "harder": "k12.v3.ngss.k-ps2-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Points to or marks the new direction the object went after the push or pull, and matches it to the direction that was wanted",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ps2-2.e1.easier",
+            "on_level": "k12.v3.ngss.k-ps2-2.e1.on_level",
+            "harder": "k12.v3.ngss.k-ps2-2.e1.harder"
           }
         }
       ]
@@ -98265,18 +98260,18 @@
           "index": 0,
           "text": "After a test, points to, sorts, or says whether the object sped up, slowed down, or changed direction",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ps2-2.analyze.e0.easier",
+            "on_level": "k12.v3.ngss.k-ps2-2.analyze.e0.on_level",
+            "harder": "k12.v3.ngss.k-ps2-2.analyze.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Decides with a yes/no card, sign, or words whether the push-or-pull setup did what the plan said, and shows what to change if it did not",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ps2-2.analyze.e1.easier",
+            "on_level": "k12.v3.ngss.k-ps2-2.analyze.e1.on_level",
+            "harder": "k12.v3.ngss.k-ps2-2.analyze.e1.harder"
           }
         }
       ]
@@ -98293,18 +98288,18 @@
           "index": 0,
           "text": "Touches or measures matched spots in sun and shade and points to, signs, or says which one is warmer",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ps3-1.e0.easier",
+            "on_level": "k12.v3.ngss.k-ps3-1.e0.on_level",
+            "harder": "k12.v3.ngss.k-ps3-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Sorts picture cards of sunny and shady places by which would feel warmer",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ps3-1.e1.easier",
+            "on_level": "k12.v3.ngss.k-ps3-1.e1.on_level",
+            "harder": "k12.v3.ngss.k-ps3-1.e1.harder"
           }
         }
       ]
@@ -98321,18 +98316,18 @@
           "index": 0,
           "text": "Builds a cover or shade from the given materials that keeps a toy or marked spot cooler than an uncovered one",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ps3-2.e0.easier",
+            "on_level": "k12.v3.ngss.k-ps3-2.e0.on_level",
+            "harder": "k12.v3.ngss.k-ps3-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Shows by touch, pictures, or a thermometer that the covered spot stayed cooler than the open spot",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.k-ps3-2.e1.easier",
+            "on_level": "k12.v3.ngss.k-ps3-2.e1.on_level",
+            "harder": "k12.v3.ngss.k-ps3-2.e1.harder"
           }
         }
       ]

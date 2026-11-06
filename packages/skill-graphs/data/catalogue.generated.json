@@ -94543,7 +94543,8 @@
       ],
       "subDomain": "testing-optimizing",
       "universeRefs": [
-        "u.engineering.ngss.hs-ets1-3"
+        "u.engineering.ngss.hs-ets1-3",
+        "u.science.ngss.hs-ets1-3"
       ],
       "evidenceStatements": [
         "Use a ranked rubric to evaluate a rural transport proposal against cost, safety, reliability, appearance and documented community, cultural and environmental priorities, explaining which trade-off most affects the recommendation by annotation or AAC."
