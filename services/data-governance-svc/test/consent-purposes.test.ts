@@ -25,7 +25,9 @@ import {
   DATA_PURPOSES,
   InMemoryConsentStore,
   PostgresConsentStore,
+  WHOLE_LEARNER_CONSENT_TYPE_PREFIX,
   isEffectiveAt,
+  purposesForConsentType,
 } from "../src/services/consent-store.js";
 
 test("purpose vocabulary parity with the frozen contract artifact", () => {
@@ -85,6 +87,42 @@ test("expiry gates activity without revocation (in-memory)", async () => {
   assert.equal(current.ai_personalization, false, "expired grant authorizes nothing");
   const records = await store.search({ subjectId });
   assert.equal(records[0].revokedAt, null, "expiry is not revocation");
+});
+
+test("whole_learner.<topic> consent types resolve to runtime-personalization by prefix (fail closed otherwise)", () => {
+  for (const type of ["whole_learner.feelings_checkin", "whole_learner.substance_use", "whole_learner.nutrition_general"]) {
+    assert.deepEqual(purposesForConsentType(type), ["runtime-personalization"]);
+  }
+  // Exact types keep their map entry; the bare prefix, a look-alike without
+  // the dot and an unknown type authorize nothing.
+  assert.deepEqual(purposesForConsentType("ai_personalization"), ["runtime-personalization"]);
+  assert.deepEqual(purposesForConsentType("model_training"), ["cross-tenant-model-training"]);
+  assert.deepEqual(purposesForConsentType("whole_learner."), []);
+  assert.deepEqual(purposesForConsentType("whole_learner"), []);
+  assert.deepEqual(purposesForConsentType("whole_learner_share"), []);
+  assert.deepEqual(purposesForConsentType("marketing_blast"), []);
+  assert.equal(WHOLE_LEARNER_CONSENT_TYPE_PREFIX, "whole_learner.");
+});
+
+test("a whole-learner grant keeps its purpose, policy version and topic row through the store so current() reports it", async () => {
+  const store = new InMemoryConsentStore();
+  const subjectId = randomUUID();
+  const policyVersion = randomUUID();
+  const rec = await store.record({
+    subjectId,
+    consentType: "whole_learner.substance_use",
+    granted: true,
+    actorRole: "parent",
+    method: "parent_app",
+    policyVersion,
+    purpose: purposesForConsentType("whole_learner.substance_use")[0],
+  });
+  assert.equal(rec.purpose, "runtime-personalization");
+  assert.equal(rec.policyVersion, policyVersion);
+  const current = await store.current(subjectId);
+  assert.equal(current["whole_learner.substance_use"], true);
+  await store.revoke({ subjectId, consentType: "whole_learner.substance_use" });
+  assert.equal((await store.current(subjectId))["whole_learner.substance_use"], false);
 });
 
 test("isEffectiveAt honors both bounds", () => {

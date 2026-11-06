@@ -5,9 +5,9 @@
 #   1. A cold start while OFFLINE still restores the persisted session
 #      (expo-secure-store token) — the parent lands in the signed-in shell,
 #      not back on the login screen.
-#   2. Data screens fail LOUD offline — the shared error state renders
-#      ("Something went wrong" + retry), never stale fake content.
-#   3. Back online, the in-place "Try again" retry recovers without restart.
+#   2. Messages renders an unavailable ResultState offline, with its body
+#      and Retry action instead of stale or fake content.
+#   3. Back online, retrying in place removes the unavailable state.
 appId: com.aivo.mobile
 name: offline-resume
 tags:
@@ -42,30 +42,30 @@ onFlowComplete:
     visible:
       id: "auth-signed-in-shell"
     timeout: 30000
-# --- 2. A data read while offline surfaces the shared error state. ---
+# --- 2. An offline message read surfaces the unavailable state. ---
 # "More → Progress" never matched: Progress is one of the parent's PHONE TABS
 # and the More sheet holds Learners … Settings (nightly 34184580919, android
 # shard 1). And Progress is the WRONG screen for this proof anyway: offline,
 # its roster read fails silently (LearnerPicker useGuardianLearners → no
-# active learner), its mastery read resolves to nothing, and DataState
-# renders the EMPTY state ("Nothing here yet"), never the error one. Messages
-# owns its read (Messages.tsx: listConversations through DataState), so
-# offline it renders ErrorState — "Something went wrong" + "Try again" — and
-# the retry re-runs that same read. Tap the tab by its contract id.
+# active learner), its mastery read resolves to nothing, and it renders the
+# EMPTY state ("Nothing here yet"), never the unavailable one. Messages owns
+# its read (Messages.tsx: listConversations through ResultState). Offline,
+# its unavailable title duplicates the HighlightsCard title, so match the
+# body from mobileFoundation.unavailableBody instead.
 - tapOn:
     id: "nav-tab-messages"
 - extendedWaitUntil:
-    visible: "Something went wrong"
+    visible: 'This information could not be confirmed\. Please retry\.'
     timeout: 20000
-- assertVisible: "Try again"
+- assertVisible: "Retry"
 # --- 3. Reconnect and retry in place. ---
 - setAirplaneMode: disabled
 # Give the emulator a beat to re-attach connectivity before retrying.
 - waitForAnimationToEnd:
     timeout: 3000
-- tapOn: "Try again"
+- tapOn: "Retry"
 - extendedWaitUntil:
-    notVisible: "Something went wrong"
+    notVisible: 'This information could not be confirmed\. Please retry\.'
     timeout: 30000
-- assertNotVisible: "Try again"
+- assertNotVisible: "Retry"
 - assertVisible: "Your conversations with the care team."

@@ -63,7 +63,7 @@ appId: com.aivo.mobile
           commands:
             - runFlow:
                 when:
-                  visible: "Open in .*AIVO.*"
+                  visible: "Open in .*(AIVO|Aivo) Learning.*"
                 commands:
                   - tapOn: "Cancel"
             - waitForAnimationToEnd:

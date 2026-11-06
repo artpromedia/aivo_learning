@@ -1,6 +1,6 @@
 -- ============================================================================
--- DOWN migration for journaled migration 0384_domain_item_catalogue
--- Reverses: drizzle/0384_domain_item_catalogue.sql
+-- DOWN migration for journaled migration 0385_domain_item_catalogue
+-- Reverses: drizzle/0385_domain_item_catalogue.sql
 -- Hand-written and reviewed. Apply via:
 --   pnpm --filter @aivo/db run db:migrate:down   (never psql by hand in prod)
 -- Non-destructive to core rows: drops only the catalogue index and the four

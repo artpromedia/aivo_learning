@@ -110,6 +110,17 @@ export enum Permission {
   // that sells a deal never also certifies that it was paid for.
   SalesRead = "sales:read",
   SalesManage = "sales:manage",
+  // --- Whole-learner (health & SEL) district policy: the SECOND person of
+  // the two-person rule. A district admin proposes a policy version; only a
+  // DIFFERENT user holding this permission may approve or reject it (the
+  // superintendent's designee or compliance officer —
+  // docs/redesign/whole-learner-district-policy.md §5's
+  // "district.compliance_approve"). Deliberately in NO role bundle: it is
+  // granted per user through delegated admin grants, never inherited with
+  // DISTRICT_ADMIN, and it does not widen compliance:manage (which also
+  // unlocks platform DSAR erase / compliance export). Revoking a policy is
+  // one-person and needs no grant.
+  WholeLearnerPolicyApprove = "whole_learner_policy:approve",
 }
 
 export const rolePermissions: Record<Role, readonly Permission[]> = {

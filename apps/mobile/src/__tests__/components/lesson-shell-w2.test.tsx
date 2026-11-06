@@ -853,7 +853,7 @@ test("A06 order: the right order lists reveal.order on solve-together, and nothi
   expect(screen.queryByTestId("lesson-order-reveal", Q)).toBeNull();
 });
 
-test("A06 scene fallback (values): one honest action submits an EMPTY scene response, never the expected values", async () => {
+test("A06 scene fallback (values): never submits a scored answer; Save & exit is the one action", async () => {
   // A band interface whose manipulation needs the full Stage. The fixture
   // deliberately carries a rule the wire never does (C03 strips it), to
   // prove the fallback never reads it even if it were there.
@@ -870,22 +870,12 @@ test("A06 scene fallback (values): one honest action submits an EMPTY scene resp
   const idle = viewAt({ step: BAND_STEP });
   mockView = idle;
   render(<TutorStage />);
-  await waitFor(() => expect(screen.getByTestId("lesson-scene-attest", Q)).toBeTruthy(), WAIT);
+  await waitFor(() => expect(screen.getByTestId("lesson-scene-save-exit", Q)).toBeTruthy(), WAIT);
   expect(screen.getByText(msg("learner.lesson.sceneNeedsStage"), Q)).toBeTruthy();
-  fireEvent.press(screen.getByTestId("lesson-scene-attest", Q));
-  expect(submitted(idle.answer)).toEqual([[{ sceneResponse: {} }, "tap"]]);
-
-  // Wrong #1 came back: the SAME action submits again (the ladder decides).
-  const retry = viewAt({ step: BAND_STEP, phase: "wrong", awaitingNext: false, feedback: "Not yet." });
-  mockView = retry;
-  screen.rerender(<TutorStage />);
-  expect(screen.getByTestId("feedback-retry", Q)).toBeTruthy();
-  fireEvent.press(screen.getByTestId("lesson-scene-attest", Q));
-  expect(submitted(retry.answer)).toEqual([[{ sceneResponse: {} }, "tap"]]);
-  for (const [response] of [...submitted(idle.answer), ...submitted(retry.answer)]) {
-    expect(JSON.stringify(response)).not.toContain("values");
-    expect(JSON.stringify(response)).not.toContain("expected");
-  }
+  expect(screen.queryByTestId("lesson-scene-attest", Q)).toBeNull();
+  fireEvent.press(screen.getByTestId("lesson-scene-save-exit", Q));
+  await waitFor(() => expect(idle.exitAndSave).toHaveBeenCalledTimes(1), WAIT);
+  expect(idle.answer).not.toHaveBeenCalled();
 });
 
 test("A06 scene fallback (choice): the highlighted option comes from the reveal, not from the scene's own rule", async () => {

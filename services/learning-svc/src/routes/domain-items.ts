@@ -26,7 +26,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { appendAudit, auditEvents, domainItems, domainItemResponses, domainItemStats, domainResponseReviews, learners, learnerTeachers, learnerTherapists } from "@aivo/db";
 import { extractAuth } from "../lib/tenant.js";
-import { decideDomainReview, domainItemForClient, loadDomainItem, type DomainItemRow } from "../services/domain-item-bank.js";
+import { decideDomainReview, domainItemForClient, loadDomainItem, wholeLearnerItemIssues, type DomainItemRow } from "../services/domain-item-bank.js";
 import { DOMAIN_SCORERS } from "../services/domain-scorers.js";
 import {
   domainItemCursors,
@@ -41,20 +41,28 @@ import {
 import { isTaskSupportSchema, validateTaskSupportItem } from "@aivo/lesson-shell";
 
 /**
- * task-support@v1 items (NOVA-WP / LANG-SENT / LANG-TENSE) run the
- * authoring validator at every governance transition: a falsely generative
- * claim, a key smuggled into the payload, a meaning-changing presentation or
- * an example the real scorer does not reproduce never reaches review or
- * approval. Returns the issues (empty = valid) for any other schema too.
+ * Authoring validation at every governance transition (create, submit,
+ * approve); null = valid, else the 400 body `{ error, issues }`:
+ *   - task-support@v1 items (NOVA-WP / LANG-SENT / LANG-TENSE) run the
+ *     authoring validator: a falsely generative claim, a key smuggled into
+ *     the payload, a meaning-changing presentation or an example the real
+ *     scorer does not reproduce never reaches review or approval
+ *     (`invalid_task_support_item`);
+ *   - BH-09: a sensitive health-literacy item (VIG-LIT@v1) must name the
+ *     district-policy topic the resolver gates it on
+ *     (`invalid_whole_learner_item`).
  */
-function taskSupportIssues(row: { itemKey: string; version: number; schema: string; construct: string; payload: unknown; answerKey: unknown; scoringMode: string; status: string; reviewedBy?: string | null }) {
-  if (!isTaskSupportSchema(row.schema)) return [];
-  return validateTaskSupportItem({ ...row, reviewedBy: row.reviewedBy ?? null });
+function itemIssues(row: { itemKey: string; version: number; schema: string; construct: string; payload: unknown; answerKey: unknown; scoringMode: string; status: string; reviewedBy?: string | null }) {
+  const wholeLearner = wholeLearnerItemIssues(row);
+  if (wholeLearner.length > 0) return { error: "invalid_whole_learner_item" as const, issues: wholeLearner };
+  if (!isTaskSupportSchema(row.schema)) return null;
+  const taskSupport = validateTaskSupportItem({ ...row, reviewedBy: row.reviewedBy ?? null });
+  return taskSupport.length > 0 ? { error: "invalid_task_support_item" as const, issues: taskSupport } : null;
 }
 
 const LOOSE = { additionalProperties: true } as const;
 
-/** A row as the drizzle select returns it: the bank row plus its catalogue columns (0384). */
+/** A row as the drizzle select returns it: the bank row plus its catalogue columns (0385). */
 type DomainItemAdminRow = DomainItemRow & {
   subject?: string | null;
   grade?: string | null;
@@ -296,11 +304,11 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
     if (scoringMode === "auto" && !(b.schema in DOMAIN_SCORERS) && !isTaskSupportSchema(b.schema)) {
       return reply.code(400).send({ error: "no_scorer_for_schema", schema: b.schema });
     }
-    const createIssues = taskSupportIssues({
+    const createRefused = itemIssues({
       itemKey: b.itemKey, version: 1, schema: b.schema, construct: b.construct,
       payload: b.payload ?? {}, answerKey: b.answerKey ?? null, scoringMode, status: "draft",
     });
-    if (createIssues.length > 0) return reply.code(400).send({ error: "invalid_task_support_item", issues: createIssues });
+    if (createRefused) return reply.code(400).send(createRefused);
     const metadata = catalogueMetadata(b);
     if (!metadata.ok) return reply.code(400).send({ error: "invalid_item", field: metadata.field });
     const [latest] = await db
@@ -337,8 +345,8 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
     const [row] = await db.select().from(domainItems).where(eq(domainItems.id, id)).limit(1);
     if (!row) return reply.code(404).send({ error: "item_not_found" });
     if (row.status !== "draft") return reply.code(409).send({ error: "not_a_draft", status: row.status });
-    const submitIssues = taskSupportIssues({ ...(row as DomainItemRow), status: "in_review" });
-    if (submitIssues.length > 0) return reply.code(400).send({ error: "invalid_task_support_item", issues: submitIssues });
+    const submitRefused = itemIssues({ ...(row as DomainItemRow), status: "in_review" });
+    if (submitRefused) return reply.code(400).send(submitRefused);
     await db.update(domainItems).set({ status: "in_review" }).where(eq(domainItems.id, id));
     await emitItemBankAudit(request, "DOMAIN_ITEM_SUBMITTED", id, { itemKey: row.itemKey, version: row.version }, db);
     return adminProjection({ ...(row as DomainItemRow), status: "in_review" });
@@ -355,8 +363,8 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
     if (row.authoredBy && row.authoredBy === auth.sub) {
       return reply.code(403).send({ error: "author_cannot_approve" });
     }
-    const approveIssues = taskSupportIssues({ ...(row as DomainItemRow), status: "approved", reviewedBy: auth.sub });
-    if (approveIssues.length > 0) return reply.code(400).send({ error: "invalid_task_support_item", issues: approveIssues });
+    const approveRefused = itemIssues({ ...(row as DomainItemRow), status: "approved", reviewedBy: auth.sub });
+    if (approveRefused) return reply.code(400).send(approveRefused);
     await db
       .update(domainItems)
       .set({ status: "approved", reviewedBy: auth.sub, approvedAt: new Date() })

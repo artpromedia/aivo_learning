@@ -55,7 +55,7 @@ export const domainItems = pgTable(
     retiredAt: timestamp("retired_at", { withTimezone: true }),
     retireReason: text("retire_reason"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-    // ---- Catalogue metadata (migration 0384, BK-F4). NULL = not recorded;
+    // ---- Catalogue metadata (migration 0385, BK-F4). NULL = not recorded;
     // the admin item-bank list filters on them, the create route validates
     // them (learning-svc services/domain-item-list.ts).
     /** Canonical SubjectId (vocabulary.ts), e.g. "social-studies". */

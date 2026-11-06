@@ -1,11 +1,31 @@
 import { describe, expect, it } from "vitest";
 import { WHOLE_LEARNER_EXEMPLARS, WHOLE_LEARNER_EXAMPLE_DEFINITIONS } from "../../content-pack/src/whole-learner-exemplars.js";
 import { ALL_DOMAIN_TASK_SCHEMAS, DOMAIN_TASK_SCHEMAS, domainTaskSchema, domainTaskUnionSchema, type DomainTaskSchema } from "../src/domain-tasks.js";
-import { WHOLE_LEARNER_PAYLOAD_SCHEMAS, WHOLE_LEARNER_VALUE_SCHEMAS, WHOLE_LEARNER_UNSCORED, type WholeLearnerSchema } from "../src/whole-learner/schemas.js";
+import { WHOLE_LEARNER_PAYLOAD_SCHEMAS, WHOLE_LEARNER_POLICY_TOPICS, WHOLE_LEARNER_VALUE_SCHEMAS, WHOLE_LEARNER_UNSCORED, type WholeLearnerSchema } from "../src/whole-learner/schemas.js";
 import { advanceWholeLearnerMovement, evaluateWholeLearnerAnswer, formatWholeLearnerMoney, isWholeLearnerLiteracyAvailable } from "../src/whole-learner/rules.js";
 
 const definition = (schema: WholeLearnerSchema) => WHOLE_LEARNER_EXAMPLE_DEFINITIONS.find(d => d.schema === schema)!;
 const evaluate = (schema: WholeLearnerSchema, value: unknown, override = {}) => evaluateWholeLearnerAnswer(schema, { ...definition(schema).payload, ...override }, value);
+
+describe("VIG-LIT@v1 district-policy topic (whole-learner district policy)", () => {
+  const sensitive = { ...WHOLE_LEARNER_EXAMPLE_DEFINITIONS.find(d => d.schema === "VIG-LIT@v1")!.payload, sensitivity: "sensitive" as const };
+  it("names the six sensitive policy topics and accepts an optional policyTopic from that set only", () => {
+    expect(WHOLE_LEARNER_POLICY_TOPICS).toEqual(["feelings_checkin", "mental_health_literacy", "human_growth_puberty", "relationships_sexual_health", "substance_use", "personal_safety_abuse_prevention"]);
+    for (const policyTopic of WHOLE_LEARNER_POLICY_TOPICS) {
+      expect(WHOLE_LEARNER_PAYLOAD_SCHEMAS["VIG-LIT@v1"].safeParse({ ...sensitive, policyTopic }).success, policyTopic).toBe(true);
+    }
+    expect(WHOLE_LEARNER_PAYLOAD_SCHEMAS["VIG-LIT@v1"].safeParse(sensitive).success).toBe(true);
+    expect(WHOLE_LEARNER_PAYLOAD_SCHEMAS["VIG-LIT@v1"].safeParse({ ...sensitive, policyTopic: "nutrition_general" }).success).toBe(false);
+    expect(WHOLE_LEARNER_PAYLOAD_SCHEMAS["VIG-LIT@v1"].safeParse({ ...sensitive, policyTopic: "Restricted health topic" }).success).toBe(false);
+    expect(WHOLE_LEARNER_PAYLOAD_SCHEMAS["VIG-LIT@v1"].safeParse({ ...sensitive, policyTopic: null }).success).toBe(false);
+  });
+  it("does not change the client-side availability rule: a sensitive card still needs districtApproved", () => {
+    expect(isWholeLearnerLiteracyAvailable({ sensitivity: "sensitive", policyTopic: "substance_use" } as never)).toBe(false);
+    expect(isWholeLearnerLiteracyAvailable({ sensitivity: "sensitive", policyTopic: "substance_use", districtApproved: true } as never)).toBe(true);
+    expect(evaluate("VIG-LIT@v1", { answerId: "ask" }, { sensitivity: "sensitive", policyTopic: "substance_use" })).toMatchObject({ status: "unscored", nextAction: "unavailable" });
+    expect(evaluate("VIG-LIT@v1", { answerId: "ask" }, { sensitivity: "sensitive", policyTopic: "substance_use", districtApproved: true }).status).toBe("accepted");
+  });
+});
 
 describe("P8 whole learner contracts and rules", () => {
   it("preserves the legacy schema list and registers P8 through the complete list", () => {

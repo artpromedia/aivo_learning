@@ -127,7 +127,7 @@ The two directions are exact mirrors.
 
 ## 2. Item fields and migration
 
-Migration `0384_domain_item_catalogue.sql` (and its down file) adds four
+Migration `0385_domain_item_catalogue.sql` (and its down file) adds four
 nullable text columns to `domain_items` and one index:
 
 ```sql
@@ -146,8 +146,9 @@ CREATE INDEX IF NOT EXISTS "idx_domain_items_catalogue" ON "domain_items" ("subj
   invalid value is `400 invalid_item` with the field named.
 - The drizzle schema gains the four columns. The down file drops the index
   and columns only, so no core row is touched.
-- Numbering: 0384 is the next free number on `main`. It is renumbered if
-  another PR lands 0384 first.
+- Numbering: `0385`. This note first proposed `0384`; `main` then took
+  that number for `0384_whole_learner_policy`, so the branch merged `main`
+  and renumbered to the next free number.
 
 ## 3. Compatibility
 
