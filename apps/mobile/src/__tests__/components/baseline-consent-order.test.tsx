@@ -64,6 +64,20 @@ describe("mobile baseline consent ordering", () => {
     expect(await screen.findByText(ITEM.prompt)).toBeTruthy();
   });
 
+  it("can open directly at guardian consent", async () => {
+    consentStatusMock.mockResolvedValue(status(false));
+    render(
+      <Baseline
+        learnerId="l-ada"
+        name="Ada"
+        onComplete={jest.fn()}
+        initialPhase="guardianConsent"
+      />,
+    );
+    expect(await screen.findByTestId("baseline-consent-attest")).toBeTruthy();
+    expect(startMock).not.toHaveBeenCalled();
+  });
+
   it("starts straight away when consent is already on file", async () => {
     consentStatusMock.mockResolvedValue(status(true));
     render(<Baseline learnerId="l-ada" name="Ada" onComplete={jest.fn()} />);

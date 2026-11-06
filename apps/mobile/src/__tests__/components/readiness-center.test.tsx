@@ -116,6 +116,17 @@ describe("Baseline Readiness Center states", () => {
     expect(screen.queryByText("Start the baseline")).toBeNull();
   });
 
+  it("guardian-consent blocker opens onboarding with the consent intent", async () => {
+    getReadinessMock.mockImplementation(() =>
+      ok(readinessFixture({ blockers: [{ code: "required_guardian_consent" }] })),
+    );
+    render(<BaselineReadiness />);
+    fireEvent.press(await screen.findByTestId("readiness-guardian-consent-cta"));
+    expect(mockNavigate).toHaveBeenCalledWith("onboarding", {
+      detail: { kind: "learner", id: learnerId, title: "Ada Lovelace", startAt: "consent" },
+    });
+  });
+
   it("blocked_by_policy: an unmet district row shows the policy banner and NEVER a waive action", async () => {
     getReadinessMock.mockImplementation(() =>
       ok(readinessFixture({ required: [entry({ source: "district", waiverAllowed: true })] })),
