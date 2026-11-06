@@ -87,6 +87,8 @@
     "i18n:surface-copy": "node scripts/check-language-surface-copy.mjs",
     "i18n:content-variants": "node scripts/i18n/content-variants-check.mjs",
     "i18n:content-variants:test": "node --test scripts/i18n/__tests__/content-variants-check.test.mjs",
+    "i18n:content-translate": "node scripts/i18n/content-translate.mjs",
+    "i18n:content-translate:test": "node --test scripts/i18n/__tests__/content-translate.test.mjs",
     "i18n:call-sites": "node scripts/check-i18n-call-sites.mjs",
     "i18n:call-sites:selftest": "node scripts/check-i18n-call-sites.mjs --self-test",
     "ui:backend-values": "node scripts/check-backend-values-in-ui.mjs",
