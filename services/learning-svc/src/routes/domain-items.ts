@@ -1,8 +1,8 @@
 /**
  * abc-design §A — domain item bank governance + adult review routes.
  *
- *   GET    /api/learning/domain-items                     list/filter (platform admin)
- *   POST   /api/learning/domain-items                     create draft
+ *   GET    /api/learning/domain-items                     paged list: filters, search, sort, total (platform admin)
+ *   POST   /api/learning/domain-items                     create draft (optional catalogue metadata)
  *   POST   /api/learning/domain-items/:id/submit          draft -> in_review
  *   POST   /api/learning/domain-items/:id/approve         in_review -> approved (reviewer != author)
  *   POST   /api/learning/domain-items/:id/retire          approved/draft -> retired (reason required)
@@ -14,13 +14,30 @@
  * answer_key is NEVER serialized: list/serve/detail all pass through
  * `domainItemForClient` or an admin projection that also drops the key's
  * content (admins see only that a key exists, not its value).
+ *
+ * The list (BK-F4, docs/admin/bk-f4-item-bank-paging-design.md) speaks the
+ * admin grid contract — one page (default 50, max 200), an opaque cursor, a
+ * total order, an exact total, server-side search and filters on subject,
+ * grade, sub-domain, review state (`status`), surface, schema and flag —
+ * through services/domain-item-list.ts. The page carries `rows` and, for the
+ * readers that predate paging, the same rows as `items`.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { appendAudit, auditEvents, domainItems, domainItemResponses, domainItemStats, domainResponseReviews, learners, learnerTeachers, learnerTherapists } from "@aivo/db";
 import { extractAuth } from "../lib/tenant.js";
 import { decideDomainReview, domainItemForClient, loadDomainItem, type DomainItemRow } from "../services/domain-item-bank.js";
 import { DOMAIN_SCORERS } from "../services/domain-scorers.js";
+import {
+  domainItemCursors,
+  domainItemOrderBy,
+  domainItemWhere,
+  normalizeDomainItemGrade,
+  normalizeDomainItemSubDomain,
+  normalizeDomainItemSubject,
+  normalizeDomainItemSurface,
+  parseDomainItemListQuery,
+} from "../services/domain-item-list.js";
 import { isTaskSupportSchema, validateTaskSupportItem } from "@aivo/lesson-shell";
 
 /**
@@ -37,14 +54,49 @@ function taskSupportIssues(row: { itemKey: string; version: number; schema: stri
 
 const LOOSE = { additionalProperties: true } as const;
 
-function adminProjection(row: DomainItemRow) {
+/** A row as the drizzle select returns it: the bank row plus its catalogue columns (0384). */
+type DomainItemAdminRow = DomainItemRow & {
+  subject?: string | null;
+  grade?: string | null;
+  subDomain?: string | null;
+  surface?: string | null;
+  createdAt?: Date | string | null;
+};
+
+function adminProjection(row: DomainItemAdminRow) {
   return {
     ...domainItemForClient(row),
     status: row.status,
     authoredBy: row.authoredBy,
     reviewedBy: row.reviewedBy,
     hasAnswerKey: row.answerKey != null,
+    // Catalogue metadata (BK-F4): null when not recorded.
+    subject: row.subject ?? null,
+    grade: row.grade ?? null,
+    subDomain: row.subDomain ?? null,
+    surface: row.surface ?? null,
+    createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : (row.createdAt ?? null),
   };
+}
+
+/** Optional catalogue metadata on a create body: each present value normalized, or the field named. */
+function catalogueMetadata(
+  b: Record<string, unknown>,
+): { ok: true; value: { subject: string | null; grade: string | null; subDomain: string | null; surface: string | null } } | { ok: false; field: string } {
+  const normalizers = {
+    subject: normalizeDomainItemSubject,
+    grade: normalizeDomainItemGrade,
+    subDomain: normalizeDomainItemSubDomain,
+    surface: normalizeDomainItemSurface,
+  } as const;
+  const value = { subject: null, grade: null, subDomain: null, surface: null } as Record<keyof typeof normalizers, string | null>;
+  for (const field of Object.keys(normalizers) as Array<keyof typeof normalizers>) {
+    if (b[field] === undefined || b[field] === null) continue;
+    const normalized = normalizers[field](b[field]);
+    if (normalized === null) return { ok: false, field };
+    value[field] = normalized;
+  }
+  return { ok: true, value };
 }
 
 async function requirePlatformAdmin(request: FastifyRequest, reply: FastifyReply) {
@@ -201,23 +253,36 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
   app.get("/api/learning/domain-items", { schema: { tags: ["DomainItems"], operationId: "listDomainItems", querystring: LOOSE } }, async (request, reply) => {
     const auth = await requirePlatformAdmin(request, reply);
     if (!auth) return;
-    const q = request.query as { schema?: string; status?: string; flagged?: string };
-    const conds = [];
-    if (q.schema) conds.push(eq(domainItems.schema, q.schema));
-    if (q.status) conds.push(eq(domainItems.status, q.status));
+    const parsed = parseDomainItemListQuery((request.query ?? {}) as Record<string, unknown>);
+    if (!parsed.ok) return reply.code(400).send({ error: parsed.error, field: parsed.field, reason: parsed.reason });
+    const { query } = parsed;
+    // Filters, search and flag are all SQL, so `total` and every page agree.
+    const where = domainItemWhere(query);
+    const [totalRow] = await db.select({ n: count() }).from(domainItems).where(where);
+    const total = Number(totalRow?.n ?? 0);
     const rows = await db
       .select()
       .from(domainItems)
-      .where(conds.length ? and(...conds) : undefined)
-      .orderBy(domainItems.itemKey, domainItems.version)
-      .limit(500);
-    let items = (rows as DomainItemRow[]).map(adminProjection);
-    if (q.flagged === "true") {
-      const flagged = await db.select({ itemId: domainItemStats.itemId }).from(domainItemStats).where(sql`${domainItemStats.flaggedAt} is not null`);
-      const ids = new Set(flagged.map((f: { itemId: string }) => f.itemId));
-      items = items.filter((i) => ids.has(i.itemId));
-    }
-    return { items };
+      .where(where)
+      .orderBy(...domainItemOrderBy(query.sort))
+      .limit(query.pageSize)
+      .offset(query.offset);
+    const items = (rows as DomainItemAdminRow[]).map(adminProjection);
+    return {
+      rows: items,
+      // The pre-paging readers index the collection by this name.
+      items,
+      total,
+      offset: query.offset + 1,
+      pageSize: query.pageSize,
+      sort: query.sort,
+      filters: query.filters,
+      ...(query.search ? { search: query.search } : {}),
+      ...domainItemCursors(query, items.length, total),
+      hiddenColumns: [],
+      missingSources: [],
+      asOf: new Date().toISOString(),
+    };
   });
 
   app.post("/api/learning/domain-items", { schema: { tags: ["DomainItems"], operationId: "createDomainItem", body: LOOSE } }, async (request, reply) => {
@@ -236,6 +301,8 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
       payload: b.payload ?? {}, answerKey: b.answerKey ?? null, scoringMode, status: "draft",
     });
     if (createIssues.length > 0) return reply.code(400).send({ error: "invalid_task_support_item", issues: createIssues });
+    const metadata = catalogueMetadata(b);
+    if (!metadata.ok) return reply.code(400).send({ error: "invalid_item", field: metadata.field });
     const [latest] = await db
       .select({ version: domainItems.version })
       .from(domainItems)
@@ -256,6 +323,7 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
         rubric: b.rubric ?? null,
         status: "draft",
         authoredBy: auth.sub,
+        ...metadata.value,
       })
       .returning();
     await emitItemBankAudit(request, "DOMAIN_ITEM_CREATED", (row as DomainItemRow).id, { itemKey: b.itemKey, version, schema: b.schema, scoringMode }, db);

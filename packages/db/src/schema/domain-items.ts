@@ -55,10 +55,22 @@ export const domainItems = pgTable(
     retiredAt: timestamp("retired_at", { withTimezone: true }),
     retireReason: text("retire_reason"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    // ---- Catalogue metadata (migration 0384, BK-F4). NULL = not recorded;
+    // the admin item-bank list filters on them, the create route validates
+    // them (learning-svc services/domain-item-list.ts).
+    /** Canonical SubjectId (vocabulary.ts), e.g. "social-studies". */
+    subject: text("subject"),
+    /** Catalogue grade: PRE_K | K | 1–12 | ADULT. */
+    grade: text("grade"),
+    /** Skill-catalogue sub-domain slug, e.g. "informational-text". */
+    subDomain: text("sub_domain"),
+    /** Item surface slug, e.g. "multiple_choice". */
+    surface: text("surface"),
   },
   (t) => ({
     uq: uniqueIndex("uq_domain_items_key_version").on(t.itemKey, t.version),
     idx: index("idx_domain_items_schema_status").on(t.schema, t.status),
+    catalogueIdx: index("idx_domain_items_catalogue").on(t.subject, t.grade, t.subDomain),
   }),
 );
 

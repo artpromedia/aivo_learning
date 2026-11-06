@@ -1,5 +1,6 @@
 import { bffGet, bffMutate } from "./client";
 import { withMutationReceipt } from "./mutation-receipt";
+import type { DomainItemRow } from "./domain-items";
 import type { PadRefundReceipt, PadWaitlistRowState } from "@aivo/admin-contracts/pad-deposit";
 import type {
   Result, LearnerProfile, ContractCollaborationLimits, WebhookRow,
@@ -23,6 +24,7 @@ import type {
 
 export type * from "./types";
 export * from "./school-deployments";
+export * from "./domain-items";
 
 // --- Focus Ops (admin-svc, Phase 19) ----------------------------------------
 /** Cross-tenant remote release — rides the SAME evidence-gated
@@ -574,21 +576,8 @@ export const scheduleStatusMaintenance = (input: ScheduleStatusMaintenanceInput)
   bffMutate<{ maintenance: { id: string } }>("POST", "status/api/statuspage/maintenances", input);
 
 // --- Domain item bank (abc-design §A, learning-svc via admin-svc BFF) ------
-
-export interface DomainItemRow {
-  itemId: string; itemKey: string; version: number; schema: string; construct: string;
-  scoringMode: string; status: string; authoredBy: string | null; reviewedBy: string | null;
-  hasAnswerKey: boolean; payload?: unknown;
-}
-
-export const listDomainItems = (filter: { schema?: string; status?: string; flagged?: boolean } = {}) => {
-  const qs = new URLSearchParams();
-  if (filter.schema) qs.set("schema", filter.schema);
-  if (filter.status) qs.set("status", filter.status);
-  if (filter.flagged) qs.set("flagged", "true");
-  const suffix = qs.toString() ? `?${qs}` : "";
-  return bffGet<{ items: DomainItemRow[] }>(`admin/api/admin-svc/domain-items${suffix}`, () => ({ items: [] }));
-};
+// The reads (paged list, grid fetcher, filter vocabularies) live in
+// ./domain-items (BK-F4, re-exported above); the governance writes stay here.
 
 export const createDomainItem = (input: Record<string, unknown>) =>
   bffMutate<DomainItemRow>("POST", "admin/api/admin-svc/domain-items", input);

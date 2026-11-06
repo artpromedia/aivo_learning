@@ -1306,6 +1306,10 @@
         {
           "file": "tests/placement-deferral-prepare.test.ts",
           "minCases": 5
+        },
+        {
+          "file": "tests/domain-item-list-route.test.ts",
+          "minCases": 11
         }
       ]
     },
