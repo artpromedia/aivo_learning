@@ -3105,7 +3105,12 @@ const familyViewV2Fields = {
 };
 
 /** The cross-field rules every 2.x family view obeys. */
-function refineFamilyViewV2<T extends z.ZodTypeAny>(schema: T) {
+/**
+ * The declared return type keeps the view's parsed type. Without it, `.refine`
+ * resolves through the `ZodTypeAny` constraint and every parse of a 2.x view
+ * comes back as `any` (and `SchemaParsesAs` checks nothing).
+ */
+function refineFamilyViewV2<T extends z.ZodTypeAny>(schema: T): z.ZodType<z.output<T>, z.ZodTypeDef, z.input<T>> {
   return schema
     .refine((v: FamilyLearningProfileViewV2) => uniqueValues(v.academicPlacements.map((p) => p.subjectKey)), {
       message: "one placement per subject key",
@@ -3389,6 +3394,20 @@ export const V1_6_SCHEMAS_PARSE_AS_CONTRACT_TYPES: {
   RoleScopedPlacementSummary: true,
   SubjectInstructionalContext: true,
 };
+
+/** True only for `any`: `0 extends 1 & T` holds for nothing else. */
+type IsAny<T> = 0 extends 1 & T ? true : false;
+
+/**
+ * `SchemaParsesAs` is vacuously true when a schema parses to `any`. The refined
+ * 2.x family views go through a generic helper, so pin that their parsed types
+ * survive it: every entry must be `false`.
+ */
+export const FAMILY_VIEW_SCHEMAS_KEEP_THEIR_TYPES: {
+  FamilyLearningProfileViewV2: IsAny<z.output<typeof familyLearningProfileViewV2Schema>>;
+  FamilyLearningProfileViewV2_1: IsAny<z.output<typeof familyLearningProfileViewV2_1Schema>>;
+  PlacementAreaRows: IsAny<z.output<typeof familyLearningProfileViewV2_1Schema>["placementAreas"]["areas"]>;
+} = { FamilyLearningProfileViewV2: false, FamilyLearningProfileViewV2_1: false, PlacementAreaRows: false };
 
 export const CONTRACT_SCHEMAS = {
   VersionPins: versionPinsSchema,
