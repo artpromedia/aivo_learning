@@ -13,7 +13,7 @@
  * `another`, never back to the hint the learner already has.
  */
 import * as React from "react";
-import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack/client";
+import type { ClientBandActivity, ClientSceneSpec, SceneResponse } from "@aivo/content-pack/client";
 import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { resolveRegister, type AgeBand } from "@aivo/learner-ui/presentation";
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
@@ -88,93 +88,78 @@ export interface BandActivityProps {
   hostPending?: boolean;
 }
 
+type BandRendererProps = {
+  scene: ClientSceneSpec;
+  tutor: TutorShellIdentity;
+  awaitingNext: boolean;
+  sound: BandActivityProps["sound"];
+  ladder: ReturnType<typeof useSupportLadder>;
+  register: ReturnType<typeof resolveRegister>["register"];
+  prefersReducedMotion?: boolean;
+  singleSwitch?: boolean;
+  speak?: BandActivityProps["speak"];
+  level: NonNullable<BandActivityProps["level"]>;
+};
+
+/**
+ * One renderer per band kind in the content-pack union: a new kind fails
+ * typecheck here until it has a web renderer, and `StepActivity` gates on
+ * the same map, so the gate and the renderer cannot drift.
+ */
+const WEB_BAND_RENDERERS: { [K in ClientBandActivity["kind"]]: (p: BandRendererProps) => React.ReactNode } = {
+  mathlab: (p) => <MathBandActivity key={p.scene.sceneId} {...p} />,
+  novaMath: (p) => <NovaMathBand {...p} />,
+  fracline: (p) => <FractionLine {...p} />,
+  angle: (p) => <AngleTool {...p} />,
+  balance: (p) => <BalanceAlgebra {...p} />,
+  coordplot: (p) => <CoordinatePlane {...p} />,
+  evidence: (p) => <EvidenceHighlighter {...p} />,
+  funcgraph: (p) => <FunctionGrapher {...p} />,
+  timeline: (p) => <Timeline {...p} level={p.level} />,
+  casefile: (p) => <Casefile {...p} level={p.level} />,
+  classify: (p) => <Classify {...p} level={p.level} />,
+  mapgrid: (p) => <MapGrid {...p} level={p.level} />,
+  datachart: (p) => <DataChartTask {...p} level={p.level} />,
+  flow: (p) => <FlowDiagram {...p} level={p.level} />,
+  program: (p) => <PixelProgram {...p} level={p.level} />,
+  algoviz: (p) => <AlgoViz {...p} level={p.level} />,
+  fairtest: (p) => <FairTestLab {...p} />,
+  particles: (p) => <Particles {...p} />,
+  atoms: (p) => <Atoms {...p} />,
+  forces: (p) => <Forces {...p} />,
+  wave: (p) => <Wave {...p} />,
+  circuit: (p) => <Circuit {...p} />,
+  linkdiagram: (p) => <LinkDiagram {...p} />,
+  labeldiagram: (p) => <LabelDiagram {...p} />,
+  design: (p) => <DesignLoop {...p} />,
+  lever: (p) => <Lever {...p} />,
+  orbit: (p) => <Orbit {...p} />,
+  punnett: (p) => <Punnett {...p} />,
+  observe: (p) => <Observe {...p} />,
+  compose: (p) => <Compose {...p} prefersReducedMotion={p.prefersReducedMotion} />,
+  organizer: (p) => <Organizer {...p} prefersReducedMotion={p.prefersReducedMotion} />,
+  trace: (p) => <Trace {...p} prefersReducedMotion={p.prefersReducedMotion} />,
+  soundbox: (p) => <Soundbox {...p} />,
+  reader: (p) => <Reader {...p} />,
+  annotate: (p) => <Annotate {...p} />,
+  listen: (p) => <Listen {...p} />,
+  rehearse: (p) => <Rehearse {...p} />,
+  converse: (p) => <Converse {...p} />,
+};
+
+export const WEB_BAND_ACTIVITY_KINDS = Object.keys(WEB_BAND_RENDERERS) as ReadonlyArray<ClientBandActivity["kind"]>;
+
+export function isWebBandActivityKind(kind: unknown): kind is ClientBandActivity["kind"] {
+  return typeof kind === "string" && Object.prototype.hasOwnProperty.call(WEB_BAND_RENDERERS, kind);
+}
+
 export function BandActivity({ scene, learnerAgeBand, level = "STANDARD", singleSwitch, prefersReducedMotion, speak, tutor, awaitingNext, sound, onSubmit, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending }: BandActivityProps) {
   const ladder = useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sound, online, hostVerdict, hostUnavailable, hostPending });
   const reg = resolveRegister({ learnerAge: learnerAgeBand ?? null, contentBand: scene.band });
   const props = { scene, tutor, awaitingNext, sound, ladder, register: reg.register, prefersReducedMotion, singleSwitch, speak };
 
-  const activity = (() => {
-    switch (scene.bandActivity?.kind) {
-      case "mathlab":
-        return <MathBandActivity key={scene.sceneId} {...props} />;
-      case "novaMath":
-        return <NovaMathBand {...props} />;
-      case "fracline":
-        return <FractionLine {...props} />;
-      case "angle":
-        return <AngleTool {...props} />;
-      case "balance":
-        return <BalanceAlgebra {...props} />;
-      case "coordplot":
-        return <CoordinatePlane {...props} />;
-      case "evidence":
-        return <EvidenceHighlighter {...props} />;
-      case "funcgraph":
-        return <FunctionGrapher {...props} />;
-      case "timeline":
-        return <Timeline {...props} level={level} />;
-      case "casefile":
-        return <Casefile {...props} level={level} />;
-      case "classify":
-        return <Classify {...props} level={level} />;
-      case "mapgrid":
-        return <MapGrid {...props} level={level} />;
-      case "datachart":
-        return <DataChartTask {...props} level={level} />;
-      case "flow":
-        return <FlowDiagram {...props} level={level} />;
-      case "program":
-        return <PixelProgram {...props} level={level} />;
-      case "algoviz":
-        return <AlgoViz {...props} level={level} />;
-      case "fairtest":
-        return <FairTestLab {...props} />;
-      case "particles":
-        return <Particles {...props} />;
-      case "atoms":
-        return <Atoms {...props} />;
-      case "forces":
-        return <Forces {...props} />;
-      case "wave":
-        return <Wave {...props} />;
-      case "circuit":
-        return <Circuit {...props} />;
-      case "linkdiagram":
-        return <LinkDiagram {...props} />;
-      case "labeldiagram":
-        return <LabelDiagram {...props} />;
-      case "design":
-        return <DesignLoop {...props} />;
-      case "lever":
-        return <Lever {...props} />;
-      case "orbit":
-        return <Orbit {...props} />;
-      case "punnett":
-        return <Punnett {...props} />;
-      case "observe":
-        return <Observe {...props} />;
-      case "compose":
-        return <Compose {...props} prefersReducedMotion={prefersReducedMotion} />;
-      case "organizer":
-        return <Organizer {...props} prefersReducedMotion={prefersReducedMotion} />;
-      case "trace":
-        return <Trace {...props} prefersReducedMotion={prefersReducedMotion} />;
-      case "soundbox":
-        return <Soundbox {...props} />;
-      case "reader":
-        return <Reader {...props} />;
-      case "annotate":
-        return <Annotate {...props} />;
-      case "listen":
-        return <Listen {...props} />;
-      case "rehearse":
-        return <Rehearse {...props} />;
-      case "converse":
-        return <Converse {...props} />;
-      default:
-        return null;
-    }
-  })();
+  const kind = scene.bandActivity?.kind;
+  const activity = isWebBandActivityKind(kind) ? WEB_BAND_RENDERERS[kind]({ ...props, level }) : null;
 
   if (!activity) return null;
 

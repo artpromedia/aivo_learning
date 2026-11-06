@@ -3359,6 +3359,7 @@
         }
       },
       "sceneNeedsStage": "Cette activité se joue sur la grande Scène — ouvre-la sur un ordinateur ou un écran plus grand pour jouer cette partie.",
+      "activityFallback": "Cette activité ne peut pas encore s'ouvrir ici. Ta place est enregistrée pour que tu puisses y revenir.",
       "explainer": {
         "offerTitle": "Un petit aperçu avant de commencer",
         "offerBadge": "environ 1 minute et demie",

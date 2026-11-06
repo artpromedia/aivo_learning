@@ -3359,6 +3359,7 @@
         }
       },
       "sceneNeedsStage": "Diese Aktivität läuft auf der großen Bühne — öffne sie an einem Computer oder größeren Bildschirm, um diesen Teil zu spielen.",
+      "activityFallback": "Diese Aktivität lässt sich hier noch nicht öffnen. Deine Stelle ist gespeichert, damit du später weitermachen kannst.",
       "explainer": {
         "offerTitle": "Ein kurzer Blick, bevor wir starten",
         "offerBadge": "ungefähr 1½ Minuten",

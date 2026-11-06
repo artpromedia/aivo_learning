@@ -3359,6 +3359,7 @@
         }
       },
       "sceneNeedsStage": "这个活动要在大舞台上进行 — 请在电脑或更大的屏幕上打开来玩这一部分。",
+      "activityFallback": "这个活动暂时无法在这里打开。你的进度已保存，可以稍后回来继续。",
       "explainer": {
         "offerTitle": "开始前先快速看一看",
         "offerBadge": "大约 1 分半钟",

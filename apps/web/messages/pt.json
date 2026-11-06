@@ -3359,6 +3359,7 @@
         }
       },
       "sceneNeedsStage": "Esta atividade acontece no Palco grande — abra em um computador ou tela maior para jogar esta parte.",
+      "activityFallback": "Esta atividade ainda não pode abrir aqui. Seu lugar está salvo para você voltar depois.",
       "explainer": {
         "offerTitle": "Uma olhadinha antes de começar",
         "offerBadge": "mais ou menos 1 minuto e meio",

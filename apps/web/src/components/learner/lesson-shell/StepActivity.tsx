@@ -10,7 +10,7 @@ import { CodeGrid } from "../stage/CodeGrid";
 import { InkPanel } from "../stage/InkPanel";
 import { RhythmPads } from "../stage/RhythmPads";
 import { StageScene } from "../stage/StageScene";
-import { BandActivity } from "../stage/band";
+import { BandActivity, isWebBandActivityKind } from "../stage/band";
 import { ScienceActivity } from "../stage/band/science";
 import { ChoiceGrid } from "./ChoiceGrid";
 import { IntakePanel } from "./IntakePanel";
@@ -18,6 +18,7 @@ import { MovePanel } from "./MovePanel";
 import { OrderList } from "./OrderList";
 import { SpeakPanel } from "./SpeakPanel";
 import { TeachPanel } from "./TeachPanel";
+import { UnknownActivityFallback } from "./UnknownActivityFallback";
 import { WelcomeCard } from "./WelcomeCard";
 
 export interface StepActivityProps {
@@ -149,6 +150,22 @@ export function StepActivity({
       ? answerVerdictKey
       : null;
   const largeText = !!renderProfile?.largeText;
+  // Read before the switch narrows `step` to `never` in the default branch.
+  const stepKind: unknown = step.kind;
+  const unknownFallback = (surface: "step" | "band", kind: unknown) => (
+    <UnknownActivityFallback
+      step={step}
+      surface={surface}
+      kind={kind}
+      tutor={tutor}
+      phase={phase}
+      awaitingNext={awaitingNext}
+      reveal={reveal}
+      largeText={largeText}
+      onSubmit={(response) => void onAnswer(response, pickMode)}
+      onExit={onExit}
+    />
+  );
   // The chosen method renames the mode only where it truly describes how the
   // control was reached (switch, AAC, partner, look); it never changes what
   // the answer is worth.
@@ -288,6 +305,7 @@ export function StepActivity({
         );
       }
       if (step.scene.bandActivity) {
+        if (!isWebBandActivityKind(step.scene.bandActivity.kind)) return unknownFallback("band", step.scene.bandActivity.kind);
         return (
           <BandActivity
             scene={step.scene}
@@ -376,6 +394,6 @@ export function StepActivity({
         />
       );
     default:
-      return null;
+      return unknownFallback("step", stepKind);
   }
 }
