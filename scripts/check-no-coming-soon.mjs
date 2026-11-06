@@ -25,6 +25,7 @@
  * Flags:
  *   --json     emit machine-readable JSON to stdout instead of human format
  *   --quiet    suppress the human PASS/FAIL banner
+ *   --repo P   scan the repository rooted at P (default: this checkout)
  *
  * Exit: 1 if any P0/P1 finding, else 0.
  */
@@ -34,9 +35,11 @@ import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const ROOT = path.resolve(__dirname, "..");
+const argv = process.argv.slice(2);
+const repoFlag = argv.indexOf("--repo");
+const ROOT = repoFlag >= 0 && argv[repoFlag + 1] ? path.resolve(argv[repoFlag + 1]) : path.resolve(__dirname, "..");
 
-const args = new Set(process.argv.slice(2));
+const args = new Set(argv);
 const JSON_OUT = args.has("--json");
 const QUIET = args.has("--quiet");
 
@@ -67,6 +70,11 @@ const BANNED_PHRASES = [
   { re: /\bcoming\s+soon\b/i, label: "vaporware label \"coming soon\"" },
   { re: /\bunder\s+construction\b/i, label: "vaporware label \"under construction\"" },
   { re: /\bnot\s+available\s+yet\b/i, label: "vaporware label \"not available yet\"" },
+  // Contractions and the "live" variant say the same thing ("isn't
+  // available yet", "not live yet"). Data-readiness copy ("not ready yet")
+  // is a real state, not a promise, and stays out.
+  { re: /n(?:['’]|&apos;|&#39;)t\s+(?:available|live)\s+yet\b/i, label: "vaporware label \"n't available/live yet\"" },
+  { re: /\bnot\s+live\s+yet\b/i, label: "vaporware label \"not live yet\"" },
   { re: /\bfuture\s+release\b/i, label: "vaporware label \"future release\"" },
   { re: /\bstay\s+tuned\b/i, label: "vaporware label \"stay tuned\"" },
   { re: /\bin\s+the\s+works\b/i, label: "vaporware label \"in the works\"" },
@@ -250,45 +258,49 @@ function classifySeverity(file) {
 
 // ---------------------------------------------------------------------------
 // i18n locale resolution: build a Map<keyPath, { localePath, value }>.
-// Only walks apps/web/messages/en.json (the canonical source of truth).
+// Walks the en.json source of truth for web and the mobile overlay catalog;
+// other locales mirror their keys.
 // ---------------------------------------------------------------------------
+const LOCALE_SOURCES = ["apps/web/messages/en.json", "apps/mobile/src/messages/en.json"];
+
+/** Array<{ key, localePath, value }>: a key can exist in both catalogs. */
 function loadLocaleKeys() {
-  const result = new Map();
-  const messagesDir = path.join(ROOT, "apps/web/messages");
-  if (!fs.existsSync(messagesDir)) return result;
-  // Use en.json as the source of truth; other locales mirror its keys.
-  const enPath = path.join(messagesDir, "en.json");
-  if (!fs.existsSync(enPath)) return result;
-  let json;
-  try {
-    json = JSON.parse(fs.readFileSync(enPath, "utf8"));
-  } catch {
-    return result;
-  }
-  const flatten = (obj, prefix) => {
-    if (obj === null || obj === undefined) return;
-    if (typeof obj === "string" || typeof obj === "number" || typeof obj === "boolean") {
-      result.set(prefix, { localePath: "apps/web/messages/en.json", value: String(obj) });
-      return;
+  const result = [];
+  for (const localePath of LOCALE_SOURCES) {
+    const enPath = path.join(ROOT, localePath);
+    if (!fs.existsSync(enPath)) continue;
+    let json;
+    try {
+      json = JSON.parse(fs.readFileSync(enPath, "utf8"));
+    } catch {
+      continue;
     }
-    if (Array.isArray(obj)) {
-      obj.forEach((v, i) => flatten(v, `${prefix}[${i}]`));
-      return;
-    }
-    if (typeof obj === "object") {
-      for (const [k, v] of Object.entries(obj)) {
-        flatten(v, prefix ? `${prefix}.${k}` : k);
+    const flatten = (obj, prefix) => {
+      if (obj === null || obj === undefined) return;
+      if (typeof obj === "string" || typeof obj === "number" || typeof obj === "boolean") {
+        result.push({ key: prefix, localePath, value: String(obj) });
+        return;
       }
-    }
-  };
-  flatten(json, "");
+      if (Array.isArray(obj)) {
+        obj.forEach((v, i) => flatten(v, `${prefix}[${i}]`));
+        return;
+      }
+      if (typeof obj === "object") {
+        for (const [k, v] of Object.entries(obj)) {
+          flatten(v, prefix ? `${prefix}.${k}` : k);
+        }
+      }
+    };
+    flatten(json, "");
+  }
   return result;
 }
 
 // Pre-compute: { fullKeyPath -> Array<bannedPhraseLabel> } for fast lookup.
 function bannedKeysFromLocale(localeKeys) {
   const out = new Map();
-  for (const [k, info] of localeKeys.entries()) {
+  for (const info of localeKeys) {
+    const k = info.key;
     const labels = [];
     for (const { re, label } of BANNED_PHRASES) {
       if (re.test(info.value)) labels.push(label);
@@ -301,7 +313,11 @@ function bannedKeysFromLocale(localeKeys) {
         break;
       }
     }
-    if (labels.length) out.set(k, { labels, value: info.value });
+    if (labels.length) {
+      const entries = out.get(k)?.entries ?? [];
+      entries.push({ localePath: info.localePath, value: info.value });
+      out.set(k, { labels: [...new Set([...(out.get(k)?.labels ?? []), ...labels])], value: info.value, entries });
+    }
   }
   return out;
 }
@@ -336,9 +352,7 @@ function scanRawText(file, text, severity) {
       if (!m) continue;
       // Only flag in JSX text children, string literals, or template
       // literals — not in identifier names or imports.
-      const stringContext =
-        /["'`][^"'`]*coming\s+soon|>\s*[^<]*coming\s+soon|["'`][^"'`]*stay\s+tuned|["'`][^"'`]*under\s+construction|["'`][^"'`]*not\s+available\s+yet|["'`][^"'`]*future\s+release|["'`][^"'`]*in\s+the\s+works|>\s*[^<]*stay\s+tuned/i.test(line) ||
-        /["'`][^"'`]*placeholder\s+(?:page|screen|surface|shell)/i.test(line);
+      const stringContext = new RegExp(`["'\`][^"\`]*(?:${re.source})|>\\s*[^<]*(?:${re.source})`, "i").test(line);
       if (!stringContext) continue;
       pushFinding(severity, file, i + 1, label, line);
       break; // one finding per line
@@ -403,16 +417,16 @@ function run() {
   // Also surface the locale-file keys themselves as findings — the i18n file
   // is the source-of-truth for visible copy, so any banned key entered there
   // is a defect regardless of whether the call site is found.
-  for (const [k, info] of bannedKeys.entries()) {
+  for (const [k, info] of bannedKeys.entries()) for (const entry of info.entries) {
     // skip keys never referenced anywhere; flag as P2 — they are unused.
     // To avoid noise, we still emit at P2 because the existence of the key
     // in en.json signals intent to ship vaporware copy.
     pushFinding(
       "P2",
-      path.join(ROOT, "apps/web/messages/en.json"),
+      path.join(ROOT, entry.localePath),
       0,
       `locale key "${k}" contains vaporware copy (${info.labels.join("; ")})`,
-      info.value.slice(0, 200),
+      entry.value.slice(0, 200),
     );
   }
 
@@ -423,7 +437,7 @@ function run() {
     // Fast-path early-exit: skip if the file has none of the strong phrases
     // or i18n-shaped call patterns.
     const looksRelevant =
-      /coming\s+soon|under\s+construction|not\s+available\s+yet|future\s+release|stay\s+tuned|in\s+the\s+works|launches\s+soon|placeholder\s+(?:page|screen|surface|shell)|landing\s+in\s+(?:an\s+)?upcoming\s+build|work[\s-]in[\s-]progress|t\.raw\(|t\(/i.test(
+      /coming\s+soon|under\s+construction|not\s+available\s+yet|n(?:['’]|&apos;|&#39;)t\s+(?:available|live)\s+yet|not\s+live\s+yet|future\s+release|stay\s+tuned|in\s+the\s+works|launches\s+soon|placeholder\s+(?:page|screen|surface|shell)|landing\s+in\s+(?:an\s+)?upcoming\s+build|work[\s-]in[\s-]progress|t\.raw\(|t\(/i.test(
         text,
       );
     if (!looksRelevant) continue;

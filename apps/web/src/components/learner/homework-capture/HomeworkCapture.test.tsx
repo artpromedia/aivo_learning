@@ -362,7 +362,7 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
     expect(intake).not.toHaveBeenCalled();
     expect(text()).toContain("Math homework");
     expect(text()).toContain("Problems I found on your page: 5");
-    expect(text()).toContain("Changing the subject of an uploaded page isn't available yet");
+    expect(text()).toContain("You can't change the subject of an uploaded page");
     expect(buttonByText("Keep this subject and continue")).toBeTruthy();
     expect(buttonByText("Retake the photo")).toBeTruthy();
     expect(buttonByText("Type it as a new task")).toBeTruthy();

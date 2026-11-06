@@ -53,6 +53,31 @@ export const CONSENT_TYPE_PURPOSES: Readonly<Record<string, readonly DataPurpose
   research_participation: ["research"],
 } as const;
 
+/**
+ * Whole-learner (health & SEL) parent/student consent rows are one ledger
+ * type per policy topic — `whole_learner.<topic>` (@aivo/db's
+ * `wholeLearnerConsentType`) — so they are resolved by PREFIX: every such
+ * type authorizes the same-learner runtime personalization purpose and
+ * nothing else (sensitive answers are never training or analytics data).
+ */
+export const WHOLE_LEARNER_CONSENT_TYPE_PREFIX = "whole_learner.";
+const WHOLE_LEARNER_CONSENT_PURPOSES: readonly DataPurpose[] = ["runtime-personalization"];
+
+/**
+ * Purposes a consent type authorizes: the exact map first, then the
+ * `whole_learner.*` family; anything else authorizes NOTHING (fail closed).
+ * Use this, never `CONSENT_TYPE_PURPOSES[type]`, so a whole-learner row is
+ * never read as an unknown type.
+ */
+export function purposesForConsentType(consentType: string): readonly DataPurpose[] {
+  const exact = CONSENT_TYPE_PURPOSES[consentType];
+  if (exact) return exact;
+  if (consentType.startsWith(WHOLE_LEARNER_CONSENT_TYPE_PREFIX) && consentType.length > WHOLE_LEARNER_CONSENT_TYPE_PREFIX.length) {
+    return WHOLE_LEARNER_CONSENT_PURPOSES;
+  }
+  return [];
+}
+
 export function isDataPurpose(value: string): value is DataPurpose {
   return (DATA_PURPOSES as readonly string[]).includes(value);
 }

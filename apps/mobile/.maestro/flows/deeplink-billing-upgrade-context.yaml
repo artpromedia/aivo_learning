@@ -1,9 +1,8 @@
 # Deep link → billing with the upgrade CONTEXT applied (ADR 0021). MUST NOT REGRESS.
 #
 # ?plan preselects the target plan and ?learnerId preselects whose checkout it is. Run
-# #111 passed with copy assertions that tolerate the staging "AIVO " prefix; those are
-# KEPT verbatim and the id/state assertions are added alongside, so the flow can never
-# be broken by a future catalog rename.
+# #111 passed with copy assertions for the plan name; those remain as copy canaries
+# alongside the id/state assertions, so the flow can never depend on a card position.
 appId: com.aivo.mobile
 name: deeplink-billing-upgrade-context
 tags:
@@ -45,7 +44,12 @@ tags:
       text: "Choose a plan"
     direction: DOWN
     timeout: 20000
-- assertVisible: "(AIVO )?Premium"
+- scrollUntilVisible:
+    element:
+      id: "billing-plan-premium"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(AIVO |Aivo )?Premium"
 # ?plan=premium survived the round trip: the plan card is SELECTED (state, not copy)…
 - assertVisible:
     id: "billing-plan-premium"
@@ -59,10 +63,10 @@ tags:
 - assertVisible:
     id: "billing-cta"
     text: "premium"
-# The historical copy assertion, unchanged.
+# Keep the CTA copy canary alongside the selected-plan state assertion.
 - scrollUntilVisible:
     element:
-      text: "(Switch to (AIVO )?Premium|Start (AIVO )?Premium.*|Keep (AIVO )?Premium Plan)"
+      text: "(Switch to (AIVO |Aivo )?Premium|Start (AIVO |Aivo )?Premium.*|Keep (AIVO |Aivo )?Premium Plan)"
     direction: DOWN
     timeout: 20000
 # ?learnerId=… preselected the right learner's plan management. The chip row

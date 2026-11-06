@@ -91,6 +91,13 @@ const DISTRICT_ROUTES: Array<[string, string]> = [
   ["GET", "/api/district/provisioning/batches"],
   ["GET", "/api/district/provisioning/batches/00000000-0000-0000-0000-000000000000"],
   ["POST", "/api/district/provisioning/batches"],
+  // Whole-learner (health & SEL) district policy (plan WP1).
+  ["GET", "/api/district/whole-learner/policy"],
+  ["GET", "/api/district/whole-learner/policy/history"],
+  ["POST", "/api/district/whole-learner/policy/proposals"],
+  ["POST", "/api/district/whole-learner/policy/proposals/00000000-0000-0000-0000-000000000000/approve"],
+  ["POST", "/api/district/whole-learner/policy/proposals/00000000-0000-0000-0000-000000000000/reject"],
+  ["POST", "/api/district/whole-learner/policy/revoke"],
 ];
 
 async function bootstrapDistrictApp() {
@@ -115,6 +122,9 @@ async function bootstrapDistrictApp() {
   const { registerDistrictSchoolAssignmentRoutes } = await import(
     "../src/routes/district-school-assignments.js"
   );
+  const { registerDistrictWholeLearnerPolicyRoutes } = await import(
+    "../src/routes/district-whole-learner-policy.js"
+  );
   const app = Fastify();
   // Tenant-scope hook short-circuits before any DB access, but the
   // route registration still references `(app as any).db`.
@@ -127,6 +137,7 @@ async function bootstrapDistrictApp() {
   await registerDistrictCurriculumLibraryRoutes(app);
   await registerDistrictProvisioningRoutes(app);
   await registerDistrictSchoolAssignmentRoutes(app);
+  await registerDistrictWholeLearnerPolicyRoutes(app);
   await app.ready();
   return app;
 }
@@ -170,6 +181,13 @@ test("every district route module is actually registered (no unregistered/404 di
       ["GET", "/api/district/provisioning/batches"],
       ["GET", "/api/district/provisioning/batches/:id"],
       ["POST", "/api/district/provisioning/batches"],
+      // Whole-learner (health & SEL) district policy (plan WP1).
+      ["GET", "/api/district/whole-learner/policy"],
+      ["GET", "/api/district/whole-learner/policy/history"],
+      ["POST", "/api/district/whole-learner/policy/proposals"],
+      ["POST", "/api/district/whole-learner/policy/proposals/:id/approve"],
+      ["POST", "/api/district/whole-learner/policy/proposals/:id/reject"],
+      ["POST", "/api/district/whole-learner/policy/revoke"],
     ];
     for (const [method, url] of NEW_ROUTES) {
       assert.ok(

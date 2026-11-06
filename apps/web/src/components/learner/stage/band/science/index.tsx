@@ -79,7 +79,7 @@ function ScienceActivityInner(props: ScienceActivityProps) {
     hideModelSelector: props.hideModelSelector,
     onSubmit: (response: SceneResponse) => {
       void ladder.landed(response, {
-        wrongMessage: scene.oops ?? "Review the evidence and try again.",
+        wrongMessage: scene.oops ?? t("tryAgain"),
       });
     },
   };

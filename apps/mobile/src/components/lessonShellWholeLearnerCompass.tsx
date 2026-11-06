@@ -6,7 +6,7 @@ import { Button, Choices, Describe, Paged, Save, Text, theme, useWhole, type Pay
 
 export function RoutineSequence({ items, order, onOrderChange }: { items: { id: string; label: string }[]; order: string[]; onOrderChange: (order: string[]) => void }) {
   const { variant, t } = useWhole();
-  return <Paged items={order} label={t("routine")}>{ids => <SequencerNative register={variant.register} items={items} order={order} visibleIds={ids} acceptedOrders={[]} showCheck={false} initiallySelected={false} singleSwitch={variant.singleSwitch} onOrderChange={onOrderChange} />}</Paged>;
+  return <Paged items={order} label={t("routine")}>{ids => <SequencerNative register={variant.register} items={items} order={order} visibleIds={ids} initiallySelected={false} singleSwitch={variant.singleSwitch} onOrderChange={onOrderChange} />}</Paged>;
 }
 export function RoutineBuilder({ payload }: { payload: Payload<"COMP-ROUT@v1"> }) {
   const { t } = useWhole();
@@ -63,7 +63,7 @@ export function ChangeTray({ payload }: { payload: Payload<"COMP-CHANGE@v1"> }) 
 export function SortBins({ payload }: { payload: Payload<"COMP-SORT@v1"> }) {
   const { variant, t } = useWhole();
   const [assignments, setAssignments] = React.useState<Record<string, string>>({});
-  return <><Paged items={payload.items} label={t("choicesPages")}>{items => <Paged items={payload.bins} label={t("placeGroup")}>{bins => <SortBinsNative register={variant.register} singleSwitch={variant.singleSwitch} items={items.map(i => ({ ...i, label: `${i.label} · ${i.description}` }))} bins={bins} acceptedAssignments={[]} showCheck={false} onAssignmentsChange={setAssignments} />}</Paged>}</Paged>
+  return <><Paged items={payload.items} label={t("choicesPages")}>{items => <Paged items={payload.bins} label={t("placeGroup")}>{bins => <SortBinsNative register={variant.register} singleSwitch={variant.singleSwitch} items={items.map(i => ({ ...i, label: `${i.label} · ${i.description}` }))} bins={bins} onAssignmentsChange={setAssignments} />}</Paged>}</Paged>
     <Describe>{t("sortState", { value: payload.items.map(i => `${i.label}: ${payload.bins.find(b => b.id === assignments[i.id])?.label ?? t("unplaced")}`).join("; ") })}</Describe><Save value={{ assignments }} />
   </>;
 }

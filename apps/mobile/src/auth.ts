@@ -538,7 +538,7 @@ export async function signIn(email: string, password: string): Promise<SignInRes
   if (!res.ok || !body || body.status !== "success" || !body.data) {
     const message =
       res.status === 503
-        ? "Sign-in isn't available yet (identity service not configured)."
+        ? "Sign-in is unavailable (identity service not configured)."
         : body?.error?.message ?? "Sign-in failed. Check your email and password.";
     return { ok: false, status: res.status, message };
   }

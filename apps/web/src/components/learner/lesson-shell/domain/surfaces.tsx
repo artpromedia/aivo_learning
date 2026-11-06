@@ -472,7 +472,7 @@ export function ChronoSequenceSurface(ctx: DomainTaskCtx) {
     <DomainFrame variant={variant} title={t("chrono.seqHint")} prompt={ctx.step.prompt} testId="chrono-seq">
       <div style={panelStyle}>
         <SurfacePrompt register={variant.register}>{t("chrono.seqHint")}</SurfacePrompt>
-        <Sequencer register={variant.register} items={items} order={order} acceptedOrders={[order]} onOrderChange={setOrder} showCheck={false} />
+        <Sequencer register={variant.register} items={items} order={order} onOrderChange={setOrder} />
         {variant.singleSwitch ? (
           <ScanControls
             register={variant.register}
@@ -544,7 +544,7 @@ export function AtlasMapSurface(ctx: DomainTaskCtx) {
   return (
     <DomainFrame variant={variant} title={t("atlas.textAlt")} prompt={ctx.step.prompt} testId="atlas-map">
       <div style={panelStyle}>
-        {nodes.length ? <Sequencer register={variant.register} items={items} order={order} acceptedOrders={[order]} onOrderChange={setOrder} showCheck={false} /> : null}
+        {nodes.length ? <Sequencer register={variant.register} items={items} order={order} onOrderChange={setOrder} /> : null}
         {variant.singleSwitch && nodes.length ? (
           <ScanControls
             register={variant.register}
@@ -791,7 +791,7 @@ export function CompassSeqSurface(ctx: DomainTaskCtx) {
             }}
           />
         </div>
-        <Sequencer register={variant.register} items={items} order={placed} acceptedOrders={[placed]} onOrderChange={setPlaced} />
+        <Sequencer register={variant.register} items={items} order={placed} onOrderChange={setPlaced} />
         {variant.singleSwitch && placed.length ? (
           <ScanControls
             register={variant.register}

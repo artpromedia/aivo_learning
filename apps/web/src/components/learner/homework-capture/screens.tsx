@@ -526,7 +526,7 @@ export function ReviewCheck({
 
       {correctionUnavailable && (
         <div className="mt-3 rounded-lg bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900" role="status">
-          <p>{msg("reviewCorrectionUnavailable", "Changing the subject of an uploaded page isn't available yet. Your page is still here. Keep this subject and continue, retake or upload the page again, or type it as a new task.")}</p>
+          <p>{msg("reviewCorrectionUnavailable", "You can't change the subject of an uploaded page. Your page is still here. Keep this subject and continue, retake or upload the page again, or type it as a new task.")}</p>
           <div className="mt-3 flex flex-wrap gap-2.5">
             <button type="button" onClick={onRetake} className={`inline-flex min-h-11 items-center rounded-pill border-2 border-amber-200 bg-white px-4 text-sm font-extrabold text-amber-950 ${FOCUS_RING}`}>
               {msg("reviewRetake", "Retake or upload again")}

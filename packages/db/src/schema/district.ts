@@ -16,6 +16,7 @@ import { users } from "./users.js";
 import { tenants } from "./tenants.js";
 import { learners } from "./learners.js";
 import { schools } from "./schools.js";
+import { ncesDistricts } from "./districts.js";
 
 export { schools } from "./schools.js";
 
@@ -104,6 +105,19 @@ export const districtSettings = pgTable("district_settings", {
     teacherApproval: false,
     caregiverApproval: false,
   }),
+  // Whole-learner district policy (migration 0384): the district's legal
+  // jurisdiction, captured at district setup. NULL country = unknown, and an
+  // unknown jurisdiction serves no sensitive health/SEL content (design §4.2).
+  // ISO 3166-1 alpha-2 country; ISO 3166-2 subdivision code part ("CA"),
+  // null outside federations. For US districts the NCES district verifies
+  // the state (`jurisdiction_verified_at` set when nces_districts.state
+  // equals the subdivision).
+  jurisdictionCountry: varchar("jurisdiction_country", { length: 2 }),
+  jurisdictionSubdivision: varchar("jurisdiction_subdivision", { length: 8 }),
+  jurisdictionNcesId: varchar("jurisdiction_nces_id", { length: 16 }).references(() => ncesDistricts.ncesId),
+  jurisdictionVerifiedAt: timestamp("jurisdiction_verified_at", { withTimezone: true }),
+  jurisdictionSetBy: uuid("jurisdiction_set_by"),
+  jurisdictionSetAt: timestamp("jurisdiction_set_at", { withTimezone: true }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

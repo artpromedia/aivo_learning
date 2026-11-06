@@ -48,6 +48,7 @@ import { registerLearnerNotifyRoutes } from "./routes/learner-notify.js";
 import { registerRecognitionRoutes } from "./routes/recognition.js";
 import { registerFamilyGoalsRoutes } from "./routes/family-goals.js";
 import { registerConsentRoutes } from "./routes/consent.js";
+import { registerWholeLearnerConsentRoutes } from "./routes/whole-learner-consents.js";
 import { registerComplianceRoutes } from "./routes/compliance.js";
 import { registerFamilyCalendarTutorsRoutes } from "./routes/family-calendar-tutors.js";
 import { registerAivoContextRoutes } from "./routes/aivo-context.js";
@@ -151,6 +152,10 @@ export async function buildApp() {
   await registerRecognitionRoutes(app);
   await registerFamilyGoalsRoutes(app);
   await registerConsentRoutes(app);
+  // Whole-learner (health & SEL) district policy: the parent's per-topic
+  // consent (written to the canonical `consents` ledger through
+  // data-governance-svc) and the PPRA inspection of instruments/materials.
+  await registerWholeLearnerConsentRoutes(app);
   await registerComplianceRoutes(app);
   await registerFamilyCalendarTutorsRoutes(app);
   await registerAivoContextRoutes(app);

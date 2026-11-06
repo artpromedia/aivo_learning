@@ -102,7 +102,7 @@ describe("ContributeEvidenceForm", () => {
       }),
     );
     expect(document.body.textContent).toContain(
-      "Recording care observations isn’t available yet",
+      "Recording care observations is unavailable",
     );
     // No optimistic success, no invented receipt.
     expect(document.body.textContent).not.toContain("Recorded");

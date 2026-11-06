@@ -62,10 +62,15 @@ test("lib/learner-read-access.ts re-exports the @aivo/db read engine and every p
     assert.equal(shim[name], db[name], `${name} is the @aivo/db binding`);
   }
 
-  const policyNames = Object.keys(shim).filter((k) => /_(READ|CONTRIBUTE|SUBMIT|RECEIVE)$/.test(k));
-  // 35 since workstream G added INTAKE_ASSESSMENT_READ (decision 3).
-  assert.equal(policyNames.length, 35, `every policy constant is re-exported (got ${policyNames.join(", ")})`);
+  const policyNames = Object.keys(shim).filter((k) => /_(READ|WRITE|CONTRIBUTE|SUBMIT|RECEIVE)$/.test(k));
+  // 35 since workstream G added INTAKE_ASSESSMENT_READ (decision 3); 37 since
+  // the whole-learner district policy added WHOLE_LEARNER_CONSENT_READ and
+  // WHOLE_LEARNER_CONSENT_WRITE (the first `_WRITE` policy, so the suffix set
+  // grew with it).
+  assert.equal(policyNames.length, 37, `every policy constant is re-exported (got ${policyNames.join(", ")})`);
   assert.ok(policyNames.includes("INTAKE_ASSESSMENT_READ"));
+  assert.ok(policyNames.includes("WHOLE_LEARNER_CONSENT_READ"));
+  assert.ok(policyNames.includes("WHOLE_LEARNER_CONSENT_WRITE"));
   for (const name of policyNames) {
     const shimPolicy = (shim as Record<string, unknown>)[name];
     assert.equal(shimPolicy, (db as Record<string, unknown>)[name], `${name} is the one shared object`);

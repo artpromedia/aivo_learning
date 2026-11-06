@@ -3330,3 +3330,46 @@ export const patchTherapistGoalSchema = {
   body: { type: "object", additionalProperties: true },
   response: { 200: passthroughObject, ...therapistGoalWriteErrors },
 } as const;
+
+/**
+ * Whole-learner (health & SEL) district policy — the parent's per-topic
+ * consent view/decision and the PPRA inspection view
+ * (routes/whole-learner-consents.ts). Typed `consent.*` / `policy.*` errors
+ * use the client's nested envelope `{ error: { code, message, …fields } }`,
+ * so every 4xx/503 is a passthrough object (an `error: string` schema would
+ * flatten the envelope to "[object Object]"); the plain 401 from
+ * authenticateRequest and the policy 403 `{ error, code }` still fit.
+ */
+const wholeLearnerConsentErrors = {
+  400: passthroughObject,
+  401: passthroughObject,
+  403: passthroughObject,
+  409: passthroughObject,
+  503: passthroughObject,
+} as const;
+
+export const getWholeLearnerConsentsSchema = {
+  tags: ["Family"],
+  operationId: "getWholeLearnerConsents",
+  summary: "GET /api/family/learners/:learnerId/whole-learner/consents — per-topic consent view for the six sensitive topics",
+  params: learnerIdParam,
+  response: { 200: passthroughObject, ...wholeLearnerConsentErrors },
+} as const;
+
+export const putWholeLearnerConsentSchema = {
+  tags: ["Family"],
+  operationId: "putWholeLearnerConsent",
+  summary: "PUT /api/family/learners/:learnerId/whole-learner/consents — grant or revoke one topic against the policy version shown",
+  params: learnerIdParam,
+  body: { type: "object", additionalProperties: true },
+  response: { 200: passthroughObject, ...wholeLearnerConsentErrors },
+} as const;
+
+export const getWholeLearnerMaterialsSchema = {
+  tags: ["Family"],
+  operationId: "getWholeLearnerMaterials",
+  summary: "GET /api/family/learners/:learnerId/whole-learner/materials?topic= — PPRA inspection of approved instruments and materials (no answer keys)",
+  params: learnerIdParam,
+  querystring: { type: "object", additionalProperties: true, properties: { topic: { type: "string" } } },
+  response: { 200: passthroughObject, ...wholeLearnerConsentErrors },
+} as const;
