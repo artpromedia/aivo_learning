@@ -13,6 +13,7 @@ import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
 import { SetupChecklist, type ChecklistItemId } from "@mobile/features/activation-v2/components/home/SetupChecklist";
 import { useSetupChecklist } from "@mobile/features/activation-v2/components/home/useSetupChecklist";
 import { useTranslations, type TFn } from "@mobile/i18n";
+import { hasGuardianConsentBlocker } from "@/lib/readiness/model";
 import { navIntent } from "@mobile/routeParity";
 
 import { Avatar } from "@mobile/components/ui";
@@ -60,6 +61,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
   const memoryT = useTranslations("parent.tutorMemories");
   const tMeta = useTranslations("mobile.components.learnerMeta");
   const th = useTranslations("home.common");
+  const tConsent = useTranslations("parent.readiness.consent");
   const tf = useTranslations("home.freshness");
   const tTutors = useTranslations("tutors");
   const parentId = useSessionUserId();
@@ -252,6 +254,31 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
             <View testID={`parent-home-learner-${active.id}`} style={{ backgroundColor: WORKSPACE.canvas }}>
               <HomeContextHeader greeting={greeting} switcher={switcher} workspace />
               <HomeSkeleton />
+            </View>
+          );
+        }
+        if (
+          baselineReadiness.status === "success" &&
+          baselineReadiness.data &&
+          hasGuardianConsentBlocker(baselineReadiness.data)
+        ) {
+          // FD-1: discovery waits on guardian consent — say so and link
+          // straight to the consent step instead of a generic waiting card.
+          return (
+            <View testID={`parent-home-learner-${active.id}`} style={{ backgroundColor: WORKSPACE.canvas }}>
+              <HomeContextHeader greeting={greeting} switcher={switcher} workspace />
+              <PrimaryActionCard
+                flat
+                workspace
+                icon="check"
+                eyebrow={tConsent("eyebrow")}
+                title={tConsent("title")}
+                why={tConsent("body", { learner: name })}
+                ctaLabel={tConsent("cta")}
+                ctaTestID="parent-home-guardian-consent-cta"
+                onAct={() => navigate("onboarding", { detail: activeDetail })}
+                reassurance={tConsent("reassurance")}
+              />
             </View>
           );
         }

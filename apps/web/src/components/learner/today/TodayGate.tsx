@@ -63,6 +63,7 @@ import type { TodayPlanApiVM } from "@/lib/api/adaptive-plan";
 import { fetchTodayPlan } from "@/lib/api/adaptive-plan";
 import { HomeSkeleton } from "@/components/home";
 import { LearnerHomeV2 } from "@/components/learner/LearnerHomeV2";
+import { DiscoveryReadyCard } from "@/components/learner/DiscoveryReadyCard";
 import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import { TodayScreen } from "./TodayScreen";
@@ -143,7 +144,12 @@ export function TodayGate({
    */
   const presentationKnown = presentation.resolution.state === "known";
   if (home.bespokePreSymbolic || !presentationKnown) {
-    return <LearnerHomeV2 userId={userId} name={displayName} holidayPlans={holidayPlans} />;
+    return (
+      <>
+        <DiscoveryReadyCard learnerId={userId} />
+        <LearnerHomeV2 userId={userId} name={displayName} holidayPlans={holidayPlans} />
+      </>
+    );
   }
 
   if (!envelope) {
@@ -163,11 +169,17 @@ export function TodayGate({
   if (!planIsServable) {
     // Honest fallback: the existing real-state home (its own loading/error/
     // empty handling included). No banner needed — nothing was promised.
-    return <LearnerHomeV2 userId={userId} name={displayName} holidayPlans={holidayPlans} />;
+    return (
+      <>
+        <DiscoveryReadyCard learnerId={userId} />
+        <LearnerHomeV2 userId={userId} name={displayName} holidayPlans={holidayPlans} />
+      </>
+    );
   }
 
   return (
     <main id="main" className="min-h-[60vh] px-4 py-6 sm:px-6" style={{ background: "var(--learner-warm-page)" }}>
+      <DiscoveryReadyCard learnerId={userId} />
       <TodayScreen
         envelope={{ ...envelope, data: plan }}
         fallbackName={displayName}

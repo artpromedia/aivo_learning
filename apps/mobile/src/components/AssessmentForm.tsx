@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { api, useResult } from "@mobile/shared";
+import { ContributionNextSteps } from "@mobile/components/ContributionNextSteps";
 import type { Role } from "@mobile/shared";
 import { useTranslations } from "@mobile/i18n";
 import {
@@ -223,6 +224,13 @@ export function AssessmentForm({
     return () => sub.remove();
   }, [queued, attemptQueuedDelivery]);
 
+  // The ONE submit call: the first submit and a sync_failed re-send both
+  // re-submit the SAME assessment (idempotent server-side).
+  const sendSubmission = React.useCallback(
+    () => api.submitAssessment(learnerId, { relationship: respondentRole }),
+    [learnerId, respondentRole],
+  );
+
   const doSubmit = React.useCallback(async () => {
     if (!attested || submitting) return;
     setSubmitting(true);
@@ -230,7 +238,7 @@ export function AssessmentForm({
     setIncompleteNotice(false);
     // Retrying re-invokes this same call — the server treats a repeat submit
     // as a re-submission of the SAME assessment (idempotent), never a duplicate.
-    const res = await api.submitAssessment(learnerId, { relationship: respondentRole });
+    const res = await sendSubmission();
     setSubmitting(false);
     const outcome = classifySubmitResult(res, stepKeys);
     if (outcome.kind === "submitted") {
@@ -256,7 +264,21 @@ export function AssessmentForm({
       return;
     }
     setSubmitFailed(true);
-  }, [attested, submitting, learnerId, respondentRole, acceptAck, stepKeys]);
+  }, [attested, submitting, learnerId, respondentRole, acceptAck, stepKeys, sendSubmission]);
+
+  // A failed canonical sync is never silent: the submitter re-sends the SAME
+  // submission (idempotent server-side; re-arms the durable outbox).
+  const [resending, setResending] = React.useState(false);
+  const [resendFailed, setResendFailed] = React.useState(false);
+  const resend = React.useCallback(async () => {
+    setResending(true);
+    setResendFailed(false);
+    const res = await sendSubmission();
+    setResending(false);
+    const outcome = classifySubmitResult(res, stepKeys);
+    if (outcome.kind === "submitted") acceptAck(outcome.syncStatus);
+    else setResendFailed(true);
+  }, [sendSubmission, stepKeys, acceptAck]);
 
   if (loaded.status === "loading") {
     return <View style={s.center} accessibilityRole="progressbar" accessibilityLabel={t("saving")}><ActivityIndicator color={C.actionBg} /></View>;
@@ -280,6 +302,9 @@ export function AssessmentForm({
           <View style={s.tickGreen}><Icon name="check" size={34} color={C.green} strokeWidth={2.4} /></View>
           <Text style={s.panelTitle}>{t("submittedTitle")}</Text>
           <Text style={s.panelBody}>{t("submittedSyncedBody", { name })}</Text>
+          {respondentRole !== "parent" ? (
+            <ContributionNextSteps learnerId={learnerId} learnerName={name} role={respondentRole} />
+          ) : null}
           <Pressable onPress={onComplete} accessibilityRole="button" style={({ pressed }) => [s.panelCta, pressed && s.pressed]}>
             <View style={s.panelCtaGrad}>
               <Text style={s.panelCtaText}>{continueLabel}</Text>
@@ -288,8 +313,38 @@ export function AssessmentForm({
         </View>
       );
     }
-    // Durably accepted but still syncing (sync_pending / sync_failed /
-    // "submitted"): honest amber — it doesn't count until confirmed.
+    if (ack.syncStatus === "sync_failed") {
+      return (
+        <View style={s.center} testID="assessment-sync-failed">
+          <View style={s.tickAmber}><Icon name="refresh" size={30} color={C.warnInk} strokeWidth={2.2} /></View>
+          <Text accessibilityRole="header" style={s.panelTitle}>{t("syncFailedTitle")}</Text>
+          <Text accessibilityLiveRegion="polite" style={s.panelBody}>{t("syncFailedBody", { name })}</Text>
+          {resendFailed ? (
+            <Text accessibilityLiveRegion="polite" style={[s.panelBody, { color: C.dangerInk }]}>{t("submitFailed")}</Text>
+          ) : null}
+          <Pressable
+            onPress={() => { void resend(); }}
+            disabled={resending}
+            accessibilityRole="button"
+            accessibilityState={{ busy: resending }}
+            testID="assessment-sync-retry"
+            style={[s.retry, resending && { opacity: 0.6 }]}
+          >
+            <Text style={s.retryText}>{resending ? t("sending") : t("sendAgain")}</Text>
+          </Pressable>
+          {respondentRole !== "parent" ? (
+            <ContributionNextSteps learnerId={learnerId} learnerName={name} role={respondentRole} />
+          ) : null}
+          <Pressable onPress={onComplete} accessibilityRole="button" style={({ pressed }) => [s.panelCta, pressed && s.pressed]}>
+            <View style={s.panelCtaGrad}>
+              <Text style={s.panelCtaText}>{continueLabel}</Text>
+            </View>
+          </Pressable>
+        </View>
+      );
+    }
+    // Durably accepted but still syncing (sync_pending / "submitted"):
+    // honest amber — it doesn't count until confirmed.
     return (
       <View style={s.center}>
         <View style={s.tickAmber}><Icon name="refresh" size={30} color={C.warnInk} strokeWidth={2.2} /></View>
@@ -305,6 +360,9 @@ export function AssessmentForm({
         >
           <Text style={s.retryText}>{checking ? t("checking") : t("checkAgain")}</Text>
         </Pressable>
+        {respondentRole !== "parent" ? (
+          <ContributionNextSteps learnerId={learnerId} learnerName={name} role={respondentRole} />
+        ) : null}
         <Pressable onPress={onComplete} accessibilityRole="button" style={({ pressed }) => [s.panelCta, pressed && s.pressed]}>
           <View style={s.panelCtaGrad}>
             <Text style={s.panelCtaText}>{continueLabel}</Text>

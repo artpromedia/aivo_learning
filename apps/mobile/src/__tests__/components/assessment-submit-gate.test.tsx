@@ -61,6 +61,7 @@ jest.mock("@mobile/shared", () => {
       getOrCreateParentAssessment: jest.fn(),
       patchAssessmentSection: jest.fn(),
       submitAssessment: jest.fn(),
+      getBaselineReadiness: jest.fn(),
     },
     useResult: (fetcher: () => Promise<unknown>, deps: unknown[] = []) => {
       const [state, setState] = ReactActual.useState({ status: "loading" });
@@ -102,11 +103,52 @@ import * as baselineApi from "@/lib/api/baseline-new";
 const getMock = api.getOrCreateParentAssessment as unknown as jest.Mock;
 const patchMock = api.patchAssessmentSection as unknown as jest.Mock;
 const submitMock = api.submitAssessment as unknown as jest.Mock;
+const readinessMock = api.getBaselineReadiness as unknown as jest.Mock;
+
+/** Contributor-filtered readiness: only the teacher's own (confirmed) row. */
+function teacherReadiness(over: Record<string, unknown> = {}) {
+  return {
+    status: "success",
+    data: {
+      learnerId,
+      requirementSetId: "set-1",
+      requirementSetVersion: 1,
+      policyHash: "sha256:x",
+      canStart: false,
+      canFinalize: false,
+      status: "waiting_for_required_inputs",
+      required: [
+        {
+          requirementId: "req-t",
+          evidenceType: "teacher_assessment",
+          scope: "member_specific",
+          relationshipId: "rel-t",
+          member: { id: "teacher-1", displayName: "T", role: "teacher" },
+          relationshipStatus: "accepted",
+          assessmentStatus: "completed",
+          syncStatus: "canonical_complete",
+          completionStatus: "completed",
+          dueAt: null,
+          waiverAllowed: true,
+          source: "parent",
+          blockingReason: null,
+        },
+      ],
+      optional: [],
+      blockers: [],
+      nextActions: [],
+      evaluatedAt: "2026-11-06T00:00:00.000Z",
+      readinessVersion: "baseline-readiness-2.0",
+      ...over,
+    },
+  };
+}
 const enqueueMock = assessmentSubmitOutbox.enqueue as unknown as jest.Mock;
 const pendingMock = assessmentSubmitOutbox.pending as unknown as jest.Mock;
 const startBaselineMock = baselineApi.startAdaptiveBaseline as unknown as jest.Mock;
 
 function arrangeDraft(answers: Record<string, unknown> = {}) {
+  readinessMock.mockResolvedValue(teacherReadiness());
   getMock.mockResolvedValue({
     status: "success",
     data: { learnerId, answers, completedSections: [], submitted: false, syncStatus: "draft" },
@@ -240,6 +282,49 @@ describe("mobile assessment submit gate (rendered)", () => {
     });
     fireEvent.press(screen.getByText("Check again"));
     await waitFor(() => expect(screen.getByText(/shared with the AIVO team/i)).toBeTruthy());
+  });
+
+  it("FD-1: a teacher's submitted panel says what the input counted toward and where discovery stands", async () => {
+    arrangeDraft();
+    readinessMock.mockResolvedValue(teacherReadiness({ canStart: true, status: "ready" }));
+    submitMock.mockResolvedValue({ status: "success", data: { learnerId, submitted: true, syncStatus: "synced" } });
+    renderForm();
+    await playToReview();
+    await attestAndSubmit();
+
+    await waitFor(() => expect(screen.getByTestId("contribution-next-steps-ready")).toBeTruthy());
+    expect(screen.getByText(/counted toward the required inputs for Ada/i)).toBeTruthy();
+    expect(screen.getByText("Ready: the family can start discovery.")).toBeTruthy();
+    expect(readinessMock).toHaveBeenCalledWith(learnerId);
+  });
+
+  it("FD-1: a readiness read failure is said plainly with a retry, never hidden", async () => {
+    arrangeDraft();
+    readinessMock.mockResolvedValue({ status: "error", error: { code: "SVC_403", message: "denied" } });
+    submitMock.mockResolvedValue({ status: "success", data: { learnerId, submitted: true, syncStatus: "synced" } });
+    renderForm();
+    await playToReview();
+    await attestAndSubmit();
+
+    await waitFor(() => expect(screen.getByText(/can.t show where discovery stands/i)).toBeTruthy());
+    expect(screen.getByTestId("contribution-next-steps-retry")).toBeTruthy();
+  });
+
+  it("FD-1: sync_failed is never silent — a plain message and a re-send of the SAME submission", async () => {
+    arrangeDraft();
+    submitMock.mockResolvedValueOnce({ status: "success", data: { learnerId, submitted: true, syncStatus: "sync_failed" } });
+    renderForm();
+    await playToReview();
+    await attestAndSubmit();
+
+    await waitFor(() => expect(screen.getByTestId("assessment-sync-failed")).toBeTruthy());
+    expect(screen.getByText("We couldn’t send your answers yet")).toBeTruthy();
+    expect(screen.queryByText(/shared with the AIVO team/i)).toBeNull();
+
+    submitMock.mockResolvedValueOnce({ status: "success", data: { learnerId, submitted: true, syncStatus: "synced" } });
+    fireEvent.press(screen.getByTestId("assessment-sync-retry"));
+    await waitFor(() => expect(screen.getByText(/shared with the AIVO team/i)).toBeTruthy());
+    expect(submitMock).toHaveBeenLastCalledWith(learnerId, { relationship: "teacher" });
   });
 
   it("(d) an offline submit is queued durably and shown as pending — with no way to fake completion", async () => {

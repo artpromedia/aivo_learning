@@ -17,7 +17,8 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Lock, Sparkles } from "lucide-react";
 import type { ChecklistBlocker } from "@/lib/journey/setup-checklist";
-import { blockerKeyFor } from "@/lib/readiness/model";
+import Link from "next/link";
+import { blockerKeyFor, GUARDIAN_CONSENT_BLOCKER } from "@/lib/readiness/model";
 import { cn } from "@/lib/cn";
 
 export interface GateCardProps {
@@ -32,6 +33,8 @@ export interface GateCardProps {
   onSeeWhatsLeft?: () => void;
   /** Focus a blocker's checklist row. */
   onFocusBlocker?: (itemId: string) => void;
+  /** Direct link to the guardian-consent step (the consent blocker has no checklist row). */
+  consentHref?: string;
   className?: string;
 }
 
@@ -43,6 +46,7 @@ export function GateCard({
   onProceed,
   onSeeWhatsLeft,
   onFocusBlocker,
+  consentHref,
   className,
 }: GateCardProps) {
   const t = useTranslations("parent.journey.gate");
@@ -102,7 +106,15 @@ export function GateCard({
             <ul className="flex flex-col gap-1.5">
               {blockers.map((blocker, index) => (
                 <li key={`${blocker.code}-${blocker.requirementId ?? index}`} className="text-sm text-ink-2">
-                  {blocker.itemId && onFocusBlocker ? (
+                  {blocker.code === GUARDIAN_CONSENT_BLOCKER && consentHref ? (
+                    <Link
+                      href={consentHref}
+                      data-testid="gate-guardian-consent-link"
+                      className="font-bold text-primary-dark underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                    >
+                      {tb(blockerKeyFor(blocker.code))}
+                    </Link>
+                  ) : blocker.itemId && onFocusBlocker ? (
                     <button
                       type="button"
                       onClick={() => onFocusBlocker(blocker.itemId!)}

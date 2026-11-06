@@ -55,6 +55,7 @@ import {
   summarizeSchoolBinding,
 } from "@/components/assessment/EducationContextSection";
 import { AivoLogo } from "@/components/brand/AivoLogo";
+import { ContributionNextSteps } from "@/components/assessment/ContributionNextSteps";
 
 export interface RoleAssessmentRunnerProps {
   learnerId: string;
@@ -201,6 +202,19 @@ export function RoleAssessmentRunner({
     await doSubmit();
   };
 
+  // "Check again" on a still-syncing submission: re-read the server's
+  // visible status instead of leaving the submitter on a status that never
+  // moves (a permanently failed outbox row surfaces as sync_failed + retry).
+  const [checking, setChecking] = React.useState(false);
+  const checkSync = async () => {
+    setChecking(true);
+    const res = await api.getOrCreateParentAssessment(learnerId);
+    setChecking(false);
+    if (res.status === "success" && res.data?.submitted) {
+      setSubmitState({ phase: "submitted", syncStatus: (res.data as { syncStatus?: string }).syncStatus ?? "submitted" });
+    }
+  };
+
   if (loaded.status === "loading") {
     return (
       <div data-workspace-theme="warm" className={`${styles.surface} grid min-h-[60vh] place-items-center px-6`}>
@@ -242,17 +256,26 @@ export function RoleAssessmentRunner({
           <p className="mx-auto mt-4 max-w-sm text-sm leading-relaxed text-muted">
             {t("submittedBoundary")}
           </p>
-          {onContinue && submitState.syncStatus === "sync_failed" ? (
+          {role !== "parent" ? (
+            <ContributionNextSteps learnerId={learnerId} learnerName={learnerName} role={role} />
+          ) : null}
+          {submitState.syncStatus === "sync_failed" ? (
             <>
-              {/* Gate: a failed sync must not silently advance the flow — the
-                  parent retries (re-arming the durable outbox) or exits. */}
-              <p className="mx-auto mt-3 max-w-sm text-sm font-semibold leading-relaxed text-[var(--journey-status-failure-fg)]">
+              {/* A failed sync is never silent: every submitter (onboarding
+                  parent or invited adult) sees a plain message and a retry
+                  that re-arms the durable outbox. In onboarding it also gates
+                  the flow — a failed sync must not silently advance. */}
+              <p
+                role="alert"
+                className="mx-auto mt-3 max-w-sm text-sm font-semibold leading-relaxed text-[var(--journey-status-failure-fg)]"
+              >
                 {t("syncFailedBlockedBody")}
               </p>
               <button
                 type="button"
                 onClick={retrySync}
                 disabled={submitState.retrying}
+                data-testid="role-assessment-retry-sync"
                 className="mt-4 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-action hover:bg-action-hover font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 disabled:opacity-60"
               >
                 {submitState.retrying ? (
@@ -267,26 +290,41 @@ export function RoleAssessmentRunner({
                 {t("backToDashboard")}
               </Link>
             </>
-          ) : onContinue ? (
-            <>
-              <button
-                type="button"
-                onClick={() => submitState.phase === "submitted" && onContinue(submitState.syncStatus)}
-                className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-action hover:bg-action-hover font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-              >
-                {t("continueCta")} <ArrowRight className="size-[18px]" aria-hidden />
-              </button>
-              <Link href={saveExitHref} className="mt-3 inline-block text-base font-bold text-muted">
-                {t("backToDashboard")}
-              </Link>
-            </>
           ) : (
-            <Link
-              href={saveExitHref}
-              className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-action hover:bg-action-hover font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-            >
-              {t("backToDashboard")} <ArrowRight className="size-[18px]" aria-hidden />
-            </Link>
+            <>
+              {submitState.syncStatus === "sync_pending" || submitState.syncStatus === "submitted" ? (
+                <button
+                  type="button"
+                  onClick={checkSync}
+                  disabled={checking}
+                  data-testid="role-assessment-check-sync"
+                  className="mt-4 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm border border-default bg-white px-4 text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 disabled:opacity-60"
+                >
+                  {checking ? t("checkingSync") : t("checkSync")}
+                </button>
+              ) : null}
+              {onContinue ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => submitState.phase === "submitted" && onContinue(submitState.syncStatus)}
+                    className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-action hover:bg-action-hover font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                  >
+                    {t("continueCta")} <ArrowRight className="size-[18px]" aria-hidden />
+                  </button>
+                  <Link href={saveExitHref} className="mt-3 inline-block text-base font-bold text-muted">
+                    {t("backToDashboard")}
+                  </Link>
+                </>
+              ) : (
+                <Link
+                  href={saveExitHref}
+                  className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-action hover:bg-action-hover font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                >
+                  {t("backToDashboard")} <ArrowRight className="size-[18px]" aria-hidden />
+                </Link>
+              )}
+            </>
           )}
         </div>
       </div>

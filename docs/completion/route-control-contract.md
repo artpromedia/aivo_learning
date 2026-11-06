@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 371 | 286 | 728 |
+| apps/web | 371 | 286 | 731 |
 | apps/platform-admin | 81 | 15 | 656 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 107 (107 registered) | — | 291 |
-| **Repo** | **467 + 107 screens** | **311** | **1745** |
+| **Repo** | **467 + 107 screens** | **311** | **1748** |
 
 ## apps/web
 
@@ -95,7 +95,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/aivo-pad` | public | — |
 | `/aivo-pad/reserve` | public | createPadDeposit (next-local → web-bff)<br>submitPadWaitlist (next-local → web-bff) |
 | `/aivo-pad/thank-you` | public | — |
-| `/assessment/[learnerId]` | any_authenticated | confirmAffiliation (service → services/identity-svc)<br>getOrCreateParentAssessment (next-local → web-bff)<br>patchAssessmentSection (next-local → web-bff)<br>resolveAffiliation (service → services/identity-svc)<br>submitAssessment (next-local → web-bff) |
+| `/assessment/[learnerId]` | any_authenticated | confirmAffiliation (service → services/identity-svc)<br>getBaselineReadiness (service → services/assessment-svc)<br>getOrCreateParentAssessment (next-local → web-bff)<br>patchAssessmentSection (next-local → web-bff)<br>resolveAffiliation (service → services/identity-svc)<br>submitAssessment (next-local → web-bff) |
 | `/blog` | public | — |
 | `/blog/[slug]` | public | — |
 | `/careers` | public | — |
@@ -167,7 +167,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/institutions/schools-districts` | public | — |
 | `/institutions/special-education` | public | — |
 | `/invite/[token]` | public | acceptInvite (service → services/family-svc)<br>getInvite (service → services/family-svc)<br>respondToInvite (service → services/family-svc) |
-| `/learner` | learner | getLearner (service → services/family-svc)<br>getLearnerRewards (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc) |
+| `/learner` | learner | getBaselineReadiness (service → services/assessment-svc)<br>getLearner (service → services/family-svc)<br>getLearnerRewards (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc) |
 | `/learner/baseline` | learner | — |
 | `/learner/calm` | learner | getLearner (service → services/family-svc) |
 | `/learner/classwork` | learner | — |
@@ -213,7 +213,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/legal/privacy` | public | — |
 | `/legal/terms` | public | — |
 | `/onboarding` | parent | — |
-| `/onboarding/assessment` | parent | confirmAffiliation (service → services/identity-svc)<br>getOrCreateParentAssessment (next-local → web-bff)<br>listLearnersForParent (service → services/family-svc)<br>patchAssessmentSection (next-local → web-bff)<br>resolveAffiliation (service → services/identity-svc)<br>submitAssessment (next-local → web-bff) |
+| `/onboarding/assessment` | parent | confirmAffiliation (service → services/identity-svc)<br>getBaselineReadiness (service → services/assessment-svc)<br>getOrCreateParentAssessment (next-local → web-bff)<br>listLearnersForParent (service → services/family-svc)<br>patchAssessmentSection (next-local → web-bff)<br>resolveAffiliation (service → services/identity-svc)<br>submitAssessment (next-local → web-bff) |
 | `/onboarding/baseline` | parent | submitBaseline (next-local → web-bff) |
 | `/onboarding/baseline-adaptive` | parent | — |
 | `/onboarding/brain-build` | parent | approveBrainClone (next-local → web-bff)<br>buildBrainClone (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>regenerateBrainClone (next-local → web-bff) |

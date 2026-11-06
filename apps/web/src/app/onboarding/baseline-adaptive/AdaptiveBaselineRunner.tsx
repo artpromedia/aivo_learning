@@ -183,6 +183,12 @@ export default function AdaptiveBaselineRunner({
   React.useEffect(() => {
     if (phase === "guardianConsent" && consentState === "active") setPhase("assent");
   }, [phase, consentState]);
+  // Deep link from the readiness blocker (`step=consent`): open straight on
+  // the consent step once the ledger confirms consent is still missing.
+  const openAtStep = params.get("step");
+  React.useEffect(() => {
+    if (openAtStep === "consent" && phase === "intro" && consentState === "needed") setPhase("guardianConsent");
+  }, [openAtStep, phase, consentState]);
 
   const grantGuardianConsent = async () => {
     if (consentBusy || !attested) return;

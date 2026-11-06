@@ -26,6 +26,7 @@ import { checklistActionHref } from "@/lib/journey/routes";
 import { StageStepper } from "./StageStepper";
 import { JourneyProgressBar } from "./JourneyProgressBar";
 import { ChecklistGroup } from "./Checklist";
+import { guardianConsentHref } from "@/lib/readiness/model";
 import { GateCard } from "./GateCard";
 import { PrivacyCard } from "./PrivacyCard";
 import { SyncBanner } from "./Feedback";
@@ -109,6 +110,7 @@ export function SetupHomeStation({
             blockers={checklist.gate.blockers}
             learnerName={learnerName}
             onFocusBlocker={focusRow}
+            consentHref={guardianConsentHref(checklist.learnerId, learnerName)}
             onSeeWhatsLeft={() => onNavigate(`/parent/learners/${encodeURIComponent(checklist.learnerId)}/readiness`)}
             onProceed={() =>
               onNavigate(

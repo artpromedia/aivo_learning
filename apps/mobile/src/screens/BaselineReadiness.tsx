@@ -11,9 +11,9 @@ import { useData, present } from "@mobile/useData";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
-import { RequirementChip, EvidenceStateBadge, ReadinessBanner } from "@mobile/components/ReadinessKit";
+import { RequirementChip, EvidenceStateBadge, ReadinessBanner, GuardianConsentCard } from "@mobile/components/ReadinessKit";
 import { ParentPressable as Pressable, ParentResultBoundary, ParentResultPanel, ParentCard } from "@mobile/components/mobile-parent";
-import { blockerKeyFor, gateRowActionsFor, gateVisualFor, type GateVisual } from "@/lib/readiness/model";
+import { blockerKeyFor, gateRowActionsFor, gateVisualFor, hasGuardianConsentBlocker, type GateVisual } from "@/lib/readiness/model";
 
 /**
  * Baseline Readiness Center (board 1d) — mobile twin of web
@@ -273,6 +273,14 @@ export function BaselineReadiness({ tablet }: { tablet?: boolean }) {
                 }
               />
               </View>
+              {hasGuardianConsentBlocker(readiness) ? (
+                <GuardianConsentCard
+                  learnerName={name}
+                  onGiveConsent={() =>
+                    navigate("onboarding", { detail: { kind: "learner", id, title: detail?.title ?? name } })
+                  }
+                />
+              ) : null}
               <Text style={s.asOf}>
                 {t("asOf", {
                   time: new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(

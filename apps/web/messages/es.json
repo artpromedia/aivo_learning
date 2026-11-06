@@ -4509,6 +4509,12 @@
       "unavailableTitle": "Este repaso no está listo",
       "unavailableBody": "Elige cualquier otra cosa de Hoy — Aivo lo traerá de vuelta."
     },
+    "discoveryReady": {
+      "title": "El Descubrimiento está listo",
+      "body": "Vamos a ver lo que ya sabes. Tómate tu tiempo. No hay respuestas incorrectas.",
+      "cta": "Empezar el Descubrimiento",
+      "readAloud": "Leer en voz alta"
+    },
     "discoveryProgress": {
       "label": "Tu progreso de Descubrimiento",
       "areas": {
@@ -6852,6 +6858,13 @@
         "support_plan": "Plan de apoyo",
         "other_authorized_evidence": "Otra evidencia autorizada"
       },
+      "consent": {
+        "eyebrow": "Antes del Descubrimiento",
+        "title": "Se necesita el consentimiento del tutor legal",
+        "body": "El Descubrimiento de {learner} recoge sus propias respuestas, así que primero un padre, una madre o un tutor legal debe dar su consentimiento.",
+        "cta": "Dar consentimiento",
+        "reassurance": "Lleva un minuto y puedes leer exactamente lo que aceptas."
+      },
       "blockers": {
         "notInvited": "Aún no se ha invitado a un miembro requerido del equipo",
         "invitePending": "Una invitación sigue pendiente de aceptación",
@@ -6861,6 +6874,7 @@
         "suspended": "El acceso de un miembro requerido del equipo está en pausa",
         "revoked": "El acceso de un miembro requerido del equipo fue retirado",
         "documentMissing": "Falta un documento requerido",
+        "guardianConsent": "Aún no se ha dado el consentimiento del tutor legal",
         "generic": "Falta un aporte requerido"
       },
       "error": "No se pudo cargar la preparación de la línea base.",
@@ -22461,6 +22475,10 @@
         "syncPendingBadge": "Aún sin confirmar",
         "syncPendingBody": "Guardamos su envío y lo estamos mandando al equipo de Aivo. No cuenta para la configuración de {name} hasta que se confirme — vuelva a revisar en un momento.",
         "checkAgain": "Revisar de nuevo",
+        "syncFailedTitle": "Aún no hemos podido enviar tus respuestas",
+        "syncFailedBody": "Tus respuestas sobre {name} están guardadas, pero todavía no han llegado al equipo de apoyo. Envíalas de nuevo.",
+        "sendAgain": "Enviar de nuevo",
+        "sending": "Enviando…",
         "checking": "Verificando…",
         "queuedTitle": "Guardado en este dispositivo",
         "queuedBadge": "Esperando conexión",
@@ -26089,6 +26107,24 @@
     }
   },
   "assessmentEcosystem": {
+    "nextSteps": {
+      "title": "Qué pasa ahora",
+      "loading": "Comprobando cómo va el Descubrimiento…",
+      "unavailable": "Ahora no podemos mostrar cómo va el Descubrimiento. Tus respuestas están guardadas.",
+      "retry": "Comprobar de nuevo",
+      "counted": {
+        "required_confirmed": "Tu aportación contó para los datos obligatorios del Descubrimiento de {name}.",
+        "required_syncing": "Tu aportación es uno de los datos obligatorios del Descubrimiento de {name}. Contará cuando se confirme.",
+        "required_attention": "Tu aportación es obligatoria para el Descubrimiento de {name}, pero aún no se ha confirmado.",
+        "optional": "Tu aportación se compartió como contexto opcional para el perfil de {name}. Nunca retrasa el Descubrimiento.",
+        "context_only": "Tu aportación enriquece el perfil de aprendizaje de {name}. El Descubrimiento no depende de ella."
+      },
+      "state": {
+        "ready": "Listo: la familia puede empezar el Descubrimiento.",
+        "waiting": "Esperando otros datos obligatorios antes de que la familia pueda empezar el Descubrimiento.",
+        "needs_decision": "Esperando a que la familia tome una decisión antes de empezar el Descubrimiento."
+      }
+    },
     "baseline": {
       "assentTitle": "{name}, ¿quieres explorar unas actividades conmigo?",
       "assentSub": "No hay notas ni respuestas incorrectas — solo estoy aprendiendo cómo te gusta trabajar a TI.",
@@ -26267,6 +26303,8 @@
       "continueCta": "Continuar",
       "syncFailedBlockedBody": "Aún no pudimos confirmar la sincronización con el registro del equipo de apoyo. Reintente ahora o vuelva más tarde — sus respuestas están guardadas de forma segura.",
       "retrySync": "Reintentar sincronización",
+      "checkSync": "Comprobar de nuevo",
+      "checkingSync": "Comprobando…",
       "contextProjectionFailed": "No pudimos guardar el contexto de aprendizaje en tu perfil familiar, así que no se envió nada. Inténtalo de nuevo.",
       "sectionProgress": "Sección {step} de {total}",
       "provenance": {

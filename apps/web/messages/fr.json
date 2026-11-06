@@ -4509,6 +4509,12 @@
       "unavailableTitle": "Cette révision n’est pas encore prête",
       "unavailableBody": "Choisis autre chose dans Aujourd’hui — Aivo te ramènera celle-ci plus tard."
     },
+    "discoveryReady": {
+      "title": "La Découverte est prête",
+      "body": "Voyons ce que tu sais déjà. Prends ton temps. Il n’y a pas de mauvaise réponse.",
+      "cta": "Commencer la Découverte",
+      "readAloud": "Lire à voix haute"
+    },
     "discoveryProgress": {
       "label": "Ta progression Découverte",
       "areas": {
@@ -6852,6 +6858,13 @@
         "support_plan": "Plan de soutien",
         "other_authorized_evidence": "Autre pièce autorisée"
       },
+      "consent": {
+        "eyebrow": "Avant la Découverte",
+        "title": "Consentement du responsable légal requis",
+        "body": "La Découverte de {learner} recueille ses propres réponses : un parent ou un responsable légal doit d’abord donner son consentement.",
+        "cta": "Donner mon consentement",
+        "reassurance": "Cela prend une minute, et vous pouvez lire exactement ce que vous acceptez."
+      },
       "blockers": {
         "notInvited": "Un membre obligatoire de l'équipe n'a pas encore été invité",
         "invitePending": "Une invitation attend toujours d'être acceptée",
@@ -6861,6 +6874,7 @@
         "suspended": "L'accès d'un membre obligatoire de l'équipe est suspendu",
         "revoked": "L'accès d'un membre obligatoire de l'équipe a été retiré",
         "documentMissing": "Un document obligatoire est manquant",
+        "guardianConsent": "Le consentement du responsable légal n’a pas encore été donné",
         "generic": "Une contribution obligatoire est manquante"
       },
       "error": "La préparation du bilan initial n'a pas pu être chargée.",
@@ -22461,6 +22475,10 @@
         "syncPendingBadge": "Pas encore confirmée",
         "syncPendingBody": "Nous avons enregistré votre envoi et le transmettons à l'équipe Aivo. Il ne compte pas pour la configuration de {name} tant qu'il n'est pas confirmé — revenez vérifier dans un instant.",
         "checkAgain": "Vérifier à nouveau",
+        "syncFailedTitle": "Nous n’avons pas encore pu envoyer vos réponses",
+        "syncFailedBody": "Vos réponses concernant {name} sont enregistrées, mais elles ne sont pas encore parvenues à l’équipe d’accompagnement. Renvoyez-les.",
+        "sendAgain": "Renvoyer",
+        "sending": "Envoi…",
         "checking": "Vérification…",
         "queuedTitle": "Enregistrée sur cet appareil",
         "queuedBadge": "En attente de connexion",
@@ -26089,6 +26107,24 @@
     }
   },
   "assessmentEcosystem": {
+    "nextSteps": {
+      "title": "Et maintenant ?",
+      "loading": "Vérification de l’avancement de la Découverte…",
+      "unavailable": "Impossible d’afficher l’avancement de la Découverte pour le moment. Vos réponses sont enregistrées.",
+      "retry": "Vérifier à nouveau",
+      "counted": {
+        "required_confirmed": "Votre contribution a compté parmi les éléments requis pour la Découverte de {name}.",
+        "required_syncing": "Votre contribution fait partie des éléments requis pour la Découverte de {name}. Elle comptera une fois confirmée.",
+        "required_attention": "Votre contribution est requise pour la Découverte de {name}, mais elle n’est pas encore confirmée.",
+        "optional": "Votre contribution a été partagée comme contexte facultatif pour le profil de {name}. Elle ne bloque jamais la Découverte.",
+        "context_only": "Votre contribution enrichit le profil d’apprentissage de {name}. La Découverte ne l’attend pas."
+      },
+      "state": {
+        "ready": "Prêt : la famille peut commencer la Découverte.",
+        "waiting": "En attente d’autres éléments requis avant que la famille puisse commencer la Découverte.",
+        "needs_decision": "En attente d’une décision de la famille avant de commencer la Découverte."
+      }
+    },
     "baseline": {
       "assentTitle": "{name}, tu veux explorer des activités avec moi ?",
       "assentSub": "Il n'y a ni notes ni mauvaises réponses — j'apprends juste comment TOI tu aimes travailler.",
@@ -26267,6 +26303,8 @@
       "continueCta": "Continuer",
       "syncFailedBlockedBody": "Nous n'avons pas encore pu confirmer la synchronisation avec le dossier de l'équipe de soutien. Réessayez maintenant ou revenez plus tard — vos réponses sont bien enregistrées.",
       "retrySync": "Réessayer la synchronisation",
+      "checkSync": "Vérifier à nouveau",
+      "checkingSync": "Vérification…",
       "contextProjectionFailed": "Impossible d'enregistrer le contexte d'apprentissage dans votre profil familial : rien n'a été envoyé. Veuillez réessayer.",
       "sectionProgress": "Section {step} sur {total}",
       "provenance": {
