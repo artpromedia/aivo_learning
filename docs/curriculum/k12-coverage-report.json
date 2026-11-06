@@ -48027,8 +48027,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.5-ess1-1#0:easier, ngss.5-ess1-1#0:on_level, ngss.5-ess1-1#0:harder, ngss.5-ess1-1#1:easier, ngss.5-ess1-1#1:on_level, ngss.5-ess1-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -48055,8 +48054,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.5-ess1-2#0:easier, ngss.5-ess1-2#0:on_level, ngss.5-ess1-2#0:harder, ngss.5-ess1-2#1:easier, ngss.5-ess1-2#1:on_level, ngss.5-ess1-2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -48083,8 +48081,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.5-ess2-1#0:easier, ngss.5-ess2-1#0:on_level, ngss.5-ess2-1#0:harder, ngss.5-ess2-1#1:easier, ngss.5-ess2-1#1:on_level, ngss.5-ess2-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -48111,8 +48108,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.5-ess2-2#0:easier, ngss.5-ess2-2#0:on_level, ngss.5-ess2-2#0:harder, ngss.5-ess2-2#1:easier, ngss.5-ess2-2#1:on_level, ngss.5-ess2-2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -48139,8 +48135,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.5-ess3-1#0:easier, ngss.5-ess3-1#0:on_level, ngss.5-ess3-1#0:harder, ngss.5-ess3-1#1:easier, ngss.5-ess3-1#1:on_level, ngss.5-ess3-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -48167,8 +48162,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.5-ls1-1#0:easier, ngss.5-ls1-1#0:on_level, ngss.5-ls1-1#0:harder, ngss.5-ls1-1#1:easier, ngss.5-ls1-1#1:on_level, ngss.5-ls1-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -48195,8 +48189,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.5-ls2-1#0:easier, ngss.5-ls2-1#0:on_level, ngss.5-ls2-1#0:harder, ngss.5-ls2-1#1:easier, ngss.5-ls2-1#1:on_level, ngss.5-ls2-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -48223,8 +48216,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.5-ps1-1#0:easier, ngss.5-ps1-1#0:on_level, ngss.5-ps1-1#0:harder, ngss.5-ps1-1#1:easier, ngss.5-ps1-1#1:on_level, ngss.5-ps1-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -48251,8 +48243,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.5-ps1-2#0:easier, ngss.5-ps1-2#0:on_level, ngss.5-ps1-2#0:harder, ngss.5-ps1-2#1:easier, ngss.5-ps1-2#1:on_level, ngss.5-ps1-2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -48279,8 +48270,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.5-ps1-3#0:easier, ngss.5-ps1-3#0:on_level, ngss.5-ps1-3#0:harder, ngss.5-ps1-3#1:easier, ngss.5-ps1-3#1:on_level, ngss.5-ps1-3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -48307,8 +48297,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.5-ps1-4#0:easier, ngss.5-ps1-4#0:on_level, ngss.5-ps1-4#0:harder, ngss.5-ps1-4#1:easier, ngss.5-ps1-4#1:on_level, ngss.5-ps1-4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -48335,8 +48324,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.5-ps2-1#0:easier, ngss.5-ps2-1#0:on_level, ngss.5-ps2-1#0:harder, ngss.5-ps2-1#1:easier, ngss.5-ps2-1#1:on_level, ngss.5-ps2-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -48363,8 +48351,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ngss.5-ps3-1#0:easier, ngss.5-ps3-1#0:on_level, ngss.5-ps3-1#0:harder, ngss.5-ps3-1#1:easier, ngss.5-ps3-1#1:on_level, ngss.5-ps3-1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -48391,8 +48378,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.5.average-repeated-trials#0:easier, aivo.science.5.average-repeated-trials#0:on_level, aivo.science.5.average-repeated-trials#0:harder, aivo.science.5.average-repeated-trials#1:easier, aivo.science.5.average-repeated-trials#1:on_level, aivo.science.5.average-repeated-trials#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -48419,8 +48405,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.5.claim-evidence-reasoning#0:easier, aivo.science.5.claim-evidence-reasoning#0:on_level, aivo.science.5.claim-evidence-reasoning#0:harder, aivo.science.5.claim-evidence-reasoning#1:easier, aivo.science.5.claim-evidence-reasoning#1:on_level, aivo.science.5.claim-evidence-reasoning#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -48447,8 +48432,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.5.model-unseen-process#0:easier, aivo.science.5.model-unseen-process#0:on_level, aivo.science.5.model-unseen-process#0:harder, aivo.science.5.model-unseen-process#1:easier, aivo.science.5.model-unseen-process#1:on_level, aivo.science.5.model-unseen-process#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -48475,8 +48459,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.science.5.name-the-variables#0:easier, aivo.science.5.name-the-variables#0:on_level, aivo.science.5.name-the-variables#0:harder, aivo.science.5.name-the-variables#1:easier, aivo.science.5.name-the-variables#1:on_level, aivo.science.5.name-the-variables#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108817,8 +108800,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.5.test-polarity#0:easier, aivo.engineering.5.test-polarity#0:on_level, aivo.engineering.5.test-polarity#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108845,8 +108827,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.5.wind-electromagnet#0:easier, aivo.engineering.5.wind-electromagnet#0:on_level, aivo.engineering.5.wind-electromagnet#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108873,8 +108854,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.5.wire-quiz-board#0:easier, aivo.engineering.5.wire-quiz-board#0:on_level, aivo.engineering.5.wire-quiz-board#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108901,8 +108881,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.5.build-compound-machine#0:easier, aivo.engineering.5.build-compound-machine#0:on_level, aivo.engineering.5.build-compound-machine#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108929,8 +108908,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.5.compute-ramp-advantage#0:easier, aivo.engineering.5.compute-ramp-advantage#0:on_level, aivo.engineering.5.compute-ramp-advantage#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108957,8 +108935,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.5.show-force-distance-trade#0:easier, aivo.engineering.5.show-force-distance-trade#0:on_level, aivo.engineering.5.show-force-distance-trade#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -108985,8 +108962,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.5.build-to-budget#0:easier, aivo.engineering.5.build-to-budget#0:on_level, aivo.engineering.5.build-to-budget#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -109013,8 +108989,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.5.graph-beam-sag#0:easier, aivo.engineering.5.graph-beam-sag#0:on_level, aivo.engineering.5.graph-beam-sag#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -109041,8 +109016,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: aivo.engineering.5.rank-bridge-types#0:easier, aivo.engineering.5.rank-bridge-types#0:on_level, aivo.engineering.5.rank-bridge-types#0:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,

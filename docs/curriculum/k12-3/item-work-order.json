@@ -5,8 +5,8 @@
     "skills": 4235,
     "statements": 6270,
     "slots": 18810,
-    "drafted": 3681,
-    "missing": 15129,
+    "drafted": 3810,
+    "missing": 15000,
     "skillLayerBlockedEntries": 0,
     "unmappedLegacyIds": 209
   },
@@ -207,7 +207,7 @@
       "skills": 12,
       "statements": 12,
       "slots": 36,
-      "drafted": 9
+      "drafted": 36
     },
     "engineering|6": {
       "skills": 13,
@@ -831,7 +831,7 @@
       "skills": 17,
       "statements": 34,
       "slots": 102,
-      "drafted": 0
+      "drafted": 102
     },
     "science|6": {
       "skills": 60,
@@ -6471,9 +6471,9 @@
           "index": 0,
           "text": "Build a tabletop device in which a ramp, lever, or pulley moves a small load into the next machine's working position, then trace both stages as the load clears a marked barrier.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.5.build-compound-machine.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.5.build-compound-machine.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.5.build-compound-machine.e0.harder"
           }
         }
       ]
@@ -6490,9 +6490,9 @@
           "index": 0,
           "text": "Use a price list for sticks and tape, total the materials on two bridge plans, then build the affordable plan and record whether it carries the specified mass.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.5.build-to-budget.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.5.build-to-budget.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.5.build-to-budget.e0.harder"
           }
         }
       ]
@@ -6509,9 +6509,9 @@
           "index": 0,
           "text": "Divide ramp length by rise for the ideal advantage, then divide the load's weight by its measured steady uphill pull and compare the ideal and measured ratios.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.5.compute-ramp-advantage.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.5.compute-ramp-advantage.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.5.compute-ramp-advantage.e0.harder"
           }
         }
       ]
@@ -6528,9 +6528,9 @@
           "index": 0,
           "text": "Measure unloaded and loaded center heights for four safe load steps at a fixed point, then graph deflection in millimeters against load in newtons.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.5.graph-beam-sag.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.5.graph-beam-sag.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.5.graph-beam-sag.e0.harder"
           }
         }
       ]
@@ -6547,9 +6547,9 @@
           "index": 0,
           "text": "Build beam, arch and truss models with the same span and weigh each. In guarded equal-step tests, compare the greatest supported load per gram, labeling any result that reaches the safe test cap as a lower bound.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.5.rank-bridge-types.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.5.rank-bridge-types.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.5.rank-bridge-types.e0.harder"
           }
         }
       ]
@@ -6566,9 +6566,9 @@
           "index": 0,
           "text": "Mark rope travel and the change in basket height during a steady lift with two supporting rope sections, then compare the distances with the direct-lift case.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.5.show-force-distance-trade.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.5.show-force-distance-trade.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.5.show-force-distance-trade.e0.harder"
           }
         }
       ]
@@ -6585,9 +6585,9 @@
           "index": 0,
           "text": "Use a teacher-approved motor and buzzer in separate current-limited circuits, disconnecting the supply before lead changes. Compare each approved trial with an arrow, a diagram or AAC; simulate reverse polarity if a part cannot safely accept it.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.5.test-polarity.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.5.test-polarity.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.5.test-polarity.e0.harder"
           }
         }
       ]
@@ -6604,9 +6604,9 @@
           "index": 0,
           "text": "With adult guidance, wind two approved coils with different turn counts on matching iron cores. Use the same safe current for each brief trial and tally how many matching clips each coil lifts.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.5.wind-electromagnet.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.5.wind-electromagnet.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.5.wind-electromagnet.e0.harder"
           }
         }
       ]
@@ -6623,9 +6623,9 @@
           "index": 0,
           "text": "From a learner-made low-voltage schematic, build two contact paths so the lamp turns on for the intended matching pair and remains off for the distractor pair.",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.engineering.5.wire-quiz-board.e0.easier",
+            "on_level": "k12.v3.aivo.engineering.5.wire-quiz-board.e0.on_level",
+            "harder": "k12.v3.aivo.engineering.5.wire-quiz-board.e0.harder"
           }
         }
       ]
@@ -29650,18 +29650,18 @@
           "index": 0,
           "text": "Computes the average of repeated trial measurements for each condition",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.5.average-repeated-trials.e0.easier",
+            "on_level": "k12.v3.aivo.science.5.average-repeated-trials.e0.on_level",
+            "harder": "k12.v3.aivo.science.5.average-repeated-trials.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Plots the averages on a graph and tells why averaging beats trusting a single trial",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.5.average-repeated-trials.e1.easier",
+            "on_level": "k12.v3.aivo.science.5.average-repeated-trials.e1.on_level",
+            "harder": "k12.v3.aivo.science.5.average-repeated-trials.e1.harder"
           }
         }
       ]
@@ -29678,18 +29678,18 @@
           "index": 0,
           "text": "Writes a claim-evidence-reasoning paragraph where the reasoning names the science idea connecting the data to the claim",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.5.claim-evidence-reasoning.e0.easier",
+            "on_level": "k12.v3.aivo.science.5.claim-evidence-reasoning.e0.on_level",
+            "harder": "k12.v3.aivo.science.5.claim-evidence-reasoning.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Identifies the claim, the evidence, and the reasoning parts in a peer's or model paragraph",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.5.claim-evidence-reasoning.e1.easier",
+            "on_level": "k12.v3.aivo.science.5.claim-evidence-reasoning.e1.on_level",
+            "harder": "k12.v3.aivo.science.5.claim-evidence-reasoning.e1.harder"
           }
         }
       ]
@@ -29706,18 +29706,18 @@
           "index": 0,
           "text": "Creates a labeled model of a process that cannot be watched directly, such as water cycling",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.5.model-unseen-process.e0.easier",
+            "on_level": "k12.v3.aivo.science.5.model-unseen-process.e0.on_level",
+            "harder": "k12.v3.aivo.science.5.model-unseen-process.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Traces one complete path through the model, naming each step in order",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.5.model-unseen-process.e1.easier",
+            "on_level": "k12.v3.aivo.science.5.model-unseen-process.e1.on_level",
+            "harder": "k12.v3.aivo.science.5.model-unseen-process.e1.harder"
           }
         }
       ]
@@ -29734,18 +29734,18 @@
           "index": 0,
           "text": "Labels the independent (changed) and dependent (measured) variables in a planned investigation",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.5.name-the-variables.e0.easier",
+            "on_level": "k12.v3.aivo.science.5.name-the-variables.e0.on_level",
+            "harder": "k12.v3.aivo.science.5.name-the-variables.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Lists the conditions held constant and tells why one of them matters",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.aivo.science.5.name-the-variables.e1.easier",
+            "on_level": "k12.v3.aivo.science.5.name-the-variables.e1.on_level",
+            "harder": "k12.v3.aivo.science.5.name-the-variables.e1.harder"
           }
         }
       ]
@@ -95790,18 +95790,18 @@
           "index": 0,
           "text": "States the claim that the sun looks brightest because it is the closest star and supports it with a distance comparison, such as identical flashlights viewed near and far",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ess1-1.e0.easier",
+            "on_level": "k12.v3.ngss.5-ess1-1.e0.on_level",
+            "harder": "k12.v3.ngss.5-ess1-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Tells, writes, or selects why the sun looks far brighter than other stars even though many of those stars give off more light: the sun is enormously closer to Earth",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ess1-1.e1.easier",
+            "on_level": "k12.v3.ngss.5-ess1-1.e1.on_level",
+            "harder": "k12.v3.ngss.5-ess1-1.e1.harder"
           }
         }
       ]
@@ -95818,18 +95818,18 @@
           "index": 0,
           "text": "Graphs recorded data on shadow length or direction through a day and points out the pattern",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ess1-2.e0.easier",
+            "on_level": "k12.v3.ngss.5-ess1-2.e0.on_level",
+            "harder": "k12.v3.ngss.5-ess1-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses graphed or charted data to describe one seasonal pattern, such as different constellations appearing or day length changing",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ess1-2.e1.easier",
+            "on_level": "k12.v3.ngss.5-ess1-2.e1.on_level",
+            "harder": "k12.v3.ngss.5-ess1-2.e1.harder"
           }
         }
       ]
@@ -95846,18 +95846,18 @@
           "index": 0,
           "text": "Models one interaction between two Earth systems, such as rain carving land or forests adding moisture to the air",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ess2-1.e0.easier",
+            "on_level": "k12.v3.ngss.5-ess2-1.e0.on_level",
+            "harder": "k12.v3.ngss.5-ess2-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Labels which spheres — geosphere, hydrosphere, atmosphere, biosphere — the model's parts belong to",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ess2-1.e1.easier",
+            "on_level": "k12.v3.ngss.5-ess2-1.e1.on_level",
+            "harder": "k12.v3.ngss.5-ess2-1.e1.harder"
           }
         }
       ]
@@ -95874,18 +95874,18 @@
           "index": 0,
           "text": "Builds a graph or proportional model of Earth's water distributed among oceans, ice, groundwater, lakes, and rivers",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ess2-2.e0.easier",
+            "on_level": "k12.v3.ngss.5-ess2-2.e0.on_level",
+            "harder": "k12.v3.ngss.5-ess2-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses the graph to support a statement about how little fresh liquid water is available",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ess2-2.e1.easier",
+            "on_level": "k12.v3.ngss.5-ess2-2.e1.on_level",
+            "harder": "k12.v3.ngss.5-ess2-2.e1.harder"
           }
         }
       ]
@@ -95902,18 +95902,18 @@
           "index": 0,
           "text": "Gathers information from provided sources about one community practice, such as watershed protection or a recycling program",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ess3-1.e0.easier",
+            "on_level": "k12.v3.ngss.5-ess3-1.e0.on_level",
+            "harder": "k12.v3.ngss.5-ess3-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Reports how the practice protects a resource, citing the sources used",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ess3-1.e1.easier",
+            "on_level": "k12.v3.ngss.5-ess3-1.e1.on_level",
+            "harder": "k12.v3.ngss.5-ess3-1.e1.harder"
           }
         }
       ]
@@ -95930,18 +95930,18 @@
           "index": 0,
           "text": "Uses evidence, such as a seedling grown in water alone or a potted plant gaining weight while the soil's weight barely changes, to support the claim that plant material comes chiefly from air and water",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ls1-1.e0.easier",
+            "on_level": "k12.v3.ngss.5-ls1-1.e0.on_level",
+            "harder": "k12.v3.ngss.5-ls1-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Answers the challenge 'doesn't it all come from soil?' by pointing to the recorded evidence",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ls1-1.e1.easier",
+            "on_level": "k12.v3.ngss.5-ls1-1.e1.on_level",
+            "harder": "k12.v3.ngss.5-ls1-1.e1.harder"
           }
         }
       ]
@@ -95958,18 +95958,18 @@
           "index": 0,
           "text": "Builds a food-web model that includes plants, animals, decomposers, air, water, and soil, with arrows showing matter moving",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ls2-1.e0.easier",
+            "on_level": "k12.v3.ngss.5-ls2-1.e0.on_level",
+            "harder": "k12.v3.ngss.5-ls2-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Traces matter from a dead organism through decomposers back into soil, air, or water on the model",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ls2-1.e1.easier",
+            "on_level": "k12.v3.ngss.5-ls2-1.e1.on_level",
+            "harder": "k12.v3.ngss.5-ls2-1.e1.harder"
           }
         }
       ]
@@ -95986,18 +95986,18 @@
           "index": 0,
           "text": "Builds or draws a model with dots or beads showing that a smell spreading, sugar dissolving, or a balloon inflating is explained by particles too small to see",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ps1-1.e0.easier",
+            "on_level": "k12.v3.ngss.5-ps1-1.e0.on_level",
+            "harder": "k12.v3.ngss.5-ps1-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses the model to explain, in speech, writing, or selection, where the 'invisible' matter is in a named everyday case",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ps1-1.e1.easier",
+            "on_level": "k12.v3.ngss.5-ps1-1.e1.on_level",
+            "harder": "k12.v3.ngss.5-ps1-1.e1.harder"
           }
         }
       ]
@@ -96014,18 +96014,18 @@
           "index": 0,
           "text": "Weighs materials before and after a change such as melting ice or dissolving sugar, keeping everything in the container",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ps1-2.e0.easier",
+            "on_level": "k12.v3.ngss.5-ps1-2.e0.on_level",
+            "harder": "k12.v3.ngss.5-ps1-2.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Tables or graphs the before-and-after weights and states that the total stayed the same whatever the change",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ps1-2.e1.easier",
+            "on_level": "k12.v3.ngss.5-ps1-2.e1.on_level",
+            "harder": "k12.v3.ngss.5-ps1-2.e1.harder"
           }
         }
       ]
@@ -96042,18 +96042,18 @@
           "index": 0,
           "text": "Measures or observes properties such as hardness, color, solubility, or response to a magnet for unknown samples",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ps1-3.e0.easier",
+            "on_level": "k12.v3.ngss.5-ps1-3.e0.on_level",
+            "harder": "k12.v3.ngss.5-ps1-3.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Matches each sample to a known material using at least two recorded properties",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ps1-3.e1.easier",
+            "on_level": "k12.v3.ngss.5-ps1-3.e1.on_level",
+            "harder": "k12.v3.ngss.5-ps1-3.e1.harder"
           }
         }
       ]
@@ -96070,18 +96070,18 @@
           "index": 0,
           "text": "Mixes pairs of substances, such as baking soda and vinegar or sand and water, and records what happens",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ps1-4.e0.easier",
+            "on_level": "k12.v3.ngss.5-ps1-4.e0.on_level",
+            "harder": "k12.v3.ngss.5-ps1-4.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses signs such as fizzing, color change, or temperature change to sort the mixes into new-substance and no-new-substance groups",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ps1-4.e1.easier",
+            "on_level": "k12.v3.ngss.5-ps1-4.e1.on_level",
+            "harder": "k12.v3.ngss.5-ps1-4.e1.harder"
           }
         }
       ]
@@ -96098,18 +96098,18 @@
           "index": 0,
           "text": "States the claim that dropped objects everywhere on Earth fall toward its center and supports it with observations or a globe model",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ps2-1.e0.easier",
+            "on_level": "k12.v3.ngss.5-ps2-1.e0.on_level",
+            "harder": "k12.v3.ngss.5-ps2-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses the globe model to show why 'down' points in different directions for people on opposite sides of Earth",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ps2-1.e1.easier",
+            "on_level": "k12.v3.ngss.5-ps2-1.e1.on_level",
+            "harder": "k12.v3.ngss.5-ps2-1.e1.harder"
           }
         }
       ]
@@ -96126,18 +96126,18 @@
           "index": 0,
           "text": "Builds or completes a diagram tracing energy from the sun, to plants, to an animal's food, to body warmth and motion",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ps3-1.e0.easier",
+            "on_level": "k12.v3.ngss.5-ps3-1.e0.on_level",
+            "harder": "k12.v3.ngss.5-ps3-1.e0.harder"
           }
         },
         {
           "index": 1,
           "text": "Uses the diagram to answer where the energy in a named food originally came from",
           "slots": {
-            "easier": null,
-            "on_level": null,
-            "harder": null
+            "easier": "k12.v3.ngss.5-ps3-1.e1.easier",
+            "on_level": "k12.v3.ngss.5-ps3-1.e1.on_level",
+            "harder": "k12.v3.ngss.5-ps3-1.e1.harder"
           }
         }
       ]

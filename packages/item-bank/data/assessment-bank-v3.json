@@ -1721,6 +1721,519 @@
       }
     },
     {
+      "itemKey": "k12.v3.aivo.engineering.5.build-compound-machine.e0.easier",
+      "skillId": "aivo.engineering.5.build-compound-machine",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Make a two-part machine on a low tray. The class kit has a card ramp, a lever and a light bean bag. Aim the ramp so the bag comes to rest on the load end of the lever. Use the lever to lift it past a foam bar. Run a test or direct a helper. Mark where the bag goes in each part.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The bag slid down the ramp to the lever's marked load spot. I pushed the other end down. The lever lifted the bag over the foam bar.",
+        "criteria": [
+          "Builds or directs the assembly so the ramp delivers the load to the working end of the lever.",
+          "Traces the actual load path through both stages and records if and where the load cleared the bar."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.build-compound-machine.e0.on_level",
+      "skillId": "aivo.engineering.5.build-compound-machine",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A light model parcel starts on a card ramp and must clear a foam wall. Your kit has a lift cup on a low class pulley stand. Build and test a device that guides the parcel into the cup and then lifts it above the wall. Trace both paths and mark where one stage hands off to the next.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The ramp guides the parcel into the cup at the foot of the stand. The cup is the handoff spot. I pull the rope so the cup and parcel rise above the wall.",
+        "criteria": [
+          "Builds and tests a ramp and pulley system with a working handoff at the cup.",
+          "Shows the observed path of the load through each stage and whether it rose above the marked wall."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.build-compound-machine.e0.harder",
+      "skillId": "aivo.engineering.5.build-compound-machine",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use the class ramp and a pivot arm to move a soft load past a foam wall. In a first run the load slides past the arm's load spot. Plan a way to catch it there. Build and test your two-part device on a low tray. Mark the handoff and show what you saw when the arm lifted the load.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I added a card stop at the end of the ramp. It left the load in the shallow cup on the arm. The arm then lifted the load past the wall mark. Without the stop, the load did not land on the arm.",
+        "criteria": [
+          "Chooses a change that directs the ramp's output to the pivot arm without adding a separate hand transfer.",
+          "Builds and tests both stages, traces the handoff and uses the actual result to show whether the load cleared the wall."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.build-to-budget.e0.easier",
+      "skillId": "aivo.engineering.5.build-to-budget",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The class has 18 tokens for a stick bridge. Each stick costs 2 tokens. Each strip of tape costs 1 token. Plan A uses 6 sticks and 4 strips. Plan B uses 8 sticks and 5 strips. Find both costs. Build the plan that fits. Have a helper place the 100 gram test mass on the marked spot over a catch tray. Record whether it held for five seconds.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A costs 12 plus 4, or 16 tokens. B costs 16 plus 5, or 21. I built A and recorded that it held the test mass for five seconds.",
+        "criteria": [
+          "Totals both plans as 16 and 21 tokens and selects the plan within the 18-token budget.",
+          "Builds or directs the build of A and logs the actual 100-gram load result at the marked spot. Accept either test outcome."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.build-to-budget.e0.on_level",
+      "skillId": "aivo.engineering.5.build-to-budget",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Each craft stick costs 3 tokens and each tape strip costs 2. Your limit is 33 tokens. A flat plan uses 9 sticks and 4 strips. A braced plan uses 7 sticks and 5 strips. Work out both totals and the amount left for the plan you can build. Make that bridge. With a helper and a catch tray, check whether it holds a 150 gram mass at the center for five seconds. Log what happens.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The flat plan costs 27 plus 8, or 35. The braced plan costs 21 plus 10, or 31. I have 2 tokens left. I built the braced plan and saw it sag, but it kept the mass up for five seconds.",
+        "criteria": [
+          "Calculates 35 and 31 tokens, selects the braced plan and computes 2 tokens left.",
+          "Makes or directs that design and records whether it held the stated mass at the center for the test time."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.build-to-budget.e0.harder",
+      "skillId": "aivo.engineering.5.build-to-budget",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A 30-token bridge plan must count the deck and braces. Sticks cost 2 tokens each. Tape costs 3 tokens per strip. Plan P needs 8 deck sticks, 3 brace sticks and 4 strips. Plan Q needs 7 deck sticks, 2 brace sticks and 4 strips. A friend left out the brace sticks and says both fit. Check both totals. Build the plan that fits and log whether it holds 200 grams at the mark for five seconds. A helper handles the mass over a tray.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "P uses 11 sticks, so its cost is 22 plus 12, or 34 tokens. Q uses 9 sticks, so it costs 18 plus 12, or 30. I built Q. The deck slipped before five seconds, so I marked that it did not hold.",
+        "criteria": [
+          "Includes deck and brace materials, calculates 34 and 30 tokens, and shows that Q exactly meets the cap.",
+          "Builds or directs Q and records the actual result of the guarded, marked 200-gram trial."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.compute-ramp-advantage.e0.easier",
+      "skillId": "aivo.engineering.5.compute-ramp-advantage",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A ramp is 60 cm along its slope and rises 20 cm. The load weighs 6 newtons. A steady pull along the slope reads 3 newtons. Divide the ramp length by the rise. Then divide the load's weight by the steady pull. Label the ideal and measured gains and say which is larger.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The ideal gain is 60 divided by 20, or 3. The measured gain is 6 divided by 3, or 2. The ideal gain is larger by 1.",
+        "criteria": [
+          "Computes and labels ideal gain as 3 and measured gain as 2 using the specified divisions.",
+          "Compares the ratios without attaching force or length units to either ratio."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.compute-ramp-advantage.e0.on_level",
+      "skillId": "aivo.engineering.5.compute-ramp-advantage",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A tray ramp is 80 cm long along the slope and rises 20 cm. A block weighs 12 newtons. Pull it at a steady pace along the ramp with a class spring scale, or direct a helper. Write the reading with its unit. Find the ideal and measured force gains and explain the difference you see.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The ideal gain is 80 divided by 20, or 4. My steady pull was 4 newtons. My measured gain is 12 divided by 4, or 3. It is less than 4. Friction is one possible reason.",
+        "criteria": [
+          "Records an actual steady force along the ramp in newtons and computes measured gain as 12 divided by that reading.",
+          "Computes ideal gain as 4 and compares it with the measured result. Accept a qualified explanation or a note about measurement variation."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.compute-ramp-advantage.e0.harder",
+      "skillId": "aivo.engineering.5.compute-ramp-advantage",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Ramp X is 90 cm long and rises 30 cm. Ramp Y is 80 cm long and rises 20 cm. Both move a 12-newton block. Its steady pull is 5 newtons on X and 6 newtons on Y. The notes also show a brief 9-newton pull at the start of each run. Find both gains for each ramp. Explain why the ideal and measured results lead to different picks.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "X has an ideal gain of 3 and a measured gain of 12 divided by 5, or 2.4. Y has an ideal gain of 4 and a measured gain of 2. I use the steady pull and leave out the start spike. Y has the greater ideal gain, but X took less pull in the real trials.",
+        "criteria": [
+          "Computes ideal gains X = 3 and Y = 4, and measured gains X = 2.4 and Y = 2, using steady rather than start force.",
+          "Explains that Y leads in the ideal model while X leads by measured force advantage."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.graph-beam-sag.e0.easier",
+      "skillId": "aivo.engineering.5.graph-beam-sag",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Set a small beam on its two class stands. Use a ruler at the center. Mark the height with no load. A helper adds 1, 2, 3 and 4 newtons at the center behind the shield. Read the center height in millimeters at each step. Find each drop from the start height. Plot force along the bottom and drop up the side.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The start height was 45 mm. The four heights were 44, 43, 42 and 41 mm. My plotted pairs of force and drop are (1, 1), (2, 2), (3, 3) and (4, 4).",
+        "criteria": [
+          "Records an unloaded height and four measured heights at the same point for the guarded load steps.",
+          "Subtracts each loaded height from the start height and plots the matching values with load in newtons and drop in millimeters."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.graph-beam-sag.e0.on_level",
+      "skillId": "aivo.engineering.5.graph-beam-sag",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use a class beam and a fixed ruler at its midpoint. Plan a table for zero load and four steps: 1, 3, 5 and 7 newtons. A helper places the weights behind the shield. Log the center height in millimeters each time. Graph how far the center drops at each force. Use the graph to say which step gave the largest drop.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My start was 52 mm. Heights were 51, 50, 48 and 45 mm. My graph shows drops of 1, 2, 4 and 7 mm at 1, 3, 5 and 7 newtons. The largest drop was at 7 newtons.",
+        "criteria": [
+          "Records the unloaded and four loaded center heights from a fixed reference in the guarded setup.",
+          "Computes the drops from the unloaded height, graphs them against force with units and identifies the largest recorded drop."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.graph-beam-sag.e0.harder",
+      "skillId": "aivo.engineering.5.graph-beam-sag",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A friend wants to graph the beam's height above the table. The class needs a graph of how far the beam bends down from its start. Use the fixed ruler to measure the center with no load, then at the four safe load steps on your class card. Let a helper place the loads behind the shield. Make the right graph and tell how you changed the readings for it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My beam was 60 mm high at the start. At 2, 4, 6 and 8 newtons it was 59, 57, 55 and 52 mm high. I subtracted each height from 60 mm. I graphed 1, 3, 5 and 8 mm of drop against the matching loads.",
+        "criteria": [
+          "Logs a zero-load reference and four guarded measurements at the same beam center.",
+          "Explains and applies the subtraction from the original height, and plots deflection in millimeters against force in newtons."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.rank-bridge-types.e0.easier",
+      "skillId": "aivo.engineering.5.rank-bridge-types",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Build a beam, an arch and a truss from the class plans. Use the same marked span for each. Weigh each bridge in grams. A helper adds the same small loads at the center behind the shield. Stop at the first bend on the class stop card or at the safe cap. Divide the highest load held by the bridge mass. Count the cap if the bridge holds it, then stop. Rank the ratios and mark any cap result as at least that much.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My beam was 10 g and held 2 N, for 0.2 N per gram. My arch was 20 g and held 3 N, for 0.15. My truss was 20 g and held the 6 N cap, for at least 0.3. My recorded order is truss, beam, arch.",
+        "criteria": [
+          "Builds or directs three distinct models over the same span, measures each mass and records the greatest held load using matched, guarded steps.",
+          "Calculates load per gram from the observations and labels any cap ratio as a lower bound."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.rank-bridge-types.e0.on_level",
+      "skillId": "aivo.engineering.5.rank-bridge-types",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Three model types must cross the same gap: a beam, an arch and a truss. Build one of each. Weigh each bare bridge before it goes on the stands. Ask a helper to add equal load steps at the same marked spot behind the shield. Follow the class stop card and cap. Make a table of mass, highest held load and load per gram. Pick the best bridge your tests support. If two reach the cap, say what you still do not know.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My beam held 4 N and was 20 g, so it scored 0.2 N per gram. The arch held the 8 N cap and was 20 g, so it reached at least 0.4. The truss held the cap and was 16 g, so it reached at least 0.5. The truss had the top observed ratio, but either cap bridge could have held more.",
+        "criteria": [
+          "Uses the same span, load point, load steps and stop rule for all three builds and records actual bridge masses and held loads.",
+          "Computes ratios, ranks the observed values, and treats cap outcomes as lower bounds rather than failures or proven capacities."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.rank-bridge-types.e0.harder",
+      "skillId": "aivo.engineering.5.rank-bridge-types",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A friend says the bridge that holds the most weight must be the best use of material. Build a beam, an arch and a truss for the same marked gap. Weigh all three. Use guarded trials with equal steps and the same load spot. Compare each bridge's highest held load per gram. Use your results to check the claim. Do not rank two unknown limits as if they were exact.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My beam held 3 N and weighed 10 g, for 0.3 N per gram. My arch held 4 N and weighed 20 g, for 0.2. My truss held the 6 N cap and weighed 20 g, for at least 0.3. The arch held more than the beam but gave less per gram. The cap gives only a lower bound for the truss.",
+        "criteria": [
+          "Builds or directs the three models with the same span, weighs them and records the greatest safely held loads from matched trials.",
+          "Uses the measured ratios to address the claim and states what a capped trial can and cannot establish."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.show-force-distance-trade.e0.easier",
+      "skillId": "aivo.engineering.5.show-force-distance-trade",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use a class pulley with a basket on one moving wheel. Trace the two rope parts that hold it up. Mark the free rope at the start. Raise the basket slowly by 10 cm, or direct a helper. Mark how much rope moved. Then lift the same basket 10 cm straight up by its handle. Compare how far your hand moved in each lift.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Two rope parts hold the wheel. The basket rose 10 cm as I pulled about 20 cm of rope. The direct lift moved my hand 10 cm. The rope moved about twice as far.",
+        "criteria": [
+          "Identifies two supporting rope sections and marks the actual rope travel and basket rise.",
+          "Measures or records the equal direct lift and compares the distances, using observed values rather than requiring exact ideal results."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.show-force-distance-trade.e0.on_level",
+      "skillId": "aivo.engineering.5.show-force-distance-trade",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use the class moving pulley with two rope parts holding the basket. Put a ruler by the basket and a tape mark on the free rope. Raise a small load 15 cm at a slow, steady pace. Find the rope travel. Raise the same basket to the same mark without the pulley. Use both measures to explain the distance trade.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "In my pulley lift, the basket rose 15 cm while the tape mark moved 29 cm. In my direct lift, my hand and the basket both went 15 cm. The pulley took about twice the pull distance for the same lift.",
+        "criteria": [
+          "Sets and observes matched basket rises for a two-support pulley lift and a direct lift.",
+          "Compares recorded rope travel with the direct hand travel and ties the difference to the two supporting rope sections."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.show-force-distance-trade.e0.harder",
+      "skillId": "aivo.engineering.5.show-force-distance-trade",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A friend thinks a basket must rise as far as the free rope moves. Check that idea with the class pulley. Find both parts of the rope that hold the moving wheel. Pull the free rope slowly by 24 cm and mark how far the basket rises. Use the same basket rise in a direct lift. Compare both pairs of marks and use them to answer your friend.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My rope mark moved 24 cm while the basket rose about 12 cm. The direct lift used about 12 cm of hand travel for the same rise. Each of the two supporting rope parts got about 12 cm shorter, so their changes add up to the pull distance.",
+        "criteria": [
+          "Records actual rope travel and basket rise for the two-support setup, then records a direct lift with the same rise.",
+          "Uses the marks and the two rope sections to check the claim and allows real measurement differences from the ideal ratio."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.test-polarity.e0.easier",
+      "skillId": "aivo.engineering.5.test-polarity",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use the class motor with a soft flag and the class buzzer on separate boards. Your teacher sets a low-voltage supply with a current limit. Record what each part does when its leads match the start marks. Turn off and unplug the supply before any swap. Only reverse a part your teacher clears. Use the class model for any part that cannot be reversed. Show what changed for each part.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My motor flag turned right first and left after the cleared lead swap. I did not reverse our buzzer on the board. Its class model shows sound when the leads match and no sound with the leads swapped.",
+        "criteria": [
+          "Compares the two lead settings for both components using separate approved circuits and a simulation when reverse polarity is unsafe.",
+          "Records the actual or simulated response for each setting and uses the required supply disconnection before rewiring."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.test-polarity.e0.on_level",
+      "skillId": "aivo.engineering.5.test-polarity",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Your kit has a motor flag and a buzzer. Make a four-row log with two lead settings for each part. Your teacher checks each separate low-voltage board and sets the current limit. Unplug the supply before you change leads. Use the simulator for any swap your teacher will not allow. Compare the two rows for each part with arrows, notes or AAC.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The motor log has clockwise for the first setting and counterclockwise for the swap. The buzzer log has a tone for the first setting and silence for the simulated swap. The two parts did not show the same kind of change.",
+        "criteria": [
+          "Records both polarities and the response of each component, distinguishing a simulated result from a physical test.",
+          "Uses separate teacher-checked circuits with the supply disconnected before changes, and describes the observed difference for each part."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.test-polarity.e0.harder",
+      "skillId": "aivo.engineering.5.test-polarity",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A friend says a lead swap makes every device work in reverse. Check that idea with the class motor and buzzer. Use a board for each part. Your teacher sets a safe current. Turn off and unplug the supply before each swap. Only test the settings your teacher clears. Use the class model for any swap that is not safe. Draw a pair of results for each part. Use both pairs to answer your friend.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The motor flag went clockwise on the first setting and the other way on the swap. The buzzer sounded on its marked setting. It was silent in the reverse simulation. A motor can change direction, but a buzzer need not do an opposite action.",
+        "criteria": [
+          "Keeps the trials separate, follows the disconnection rule and uses a simulation for any unapproved reversal.",
+          "Supports a limited claim from both components and both settings, with comparable labeled observations or AAC."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.wind-electromagnet.e0.easier",
+      "skillId": "aivo.engineering.5.wind-electromagnet",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Your teacher gives you two matching iron cores and safe coil wire. With the teacher, wind 10 turns on one core and 20 on the other. Let the teacher run each coil for the same short time at the same safe current. Start with the same kind of clips on the same tray. Count the clips each coil lifts and show both counts.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I wound 10 and 20 turns on the matching cores. At the same current and test time, my first coil lifted two clips and my second lifted four.",
+        "criteria": [
+          "Builds or directs the approved coils on matching cores with two stated turn counts.",
+          "Uses the same safe current, test duration and clip type, and logs how many clips each coil actually lifts."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.wind-electromagnet.e0.on_level",
+      "skillId": "aivo.engineering.5.wind-electromagnet",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Plan a fair clip test for coils with 15 and 30 turns. Use matching iron cores and coil wire. Your teacher checks the coils and switches on the same safe current for the same short time. Tell how you will start each coil at the same spot above the clips. Run the two tests and record the turn and clip counts.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I made both coils on the same kind of core. I used the teacher's short current setting for the same time and kept the coil end at one mark above the same clip tray. My 15-turn coil lifted three and the 30-turn coil lifted six.",
+        "criteria": [
+          "Winds or directs both specified coils and holds core, clip type, placement, current and on-time constant.",
+          "Runs the approved brief trials and reports both observed clip counts with their turn counts."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.wind-electromagnet.e0.harder",
+      "skillId": "aivo.engineering.5.wind-electromagnet",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team says a coil with more turns lifts more clips. Check the claim with two matching iron cores and safe wire. Pick two turn counts your teacher clears. Wind both coils. Have your teacher run each coil twice for the same short time at the same safe current. Reset the same clip tray each time. Use the four counts to say what your tests support.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I used 12 and 24 turns. The 12-turn coil lifted 2 and 3 clips. The 24-turn coil lifted 4 and 4. With the same current and setup, the higher turn count lifted more in these trials.",
+        "criteria": [
+          "Builds or directs matching-core coils with approved distinct turn counts and controls current, clip supply, position and short test time.",
+          "Uses all four counts to make a claim limited to the trials. Accepts well-supported results that do not follow the predicted trend."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.wire-quiz-board.e0.easier",
+      "skillId": "aivo.engineering.5.wire-quiz-board",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Make a quiz board with one question spot, one right answer spot and one wrong answer spot. First draw a path from a class cell through a lamp and the two touch leads. Show how the back wire joins the right pair. Leave the wrong path open. With the supply off, build your drawing or guide a helper. Let your teacher check it. Test and mark on or off for each pair.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I drew the cell, lamp and leads in one loop when the leads touch the question and right answer spots. The wrong spot has no back wire to the question. My right test lit the lamp and my wrong test stayed dark.",
+        "criteria": [
+          "Draws a schematic showing a complete circuit for the intended pair and a break for the distractor.",
+          "Builds or directs the low-voltage board after an unpowered setup and records both checked contact outcomes."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.wire-quiz-board.e0.on_level",
+      "skillId": "aivo.engineering.5.wire-quiz-board",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Your question card says Which tool measures mass? The answer spots are scale and ruler. Draw a circuit for a low-voltage quiz board so the lamp lights for question plus scale and stays off for question plus ruler. Mark the two front contacts and their paths on the back. Build with the supply unplugged. After a teacher check, record both test results.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I wire the question contact to scale on the back. My drawing shows how the touch leads join that link to the cell and lamp. The ruler path has a gap. After the teacher checked the build, question plus scale lit the lamp and question plus ruler did not.",
+        "criteria": [
+          "Creates a schematic for both contact paths, with only the intended pair closing the loop.",
+          "Builds or directs the matching teacher-approved circuit with the supply disconnected during wiring, and logs both lamp outcomes."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.engineering.5.wire-quiz-board.e0.harder",
+      "skillId": "aivo.engineering.5.wire-quiz-board",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "engineering",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A quiz card asks Which tool reads air temperature? The right spot says thermometer. The wrong one says tape measure. A sketch links both answers to the question, so both would light the lamp. Draw your own fix to keep only one closed path. Build your drawing while the class supply is unplugged. Have the teacher check it. Test both pairs and mark why each lamp result fits the new path.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I draw a wire on the back from the question to thermometer and leave the tape-measure spot open. When I touch the right pair, the board, leads, lamp and cell form a loop, so it lights. With the wrong pair, the gap keeps the lamp dark.",
+        "criteria": [
+          "Draws the revised complete and open paths and makes or directs a build matching the drawing.",
+          "Uses an unpowered build and teacher check, then records the correct and distractor results with an explanation tied to the schematic."
+        ]
+      }
+    },
+    {
       "itemKey": "k12.v3.aivo.engineering.k.copy-structure-model.e0.easier",
       "skillId": "aivo.engineering.k.copy-structure-model",
       "evidenceStatement": 0,
@@ -6427,6 +6940,460 @@
         "criteria": [
           "Requests matched start and end measurements for both cloth colors in shade over the same time.",
           "Compares the temperature changes and explains why repeating both shade tests checks whether the pattern repeats."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.average-repeated-trials.e0.easier",
+      "skillId": "aivo.science.5.average-repeated-trials",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team times a toy cart on two tracks. On Track A it takes 4, 6, and 8 seconds. On Track B it takes 8, 10, and 12 seconds. For each track, add the three times and split the total into three equal parts. Record both averages with units.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Track A: 18 ÷ 3 = 6 seconds. Track B: 30 ÷ 3 = 10 seconds.",
+        "criteria": [
+          "Uses all three times for each track.",
+          "Records averages of 6 seconds and 10 seconds for the correct tracks."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.average-repeated-trials.e0.on_level",
+      "skillId": "aivo.science.5.average-repeated-trials",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class measures how far a toy rolls after each release. With a low start it rolls 13, 18, 15, and 18 cm. With a high start it rolls 22, 25, 21, and 24 cm. Find the average distance for each start. Show how you used the records.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Low start: the four distances total 64 cm, so the average is 16 cm. High start: they total 92 cm, so the average is 23 cm.",
+        "criteria": [
+          "Uses four measurements and divides the total by four for each condition.",
+          "Reports 16 cm for the low start and 23 cm for the high start."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.average-repeated-trials.e0.harder",
+      "skillId": "aivo.science.5.average-repeated-trials",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A sand tray drains through two pads. Pad P gives 9, 12, and 15 mL of water in three valid runs. Pad Q gives 8, 11, 12, and 13 mL in four valid runs. A fifth run for Q spilled and is marked void. Compute each pad’s average from its valid runs. A friend uses four as the divisor for both. Show what you would change.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "P: 36 ÷ 3 = 12 mL. Q: 44 ÷ 4 = 11 mL. The spilled run does not give a valid measurement. P has three usable runs, so its total must be split into three parts.",
+        "criteria": [
+          "Uses only the stated valid measurements for each pad.",
+          "Shows the correct divisor for each pad and gives 12 mL for P and 11 mL for Q."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.average-repeated-trials.e1.easier",
+      "skillId": "aivo.science.5.average-repeated-trials",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class checks how long three paper spinners stay in the air. The mean for A is 4 seconds. The mean for B is 6 seconds. The mean for C is 5 seconds. Draw bars for the means on a graph with 1 second per grid step. In one run, A stayed up for 7 seconds. Why use all of A’s runs for its bar?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My bars reach 4, 6, and 5 on the time axis in seconds. A’s 7-second run is only one try. The mean uses the other runs too, so one long flight does not stand for the whole set.",
+        "criteria": [
+          "Labels the spinner categories and a zero-based seconds axis, and plots 4, 6, and 5.",
+          "Explains how a mean uses all trials and reduces reliance on an unusually long flight."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.average-repeated-trials.e1.on_level",
+      "skillId": "aivo.science.5.average-repeated-trials",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class tests how far the same sled goes on three mats. The means are Felt 9 cm, Cork 15 cm, and Card 21 cm. Draw a bar graph or direct a helper to build one. Pick a scale that fits the values. One run on felt went 23 cm. Use your graph to explain why that one run is a weak guide to the test.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I label the mats and make a distance axis in cm with steps of 3. The bars reach 9, 15, and 21. The 23 cm felt run alone would put felt first. The means sum up the whole set of tries, and show card had the highest mean in this test.",
+        "criteria": [
+          "Uses one consistent scale with labeled axes and plots 9, 15, and 21 on the correct bars.",
+          "Contrasts the one felt run with the averages and explains why repeat data better represent these trials."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.average-repeated-trials.e1.harder",
+      "skillId": "aivo.science.5.average-repeated-trials",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Three seed trays each get five water trials. The average drain amounts are 15 mL for Gravel, 10 mL for Sand, and 5 mL for Soil. A team shows 20 mL for Sand from just one run. Draw or build a graph that lets a reader compare the three means. Then say how the one sand run would change the ranking, and why you would show the mean.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I put all three bars on one mL scale from zero. Gravel is 15, Sand is 10, and Soil is 5. The 20 mL sand run would put sand ahead of gravel. The mean uses each trial, so one high sand run has less sway over the comparison.",
+        "criteria": [
+          "Plots 15, 10, and 5 on a shared zero-based scale with category names and mL units.",
+          "Explains that the 20 mL single run reverses the top two, and that the mean uses all five trials per condition."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.claim-evidence-reasoning.e0.easier",
+      "skillId": "aivo.science.5.claim-evidence-reasoning",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two cups of the same kind start with the same amount of water at the same temperature. Cup A has a foam wrap and cools by 2 degrees C. Cup B has no wrap and cools by 6 degrees C in the same time. A wrap can slow heat loss to the air. Give a short claim, evidence, and reasoning paragraph about the wrap. You can say it or use a communication device.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The foam wrap slows cooling. Cup A lost 2 degrees C, while Cup B lost 6 degrees C in the same time. The wrap slows the transfer of heat to the air, so less heat leaves the water during the test.",
+        "criteria": [
+          "States a claim about the foam wrap and cites both temperature changes.",
+          "Names heat transfer and connects slower heat loss to the smaller drop in temperature."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.claim-evidence-reasoning.e0.on_level",
+      "skillId": "aivo.science.5.claim-evidence-reasoning",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class puts two bean plants of the same kind and size in two spots. Both pots get the same soil, water, and warmth. The plant near a lamp gains 5 cm in two weeks. The plant in a dim spot gains 1 cm. What claim fits the data? Use both numbers and a science idea about how plants use light. Present the three parts as one short account.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The plant with more light grew more in this test. It gained 5 cm, but the plant in dim light gained 1 cm. Plants use light energy to make sugars that support growth, so the larger gain fits the effect of more light.",
+        "criteria": [
+          "Makes a claim scoped to these plants and gives the 5 cm and 1 cm gains as evidence.",
+          "Connects light energy to sugar production and growth, rather than merely restating the numbers."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.claim-evidence-reasoning.e0.harder",
+      "skillId": "aivo.science.5.claim-evidence-reasoning",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The class puts the same amount of dry sand in two trays and uses the same slope and wind. One tray has a plant mat with roots. The other has no mat. In three runs, 2, 1, and 3 g of sand leave the mat tray. The bare tray loses 8, 7, and 9 g. Maya says wind can move the same amount of sand with or without the mat. Write or say a claim, cite the test, and explain the science idea that makes the data fit.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The mat cut sand loss in these trials. The mat tray lost 1 to 3 g, while the bare tray lost 7 to 9 g. Wind can move loose grains, but roots help hold grains in place. That explains why the mat tray lost less sand under the same wind.",
+        "criteria": [
+          "Disagrees with the equal-loss claim and uses measurements from both trays.",
+          "Names a mechanism such as roots holding grains or the mat reducing exposed loose grains and connects it to lower loss."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.claim-evidence-reasoning.e1.easier",
+      "skillId": "aivo.science.5.claim-evidence-reasoning",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read this short lab note. “The rough mat made the toy cart stop sooner. After the same launch, the cart rolled 54 cm on the smooth mat and 23 cm on the rough mat. Friction at the mat acts against the cart’s motion.” Mark which line gives the claim, the evidence, and the reasoning.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Claim: the rough mat made the cart stop sooner. Evidence: 54 cm on the smooth mat and 23 cm on the rough mat. Reasoning: friction acts against motion.",
+        "criteria": [
+          "Matches the conclusion, measured results, and science idea to their three roles."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.claim-evidence-reasoning.e1.on_level",
+      "skillId": "aivo.science.5.claim-evidence-reasoning",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read the note. “At the end of the trial, the cup with a lid had lost 3 g. The open cup had lost 12 g. A lid kept more water in the cup. Water that turns into vapor can leave through an open top.” Mark the claim, the evidence, and the reasoning. Which part tells why the result makes sense?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The first two sentences are the evidence. The claim is that a lid kept more water in the cup. The last sentence is the reasoning because it links water vapor leaving through the opening to the greater loss.",
+        "criteria": [
+          "Identifies both measurements as evidence and the statement about the lid as the claim.",
+          "Identifies vapor leaving the open cup as the reasoning and explains what it connects."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.claim-evidence-reasoning.e1.harder",
+      "skillId": "aivo.science.5.claim-evidence-reasoning",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A peer wrote this note. “The patch with roots lost 4 g of soil and the bare patch lost 14 g. The roots held more soil in place. Both trays were the same width. Roots can bind loose soil so water moves less of it.” Mark the claim, the evidence for the claim, and the reasoning. Label the fact that only tells how the test was set up.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The 4 g and 14 g losses are the evidence for the claim that roots held more soil in place. Roots binding soil is the reasoning. The equal width is a setup fact, not a result showing soil loss.",
+        "criteria": [
+          "Identifies the conclusion, the two mass losses, and the root mechanism by their correct roles.",
+          "Separates the equal tray widths from the outcome data used to support the claim."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.model-unseen-process.e0.easier",
+      "skillId": "aivo.science.5.model-unseen-process",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Some water leaves a puddle even when no drops splash out. It goes into the air as a gas we cannot see. Build or draw a two-part model of this change. Label the water in the puddle, the water in the air, and the change between them.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My sketch has liquid water in the puddle and water vapor above it. An arrow points from the puddle to the air and is labeled evaporation.",
+        "criteria": [
+          "Represents and labels liquid water and water vapor in the correct places.",
+          "Shows an arrow from liquid to vapor and names evaporation or describes it correctly."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.model-unseen-process.e0.on_level",
+      "skillId": "aivo.science.5.model-unseen-process",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A sealed clear bag has water at the bottom. Later there are drops high on the cool wall. Build a model that shows how water can travel from the bottom to the drops without liquid climbing the wall. Use arrows and label where the water is a gas and where it is a liquid.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Liquid water at the bottom evaporates and becomes water vapor in the bag’s air. An arrow takes the vapor to the cool wall, where it cools and condenses into liquid drops. The water stays inside the bag.",
+        "criteria": [
+          "Represents an unseen vapor stage between the two liquid locations and labels both states.",
+          "Shows evaporation followed by condensation, without showing liquid water climbing the wall."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.model-unseen-process.e0.harder",
+      "skillId": "aivo.science.5.model-unseen-process",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class models a closed box divided into two sides. It puts scented beads on the left. A small gap joins the sides. Soon a scent meter reads high near the beads and low on the right. Later both sides give about the same reading. Draw or build two particle models for these times. Label the gap and show how particles could lead to the two readings.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I put many scent particles on the left and a few on the right in the early view. In the later view they are more evenly spread. Arrows at the gap point both ways because particles can move in either direction. At first more spread from the crowded side into the less crowded side.",
+        "criteria": [
+          "Shows an early uneven distribution and a later roughly even distribution using the same particle type.",
+          "Models movement through the gap and links the particle distributions to the two sets of readings."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.model-unseen-process.e1.easier",
+      "skillId": "aivo.science.5.model-unseen-process",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A water-cycle sketch shows a pond, water vapor, cloud drops, and rain falling into the pond. Use arrows or point to trace one trip that starts and ends in the pond. Name each change along that path.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Water in the pond evaporates into vapor. The vapor condenses into cloud drops. The drops fall as rain, and the rain goes back into the pond.",
+        "criteria": [
+          "Traces the closed path from pond to vapor to cloud drops to rain and back to pond.",
+          "Names or accurately describes evaporation, condensation, and rain falling."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.model-unseen-process.e1.on_level",
+      "skillId": "aivo.science.5.model-unseen-process",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Here is part of a hill model: lake water, water vapor, cloud drops, rain on the hill, and a creek that flows into the lake. Trace one complete path from the lake back to the lake. Explain what the water does at each step. You can use numbered cards or a spoken route.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Lake water evaporates into the air as vapor. It cools and condenses into cloud drops. Rain falls on the hill. Water runs downhill into the creek and flows back into the lake.",
+        "criteria": [
+          "Follows the full route through all five locations and returns to the lake.",
+          "Identifies the state changes and distinguishes rain falling from runoff flowing downhill."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.model-unseen-process.e1.harder",
+      "skillId": "aivo.science.5.model-unseen-process",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A town model shows water on two routes after rain. It can flow off a hill into a stream, or it can soak through soil to a spring. The stream and the spring both feed a lake. Trace one full loop starting at the lake and using the soil and spring route. Name the changes from liquid to gas and back. Then mark where your route splits from the hill route.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Lake water evaporates and becomes vapor. The vapor cools and condenses into cloud drops. Rain falls on the hill. At the split, my route soaks into the soil instead of flowing off the hill. It moves through the ground to the spring and returns to the lake.",
+        "criteria": [
+          "Traces a closed lake-to-lake loop including soil and spring in the correct order.",
+          "Names evaporation and condensation and locates the split after precipitation reaches the land."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.name-the-variables.e0.easier",
+      "skillId": "aivo.science.5.name-the-variables",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class changes the number of paper clips on a paper spinner. It drops the spinner from one height and records the time in the air. Mark the thing the class changes and the thing it measures. Add the labels independent and dependent.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The number of paper clips is the independent variable. The time in the air is the dependent variable.",
+        "criteria": [
+          "Correctly labels clip count as changed and air time as measured."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.name-the-variables.e0.on_level",
+      "skillId": "aivo.science.5.name-the-variables",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team asks if a water drop runs farther when a board is steeper. It tries three board angles and keeps each drop the same size. It puts a ruler along the board and notes how far each drop goes. Write the two variable labels and put the item that stays the same in a separate box.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The independent variable is the board angle. The dependent variable is the distance each drop travels. Drop size stays the same.",
+        "criteria": [
+          "Labels the board angle as independent and distance traveled as dependent.",
+          "Separates drop size as a held condition rather than labeling it as a variable of interest."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.name-the-variables.e0.harder",
+      "skillId": "aivo.science.5.name-the-variables",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team turns a fan to low, medium, and high to see how far a paper boat goes in five seconds. A ruler tracks distance. A timer ends each run after five seconds. A note calls time the dependent variable because it was read on a timer. Correct the labels for the planned test and tell why the note is wrong.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The fan setting is independent because the team changes it. Boat travel distance is dependent because the team records it to compare fan settings. Five seconds is kept the same in each run, so it is not the measured outcome.",
+        "criteria": [
+          "Identifies fan setting as independent and boat travel distance as dependent.",
+          "Explains that the timer holds the run length constant and does not make time the outcome of this test."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.name-the-variables.e1.easier",
+      "skillId": "aivo.science.5.name-the-variables",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class wants to see how ramp height changes the distance a toy car rolls. It uses the same car, the same floor, and the same release rule each time. List the three things the class holds steady. Explain why keeping the same car matters.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The car, the floor, and the way the car is let go stay the same. A different car might have wheels that roll more or less easily, which would make the cause of a change less clear.",
+        "criteria": [
+          "Lists car, floor, and release method as constants.",
+          "Explains how changing the car could affect the recorded distance apart from ramp height."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.name-the-variables.e1.on_level",
+      "skillId": "aivo.science.5.name-the-variables",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A group tests how water temperature affects the time for the same kind of sugar to dissolve. It plans to use hot and cool water. List three conditions it should keep the same in each cup. Pick one and tell how a change to it could affect the time.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I keep the water amount, the sugar amount, and how fast I stir the same. Stirring faster can bring fresh water to the sugar more often, so changing the stirring could change the time even if the heat did not.",
+        "criteria": [
+          "Lists three feasible constants other than water temperature, such as amount of water or sugar, grain size, cup, or stirring method.",
+          "Explains how one chosen constant could otherwise affect the time to dissolve."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.aivo.science.5.name-the-variables.e1.harder",
+      "skillId": "aivo.science.5.name-the-variables",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The class tests whether more light changes the growth of bean plants. Its plan gives the bright group more water and checks those plants a week later than the dim group. Name three conditions the class should keep the same. Fix both parts of the plan that could make the result unclear. Tell why one fix matters.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Give both groups the same amount of water and measure growth after the same number of days. Use the same kind of bean plants in both groups. If the bright plants have an extra week to grow, their extra growth might come from time rather than light.",
+        "criteria": [
+          "Holds water amount and time allowed for growth constant and names another appropriate constant.",
+          "Explains how unequal watering or unequal time could change growth independently of light."
         ]
       }
     },
@@ -67950,6 +68917,1484 @@
         "criteria": [
           "Checks the results for both codes against the same accuracy and time rules for each class, using both trials.",
           "Selects A under the first rules and B under the second and explains why the new requirements change the choice."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess1-1.e0.easier",
+      "skillId": "ngss.5-ess1-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The same lamp is seen from a near mark and a far mark. It looks brighter at the near mark. The Sun is our nearest star. Use these facts to state why the Sun looks brighter than the stars we see at night.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The Sun looks brightest because it is the closest star to Earth. The same lamp looked brighter from the near mark than the far one even though its light output did not change.",
+        "criteria": [
+          "Identifies the Sun as the nearest star and states that closeness explains how bright it looks from Earth.",
+          "Uses the near-versus-far comparison for the same lamp as evidence."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess1-1.e0.on_level",
+      "skillId": "ngss.5-ess1-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A light meter faces the same lamp in a dark room. At 2 m it reads 18 units. At 6 m it reads 2 units. The lamp setting stays the same. The Sun is much closer to Earth than any other star. Use both readings to back a claim about why the Sun looks brightest from Earth.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The Sun looks brightest because it is the closest star. With the lamp output held the same, the reading was 18 at 2 m and only 2 at 6 m. The model shows how a light can look fainter just because it is farther away.",
+        "criteria": [
+          "States the distance-based claim about the Sun and cites both model readings.",
+          "Distinguishes a lower observed reading from a drop in the lamp’s light output."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess1-1.e0.harder",
+      "skillId": "ngss.5-ess1-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team tested two lamps. First it set a lamp to low at 2 m and a second lamp to high at 10 m. The nearer lamp gave the higher meter reading. To test just distance, it then put one lamp on a fixed setting. Its meter read 16 units at 2 m and 4 units at 4 m. Choose the better test of distance. Use it to support a claim about why the Sun looks brightest from Earth.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The second test isolates distance. One lamp stayed on the same setting, yet the reading fell from 16 to 4 when the distance increased from 2 to 4 m. This backs the claim that the Sun appears brightest because it is much closer to Earth than any other star.",
+        "criteria": [
+          "Selects the second test, explains its control of light output, and cites the two paired results.",
+          "Applies the distance effect to the Sun’s apparent brightness from Earth."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess1-1.e1.easier",
+      "skillId": "ngss.5-ess1-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two cards give facts about the Sun and Star B. Star B gives off more light than the Sun. The Sun is much closer to Earth than Star B. The Sun looks brighter from Earth. Which fact explains how it can look brighter even though Star B gives off more light?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The Sun is much closer. Star B makes more light, but much less of its light reaches us because it is so far away.",
+        "criteria": [
+          "Identifies the Sun’s much shorter distance as the explanation.",
+          "Keeps actual light output distinct from brightness as seen from Earth."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess1-1.e1.on_level",
+      "skillId": "ngss.5-ess1-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A science show says some stars give off far more light than the Sun. A friend says those stars must look brighter than the Sun from Earth. Explain why the Sun still looks much brighter. Include the place we observe from and both ideas: how much light a star gives off and how far it is from us.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "From Earth, the Sun looks brighter even though some stars make more light. Those stars are very far from Earth. Their light spreads out on the way to us, so less reaches us than from the much closer Sun.",
+        "criteria": [
+          "Explains that the much shorter distance to the Sun outweighs higher light output of the other stars for Earth’s view.",
+          "Distinguishes light given off from light reaching the observer."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess1-1.e1.harder",
+      "skillId": "ngss.5-ess1-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A space museum needs a caption for two views. From Earth, the Sun looks much brighter than a far star that gives off more light. In a model view, both stars are shown at the same distance from a light meter. Say which star would give the higher reading in the model. Then explain why the order is different in the real view from Earth.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "At the same distance, the star that gives off more light would have the higher reading. From Earth that star is much farther away than the Sun, so less of its light reaches us. The order can change when the distance changes.",
+        "criteria": [
+          "Predicts that the higher-output star gives the higher reading at equal distance.",
+          "Explains why the Sun gives the brighter Earth view despite lower light output than the comparison star."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess1-2.e0.easier",
+      "skillId": "ngss.5-ess1-2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class measured the shadow of one post on a clear day. At 9 a.m. it was 60 cm long. At noon it was 20 cm long. At 3 p.m. it was 50 cm long. Make a bar graph with time along the bottom and length in cm up the side. Each step can stand for 10 cm. Use the bars to tell how the shadow changed. You can guide a helper to place the marks.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My bars are 60, 20, and 50 cm. The shadow got shorter from morning to noon, then got longer.",
+        "criteria": [
+          "Shows the three recorded times and lengths on labeled axes with an even scale.",
+          "Uses the graph to describe a decrease to noon and an increase afterward."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess1-2.e0.on_level",
+      "skillId": "ngss.5-ess1-2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Here is a log for one stick on the same day. At 8 a.m. its shadow was 80 cm. At 10 it was 40 cm. At noon it was 20 cm. At 2 p.m. it was 30 cm. At 4 it was 70 cm. Make a line graph of shadow length and time. Mark the shortest shadow. Then compare the changes before and after that point.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I plot the five times with equal gaps and join the points. Noon has the shortest shadow at 20 cm. It got 60 cm shorter from 8 to noon, then 50 cm longer by 4.",
+        "criteria": [
+          "Plots the five recorded values on labeled axes, places the times evenly, and uses a consistent length scale.",
+          "Identifies noon as the minimum and describes or compares the changes on both sides using the graph."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess1-2.e0.harder",
+      "skillId": "ngss.5-ess1-2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two posts at one site were measured on the same clear day. At 8, 10, noon, 2, and 4, the short post had shadows of 55, 30, 15, 25, and 45 cm. At the same times the tall post had shadows of 110, 60, 30, 50, and 90 cm. Plot both sets on one graph and label each line or set of marks. A friend says the posts have nothing in common since their shadows have different lengths. Use the graph to check that claim.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The tall post has a longer shadow at each time. Both shadows get shorter up to noon and longer after noon. Both reach their lowest point at the same time.",
+        "criteria": [
+          "Graphs both sets accurately on a shared time axis and length scale, with distinguishable marks or labels.",
+          "Uses the two traces to identify a shared daily pattern and a difference in length."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess1-2.e1.easier",
+      "skillId": "ngss.5-ess1-2",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The school chart shows the hours of daylight at one place. Winter has 9 hours, spring has 12, summer has 15, and fall has 12. Find the season with the most daylight and the one with the least. Use two chart values to tell what the chart shows.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The summer entry shows the most daylight, 15 hours. The winter entry shows the least, 9 hours.",
+        "criteria": [
+          "Selects summer and winter and uses the matching chart values in hours.",
+          "States the seasonal difference for the site in the chart."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess1-2.e1.on_level",
+      "skillId": "ngss.5-ess1-2",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Here are daylight values at one site on four dates. The chart shows 9 hours in January, 12 in April, 15 in July, and 11 in October. Mia says daylight keeps getting longer all year. Use at least three chart values to say what changes and when.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "It gets longer from 9 hours in January to 12 in April and 15 in July. It drops to 11 hours in October. The chart does not show a rise all year.",
+        "criteria": [
+          "Uses at least three accurate values spanning both sides of the July peak.",
+          "Explains that daylight increased, then decreased in the recorded dates."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess1-2.e1.harder",
+      "skillId": "ngss.5-ess1-2",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "This chart uses dates from the same year. At Site A, the daylight in March, June, September, and December is 12, 15, 12, and 9 hours. At Site B, it is 12, 9, 12, and 15 hours. A student says June brings the most daylight at both sites. Use the chart to compare their patterns and explain what the student missed.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Site A reaches 15 hours in June and drops to 9 in December. Site B has 9 hours in June and 15 in December. The peak dates are different, but both sites have 12 hours in March and September.",
+        "criteria": [
+          "Cites the June and December values for both sites and distinguishes their opposite patterns.",
+          "Identifies a match in March or September and explains why the June claim does not hold for both sites."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess2-1.e0.easier",
+      "skillId": "ngss.5-ess2-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A stream in a storm cuts a small path through a dirt bank. Make a model with a sketch, raised lines, or two sets of cards. Show the bank before and after the water flows. Add an arrow for what moves and one label for what changes on land.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Before the storm the dirt bank is smooth. My arrow shows water flowing down the bank and carrying loose dirt. In the next view there is a groove where some dirt left.",
+        "criteria": [
+          "Shows a before and after bank and the flow of water.",
+          "Represents the water moving dirt and changing the shape of land."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess2-1.e0.on_level",
+      "skillId": "ngss.5-ess2-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A rocky shore faces waves. Small bits break off the rock as waves hit it again and again. Waves move some bits down the shore. Make a model with shapes, labels, or a short audio guide. Show what the waves do and where the bits go. Tell how the rock or shore changes over time.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My water arrows point toward the rock. I show bits breaking off where the waves hit. Another arrow takes bits down the shore. The rock face wears down and the bits collect in a new place.",
+        "criteria": [
+          "Shows waves interacting with rock and represents both removal and transport of rock bits.",
+          "Uses the model to explain a change to the shore over time."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess2-1.e0.harder",
+      "skillId": "ngss.5-ess2-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A forest adds water to the air. Tree roots draw water from the soil. Some of that water leaves the leaves as a gas that mixes with the air. Build a model that shows the path from roots to air. Use it to predict what might change if half the trees were cut down and other things stayed the same. Draw, label, or direct a helper to place the parts.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Arrows show water moving from roots up the trunk to leaves, then into the air as water vapor. With fewer trees, less water vapor might enter the air from the trees.",
+        "criteria": [
+          "Shows the path through the tree and the release of water vapor to the air.",
+          "Uses the modeled link to make a supported prediction with the stated other conditions held fixed."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess2-1.e1.easier",
+      "skillId": "ngss.5-ess2-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A model of a hillside shows soil, a patch of grass, rain, and the air above it. Add one sphere label to each part. Use geosphere for rock and soil, hydrosphere for water, atmosphere for air, and biosphere for living things. Point to or name two parts that touch when it rains.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Soil is in the geosphere. Grass is in the biosphere. Rain is in the hydrosphere. Air is in the atmosphere. The rain touches the grass and the soil.",
+        "criteria": [
+          "Assigns the correct sphere name to each part of the model.",
+          "Identifies a pair of model parts that interact in the rain."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess2-1.e1.on_level",
+      "skillId": "ngss.5-ess2-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A beach model shows a sand dune, sea water, the air above it, and beach grass. Add the four sphere names to the parts. Mark where a gust moves sand. Name the two labeled spheres that meet in that step.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The dune sand is geosphere, sea water is hydrosphere, air is atmosphere, and beach grass is biosphere. I put an arrow where wind moves the sand. The atmosphere acts on the geosphere.",
+        "criteria": [
+          "Labels the dune, water, air, and grass with the corresponding sphere names.",
+          "Connects the wind and sand interaction to the atmosphere and geosphere."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess2-1.e1.harder",
+      "skillId": "ngss.5-ess2-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A valley model has a rock slope, a stream, the air, and live plants. Its arrows show moving air carrying sand, stream water moving stones, and roots spreading through soil. The model put the same two sphere names on all three arrows. Fix the model. Label each part and add the right pair of names to each arrow.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The rocks and soil are geosphere, the stream is hydrosphere, the air is atmosphere, and the plants are biosphere. The sand arrow links atmosphere and geosphere. The stone arrow links hydrosphere and geosphere. The root arrow links biosphere and geosphere.",
+        "criteria": [
+          "Labels all four model parts with their correct sphere names.",
+          "Identifies each interaction pair and distinguishes the sphere that acts on the land in each case."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess2-2.e0.easier",
+      "skillId": "ngss.5-ess2-2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The U.S. Geological Survey estimates that oceans hold about 96.5% of all Earth's water. Ice holds 1.74%, water in the ground 1.69%, lakes 0.013%, and rivers 0.0002%. Make a bar graph for the five places. Use a scale from 0 to 100%. If a bar is too small to draw well, mark its spot and write its value.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My ocean bar almost reaches 100%. Ice and ground water have bars just below 2%. I label lakes 0.013% and rivers 0.0002% at the foot of the graph.",
+        "criteria": [
+          "Represents all five places on a common percent scale with correct labels.",
+          "Shows ice and groundwater just below 2% and preserves the tiny nonzero lake and river values."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess2-2.e0.on_level",
+      "skillId": "ngss.5-ess2-2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use these rounded counts from U.S. Geological Survey estimates for every million parts of Earth's water. Oceans hold 965,400 parts. Ice holds 17,400, ground water 16,900, lakes 130, and rivers 2. Make a graph or a model where size shows amount. Add a detail view with its own scale so a reader can compare lakes and rivers.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I use one scale for the five main bars and label their values. I add a second view, just for lakes and rivers, that goes to 140 parts per million. It shows lakes at 130 and rivers at 2.",
+        "criteria": [
+          "Represents all five counts with a proportional main view and names its parts-per-million unit.",
+          "Uses a clearly marked second scale to preserve the difference between the two small categories."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess2-2.e0.harder",
+      "skillId": "ngss.5-ess2-2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class has room for two bar graphs to show rounded U.S. Geological Survey estimates. Of all Earth's water, oceans hold 96.54%, ice 1.74%, ground water 1.69%, lakes 0.013%, and rivers 0.0002%. Make a full view and a zoom view. Choose a scale and the places to show in each one. Add a note so no one thinks a tall bar in the zoom shows more water than the ocean.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I use 0 to 100% for the ocean, ice, and ground water. I use 0 to 0.014% for lakes and rivers so both can be shown. I label both as shares of all Earth's water. A tall zoom bar can still be much smaller than an ocean bar because the scales differ.",
+        "criteria": [
+          "Builds labeled proportional views that cover all five values at suitable scales.",
+          "Distinguishes the two scales and states that the same whole, all Earth's water, is the basis for both."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess2-2.e1.easier",
+      "skillId": "ngss.5-ess2-2",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A U.S. Geological Survey chart shows the share of all Earth's water in each place. Oceans hold about 96.5%. Fresh lakes hold about 0.007%, and rivers hold about 0.0002%. Use the chart to tell a friend if fresh lakes and rivers hold a large or small share. Use two values to back up your answer.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Fresh lakes and rivers hold a very small share. Fresh lakes hold 0.007% and rivers hold 0.0002%. Each is much less than 1%.",
+        "criteria": [
+          "States that the fresh surface water in lakes and rivers is a tiny share of the whole.",
+          "Uses two relevant chart values with the correct units."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess2-2.e1.on_level",
+      "skillId": "ngss.5-ess2-2",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A chart based on U.S. Geological Survey estimates shows shares of all Earth's water. Salt water in oceans is 96.54%. Ice and snow hold 1.74%. Fresh water in the ground is 0.76%. Fresh lakes hold 0.007% and rivers hold 0.0002%. Use the chart to explain why there is little fresh liquid water. Name one source of fresh liquid water and one part of the chart that is not fresh liquid water.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Fresh water can be liquid in the ground, but that bar is only 0.76%. Fresh lakes and rivers are even smaller. The ocean water is salty, and the water in ice and snow is frozen.",
+        "criteria": [
+          "Uses a fresh liquid category and a chart value to support its small share.",
+          "Identifies salt or frozen water as outside fresh liquid water and explains why."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess2-2.e1.harder",
+      "skillId": "ngss.5-ess2-2",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A water chart has two views from the U.S. Geological Survey. The first says fresh water is about 2.5% of all Earth's water. The second says that about 69% of just the fresh water is in ice and snow, and about 30% is in the ground. A student reads the second chart and says 30% of all Earth's water is fresh water in the ground. Use both views to correct the claim. Then explain what the charts tell you about how much fresh liquid water is on Earth's surface.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The 30% is a share of fresh water only, so it is 30% of about 2.5%, or about 0.75% of all water. Much of the fresh water is frozen or below ground. Little of it is in places like lakes and rivers at the surface.",
+        "criteria": [
+          "Distinguishes the two wholes and uses both 2.5% and 30% to show why the claim is too high.",
+          "Uses the ice and groundwater shares to support the scarcity of fresh liquid surface water. Accepts accurate proportional reasoning without a decimal calculation."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess3-1.e0.easier",
+      "skillId": "ngss.5-ess3-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read two cards about a practice in a made-up town. Creek Crew Note: We plant grass along the banks each spring. Rain Trial Card: A strip of grass slows muddy water before it enters the creek. Make a two-row note chart. Find one fact about what the crew does and one fact about what happens to the water. Label each fact with its card name.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The Creek Crew Note says the crew plants grass on the banks. The Rain Trial Card says the strip slows muddy water on its way to the creek.",
+        "criteria": [
+          "Gathers a correct fact about the practice from the crew note.",
+          "Gathers a related fact about runoff from the trial card and attributes both facts to their cards."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess3-1.e0.on_level",
+      "skillId": "ngss.5-ess3-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "These cards describe a made-up town's food scrap program. Bin Guide: Put fruit and plant scraps in the green bin, with no bags. Route Map: A truck takes the scraps to a compost site each week. Garden Note: The finished compost goes to park soil. Make a flow chart or a set of notes from bin to park. Add the card name for each step.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The Bin Guide says plant scraps go in the green bin without bags. The Route Map says they go to a compost site. The Garden Note says the compost is added to park soil.",
+        "criteria": [
+          "Collects one accurate fact from each source and names the card it came from.",
+          "Organizes the facts into a correct sequence describing one community practice."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess3-1.e0.harder",
+      "skillId": "ngss.5-ess3-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read the three cards about a made-up town. Water Office Plan: A crew checks public pipes for leaks each month and repairs the ones it finds. Repair Log: The crew fixed two leaks near the school this week. Festival Flyer: The park has a new stage and food stalls. Build a brief source file about the leak program. Note what the crew plans to do and what it did. Show which card does not help you check the program.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The Water Office Plan gives the planned checks and fixes. The Repair Log records two leaks fixed near the school. The Festival Flyer is about a park event and gives no leak records.",
+        "criteria": [
+          "Distinguishes a plan from a record of action and cites one accurate detail from each relevant card.",
+          "Identifies the irrelevant source and explains why it cannot answer the question."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess3-1.e1.easier",
+      "skillId": "ngss.5-ess3-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read two notes from a made-up town. Tank Guide: The library saves rain from its roof in a tank and uses it on the garden. Water Office Note: The garden used to use water from the town pipes each day. Tell how the new practice can save water from the pipes. Name the notes that back your report.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The Tank Guide says the library now waters its garden with rain from the roof. The Water Office Note says it used to take water from the town pipes. Using saved rain for some garden water can cut the amount it takes from the pipes.",
+        "criteria": [
+          "Links the practice to reduced demand for water from the town pipes.",
+          "Names both notes and uses a relevant fact from each."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess3-1.e1.on_level",
+      "skillId": "ngss.5-ess3-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "These cards are from a made-up town. Refill Plan: The school set up a water tap where students can fill bottles they bring back. Waste Count: The school found 80 single-use bottles in its trash before the tap and 45 in a similar week after it opened. Use both cards to report how the tap might protect a resource. Tell what the count shows and what it cannot tell on its own.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The Refill Plan says students can use the same bottle again. The Waste Count shows 35 fewer single-use bottles in the trash in the second week. If fewer new bottles are used, less material is needed to make them. The count does not prove the tap caused the whole drop.",
+        "criteria": [
+          "Explains a plausible link from bottle reuse to saving material and cites the refill source.",
+          "Uses the measured difference or both counts and avoids treating one comparison as proof of cause."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ess3-1.e1.harder",
+      "skillId": "ngss.5-ess3-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two cards describe a made-up town's soil plan. Parks Plan: The crew planted grass on one path bank to keep soil from washing into a creek. Rain Test: Two plots had the same slope, soil, and amount of test rain. Water from the bare plot carried 30 g of soil. Water from the grass plot carried 12 g. A student says grass will stop all soil loss in any storm. Write a short report that names both cards, explains how grass protects the soil, and checks that claim.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The Parks Plan says the town uses grass to keep soil on the bank. In the Rain Test the grass plot lost 12 g, which was 18 g less than the bare plot. Grass helped keep soil in place in that test. Some soil still washed off, and one test does not cover all storms.",
+        "criteria": [
+          "Uses the two named sources to connect the practice to protecting soil or creek water.",
+          "Uses the two test values or their difference and limits the conclusion to the conditions measured."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ls1-1.e0.easier",
+      "skillId": "ngss.5-ls1-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class grows bean plants in air and adds water. A dry mass check uses matched plants and pots at the start and end. Plant mass goes from 4 g to 15 g. Dry soil mass goes from 90 g to 89 g. How much mass does the plant gain? Use both changes to explain why most new plant matter came from air and water.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The plant gains 11 g but the dry soil loses just 1 g. The soil loss is too small to explain most of the growth. The plants took in air and water, so the check supports those as the main sources.",
+        "criteria": [
+          "Finds the 11 g gain and the 1 g loss from the records.",
+          "Uses the much smaller soil loss to support air and water as the main sources of new plant matter."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ls1-1.e0.on_level",
+      "skillId": "ngss.5-ls1-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A lab grows lettuce in a clear tank with no soil. Air reaches the leaves. The tank starts with water and 2 g of plant salts. The lab adds only plain water after that. The dry mass of the whole plant rises from 3 g to 17 g. Use the mass records to make a claim about the main sources of new plant matter.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The plant gained 14 g of dry matter. Even if it took in all 2 g of salts, those salts could not supply most of the gain. Air and water were available and are the main sources supported by these records.",
+        "criteria": [
+          "Compares the 14 g gain with the maximum 2 g that could come from the salts.",
+          "States the evidence-based claim that air and water supply most new plant matter."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ls1-1.e0.harder",
+      "skillId": "ngss.5-ls1-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two labs track plant growth. Both use light, open air, and water. Lab A sees a big increase in fresh plant mass. Lab B uses dry mass and finds a 24 g gain in the plant and a 2 g drop in the soil. Which lab gives the stronger evidence that air and water supply most new plant matter? Explain what each record can show.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Lab B gives the stronger evidence. The plant has 24 g more dry matter, much more than the 2 g lost from the soil. The fresh mass in A can rise if the plant just holds more water, and A does not show how much soil was lost. B supports air and water as the main sources but does not split their shares.",
+        "criteria": [
+          "Selects Lab B and uses the 24 g gain and 2 g loss to justify the claim.",
+          "Explains why fresh mass alone is less informative about new plant tissue and the contribution of soil."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ls1-1.e1.easier",
+      "skillId": "ngss.5-ls1-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A friend says all plant matter comes from soil. In a class test, a plant's dry mass goes from 5 g to 13 g. The dry soil goes from 100 g to 99 g. Reply with one sentence or two labeled number cards. Show why the soil record does not fit your friend's claim.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The plant gained 8 g, but the dry soil lost just 1 g. That soil loss cannot account for all 8 g.",
+        "criteria": [
+          "Uses the 8 g plant gain and the 1 g soil loss to rebut the soil-only claim."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ls1-1.e1.on_level",
+      "skillId": "ngss.5-ls1-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A friend says, 'The soil made all the new plant matter.' A grow log shows plants in air with water and light. One group has soil and gains 12 g of dry plant mass. A second group has no soil and gains 10 g of dry plant mass. Its tank has just 1 g of plant salts. Use the most useful record to answer your friend.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The no-soil group gained 10 g of dry mass with no soil and only 1 g of salts. It gained matter without soil, and the salts cannot explain most of its gain.",
+        "criteria": [
+          "Uses the no-soil group's recorded 10 g gain as direct evidence against the claim.",
+          "Explains why the 1 g of salts cannot account for most of the added dry matter."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ls1-1.e1.harder",
+      "skillId": "ngss.5-ls1-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Jin says all the new matter in a plant came from the soil. Three matched plant and soil checks show dry plant gains of 12 g, 11 g, and 13 g. The soil losses in the same checks are 1 g, 2 g, and 1 g. Jin says the biggest soil loss is enough to explain one trial. Use the records to answer Jin. Say if the records prove that soil adds nothing.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The biggest soil loss is 2 g. It happened when the plant gained 11 g, so it still cannot account for all the gain. In each check the plant gains far more than the soil loses. That rules out the soil-only claim, but some matter could still come from the soil.",
+        "criteria": [
+          "Matches the 2 g maximum soil loss to its 11 g plant gain and explains why it is insufficient.",
+          "Uses the repeated pattern to reject soil as the only source without claiming the soil contributes nothing."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ls2-1.e0.easier",
+      "skillId": "ngss.5-ls2-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use these cards to make a field food web: air, rain water, soil, grass, mouse, owl, and soil fungi. Grass takes in gas from the air, water, and soil minerals. A mouse eats grass and an owl eats the mouse. Fungi break down dead grass and return matter to soil. Use arrows to show where matter goes. You can draw or ask a helper to place cards.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I draw air, water, and soil arrows into grass. Grass goes to the mouse and the mouse goes to the owl. I draw dead grass to fungi and fungi to soil. Each arrow points from the source of matter to where it goes.",
+        "criteria": [
+          "Places all seven cards and shows air, water, and soil matter moving into grass.",
+          "Shows matter moving from grass to mouse to owl and from dead grass through fungi to soil, with arrows in the stated direction."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ls2-1.e0.on_level",
+      "skillId": "ngss.5-ls2-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Build a food web for a pond edge. Reeds take in gas from air and take in water and soil minerals. A snail eats reeds. A duck eats the snails and reed seeds. Fungi break down dead reeds and put some matter back in soil. Use arrows from each source of matter to its next stop. Show two ways that reed matter can reach the duck.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Air, water, and soil arrows go to reeds. One path is reeds to duck, by seeds. The other is reeds to snail to duck. I also show dead reed matter moving to fungi and then to soil.",
+        "criteria": [
+          "Includes plants, animals, fungi, air, water, and soil with matter arrows in the correct direction.",
+          "Shows both routes from reeds to duck and the route from dead reeds through fungi to soil."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ls2-1.e0.harder",
+      "skillId": "ngss.5-ls2-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A garden web has air, water, soil, bean plants, caterpillars, sparrows, and fungi. The plants take in gas from air and use water and soil minerals. A caterpillar eats leaves. A sparrow eats seeds and caterpillars. Fungi break down dead leaves and return some matter to soil. Build a matter web that shows both routes to the sparrow. Use your web to show a loop that lets matter from dead leaves reach new bean leaves.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Air, water, and soil feed into bean plants. The beans send matter to sparrows as seeds and also to caterpillars, which sparrows eat. The loop is bean plant to dead leaves to fungi to soil to bean plant. The roots take some returned matter into new growth.",
+        "criteria": [
+          "Represents the three nonliving matter sources, plants, both animals, and fungi.",
+          "Uses directed arrows to show both routes to the sparrow and completes the loop from dead leaves through fungi and soil into new plant growth."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ls2-1.e1.easier",
+      "skillId": "ngss.5-ls2-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A model shows a dead leaf, fungi on the leaf, and soil. The class notes say the fungi break down the leaf and some of its matter joins the soil. Put two arrows on the model to trace the leaf matter. You may point to the cards in order.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Dead leaf to fungi to soil.",
+        "criteria": [
+          "Traces a directed route from the dead leaf through fungi into soil."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ls2-1.e1.on_level",
+      "skillId": "ngss.5-ls2-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "In a pond model, a fish dies and sinks. Bacteria use some of its matter as they break it down. Some of that matter goes into the pond water. Use arrows to trace this path from fish to water. Draw one more arrow to show where the matter could go if a water plant takes it in.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Dead fish to bacteria to pond water. If the water plant takes in that matter, I draw pond water to water plant.",
+        "criteria": [
+          "Traces the dead fish's matter through bacteria into water and extends that path to the plant."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ls2-1.e1.harder",
+      "skillId": "ngss.5-ls2-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A log lies on damp soil. Fungi break it down. A class note says some matter from the log joins the soil and some leaves the fungi as gas. Add two paths to a model with a dead log, fungi, soil, and air. A friend draws only a direct arrow from the log to air. Use your paths to explain what that arrow leaves out.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Both paths start with dead log to fungi. One then goes from fungi to soil and one goes from fungi to air. The single arrow leaves out the fungi that break down the log and the part of the matter that joins the soil.",
+        "criteria": [
+          "Traces both paths through fungi to different nonliving places using the supplied note.",
+          "Explains why a direct log-to-air arrow leaves out the decomposer and the soil path."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-1.e0.easier",
+      "skillId": "ngss.5-ps1-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A grain of sugar can be seen in a cup of water at first. After a stir, no grain can be seen. Use tiny marks or small beads to show the sugar before and after. Use the same number of marks in both views. Tell what one mark stands for.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I put eight sugar dots in one pile in the first view. In the next view I spread all eight dots through the water. A dot stands for a sugar particle too small to see on its own.",
+        "criteria": [
+          "Builds or draws two views with sugar particles gathered before and spread through water afterward, retaining the same count.",
+          "Interprets each marker as a very small particle rather than a grain visible to the eye."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-1.e0.on_level",
+      "skillId": "ngss.5-ps1-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class puts a drop of scent in one corner of a sealed test box. A meter first finds it close to the drop. Later the meter finds it across the box. Draw two views using dots for tiny bits of scent. Use the views to explain how the meter can find scent far from the drop.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My first view has dots near the drop. My next view has scent dots spread through the air, with some near the far meter. The meter can find the scent there because tiny bits of it moved through the air.",
+        "criteria": [
+          "Shows scent particles close to the source initially and spread through air later.",
+          "Explains the distant meter reading using the movement of particles too small to see."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-1.e0.harder",
+      "skillId": "ngss.5-ps1-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A hand pump pushes air into a clear balloon. The balloon grows, but the air still looks clear. Draw or build a dot model for the pump and balloon before and after one push. Show where the extra air in the balloon came from. Explain why it can fill space even though you cannot see it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Before the push, I put more dots in the pump and just a few in the balloon. After the push, some dots move out of the pump and into the balloon. The tiny air particles take up space as they spread out, but one is too small for my eyes to see.",
+        "criteria": [
+          "Shows a transfer of existing air particles from the pump into the growing balloon instead of creating dots.",
+          "Explains that air is made of matter that takes up space even when the particles cannot be seen."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-1.e1.easier",
+      "skillId": "ngss.5-ps1-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A model has sugar dots in one pile before a stir and sugar dots all through the cup after it. The water now looks clear. Point to where the sugar is in the second view and say why there are no grains to see.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The sugar is still in the cup, spread through the water. The dots show tiny bits that are too small to see one at a time.",
+        "criteria": [
+          "Locates the invisible sugar throughout the water and connects the lack of visible grains to tiny dispersed particles."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-1.e1.on_level",
+      "skillId": "ngss.5-ps1-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A model of a tire shows tiny air dots inside before a valve is opened. After it opens, some dots have arrows out of the valve. The tire gets softer. Use the model to explain where some of the tire's air is now. Explain why the air can leave even when you see nothing come out.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Some air is still inside and some moved out through the valve into the room. The arrows show where it went. The dots stand for particles so small that I cannot see them as they leave.",
+        "criteria": [
+          "Uses the model to locate air both inside the tire and outside the valve.",
+          "Explains why leaving air is not visible in terms of particle size."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-1.e1.harder",
+      "skillId": "ngss.5-ps1-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A cup has salt and water. A class model shows salt dots spread through the clear liquid. When the water dries, white grains are left in the cup. One student says the salt left with the water and new salt formed. Use the dot model and the grains to explain where the salt was before the water dried.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The salt was in the liquid as tiny particles spread through the water. The dots show it was still in the cup even though I could not see grains. As the water left, the salt stayed and formed visible grains again.",
+        "criteria": [
+          "Locates dissolved salt in the liquid before drying using the dots.",
+          "Explains how the observed grains support persistence of the same salt rather than appearance of new salt."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-2.e0.easier",
+      "skillId": "ngss.5-ps1-2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Put a piece of ice in a clear bag. Seal it, dry the outside, and weigh the whole bag. Keep it shut while the ice melts. Dry the outside of the bag and weigh it on the same scale again. Mark both readings in grams. You can ask a helper to move the bag and tell you what the scale shows.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I weigh the sealed bag before it melts and after it melts. I record 38 g and 38 g. The ice and its water stay inside the bag.",
+        "criteria": [
+          "Dries the outside and uses the same scale to weigh the whole sealed bag before and after the ice melts.",
+          "Records both actual scale readings with units, regardless of whether they match exactly."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-2.e0.on_level",
+      "skillId": "ngss.5-ps1-2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A lidded clear jar has room for a small cup of sugar above the water. Keep the sugar dry at first. Weigh the shut jar with the cup, sugar, and water inside. Tip and swirl until the sugar is no longer seen. Keep all parts inside. Weigh the shut jar again. Record both readings and label when you took each one.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I weigh the closed jar first with the sugar dry and again after it mixes with the water. My scale shows 112 g before and 112 g after. I keep the little cup in the jar, too.",
+        "criteria": [
+          "Measures the entire setup before and after dissolving, retaining the same container, lid, cup, and materials.",
+          "Reports both actual readings with units and correct stage labels."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-2.e0.harder",
+      "skillId": "ngss.5-ps1-2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A group weighs a closed jar of water and ice. While the ice melts, water beads form on the outside of the jar. Plan and carry out a second check that weighs only the jar and what was sealed inside it, both before and after. Record each reading and show how your plan keeps outside water from changing the test.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I wipe the outside dry before both readings and keep the lid shut. I put the same dry-on-the-outside jar on the same scale both times. I write the first reading with ice and the next after it melts.",
+        "criteria": [
+          "Addresses the outside droplets consistently before both readings while leaving the original matter sealed inside.",
+          "Records the actual before-and-after measurements and units for the same container and contents."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-2.e1.easier",
+      "skillId": "ngss.5-ps1-2",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A log shows a sealed cup of water and drink mix at 65 g before a shake and 65 g after the mix is gone from view. Make a two-row table for the weights. Label the rows and give the unit. Tell what happened to the total even though the mix looks different.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Before the shake: 65 g. After the shake: 65 g. The total stayed the same even when the mix could no longer be seen.",
+        "criteria": [
+          "Makes a labeled table with both correct measurements and gram units.",
+          "States that the measured total did not change."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-2.e1.on_level",
+      "skillId": "ngss.5-ps1-2",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "One team melts ice in a sealed bag. It reads 42 g before and 42 g after. A second team dissolves salt in a shut jar. It reads 96 g before and 96 g after. Make one table or graph that shows both checks. Explain what stayed the same in each check even though the changes differed.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I make a row for each change with before and after columns in grams. Ice: 42 and 42. Salt: 96 and 96. The totals differ between the two setups but stay the same within each setup.",
+        "criteria": [
+          "Represents both before-and-after pairs correctly with clear stage labels and units.",
+          "Draws the conservation conclusion within each closed setup without treating the two setups as equal in mass."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-2.e1.harder",
+      "skillId": "ngss.5-ps1-2",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two closed tests use the same scale. Wax warmed in a cup goes from solid to soft. Its readings are 51 g and 51 g. A bag of sugar and water goes from separate layers to one clear mix. Its readings are 77 g and 77 g. A friend says the sugar test lost matter since it has no grains at the end. Make a table or graph. Use the records from both tests to answer the friend.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "My table shows wax at 51 g before and after and sugar with water at 77 g before and after. The sugar was spread out in the water. The total weight is still 77 g, just as the wax setup still has the same total despite changing form.",
+        "criteria": [
+          "Presents all four readings by setup and stage with gram units.",
+          "Uses unchanged totals in both tests to explain why a change in appearance does not show a loss of matter."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-3.e0.easier",
+      "skillId": "ngss.5-ps1-3",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Your teacher sets out two safe samples marked A and B. Both are in clear tubs. Hold the class magnet near each tub, or tell a helper how to do it. Do any bits move toward the magnet? Make a row for each tub. Mark what you saw and give one other property you can see.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A: the dark grains moved toward the magnet. B: the pale grains stayed still.",
+        "criteria": [
+          "Records a magnet result for each unknown from the actual trial.",
+          "Records another visible property for each sample, such as color, grain size, or surface appearance."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-3.e0.on_level",
+      "skillId": "ngss.5-ps1-3",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The teacher gives you equal scoops of two safe grains in cups marked P and Q. Each cup has the same amount of room temp water. Stir each cup the same way, then let both rest for a minute. Record how each grain looks before the test and whether you can still see grains at the end. You can guide a helper.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "P began as clear grains. I could see no grains after stirring and waiting. Q began as tan grains. The grains settled at the bottom.",
+        "criteria": [
+          "Records each sample's initial appearance and its observed result after the same water test.",
+          "Distinguishes grains that remain visible or settle from grains that are no longer visible, without saying unseen material is gone."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-3.e0.harder",
+      "skillId": "ngss.5-ps1-3",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A chart says both class tiles have a smooth face. Check a second property. Use the teacher's wood and metal test tips in that order. For each tile, try one light stroke with each tip on a fresh spot. Wipe the marks with a cloth. Look for a groove that stays. You may guide a helper. Record the smooth face and the result for each tip and tile. Say why you wiped the marks.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I saw a smooth face on each tile. On P the wood line wiped off, but the metal tip left a groove. On Q both lines wiped off. Wiping let me tell a rubbed-on line from a scratch.",
+        "criteria": [
+          "Records the visible surface and both actual test outcomes for each unknown, identifying which strokes left grooves.",
+          "Explains how wiping separates a mark left by the tip from a lasting groove in the sample."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-3.e1.easier",
+      "skillId": "ngss.5-ps1-3",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A chart shows three class samples. Steel is gray and pulls toward a magnet. Cork is tan and does not pull. Gray plastic is gray and does not pull. Your test notes say cup M held a gray piece that pulled. Cup N held a tan piece that did not pull. Match M and N. Mark two test facts for each match.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "M is steel because it is gray and pulls toward a magnet. N is cork because it is tan and does not pull.",
+        "criteria": [
+          "Matches M to steel and N to cork.",
+          "Supports each match with both recorded color and response to the magnet."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-3.e1.on_level",
+      "skillId": "ngss.5-ps1-3",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Your test chart has three rows. P has pale grains that sink and stay in water. Q has pale grains that sink and dissolve. R has tan grains that float and stay. The class guide says salt has pale grains that sink and dissolve. Pale sand sinks and stays. Tan cork floats and stays. Match each cup to the guide. Use at least two test facts for each match.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "P is pale sand: pale, sank, and stayed as grains. Q is salt: pale, sank, then dissolved. R is tan cork: tan, floated, and stayed as grains.",
+        "criteria": [
+          "Matches all three unknowns to the supplied reference materials.",
+          "Uses two or more recorded properties per sample and distinguishes the two pale samples by their different results in water."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-3.e1.harder",
+      "skillId": "ngss.5-ps1-3",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Your class guide says steel pulls to a magnet and sinks. Cork does not pull and floats. Wax does not pull and floats, but it leaves a waxy streak on paper. Cork leaves no streak. A sank and pulled. B and C both floated and did not pull. In a last test, only C left a waxy streak. Match all three. Say why the first two tests did not split B from C.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A is steel because it sank and pulled to a magnet. B is cork because it floated, did not pull, and left no streak. C is wax because it floated, did not pull, and left a waxy streak. B and C had the same first two results, so the streak test tells them apart.",
+        "criteria": [
+          "Identifies steel, cork, and wax correctly using at least two recorded properties per match.",
+          "Explains that the first two results tie B and C and uses the streak test to resolve that tie."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-4.e0.easier",
+      "skillId": "ngss.5-ps1-4",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Your teacher sets out two open cups on a tray. One holds dry sand. One holds baking soda. Note how each cup looks first. Add a spoon of water to the sand and a spoon of vinegar to the soda, or guide a helper. Write or mark what changes in each cup right after you mix it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Both cups began with grains or powder and no bubbles. The sand got wet and I could still see grains. The soda cup made bubbles as soon as the vinegar touched it.",
+        "criteria": [
+          "Mixes or directs the two specified pairs in separate open cups.",
+          "Records a before and an immediate after observation for each mix, reporting what was actually observed."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-4.e0.on_level",
+      "skillId": "ngss.5-ps1-4",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use the open cups in your class kit. Cup A holds baking soda and Cup B holds sand. Pour the same small amount of vinegar into each, or tell a helper what to do. Look right after the pour and again after a minute. Make a log with a row for each cup. Mark the times and what you see.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A made many bubbles at first and fewer after a minute. B had wet grains and did not keep making bubbles. After a minute most of its grains lay on the bottom.",
+        "criteria": [
+          "Mixes or directs both pairs under matched conditions and records each at both times.",
+          "Reports a visible observation for each time and cup, distinguishing a lasting change or ongoing bubbles from the initial pour."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-4.e0.harder",
+      "skillId": "ngss.5-ps1-4",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team saw a few bubbles as it poured a liquid fast. Use class cups to see if the powder matters. Add equal spoonfuls of vinegar to one open cup with baking soda and one with the same amount of salt. Pour at the same pace. Record what you see as you pour, then wait and look again. You can tell a helper how to run the test. Note what stayed the same.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I poured equal amounts of vinegar at the same pace. The baking soda kept making bubbles once I stopped pouring. The salt cup did not keep bubbling, and the grains were harder to see.",
+        "criteria": [
+          "Mixes or directs both open-cup tests and specifies matched amounts of vinegar and powders and a matched pour pace.",
+          "Records what each mixture did during and after the pour and distinguishes bubbles at the pour from any continued bubbling."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-4.e1.easier",
+      "skillId": "ngss.5-ps1-4",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two class notes show what happened in open cups. A: baking soda and vinegar made many new bubbles before anyone stirred. B: sand and water made a wet mix, and the sand stayed as grains. Sort the notes into evidence of a new substance or no sign of a new substance. Give one clue for each.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A goes in evidence of a new substance. The fizz shows a gas was made when the two mixed. B goes in no sign of a new substance. The sand got wet but stayed as grains.",
+        "criteria": [
+          "Uses fizz produced by mixing as evidence of a gas and groups A as evidence of a new substance.",
+          "Groups B as no observed sign of a new substance and cites the remaining sand grains."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-4.e1.on_level",
+      "skillId": "ngss.5-ps1-4",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class makes two mixes at the same start temp. X: baking soda and vinegar kept making bubbles after the pour, and the cup got cooler. Y: salt and water showed no fizz or clear temp change. The class let the water in Y dry and got salt grains back. Sort X and Y by whether the notes support a new substance. Use a clue from each cup.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "X shows signs of a new substance. It made gas as shown by the continued bubbles, and the cooling was another clue. Y shows no evidence of a new substance. Drying brought the salt grains back.",
+        "criteria": [
+          "Classifies X as evidence of a new substance and uses continued fizzing as evidence that a gas formed.",
+          "Classifies Y as no observed evidence of a new substance and explains the significance of recovering the salt."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps1-4.e1.harder",
+      "skillId": "ngss.5-ps1-4",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Jo says any bubble means a new gas was made. The team tested two open cups. In A it stirred soap and water fast. Bubbles formed only as the spoon swept air into the mix. In B it added baking soda to lemon juice. B kept sending up bubbles after the pour with no stir. Sort the two tests by whether they show a new substance. Explain which note best checks Jo's rule.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A does not show that a new substance formed. The spoon put air that was already there into the mix. B shows signs of a new substance. Bubbles kept rising without a stir, which fits a gas made by the mix. A shows why a bubble alone does not prove a gas is new.",
+        "criteria": [
+          "Sorts A as no observed evidence of a new substance and B as evidence of a new gas.",
+          "Uses the separate origins of the bubbles in the two records to explain why bubbles alone do not establish that a gas was made."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps2-1.e0.easier",
+      "skillId": "ngss.5-ps2-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Let a soft ball go just above a mat, or watch a helper let go. Draw or place a ball card just off a spot on a globe model. Use a line from the card to the globe's center to show the direction of the fall. Say where a dropped ball would fall at any spot on Earth.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I saw the ball move down to the mat. On the globe, I drew an arrow from my ball card toward the center. At any spot on Earth, gravity pulls a dropped ball toward the center.",
+        "criteria": [
+          "States that a dropped object is pulled toward Earth's center at any place on Earth.",
+          "Supports the claim using the globe model with an inward arrow from the object or an equivalent modeled direction."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps2-1.e0.on_level",
+      "skillId": "ngss.5-ps2-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A globe model has a town dot on each side and one near the top. Put a ball card just above each town. Mark the first direction each ball will move if a person lets go. Use the three marks to make one claim that works for dropped objects in all three towns and elsewhere on Earth.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Each ball starts to move in toward the center. The marks on the two sides point in from each side and the top mark points in from the top. They all point toward the same center. A dropped object does this at any spot on Earth.",
+        "criteria": [
+          "Places all three drop directions toward the center rather than toward the bottom of the page or globe stand.",
+          "Uses the three modeled drops as support for the general claim that Earth pulls dropped objects toward its center."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps2-1.e0.harder",
+      "skillId": "ngss.5-ps2-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A friend puts three arrows on a globe sketch. The town dots sit at the top, right side, and left side. All three arrows point to the bottom edge of the page. Check the model. Fix the arrows that need a change. State a claim about which way a dropped stone falls anywhere on Earth and show how your fix supports it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The top arrow already points toward the center. I turn the right arrow left toward the center and the left arrow right toward the center. All three now point toward Earth's center, which is where a dropped stone is pulled at any place on Earth.",
+        "criteria": [
+          "Retains the inward top arrow and replaces the parallel side arrows with two inward radial directions.",
+          "States the general center-directed claim and explains why the corrected model supports it."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps2-1.e1.easier",
+      "skillId": "ngss.5-ps2-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A flat circle stands for Earth. One person card stands on the left edge and one stands on the right edge. Both sets of feet touch the circle. Put a down arrow by each person. You can draw it or tell a helper where to place it. Tell why the two arrows point in different ways.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Down for the left person points right. Down for the right person points left. Both arrows point in toward the center of the same circle.",
+        "criteria": [
+          "Places both arrows inward toward the center from their respective sides.",
+          "Explains that the arrows face opposite ways on the page because the people stand on opposite sides of the same center."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps2-1.e1.on_level",
+      "skillId": "ngss.5-ps2-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A model has one person at the top of Earth and one at the bottom. Their feet meet the surface. Each person holds a rock above their head. Draw both down arrows and show where each rock starts to move when it is let go. Explain why one rock starts up on the page even though it falls down for that person.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The top rock starts down on the page. The bottom rock starts up on the page. For each person, down is toward Earth's center, so both rocks fall toward their person's feet.",
+        "criteria": [
+          "Shows the two correct and opposite initial directions with inward arrows from the release points.",
+          "Explains that upward on the page is still local down at the bottom of the globe because down points toward the center."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps2-1.e1.harder",
+      "skillId": "ngss.5-ps2-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Draw a round Earth with person A at the right edge and person B at the left edge. Draw each person's down arrow. Now turn the page so A is at the top. Without moving the arrows on the page, tell which way each arrow now points in your view. Explain what changed and what stayed the same for both people.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "At first A points left and B points right. After the page turns, A points down in my view and B points up. The page view changed. Each person's down arrow still points toward the center, and the arrows still point opposite ways.",
+        "criteria": [
+          "Identifies the correct inward directions before and after the rotation.",
+          "Distinguishes the change in page orientation from the unchanged center-directed relationship and opposition of the two arrows."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps3-1.e0.easier",
+      "skillId": "ngss.5-ps3-1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use these cards: Sun, oat plant, oat seeds, and mouse. The mouse eats the seeds. Place arrows to trace how energy gets to the mouse. Add two last branches to show how the mouse uses energy as its body stays warm and it moves. You can draw the links or guide a helper.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Sunlight goes to the oat plant. The plant makes food and stores energy in its seeds. The mouse gets that energy when it eats the seeds. I draw two branches for body warmth and motion.",
+        "criteria": [
+          "Builds a directed path from sunlight to the plant to the food the animal eats.",
+          "Shows energy from food contributing to both body warmth and motion."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps3-1.e0.on_level",
+      "skillId": "ngss.5-ps3-1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A rabbit eats clover leaves, then runs to its shelter. Its body gives off warmth as it runs. Make an arrow diagram from the Sun to both results in the rabbit. Label where the energy is stored before the rabbit eats and where it goes after the meal.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Sunlight reaches the clover. The clover uses light to make food, and energy is stored in the leaves. The rabbit eats the leaves. Some food energy helps it run, and some is given off as warmth.",
+        "criteria": [
+          "Builds an accurate directional model linking Sun, clover, clover leaves as food, and rabbit.",
+          "Locates stored food energy in the leaves before feeding and identifies motion and body warmth as two outcomes."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps3-1.e0.harder",
+      "skillId": "ngss.5-ps3-1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A model has Sun, grass, cricket, and sparrow. A classmate drew the arrow from the sparrow back to the Sun. The cricket eats grass and the sparrow eats the cricket. Rebuild the arrows to show the energy that helps the sparrow fly and keeps its body warm. Label what passes at each link.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "I draw Sun to grass for light, grass to cricket for energy in food, and cricket to sparrow for energy in food. I draw one branch to the sparrow's motion and one to heat it gives off. The energy path does not point back from the sparrow to the Sun.",
+        "criteria": [
+          "Corrects the model with the ordered sunlight and feeding links through both consumers.",
+          "Labels light and food transfers and includes both sparrow motion and body warmth in the model."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps3-1.e1.easier",
+      "skillId": "ngss.5-ps3-1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Trace this model: Sun to pea plant to peas to child. The child eats the peas. Which part shows where the energy in the peas came from at first? Show the path from that part to the peas with arrows, marks, or words.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The Sun is the first source. Light goes to the pea plant, which uses it to make food. The peas hold some of the stored food energy.",
+        "criteria": [
+          "Identifies sunlight as the original energy source for the peas in the diagram.",
+          "Traces the path through the pea plant to the peas, the named food."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps3-1.e1.on_level",
+      "skillId": "ngss.5-ps3-1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Read the arrows in a farm model: Sun to corn plant to corn grain to hen to egg. Each arrow shows energy moving to the next part. Where did the energy in the egg come from at first? Trace the path to the egg. Name the food the hen took in.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The egg's energy first came from sunlight. The corn plant used the light to make food and store energy in the grain. The hen ate the grain, and some of the energy from that food was stored in the egg.",
+        "criteria": [
+          "Identifies sunlight as the original source and corn grain as the hen's food.",
+          "Uses the complete diagram path through the corn plant, grain, and hen to explain the energy in the egg."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ngss.5-ps3-1.e1.harder",
+      "skillId": "ngss.5-ps3-1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "5",
+      "subject": "science",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A pond model has two paths. Sun to algae to snail to fish is one. Sun to water plant to insect to fish is the other. The fish eats snails and insects. One student says the energy in the snail came first from the snail since the fish ate it. Trace both food paths. Say where the energy in each food came from at first and how the model checks that claim.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Snail food energy traces back through algae to the Sun. Insect food energy traces back through the water plant to the Sun. Both producers use sunlight to make food. The fish gets energy from eating the two animals, but the Sun was the first source in both paths.",
+        "criteria": [
+          "Traces the snail and insect branches through their respective producers back to sunlight.",
+          "Uses the model to distinguish the two foods the fish eats from the original energy source shared by both branches."
         ]
       }
     },

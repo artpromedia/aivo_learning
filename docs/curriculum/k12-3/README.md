@@ -1,6 +1,6 @@
 # K12-3 draft item bank
 
-The draft bank covers all 533 K–12 math universe entries, all 124 K–4 science
+The draft bank covers all 533 K–12 math universe entries, all 150 K–5 science
 and engineering entries, and the shared high-school HS-ETS1-2 and HS-ETS1-3 entries.
 All v3 records have provenance `ai_drafted` and reviewer `null`.
 Independent item checks support authoring coverage. Import, calibration and
@@ -118,10 +118,24 @@ they support the Grade 3 band-start entries. With those items included, all
 and diagrams. For practical tasks, a learner may direct a helper and record
 observations using a drawing, an annotated record or AAC.
 
+## Grade 5 science and engineering
+
+| Subject | Universe entries | Catalogue skills completed in this tranche | New draft items |
+|---|---:|---:|---:|
+| Science | 17 | 17 | 102 |
+| Engineering | 9 | 9 | 27 |
+| Total | 26 | 26 | 129 |
+
+Nine earlier items for three Grade 5 engineering skills support the
+Grade 3 band-start entries. With those items included, all 36 Grade 5
+engineering slots are filled. Prepare the supplied data and practical
+setups before presenting the relevant tasks. Learners can direct a helper,
+annotate a model or use AAC when that response shows the required evidence.
+
 ## Work order
 
 `item-work-order.json` lists the current catalogue evidence and all 18,810
-v3 slots. The draft bank fills 3,681, leaving 15,129 open. All in-scope K–12
+v3 slots. The draft bank fills 3,810, leaving 15,000 open. All in-scope K–12
 universe entries now have skill-layer coverage.
 PreK and ADULT rows fall outside this K–12 work order.
 
