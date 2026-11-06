@@ -18,9 +18,9 @@ export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", 
 const DIST = {
   variants: "packages/content-variants/dist/server/index.js",
   variantsRoot: "packages/content-variants/dist/index.js",
-  skillGraphs: "packages/skill-graphs/dist/index.js",
-  lessonShell: "packages/lesson-shell/dist/index.js",
-  contentPack: "packages/content-pack/dist/index.js",
+  skillGraphs: "packages/skill-graphs/dist/server.js",
+  lessonShell: "packages/lesson-shell/dist/server.js",
+  contentPack: "packages/content-pack/dist/server.js",
   scenes: "packages/content-pack/dist/scenes/index.js",
 };
 
