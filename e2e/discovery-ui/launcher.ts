@@ -106,6 +106,7 @@ async function main(): Promise<void> {
   let web: ChildProcess | undefined;
   try {
     stack = await startBaselineStack({
+      goldenJourney: true,
       extraEnv: { JWT_KEY_DIR },
     });
     const pgBase = new URL(stack.databaseUrl);
@@ -136,6 +137,8 @@ async function main(): Promise<void> {
         DATA_GOVERNANCE_SVC_URL: stack.dgovUrl,
         COMMS_SVC_URL: stack.commsUrl,
         BRAIN_SVC_URL: stack.brainUrl,
+        ...(stack.learningUrl ? { LEARNING_SVC_URL: stack.learningUrl } : {}),
+        ...(stack.recommendationUrl ? { RECOMMENDATION_SVC_URL: stack.recommendationUrl } : {}),
         NEXT_TELEMETRY_DISABLED: "1",
       },
     });

@@ -21,6 +21,13 @@ const PARENT_ACCESS_CHOICES = {
   independent: "parent device",
   "touch|tap": "parent response",
 };
+const FUNCTIONING_LEVEL_TO_DTO: Record<string, number> = {
+  STANDARD: 1,
+  SUPPORTED: 2,
+  LOW_VERBAL: 3,
+  NON_VERBAL: 4,
+  PRE_SYMBOLIC: 5,
+};
 
 interface Family {
   tenantId: string;
@@ -144,6 +151,23 @@ async function consentAndReadinessAxe(page: Page): Promise<void> {
 
 async function saveFinalScreenshot(page: Page, testInfo: TestInfo, name: string): Promise<void> {
   await page.screenshot({ path: testInfo.outputPath(name), fullPage: true }).catch(() => undefined);
+}
+
+async function parentLearnerFunctioningLevel(page: Page, learnerId: string): Promise<number> {
+  const response = await page.request.get("/api/parent/learners");
+  const body = await response.json() as {
+    status?: string;
+    data?: Array<{ id: string; functioningLevel?: number }>;
+  };
+  expect(response.status(), JSON.stringify(body)).toBe(200);
+  expect(body.status).toBe("success");
+  const learner = body.data?.find((row) => row.id === learnerId);
+  expect(learner).toBeDefined();
+  expect(typeof learner?.functioningLevel).toBe("number");
+  console.log(
+    `[discovery-ui][parent-roster] GET /api/parent/learners ${response.status()} learner=${learnerId} functioningLevel=${learner!.functioningLevel}`,
+  );
+  return learner!.functioningLevel!;
 }
 
 async function grantConsentThroughUi(page: Page, learnerId: string, learnerName: string): Promise<void> {
@@ -302,7 +326,7 @@ test("FD-2: teacher input counts while the parent's own required assessment rema
   }
 });
 
-test("FD-2: caregiver access answers do not change the parent-visible learner profile", async ({ browser }, testInfo) => {
+test("FD-2: a caregiver submission does not change the functioning level the parent's app receives", async ({ browser }, testInfo) => {
   const family = await createFamily("caregiver");
   const parent = await principalPage(browser, family.parent, "PARENT", family.tenantId, family.parentToken);
   try {
@@ -310,14 +334,17 @@ test("FD-2: caregiver access answers do not change the parent-visible learner pr
     await stack.drainAssessmentOutbox();
     await grantConsentThroughUi(parent.page, family.learnerId, family.learnerName);
     await parent.page.goto(`/parent/learners/${family.learnerId}`);
-    const profileStrip = parent.page.getByTestId("level-vs-grade-strip");
-    await expect(profileStrip).toBeVisible();
-    const profileBefore = await profileStrip.innerText();
+    await expect(parent.page.getByRole("heading", { name: family.learnerName })).toBeVisible();
+    const functioningLevelBefore = await parentLearnerFunctioningLevel(parent.page, family.learnerId);
     const [parentAccess] = await stack.sql<Record<string, string>>(
       `SELECT communication_mode, device_interaction, response_method
        FROM parent_assessments
        WHERE learner_id = $1 AND submitted_by = $2 AND submitter_relationship = 'parent'`,
       [family.learnerId, family.parent.id],
+    );
+    const [beforeLearner] = await stack.sql<Record<string, string>>(
+      `SELECT functioning_level, communication_mode FROM learners WHERE id = $1`,
+      [family.learnerId],
     );
 
     const caregiver = await seedUser(stack, family.tenantId, "CAREGIVER", `FD2 ${family.learnerName} Caregiver`);
@@ -332,7 +359,9 @@ test("FD-2: caregiver access answers do not change the parent-visible learner pr
         body: JSON.stringify({ email: caregiver.email }),
       },
     );
-    expect([200, 201]).toContain(invite.status);
+    const inviteBody = await invite.json();
+    expect([200, 201], JSON.stringify(inviteBody)).toContain(invite.status);
+    expect(inviteBody.status).toBe("ACCEPTED");
     await stack.drainFamilyOutbox();
     const caregiverToken = await stack.signJwt({
       sub: caregiver.id,
@@ -342,6 +371,21 @@ test("FD-2: caregiver access answers do not change the parent-visible learner pr
     });
     const caregiverPage = await principalPage(browser, caregiver, "CAREGIVER", family.tenantId, caregiverToken);
     try {
+      caregiverPage.page.on("response", async (response) => {
+        const url = new URL(response.url());
+        if (url.pathname.startsWith("/api/") && response.status() >= 400) {
+          const body = await response.json().catch(() => null) as
+            | { code?: unknown; error?: unknown; message?: unknown }
+            | null;
+          console.error(
+            `[discovery-ui][caregiver-bff] ${response.status()} ${url.pathname} ${JSON.stringify({
+              code: body?.code,
+              error: body?.error,
+              message: body?.message,
+            })}`,
+          );
+        }
+      });
       await assessThroughUi(caregiverPage.page, family.learnerId, {
         aac: "aac_device",
         guided: "guided",
@@ -365,13 +409,11 @@ test("FD-2: caregiver access answers do not change the parent-visible learner pr
     expect(caregiverRows[0].device_interaction).not.toBe(parentAccess.device_interaction);
     expect(caregiverRows[0].response_method).not.toBe(parentAccess.response_method);
 
-    const [beforeLearner] = await stack.sql<Record<string, string>>(
-      `SELECT functioning_level, communication_mode FROM learners WHERE id = $1`,
-      [family.learnerId],
-    );
+    const functioningLevelAfter = await parentLearnerFunctioningLevel(parent.page, family.learnerId);
+    expect(functioningLevelAfter).toBe(functioningLevelBefore);
+    expect(functioningLevelBefore).toBe(FUNCTIONING_LEVEL_TO_DTO[beforeLearner.functioning_level]);
     await parent.page.reload();
-    const profileAfter = await parent.page.getByTestId("level-vs-grade-strip").innerText();
-    expect(profileAfter).toBe(profileBefore);
+    await expect(parent.page.getByRole("heading", { name: family.learnerName })).toBeVisible();
     const [afterLearner] = await stack.sql<Record<string, string>>(
       `SELECT functioning_level, communication_mode FROM learners WHERE id = $1`,
       [family.learnerId],
