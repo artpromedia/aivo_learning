@@ -41,6 +41,7 @@ import {
   learnerProfiles,
   learnerAdaptiveProfiles,
   adaptiveBaselineSessions,
+  baselineSkillEvidence,
   brainProfileChanges,
   brainCloneJobs,
   brainCloneJobEvents,
@@ -62,7 +63,7 @@ import { emitAssessmentAudit } from "../lib/audit.js";
 import { applyBaselineDeliveryLevel } from "./curriculum-alignment.js";
 import { buildBaselineDecisionRecord } from "./baseline-decision-provenance.js";
 import { resolveBaselineSnapshot } from "./baseline-bank-provider.js";
-import { makeSnapshot, type BankSnapshot } from "./baseline-bank.js";
+import { makeSnapshot, resolveItem as resolveSnapshotItem, type BankSnapshot } from "./baseline-bank.js";
 import { hydrateSession } from "./adaptive-baseline-runner.js";
 import {
   bundleBlueprintVersion,
@@ -135,6 +136,7 @@ export const FINALIZE_STAGES = [
   "curriculum_alignment",
   "profile_change",
   "mastery_seed",
+  "skill_evidence",
   "clone_job",
   "session_finalize",
   "outbox",
@@ -841,6 +843,45 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
                 updatedAt: new Date(),
               },
             });
+        }
+      }
+
+      // 5b) PER-GRAPH-SKILL BASELINE EVIDENCE (BD-3 item 3). One row per
+      // ANSWERED item whose bank blueprint carries a graph_skill_id: the
+      // outcome (correct | incorrect | skipped — a skip is recorded honestly,
+      // never as wrong) plus the item's difficulty. EVIDENCE, not mastery:
+      // the baseline:<subject> anchors above are untouched (mastery-svc and
+      // recommendation-svc depend on them); learning-svc's lesson planner
+      // reads these rows so the first lessons target real missed skills.
+      // Idempotent per (session, item) — finalize replays insert nothing.
+      stage = "skill_evidence";
+      if (learner.tenantId) {
+        const administered = session.run?.state?.administered ?? [];
+        for (const response of administered) {
+          const bankItem = resolveSnapshotItem(snapshot, response.itemId);
+          if (!bankItem?.graphSkillId) continue;
+          // SEL tasks are never scored evidence (contract §1.2); the combined
+          // academic run excludes them on discovery bundles, and the explicit
+          // role check keeps any legacy-path SEL MCQ out too.
+          if (bankItem.role === "sel_task") continue;
+          await tx
+            .insert(baselineSkillEvidence)
+            .values({
+              tenantId: learner.tenantId,
+              learnerId: learner.id,
+              sessionId: row.id,
+              subject: bankItem.baseline.subjectId ?? "general",
+              graphSkillId: bankItem.graphSkillId,
+              subDomain: bankItem.subDomain ?? null,
+              itemKey: response.itemId,
+              outcome: response.skipped ? "skipped" : response.correct ? "correct" : "incorrect",
+              difficulty: bankItem.baseline.difficulty,
+              standardCode: bankItem.standardCode ?? null,
+              bankVersion: snapshot.bankVersion,
+              source: "baseline_v2",
+              answeredAt: completedAt,
+            })
+            .onConflictDoNothing();
         }
       }
 

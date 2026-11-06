@@ -181,6 +181,11 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
             "No completed assessments, baseline, or official records exist to synthesize from. Nothing was fabricated.",
         });
       }
+      if ("skipped" in result) {
+        // Unreachable on this manual path (the route never passes
+        // skipIfUnchanged); kept so the union narrows honestly.
+        return reply.send({ unchanged: true });
+      }
 
       await emitAssessmentAudit({
         db,
@@ -332,7 +337,13 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
           type: "object",
           required: ["action"],
           properties: {
-            action: { type: "string", enum: ["approve", "reject"] },
+            // "approve_presentation" (BD-2 / owner decision H-3): approves
+            // ONLY the revision's presentation fields (read-aloud, AAC,
+            // response method, pacing, sensory). The learner's PRIMARY PARENT
+            // may perform it — homeschool families without a school reviewer
+            // still get presentation accommodations — and it NEVER makes the
+            // revision govern placements (reviewStatus is untouched).
+            action: { type: "string", enum: ["approve", "reject", "approve_presentation"] },
             note: { type: "string", maxLength: 2000 },
           },
         },
@@ -343,11 +354,85 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
       if (!claims) return;
       const db = (app as any).db;
       const { learnerId, revisionId } = req.params as { learnerId: string; revisionId: string };
-      const body = req.body as { action: "approve" | "reject"; note?: string };
+      const body = req.body as {
+        action: "approve" | "reject" | "approve_presentation";
+        note?: string;
+      };
 
-      // Review is a HUMAN, role-gated act — the service identity may
-      // synthesize but never approve.
+      // Review is a HUMAN act — the service identity may synthesize but never
+      // approve anything.
       const role = String(claims.role ?? "").toUpperCase();
+      if (role === "SERVICE") {
+        return reply.status(403).send({ error: "The service identity may not review revisions" });
+      }
+
+      // PRESENTATION-FIELD approval (owner decision H-3): the learner's
+      // PRIMARY PARENT — or any placement reviewer — may approve ONLY the
+      // presentation fields. Handled before the placement-reviewer gate
+      // because the parent holds no reviewer role.
+      if (body.action === "approve_presentation") {
+        const learnerRow = await loadProfileLearner(db, learnerId);
+        if (!learnerRow) {
+          if (role === "PLATFORM_ADMIN") return reply.status(404).send({ error: "Learner not found" });
+          return reply.status(403).send({ error: "Forbidden" });
+        }
+        const isPrimaryParent = learnerRow.parentId === claims.sub;
+        if (!isPrimaryParent && !REVIEWER_ROLES.has(role)) {
+          return reply.status(403).send({
+            error:
+              "Only the learner's primary parent or a placement reviewer may approve presentation fields",
+          });
+        }
+        const ownRevisionRows = and(
+          eq(learnerAdaptiveProfiles.tenantId, learnerRow.tenantId),
+          eq(learnerAdaptiveProfiles.learnerId, learnerRow.id),
+        );
+        const [presRevision] = await db
+          .select()
+          .from(learnerAdaptiveProfiles)
+          .where(and(eq(learnerAdaptiveProfiles.id, revisionId), ownRevisionRows))
+          .limit(1);
+        if (!presRevision) return reply.status(404).send({ error: "Revision not found" });
+        if (presRevision.presentationApprovedAt) {
+          return reply.status(409).send({ error: "presentation_already_approved" });
+        }
+        // ONLY the presentation axis is written. reviewStatus, effectiveAt,
+        // academicPlacements and every other placement-affecting field are
+        // deliberately untouched (pinned by
+        // test/profile-presentation-approval.test.ts).
+        const [presUpdated] = await db
+          .update(learnerAdaptiveProfiles)
+          .set({
+            presentationApprovedBy: claims.sub ?? null,
+            presentationApprovedAt: new Date(),
+            presentationApprovalNote: body.note ?? null,
+          })
+          .where(and(eq(learnerAdaptiveProfiles.id, revisionId), ownRevisionRows))
+          .returning();
+        await emitAssessmentAudit({
+          db,
+          request: req as any,
+          eventType: "PROFILE_REVISION_PRESENTATION_APPROVED",
+          tenantId: learnerRow.tenantId,
+          learnerId: learnerRow.id,
+          resourceId: revisionId,
+          resourceType: "learner_adaptive_profile",
+          details: {
+            profileVersion: presRevision.profileVersion,
+            approvedByRole: isPrimaryParent ? "primary_parent" : role,
+            note: body.note ?? null,
+          },
+        });
+        return reply.send({
+          revision: revisionSummary(presUpdated),
+          presentationApprovedAt: presUpdated.presentationApprovedAt,
+          // The placement review state is UNCHANGED — stated explicitly so no
+          // client can mistake this for a full approval.
+          reviewStatus: presUpdated.reviewStatus,
+        });
+      }
+
+      // Placement review keeps its role gate unchanged.
       if (!REVIEWER_ROLES.has(role)) {
         return reply
           .status(403)

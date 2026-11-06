@@ -132,7 +132,10 @@ async function inviteTeamMember(
 }
 
 /** Family per-family setup: tenant + verified parent + learner + premium plan. */
-async function newFamily(gradeLevel = "3"): Promise<{
+async function newFamily(
+  gradeLevel = "3",
+  opts: { withConsent?: boolean } = {},
+): Promise<{
   tenantId: string;
   parent: SeededUser;
   parentToken: string;
@@ -142,6 +145,16 @@ async function newFamily(gradeLevel = "3"): Promise<{
   const parent = await seedUser(stack, tenantId, "PARENT", "E2E Parent");
   const learnerId = await seedLearner(stack, tenantId, parent.id, "E2E Learner", gradeLevel);
   await seedPremiumPlan(stack, learnerId, tenantId, parent.id);
+  // Guardian consent, exactly like real onboarding records it (the web
+  // consent step mirrors to the governance ledger): baseline readiness fails
+  // closed without it (BD-1 item 2), so the fixture grants it durably.
+  if (opts.withConsent !== false) {
+    await stack.sql(
+      `INSERT INTO consents (tenant_id, subject_id, subject_type, consent_type, granted, actor_id, actor_role, method)
+       VALUES ($1, $2, 'learner', 'child_data_collection', true, $3, 'parent', 'in_app_attestation')`,
+      [tenantId, learnerId, parent.id],
+    );
+  }
   const parentToken = await stack.signJwt({
     sub: parent.id,
     role: "PARENT",
@@ -289,6 +302,28 @@ test.describe("baseline readiness — real services", () => {
     expect(parentAfter.completionStatus).toBe("completed");
     expect(parentAfter.syncStatus).toBe("canonical_complete");
     expect(parentAfter.assessmentStatus).toBe("completed");
+  });
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // BD-1 item 2 — guardian consent gates readiness and the direct start.
+  // ═══════════════════════════════════════════════════════════════════════
+  test("BD-1: missing guardian consent blocks canStart with its own code; recording consent flips it", async () => {
+    const fam = await newFamily("3", { withConsent: false });
+    await submitParentAssessment(fam.learnerId, fam.parentToken);
+
+    const blocked = await readiness(fam.learnerId, fam.parentToken);
+    expect(blocked.canStart).toBe(false);
+    expect(blocked.blockers.map((b: any) => b.code)).toContain("required_guardian_consent");
+    expect(blocked.nextActions.map((a: any) => a.action)).toContain("record_consent");
+
+    await stack.sql(
+      `INSERT INTO consents (tenant_id, subject_id, subject_type, consent_type, granted, actor_id, actor_role, method)
+       VALUES ($1, $2, 'learner', 'child_data_collection', true, $3, 'parent', 'in_app_attestation')`,
+      [fam.tenantId, fam.learnerId, fam.parent.id],
+    );
+    const ready = await readiness(fam.learnerId, fam.parentToken);
+    expect(ready.canStart).toBe(true);
+    expect(ready.blockers).toEqual([]);
   });
 
   // ═══════════════════════════════════════════════════════════════════════
@@ -952,7 +987,7 @@ test.describe("baseline readiness — real services", () => {
 
     // S28a — no consent ⇒ the direct clone route fails closed (403), so no
     // alternate path skips the COPPA gate.
-    const noConsentFam = await newFamily();
+    const noConsentFam = await newFamily("3", { withConsent: false });
     await submitParentAssessment(noConsentFam.learnerId, noConsentFam.parentToken);
     const noConsent = await http("POST", `${stack.brainUrl}/api/brain/clone`, {
       serviceToken: stack.internalToken,

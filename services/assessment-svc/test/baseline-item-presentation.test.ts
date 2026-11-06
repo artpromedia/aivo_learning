@@ -370,6 +370,9 @@ async function seedLearner(db: any, opts: { functioningLevel?: string } = {}) {
       ...(opts.functioningLevel ? { functioningLevel: opts.functioningLevel } : {}),
     } as any)
     .returning();
+  // Guardian consent — readiness fails closed without it (BD-1 item 2).
+  const { grantGuardianConsent } = await import("./helpers/guardian-consent.js");
+  await grantGuardianConsent(db, { learnerId: learner.id, tenantId: t.id, parentId: parent.id });
   await db.insert(parentAssessments).values({
     tenantId: t.id,
     learnerId: learner.id,

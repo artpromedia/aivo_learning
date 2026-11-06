@@ -25,6 +25,7 @@
 import { createHash } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import {
+  consents,
   learners,
   users,
   learnerParents,
@@ -44,6 +45,7 @@ import {
 } from "@aivo/db";
 import {
   EVENTS,
+  BASELINE_READINESS_BLOCKER_CODES,
   type AssessmentEvidencePayload,
   type BaselineReadinessChangedPayload,
   type GoalSkillLinks,
@@ -361,6 +363,17 @@ export interface ReadinessEvidenceInputs {
   officialEvidence: OfficialEvidenceInput[];
   /** Display info by userId — names shown only to authorized readers. */
   members: Record<string, { displayName: string; role: string; discipline?: string | null }>;
+  /**
+   * COPPA guardian-consent state for the learner (BD-1 item 2), evaluated
+   * from the canonical governance `consents` ledger by the DB loader. When
+   * present and inactive, readiness carries the `required_guardian_consent`
+   * blocker and `canStart` is false — EVEN under an advisory start gate
+   * (consent is a legal precondition, not a policy preference). `undefined`
+   * means the caller did not evaluate consent (pure-core tests, legacy
+   * direct callers): behavior is unchanged, and the HTTP start path still
+   * fails closed through the DB loader, which always evaluates it.
+   */
+  guardianConsent?: { active: boolean };
   now?: Date;
 }
 
@@ -478,17 +491,13 @@ const EVIDENCE_TYPE_FOR_ROLE: Record<string, string> = {
   therapist: "therapist_assessment",
 };
 
-/** Machine blocker codes (PII-safe; the full vocabulary the UI localises). */
-export const READINESS_BLOCKER_CODES = {
-  notInvited: "required_member_not_invited",
-  invitePending: "required_invite_pending",
-  assessmentIncomplete: "required_assessment_incomplete",
-  declined: "required_member_declined",
-  inviteExpired: "required_invite_expired",
-  suspended: "required_relationship_suspended",
-  revoked: "required_relationship_revoked",
-  documentMissing: "required_document_missing",
-} as const;
+/**
+ * Machine blocker codes (PII-safe; the full vocabulary the UI localises).
+ * The canonical list lives in @aivo/events (the producer contract comms-svc
+ * and other consumers import); re-exported here so every existing reader of
+ * this module keeps working unchanged.
+ */
+export const READINESS_BLOCKER_CODES = BASELINE_READINESS_BLOCKER_CODES;
 
 const DECISION_CODES = new Set<string>([
   READINESS_BLOCKER_CODES.declined,
@@ -506,6 +515,7 @@ const NEXT_ACTION_FOR_CODE: Record<string, string> = {
   [READINESS_BLOCKER_CODES.suspended]: "resolve_suspended_member",
   [READINESS_BLOCKER_CODES.revoked]: "replace_or_waive_member",
   [READINESS_BLOCKER_CODES.documentMissing]: "upload_document",
+  [READINESS_BLOCKER_CODES.guardianConsent]: "record_consent",
 };
 
 function isWaived(req: { waivedAt: Date | null; reinstatedAt: Date | null }): boolean {
@@ -1037,12 +1047,25 @@ export function evaluateBaselineReadiness(
   const allRequiredSatisfied = required.every(
     (e) => e.completionStatus === "completed" || e.completionStatus === "waived",
   );
+
+  // COPPA guardian consent (BD-1 item 2): when the caller evaluated consent
+  // and none is active, the learner may not START — even under an advisory
+  // start gate, because consent is a legal precondition on collecting the
+  // child's own responses, not a care-team policy preference. Finalize is
+  // not blocked here: a run that already started was consent-gated at start,
+  // and parking its answers helps nobody. Callers that never evaluated
+  // consent (undefined) see today's behavior exactly.
+  const consentMissing = inputs.guardianConsent !== undefined && !inputs.guardianConsent.active;
+  if (consentMissing) {
+    blockers.push({ code: READINESS_BLOCKER_CODES.guardianConsent });
+  }
+
   const canFinalize = allRequiredSatisfied;
-  const canStart = allRequiredSatisfied || policy.set.startGate === "advisory";
+  const canStart = (allRequiredSatisfied || policy.set.startGate === "advisory") && !consentMissing;
 
   const needsDecision = blockers.some((b) => DECISION_CODES.has(b.code));
   const optionalPending = optional.some((e) => e.completionStatus === "pending");
-  const status: BaselineReadinessProjection["status"] = !allRequiredSatisfied
+  const status: BaselineReadinessProjection["status"] = !allRequiredSatisfied || consentMissing
     ? needsDecision
       ? "needs_parent_decision"
       : "waiting_for_required_inputs"
@@ -1168,6 +1191,46 @@ export async function ensureActiveRequirementSet(db: any, learner: any): Promise
 }
 
 const toDate = (v: unknown): Date | null => (v == null ? null : new Date(v as string | Date));
+
+/**
+ * COPPA consent purpose the baseline requires before collecting the CHILD's
+ * own responses. The canonical record is the data-governance `consents`
+ * ledger (the same table brain-svc's clone gate and speech-eval's capture
+ * gate read; the web consent flow mirrors here via
+ * data-governance-svc /internal/consents).
+ */
+export const BASELINE_GUARDIAN_CONSENT_TYPE = "child_data_collection";
+
+/**
+ * True iff an active guardian consent for `child_data_collection` exists for
+ * this learner (latest row wins; granted, not revoked, inside its effective
+ * window). No record — or an unreadable one — reads as NO consent: the gate
+ * fails closed, exactly like the web BFF's pre-collection gate.
+ */
+export async function hasActiveGuardianConsent(
+  db: any,
+  learner: { id: string; userId?: string | null },
+  now: Date = new Date(),
+): Promise<boolean> {
+  const subjectIds = [learner.id, learner.userId].filter(Boolean) as string[];
+  if (subjectIds.length === 0) return false;
+  const rows = await db
+    .select()
+    .from(consents)
+    .where(
+      and(
+        inArray(consents.subjectId, subjectIds),
+        eq(consents.consentType, BASELINE_GUARDIAN_CONSENT_TYPE),
+      ),
+    )
+    .orderBy(desc(consents.createdAt))
+    .limit(1);
+  const latest = rows[0];
+  if (!latest || !latest.granted || latest.revokedAt) return false;
+  if (latest.effectiveFrom && new Date(latest.effectiveFrom) > now) return false;
+  if (latest.effectiveUntil && new Date(latest.effectiveUntil) < now) return false;
+  return true;
+}
 
 /**
  * Load policy + canonical evidence and evaluate. `requirementSetId` selects a
@@ -1356,9 +1419,17 @@ export async function loadBaselineReadiness(
     })),
   };
 
+  // COPPA guardian consent, evaluated on EVERY load (BD-1 item 2): the
+  // canonical governance ledger is the record, and no row fails closed.
+  const guardianConsentActive = await hasActiveGuardianConsent(db, {
+    id: learner.id,
+    userId: learner.userId ?? null,
+  });
+
   const evaluation = evaluateBaselineReadiness(policy, {
     learnerId: learner.id,
     learnerParentId: learner.parentId ?? null,
+    guardianConsent: { active: guardianConsentActive },
     relationships,
     parentAssessments: parentRows.map((r: any) => ({
       id: r.id,
@@ -1615,17 +1686,18 @@ export interface CanonicalCompletionInput {
 }
 
 /**
- * After a successful canonical adult-assessment write: publish
- * `assessment.canonical_completed` (durable outbox) and re-derive readiness —
- * snapshotting + announcing `baseline.readiness_changed` iff the gates
- * flipped. Callers wrap this in try/catch: the canonical row is the state
- * change; announcement failures must not un-succeed the submission (they are
- * logged and the durable outbox/backing triggers recover).
+ * Enqueue the durable `assessment.canonical_completed` outbox rows (brain +
+ * comms audiences) for a canonical adult-assessment write. BD-1 item 5: the
+ * submit routes call this INSIDE the transaction that inserts the canonical
+ * row, so a committed submission can never exist without its outbox rows —
+ * and `reconcileCanonicalCompletionOutbox` backstops rows written before
+ * this change. Idempotent on the (sourceType, sourceId) key.
  */
-export async function announceCanonicalCompletion(
-  db: any,
+export async function enqueueCanonicalCompletionEvents(
+  dbOrTx: any,
   input: CanonicalCompletionInput,
-): Promise<RecomputeResult> {
+): Promise<void> {
+  const db = dbOrTx;
   let relationshipId = input.relationshipId ?? null;
   if (!relationshipId && input.respondentUserId) {
     const lookup: Array<{ table: any; userCol: any; role: string }> = [
@@ -1689,7 +1761,24 @@ export async function announceCanonicalCompletion(
     targetPath: COMMS_READINESS_EVENT_PATH,
     idempotencyKey: `canonical:${input.canonicalSourceType}:${input.canonicalSourceId}:comms`,
   });
+}
 
+/**
+ * After a successful canonical adult-assessment write: publish
+ * `assessment.canonical_completed` (durable outbox) and re-derive readiness —
+ * snapshotting + announcing `baseline.readiness_changed` iff the gates
+ * flipped. The submit routes now enqueue the outbox rows INSIDE their insert
+ * transaction (`enqueueCanonicalCompletionEvents`) and call
+ * `recomputeReadiness` after commit; this combined form remains for callers
+ * without a transaction in hand (enqueue is idempotent, so both paths
+ * coexist safely). Callers wrap this in try/catch: the canonical row is the
+ * state change; announcement failures must not un-succeed the submission.
+ */
+export async function announceCanonicalCompletion(
+  db: any,
+  input: CanonicalCompletionInput,
+): Promise<RecomputeResult> {
+  await enqueueCanonicalCompletionEvents(db, input);
   return recomputeReadiness(db, {
     learner: input.learner,
     trigger: "event_recompute",

@@ -6,6 +6,7 @@ import {
   learnerCaregivers,
   learnerParents,
   recordSubmissionInsertVersion,
+  selectGoverningRevision,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
@@ -17,9 +18,11 @@ import {
   validateCanonicalAssessment,
 } from "../services/canonical-assessment.js";
 import {
-  announceCanonicalCompletion,
+  enqueueCanonicalCompletionEvents,
   parentAssessmentIsRequirementGrade,
+  recomputeReadiness,
 } from "../services/baseline-readiness.js";
+import { maybeAutoSynthesizeProfile } from "../services/evidence-ledger.js";
 import { assessmentSubmissionSyncTotal, recordCanonicalSubmissionLag } from "../lib/metrics.js";
 
 // Which relationship authorizes `userId` to take the parent assessment for
@@ -184,6 +187,10 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
           required: ["learnerId", "communicationMode", "deviceInteraction", "responseMethod"],
           properties: {
             learnerId: { type: "string" },
+            // "unknown" is the explicit no-signal value for an adult who
+            // answered "I'm not sure / not observed / doesn't apply" (BD-1
+            // item 1). It is a COMPLETE answer — nobody is forced to guess —
+            // and presentation simply falls back to defaults downstream.
             communicationMode: {
               type: "string",
               enum: [
@@ -193,15 +200,30 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
                 "pre_symbolic",
                 "aac_device",
                 "sign_language",
+                "unknown",
               ],
             },
             deviceInteraction: {
               type: "string",
-              enum: ["independent", "guided", "switch_access", "eye_gaze", "partner_assisted"],
+              enum: [
+                "independent",
+                "guided",
+                "switch_access",
+                "eye_gaze",
+                "partner_assisted",
+                "unknown",
+              ],
             },
             responseMethod: {
               type: "string",
-              enum: ["typing", "voice", "touch_select", "switch_scan", "partner_response"],
+              enum: [
+                "typing",
+                "voice",
+                "touch_select",
+                "switch_scan",
+                "partner_response",
+                "unknown",
+              ],
             },
             attentionSpan: {
               type: "string",
@@ -345,6 +367,20 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
           snapshot: row as unknown as Record<string, unknown>,
           touchedFields: Object.keys(body).filter((k) => body[k as keyof typeof body] !== undefined),
         });
+        // BD-1 item 5: the durable assessment.canonical_completed outbox rows
+        // commit ATOMICALLY with the canonical row — a committed submission
+        // can never exist without its announcement intent. Idempotent on the
+        // (sourceType, sourceId) key, so the reconciler and any legacy
+        // announce path never double-enqueue.
+        await enqueueCanonicalCompletionEvents(tx, {
+          learner: { id: body.learnerId, tenantId: learnerTenantId },
+          canonicalSourceType: "parent_assessments",
+          canonicalSourceId: row.id,
+          respondentUserId: submitterId ?? null,
+          respondentRole,
+          instrumentVersion: row.instrumentVersion ?? null,
+          requirementGrade: parentAssessmentIsRequirementGrade(row),
+        });
         return [row];
       });
 
@@ -372,11 +408,31 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
         attentionSpan: body.attentionSpan,
       });
 
-      await db
-        .update(learners)
-        .set({ functioningLevel: level.level, communicationMode: body.communicationMode })
-        .where(eq(learners.id, body.learnerId));
+      // BD-1 item 4: learners.functioningLevel / learners.communicationMode
+      // derive from the PRIMARY PARENT's latest row only — a caregiver or
+      // co-parent submission records their own view (the canonical row above,
+      // plus the history row below) but never overwrites the learner-scoped
+      // fields. And when a human-APPROVED adaptive-profile revision governs,
+      // even the primary parent's new submission leaves the legacy fields
+      // alone: the approved revision is the governing access record until a
+      // reviewer approves a newer one.
+      let legacyCompatApplied = false;
+      if (isPrimaryParent) {
+        const governing = await selectGoverningRevision(db, {
+          tenantId: learnerTenantId,
+          learnerId: body.learnerId,
+        });
+        if (!governing) {
+          await db
+            .update(learners)
+            .set({ functioningLevel: level.level, communicationMode: body.communicationMode })
+            .where(eq(learners.id, body.learnerId));
+          legacyCompatApplied = true;
+        }
+      }
 
+      // Every submitter's derived view is recorded in its own history row —
+      // attribution preserved — whether or not it changed learners.*.
       await db.insert(learnerFunctioningLevels).values({
         learnerId: body.learnerId,
         level: level.level,
@@ -385,6 +441,8 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
           communicationMode: body.communicationMode,
           deviceInteraction: body.deviceInteraction,
           responseMethod: body.responseMethod,
+          submitterRelationship,
+          appliedToLearner: legacyCompatApplied,
         },
         confidence: level.confidence,
       });
@@ -406,21 +464,17 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
         },
       });
 
-      // ADR 0014 Decision 2: announce the canonical completion (durable
-      // outbox) and re-derive readiness — snapshotting + announcing
-      // baseline.readiness_changed iff canStart/canFinalize flipped. The
-      // canonical row above IS the state change; announcement failures log
-      // and never un-succeed the submission (the outbox/relationship
-      // triggers recover the projection).
+      // ADR 0014 Decision 2: the durable outbox rows committed INSIDE the
+      // insert transaction above (BD-1 item 5). Re-derive readiness here —
+      // snapshotting + announcing baseline.readiness_changed iff
+      // canStart/canFinalize flipped. The canonical row IS the state change;
+      // recompute failures log and never un-succeed the submission (the
+      // outbox/reconciler recover the projection).
       try {
-        await announceCanonicalCompletion(db, {
+        await recomputeReadiness(db, {
           learner: { id: body.learnerId, tenantId: learnerTenantId },
-          canonicalSourceType: "parent_assessments",
-          canonicalSourceId: assessment.id,
-          respondentUserId: submitterId ?? null,
-          respondentRole,
-          instrumentVersion: assessment.instrumentVersion ?? null,
-          requirementGrade: parentAssessmentIsRequirementGrade(assessment),
+          trigger: "event_recompute",
+          persist: "on_flip",
         });
       } catch (err: any) {
         req.log?.warn?.(
@@ -428,6 +482,17 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
           "parent_assessment_readiness_announce_failed",
         );
       }
+
+      // BD-2 item 1: run the evidence-profile synthesis automatically on each
+      // completed canonical submission (feature-gated; idempotent per evidence
+      // set — an unchanged bundle appends no new revision). Best-effort: a
+      // synthesis failure never un-succeeds the submission.
+      await maybeAutoSynthesizeProfile(db, {
+        tenantId: learnerTenantId,
+        learnerId: body.learnerId,
+        requestedBy: submitterId ?? null,
+        log: req.log,
+      });
 
       return {
         assessment,

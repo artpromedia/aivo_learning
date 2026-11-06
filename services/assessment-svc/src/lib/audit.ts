@@ -104,6 +104,8 @@ export type AssessmentAuditEventType =
   // Evidence ledger + profile synthesis (ADR 0009)
   | "PROFILE_REVISION_SYNTHESIZED"
   | "PROFILE_REVISION_APPROVED"
+  | "PROFILE_REVISION_PRESENTATION_APPROVED"
+  | "BASELINE_PREK_OBSERVATIONAL_COMPLETED"
   | "PROFILE_REVISION_REJECTED"
   | "IEP_EVALUATION_EVIDENCE_SUMMARIZED"
   // Care-team baseline readiness (ADR 0014): requirement policy lifecycle +

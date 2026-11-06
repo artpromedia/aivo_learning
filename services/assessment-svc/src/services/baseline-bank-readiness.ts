@@ -89,15 +89,27 @@ export const MIN_SUBJECTS_IN_WINDOW = 2;
  */
 export { GRADE_WINDOW, withinBaselineGradeWindow };
 
+/** parseGrade's value for PreK — its own grade, one BELOW kindergarten (BD-3 item 5). */
+export const PREK_GRADE = -1;
+
+/** Every PreK spelling the platform stores (PreK, Pre-K, PRE_K, PK, preschool). */
+const PREK_RE = /^\s*(pre[\s_-]?k(indergarten)?|pk|preschool)\s*$/i;
+
 /**
  * Parse a grade band into a number. Accepts the shapes the platform stores:
- * "K", "0".."12", "Grade 3", "3rd", "grade-5". Returns null when unparseable
- * (an ungraded learner is not the same as a grade-0 learner).
+ * "PreK"/"Pre-K"/"PK"/"preschool" (→ PREK_GRADE, its own grade below K —
+ * previously PreK parsed as NULL, which put the WHOLE K-12 bank "in range"
+ * and defaulted the start point to ≈ grade 4), "K", "0".."12", "Grade 3",
+ * "3rd", "grade-5". Returns null when unparseable (an ungraded learner is
+ * not the same as a grade-0 learner).
  */
 export function parseGrade(gradeBand: string | null | undefined): number | null {
   if (gradeBand === null || gradeBand === undefined) return null;
   const raw = String(gradeBand).trim().toLowerCase();
   if (raw === "") return null;
+  // PreK before the kindergarten check: "pre-kindergarten" contains "kinder"
+  // and used to mis-parse as K.
+  if (PREK_RE.test(raw)) return PREK_GRADE;
   if (raw === "k" || raw === "kindergarten" || raw.includes("kinder")) return 0;
   const m = raw.match(/(\d{1,2})/);
   if (!m) return null;

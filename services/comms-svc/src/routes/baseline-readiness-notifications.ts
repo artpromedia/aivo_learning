@@ -28,9 +28,16 @@
  * them forever.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { eq } from "drizzle-orm";
+import { eq, isNotNull, and } from "drizzle-orm";
 import { createLogger } from "@aivo/observability";
-import { users, learners } from "@aivo/db";
+import {
+  users,
+  learners,
+  parentAssessments,
+  teacherAssessments,
+  therapistAssessments,
+} from "@aivo/db";
+import { BASELINE_READINESS_DECISION_CODES } from "@aivo/events";
 import { sendEmail } from "../lib/postmark.js";
 import { isEmailConfigured as isConfigured } from "../lib/email-dispatch.js";
 import { emitCommsAudit } from "../lib/audit.js";
@@ -40,14 +47,14 @@ import { matchesInternalServiceToken } from "@aivo/security";
 
 const logger = createLogger("comms-svc:baseline-readiness-notifications");
 
-/** Blocker-code families that mean the parent has a decision to make. */
-const DECISION_CODE_PREFIXES = [
-  "member_declined",
-  "invitation_expired",
-  "relationship_revoked",
-  "relationship_suspended",
-  "evidence_invalidated",
-];
+/**
+ * The "needs your decision" blocker codes, imported from the PRODUCER's
+ * contract (@aivo/events — the exact values assessment-svc's readiness
+ * resolver emits), matched by EQUALITY. The previous list here was a
+ * hand-maintained copy that never matched the producer's `required_*` codes,
+ * so the "needs your decision" notification never sent (BD-1 item 3).
+ */
+const DECISION_CODES: ReadonlySet<string> = new Set(BASELINE_READINESS_DECISION_CODES);
 
 export function readinessEventKind(
   eventType: string,
@@ -61,11 +68,7 @@ export function readinessEventKind(
   if (eventType !== "baseline.readiness_changed") return "skip";
   if (payload.canStart === true) return "ready";
   const codes = Array.isArray(payload.blockerCodes) ? payload.blockerCodes : [];
-  const needsDecision = codes.some(
-    (c) =>
-      typeof c === "string" &&
-      DECISION_CODE_PREFIXES.some((p) => c === p || c.includes(`:${p}`) || c.startsWith(`${p}:`)),
-  );
+  const needsDecision = codes.some((c) => typeof c === "string" && DECISION_CODES.has(c));
   return needsDecision ? "needs_decision" : "skip";
 }
 
@@ -85,6 +88,83 @@ const ROLE_LABELS: Record<string, string> = {
   teacher: "teacher",
   therapist: "therapist",
 };
+
+/**
+ * Every adult who submitted a COMPLETED canonical assessment for the learner
+ * (parent/caregiver instrument rows, teacher rows, therapist rows) —
+ * distinct user ids, PII-free.
+ */
+export async function contributingAdultIds(db: any, learnerId: string): Promise<string[]> {
+  const ids = new Set<string>();
+  const parentRows = await db
+    .select({ submittedBy: parentAssessments.submittedBy })
+    .from(parentAssessments)
+    .where(and(eq(parentAssessments.learnerId, learnerId), isNotNull(parentAssessments.completedAt)));
+  const teacherRows = await db
+    .select({ submittedBy: teacherAssessments.submittedBy })
+    .from(teacherAssessments)
+    .where(and(eq(teacherAssessments.learnerId, learnerId), isNotNull(teacherAssessments.completedAt)));
+  const therapistRows = await db
+    .select({ submittedBy: therapistAssessments.submittedBy })
+    .from(therapistAssessments)
+    .where(
+      and(eq(therapistAssessments.learnerId, learnerId), isNotNull(therapistAssessments.completedAt)),
+    );
+  for (const row of [...parentRows, ...teacherRows, ...therapistRows]) {
+    if (typeof row.submittedBy === "string" && row.submittedBy) ids.add(row.submittedBy);
+  }
+  return [...ids];
+}
+
+/**
+ * BD-1 item 6, the "ready" fan-out: each contributing adult (beyond the
+ * parent, who already got the primary notification) gets an in-app + push
+ * "ready" note scoped to what their role may see — no child data beyond the
+ * learner's first name, which every care-team member already knows. The
+ * LEARNER gets an in-app-only "Discovery is ready" card when they have an
+ * account, never a push or email.
+ */
+async function notifyReadyContributorsAndLearner(
+  db: any,
+  args: {
+    learnerId: string;
+    learnerUserId: string | null;
+    parentId: string;
+    firstName: string;
+    link: string;
+    eventKey: string;
+  },
+): Promise<void> {
+  const contributors = (await contributingAdultIds(db, args.learnerId)).filter(
+    (id) => id !== args.parentId && id !== args.learnerUserId,
+  );
+  for (const userId of contributors) {
+    await insertParentInAppNotificationOnce(db, {
+      parentId: userId,
+      learnerId: args.learnerId,
+      category: "reminders",
+      template: "baseline_ready_contributor",
+      title: `${args.firstName} is ready to start discovery`,
+      body: `Your assessment counted. Everything required is in, and the family can start discovery whenever it suits them.`,
+      link: args.link,
+      eventKey: `${args.eventKey}:contributor`,
+    });
+  }
+  if (args.learnerUserId) {
+    await insertParentInAppNotificationOnce(db, {
+      parentId: args.learnerUserId,
+      learnerId: args.learnerId,
+      category: "reminders",
+      template: "discovery_ready_learner",
+      title: "Discovery is ready",
+      body: "When you and your grown-up are ready, you can start discovering what you already know. No rush.",
+      link: "/learner/baseline",
+      eventKey: `${args.eventKey}:learner`,
+      // In-app only — a child never gets a push for this.
+      push: false,
+    });
+  }
+}
 
 export function registerBaselineReadinessNotificationRoutes(
   app: FastifyInstance,
@@ -130,7 +210,12 @@ export function registerBaselineReadinessNotificationRoutes(
 
       try {
         const [learner] = await db
-          .select({ id: learners.id, name: learners.name, parentId: learners.parentId })
+          .select({
+            id: learners.id,
+            name: learners.name,
+            parentId: learners.parentId,
+            userId: learners.userId,
+          })
           .from(learners)
           .where(eq(learners.id, learnerId))
           .limit(1);
@@ -179,6 +264,30 @@ export function registerBaselineReadinessNotificationRoutes(
           body: inAppBody.slice(0, 4000),
           data: { category: "reminders", template, link },
         });
+
+        // BD-1 item 6 — when the learner CAN START, everyone who contributed
+        // hears the outcome of their input, and the learner gets a calm
+        // IN-APP-ONLY "Discovery is ready" card (no push, no email — the
+        // parent decides when to hand over the device). Idempotent per
+        // (recipient, event key); best-effort — a fan-out failure never fails
+        // the parent's own notification.
+        if (kind === "ready") {
+          try {
+            await notifyReadyContributorsAndLearner(db, {
+              learnerId,
+              learnerUserId: learner.userId ?? null,
+              parentId: learner.parentId,
+              firstName,
+              link,
+              eventKey: idempotencyKey,
+            });
+          } catch (err: any) {
+            logger.warn(
+              { err: err?.message ?? String(err), learnerId },
+              "readiness ready fan-out failed (parent notification already written)",
+            );
+          }
+        }
 
         // Email, best-effort with the same dedupe key.
         if (isConfigured()) {

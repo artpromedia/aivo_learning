@@ -144,6 +144,9 @@ async function seed(db: any): Promise<Fixture> {
     .insert(learners)
     .values({ tenantId: tenant.id, userId: learnerUserId, parentId, name: "OEM Learner", gradeLevel: "3" } as any)
     .returning();
+  // Guardian consent — readiness fails closed without it (BD-1 item 2).
+  const { grantGuardianConsent } = await import("./helpers/guardian-consent.js");
+  await grantGuardianConsent(db, { learnerId: learner.id, tenantId: tenant.id, parentId });
   return {
     tenantId: tenant.id as string,
     parentId,

@@ -86,6 +86,9 @@ before(async () => {
     } as any)
     .returning();
   learnerId = learner.id;
+  // Guardian consent — readiness fails closed without it (BD-1 item 2).
+  const { grantGuardianConsent } = await import("./helpers/guardian-consent.js");
+  await grantGuardianConsent(db, { learnerId, tenantId, parentId: parent.id });
   const [rel] = await db
     .insert(learnerTeachers)
     .values({

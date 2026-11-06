@@ -40,6 +40,12 @@ export interface InsertParentInAppOnceInput {
    * stay the English fallbacks.
    */
   params?: Record<string, string> | null;
+  /**
+   * Mirror the in-app row to the user's devices as push (default true). The
+   * learner's own "Discovery is ready" card is IN-APP ONLY (BD-1 item 6) —
+   * a child never gets a push for it — so that caller passes false.
+   */
+  push?: boolean;
 }
 
 /** URL- and LIKE-safe marker form of the event key
@@ -91,7 +97,7 @@ export async function insertParentInAppNotificationOnce(
   // inserted: the idempotent insert above already collapses at-least-once
   // redeliveries, so a redelivered event can never double-push. Best-effort —
   // push failures must never fail the durable in-app write.
-  if (inserted) {
+  if (inserted && input.push !== false) {
     await pushToUser(db as unknown as Parameters<typeof pushToUser>[0], input.parentId, {
       title,
       body,
