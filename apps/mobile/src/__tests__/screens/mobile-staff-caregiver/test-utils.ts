@@ -3,9 +3,9 @@ export type TestRead<T> =
   | { status: "error"; error?: { code?: string }; reload: jest.Mock }
   | { status: "success"; data?: T; reload: jest.Mock };
 
-export const mockUseData: jest.Mock = jest.fn(() => ({
+export const mockUseData: jest.Mock = jest.fn((_loader, _deps, initialData) => ({
   status: "success" as const,
-  data: [],
+  data: initialData === undefined ? [] : initialData,
   reload: jest.fn(),
 }));
 
@@ -46,7 +46,11 @@ export function readError(code?: string): TestRead<never> {
 
 export function resetTestState() {
   mockUseData.mockReset();
-  mockUseData.mockReturnValue(readSuccess([]));
+  mockUseData.mockImplementation((_loader, _deps, initialData) => ({
+    status: "success",
+    data: initialData === undefined ? [] : initialData,
+    reload: jest.fn(),
+  }));
   mockAppState.setScreen.mockClear();
   mockAppState.setDetail.mockClear();
   mockAppState.navigate.mockClear();

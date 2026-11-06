@@ -276,7 +276,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
                 why={tConsent("body", { learner: name })}
                 ctaLabel={tConsent("cta")}
                 ctaTestID="parent-home-guardian-consent-cta"
-                onAct={() => navigate("onboarding", { detail: activeDetail })}
+                onAct={() => navigate("onboarding", { detail: { ...activeDetail, startAt: "consent" } })}
                 reassurance={tConsent("reassurance")}
               />
             </View>

@@ -82,18 +82,20 @@ export function Baseline({
   name,
   onComplete,
   audience = "parent",
+  initialPhase,
 }: {
   learnerId: string;
   name: string;
   onComplete: () => void;
   /** FX01: whose copy the "here is where you start" screen uses. */
   audience?: "learner" | "parent";
+  initialPhase?: "guardianConsent";
 }) {
   const t = useTranslations("mobile.pages.baseline");
   const tob = useTranslations("onboarding.baseline");
   const tae = useTranslations("assessmentEcosystem.baseline");
   const tone = audience === "learner" ? "learner" : "adult";
-  const [phase, setPhase] = React.useState<Phase>("intro");
+  const [phase, setPhase] = React.useState<Phase>(initialPhase ?? "intro");
   // Access check (web parity): how the learner wants to answer and whether
   // to read aloud. PRESENTATION only — never an ability signal (ADR 0009 §4).
   const [responseMode, setResponseMode] = React.useState<AccessPreferences["responseMode"] | null>(null);

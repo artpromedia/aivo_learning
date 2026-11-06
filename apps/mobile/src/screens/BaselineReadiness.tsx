@@ -277,7 +277,9 @@ export function BaselineReadiness({ tablet }: { tablet?: boolean }) {
                 <GuardianConsentCard
                   learnerName={name}
                   onGiveConsent={() =>
-                    navigate("onboarding", { detail: { kind: "learner", id, title: detail?.title ?? name } })
+                    navigate("onboarding", {
+                      detail: { kind: "learner", id, title: detail?.title ?? name, startAt: "consent" },
+                    })
                   }
                 />
               ) : null}

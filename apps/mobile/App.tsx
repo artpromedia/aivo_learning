@@ -427,6 +427,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
           onCancel={() => setScreen("home")}
           initialLearnerId={detail?.kind === "learner" ? detail.id : undefined}
           initialName={detail?.kind === "learner" ? detail.title : undefined}
+          startAt={detail?.kind === "learner" ? detail.startAt : undefined}
         />
       </ScreenBody>
     );
