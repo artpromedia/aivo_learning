@@ -17,6 +17,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { getTutorShell } from "@aivo/lesson-shell";
+import { graphsForSubject } from "../src/services/skill-sequencer.js";
 import {
   decideLessonReadiness,
   type LessonReadinessInput,
@@ -145,7 +146,27 @@ test("entitlement and consent gate as locked", () => {
 });
 
 test("a bound in-band template is ready with authored inventory", () => {
-  const d = decideLessonReadiness(input());
+  // Since the 2026-11-06 graph promotion the enriched grade-3 walk's FIRST
+  // target is a Wave-1 skill with no authored template, so the fresh default
+  // honestly reports practice_only (authored in-band inventory exists, the
+  // target is unbound)…
+  const fresh = decideLessonReadiness(input());
+  assert.equal(fresh.readinessV2.state, "practice_only");
+  // …and the bound-template decision is pinned by steering the walk to the
+  // authored comparing-fractions target (3.NF.A.1): everything else at or
+  // below grade 3 mastered ⇒ ready with authored inventory.
+  const mastered = new Set<string>();
+  for (const graph of graphsForSubject("math")) {
+    for (const skill of graph.skills) {
+      const grade = skill.gradeBand === "K" ? 0 : Number(skill.gradeBand);
+      if (Number.isFinite(grade) && grade <= 3 && skill.id !== "ccss-math.3.NF.A.1") {
+        mastered.add(skill.id);
+      }
+    }
+  }
+  const d = decideLessonReadiness(
+    input({ masteredSkillIds: mastered, hasEvidence: true, evidenceFingerprint: "steered:1" }),
+  );
   assert.equal(d.readinessV2.state, "ready");
   assert.equal(d.readinessV2.inventory, "authored");
   assert.ok(d.nextLessonTitle, "ready carries the bound lesson title");

@@ -2,9 +2,10 @@
  * BX03 items 3, 4 and 7 — against the real routes:
  *
  *   - topic intake resolves "fractions on a number line" onto the REAL math
- *     graph (nova / ccss-math.3.NF.A.1 / grade 3 — the graphs hold no
- *     3.NF.A.2 node; the resolver lands the real unit-fractions node), and
- *     "my cat" is the typed unresolved state;
+ *     graph (nova / ccss-math.3.NF.A.2a / grade 3 — since the 2026-11-06
+ *     promotion the Wave-1 math graph holds the real number-line node, so the
+ *     resolver lands the standard that IS the topic instead of the
+ *     unit-fractions neighbour), and "my cat" is the typed unresolved state;
  *   - prepare accepts `objectiveGraphSkillId` as an explicit objective, and
  *     the BX03 selection order means the BOUND authored template serves
  *     under llm_preferred without consulting generation;
@@ -32,7 +33,7 @@ const SKIP = dbSuiteSkip();
 
 test("resolver: a real topic lands the real graph node near the learner's grade", () => {
   const r = resolveTopicToSkill("Math", "fractions on a number line", "3");
-  assert.equal(r?.graphSkillId, "ccss-math.3.NF.A.1");
+  assert.equal(r?.graphSkillId, "ccss-math.3.NF.A.2a");
   assert.equal(r?.gradeBand, "3");
 });
 
@@ -183,7 +184,7 @@ test("intake: real topic → resolved nova graph skill; 'my cat' → typed unres
   const r = resolved.json();
   assert.equal(r.state, "resolved");
   assert.equal(r.tutorSlug, "nova");
-  assert.equal(r.graphSkillId, "ccss-math.3.NF.A.1");
+  assert.equal(r.graphSkillId, "ccss-math.3.NF.A.2a");
   assert.equal(r.gradeTarget, "3");
 
   const unresolved = await app.inject({
