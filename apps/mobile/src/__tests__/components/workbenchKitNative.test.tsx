@@ -66,27 +66,25 @@ it("keeps reduced-motion simulation step-only", () => {
   expect(getByTestId("workbench-sim-state").props.children).toContain("Reduced motion");
 });
 
-it("uses tap-then-place sorting without losing an incorrect assignment", () => {
-  const onCheck = jest.fn();
-  const { getByTestId, getAllByText } = render(
+it("uses tap-then-place sorting and reports the assignment without scoring it", () => {
+  const onAssignmentsChange = jest.fn();
+  const { getByTestId, getAllByText, queryByTestId } = render(
     <SortBinsNative
       register="prek2"
       items={[{ id: "apple", label: "Apple" }]}
       bins={[{ id: "fruit", label: "Fruit" }]}
-      acceptedAssignments={[{ apple: "another-bin" }]}
-      onCheck={onCheck}
+      onAssignmentsChange={onAssignmentsChange}
     />,
   );
   fireEvent.press(getByTestId("workbench-sort-item-apple"));
   fireEvent.press(getByTestId("workbench-sort-bin-fruit"));
-  fireEvent.press(getByTestId("workbench-sort-check"));
-  expect(onCheck).toHaveBeenCalledWith(false, { apple: "fruit" });
+  expect(onAssignmentsChange).toHaveBeenLastCalledWith({ apple: "fruit" });
   expect(getAllByText("Apple", { exact: true })).toHaveLength(2);
+  expect(queryByTestId("workbench-sort-check")).toBeNull();
 });
 
-it("places sequence items with two taps and checks accepted order", () => {
+it("places sequence items with two taps and never checks the order on device", () => {
   const onOrderChange = jest.fn();
-  const onCheck = jest.fn();
   function ControlledSequencer() {
     const [order, setOrder] = React.useState(["a", "b"]);
     return (
@@ -94,19 +92,16 @@ it("places sequence items with two taps and checks accepted order", () => {
         register="g35"
         items={[{ id: "a", label: "First" }, { id: "b", label: "Second" }]}
         order={order}
-        acceptedOrders={[["b", "a"]]}
         onOrderChange={(next) => {
           onOrderChange(next);
           setOrder([...next]);
         }}
-        onCheck={onCheck}
       />
     );
   }
-  const { getByTestId } = render(<ControlledSequencer />);
+  const { getByTestId, queryByTestId } = render(<ControlledSequencer />);
   fireEvent.press(getByTestId("workbench-sequence-item-a"));
   fireEvent.press(getByTestId("workbench-sequence-item-b"));
   expect(onOrderChange).toHaveBeenCalledWith(["b", "a"]);
-  fireEvent.press(getByTestId("workbench-sequence-check"));
-  expect(onCheck).toHaveBeenCalledWith(true);
+  expect(queryByTestId("workbench-sequence-check")).toBeNull();
 });

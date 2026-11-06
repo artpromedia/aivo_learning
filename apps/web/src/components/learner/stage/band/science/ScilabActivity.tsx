@@ -473,6 +473,7 @@ function ModelSchematic({
   step: number;
   values: Record<string, number>;
 }) {
+  const t = useTranslations("learningPatterns.science");
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 2 };
   if (modelId === "ideal-gas") {
     const count = Math.max(2, Math.min(18, Math.round(values.amount ?? 6)));
@@ -493,7 +494,7 @@ function ModelSchematic({
       <svg
         viewBox="0 0 180 90"
         role="img"
-        aria-label="Gas particles in a piston"
+        aria-label={t("figures.gasChamber")}
       >
         {particles}
         <rect x="10" y="8" width="160" height="68" {...common} />
@@ -503,7 +504,7 @@ function ModelSchematic({
   }
   if (modelId === "circuit") {
     return (
-      <svg viewBox="0 0 180 80" role="img" aria-label="Series circuit">
+      <svg viewBox="0 0 180 80" role="img" aria-label={t("figures.circuit")}>
         <path d="M10 40h35l10-15 20 30 20-30 20 30 10-15h45" {...common} />
       </svg>
     );
@@ -513,7 +514,7 @@ function ModelSchematic({
       <svg
         viewBox="0 0 180 70"
         role="img"
-        aria-label="Wave path with wavelength marker"
+        aria-label={t("figures.wave")}
       >
         <path
           d="M0 35 C15 0 30 0 45 35 S75 70 90 35 S120 0 135 35 S165 70 180 35"
@@ -528,7 +529,7 @@ function ModelSchematic({
   }
   if (modelId === "projectile" || modelId === "orbit" || modelId === "motion") {
     return (
-      <svg viewBox="0 0 180 80" role="img" aria-label="Trajectory path">
+      <svg viewBox="0 0 180 80" role="img" aria-label={t("figures.trajectory")}>
         <polyline points="8,70 45,38 80,18 120,25 170,60" {...common} />
       </svg>
     );
@@ -538,7 +539,7 @@ function ModelSchematic({
       <svg
         viewBox="0 0 180 80"
         role="img"
-        aria-label="Two bodies in a collision"
+        aria-label={t("figures.collision")}
       >
         <rect x={16 + step * 4} y="25" width="32" height="30" {...common} />
         <rect x={132 - step * 4} y="25" width="32" height="30" {...common} />
@@ -547,7 +548,7 @@ function ModelSchematic({
     );
   }
   return (
-    <svg viewBox="0 0 180 80" role="img" aria-label="Model trend">
+    <svg viewBox="0 0 180 80" role="img" aria-label={t("figures.outputTrend")}>
       <polyline
         points={`8,70 45,${60 - step} 85,${48 - step} 125,${35 - step} 170,${20 - step}`}
         {...common}

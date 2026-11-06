@@ -12,6 +12,7 @@
  * area submission, evaluated by the scene's `values` answer.
  */
 import * as React from "react";
+import { parseLocaleNumber } from "@aivo/lesson-shell/client";
 import { useTranslations } from "next-intl";
 import type { ClientSceneSpec } from "@aivo/content-pack/client";
 import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
@@ -86,7 +87,9 @@ export function CoordinatePlane({ scene, tutor, awaitingNext, sound, ladder }: C
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!placed || area.trim() === "" || locked) return;
-    const response = { values: { x: placed[0], y: placed[1], area: Number.parseInt(area, 10) } };
+    const parsedArea = parseLocaleNumber(area);
+    if (!parsedArea.ok) return;
+    const response = { values: { x: placed[0], y: placed[1], area: parsedArea.value } };
     const before = status;
     setStatus(t("checking"));
     void ladder.landed(response, { wrongMessage: t("missArea") }).then((landing) => {
@@ -166,9 +169,8 @@ export function CoordinatePlane({ scene, tutor, awaitingNext, sound, ladder }: C
             <input
               id="coord-area"
               inputMode="numeric"
-              pattern="[0-9]*"
               value={area}
-              onChange={(event) => setArea(event.target.value.replace(/\D/g, "").slice(0, 3))}
+              onChange={(event) => setArea(event.target.value.replace(/[^\p{Nd}]/gu, "").slice(0, 3))}
               className={cn("h-12 w-20 rounded-lg border-2 border-white/30 bg-white/95 text-center font-heading text-xl font-bold text-slate-900", FOCUS_RING)}
               style={ringStyle(tutor.color)}
             />

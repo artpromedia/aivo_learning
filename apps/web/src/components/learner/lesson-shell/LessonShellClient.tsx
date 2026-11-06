@@ -21,6 +21,7 @@ import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import { cn } from "@/lib/cn";
 import { describeResponse } from "@/lib/tutor-stage/beatAdapter";
 import { useSpeech } from "@/lib/useSpeech";
+import { VoiceUnavailableNotice } from "./VoiceUnavailableNotice";
 import { speechTargetOf } from "@/lib/speech-target";
 import { STAGE_MOTION } from "@aivo/brand";
 import { useLearnerAccessibilityProfile, useLearnerReadingPrefs } from "@/hooks/useLearnerReadingPrefs";
@@ -1341,6 +1342,7 @@ export function LessonShellClient({
                 {languageFallbackLine}
               </p>
             )}
+            <VoiceUnavailableNotice lang={view.languageState?.servedLocale ?? null} enabled={readAloudPermitted(step)} languageName={languageName} />
             {mode === "homework" && (
               <div
                 className="mb-3 flex items-center gap-2.5  border px-4 py-2.5  font-extrabold"

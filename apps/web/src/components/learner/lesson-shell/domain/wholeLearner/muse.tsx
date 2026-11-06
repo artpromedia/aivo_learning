@@ -69,7 +69,7 @@ export function CritiqueCompare({ payload }: { payload: Payload<"MUSE-CRIT@v1"> 
       <TextField label={t("judge")} value={judge} onChange={setJudge} multiline />
     </div>
     <Choices label={t("sourcesUsed")} options={sources.map(id => ({ id, label: id }))} multiple selected={provenance} onSelect={id => setProvenance(p => p.includes(id) ? p.filter(v => v !== id) : [...p, id])} />
-    {provenance.length ? <><p>{t("sourceOrder")}</p><Sequencer register={variant.register} items={sources.map(id => ({ id, label: id }))} order={provenance} onOrderChange={setProvenance} acceptedOrders={[]} showCheck={false} /></> : null}
+    {provenance.length ? <><p>{t("sourceOrder")}</p><Sequencer register={variant.register} items={sources.map(id => ({ id, label: id }))} order={provenance} onOrderChange={setProvenance} /></> : null}
     <Share checked={shareWithAdult} onChange={setShare} />
     <Describe>{t(shareWithAdult ? "sharingOn" : "sharingOff")} {t("sourcesState", { count: provenance.length })}</Describe>
     <Save value={{ describe, analyze, interpret, judge, provenance, shareWithAdult } satisfies Value<"MUSE-CRIT@v1">} />

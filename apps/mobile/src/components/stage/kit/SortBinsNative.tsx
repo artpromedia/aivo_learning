@@ -1,45 +1,31 @@
 import * as React from "react";
 import { Text, View } from "react-native";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
-import { createSortBinsState, sortBinsAnswerCorrect, sortBinsReducer, type SortAssignments } from "@aivo/lesson-shell/client";
+import { createSortBinsState, sortBinsReducer, type SortAssignments } from "@aivo/lesson-shell/client";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import { KitNativeButton, useKitTranslations } from "./kitNativeUi";
 import { ScanControls } from "../../lessonShellDomainKit";
 
+/** Reports assignments only; the owning surface submits them and the server scores them. */
 export function SortBinsNative({
   register,
   items,
   bins,
-  acceptedAssignments,
   singleSwitch = false,
-  showCheck = true,
   onAssignmentsChange,
-  onCheck,
 }: {
   register: AgeBand;
   items: readonly { id: string; label: string; description?: string }[];
   bins: readonly { id: string; label: string }[];
-  acceptedAssignments: readonly SortAssignments[];
   singleSwitch?: boolean;
-  showCheck?: boolean;
   onAssignmentsChange?: (assignments: SortAssignments) => void;
-  onCheck?: (correct: boolean, assignments: SortAssignments) => void;
 }) {
   const t = useKitTranslations();
   const [state, dispatch] = React.useReducer(sortBinsReducer, undefined, () => createSortBinsState());
-  const [status, setStatus] = React.useState("");
   React.useEffect(() => {
     onAssignmentsChange?.(state.assignments);
   }, [onAssignmentsChange, state.assignments]);
-  const place = (binId: string) => {
-    dispatch({ type: "place", binId });
-    setStatus("");
-  };
-  const check = () => {
-    const correct = sortBinsAnswerCorrect(state.assignments, acceptedAssignments);
-    setStatus(correct ? "" : t("tryAgain"));
-    onCheck?.(correct, state.assignments);
-  };
+  const place = (binId: string) => dispatch({ type: "place", binId });
   const size = NATIVE_TOKENS.register[register];
   return (
     <View style={{ gap: size.gap }} accessibilityLabel={t("sortBins")}>
@@ -72,12 +58,6 @@ export function SortBinsNative({
           </View>
         ))}
       </View>
-      {showCheck ? (
-        <>
-          <KitNativeButton register={register} label={t("check")} testID="workbench-sort-check" onPress={check} />
-          <Text accessibilityLiveRegion="polite">{status}</Text>
-        </>
-      ) : null}
     </View>
   );
 }

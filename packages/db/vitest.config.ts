@@ -19,7 +19,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: "db",
-          include: ["src/__tests__/**/*.test.ts"],
+          include: ["src/__tests__/**/*.test.ts", "src/whole-learner-policy/__tests__/**/*.test.ts"],
           exclude: [SCHEMA_ROUND_TRIP],
           sequence: { groupOrder: 0 },
         },

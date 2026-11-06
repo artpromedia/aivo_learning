@@ -60,6 +60,25 @@ test("isPermission validates delegated-grant permission strings against the regi
   }
 });
 
+test("whole_learner_policy:approve is a registry permission granted per user and held by NO role bundle", () => {
+  assert.equal(Permission.WholeLearnerPolicyApprove, "whole_learner_policy:approve");
+  assert.ok(allPermissions.includes(Permission.WholeLearnerPolicyApprove));
+  // Grantable through delegated admin grants (isPermission validates grant rows).
+  assert.equal(isPermission("whole_learner_policy:approve"), true);
+  // The second person of the two-person rule is never implied by a role —
+  // not DISTRICT_ADMIN (who proposes), not SECURITY's compliance:manage,
+  // not any platform seat; only the PLATFORM_ADMIN wildcard reaches it.
+  for (const role of allRoles) {
+    const held = rolePermissions[role].includes(Permission.WholeLearnerPolicyApprove);
+    assert.equal(held, false, `${role} must not bundle whole_learner_policy:approve`);
+    assert.equal(
+      hasPermission(role, Permission.WholeLearnerPolicyApprove),
+      role === Role.PLATFORM_ADMIN,
+      `${role} holds whole_learner_policy:approve only through the wildcard`,
+    );
+  }
+});
+
 test("internal staff are least-privilege and do not inherit staff provisioning", () => {
   const support = permissionsForRole(Role.SUPPORT);
   assert.ok(support.includes(Permission.SupportRead));

@@ -30,7 +30,7 @@ appId: com.aivo.mobile
 - runFlow:
     when:
       platform: iOS
-      visible: "Open in .*AIVO.*"
+      visible: "Open in .*(AIVO|Aivo) Learning.*"
     commands:
       - tapOn: "Cancel"
 # The splash auto-advances; open the legacy door and wait for the sign-in

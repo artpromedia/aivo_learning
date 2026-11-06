@@ -730,6 +730,15 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // Whole-learner IEP/504 topic exclusions (0384): read by the BH-09 resolver,
+  // no writer in this wave — the owner classifies it when iep-svc starts
+  // writing it. Sorted by table name: "learner_we" < "learner_wh".
+  [
+    "learnerWholeLearnerExclusions",
+    "learner_whole_learner_exclusions",
+    ["learner_id"],
+    "review_required",
+  ],
   [
     "learningCorrectionImpactRecords",
     "learning_correction_impact_records",

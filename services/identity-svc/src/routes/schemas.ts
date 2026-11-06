@@ -617,12 +617,35 @@ export const getDistrictSettingsSchema = {
   response: { 200: passthroughObject },
 } as const;
 
+/**
+ * `{ error: <string> }` (the service's flat shape) OR `{ error: { code, … } }`
+ * (the nested envelope typed `policy.*` errors use, plan §5). `error` stays
+ * required either way; `errorResponse` alone would serialise a nested error
+ * to "[object Object]".
+ */
+const flatOrNestedErrorResponse = {
+  type: "object",
+  required: ["error"],
+  additionalProperties: true,
+  properties: {
+    error: { anyOf: [{ type: "string" }, { type: "object", additionalProperties: true }] },
+  },
+} as const;
+
 export const updateDistrictSettingsSchema = {
   tags: ["Identity"],
   operationId: "updateDistrictSettings",
   summary: "PUT /api/district/settings",
   body: passthroughObject,
-  response: { 200: passthroughObject, 400: errorResponse },
+  // 400/422 carry the nested `policy.invalid_jurisdiction` /
+  // `policy.jurisdiction_mismatch` envelope for the jurisdiction section;
+  // 403 is the flat `platform_governed_flag` / STEP_UP_REQUIRED shape.
+  response: {
+    200: passthroughObject,
+    400: flatOrNestedErrorResponse,
+    403: flatOrNestedErrorResponse,
+    422: flatOrNestedErrorResponse,
+  },
 } as const;
 
 export const getDistrictSsoSchema = {
@@ -1018,4 +1041,141 @@ export const testSeedIepAuthoringFixtureSchema = {
   summary: "POST /api/__test__/seed-iep-authoring-fixture",
   body: passthroughObject,
   response: { 200: passthroughObject, 404: errorResponse },
+} as const;
+
+// ── Whole-learner (health & SEL) district policy — plan WP1 ────────────────
+// Typed `policy.*` errors use the NESTED envelope `{ error: { code, … } }`
+// the web transport recognises with `contractErrors: true`, so every 4xx is
+// a passthrough object (the flat `errorResponse` would serialise the nested
+// error to a string). STEP_UP_REQUIRED (403) stays flat.
+
+export const getDistrictWholeLearnerPolicySchema = {
+  tags: ["Identity"],
+  operationId: "getDistrictWholeLearnerPolicy",
+  summary: "GET /api/district/whole-learner/policy",
+  response: { 200: passthroughObject },
+} as const;
+
+export const getDistrictWholeLearnerPolicyHistorySchema = {
+  tags: ["Identity"],
+  operationId: "getDistrictWholeLearnerPolicyHistory",
+  summary: "GET /api/district/whole-learner/policy/history",
+  response: { 200: passthroughObject },
+} as const;
+
+export const postDistrictWholeLearnerPolicyProposalSchema = {
+  tags: ["Identity"],
+  operationId: "postDistrictWholeLearnerPolicyProposal",
+  summary: "POST /api/district/whole-learner/policy/proposals",
+  body: passthroughObject,
+  response: {
+    201: passthroughObject,
+    400: passthroughObject,
+    403: passthroughObject,
+    409: passthroughObject,
+    422: passthroughObject,
+  },
+} as const;
+
+export const postDistrictWholeLearnerPolicyDecisionSchema = {
+  tags: ["Identity"],
+  operationId: "postDistrictWholeLearnerPolicyDecision",
+  summary: "POST /api/district/whole-learner/policy/proposals/:id/{approve|reject}",
+  body: passthroughObject,
+  response: {
+    200: passthroughObject,
+    400: passthroughObject,
+    403: passthroughObject,
+    404: passthroughObject,
+    409: passthroughObject,
+  },
+} as const;
+
+export const postDistrictWholeLearnerPolicyRevokeSchema = {
+  tags: ["Identity"],
+  operationId: "postDistrictWholeLearnerPolicyRevoke",
+  summary: "POST /api/district/whole-learner/policy/revoke",
+  body: passthroughObject,
+  response: { 200: passthroughObject, 403: passthroughObject, 409: passthroughObject },
+} as const;
+
+// ── Whole-learner policy packs — platform lifecycle (plan WP5) ─────────────
+
+export const getAdminWholeLearnerPacksSchema = {
+  tags: ["Identity"],
+  operationId: "getAdminWholeLearnerPacks",
+  summary: "GET /api/admin/whole-learner/packs",
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      jurisdiction: { type: "string" },
+      layer: { type: "string" },
+      state: { type: "string" },
+    },
+  },
+  response: { 200: passthroughObject, 400: passthroughObject },
+} as const;
+
+export const getAdminWholeLearnerPackByIdSchema = {
+  tags: ["Identity"],
+  operationId: "getAdminWholeLearnerPackById",
+  summary: "GET /api/admin/whole-learner/packs/:id",
+  response: { 200: passthroughObject, 404: passthroughObject },
+} as const;
+
+export const postAdminWholeLearnerPackImportSchema = {
+  tags: ["Identity"],
+  operationId: "postAdminWholeLearnerPackImport",
+  summary: "POST /api/admin/whole-learner/packs/import",
+  body: passthroughObject,
+  response: {
+    201: passthroughObject,
+    400: passthroughObject,
+    403: passthroughObject,
+    409: passthroughObject,
+    422: passthroughObject,
+  },
+} as const;
+
+export const postAdminWholeLearnerPackLegalReviewSchema = {
+  tags: ["Identity"],
+  operationId: "postAdminWholeLearnerPackLegalReview",
+  summary: "POST /api/admin/whole-learner/packs/:id/legal-review",
+  body: passthroughObject,
+  response: {
+    200: passthroughObject,
+    400: passthroughObject,
+    403: passthroughObject,
+    404: passthroughObject,
+    409: passthroughObject,
+  },
+} as const;
+
+export const postAdminWholeLearnerPackActivateSchema = {
+  tags: ["Identity"],
+  operationId: "postAdminWholeLearnerPackActivate",
+  summary: "POST /api/admin/whole-learner/packs/:id/activate",
+  body: passthroughObject,
+  response: {
+    200: passthroughObject,
+    403: passthroughObject,
+    404: passthroughObject,
+    409: passthroughObject,
+    422: passthroughObject,
+  },
+} as const;
+
+export const postAdminWholeLearnerPackRollbackSchema = {
+  tags: ["Identity"],
+  operationId: "postAdminWholeLearnerPackRollback",
+  summary: "POST /api/admin/whole-learner/packs/:id/rollback",
+  body: passthroughObject,
+  response: {
+    200: passthroughObject,
+    400: passthroughObject,
+    403: passthroughObject,
+    404: passthroughObject,
+    409: passthroughObject,
+  },
 } as const;

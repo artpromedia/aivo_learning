@@ -564,6 +564,33 @@ export const SESSION_NOTE_CONTRIBUTE: LearnerReadPolicy = {
   allowTeacher: false,
 };
 
+/**
+ * Whole-learner (health & SEL) district policy — the parent's per-topic
+ * consent view and the PPRA inspection of instruments and materials
+ * (docs/redesign/whole-learner-district-policy.md §4, §6; family-svc
+ * `routes/whole-learner-consents.ts`). Consent is a guardian decision: only
+ * the learner's guardian (the `owner` fast path — learners.parent_id or an
+ * ACCEPTED co-parent seat / guardian grant) or the learner themself (`self`,
+ * the rights-transferred student path) may read it. No caregiver or
+ * therapist action key authorizes a consent read, and a live teacher
+ * relationship never does — `actions` is empty on purpose so the grant
+ * resolver can never allow it.
+ */
+export const WHOLE_LEARNER_CONSENT_READ: LearnerReadPolicy = {
+  actions: [],
+  allowTeacher: false,
+};
+
+/**
+ * Deciding a whole-learner consent (grant / revoke per topic). A FRESH
+ * object with the same gate as the read: the route additionally requires the
+ * decision's `via` to be `owner` or `self` before it writes the ledger.
+ */
+export const WHOLE_LEARNER_CONSENT_WRITE: LearnerReadPolicy = {
+  actions: [],
+  allowTeacher: false,
+};
+
 /** Least → most specific denial reason (see `authorizeLearnerRead`). */
 const DENY_SPECIFICITY: readonly PolicyDenyReason[] = [
   "policy.denied_no_grant",

@@ -65,7 +65,7 @@ describe("EngagementOutcomesPanel", () => {
     expect(screen.getByText("30-day return (full enrolled cohort)")).toBeTruthy();
     expect(screen.getByText("completed lesson records")).toBeTruthy();
     expect(screen.getByText("Attendance (proxy)")).toBeTruthy();
-    expect(screen.getAllByText("Abandonment and intervention outcomes aren't available yet")).toHaveLength(1);
+    expect(screen.getAllByText("Abandonment and intervention outcomes are unavailable")).toHaveLength(1);
     expect(screen.queryByText(/active time/i)).toBeNull();
   });
 
@@ -86,7 +86,7 @@ describe("EngagementOutcomesPanel", () => {
     render(<EngagementOutcomesPanel />);
 
     expect(await screen.findByText("You don't have access to engagement reporting")).toBeTruthy();
-    expect(screen.getByText("Abandonment and intervention outcomes aren't available yet")).toBeTruthy();
+    expect(screen.getByText("Abandonment and intervention outcomes are unavailable")).toBeTruthy();
     expect(screen.queryByText("Engagement report isn't available right now")).toBeNull();
   });
 
@@ -98,7 +98,7 @@ describe("EngagementOutcomesPanel", () => {
     render(<EngagementOutcomesPanel />);
 
     expect(await screen.findAllByText("You don't have access to engagement reporting")).toHaveLength(1);
-    expect(screen.queryByText("Abandonment and intervention outcomes aren't available yet")).toBeNull();
+    expect(screen.queryByText("Abandonment and intervention outcomes are unavailable")).toBeNull();
   });
 
   it("renders reviewed intervention outcomes and both server-provided bases", async () => {

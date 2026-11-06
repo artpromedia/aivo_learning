@@ -201,7 +201,7 @@ test("Privacy renders learner consent actions after a successful roster read", a
   expect(screen.getByRole("button", { name: "Revoke: Ada Lovelace" })).toBeTruthy();
 });
 
-test("Privacy says sensitive topics stay off while topic consent isn't live, with no topic controls", async () => {
+test("Privacy hides the sensitive-topic consent section until the policy routes ship", async () => {
   mockLearnerRead = {
     status: "success",
     data: [{ id: "learner-1", firstName: "Ada", lastName: "Lovelace", gradeBand: "g35" }],
@@ -209,7 +209,8 @@ test("Privacy says sensitive topics stay off while topic consent isn't live, wit
   };
   mockSessionRead = { status: "success", data: [], reload: jest.fn() };
   render(<Privacy />);
-  expect(await screen.findByTestId("wl-not-live-learner-1")).toBeTruthy();
-  expect(screen.getByText(/sensitive topics stay off for Ada Lovelace/)).toBeTruthy();
+  expect(await screen.findByText("Ada Lovelace")).toBeTruthy();
+  expect(screen.queryByTestId("wl-consent-learner-1")).toBeNull();
+  expect(screen.queryByText(/sensitive topics stay off/)).toBeNull();
   expect(screen.queryByRole("button", { name: /^Allow: / })).toBeNull();
 });

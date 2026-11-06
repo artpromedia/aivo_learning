@@ -15,6 +15,7 @@ import { AccessibilityInfo, AppState, findNodeHandle, Modal, Platform, Pressable
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/lesson-shell/client";
+import { isolateMathRuns } from "@aivo/lesson-shell/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 // C03: the shell renders the WIRE lesson (`projectLessonForClient`) — no
 // answer key, no scene scoring rule — so the client shapes are what
@@ -336,7 +337,7 @@ export function StepActivity(rawProps: StepActivityProps) {
 }
 
 function promptFor(step: Step, renderProfile: RenderProfile | null): string {
-  return (renderProfile?.simplifiedCopy && step.simplePrompt) || step.prompt;
+  return isolateMathRuns((renderProfile?.simplifiedCopy && step.simplePrompt) || step.prompt);
 }
 
 function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, onExit, explainerSlot, lessonGoal, curriculumSource, tutor }: StepActivityProps) {
@@ -597,13 +598,13 @@ function MoveCard(props: StepActivityProps) {
  * as numeric entry, unscored scenes as an acknowledgement, and the server
  * evaluates the same deterministic rule; nothing here invents pedagogy or
  * fabricates progress. Scenes whose manipulation needs the full Stage
- * (placement/echo/goal/values, the band interfaces) say so honestly and
- * still offer one way forward: an EMPTY submission, so the server ladder
- * runs truthfully (wrong #1 → hint, wrong #2 → solve-together → advance)
- * and the learner never earns unassisted credit for work this device
- * cannot render (A06). Authoring keeps those web-first for v1 (ADR-003).
+ * (placement/echo/goal/values, a band kind without a native renderer) say
+ * so honestly and offer Save & exit: nothing is submitted, so the learner is
+ * never scored for work this device cannot render (A06). Every seed scene
+ * has a native renderer (P7StepActivity.test.tsx proves it), so this is a
+ * guard for new content, not a lesson path.
  */
-function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, reveal, onAnswer, responseInterpretation }: StepActivityProps) {
+function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, reveal, onAnswer, onExit, responseInterpretation }: StepActivityProps) {
   const t = useTranslations("learner.lesson");
   const scene = step.scene;
   const answer = scene?.answer;
@@ -727,31 +728,25 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, reveal, o
     );
   }
 
-  // placement / echo / goal / values: the manipulation itself needs the full
-  // Stage. Say so, and let the one action submit an EMPTY scene response:
-  // the server scores it like any other attempt (wrong #1 reveals the hint
-  // and this same action submits again, wrong #2 reaches solve-together and
-  // advances). Run 33578612440 dead-ended here with no control at all; the
-  // interim fix submitted the scene's expected values, a fabricated pass,
-  // and the key it read is no longer on the wire (A06).
-  const submitEmpty = () => {
-    if (awaitingNext) return;
-    void onAnswer({ sceneResponse: {} }, "tap");
-  };
+  // placement / echo / goal / values (or a band kind with no native renderer):
+  // the manipulation needs the full Stage. Say so and offer Save & exit, so
+  // the learner resumes on a bigger screen. Nothing is submitted: an empty
+  // response would be scored wrong and dent mastery for work this device
+  // cannot render, and expected values are never on the wire (A06).
   return (
     <View style={s.card}>
       <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text>
       <Text style={s.smallStep}>{t("sceneNeedsStage")}</Text>
-      <ScanTarget onActivate={submitEmpty} label={t("next")} enabled={!awaitingNext} radius={RADIUS.md}>
+      <ScanTarget onActivate={onExit} label={t("saveAndExit")} enabled={!awaitingNext} radius={RADIUS.md}>
         <Pressable
-          onPress={submitEmpty}
+          onPress={onExit}
           disabled={awaitingNext}
           accessibilityRole="button"
           accessibilityState={{ disabled: awaitingNext }}
-          testID="lesson-scene-attest"
+          testID="lesson-scene-save-exit"
           style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
         >
-          <PrimaryCtaLabel label={t("next")} />
+          <PrimaryCtaLabel label={t("saveAndExit")} />
         </Pressable>
       </ScanTarget>
     </View>

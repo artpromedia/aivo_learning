@@ -4,6 +4,7 @@
  * response method the learner actually used. Nothing here judges the work.
  */
 import type { WordProblemResponse } from "@aivo/lesson-shell/client";
+import { normalizeDigits } from "@aivo/lesson-shell/client";
 
 export type WpWork = Partial<WordProblemResponse>;
 export type Bar = NonNullable<NonNullable<WordProblemResponse["represent"]>["bar"]>;
@@ -47,7 +48,9 @@ export const typedMethod = (w: WpWork): WordProblemResponse["method"] =>
 /** A typed number, or null for blank / not-a-number (never coerced to 0). */
 export const num = (v: string): number | null => {
   if (v.trim() === "") return null;
-  const n = Number(v);
+  let ascii = normalizeDigits(v.trim()).replace(/\u066b/g, ".");
+  if (!ascii.includes(".") && /^[+-]?\d+,\d+$/.test(ascii)) ascii = ascii.replace(",", ".");
+  const n = Number(ascii);
   return Number.isFinite(n) ? n : null;
 };
 

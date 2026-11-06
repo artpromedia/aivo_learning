@@ -46,6 +46,9 @@ import { configureStepUpReplayStore } from "./services/step-up.js";
 import { registerImpersonationRoutes } from "./routes/impersonation.js";
 import { buildImpersonationDeps } from "./lib/impersonation-wiring.js";
 import { registerDistrictRoutes } from "./routes/district.js";
+import { registerDistrictWholeLearnerPolicyRoutes } from "./routes/district-whole-learner-policy.js";
+import { registerAdminWholeLearnerPackRoutes } from "./routes/admin-whole-learner-packs.js";
+import { ensureWholeLearnerSeedPacks } from "./lib/whole-learner-packs.js";
 import { registerPublicBrandingRoutes } from "./routes/branding-public.js";
 import { registerDistrictAdminRoutes } from "./routes/district-admins.js";
 import { registerDistrictInvitationRoutes } from "./routes/district-invitations.js";
@@ -463,6 +466,9 @@ export async function buildApp() {
   registerInternalSalesTenantRoutes(app);
   await registerStepUpRoutes(app);
   await registerAdminRoutes(app);
+  // Whole-learner policy packs: the platform lifecycle (import / legal review /
+  // activate / rollback) counsel drives before any district can propose.
+  await registerAdminWholeLearnerPackRoutes(app);
   // Sprint 1 (district pilot): platform-admin "Provision pilot" orchestration.
   await registerPilotRoutes(app);
   // Sprint 9: secure impersonation ("View As") with hardened audit. The step-up gate
@@ -479,6 +485,9 @@ export async function buildApp() {
   // via the shared REQUIRE_DISTRICT_ADMIN_FLAG.
   registerDistrictTenantScope(app);
   await registerDistrictRoutes(app);
+  // Whole-learner (health & SEL) district policy: view, proposals, two-person
+  // approval, revoke. Inherits requireDistrictAdmin from the tenant-scope hook.
+  await registerDistrictWholeLearnerPolicyRoutes(app);
   await registerPublicBrandingRoutes(app);
   await registerDistrictAdminRoutes(app);
   await registerDistrictInvitationRoutes(app);
@@ -522,6 +531,17 @@ async function start() {
   const app = await buildApp();
   await bootstrapOpsAlerts({ service: "identity-svc", app, beforeExit: () => app.close() });
   await app.ready();
+  // Whole-learner policy packs shipped as DRAFT data (the US federal
+  // baseline): idempotent insert on (domain, jurisdiction, layer, version),
+  // like iep-svc's compliance-pack seed. Never approves or activates — counsel
+  // does that through /api/admin/whole-learner/packs. A failed seed is logged
+  // and never blocks boot; the next boot retries.
+  try {
+    const seeded = await ensureWholeLearnerSeedPacks((app as any).db);
+    logger.info({ inserted: seeded.inserted, packs: seeded.packIds.length }, "whole-learner policy packs seeded (draft)");
+  } catch (err) {
+    logger.warn({ err: err instanceof Error ? err.message : String(err) }, "whole-learner policy pack seed skipped");
+  }
   // Boot-time fail-closed coverage: walk the registered route tree
   // and verify every /api/district/* path is reachable through the
   // tenant-scope hook. We can't introspect Fastify hooks directly, so
