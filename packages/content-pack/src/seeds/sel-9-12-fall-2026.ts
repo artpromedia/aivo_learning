@@ -53,6 +53,8 @@ function accessible(
   [standard, supported, lowVerbal, nonVerbal, facilitator]: Directions,
 ): Activity {
   const prompt = (task: string) => `${PARTICIPATION}\n\n${facts}\n\n${task}`;
+  const teachingFacts = activity.type === "narration" ? `${facts}\n\n${standard}` : facts;
+  const adaptedPrompt = (cue: string) => `${PARTICIPATION}\n\n${teachingFacts}\n\n${cue}`;
   return {
     ...activity,
     tags: [`context:${setting}`],
@@ -60,10 +62,10 @@ function accessible(
     adaptations: {
       functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
       variants: {
-        SUPPORTED: { prompt: prompt(supported), responseMode: "selection", supports: ["show one decision at a time", "keep the evidence visible"] },
-        LOW_VERBAL: { prompt: prompt(lowVerbal), responseMode: "selection", supports: ["offer concise cue cards", "accept a nonspoken choice"] },
-        NON_VERBAL: { prompt: prompt(nonVerbal), responseMode: "selection", supports: ["fixed choice locations", "use the agreed point, gaze or switch signal"] },
-        PRE_SYMBOLIC: { prompt: prompt(`Facilitator: ${facilitator}`), responseMode: "selection", supports: ["large one-piece tactile cards", "allow the learner to stop or replay before deciding"] },
+        SUPPORTED: { prompt: adaptedPrompt(supported), responseMode: "selection", supports: ["show one decision at a time", "keep the evidence visible"] },
+        LOW_VERBAL: { prompt: adaptedPrompt(lowVerbal), responseMode: "selection", supports: ["offer concise cue cards", "accept a nonspoken choice"] },
+        NON_VERBAL: { prompt: adaptedPrompt(nonVerbal), responseMode: "selection", supports: ["fixed choice locations", "use the agreed point, gaze or switch signal"] },
+        PRE_SYMBOLIC: { prompt: adaptedPrompt(`Facilitator: ${facilitator}`), responseMode: "selection", supports: ["large one-piece tactile cards", "allow the learner to stop or replay before deciding"] },
       },
     },
   };
@@ -126,6 +128,16 @@ const draft: Omit<ContentPack, "review"> = {
       "Both cost under $60. Room has ramp and fits 17. Courtyard misses the route.",
       "Follow the model as each requirement is paired with a fact. The room meets the ramp, budget and capacity checks.",
       "Use large labeled price, ramp and capacity cards. Model matching all three requirements to the room card, then show the missing route on the courtyard card.",
+    ]),
+    accessible({
+      id: "sel-912-options-worked", title: "Work through requirements before comparing preferences", skillId: OPTIONS,
+      type: "narration", phase: "guided_practice", difficulty: "intro", assetRefs: ["option-review"],
+    }, CLUB, "Separate worked case. A design club needs an indoor table for eight members and can spend $25. A bright outdoor patio is free and seats ten. An indoor room costs $20 and seats eight. An indoor lounge costs $30 and seats twelve.", [
+      "First mark indoor space, eight seats, and the $25 ceiling as requirements. The patio fails the indoor requirement even though it is free. The lounge fails the budget even though it has extra seats. The room passes all three, leaving $5. Choose the room, then record the tradeoff: the group gives up the patio's brightness and extra space to keep every agreed requirement. A preference cannot compensate for a failed requirement.",
+      "Follow each requirement to a specific fact and rejected option. Then review why the remaining room works despite its tradeoff.",
+      "Check indoor, seats, and budget. Follow each rejection and the room's $5 margin.",
+      "Follow the complete worked comparison on three fixed requirement panels. Indicate one rejection or tradeoff to revisit.",
+      "Read the full worked explanation. Model matching each option to three large requirement cards, showing its pass or failure and the remaining room's stated tradeoff.",
     ]),
     accessible({
       id: "sel-912-options-guided", title: "Check cost and access together", skillId: OPTIONS,
@@ -215,6 +227,16 @@ const draft: Omit<ContentPack, "review"> = {
       "Use two large role cards and a shared calendar card. Model placing both contributions before the Thursday review point.",
     ]),
     accessible({
+      id: "sel-912-team-worked", title: "Work through a shared handoff and review", skillId: COLLABORATION,
+      type: "narration", phase: "guided_practice", difficulty: "intro", assetRefs: ["team-record"],
+    }, CLASSROOM, "Separate worked case. A group must submit a display on Friday. Noor can take measurements Tuesday. Pat can draw from written measurements Wednesday. Both can use a shared text draft Thursday. A live Tuesday call would exclude Pat.", [
+      "Begin by asking both people to confirm the contributions they can make. Agree that Noor records and shares measurements Tuesday and Pat draws Wednesday. Add a Thursday shared-text review so both can correct the same version before Friday. This handoff connects different schedules without dropping either contribution. If the text link fails, send a readable copy and confirm both can comment before keeping the review time. The plan includes roles, an accessible handoff, and a way to repair it.",
+      "Follow the request for agreement, Tuesday-to-Wednesday handoff, and joint Thursday check. Review why the live call would miss a contribution.",
+      "Confirm roles. Share measurements. Build the drawing. Review together in usable text before Friday.",
+      "Follow both contributions into the same final draft and the access check. Indicate a handoff or repair to revisit.",
+      "Read the full model and use large role, date, and draft cards. Model asking both people, passing the written measurements, and checking the shared version before the deadline.",
+    ]),
+    accessible({
       id: "sel-912-team-guided", title: "Keep two contributions in the plan", skillId: COLLABORATION,
       type: "multiple_choice", phase: "guided_practice", difficulty: "core", assetRefs: ["team-record"], choices: choices(1, "Voice call only", "Write then review", "One person works"),
     }, CLASSROOM, "Dana can draft in writing today. Jo can review tomorrow and prefers written notes. A short script is due Friday. Write then review means Dana writes today, Jo adds written notes tomorrow, and both confirm changes in the shared draft. Voice call only requires a live call today. One person works assigns everything to Dana.", [
@@ -297,6 +319,16 @@ const draft: Omit<ContentPack, "review"> = {
       "One room gets the notice. More students there sign up. Check who saw it.",
       "Compare both group cards and their access to the notice. Follow the model from the rule to possible exposure.",
       "Use two group markers and one notice card. Model placing the notice where only one group regularly goes. Read both counts and distinguish the possible barrier from individual motives.",
+    ]),
+    accessible({
+      id: "sel-912-systems-worked", title: "Work through a rule-to-opportunity explanation", skillId: SYSTEMS,
+      type: "narration", phase: "guided_practice", difficulty: "intro", assetRefs: ["opportunity-chain"],
+    }, CLASSROOM, "Separate worked case. Ten students receive a club notice through an account they can open. Another ten are required to use accounts that are not active yet. Six of the first group and two of the second group sign up. The club can also send the same notice on paper.", [
+      "Start with the account rule, not a judgment about the students. Trace the mechanism: an inactive account can block the notice, which can block a chance to sign up. With equal groups, 6 of 10 and 2 of 10 show different observed participation. They do not show any individual's interest or effort. Propose sending the same paper notice and checking who receives it before interpreting the sign-up difference as preference. This checks the possible access barrier while keeping the claim limited to the evidence.",
+      "Follow the rule, possible blocked notice, and sign-up opportunity. Separate the observed counts from a claim about motives.",
+      "Inactive accounts may block notice access. Follow the evidence and the paper-notice check before inferring interest.",
+      "Follow the full rule-to-notice-to-opportunity chain. Indicate the evidence or limitation you want to review.",
+      "Read the entire worked explanation. Use two large ten-place group panels and an account-access marker. Model the possible barrier and the paper check while stating that motives remain unknown.",
     ]),
     accessible({
       id: "sel-912-systems-guided", title: "Connect a schedule to participation", skillId: SYSTEMS,
@@ -382,6 +414,16 @@ const draft: Omit<ContentPack, "review"> = {
       "Try large print and text for one week. Ask if visitors found the schedule.",
       "Track the action, access choice and review day. The model keeps visitor feedback optional.",
       "Use large sign and text cards and a one-week timeline. Model placing both, then show a separate optional feedback card.",
+    ]),
+    accessible({
+      id: "sel-912-civic-worked", title: "Work through a small trial and a review decision", skillId: CIVIC,
+      type: "narration", phase: "guided_practice", difficulty: "intro", assetRefs: ["pilot-record"],
+    }, COMMUNITY, "Separate worked case. A youth center manager approves a one-week trial of clearer signs to a quiet room. A volunteer team can place one large-print sign and a text version on the center's page. The manager will review the trial with them Friday. Visitors may answer an anonymous optional question about whether they found the room.", [
+      "Agree on the action and owner first: volunteers prepare the two versions and the manager approves placement. Ask the same optional question before and during the trial, ‘Did you find the quiet room without asking for directions?’ Suppose 2 of 5 respondents say yes before and 4 of 5 during the trial. That is an improvement among these small samples, not proof that every visitor benefited or that the signs alone caused the change. At Friday's review, keep useful features, ask about remaining barriers, and choose a revision with the manager. The measure fits the goal because it checks finding the room, rather than counting sign colors.",
+      "Follow permission, assigned action, the goal-linked question, and the Friday review. Compare the two small samples without overgeneralizing.",
+      "Approve the trial. Ask the finding-the-room question. Review 2 of 5 and 4 of 5, keep limits, and revise.",
+      "Follow the trial and its exact feedback question through the review decision. Indicate the goal, sample limit, or next step to hear again.",
+      "Read the complete worked trial. Model permission, two sign formats, optional anonymous feedback, and Friday review on large fixed panels. Use two five-place sample strips and explain the limit before showing the revision decision.",
     ]),
     accessible({
       id: "sel-912-civic-guided", title: "Plan feedback that fits the goal", skillId: CIVIC,
