@@ -42,7 +42,8 @@
  * with chunked, modeled steps); LOW_VERBAL answers by single word, tap or
  * pointing; NON_VERBAL answers every item by tap, drag or pointing;
  * PRE_SYMBOLIC learners work through facilitator-mediated, age-respectful
- * real-material routines (sun-warmed ceramic tiles, sealed water bottles,
+ * real-material routines (window-warmed ceramic tiles that must read
+ * 40 °C or less on a thermometer before any touch, sealed water bottles,
  * cold cans with and without a foam sleeve, thermometer-checked warm
  * water) whose observed choices evidence the same warmer/cooler,
  * more-matter/less-change ideas. Inline-SVG assets are checksum-verified
@@ -51,15 +52,15 @@
 import type { ContentPack } from "../types.js";
 import { sealAuthoredPack } from "../digest.js";
 
-const SURFACE_TEMPS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 150'><g font-family='sans-serif' font-size='9' fill='#222'><text x='150' y='13' text-anchor='middle' font-weight='bold'>Green Team data · Surface temperature (°C) · Sept 12</text><rect x='4' y='20' width='292' height='18' fill='#dde8f3'/><rect x='4' y='56' width='292' height='18' fill='#f3f6f9'/><rect x='4' y='92' width='292' height='18' fill='#f3f6f9'/><rect x='4' y='20' width='292' height='108' fill='none' stroke='#8899aa'/><text x='8' y='32' font-weight='bold'>Surface</text><g text-anchor='middle' font-weight='bold'><text x='150' y='32'>9 am</text><text x='190' y='32'>11 am</text><text x='230' y='32'>1 pm</text><text x='270' y='32'>3 pm</text></g><text x='8' y='50'>Sunny blacktop court</text><text x='8' y='68'>White court line (painted)</text><text x='8' y='86'>Shaded blacktop (trees)</text><text x='8' y='104'>Grass field</text><text x='8' y='122'>Air, 1.5 m above ground</text><g text-anchor='middle'><text x='150' y='50'>32</text><text x='190' y='50'>43</text><text x='230' y='50'>52</text><text x='270' y='50'>49</text><text x='150' y='68'>28</text><text x='190' y='68'>34</text><text x='230' y='68'>38</text><text x='270' y='68'>37</text><text x='150' y='86'>27</text><text x='190' y='86'>30</text><text x='230' y='86'>34</text><text x='270' y='86'>33</text><text x='150' y='104'>26</text><text x='190' y='104'>29</text><text x='230' y='104'>32</text><text x='270' y='104'>31</text><text x='150' y='122'>24</text><text x='190' y='122'>28</text><text x='230' y='122'>31</text><text x='270' y='122'>31</text></g><text x='150' y='143' text-anchor='middle' font-size='8' fill='#555'>Infrared thermometer; each cell is the average of 3 readings</text></g></svg>`;
+const SURFACE_TEMPS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 150'><g font-family='sans-serif' font-size='9' fill='#222'><text x='150' y='13' text-anchor='middle' font-weight='bold'>Green Team data · Surface temperature (°C) · Sept 12</text><rect x='4' y='20' width='292' height='18' fill='#dde8f3'/><rect x='4' y='56' width='292' height='18' fill='#f3f6f9'/><rect x='4' y='92' width='292' height='18' fill='#f3f6f9'/><rect x='4' y='20' width='292' height='108' fill='none' stroke='#8899aa'/><text x='8' y='32' font-weight='bold'>Surface</text><g text-anchor='middle' font-weight='bold'><text x='150' y='32'>9 am</text><text x='190' y='32'>11 am</text><text x='230' y='32'>1 pm</text><text x='270' y='32'>3 pm</text></g><text x='8' y='50'>Sunny blacktop court</text><text x='8' y='68'>White court line (painted)</text><text x='8' y='86'>Shaded blacktop (trees)</text><text x='8' y='104'>Grass field</text><text x='8' y='122'>Air, 1.5 m above ground</text><g text-anchor='middle'><text x='150' y='50'>32</text><text x='190' y='50'>43</text><text x='230' y='50'>52</text><text x='270' y='50'>49</text><text x='150' y='68'>28</text><text x='190' y='68'>34</text><text x='230' y='68'>38</text><text x='270' y='68'>37</text><text x='150' y='86'>27</text><text x='190' y='86'>30</text><text x='230' y='86'>34</text><text x='270' y='86'>33</text><text x='150' y='104'>26</text><text x='190' y='104'>29</text><text x='230' y='104'>32</text><text x='270' y='104'>31</text><text x='150' y='122'>24</text><text x='190' y='122'>28</text><text x='230' y='122'>31</text><text x='270' y='122'>31</text></g><text x='150' y='143' text-anchor='middle' font-size='7.5' fill='#555'>Surfaces: infrared thermometer, avg of 3 readings · Air: shaded air thermometer</text></g></svg>`;
 
-const LAB_SETUP_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 165'><g font-family='sans-serif' font-size='8' fill='#222'><text x='150' y='11' text-anchor='middle' font-weight='bold' font-size='9'>Lab model: the lamp is the sun, the sand is the court</text><g stroke='#555' stroke-width='3'><line x1='20' y1='20' x2='20' y2='112'/><line x1='170' y1='20' x2='170' y2='112'/><line x1='20' y1='24' x2='62' y2='24'/><line x1='170' y1='24' x2='212' y2='24'/></g><polygon points='52,24 72,24 80,40 44,40' fill='#777'/><polygon points='202,24 222,24 230,40 194,40' fill='#777'/><circle cx='62' cy='42' r='6' fill='#ffd84d'/><circle cx='212' cy='42' r='6' fill='#ffd84d'/><g stroke='#e0a800' stroke-dasharray='3 3'><line x1='56' y1='48' x2='40' y2='94'/><line x1='62' y1='48' x2='62' y2='94'/><line x1='68' y1='48' x2='84' y2='94'/><line x1='206' y1='48' x2='190' y2='88'/><line x1='212' y1='48' x2='212' y2='88'/><line x1='218' y1='48' x2='234' y2='88'/></g><rect x='32' y='94' width='60' height='18' fill='none' stroke='#333' stroke-width='2'/><rect x='33' y='102' width='58' height='9' fill='#4a3b2a'/><rect x='182' y='88' width='60' height='24' fill='none' stroke='#333' stroke-width='2'/><rect x='183' y='94' width='58' height='17' fill='#4a3b2a'/><line x1='86' y1='106' x2='100' y2='84' stroke='#c0392b' stroke-width='2'/><line x1='236' y1='102' x2='250' y2='80' stroke='#c0392b' stroke-width='2'/><text x='102' y='82'>probe</text><text x='252' y='78'>probe</text><g stroke='#333'><line x1='108' y1='42' x2='108' y2='70'/><line x1='104' y1='42' x2='112' y2='42'/></g><text x='112' y='58'>30 cm</text><text x='62' y='124' text-anchor='middle'>Tray A: 100 g dark sand</text><text x='212' y='124' text-anchor='middle'>Tray B: 200 g dark sand</text><text x='150' y='136' text-anchor='middle'>Same 60 W lamp, height, tray size, start temp · 10 min</text><rect x='4' y='141' width='292' height='22' rx='3' fill='#fdecea' stroke='#c0392b'/><text x='150' y='150' text-anchor='middle' font-size='7.5'>SAFETY: goggles · never touch bulb or shade · cords away from water</text><text x='150' y='159' text-anchor='middle' font-size='7.5'>clamp lamp to stand · off and cool 10 min before moving · wash hands</text></g></svg>`;
+const LAB_SETUP_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 186'><g font-family='sans-serif' font-size='8' fill='#222'><text x='150' y='11' text-anchor='middle' font-weight='bold' font-size='9'>Lab model: the lamp is the sun, the sand is the court</text><g stroke='#555' stroke-width='3'><line x1='20' y1='14' x2='20' y2='112'/><line x1='170' y1='14' x2='170' y2='112'/><line x1='20' y1='24' x2='62' y2='24'/><line x1='170' y1='17' x2='212' y2='17'/></g><polygon points='52,24 72,24 80,40 44,40' fill='#777'/><polygon points='202,17 222,17 230,33 194,33' fill='#777'/><circle cx='62' cy='42' r='6' fill='#ffd84d'/><circle cx='212' cy='35' r='6' fill='#ffd84d'/><g stroke='#e0a800' stroke-dasharray='3 3'><line x1='56' y1='48' x2='40' y2='104'/><line x1='62' y1='48' x2='62' y2='104'/><line x1='68' y1='48' x2='84' y2='104'/><line x1='206' y1='41' x2='190' y2='97'/><line x1='212' y1='41' x2='212' y2='97'/><line x1='218' y1='41' x2='234' y2='97'/></g><rect x='32' y='92' width='60' height='20' fill='#e6e6e6' stroke='#555' stroke-width='2'/><rect x='33' y='104' width='58' height='7' fill='#4a3b2a'/><rect x='182' y='92' width='60' height='20' fill='#e6e6e6' stroke='#555' stroke-width='2'/><rect x='183' y='97' width='58' height='14' fill='#4a3b2a'/><line x1='76' y1='100' x2='76' y2='110' stroke='#c0392b' stroke-width='2'/><line x1='226' y1='93' x2='226' y2='110' stroke='#c0392b' stroke-width='2'/><g stroke='#333'><line x1='104' y1='48' x2='104' y2='104'/><line x1='100' y1='48' x2='108' y2='48'/><line x1='100' y1='104' x2='108' y2='104'/><line x1='254' y1='41' x2='254' y2='97'/><line x1='250' y1='41' x2='258' y2='41'/><line x1='250' y1='97' x2='258' y2='97'/></g><text x='108' y='79'>30 cm</text><text x='258' y='72'>30 cm</text><text x='62' y='124' text-anchor='middle'>Tray A: 100 g dark sand</text><text x='212' y='124' text-anchor='middle'>Tray B: 200 g dark sand</text><text x='150' y='135' text-anchor='middle'>Same-size metal trays · same 60 W bulb · 30 cm from bulb to sand</text><text x='150' y='145' text-anchor='middle'>Same start temperature · 10 min · red line = temperature probe</text><rect x='4' y='150' width='292' height='33' rx='3' fill='#fdecea' stroke='#c0392b'/><g text-anchor='middle' font-size='7.5'><text x='150' y='159'>SAFETY: goggles · never touch bulb or shade · cords away from water</text><text x='150' y='169'>lamp clamped to stand · never leave a lit lamp unattended</text><text x='150' y='179'>keep paper away from bulb · cool 10 min before moving · wash hands</text></g></g></svg>`;
 
-const TRIAL_TABLE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 112'><g font-family='sans-serif' font-size='9' fill='#222'><text x='150' y='13' text-anchor='middle' font-weight='bold'>Temperature rise after 10 min under the lamp (°C)</text><rect x='4' y='20' width='292' height='18' fill='#dde8f3'/><rect x='4' y='56' width='292' height='18' fill='#f3f6f9'/><rect x='4' y='20' width='292' height='72' fill='none' stroke='#8899aa'/><line x1='246' y1='20' x2='246' y2='92' stroke='#8899aa'/><text x='8' y='32' font-weight='bold'>Tray</text><g text-anchor='middle' font-weight='bold'><text x='130' y='32'>Trial 1</text><text x='170' y='32'>Trial 2</text><text x='210' y='32'>Trial 3</text><text x='271' y='32'>Mean</text></g><text x='8' y='50'>100 g dark sand</text><text x='8' y='68'>200 g dark sand</text><text x='8' y='86'>100 g light sand</text><g text-anchor='middle'><text x='130' y='50'>12.0</text><text x='170' y='50'>11.6</text><text x='210' y='50'>12.4</text><text x='271' y='50'>12.0</text><text x='130' y='68'>6.2</text><text x='170' y='68'>5.8</text><text x='210' y='68'>9.9</text><text x='271' y='68'>7.3</text><text x='130' y='86'>7.1</text><text x='170' y='86'>6.8</text><text x='210' y='86'>7.4</text><text x='271' y='86'>7.1</text></g><text x='150' y='106' text-anchor='middle' font-size='7.5' fill='#555'>Every trial: 60 W lamp at 30 cm, same tray size, sand starts at 22 °C</text></g></svg>`;
+const TRIAL_TABLE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 112'><g font-family='sans-serif' font-size='9' fill='#222'><text x='150' y='13' text-anchor='middle' font-weight='bold'>Temperature rise after 10 min under the lamp (°C)</text><rect x='4' y='20' width='292' height='18' fill='#dde8f3'/><rect x='4' y='56' width='292' height='18' fill='#f3f6f9'/><rect x='4' y='20' width='292' height='72' fill='none' stroke='#8899aa'/><line x1='246' y1='20' x2='246' y2='92' stroke='#8899aa'/><text x='8' y='32' font-weight='bold'>Tray</text><g text-anchor='middle' font-weight='bold'><text x='130' y='32'>Trial 1</text><text x='170' y='32'>Trial 2</text><text x='210' y='32'>Trial 3</text><text x='271' y='32'>Mean</text></g><text x='8' y='50'>100 g dark sand</text><text x='8' y='68'>200 g dark sand</text><text x='8' y='86'>100 g light sand</text><g text-anchor='middle'><text x='130' y='50'>12.0</text><text x='170' y='50'>11.6</text><text x='210' y='50'>12.4</text><text x='271' y='50'>12.0</text><text x='130' y='68'>6.2</text><text x='170' y='68'>5.8</text><text x='210' y='68'>9.9</text><text x='271' y='68'>7.3</text><text x='130' y='86'>7.1</text><text x='170' y='86'>6.8</text><text x='210' y='86'>7.4</text><text x='271' y='86'>7.1</text></g><text x='150' y='106' text-anchor='middle' font-size='7.5' fill='#555'>Every trial: 60 W bulb 30 cm above the sand, same tray, sand starts at 22 °C</text></g></svg>`;
 
 const WARMING_GRAPH_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'><g font-family='sans-serif' font-size='8' fill='#222'><text x='160' y='12' text-anchor='middle' font-weight='bold' font-size='9'>Trial 1: sand temperature under the lamp</text><g stroke='#e3e3e3'><line x1='40' y1='26' x2='280' y2='26'/><line x1='40' y1='62' x2='280' y2='62'/><line x1='40' y1='98' x2='280' y2='98'/><line x1='40' y1='134' x2='280' y2='134'/></g><g stroke='#333'><line x1='40' y1='170' x2='280' y2='170'/><line x1='40' y1='26' x2='40' y2='170'/></g><g text-anchor='end'><text x='36' y='173'>20</text><text x='36' y='137'>24</text><text x='36' y='101'>28</text><text x='36' y='65'>32</text><text x='36' y='29'>36</text></g><g text-anchor='middle'><text x='40' y='181'>0</text><text x='88' y='181'>2</text><text x='136' y='181'>4</text><text x='184' y='181'>6</text><text x='232' y='181'>8</text><text x='280' y='181'>10</text><text x='160' y='194'>Time under lamp (min)</text></g><text x='10' y='98' text-anchor='middle' transform='rotate(-90 10 98)'>Sand temperature (°C)</text><polyline points='40,152 88,129.5 136,109.7 184,86.3 232,66.5 280,44' fill='none' stroke='#c0392b' stroke-width='2'/><polyline points='40,152 88,141.2 136,129.5 184,118.7 232,107 280,96.2' fill='none' stroke='#2a6fb0' stroke-width='2' stroke-dasharray='5 3'/><g fill='#c0392b'><circle cx='88' cy='129.5' r='3'/><circle cx='136' cy='109.7' r='3'/><circle cx='184' cy='86.3' r='3'/><circle cx='232' cy='66.5' r='3'/><circle cx='280' cy='44' r='3'/></g><g fill='#2a6fb0'><rect x='85' y='138.2' width='6' height='6'/><rect x='133' y='126.5' width='6' height='6'/><rect x='181' y='115.7' width='6' height='6'/><rect x='229' y='104' width='6' height='6'/><rect x='277' y='93.2' width='6' height='6'/></g><circle cx='40' cy='152' r='3' fill='#555'/><text x='252' y='40' fill='#c0392b'>34.0</text><text x='252' y='92' fill='#2a6fb0'>28.2</text><g font-size='7'><text x='190' y='73' fill='#c0392b'>29.3</text><text x='122' y='103' fill='#c0392b'>26.7</text><text x='190' y='128' fill='#2a6fb0'>25.7</text><text x='140' y='140' fill='#2a6fb0'>24.5</text></g><line x1='50' y1='34' x2='66' y2='34' stroke='#c0392b' stroke-width='2'/><text x='70' y='37'>100 g dark sand (circles)</text><line x1='50' y1='46' x2='66' y2='46' stroke='#2a6fb0' stroke-width='2' stroke-dasharray='5 3'/><text x='70' y='49'>200 g dark sand (squares)</text></g></svg>`;
 
-const BOTTLE_WRAP_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 165'><g font-family='sans-serif' font-size='8' fill='#222'><text x='150' y='12' text-anchor='middle' font-weight='bold' font-size='9'>Bottle wraps: water temperature after 60 min in sun</text><text x='150' y='23' text-anchor='middle' fill='#555'>Metal bottles, cold water started at 4 °C · mean of 3 bottles each</text><g stroke='#333'><line x1='36' y1='130' x2='290' y2='130'/><line x1='36' y1='34' x2='36' y2='130'/></g><g text-anchor='end'><text x='32' y='133'>0</text><text x='32' y='109'>4</text><text x='32' y='85'>8</text><text x='32' y='61'>12</text><text x='32' y='37'>16</text></g><text x='10' y='82' text-anchor='middle' transform='rotate(-90 10 82)'>Water temp (°C)</text><line x1='36' y1='106' x2='290' y2='106' stroke='#888' stroke-dasharray='4 3'/><text x='288' y='103' text-anchor='end' fill='#555'>start 4 °C</text><rect x='50' y='40' width='40' height='90' fill='#c0392b'/><rect x='110' y='64' width='40' height='66' fill='#e08e3c'/><rect x='170' y='88' width='40' height='42' fill='#3a8fd0'/><rect x='230' y='94' width='40' height='36' fill='#2a6f60'/><g text-anchor='middle' font-weight='bold'><text x='70' y='36'>15</text><text x='130' y='60'>11</text><text x='190' y='84'>7</text><text x='250' y='90'>6</text></g><g text-anchor='middle' font-size='7'><text x='70' y='142'>No wrap</text><text x='130' y='142'>Cotton sock (dry)</text><text x='190' y='142'>Foam sleeve</text><text x='250' y='142'>Foam + foil</text></g><text x='150' y='158' text-anchor='middle' fill='#555'>Taller bar = water warmed more</text></g></svg>`;
+const BOTTLE_WRAP_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 172'><g font-family='sans-serif' font-size='8' fill='#222'><text x='150' y='11' text-anchor='middle' font-weight='bold' font-size='9'>Bottle wraps: water temperature after 60 min in sun</text><text x='150' y='22' text-anchor='middle' fill='#555'>Metal bottles, cold water started at 4 °C · mean of 3 bottles each</text><g stroke='#333'><line x1='36' y1='130' x2='290' y2='130'/><line x1='36' y1='34' x2='36' y2='130'/></g><g text-anchor='end'><text x='32' y='133'>0</text><text x='32' y='109'>4</text><text x='32' y='85'>8</text><text x='32' y='61'>12</text><text x='32' y='37'>16</text></g><text x='10' y='82' text-anchor='middle' transform='rotate(-90 10 82)'>Water temp (°C)</text><line x1='36' y1='106' x2='290' y2='106' stroke='#888' stroke-dasharray='4 3'/><text x='288' y='103' text-anchor='end' fill='#555'>start 4 °C</text><rect x='50' y='40' width='40' height='90' fill='#c0392b'/><rect x='110' y='64' width='40' height='66' fill='#e08e3c'/><rect x='170' y='88' width='40' height='42' fill='#3a8fd0'/><rect x='230' y='94' width='40' height='36' fill='#2a6f60'/><g stroke='#111' stroke-width='1.5'><line x1='70' y1='35.2' x2='70' y2='44.8'/><line x1='65' y1='35.2' x2='75' y2='35.2'/><line x1='65' y1='44.8' x2='75' y2='44.8'/><line x1='130' y1='60.4' x2='130' y2='67.6'/><line x1='125' y1='60.4' x2='135' y2='60.4'/><line x1='125' y1='67.6' x2='135' y2='67.6'/><line x1='190' y1='85.6' x2='190' y2='90.4'/><line x1='185' y1='85.6' x2='195' y2='85.6'/><line x1='185' y1='90.4' x2='195' y2='90.4'/><line x1='250' y1='92.2' x2='250' y2='95.8'/><line x1='245' y1='92.2' x2='255' y2='92.2'/><line x1='245' y1='95.8' x2='255' y2='95.8'/></g><g text-anchor='middle' font-weight='bold'><text x='84' y='33'>15</text><text x='144' y='58'>11</text><text x='204' y='83'>7</text><text x='264' y='90'>6</text></g><g text-anchor='middle' font-size='7'><text x='70' y='141'>No wrap</text><text x='130' y='141'>Cotton sock (dry)</text><text x='190' y='141'>Foam sleeve</text><text x='250' y='141'>Foam + foil</text><text x='70' y='150'>14.2 to 15.8</text><text x='130' y='150'>10.4 to 11.6</text><text x='190' y='150'>6.6 to 7.4</text><text x='250' y='150'>5.7 to 6.3</text></g><text x='150' y='165' text-anchor='middle' fill='#555'>Whiskers and lower row: range of the 3 bottles · taller bar = warmer</text></g></svg>`;
 
 const draft: Omit<ContentPack, "review"> = {
   id: "science-6-8-fall-2026",
@@ -103,8 +104,8 @@ const draft: Omit<ContentPack, "review"> = {
     },
     PRE_SYMBOLIC: {
       description:
-        "Facilitator-mediated, age-respectful real-material routines carry the warmer/cooler and more-matter/less-change ideas: large smooth ceramic tiles warmed in a sunny window, sealed small and large water bottles, cold cans with and without a foam sleeve, and thermometer-checked warm water. Every material is large and sealed (no loose sand or small parts), the facilitator checks warmth with the back of their own hand first (warm, never hot), and evidence is the learner's observed reaching, holding, choosing, and returning.",
-      supports: ["warm-never-hot safety check before every touch", "facilitator co-engagement script with consent before guiding a hand", "sealed, large, choke-safe real materials"],
+        "Facilitator-mediated, age-respectful real-material routines carry the warmer/cooler and more-matter/less-change ideas: large smooth ceramic tiles warmed in indirect window light, sealed small and large water bottles, cold cans with and without a foam sleeve, and thermometer-checked warm water. Every material is large and sealed (no loose sand, small parts, or cords), anything warmed must read 40 °C or less on a thermometer before any touch (if hotter: shade, cool, re-check), and evidence is the learner's observed reaching, holding, choosing, and returning.",
+      supports: ["thermometer reading of 40 °C or less before every touch", "facilitator co-engagement script with consent before guiding a hand", "sealed, large, choke-safe real materials"],
       responseModes: ["manipulation", "gesture", "eye_gaze"],
     },
   },
@@ -113,19 +114,19 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-surface-temps",
       kind: "inline_svg",
       src: SURFACE_TEMPS_SVG,
-      alt: "Green Team data table of surface temperatures in °C on September 12. Sunny blacktop court: 32 at 9 am, 43 at 11 am, 52 at 1 pm, 49 at 3 pm. White painted court line: 28, 34, 38, 37. Shaded blacktop under trees: 27, 30, 34, 33. Grass field: 26, 29, 32, 31. Air 1.5 m above ground: 24, 28, 31, 31. Measured with an infrared thermometer; each cell averages 3 readings.",
+      alt: "Green Team data table of surface temperatures in °C on September 12. Sunny blacktop court: 32 at 9 am, 43 at 11 am, 52 at 1 pm, 49 at 3 pm. White painted court line: 28, 34, 38, 37. Shaded blacktop under trees: 27, 30, 34, 33. Grass field: 26, 29, 32, 31. Air 1.5 m above ground: 24, 28, 31, 31. Surfaces were measured with an infrared thermometer (each cell averages 3 readings); air was measured with a shaded air thermometer.",
     },
     {
       id: "img-lab-setup",
       kind: "inline_svg",
       src: LAB_SETUP_SVG,
-      alt: "Lab model diagram: two clamp lamps on ring stands, each 30 cm above a same-size tray. Tray A holds 100 g of dark sand (a thin layer); Tray B holds 200 g of dark sand (a layer twice as deep). A temperature probe sits in each tray. Same 60 W lamp, height, tray size and start temperature, 10 minutes. A red safety strip reads: goggles on, never touch the bulb or shade, cords away from water, clamp lamp to stand, off and cool 10 minutes before moving, wash hands.",
+      alt: "Lab model diagram: two clamp lamps on ring stands above two identical metal trays. Tray A holds 100 g of dark sand (a thin layer); Tray B holds 200 g of dark sand (a layer twice as deep), so lamp B is clamped a little higher and both bulbs sit 30 cm above their sand surface, marked with measuring bars. A red temperature probe sits in each tray's sand. Same 60 W bulb, start temperature and 10 minutes. A red safety strip reads: goggles, never touch bulb or shade, cords away from water, lamp clamped to stand, never leave a lit lamp unattended, keep paper away from bulb, cool 10 minutes before moving, wash hands.",
     },
     {
       id: "img-trial-table",
       kind: "inline_svg",
       src: TRIAL_TABLE_SVG,
-      alt: "Table of temperature rise in °C after 10 minutes under the lamp. 100 g dark sand: trials 12.0, 11.6, 12.4, mean 12.0. 200 g dark sand: trials 6.2, 5.8, 9.9, mean 7.3. 100 g light sand: trials 7.1, 6.8, 7.4, mean 7.1. Every trial used the same 60 W lamp at 30 cm, the same tray size, and sand starting at 22 °C.",
+      alt: "Table of temperature rise in °C after 10 minutes under the lamp. 100 g dark sand: trials 12.0, 11.6, 12.4, mean 12.0. 200 g dark sand: trials 6.2, 5.8, 9.9, mean 7.3. 100 g light sand: trials 7.1, 6.8, 7.4, mean 7.1. Every trial used the same 60 W bulb 30 cm above the sand surface, the same tray, and sand starting at 22 °C.",
     },
     {
       id: "img-warming-graph",
@@ -137,7 +138,7 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-bottle-wrap",
       kind: "inline_svg",
       src: BOTTLE_WRAP_SVG,
-      alt: "Bar chart of water temperature after 60 minutes in the sun in metal bottles that started with cold water at 4 °C, mean of 3 bottles each: no wrap 15 °C, dry cotton sock 11 °C, foam sleeve 7 °C, foam sleeve plus foil outer layer 6 °C. A dashed line marks the 4 °C start; a taller bar means the water warmed more.",
+      alt: "Bar chart of water temperature after 60 minutes in the sun in metal bottles that started with cold water at 4 °C, mean of 3 bottles each, with whiskers showing the range of the 3 bottles: no wrap 15 °C (14.2 to 15.8), dry cotton sock 11 °C (10.4 to 11.6), foam sleeve 7 °C (6.6 to 7.4), foam sleeve plus foil outer layer 6 °C (5.7 to 6.3). A dashed line marks the 4 °C start; a taller bar means the water warmed more.",
     },
   ],
   activities: [
@@ -149,7 +150,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Every September, the blacktop basketball court at Westbrook Middle School gets so hot that the after-school league moves practice indoors — while the grass field right next to it stays comfortable. The school's Green Team, a club of 6th, 7th and 8th graders, started with a wondering: 'Why is the court so hot?' That is a fine start, but nobody can measure 'so hot.' Scientists rewrite a fuzzy wondering until it says exactly what to measure and how the measurements might connect: 'How does the surface temperature of the sunny blacktop compare with the white court line, the shaded blacktop, and the grass, from 9 a.m. to 3 p.m.?' Now the question names the variable (surface temperature), the tool (an infrared thermometer), and the comparisons. The table shows the data that measurable question produced. Safety: many infrared thermometers have an aiming laser — never point it at anyone's eyes — and check surfaces with the thermometer, never with bare hands or feet.",
+        "Every September, the blacktop basketball court at Westbrook Middle School gets so hot that the after-school league moves practice indoors — while the grass field right next to it stays comfortable. The school's Green Team, a club of 6th, 7th and 8th graders, started with a wondering: 'Why is the court so hot?' That is a fine start, but nobody can measure 'so hot.' Scientists rewrite a fuzzy wondering until it says exactly what to measure and how the measurements might connect: 'How does the surface temperature of the sunny blacktop compare with the white court line, the shaded blacktop, and the grass, from 9 a.m. to 3 p.m.?' Now the question names the variable (surface temperature), the tools (an infrared thermometer for surfaces, plus a shaded air thermometer for the air temperature), and the comparisons. The table shows the data that measurable question produced. Safety: many infrared thermometers have an aiming laser — never point it at anyone's eyes — and check surfaces with the thermometer, never with bare hands or feet.",
       difficulty: "intro",
       assetRefs: ["img-surface-temps"],
       adaptations: {
@@ -169,9 +170,9 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: before the session, set one dark and one white large ceramic tile (at least 15 cm, smooth edges) on a sunny windowsill for 20 minutes. Check each with the back of your own hand first — warm, never hot. With the learner's okay, rest their hand beside each tile in turn, saying 'dark tile' and 'white tile.' Observe whether the learner keeps a hand on, pulls away from, or reaches back toward the warmer dark tile, and record which tile they return to.",
+              "Facilitator: before the session, set one dark and one white large ceramic tile (at least 15 cm, smooth edges) on a windowsill in indirect light or partial shade for 10 minutes. Before any touch, measure each tile's surface with the infrared thermometer (aimed down at the tile, away from faces): offer a tile only if it reads 40 °C or less; if it is hotter, move it into shade, let it cool, and re-check. With the learner's okay, rest their hand beside each tile in turn, saying 'dark tile' and 'white tile.' Observe whether the learner keeps a hand on, pulls away from, or reaches back toward the warmer dark tile, and record which tile they return to.",
             responseMode: "manipulation",
-            supports: ["warm-never-hot back-of-hand check before touch", "large smooth ceramic tiles, no loose materials"],
+            supports: ["infrared reading of 40 °C or less before any touch", "large smooth ceramic tiles, no loose materials"],
           },
         },
       },
@@ -183,7 +184,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "To test ideas about the court indoors, the Green Team built a lab model: a 60-watt clamp lamp stands in for the sun and trays of dark sand stand in for the court. The key science: temperature measures the average energy of motion of a material's particles — how fast they jiggle and move. When a material absorbs energy, its particles speed up and its temperature rises. But the SAME energy spread through MORE matter speeds up each particle less, so the temperature rises less. Both trays are the same size, under the same lamp, at the same height, for the same 10 minutes, so they take in about the same energy — but Tray A holds 100 g of sand and Tray B holds 200 g. Predict before you see the data: which tray's temperature will rise more? Lab safety for this setup: goggles on; never touch the bulb or the metal shade; keep cords away from water; clamp the lamp to the ring stand so it cannot tip; switch it off and let it cool 10 minutes before moving it; wash your hands after handling sand.",
+        "To test ideas about the court indoors, the Green Team built a lab model: a 60-watt clamp lamp stands in for the sun and trays of dark sand stand in for the court. The key science: temperature measures the average energy of motion of a material's particles — how fast they jiggle and move. When a material absorbs energy, its particles speed up and its temperature rises. But the SAME energy spread through MORE matter speeds up each particle less, so the temperature rises less. Both trays are the same size, under the same 60 W bulb, with the bulb 30 cm above each sand surface, for the same 10 minutes, so they take in about the same energy — but Tray A holds 100 g of sand and Tray B holds 200 g. Predict before you see the data: which tray's temperature will rise more? Lab safety for this setup: goggles on; use heat-safe metal trays; never touch the bulb or the metal shade; keep cords away from water and paper or cloth away from the bulb; clamp the lamp to the ring stand so it cannot tip; never leave a lit lamp unattended; switch it off and let it cool 10 minutes before moving it; wash your hands after handling sand.",
       difficulty: "intro",
       assetRefs: ["img-lab-setup"],
       adaptations: {
@@ -203,7 +204,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: fill one small (250 mL) and one large (1 L) sealed plastic water bottle with the same cool tap water and set both in the same sunny window for 30 minutes. Hand the learner each bottle in turn, then both together. Say 'warmer' while guiding a hand, with their okay, to the small bottle. Later, ask for 'warmer' and observe whether the learner lingers on, chooses, or hands you the small bottle.",
+              "Facilitator: fill one small (250 mL) and one large (1 L) sealed plastic water bottle with the same cool tap water and set both in the same sunny window for 30 minutes. Check both with the infrared thermometer first and offer them only if they read 40 °C or less. Hand the learner each bottle in turn, then both together. Say 'warmer' while guiding a hand, with their okay, to the small bottle. Later, ask for 'warmer' and observe whether the learner lingers on, chooses, or hands you the small bottle.",
             responseMode: "manipulation",
             supports: ["sealed small and large bottles warmed side by side", "model-then-request co-engagement routine"],
           },
@@ -217,7 +218,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "A fair test changes ONE variable on purpose — the independent variable, here the mass of sand — and measures what responds — the dependent variable, here the temperature rise after 10 minutes. Everything else stays the same: the controlled variables, such as bulb wattage, lamp height, tray size, sand color, starting temperature, and heating time. Then the test is repeated, because one trial can be thrown off by a bumped lamp or a misread probe. The Green Team ran 3 trials of each tray. How many trials is enough? Compare the spread between repeated trials with the difference you are trying to detect. If repeats land close together and the difference between trays is much bigger than that spread, three trials can be enough. If repeats scatter about as widely as the difference, run more.",
+        "A fair test changes ONE variable on purpose — the independent variable, here the mass of sand — and measures what responds — the dependent variable, here the temperature rise after 10 minutes. Everything else stays the same: the controlled variables, such as bulb wattage, bulb-to-sand distance, tray size, sand color, starting temperature, and heating time. Then the test is repeated, because one trial can be thrown off by a bumped lamp or a misread probe. If one trial lands far from its repeats, treat it as a possible outlier: look for an error that could explain it, think about which way it would push the result, and redo that trial instead of quietly deleting it. The Green Team ran 3 trials of each tray. How many trials is enough? Compare the spread between repeated trials with the difference you are trying to detect. If repeats land close together and the difference between trays is much bigger than that spread, three trials can be enough. If repeats scatter about as widely as the difference, run more.",
       difficulty: "intro",
       assetRefs: ["img-lab-setup"],
       adaptations: {
@@ -305,7 +306,7 @@ const draft: Omit<ContentPack, "review"> = {
       choices: [
         { id: "mass", label: "Mass of sand in the tray (100 g or 200 g)", value: "change" },
         { id: "rise", label: "Temperature rise after 10 minutes", value: "measure" },
-        { id: "height", label: "Lamp height above the sand (30 cm)", value: "keep-same" },
+        { id: "height", label: "Distance from bulb to sand surface (30 cm)", value: "keep-same" },
         { id: "watts", label: "Bulb wattage (60 W)", value: "keep-same" },
         { id: "color", label: "Sand color (dark)", value: "keep-same" },
         { id: "time", label: "Heating time (10 minutes)", value: "keep-same" },
@@ -346,9 +347,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Look at the solid 100 g line. Is it straight or curved? Say one word.",
-            responseMode: "single_word",
-            supports: ["100 g line highlighted, 200 g line dimmed", "one-word answer accepted"],
+            prompt: "Look at the solid 100 g line. Tap the card that fits it: 'steady rise, straight line', 'curves upward', or 'stops rising'.",
+            responseMode: "selection",
+            supports: ["100 g line highlighted, 200 g line dimmed", "three picture cards tied to the answer choices"],
           },
           NON_VERBAL: {
             prompt:
@@ -383,6 +384,41 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED"],
       },
     },
+    {
+      id: "sci-68-guided-06",
+      title: "Test a model against the shade",
+      skillId: "aivo.science.8.compare-competing-models",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Let's test two competing models together. Jae's model: 'The court is hot because of what it's made of — asphalt is a hot material.' Priya's model: 'A surface warms when it absorbs sunlight; less sunlight absorbed means less warming.' Step 1 — make each model predict something. The shaded blacktop is the same asphalt as the sunny court, so Jae's model predicts it should be about as hot; Priya's model predicts it should be much cooler, because it absorbs less sunlight. Step 2 — check the 1 p.m. column. Which model does the shaded-court reading support?",
+      difficulty: "stretch",
+      assetRefs: ["img-surface-temps"],
+      choices: [
+        {
+          id: "priya",
+          label: "Priya's — the shaded asphalt (34 °C) was 18 degrees cooler than the sunny asphalt (52 °C), so the same material warms far less with less sunlight",
+          correct: true,
+        },
+        {
+          id: "jae-vs-grass",
+          label: "Jae's — the shaded asphalt (34 °C) was still warmer than the grass (32 °C), so asphalt must be a hot material",
+          correct: false,
+        },
+        { id: "neither", label: "Neither — trees are in the way, so the shade reading can't tell us anything", correct: false },
+        { id: "jae-hottest", label: "Jae's — sunny asphalt was the hottest surface at every time of day", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Same asphalt. In sun: 52. In shade: 34. Tap the model this supports: the sunlight model or the hot-material model.",
+            responseMode: "selection",
+            supports: ["sun and shade cells highlighted side by side", "two model cards with picture icons (sun rays vs. asphalt block)"],
+          },
+        },
+      },
+    },
     // ──────────────────────── independent practice ──────────────────────
     {
       id: "sci-68-indep-01",
@@ -404,9 +440,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Sunny court: 52. Shaded court: 34. How many degrees apart? Say the number.",
-            responseMode: "single_word",
-            supports: ["the two numbers shown large", "number answer accepted"],
+            prompt: "Sunny court: 52. Shaded court: 34. How many degrees apart? Tap the number card: 14, 18, or 20.",
+            responseMode: "selection",
+            supports: ["the two numbers shown large", "three number cards tied to the answer choices"],
           },
           NON_VERBAL: {
             prompt:
@@ -463,11 +499,11 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "independent_practice",
       prompt:
-        "Use the trial data, setting aside the questionable 9.9 reading: 100 g of dark sand rose about 12 °C and 200 g rose about 6 °C under the same lamp for 10 minutes. If the Green Team filled the same-size tray with 400 g of the same sand and repeated the test, what temperature rise would the model predict?",
+        "Use the trial data, setting aside the questionable 9.9 reading: 100 g of dark sand rose about 12 °C and 200 g rose about 6 °C under the same lamp for 10 minutes. Suppose the Green Team filled the same tray with 400 g of the same sand. Assuming the lamp's energy spreads evenly through all the sand and little of it escapes, what rise does the same-energy-shared model predict — and what would a real 400 g run tell the team?",
       difficulty: "stretch",
       assetRefs: ["img-trial-table"],
       choices: [
-        { id: "three", label: "About 3 °C — the same energy is shared by four times as much sand", correct: true },
+        { id: "three", label: "A predicted rise of about 3 °C (the same energy shared by four times the sand); a real 400 g run would test whether those assumptions hold for deeper sand", correct: true },
         { id: "more-mass-hotter", label: "About 24 °C — more sand soaks up more energy, so it gets hotter", correct: false },
         { id: "mass-irrelevant", label: "About 12 °C — the lamp is the same, so the amount of sand doesn't matter", correct: false },
         { id: "none", label: "About 0 °C — that much sand is too much to warm at all", correct: false },
@@ -528,41 +564,6 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED"],
       },
     },
-    {
-      id: "sci-68-indep-06",
-      title: "Test a model against the shade",
-      skillId: "aivo.science.8.compare-competing-models",
-      type: "multiple_choice",
-      phase: "independent_practice",
-      prompt:
-        "Two Green Team members have competing models. Jae's model: 'The court is hot because of what it's made of — asphalt is a hot material.' Priya's model: 'A surface warms when it absorbs sunlight; less sunlight absorbed means less warming.' The shaded blacktop is the same asphalt as the sunny court. Use the 1 p.m. column: which model does the shaded-court reading support?",
-      difficulty: "stretch",
-      assetRefs: ["img-surface-temps"],
-      choices: [
-        {
-          id: "priya",
-          label: "Priya's — the shaded asphalt (34 °C) was 18 degrees cooler than the sunny asphalt (52 °C), so the same material warms far less with less sunlight",
-          correct: true,
-        },
-        {
-          id: "jae-vs-grass",
-          label: "Jae's — the shaded asphalt (34 °C) was still warmer than the grass (32 °C), so asphalt must be a hot material",
-          correct: false,
-        },
-        { id: "neither", label: "Neither — trees are in the way, so the shade reading can't tell us anything", correct: false },
-        { id: "jae-hottest", label: "Jae's — sunny asphalt was the hottest surface at every time of day", correct: false },
-      ],
-      adaptations: {
-        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
-        variants: {
-          LOW_VERBAL: {
-            prompt: "Same asphalt. In sun: 52. In shade: 34. Does sunlight change how hot it gets? Say 'yes' or 'no'.",
-            responseMode: "single_word",
-            supports: ["sun and shade cells highlighted side by side", "yes/no answer accepted"],
-          },
-        },
-      },
-    },
     // ────────────────────────── formative checks ────────────────────────
     {
       id: "sci-68-form-01",
@@ -588,9 +589,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Same lamp, same time, same tray size. Did the bigger pile of sand get less energy? Say 'yes' or 'no'.",
-            responseMode: "single_word",
-            supports: ["lamp and trays pictured side by side", "yes/no answer accepted"],
+            prompt: "Same lamp, same time, same tray size. Did the bigger pile of sand get less energy? Tap a card: 'No — same energy, more sand sharing it' or 'Yes — less energy got in'.",
+            responseMode: "selection",
+            supports: ["lamp and trays pictured side by side", "two cards tied to the answer choices"],
           },
           NON_VERBAL: {
             prompt:
@@ -638,9 +639,9 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "A picture shows the lamp clamp slipped lower, closer to the sand. Tap what that would do to the sand's temperature rise: 'bigger rise' or 'smaller rise'.",
+              "Three picture cards show what might have gone wrong in trial 3: the lamp slipped closer to the sand, the lamp slipped farther away, or the timer was stopped early. Tap the card that could explain a rise BIGGER than the other two trials. Then tap what keeping the 9.9 does to the 200 g average: 'raises it' or 'lowers it'.",
             responseMode: "selection",
-            supports: ["before-and-after picture of the slipped clamp", "two large answer cards"],
+            supports: ["three picture-cause cards", "two-card bias-direction follow-up"],
           },
         },
       },
@@ -652,8 +653,8 @@ const draft: Omit<ContentPack, "review"> = {
       type: "voice",
       phase: "formative_check",
       prompt:
-        "Use the solid 100 g line on the graph. Nobody measured at 5 minutes. Say your estimate of the 100 g sand's temperature at 5 minutes, in degrees Celsius.",
-      expectedAnswer: "28|28 degrees|about 28|28.0|twenty-eight|twenty eight|about twenty-eight",
+        "Use the solid 100 g line on the graph. Nobody measured at 5 minutes. Say your estimate of the 100 g sand's temperature at 5 minutes, to the nearest half degree Celsius.",
+      expectedAnswer: "28|twenty-eight|27.5|28.5",
       difficulty: "core",
       assetRefs: ["img-warming-graph"],
       adaptations: {
@@ -675,7 +676,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "reteach",
       prompt:
-        "If the 200 g tray still seems like it 'got less energy,' try a team picture. A coach brings one cooler with 24 sports drinks. If 12 players share it, each gets 2 drinks; if 24 players share it, each gets 1. The cooler did not shrink — more people shared it. Thermal energy is like the whole cooler: the total energy the sand absorbed. Temperature is like drinks per player: the average energy of motion per particle. Twice the sand means twice as many particles sharing the same lamp energy, so the average — the temperature — rises about half as much: about 12 °C for 100 g, about 6 °C for 200 g. A cooler tray can hold just as much thermal energy as a hotter one.",
+        "If the 200 g tray still seems like it 'got less energy,' try a team picture. A coach delivers one cooler of 24 sports drinks to a squad. If the squad has 12 players, each gets 2 more drinks; if it has 24 players, each gets 1 more. The delivery was the same size — more players shared it. The delivery is like the energy TRANSFERRED from the lamp: about the same for both same-size trays. Temperature is like drinks per player: the average energy of motion per particle. Twice the sand means twice as many particles sharing the same delivered energy, so the temperature rises about half as much: about 12 °C for 100 g, about 6 °C for 200 g. One more distinction: a tray's TOTAL thermal energy counts the energy of every particle it holds, so the bigger tray, with twice as many particles, can hold more total thermal energy even while its temperature is lower.",
       difficulty: "intro",
       assetRefs: ["img-lab-setup"],
       adaptations: {
@@ -737,13 +738,13 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "transfer",
       prompt:
-        "New problem, same science. At meets, the cross-country team leaves metal bottles of cold water (4 °C) on sunny bleachers, and by the last race the water is warm. The Green Team tested four bottle wraps for 60 minutes in the sun. Use the chart: which wrap works best, and why?",
+        "New problem, same science. At meets, the cross-country team leaves metal bottles of cold water (4 °C) on sunny bleachers, and by the last race the water is warm. Remember the two ways energy reached the sand in the lab: radiation from the lamp, absorbed by the surface, and conduction from a warmer thing touching a cooler one. Trapped air is an insulator that slows conduction; shiny surfaces reflect radiation. The Green Team tested four bottle wraps for 60 minutes in the sun, three bottles each. Use the chart, including the whiskers that show each wrap's range: which wrap works best, and why?",
       difficulty: "stretch",
       assetRefs: ["img-bottle-wrap"],
       choices: [
         {
           id: "foam-foil",
-          label: "Foam + foil: the foam's trapped air slows thermal energy conducting in, and the shiny foil reflects sunlight so less energy is absorbed",
+          label: "Foam + foil, by a small but consistent margin over foam alone (its whole range, 5.7 to 6.3 °C, sits below foam's 6.6 to 7.4 °C): the foam's trapped air slows conduction and the shiny foil reflects sunlight",
           correct: true,
         },
         {
@@ -766,9 +767,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Shortest bar = coldest water. Which wrap won? Say one word: 'foil', 'foam', 'sock', or 'none'.",
-            responseMode: "single_word",
-            supports: ["bar labels read aloud on touch", "one-word answer accepted"],
+            prompt: "Shortest bar = coldest water. Tap the winning wrap's card: no wrap, cotton sock, foam sleeve, or foam + foil.",
+            responseMode: "selection",
+            supports: ["four wrap cards matching the chart labels, read aloud on touch", "'shorter bar = colder water' caption"],
           },
           NON_VERBAL: {
             prompt: "Tap the shortest bar on the chart — the wrap that kept the water coldest.",
@@ -777,7 +778,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: on a warm day, take two cans of water from the fridge, slide one into a foam can sleeve, leave the other bare, and set both in the sun for 20 minutes. Remove the sleeve so both cans feel the same in the hand, then offer each can in turn. Observe which can the learner holds longer, presses to their arm, or picks when you offer 'the cold one.'",
+              "Facilitator: on a warm day, take two cans of water from the fridge, slide one into a foam can sleeve, leave the other bare, and set both in the sun for 20 minutes. Check both cans with the infrared thermometer (they should read well under 40 °C). Remove the sleeve so both cans feel the same in the hand, then offer each can in turn. Observe which can the learner holds longer, presses to their arm, or picks when you offer 'the cold one.'",
             responseMode: "manipulation",
             supports: ["real cans with and without a foam sleeve", "sleeve removed before offering so only temperature differs"],
           },
@@ -791,7 +792,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "draw",
       phase: "transfer",
       prompt:
-        "Design a station that keeps the league's water bottles and bags cool on the courtside bench. Draw (1) the sun and arrows showing how thermal energy would reach the bench and bottles, (2) your design and how each part blocks or slows an arrow — by shading, reflecting, or insulating — using the bottle-wrap results as clues for materials, and (3) one test you would run with the infrared thermometer to show it works, including what you would keep the same.",
+        "Design a station that keeps the league's water bottles and bags cool on the courtside bench. Draw (1) the sun and arrows showing how thermal energy would reach the bench and bottles, (2) your design and how each part blocks or slows an arrow — by shading, reflecting, or insulating — using the bottle-wrap results as clues for materials, and (3) one test you would run with the infrared thermometer to show it works, including what you would keep the same. Safety for your test: never point the thermometer's aiming laser at anyone's eyes, and check hot surfaces with the thermometer, never with your hands.",
       difficulty: "stretch",
       assetRefs: ["img-bottle-wrap"],
       rubric: {
@@ -836,9 +837,9 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: set two identical large dark ceramic tiles in a sunny spot. Together with the learner — hand-under-hand if they welcome it — prop a real umbrella or drape a towel over a frame above one tile. After 15 minutes, check both tiles with the back of your own hand (warm, never hot), then offer them. Observe how the learner places or adjusts the cover and whether they choose or stay with the shaded, cooler tile.",
+              "Facilitator: set two identical large dark ceramic tiles in a spot with partial sun (a window ledge in indirect light works). Together with the learner — hand-under-hand if they welcome it — prop a real umbrella or drape a towel over a frame above one tile. After 10 minutes, measure both tiles with the infrared thermometer (aimed down at the tile, away from faces) and offer a tile only if it reads 40 °C or less; if it is hotter, move it into shade, let it cool, and re-check. Then offer them. Observe how the learner places or adjusts the cover and whether they choose or stay with the shaded, cooler tile.",
             responseMode: "manipulation",
-            supports: ["real umbrella or towel shade built together", "warm-never-hot check before offering tiles"],
+            supports: ["real umbrella or towel shade built together", "infrared reading of 40 °C or less before offering tiles"],
           },
         },
       },
@@ -851,13 +852,13 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "summative",
       prompt:
-        "End-of-unit evidence. Look at ALL of the 1 p.m. data. Jae's model says the court is hot because asphalt is a hot material. Priya's model says surfaces warm by absorbing sunlight, and darker surfaces absorb more. The white court line is paint on the same asphalt. Which conclusion explains MORE of the evidence?",
+        "End-of-unit evidence. Look at ALL of the table, across the whole day. Jae's model says the court is hot because asphalt is a hot material. Priya's model says surfaces warm by absorbing sunlight, and darker surfaces absorb more. Careful: the white court line is a layer of paint on top of the asphalt — a different material at the surface. Which conclusion is best supported by the evidence? After you choose, say in one sentence which readings decided it.",
       difficulty: "stretch",
       assetRefs: ["img-surface-temps"],
       choices: [
         {
           id: "priya-all",
-          label: "Priya's: the white line (38 °C) and the shaded blacktop (34 °C) sit on the same asphalt as the sunny court (52 °C) yet are far cooler — only absorbed sunlight explains all three",
+          label: "Priya's: the same asphalt read 52 °C in sun but 34 °C in shade at 1 p.m., and the sunny asphalt warmed 20 degrees from 9 a.m. to 1 p.m. while the air warmed only 7 — the same material changed with the sunlight it absorbed",
           correct: true,
         },
         {
@@ -871,8 +872,8 @@ const draft: Omit<ContentPack, "review"> = {
           correct: false,
         },
         {
-          id: "air-sets-all",
-          label: "Neither: the air was 31 °C, so every surface should have been 31 °C",
+          id: "white-line-proof",
+          label: "Priya's: the white line is the same material as the asphalt, so its 38 °C alone proves color is all that matters",
           correct: false,
         },
       ],
@@ -880,20 +881,20 @@ const draft: Omit<ContentPack, "review"> = {
         criteria: [
           {
             id: "separating-evidence",
-            description: "Identifies the evidence that separates the two models (same material, different sunlight absorbed)",
+            description: "Identifies the evidence that separates the two models (the same asphalt under different sunlight)",
             levels: [
               { score: 1, label: "Emerging", descriptor: "Chooses a model by evidence both models explain equally, or by preference." },
-              { score: 2, label: "Developing", descriptor: "Chooses Priya's model citing one separating reading (shade or white line)." },
-              { score: 3, label: "Secure", descriptor: "Chooses Priya's model citing both the shaded blacktop and the white line as same-material evidence." },
+              { score: 2, label: "Developing", descriptor: "Chooses Priya's model citing one same-material comparison (sun vs. shade, or 9 a.m. vs. 1 p.m.), or leans on the white line as if it were the same material." },
+              { score: 3, label: "Secure", descriptor: "Chooses Priya's model citing both same-asphalt comparisons, and treats the white line only as supporting evidence because paint is a different material." },
             ],
           },
           {
             id: "data-precision",
-            description: "Uses the 1 p.m. values accurately when explaining the choice (follow-up talk turn)",
+            description: "Names the deciding readings accurately (the one-sentence follow-up the prompt asks for, or the readings dragged into the 'decides it' tray)",
             levels: [
               { score: 1, label: "Emerging", descriptor: "Cites no numbers, or misreads rows or times." },
               { score: 2, label: "Developing", descriptor: "Cites one or two correct values without comparing them." },
-              { score: 3, label: "Secure", descriptor: "Cites correct values and states a difference (e.g. the white line is 14 degrees cooler than sunny asphalt)." },
+              { score: 3, label: "Secure", descriptor: "Cites correct values and states a difference (e.g. the shaded asphalt is 18 degrees cooler than sunny asphalt at 1 p.m.)." },
             ],
           },
         ],
@@ -903,9 +904,9 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Three asphalt cards — sunny court 52, white line 38, shaded court 34 — sit under two model banners. Drag each card under the model that explains its temperature, then tap the model that explains all three.",
+              "Four reading cards: sunny court 9 am 32, sunny court 1 pm 52, shaded court 1 pm 34, white painted line 1 pm 38. Drag into the 'decides it' tray only the cards that compare the SAME asphalt under different sunlight, then tap the model those cards support.",
             responseMode: "manipulation",
-            supports: ["model banners with picture icons (asphalt block vs. sun rays)", "snap-to-banner assistance"],
+            supports: ["reading cards show surface pictures and values", "model banners with picture icons (asphalt block vs. sun rays)"],
           },
         },
       },
@@ -917,12 +918,12 @@ const draft: Omit<ContentPack, "review"> = {
       type: "match",
       phase: "summative",
       prompt:
-        "Final check on energy and matter. Start from the 100 g dark-sand test, which rose about 12 °C in 10 minutes. Each change below is made to that test, with everything else kept the same. Use the trial table and the same-energy-shared model to match each change to its most likely temperature rise.",
+        "Final check on energy and matter. Start from the 100 g dark-sand test, which rose about 12 °C in 10 minutes. Each change below is made to that test, with everything else kept the same. Use the trial table — setting aside the questionable 9.9 trial, so 200 g rose about 6 °C — and, for the change nobody has tested yet, the same-energy-shared model's prediction (assuming the energy spreads evenly through the sand and little escapes). Match each change to its most likely temperature rise.",
       difficulty: "stretch",
       assetRefs: ["img-trial-table"],
       choices: [
         { id: "double-mass", label: "Use 200 g of the same dark sand", value: "a rise of about 6 °C" },
-        { id: "triple-mass", label: "Use 300 g of the same dark sand", value: "a rise of about 4 °C" },
+        { id: "triple-mass", label: "Use 300 g of the same dark sand", value: "a predicted rise of about 4 °C" },
         { id: "light-sand", label: "Use 100 g of light-colored sand", value: "a rise of about 7 °C" },
         { id: "repeat", label: "Repeat the test exactly as before", value: "a rise of about 12 °C" },
       ],
@@ -930,7 +931,7 @@ const draft: Omit<ContentPack, "review"> = {
         criteria: [
           {
             id: "mass-relationship",
-            description: "Applies the inverse relationship between mass and temperature rise for the same energy input",
+            description: "Uses the measured mass result and the same-energy-shared model's prediction (more sand, proportionally smaller rise) for the same energy input",
             levels: [
               { score: 1, label: "Emerging", descriptor: "Matches more sand to a bigger rise, or treats mass as irrelevant." },
               { score: 2, label: "Developing", descriptor: "Matches more sand to a smaller rise but mixes up the 200 g and 300 g amounts." },
@@ -943,7 +944,7 @@ const draft: Omit<ContentPack, "review"> = {
             levels: [
               { score: 1, label: "Emerging", descriptor: "Matches neither the light-sand nor the repeat change correctly." },
               { score: 2, label: "Developing", descriptor: "Matches one of the two correctly." },
-              { score: 3, label: "Secure", descriptor: "Matches both, and in a follow-up explains that light sand absorbs less of the lamp's energy." },
+              { score: 3, label: "Secure", descriptor: "Matches both correctly on the first attempt." },
             ],
           },
         ],
@@ -959,7 +960,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: set a small (250 mL) and a large (1 L) sealed bottle of cool water, plus one dark and one white large ceramic tile, in the same sunny window for 30 minutes; check everything with the back of your hand (warm, never hot). Present the bottles as a pair, then the tiles as a pair, each time asking for 'warmer.' Observe and record whether the learner chooses the small bottle and the dark tile, by touch, reach, or a steady look.",
+              "Facilitator: set a small (250 mL) and a large (1 L) sealed bottle of cool water, plus one dark and one white large ceramic tile, on a window ledge in indirect light for 20 minutes. Before any touch, measure everything with the infrared thermometer (aimed away from faces) and offer an item only if it reads 40 °C or less; if it is hotter, move it into shade, let it cool, and re-check. Present the bottles as a pair, then the tiles as a pair, each time asking for 'warmer.' Observe and record whether the learner chooses the small bottle and the dark tile, by touch, reach, or a steady look.",
             responseMode: "manipulation",
             supports: ["two warmer/cooler pairs presented one pair at a time", "choice recorded as touch, reach, or eye gaze"],
           },
@@ -1013,15 +1014,15 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Build the argument with cards: tap the claim card, then two evidence cards with numbers, then the card that answers 'just move indoors.'",
+              "Build the argument with cards: tap the claim card, then two evidence cards with numbers, then the 'because' science card, then the card that answers 'just move indoors.'",
             responseMode: "selection",
-            supports: ["claim, evidence, and reply cards read aloud on touch", "opinion cards mixed in as distractors"],
+            supports: ["claim, evidence, because, and reply cards read aloud on touch", "opinion and wrong-science cards mixed in as distractors"],
           },
           NON_VERBAL: {
             prompt:
-              "Drag cards into the argument frame: CLAIM, EVIDENCE 1, EVIDENCE 2, and ANSWER TO THE OTHER SIDE. Cards that are only opinions go in the discard tray.",
+              "Drag cards into the argument frame: CLAIM, EVIDENCE 1, EVIDENCE 2, BECAUSE (the science), and ANSWER TO THE OTHER SIDE. Cards that are only opinions or wrong science go in the discard tray.",
             responseMode: "manipulation",
-            supports: ["four-slot argument frame", "evidence cards show their table values"],
+            supports: ["five-slot argument frame", "evidence cards show their table values"],
           },
         },
       },
