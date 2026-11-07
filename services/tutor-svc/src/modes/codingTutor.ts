@@ -34,7 +34,12 @@ export const codingTutor: TutorDefinition = defineTutor({
     "csta-coding-3-12",
     "coding-k12-depth",
   ],
-  defaultContentPackRefs: ["coding-k2-fall-2026", "coding-1-fall-2026", "coding-2-fall-2026"],
+  defaultContentPackRefs: [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "coding-9-12-fall-2026",
+  ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
   // covers it — machine-checked by `pnpm curriculum:coverage`.
