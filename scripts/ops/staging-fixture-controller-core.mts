@@ -3327,12 +3327,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
                   parentAssessmentSubmitted: true,
                   readinessStatus: lastReadiness.status,
                   canStart: lastReadiness.canStart,
-                  parentAssessment: {
-                    submittedBy: "parent.primary",
-                    communicationMode: { mode: "verbal" },
-                    deviceInteraction: { mode: "independent" },
-                    responseMethod: { method: "touch_select" },
-                  },
+                  parentAssessmentSubmittedBy: "parent.primary",
+                  parentAssessmentCommunicationMode: "verbal",
+                  parentAssessmentDeviceInteraction: "independent",
+                  parentAssessmentResponseMethod: "touch_select",
                 },
               );
             }
@@ -3809,15 +3807,17 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         observed = await api.family.focusEntitlement(session, alphaId);
         action = "created";
       }
+      const focusState: Record<string, string | boolean> = { granted: observed.granted, decision: observed.decision };
+      if (observed.source !== null) focusState.source = observed.source;
       if (!observed.granted) {
-        put("focus.entitlement", action, failedV(`ordinary parent Focus entitlement read is not granted (${observed.decision})`), { learnerId: alphaId }, observed);
+        put("focus.entitlement", action, failedV(`ordinary parent Focus entitlement read is not granted (${observed.decision})`), { learnerId: alphaId }, focusState);
       } else {
         put(
           "focus.entitlement",
           action,
           verified("ordinary parent Focus entitlement read reports granted"),
           { learnerId: alphaId },
-          observed,
+          focusState,
         );
       }
     } catch (err) {
@@ -4316,6 +4316,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           : `learner.beta teacher seat is occupied by ${otherTeacherLabel}; refusing to remove any other member`
         : `ordinary CareTeam roles.teacher.availableCount=${String(seat.teacherAvailableCount)}; requires at least 1`;
       const seatFree = seat.teacherAvailableCount !== null && seat.teacherAvailableCount >= 1;
+      const seatState: Record<string, string | number> = { planId: subjects.planId };
+      if (seat.teacherAvailableCount !== null) seatState.teacherAvailableCount = seat.teacherAvailableCount;
       const noOtherTeacher = !teacherConflict;
       postcondition(
         "care-team.beta.teacher-seat.free",
@@ -4334,11 +4336,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             `learner.beta is Pro and has a genuinely free teacher seat (ordinary member and roles.teacher.availableCount reads); removed ${staleFixtureMembers.length} exact-email fixture member(s)`,
           ),
           { learnerId: betaId },
-          {
-            planId: subjects.planId,
-            teacherAvailableCount: seat.teacherAvailableCount,
-            exactEmailRowsRemoved: staleFixtureMembers.length,
-          },
+          { ...seatState, exactEmailRowsRemoved: staleFixtureMembers.length },
         );
       } else {
         put(
@@ -4350,7 +4348,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
               : `learner.beta ordinary plan=${subjects.planId}, teacher.availableCount=${String(seat.teacherAvailableCount)}; requires Pro and at least one free seat`,
           ),
           { learnerId: betaId },
-          { planId: subjects.planId, teacherAvailableCount: seat.teacherAvailableCount },
+          seatState,
         );
       }
     } catch (err) {
@@ -4861,11 +4859,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           schoolId: c.schoolId,
         });
       } else {
-        put("classroom.teacher_primary", c.reused ? "reused" : "created", verified(`teacher classroom context verified (${c.classroomId})`), {
-          classroomId: c.classroomId,
-          schoolId: c.schoolId,
-          enrolled: c.enrolled,
-        });
+        put(
+          "classroom.teacher_primary",
+          c.reused ? "reused" : "created",
+          verified(`teacher classroom context verified (${c.classroomId})`),
+          { classroomId: c.classroomId, schoolId: c.schoolId },
+          { enrolled: c.enrolled },
+        );
       }
     } catch (err) {
       put("classroom.teacher_primary", "reused", failedV(darkOr(err, "teacher classroom convergence errored")));
