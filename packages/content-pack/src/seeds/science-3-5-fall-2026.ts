@@ -396,6 +396,7 @@ const draft: Omit<ContentPack, "review"> = {
         "Spring or summer: warmer? Spring or summer: more rain? Pick the report with both.",
         "Compare each pair of bars separately. Then select one full report; inspect all choices before submitting.",
         "Facilitator: provide two separately labeled raised-bar pairs on matching baselines within each pair. Give time to compare each pair, then scan each full report without revealing either result.",
+        "The report lists the warmer season first and the rainier season second.",
       ),
     },
     {
@@ -682,16 +683,17 @@ const draft: Omit<ContentPack, "review"> = {
       ),
     },
     {
-      id: "science-35-brightness-reteach", title: "Keep track of the observer’s position",
+      id: "science-35-brightness-reteach", title: "Connect position to the light reaching a sensor",
       skillId: BRIGHTNESS, type: "tap", phase: "reteach", difficulty: "intro",
-      prompt: "In this virtual test, the light source stays fixed. A sensor moves from 2 m to 1 m along the same path. Did it move toward the lamp, away from the lamp, or did it stay still?",
-      choices: choices(["Toward the lamp", true], ["Away from the lamp", false], ["Stayed in place", false]),
+      prompt: "The lamp stays at one setting. Move the sensor in the model from 2 m to 1 m, closer to the lamp. Compare the readings at those positions. What happened to the amount of light reaching the sensor?",
+      choices: choices(["More arrived", true], ["Less arrived", false], ["Same amount", false]),
       assetRefs: ["lamp-distance-record"],
       adaptations: access(
-        "Use the lamp as the reference point. Find the 2 m and 1 m rows before deciding how the sensor moved.",
-        "From 2 m to 1 m. Pick the direction.",
-        "Identify both marked positions. Select the direction of movement from 2 m to 1 m.",
-        "Facilitator: show a fixed raised lamp symbol and a broad path with two proportional distance marks. Name the start and finish, and scan the movement choices.",
+        "Find the starting reading in the 2 m row and the new reading in the 1 m row. The larger reading means more light reached the sensor.",
+        "Move closer: 2 m to 1 m. More light, less, or the same?",
+        "Compare the 2 m and 1 m readings in order. Select the change in light reaching the sensor.",
+        "Facilitator: mark the 2 m and 1 m positions on a wide tactile path with the lamp at one end. Read each sensor value without emphasis and scan the three changes.",
+        "The lamp stays fixed at one setting. The sensor moves closer, from 2 m to 1 m.",
       ),
     },
     {
