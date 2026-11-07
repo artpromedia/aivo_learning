@@ -40,6 +40,7 @@ export const geographyTutor: TutorDefinition = defineTutor({
     "geography-k2-fall-2026",
     "geography-3-5-fall-2026",
     "geography-6-8-fall-2026",
+    "geography-9-12-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
