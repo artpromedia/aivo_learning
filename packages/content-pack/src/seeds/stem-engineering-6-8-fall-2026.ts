@@ -26,6 +26,11 @@
  *      and set the light sensor's trigger from field readings
  *      (aivo.engineering.8.build-sensor-circuit, g8).
  *
+ * Summative evidence: a screened, weighted decision (MS-ETS1-2), an LED
+ * current check from a meter reading, a slider setting for a 5 mA
+ * late-night mode (g7), and a circuit drawing with both meters placed.
+ * Rubrics on choice items score only the option chosen and attempts.
+ *
  * Circuit numbers are consistent throughout: 4.5 V pack (3 × AA), amber LED
  * with a 2.0 V forward drop and a 20 mA maximum, 150 Ω protective resistor
  * (minimum 125 Ω) → 2.5 V across the resistor and ≈16.7 mA. Only low-voltage
@@ -56,7 +61,7 @@ const HAZARD_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 330 140
 
 const CIRCUIT_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 160'><rect x='1' y='1' width='298' height='158' fill='#fff' stroke='#9aa7b8'/><polyline points='40,72 40,30 110,30' fill='none' stroke='#222' stroke-width='2'/><rect x='110' y='22' width='60' height='16' fill='#d9b38c' stroke='#6b4c1a'/><text x='140' y='16' font-size='9' text-anchor='middle' fill='#222' font-family='sans-serif'>resistor 150 ohm</text><polyline points='170,30 260,30 260,70' fill='none' stroke='#222' stroke-width='2'/><polygon points='250,70 270,70 260,88' fill='#f2a33a' stroke='#222'/><line x1='250' y1='88' x2='270' y2='88' stroke='#222' stroke-width='2'/><text x='245' y='76' font-size='8' text-anchor='end' fill='#222' font-family='sans-serif'>amber LED</text><text x='245' y='87' font-size='8' text-anchor='end' fill='#222' font-family='sans-serif'>drop 2.0 V, max 20 mA</text><polyline points='260,88 260,130 40,130 40,84' fill='none' stroke='#222' stroke-width='2'/><line x1='28' y1='72' x2='52' y2='72' stroke='#222' stroke-width='3'/><line x1='34' y1='84' x2='46' y2='84' stroke='#222' stroke-width='3'/><text x='56' y='70' font-size='9' fill='#222' font-family='sans-serif'>+</text><text x='56' y='90' font-size='9' fill='#222' font-family='sans-serif'>4.5 V pack</text><circle cx='75' cy='30' r='4' fill='#2a7de1'/><text x='75' y='48' font-size='10' font-weight='bold' text-anchor='middle' fill='#2a7de1' font-family='sans-serif'>A</text><circle cx='215' cy='30' r='4' fill='#2a7de1'/><text x='215' y='48' font-size='10' font-weight='bold' text-anchor='middle' fill='#2a7de1' font-family='sans-serif'>B</text><circle cx='150' cy='130' r='4' fill='#2a7de1'/><text x='150' y='148' font-size='10' font-weight='bold' text-anchor='middle' fill='#2a7de1' font-family='sans-serif'>C</text></svg>`;
 
-const BRANCH_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 160'><rect x='1' y='1' width='298' height='158' fill='#fff' stroke='#9aa7b8'/><polyline points='40,72 40,25 240,25 240,35' fill='none' stroke='#222' stroke-width='2'/><polyline points='40,84 40,140 240,140 240,118' fill='none' stroke='#222' stroke-width='2'/><line x1='28' y1='72' x2='52' y2='72' stroke='#222' stroke-width='3'/><line x1='34' y1='84' x2='46' y2='84' stroke='#222' stroke-width='3'/><text x='22' y='100' font-size='8' fill='#222' font-family='sans-serif'>4.5 V</text><line x1='150' y1='25' x2='150' y2='40' stroke='#222' stroke-width='2'/><rect x='143' y='40' width='14' height='28' fill='#d9b38c' stroke='#6b4c1a'/><text x='138' y='58' font-size='8' text-anchor='end' fill='#222' font-family='sans-serif'>150 ohm</text><line x1='150' y1='68' x2='150' y2='88' stroke='#222' stroke-width='2'/><polygon points='141,88 159,88 150,104' fill='#f2a33a' stroke='#222'/><line x1='141' y1='104' x2='159' y2='104' stroke='#222' stroke-width='2'/><text x='138' y='100' font-size='8' text-anchor='end' fill='#222' font-family='sans-serif'>LED 1</text><line x1='150' y1='104' x2='150' y2='140' stroke='#222' stroke-width='2'/><line x1='240' y1='35' x2='254' y2='50' stroke='#222' stroke-width='2'/><circle cx='240' cy='52' r='2.5' fill='#222'/><text x='258' y='42' font-size='8' fill='#c0392b' font-family='sans-serif'>S2 open</text><line x1='240' y1='52' x2='240' y2='60' stroke='#222' stroke-width='2'/><rect x='233' y='60' width='14' height='24' fill='#d9b38c' stroke='#6b4c1a'/><text x='252' y='76' font-size='8' fill='#222' font-family='sans-serif'>150 ohm</text><line x1='240' y1='84' x2='240' y2='98' stroke='#222' stroke-width='2'/><polygon points='231,98 249,98 240,114' fill='#f2a33a' stroke='#222'/><line x1='231' y1='114' x2='249' y2='114' stroke='#222' stroke-width='2'/><text x='252' y='110' font-size='8' fill='#222' font-family='sans-serif'>LED 2</text><line x1='240' y1='114' x2='240' y2='118' stroke='#222' stroke-width='2'/><rect x='166' y='86' width='46' height='20' rx='3' fill='#e8f4fd' stroke='#2a7de1'/><text x='189' y='99' font-size='7.5' text-anchor='middle' fill='#1d3f61' font-family='sans-serif'>light sensor</text><text x='189' y='120' font-size='8' text-anchor='middle' fill='#1d3f61' font-family='sans-serif'>reads 410 lux</text><text x='189' y='130' font-size='7' text-anchor='middle' fill='#555' font-family='sans-serif'>(S2 open)</text></svg>`;
+const BRANCH_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 160'><rect x='1' y='1' width='298' height='158' fill='#fff' stroke='#9aa7b8'/><polyline points='40,72 40,25 240,25 240,35' fill='none' stroke='#222' stroke-width='2'/><polyline points='40,84 40,140 240,140 240,118' fill='none' stroke='#222' stroke-width='2'/><line x1='28' y1='72' x2='52' y2='72' stroke='#222' stroke-width='3'/><line x1='34' y1='84' x2='46' y2='84' stroke='#222' stroke-width='3'/><text x='22' y='100' font-size='8' fill='#222' font-family='sans-serif'>4.5 V</text><line x1='150' y1='25' x2='150' y2='40' stroke='#222' stroke-width='2'/><rect x='143' y='40' width='14' height='28' fill='#d9b38c' stroke='#6b4c1a'/><text x='138' y='58' font-size='8' text-anchor='end' fill='#222' font-family='sans-serif'>150 ohm</text><line x1='150' y1='68' x2='150' y2='88' stroke='#222' stroke-width='2'/><polygon points='141,88 159,88 150,104' fill='#f2a33a' stroke='#222'/><line x1='141' y1='104' x2='159' y2='104' stroke='#222' stroke-width='2'/><text x='164' y='100' font-size='8' fill='#222' font-family='sans-serif'>LED 1</text><line x1='150' y1='104' x2='150' y2='140' stroke='#222' stroke-width='2'/><line x1='240' y1='35' x2='254' y2='50' stroke='#222' stroke-width='2'/><circle cx='240' cy='52' r='2.5' fill='#222'/><text x='258' y='42' font-size='8' fill='#c0392b' font-family='sans-serif'>S2 open</text><line x1='240' y1='52' x2='240' y2='60' stroke='#222' stroke-width='2'/><rect x='233' y='60' width='14' height='24' fill='#d9b38c' stroke='#6b4c1a'/><text x='252' y='76' font-size='8' fill='#222' font-family='sans-serif'>150 ohm</text><line x1='240' y1='84' x2='240' y2='98' stroke='#222' stroke-width='2'/><polygon points='231,98 249,98 240,114' fill='#f2a33a' stroke='#222'/><line x1='231' y1='114' x2='249' y2='114' stroke='#222' stroke-width='2'/><text x='252' y='110' font-size='8' fill='#222' font-family='sans-serif'>LED 2</text><line x1='240' y1='114' x2='240' y2='118' stroke='#222' stroke-width='2'/><rect x='62' y='88' width='40' height='14' fill='#222'/><rect x='102' y='90' width='8' height='10' fill='#e8f4fd' stroke='#2a7de1'/><text x='82' y='98' font-size='7' text-anchor='middle' fill='#fff' font-family='sans-serif'>sensor</text><text x='86' y='82' font-size='7' text-anchor='middle' fill='#1d3f61' font-family='sans-serif'>black tube aimed</text><text x='86' y='74' font-size='7' text-anchor='middle' fill='#1d3f61' font-family='sans-serif'>at LED 1 only</text><text x='86' y='116' font-size='8' text-anchor='middle' fill='#1d3f61' font-family='sans-serif'>reads 410 lux</text><text x='86' y='126' font-size='7' text-anchor='middle' fill='#555' font-family='sans-serif'>(S2 open)</text></svg>`;
 
 const TEST_DATA_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 150'><rect x='1' y='1' width='298' height='148' fill='#fff' stroke='#9aa7b8'/><text x='150' y='15' font-size='9.5' font-weight='bold' text-anchor='middle' fill='#1d3f61' font-family='sans-serif'>Adjustable model: fixed 150 ohm + 1000 ohm slider</text><text x='150' y='27' font-size='7.5' text-anchor='middle' fill='#555' font-family='sans-serif'>4.5 V pack, amber LED (2.0 V drop), tested on the garden path</text><rect x='8' y='33' width='284' height='18' fill='#dde7f3'/><text x='14' y='45' font-size='8' font-weight='bold' fill='#222' font-family='sans-serif'>Setting</text><text x='72' y='45' font-size='8' font-weight='bold' fill='#222' font-family='sans-serif'>Total R</text><text x='142' y='45' font-size='8' font-weight='bold' fill='#222' font-family='sans-serif'>LED current</text><text x='222' y='45' font-size='8' font-weight='bold' fill='#222' font-family='sans-serif'>Seen from</text><text x='24' y='66' font-size='9' fill='#222' font-family='sans-serif'>A</text><text x='72' y='66' font-size='9' fill='#222' font-family='sans-serif'>150 ohm</text><text x='142' y='66' font-size='9' fill='#222' font-family='sans-serif'>16.7 mA</text><text x='222' y='66' font-size='9' fill='#222' font-family='sans-serif'>18 m</text><text x='24' y='84' font-size='9' fill='#222' font-family='sans-serif'>B</text><text x='72' y='84' font-size='9' fill='#222' font-family='sans-serif'>250 ohm</text><text x='142' y='84' font-size='9' fill='#222' font-family='sans-serif'>10.0 mA</text><text x='222' y='84' font-size='9' fill='#222' font-family='sans-serif'>13 m</text><text x='24' y='102' font-size='9' fill='#222' font-family='sans-serif'>C</text><text x='72' y='102' font-size='9' fill='#222' font-family='sans-serif'>500 ohm</text><text x='142' y='102' font-size='9' fill='#222' font-family='sans-serif'>5.0 mA</text><text x='222' y='102' font-size='9' fill='#222' font-family='sans-serif'>9 m</text><text x='24' y='120' font-size='9' fill='#222' font-family='sans-serif'>D</text><text x='72' y='120' font-size='9' fill='#222' font-family='sans-serif'>1000 ohm</text><text x='142' y='120' font-size='9' fill='#222' font-family='sans-serif'>2.5 mA</text><text x='222' y='120' font-size='9' fill='#222' font-family='sans-serif'>5 m</text><text x='150' y='140' font-size='8' text-anchor='middle' fill='#a0291d' font-family='sans-serif'>The garden gate is 10 m from the marker.</text></svg>`;
 
@@ -138,7 +143,7 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-two-branches",
       kind: "inline_svg",
       src: BRANCH_SVG,
-      alt: "Parallel circuit: a 4.5 volt pack feeds two branches. Branch 1 has a 150 ohm resistor and LED 1. Branch 2 has an open switch S2, a 150 ohm resistor and LED 2. A light sensor beside LED 1 reads 410 lux while S2 is open.",
+      alt: "Parallel circuit: a 4.5 volt pack feeds two branches. Branch 1 has a 150 ohm resistor and LED 1. Branch 2 has an open switch S2, a 150 ohm resistor and LED 2. A light sensor inside a black tube, on the far side of LED 1 from LED 2 and aimed only at LED 1, reads 410 lux while S2 is open.",
     },
     {
       id: "img-slider-tests",
@@ -162,7 +167,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "The Eastside Community Garden board has a problem: people walking home through the garden after dark keep stepping off the path into the beds. They asked our Makers Club to design a battery-powered marker light. Engineers start by defining the problem precisely. CRITERIA are the goals we score — how well does it do? Ours: seen from the gate 10 m away, long battery life, easy for us to build. CONSTRAINTS are the limits a design must pass, or it is out — cost $8 or less, the 4.5 V AA pack only, no exposed wires, and a shield so no light goes above level. Notice where that last rule came from: a neighbor on Pine Street worried about light in her bedroom window. Good engineers list everyone a design affects, then turn each concern into a rule you can actually test.",
+        "The Eastside Community Garden board has a problem: people walking home through the garden after dark keep stepping off the path into the beds. They asked our Makers Club to design a battery-powered marker light. Engineers start by defining the problem precisely. CRITERIA are the goals we score — how well does it do? Ours: seen from the gate 10 m away, long battery life, easy for us to build. CONSTRAINTS are the limits a design must pass, or it is out — cost $8 or less, the 4.5 V AA pack only, no exposed wires, and a shield so no light goes above level. Notice where that last rule came from: Mr. Okafor, a neighbor on Pine Street, worried about light in his bedroom window. Good engineers list everyone a design affects, then turn each concern into a rule you can actually test.",
       difficulty: "intro",
       assetRefs: ["img-design-brief"],
       adaptations: {
@@ -262,7 +267,7 @@ const draft: Omit<ContentPack, "review"> = {
       difficulty: "intro",
       assetRefs: ["img-marker-circuit"],
       adaptations: {
-        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
             prompt:
@@ -275,6 +280,39 @@ const draft: Omit<ContentPack, "review"> = {
               "Watch the animation: two probes land on A and B and show 2.5 V; then the loop opens at B and the meter slides into the gap. Tap the gap where the meter went in.",
             responseMode: "pointing",
             supports: ["animated probe placement", "no spoken response required"],
+          },
+          PRE_SYMBOLIC: {
+            prompt:
+              "Facilitator: on a large-format snap-together circuit board (pieces too big to swallow; battery holder loaded and screwed shut), build the marker loop — pack, resistor, LED — with one gap. Hold a multimeter that you have already set to mA; its leads end in large insulated clips. Model it: clip one lead to each side of the gap, and the LED lights while a number appears on the meter's screen. Say 'meter in the path'. Unclip, then guide the learner hand-under-hand to clip the leads across the gap. You keep control of the meter dial and the learner never touches the battery terminals. Observe whether the learner brings each clip to a side of the gap and looks at the LED and the meter display as they light.",
+            responseMode: "manipulation",
+            supports: ["large-format snap circuit with sealed battery holder", "facilitator-set multimeter with large insulated clip leads"],
+          },
+        },
+      },
+    },
+    {
+      id: "eng-68-inst-05",
+      title: "Adding a second light: series or parallel?",
+      skillId: "aivo.engineering.6.predict-bulb-brightness",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "The garden board will want light on both sides of the path, so we need to know what a second light does to the first. The layout decides. SERIES means one single loop through both lamps: they must share the supply voltage, so the current through the loop drops and both glow dimmer than one lamp alone did. With our LEDs it is worse — two 2.0 V drops take 4.0 V of the 4.5 V pack, leaving almost nothing for the resistor. PARALLEL means each lamp gets its own branch, with its own resistor, connected straight across the supply: every branch gets the full supply voltage, so each lamp glows about as brightly as it did alone. What changes is the battery: it must deliver the branch currents added together, so it runs down faster, and a real battery's small internal resistance can make the lamps dip very slightly. To check a prediction with a light sensor, make sure only the lamp you are measuring can shine on it.",
+      difficulty: "intro",
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Series: one loop, lamps share, both dimmer. Parallel: own branches, each keeps its glow. Point to the parallel picture.",
+            responseMode: "pointing",
+            supports: ["series and parallel pictures side by side", "glow level shown on each lamp"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Two animations add a second lamp: one into the same loop, one on its own branch. Watch each first lamp's glow, then tap the layout where the first lamp keeps its glow.",
+            responseMode: "pointing",
+            supports: ["animated series and parallel builds", "no spoken response required"],
           },
         },
       },
@@ -337,9 +375,9 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: the rule today is 'battery only — no plug'. Set out three real lights: two sealed battery lanterns and one desk lamp with a plug cord (never plugged in). Show the plug and say 'plug — not allowed'. Invite the learner to move each light either to the 'keep' mat or the 'set aside' tray. Observe whether the corded lamp goes to the tray and the battery lanterns stay on the mat, and whether the learner touches or looks at the plug before deciding.",
+              "Facilitator: the rule today is 'no light shining up' (constraint C4). In a dimmed room, set out three sealed battery lanterns: two with hood shields that light only the floor, and one open-top lantern that throws a bright spot on the ceiling. Switch each on in turn; for the open-top one, point to the ceiling spot and say 'shines up — breaks the rule'. Invite the learner to move each lantern either to the 'keep' mat or the 'set aside' tray. Observe whether the open-top lantern goes to the tray and the shielded ones stay on the mat, and whether the learner looks up at the ceiling spot before deciding.",
             responseMode: "manipulation",
-            supports: ["unplugged corded lamp beside sealed battery lanterns", "keep mat and set-aside tray"],
+            supports: ["two hooded and one open-top sealed battery lantern", "keep mat and set-aside tray"],
           },
         },
       },
@@ -364,9 +402,10 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Pack: 4.5 V. LED uses 2.0 V. How many volts are left for the resistor? Say the number.",
-            responseMode: "single_word",
-            supports: ["subtraction frame on screen", "single-number answer accepted"],
+            prompt:
+              "Pack 4.5 V. LED takes 2.0 V. Most current: 0.020 A. Use the calculator, then tap the card with the right minimum and kit resistor.",
+            responseMode: "selection",
+            supports: ["on-screen calculator", "three answer cards: 125 → 150 Ω, 225 → 330 Ω, 100 → 100 Ω"],
           },
         },
       },
@@ -423,9 +462,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Walkers need light at 6:40. Tap the reading at 6:40 — that tells us where to set the trigger.",
-            responseMode: "pointing",
-            supports: ["6:40 column outlined", "reading cells are tap targets"],
+            prompt: "Walkers need light at 6:40. Tap the trigger: on below 40 lux, on below 600 lux, or on below 1 lux.",
+            responseMode: "selection",
+            supports: ["6:40 column outlined on the table", "three trigger cards matching the real choices"],
           },
           NON_VERBAL: {
             prompt:
@@ -462,7 +501,7 @@ const draft: Omit<ContentPack, "review"> = {
         {
           id: "batteries",
           label: "The garden board: 'We can't keep paying for new batteries.'",
-          value: "Uses rechargeable AA cells and runs at least 14 nights of 4 hours per charge",
+          value: "Runs at least 14 nights of 4 hours on one set of AA cells",
         },
         {
           id: "insects",
@@ -507,9 +546,10 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Rock Light: 3 × 3 + 4 × 2 + 4 × 1. Say its total.",
-            responseMode: "single_word",
-            supports: ["multiplication frame with weights filled in", "single-number answer accepted"],
+            prompt:
+              "Only Post Cap and Rock Light passed. Use the calculator on each row: score times weight, then add. Tap the design to build.",
+            responseMode: "selection",
+            supports: ["on-screen calculator beside the two passing rows", "three design cards: Rock Light, Post Cap, Solar Stake"],
           },
         },
       },
@@ -521,13 +561,13 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "independent_practice",
       prompt:
-        "The garden board wants light on both sides of the path, so Jonah adds a second LED branch with its own 150 Ω resistor, in parallel with the first. Right now S2 is open and the sensor beside LED 1 reads 410 lux. Predict the reading when Jonah closes S2.",
+        "The garden board wants light on both sides of the path, so Jonah adds a second LED branch with its own 150 Ω resistor, in parallel with the first. To measure LED 1 alone, the light sensor sits inside a black tube on LED 1's far side, aimed only at LED 1, so LED 2's light cannot reach it. Right now S2 is open and the sensor reads 410 lux. Predict the reading when Jonah closes S2.",
       difficulty: "stretch",
       assetRefs: ["img-two-branches"],
       choices: [
         {
           id: "same",
-          label: "About the same, roughly 400-410 lux: each branch still gets the full pack voltage, though the pack now supplies twice the current",
+          label: "About the same, roughly 400-410 lux: LED 1's branch still gets the full pack voltage, though the pack now supplies twice the current",
           correct: true,
         },
         {
@@ -654,9 +694,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Bare wire on a plugged-in cord. Who do you get? Say one word, or tap the picture.",
-            responseMode: "single_word",
-            supports: ["picture cards: advisor, friend, nobody", "accepts 'advisor', 'teacher' or 'adult'"],
+            prompt: "Bare wire on a plugged-in cord. Tap what Sami does: don't touch, get the advisor — tape it — pull the cord.",
+            responseMode: "selection",
+            supports: ["three picture cards matching the real choices", "each card read aloud on touch"],
           },
           NON_VERBAL: {
             prompt:
@@ -698,9 +738,9 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Two pictures: a meter bridging a gap in the loop, and a meter touching the pack's + and −. Tap the picture that would measure the LED current safely.",
+              "Diego's meter, set to mA, touches the pack's + and −. Tap what happens: a hot pack and blown meter fuse, the meter showing the LED current, or the meter showing 4.5 V.",
             responseMode: "selection",
-            supports: ["two-picture comparison", "no spoken response required"],
+            supports: ["three outcome pictures matching the real choices", "no spoken response required"],
           },
         },
       },
@@ -713,15 +753,15 @@ const draft: Omit<ContentPack, "review"> = {
       phase: "formative_check",
       prompt:
         "Mei wants to try a green LED instead. Its drop is 3.0 V and its maximum is 20 mA, on the same 4.5 V pack. Work out the MINIMUM resistance that keeps the current at or under 20 mA, and say it in ohms.",
-      expectedAnswer: "75|75 ohms|seventy-five|seventy five|seventy-five ohms|seventy five ohms",
+      expectedAnswer: "75|seventy five",
       difficulty: "core",
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Green LED uses 3.0 V of the 4.5 V pack. Volts left for the resistor? Say the number.",
+            prompt: "Green LED: 3.0 V of the 4.5 V pack. Most current: 0.020 A. Smallest resistance? Say the number of ohms.",
             responseMode: "single_word",
-            supports: ["subtraction frame on screen", "single-number answer accepted"],
+            supports: ["on-screen calculator", "single-number answer accepted"],
           },
         },
       },
@@ -797,9 +837,9 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: switch off the room lights but leave one desk lamp on. Set the sealed dusk-sensor puck light right under the desk lamp — it stays off, because the lamp keeps its sensor bright. Say 'too bright here'. Invite the learner to move the puck light to a darker spot of their choice. Observe whether the learner moves it away from the lamp and looks at the light when it switches on.",
+              "Facilitator: in a dimmed room, set a battery lantern on a high shelf out of the learner's reach as the 'floodlight', shining onto the table. Place a sealed battery dusk-sensor light with a large light-level dial on the table: it stays off, because the floodlight keeps its sensor bright. Say 'too bright — turn the dial'. Turn the dial hand-under-hand until the light switches on, return the dial, then invite the learner to turn it alone. Observe whether the learner turns the dial and stops when the light comes on, and looks at the light as it switches on.",
             responseMode: "manipulation",
-            supports: ["sealed dusk-sensor puck light", "single desk lamp as the 'floodlight'"],
+            supports: ["sealed dusk-sensor light with a large light-level dial", "battery lantern 'floodlight' placed out of reach by the facilitator"],
           },
         },
       },
@@ -867,11 +907,11 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "summative",
       prompt:
-        "End-of-unit decision. The garden board wants a light for its notice board. Same constraints as the brief (cost $8 or less, battery only). Weights: brightness × 3, battery life × 2. Option P: $7, plugs into the wall, brightness 5, battery 5. Option Q: $6, battery, brightness 4, battery 2. Option R: $8, battery, brightness 3, battery 4. Which option should the club choose?",
+        "End-of-unit decision. The garden board wants a light for its notice board. Same constraints as the brief (cost $8 or less, battery only). Weights: brightness × 3, battery life × 2. Option P: $7, runs from a wall plug with no battery, brightness 5, battery life n/a. Option Q: $6, battery, brightness 4, battery 2. Option R: $8, battery, brightness 3, battery 4. Which option should the club choose?",
       difficulty: "stretch",
       choices: [
         { id: "r", label: "Option R — it passes every rule and scores 17, beating Q's 16", correct: true },
-        { id: "p", label: "Option P — it scores the most, 25 points", correct: false },
+        { id: "p", label: "Option P — it is the brightest, and with no battery it never runs down", correct: false },
         { id: "q-weight", label: "Option Q — it wins brightness, the most heavily weighted criterion", correct: false },
         { id: "q-limit", label: "Option Q — Option R costs exactly $8, so it breaks the cost limit", correct: false },
       ],
@@ -879,24 +919,24 @@ const draft: Omit<ContentPack, "review"> = {
         criteria: [
           {
             id: "screening",
-            description: "Removes rule-breaking options before comparing scores",
+            description: "Removes the rule-breaking option before comparing (read from the option chosen)",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Chooses by highest score with no screening (picks P)." },
+              { score: 1, label: "Emerging", descriptor: "Chooses Option P, which breaks the battery-only rule." },
               {
                 score: 2,
                 label: "Developing",
-                descriptor: "Screens out P but misreads a limit, such as treating $8 as over an '$8 or less' rule.",
+                descriptor: "Screens out P but misreads '$8 or less' and rejects R (chooses the 'R breaks the cost limit' option).",
               },
-              { score: 3, label: "Secure", descriptor: "Screens out only P, and explains that it breaks the battery-only rule." },
+              { score: 3, label: "Secure", descriptor: "Chooses an option that keeps R and Q and drops only P." },
             ],
           },
           {
             id: "weighted-totals",
-            description: "Computes weighted totals correctly and uses them to decide (follow-up talk turn)",
+            description: "Decides between the survivors by weighted total, not by a single score (read from the option chosen and attempts)",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Compares single scores instead of weighted totals." },
-              { score: 2, label: "Developing", descriptor: "Computes totals with one arithmetic or weighting error." },
-              { score: 3, label: "Secure", descriptor: "Shows Q = 12 + 4 = 16 and R = 9 + 8 = 17 and chooses R." },
+              { score: 1, label: "Emerging", descriptor: "Chooses Q for winning the single heaviest-weighted criterion, or P." },
+              { score: 2, label: "Developing", descriptor: "Reaches Option R only on a second attempt." },
+              { score: 3, label: "Secure", descriptor: "Chooses Option R (17 vs 16) on the first attempt." },
             ],
           },
         ],
@@ -933,24 +973,20 @@ const draft: Omit<ContentPack, "review"> = {
         criteria: [
           {
             id: "right-voltage",
-            description: "Uses the voltage across the resistor, not the whole pack, with Ohm's law",
+            description: "Applies Ohm's law to the resistor's own voltage (read from the option chosen)",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Multiplies, or says current cannot be found from the reading." },
-              { score: 2, label: "Developing", descriptor: "Divides the whole pack voltage by the resistance." },
-              { score: 3, label: "Secure", descriptor: "Divides the resistor's 2.8 V by 150 Ω to get about 18.7 mA." },
+              { score: 1, label: "Emerging", descriptor: "Chooses the multiply option or 'you can't tell'." },
+              { score: 2, label: "Developing", descriptor: "Chooses 32 mA: divides the whole pack voltage by the resistance." },
+              { score: 3, label: "Secure", descriptor: "Chooses about 18.7 mA from 2.8 V ÷ 150 Ω." },
             ],
           },
           {
-            id: "rating-judgment",
-            description: "Compares the current to the LED's rating and explains the design consequence (follow-up talk turn)",
+            id: "independence",
+            description: "Reaches the correct current and rating judgment independently (read from attempts and support used)",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Makes no comparison to the 20 mA rating." },
-              { score: 2, label: "Developing", descriptor: "States it is under 20 mA but not why fresh cells raised it." },
-              {
-                score: 3,
-                label: "Secure",
-                descriptor: "States it is under 20 mA and explains that the 150 Ω resistor still protects the LED at 4.8 V.",
-              },
+              { score: 1, label: "Emerging", descriptor: "Not correct after two attempts." },
+              { score: 2, label: "Developing", descriptor: "Correct on the second attempt, or after opening the worked-example hint." },
+              { score: 3, label: "Secure", descriptor: "Correct on the first attempt with no hint." },
             ],
           },
         ],
@@ -959,49 +995,110 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Resistor: 2.8 V and 150 Ω. Use the calculator: 2.8 ÷ 150. Is the current under the 20 mA limit? Say yes or no.",
-            responseMode: "single_word",
-            supports: ["on-screen calculator with the division set up", "yes/no answer accepted"],
+            prompt:
+              "Meter: 2.8 V across the 150 Ω resistor. Use the calculator, then tap the LED current: about 18.7 mA, 32 mA, or 420 mA.",
+            responseMode: "selection",
+            supports: ["on-screen calculator", "three current cards, each with a safe / too-high badge to read after choosing"],
           },
         },
       },
     },
     {
       id: "eng-68-summ-03",
-      title: "Draw the final marker circuit",
+      title: "Final setting: the late-night dim mode",
+      skillId: "aivo.engineering.7.dim-with-resistance",
+      type: "multiple_choice",
+      phase: "summative",
+      prompt:
+        "The garden board asks for a late-night mode: after 10 pm the marker should draw no more than 5 mA to save the batteries. On Amara's model the fixed 150 Ω resistor always stays in series and the slider adds resistance on top of it; the resistors share 2.5 V. What is the SMALLEST amount the slider must add to keep the current at or under 5 mA?",
+      difficulty: "stretch",
+      choices: [
+        { id: "350", label: "350 Ω: 2.5 V ÷ 0.005 A = 500 Ω in total, and the fixed resistor already gives 150 Ω", correct: true },
+        { id: "500", label: "500 Ω: 2.5 V ÷ 0.005 A = 500 Ω, so the slider adds all of it", correct: false },
+        { id: "750", label: "750 Ω: 4.5 V ÷ 0.005 A = 900 Ω in total, minus the fixed 150 Ω", correct: false },
+        { id: "zero", label: "0 Ω: slide it all the way down, because less resistance means less current", correct: false },
+      ],
+      rubric: {
+        criteria: [
+          {
+            id: "direction",
+            description: "Knows that adding resistance lowers the current (read from the option chosen)",
+            levels: [
+              { score: 1, label: "Emerging", descriptor: "Chooses 0 Ω: thinks less resistance gives less current." },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "Adds resistance but uses the whole 4.5 V instead of the resistors' 2.5 V share (chooses 750 Ω).",
+              },
+              { score: 3, label: "Secure", descriptor: "Uses the resistors' 2.5 V share to find a 500 Ω total (chooses 350 Ω or 500 Ω)." },
+            ],
+          },
+          {
+            id: "fixed-plus-slider",
+            description: "Accounts for the fixed resistor already in series (read from the option chosen)",
+            levels: [
+              { score: 1, label: "Emerging", descriptor: "Chooses 0 Ω or 750 Ω." },
+              { score: 2, label: "Developing", descriptor: "Chooses 500 Ω: forgets the fixed 150 Ω is already in the loop." },
+              { score: 3, label: "Secure", descriptor: "Chooses 350 Ω: subtracts the fixed 150 Ω from the 500 Ω total." },
+            ],
+          },
+        ],
+      },
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Goal: 5 mA or less, with 2.5 V across the resistors. The fixed resistor gives 150 Ω. Use the calculator, then tap how much the slider adds: 350 Ω, 500 Ω, or 0 Ω.",
+            responseMode: "selection",
+            supports: ["on-screen calculator and a total-resistance bar split into fixed and slider parts", "three slider cards matching the real choices"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Drag the on-screen slider until the current readout first shows 5.0 mA, then tap the slider-value card that matches where you stopped: 350 Ω, 500 Ω, 750 Ω, or 0 Ω.",
+            responseMode: "manipulation",
+            supports: ["interactive slider with live current readout", "slider-value cards matching the real choices"],
+          },
+        },
+      },
+    },
+    {
+      id: "eng-68-summ-04",
+      title: "Draw the final marker circuit with its meters",
       skillId: "aivo.engineering.6.use-multimeter",
       type: "draw",
       phase: "summative",
       prompt:
-        "Draw the final garden marker circuit: the 4.5 V pack, the light-sensor switch, the 150 Ω resistor and the amber LED in one loop. Then add two meters to your drawing: one placed to measure the LED current, and one placed to measure the voltage across the resistor. Label each meter's mode (mA or V) and the value you expect it to read with a 4.5 V pack.",
+        "Draw the final garden marker circuit after dusk, with the light-sensor switch CLOSED: the 4.5 V pack, the sensor switch, the 150 Ω resistor and the amber LED in one loop. Then add two meters: one placed to measure the LED current, and one placed to measure the voltage across the resistor. Label each meter's mode (mA or V) and the value you expect it to read.",
       difficulty: "stretch",
       assetRefs: ["img-marker-circuit"],
       rubric: {
         criteria: [
           {
-            id: "complete-loop",
-            description: "Draws one complete series loop with the pack, sensor switch, resistor and LED",
+            id: "current-meter",
+            description: "Places the current meter (mA) in series, inside a complete loop",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Loop is broken, or the resistor or LED is missing." },
-              { score: 2, label: "Developing", descriptor: "Complete loop, but a part is unlabeled or the sensor switch is left out." },
-              { score: 3, label: "Secure", descriptor: "Complete, labeled loop with all four parts in series." },
+              { score: 1, label: "Emerging", descriptor: "Current meter drawn across a part or across the pack, or missing." },
+              { score: 2, label: "Developing", descriptor: "Current meter in series, but the loop is broken elsewhere or the mode is unlabeled." },
+              { score: 3, label: "Secure", descriptor: "Current meter labeled mA, bridging a gap in an otherwise complete loop." },
             ],
           },
           {
-            id: "meter-placement",
-            description: "Places the current meter in series and the voltmeter across the resistor, with correct expected readings",
+            id: "voltmeter",
+            description: "Places the voltmeter (V) across the resistor, without breaking the loop",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Puts the current meter across a part or across the pack." },
-              {
-                score: 2,
-                label: "Developing",
-                descriptor: "One meter placed correctly, or both placed correctly but the expected values are wrong.",
-              },
-              {
-                score: 3,
-                label: "Secure",
-                descriptor: "Current meter in the loop reading about 16.7 mA, voltmeter across the resistor reading about 2.5 V.",
-              },
+              { score: 1, label: "Emerging", descriptor: "Voltmeter drawn in series, or across the wrong part, or missing." },
+              { score: 2, label: "Developing", descriptor: "Voltmeter across the resistor but the mode is unlabeled." },
+              { score: 3, label: "Secure", descriptor: "Voltmeter labeled V with its two probes on either side of the resistor." },
+            ],
+          },
+          {
+            id: "expected-readings",
+            description: "Labels the expected readings for a 4.5 V pack",
+            levels: [
+              { score: 1, label: "Emerging", descriptor: "No expected values, or values with no link to the circuit." },
+              { score: 2, label: "Developing", descriptor: "One value correct (about 16.7 mA or about 2.5 V)." },
+              { score: 3, label: "Secure", descriptor: "About 16.7 mA on the current meter and about 2.5 V on the voltmeter." },
             ],
           },
         ],
@@ -1011,15 +1108,15 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Build the circuit on screen by dragging part tiles — pack, sensor switch, resistor, LED — into the loop. Then drag the mA meter tile into a gap in the loop and the V meter tile across the resistor.",
+              "Build the circuit on screen by dragging part tiles — pack, sensor switch (closed), resistor, LED — into the loop. Then drag the mA meter tile into a gap in the loop and the V meter tile across the resistor, and drag a value card onto each meter.",
             responseMode: "manipulation",
-            supports: ["part and meter tiles replace freehand drawing", "loop outline with snap points"],
+            supports: ["part, meter and value tiles replace freehand drawing", "loop outline with snap points"],
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: use a large-format snap-together circuit board (pieces too big to swallow; battery holder loaded and screwed shut) with the pack, switch, resistor and LED already in place except one wire piece, leaving a gap. Show the gap and the loose wire piece. Invite the learner to place it; the LED lights when the loop closes. Then open the gap somewhere else and repeat. Observe whether the learner places the piece to close the gap and looks at the LED as it lights; photograph each completed loop for the portfolio.",
+              "Facilitator: repeat the meter-in-the-gap routine from the circuit lesson on the large-format snap-together board (pieces too big to swallow; battery holder loaded and screwed shut), with the gap now in a NEW place. You set the multimeter to mA and hold it; its leads end in large insulated clips. Offer the two clips without modeling first. Observe whether the learner clips one lead to each side of the gap, looks at the LED as it lights and at the number on the display, and whether they use the gap rather than other spots on the board. Photograph the completed loop with the meter in place for the portfolio.",
             responseMode: "manipulation",
-            supports: ["large-format snap circuit with sealed battery holder", "photographed work sample for the portfolio"],
+            supports: ["large-format snap circuit with sealed battery holder", "facilitator-set multimeter with large insulated clip leads"],
           },
         },
       },
@@ -1046,5 +1143,5 @@ export const stemEngineering68Fall2026: ContentPack = sealAuthoredPack(draft, {
     "aivo.engineering.8.build-sensor-circuit",
   ],
   releaseNotes:
-    "Version 1.0.0: first grades 6-8 pack for forge (K12-4 Wave 4), replacing the fail-closed 'still being checked' card for grades 6, 7 and 8. AI-authored; this sealed attestation is self-asserted — the curriculum owner's approval of the pack PR is the review of record. One design challenge — a dusk-activated battery path marker for a community garden — carries learners through defining criteria and testable constraints, bench electrical safety, screening and scoring a weighted decision matrix, sizing an LED resistor, correct multimeter placement, parallel-branch prediction, slider-controlled current, choosing a setting from model test data, and setting a light-sensor trigger, across 24 activities with five-level adaptations, facilitator-mediated PRE_SYMBOLIC routines, rubrics on all constructed-response and summative evidence, and seven checksum-verified inline-SVG assets.",
+    "Version 1.0.0: first grades 6-8 pack for forge (K12-4 Wave 4), replacing the fail-closed 'still being checked' card for grades 6, 7 and 8. AI-authored; this sealed attestation is self-asserted — the curriculum owner's approval of the pack PR is the review of record. One design challenge — a dusk-activated battery path marker for a community garden — carries learners through defining criteria and testable constraints, bench electrical safety, screening and scoring a weighted decision matrix, sizing an LED resistor, correct multimeter placement, series-versus-parallel branch prediction, slider-controlled current (including a late-night 5 mA setting), choosing a setting from model test data, and setting a light-sensor trigger, across 26 activities with five-level adaptations, facilitator-mediated PRE_SYMBOLIC routines, rubrics on all constructed-response and summative evidence, and seven checksum-verified inline-SVG assets.",
 });
