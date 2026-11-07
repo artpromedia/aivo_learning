@@ -10,10 +10,16 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { getSeededPack } from "@aivo/content-pack";
+import { buildAdaptiveStateV2 } from "../src/agent/adaptive-state.js";
+import { novaPedagogyPack } from "../src/agent/pedagogy/nova.pedagogy.js";
+import { composeLearningPlan, graphsForDefinition } from "../src/agent/planner.js";
+import { mathTutor } from "../src/modes/mathTutor.js";
 import { getTutorDefinition } from "../src/modes/registry.js";
 import { packCoversBand, resolvePlanContentPacks } from "../src/routes/learningPlan.js";
 
 const DENY: Record<string, string | undefined> = { AIVO_DRAFT_TUTOR_CONTENT: "deny" };
+const NOVA_GRADES = ["3", "4", "5"] as const;
+const NOVA_3_5_PACK_IDS = NOVA_GRADES.map((grade) => `math-${grade}-fall-2026`);
 
 describe("packCoversBand", () => {
   it("covers a learner band in the same band group", () => {
@@ -66,6 +72,15 @@ describe("resolvePlanContentPacks band groups", () => {
     );
   });
 
+  for (const grade of NOVA_GRADES) {
+    it(`a grade-${grade} learner resolves Nova's exact pack first and the other Grades 3–5 packs next`, () => {
+      const candidates = resolvePlanContentPacks("nova", undefined, grade, DENY);
+      const ids = candidates.map(({ pack }) => pack.id);
+      const exact = `math-${grade}-fall-2026`;
+      assert.deepEqual(ids, [exact, ...NOVA_3_5_PACK_IDS.filter((id) => id !== exact)]);
+    });
+  }
+
   it("a pinned band with no group-covering pack is still an honest refusal", () => {
     const candidates = resolvePlanContentPacks("nova", undefined, "7", DENY);
     assert.deepEqual(
@@ -76,8 +91,57 @@ describe("resolvePlanContentPacks band groups", () => {
   });
 });
 
+describe("Nova Grades 3–5 compose objective-specific lessons", () => {
+  for (const grade of NOVA_GRADES) {
+    it(`grade ${grade} composes every authored objective across the pack's five levels`, () => {
+      const packId = `math-${grade}-fall-2026`;
+      const pack = getSeededPack(packId);
+      assert.ok(pack);
+      const skills = new Set(pack.activities.map((activity) => activity.skillId));
+      const gradeSkills = new Set(
+        graphsForDefinition(mathTutor)
+          .filter((graph) => pack.skillGraphRefs.includes(graph.id))
+          .flatMap((graph) => graph.skills)
+          .filter((skill) => skill.subject === "math" && skill.gradeBand === grade)
+          .map((skill) => skill.id),
+      );
+      for (const skillId of skills) {
+        assert.ok(gradeSkills.has(skillId), `${skillId} must belong to Grade ${grade} math`);
+      }
+      // PRE_SYMBOLIC is verified at the pack level. Nova's catalog currently
+      // declares the other four levels for session negotiation.
+      for (const functioningLevel of new Set([...mathTutor.functioningLevels, "PRE_SYMBOLIC"] as const)) {
+        const adaptiveState = buildAdaptiveStateV2({
+          brainContext: { grade_band: grade },
+          functioningLevel,
+          def: mathTutor,
+          aiPersonalizationConsent: false,
+        });
+        for (const skillId of skills) {
+          const plan = composeLearningPlan({
+            tutorKey: "nova",
+            def: mathTutor,
+            pedagogyPack: novaPedagogyPack,
+            contentPack: pack,
+            adaptiveState,
+            tenantId: "33333333-3333-4333-8333-333333333333",
+            learnerId: "11111111-1111-4111-8111-111111111111",
+            tutorProfileVersion: "1.0.0",
+            objectiveSkillIds: [skillId],
+          });
+          assert.deepEqual(plan.objective.skillIds, [skillId]);
+          assert.ok(plan.objective.standardRefs.length, `${skillId} must resolve in Nova's graphs`);
+          assert.equal(plan.provenance.contentPackRefs[0]?.packId, packId);
+          assert.ok(plan.segments.some((segment) => segment.phase === "transfer"));
+        }
+      }
+    });
+  }
+});
+
 describe("orphan seeded packs are referenced (B23/C4)", () => {
   const EXPECTED: Array<[tutor: string, packId: string]> = [
+    ...NOVA_3_5_PACK_IDS.map((id): [string, string] => ["nova", id]),
     ["spark", "science-k2-fall-2026"],
     ["atlas", "geography-k2-fall-2026"],
     ["chrono", "history-3-5-fall-2026"],
