@@ -63,7 +63,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const ROOT = path.resolve(path.dirname(__filename), "..", "..");
@@ -170,7 +170,7 @@ export function scanMetadataFiles(files, tokens) {
       const line = lines[i];
       if (line.includes(METADATA_EXEMPT_MARKER)) continue;
       for (const { token, why } of meta) {
-        if (!line.toLowerCase().includes(token.toLowerCase())) continue;
+        if (!line.replace(/&amp;/gi, "&").toLowerCase().includes(token.toLowerCase())) continue;
         findings.push({
           severity: "P0",
           file: rel,
@@ -403,6 +403,7 @@ const FIXTURE_EXPECTATIONS = [
   { file: "bad-entitlements.plist", engine: "native", rule: "native-focus-in-artifact", min: 1 },
   { file: "bad-project.pbxproj", engine: "native", rule: "native-focus-in-artifact", min: 2 },
   { file: "bad-listing.md", engine: "metadata", rule: "focus-in-store-metadata", min: 1 },
+  { file: "bad-listing-devices.md", engine: "metadata", rule: "focus-in-store-metadata", min: 2 },
   { file: "clean-entitlements.plist", engine: "native", rule: null },
   { file: "clean-listing.md", engine: "metadata", rule: null },
   { file: "exempt-listing.md", engine: "metadata", rule: null },
@@ -549,4 +550,4 @@ function main() {
   process.exit(doc.findings.length > 0 ? 1 : 0);
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

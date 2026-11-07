@@ -617,6 +617,11 @@ export const FIRST_RELEASE_FORBIDDEN_TOKENS: readonly {
     kind: "metadata",
     why: "Focus marketing copy must not appear in first-release store listings, screenshots or reviewer notes",
   },
+  {
+    token: "Focus & devices",
+    kind: "metadata",
+    why: "Focus marketing copy must not appear in first-release store listings, screenshots or reviewer notes",
+  },
 ];
 
 /** A release-scope configuration problem. */
