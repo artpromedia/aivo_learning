@@ -54,6 +54,7 @@ import { worldLanguagesNoviceLowFall2026 } from "./world-languages-novice-low-fa
 import { ela35Fall2026 } from "./ela-3-5-fall-2026.js";
 import { writing35Fall2026 } from "./writing-3-5-fall-2026.js";
 import { sel35Fall2026 } from "./sel-3-5-fall-2026.js";
+import { geography35Fall2026 } from "./geography-3-5-fall-2026.js";
 
 export {
   mathKFall2026,
@@ -107,6 +108,7 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [ela35Fall2026.id]: ela35Fall2026,
   [writing35Fall2026.id]: writing35Fall2026,
   [sel35Fall2026.id]: sel35Fall2026,
+  [geography35Fall2026.id]: geography35Fall2026,
 };
 
 
