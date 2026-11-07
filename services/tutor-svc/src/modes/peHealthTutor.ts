@@ -32,8 +32,13 @@ export const peHealthTutor: TutorDefinition = defineTutor({
     "shape-pe-health-k2",
     "shape-pe-health-3-12",
     "pe-health-k12-depth",
+    "k12w2-physical-education-k-8",
   ],
-  defaultContentPackRefs: ["pe-health-k-fall-2026", "pe-health-k2-fall-2026"],
+  defaultContentPackRefs: [
+    "pe-health-k-fall-2026",
+    "pe-health-k2-fall-2026",
+    "pe-health-3-5-fall-2026",
+  ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
   // covers it — machine-checked by `pnpm curriculum:coverage`.
