@@ -1888,28 +1888,31 @@
     {
       "tutorKey": "muse",
       "bandGroup": "6-8",
-      "status": "missing",
+      "status": "covered",
       "grades": [
         {
           "gradeBand": "6",
-          "packIds": [],
+          "packIds": [
+            "creative-arts-6-8-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "7",
-          "packIds": [],
+          "packIds": [
+            "creative-arts-6-8-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "8",
-          "packIds": [],
+          "packIds": [
+            "creative-arts-6-8-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
-      "skillGraphRefs": [
-        "k12w2-art-k-8",
-        "ncas-creative-arts-3-12"
-      ],
+      "skillGraphRefs": [],
       "graphFirstSubjects": []
     },
     {
