@@ -113,6 +113,7 @@ function promptWith(source: string, task: string): string {
 
 function access(activity: Activity, source: string, cues: Cues): Activity {
   const [supported, lowVerbal, nonVerbal, preSymbolic] = cues;
+  const teachingSource = activity.type === "narration" ? promptWith(source, activity.prompt) : source;
   return {
     ...activity,
     tags: activity.tags ?? [`context:${contexts[activity.skillId]}`],
@@ -121,19 +122,19 @@ function access(activity: Activity, source: string, cues: Cues): Activity {
       functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
       variants: {
         SUPPORTED: {
-          prompt: promptWith(source, supported), responseMode: "selection",
+          prompt: promptWith(teachingSource, supported), responseMode: "selection",
           supports: ["keep the entire source available", "reread one section at a time"],
         },
         LOW_VERBAL: {
-          prompt: promptWith(source, lowVerbal), responseMode: "selection",
+          prompt: promptWith(teachingSource, lowVerbal), responseMode: "selection",
           supports: ["short action cues", "accept a selection without spoken explanation"],
         },
         NON_VERBAL: {
-          prompt: promptWith(source, nonVerbal), responseMode: "selection",
+          prompt: promptWith(teachingSource, nonVerbal), responseMode: "selection",
           supports: ["stable source and option positions", "honor the learner's agreed point, gaze or switch signal"],
         },
         PRE_SYMBOLIC: {
-          prompt: promptWith(source, `Facilitator: ${preSymbolic}`), responseMode: "selection",
+          prompt: promptWith(teachingSource, `Facilitator: ${preSymbolic}`), responseMode: "selection",
           supports: ["neutral read-aloud in short parts with age-respectful props", "scan all options in order and honor the established selection signal"],
         },
       },
@@ -231,6 +232,17 @@ const draft: Omit<ContentPack, "review"> = {
       "Claim: Ora wants Niko credited. Track the turned plate and the correction. Leave the lamp as setting.",
       "Follow the nameplate action and Ora's words into the evidence spaces. Track how each supports the claim.",
       "Read the scene with a broad nameplate and lamp card. Model turning the plate outward and reread Ora's correction. Place those clues by the claim and leave the lamp card separate.",
+    ]),
+    access({
+      id: "ela-912-evidence-worked", title: "Work from an inference to two strong details",
+      skillId: evidence, type: "narration", phase: "guided_practice", difficulty: "intro",
+      assetRefs: ["inference-board"],
+      prompt: "I infer that Neri is protecting the books from a problem that happened before. Moving the cart away from the seam is evidence of a deliberate precaution. The remembered damage explains why that precaution fits this place. The clock identifies the hour but does not explain the choice. I connect each strong detail to the inference instead of treating every true sentence as equally useful evidence.",
+    }, "A separate original scene: The clock above the desk struck six. Neri rolled the book cart away from the seam in the west wall and laid a folded cloth beneath the gap. When Jana asked whether the tables were ready, Neri pointed to the stain. “Last time the rain came through there, we lost the bottom shelf.”", [
+      "Follow the inference, then the action and remembered event that support it. Compare their explanatory value with the clock detail.",
+      "Inference: a precaution for the books. Track the moved cart and the earlier damage, then their links to the inference.",
+      "Follow each selected detail into the evidence space and its connection to the claim. Keep the clock in the setting space.",
+      "Read the scene and full worked explanation. Use a large cart card, wall-seam marker and clock card. Model pairing the precaution with the remembered damage, then leave the clock separate as setting. Offer a replay of any connection.",
     ]),
     access({
       id: "ela-912-evidence-guided", title: "Choose evidence for an inferred motive",
@@ -343,6 +355,17 @@ const draft: Omit<ContentPack, "review"> = {
       "Read both versions. Use a large cloth strip to illustrate the shared association in the original and place separate neutral word cards beside it. Explain how the setting feels connected.",
     ]),
     access({
+      id: "ela-912-tone-worked", title: "Work through the associations of two verbs",
+      skillId: tone, type: "narration", phase: "guided_practice", difficulty: "intro",
+      assetRefs: ["word-board"],
+      prompt: "First I keep the literal events constant: a memo was introduced, with a price at the bottom. 'Tiptoed' and 'hid' both suggest avoiding notice. Together they make the presentation sound evasive. Replacing them with 'was introduced' and 'listed' preserves the events but removes that implication. This explains a tonal effect without claiming that the price itself is false.",
+    }, "A separate original passage: The memo tiptoed into the meeting and hid its price at the bottom of the page.\nNeutral comparison: The memo was introduced at the meeting and listed its price at the bottom of the page.", [
+      "Track the unchanged events first. Then follow the two associations and compare what their neutral replacements remove.",
+      "Same memo and price. Follow tiptoed and hid to the shared implication, then compare the neutral verbs.",
+      "Keep both versions aligned. Follow each verb pair into the effect space without changing the literal facts.",
+      "Read both versions and the full worked analysis neutrally. Use broad strips for the original and replacement verbs. Model their shared association and leave the truth of the price separate from the tone judgment.",
+    ]),
+    access({
       id: "ela-912-tone-guided", title: "Read a pattern of restrictive verbs",
       skillId: tone, type: "multiple_choice", phase: "guided_practice", difficulty: "intro",
       assetRefs: ["word-board"],
@@ -441,6 +464,17 @@ const draft: Omit<ContentPack, "review"> = {
       "First the gap. Then the request. Follow how the second scene changes what the gap means.",
       "Track the two scene cards in reading order, then follow what each makes available to the reader.",
       "Read both scenes and use wide File and Request cards. Put them in reading order and model how the second card changes the meaning of the first. Reverse the cards to demonstrate the difference.",
+    ]),
+    access({
+      id: "ela-912-structure-worked", title: "Work through a delayed explanation",
+      skillId: structure, type: "narration", phase: "guided_practice", difficulty: "intro",
+      assetRefs: ["disclosure-board"],
+      prompt: "The opening shows the mirror without giving its purpose, so it first creates a question about Arin's choice. The later scene supplies the blocked view and the angle test, turning the mirror from an unexplained furnishing into a practical way to see the boats. If the night scene came first, readers would recognize the purpose immediately at sunrise. I explain the effect of the order, rather than merely retelling the two events.",
+    }, "A separate original narrative, opening at sunrise: Arin hung the mirror on the north wall. Visitors turned from the window to the glass and back again.\nLater in the text, the night before: A stack of crates blocked the counter's view of the harbor. Arin tilted a spare mirror until the waiting boats appeared in it, then marked the angle on the wall.", [
+      "List what the opening gives and withholds. Follow the later clue, then compare the present arrangement with reading the night scene first.",
+      "Mirror first, reason later. Track how the explanation changes the first image.",
+      "Follow the two scene cards in reading order. Track the missing purpose, its later explanation and the alternate-order comparison.",
+      "Read both scenes and the worked reasoning. Use large mirror, crates and harbor cards. Model the information available in each scene, then reverse the scene cards to demonstrate how knowing the purpose first changes the effect.",
     ]),
     access({
       id: "ela-912-structure-guided", title: "Trace a question an opening makes readers ask",
@@ -557,6 +591,17 @@ const draft: Omit<ContentPack, "review"> = {
       "Memo gives gate and deadline. Table gives arrivals. Follow how the model combines them.",
       "Track the memo conditions on one source mat and the times on the other. Follow the model's combined answer.",
       "Read the memo and each table row in order. Use fixed mats for the two sources and large route cards. Model matching the routes to the gate information and then the time condition.",
+    ]),
+    access({
+      id: "ela-912-synthesis-worked", title: "Work a recommendation with one contribution from each source",
+      skillId: synthesis, type: "narration", phase: "guided_practice", difficulty: "intro",
+      assetRefs: ["sources-board"],
+      prompt: "The brief supplies the storage requirement and closing-time cutoff. The facilities note says Dock and Field have chilled storage. The closing table rules out Dock at 17:00 and keeps Field at 18:00, which reaches the cutoff. Yard stays open later but lacks the required storage. I recommend Field and attribute storage to the facilities note and hours to the table, showing why neither source alone settles the choice.",
+    }, "A separate fictional delivery brief: Samples need chilled storage and a collection desk open through 18:00.\nSource A, facilities note: Dock and Field have chilled storage. Yard has ordinary storage only.\nSource B, closing-time table:\nSite | Closing time\nDock | 17:00\nYard | 19:00\nField | 18:00", [
+      "Separate the two requirements. Follow the storage evidence in A and the closing times in B, then follow their intersection and attribution.",
+      "Check chilled storage, then hours. Follow which source supplies each fact in the recommendation.",
+      "Track the facilities note and closing table on separate mats. Follow the paired evidence into the combined answer.",
+      "Read the complete brief, both sources and the worked explanation. Use fixed A and B source mats and broad site cards. Model testing storage first and hours second, then attach each supporting fact to its source.",
     ]),
     access({
       id: "ela-912-synthesis-guided", title: "Choose a vendor and cite the two sources",

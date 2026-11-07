@@ -99,12 +99,12 @@ interface Content {
   prompt: string;
 }
 
-function model(item: Content, phase: "instruction" | "reteach", cues: Cues): Activity {
+function model(item: Content, phase: "instruction" | "guided_practice" | "reteach", cues: Cues): Activity {
   return {
     id: item.id, skillId: item.skillId, title: item.title, type: "narration", phase, difficulty: "intro",
     prompt: sourcePrompt(item.source, item.prompt),
     assetRefs: [item.asset.id], tags: [`context:${item.family}`],
-    adaptations: access(item.source, cues),
+    adaptations: access(sourcePrompt(item.source, item.prompt), cues),
     evidenceClaim: { demand: "unscored_expression", note: "Follow a worked writing decision and indicate which part to revisit." },
   };
 }
@@ -207,6 +207,17 @@ const draft: Omit<ContentPack, "review"> = {
       "Claim: extend the Tuesday trial. Evidence: eleven arrived after closing. Link: the extra time gave them access. Other days are unknown.",
       "Follow the three boxes as the partner places the claim, the late-arrival count, and the link. Indicate which part to hear again.",
       "Model the three parts on a full-size textured board. Read the claim, then the count and its link to the cutoff. Pause for the learner to signal a part to revisit.",
+    ]),
+    model({
+      id: "w912-arg-worked", skillId: argument, title: "Work through a bounded claim and its warrant",
+      asset: argumentCard, family: "campus-access-trial",
+      source: "Separate worked case. A school print desk tried an extra hour after its usual Friday closing time for two weeks. Nine students arrived during that hour. The desk also received a new sign. No other weekdays were observed.",
+      prompt: "First state a bounded claim: test the extra Friday hour for another month. Choose the nine arrivals as evidence, because they occurred after the old closing time. Write the warrant: those arrivals show that this window reached students the old schedule would have missed. The new sign is unrelated to whether the extra hour was used. Two Fridays do not establish demand on every weekday, so the conclusion calls for another Friday trial rather than a permanent daily extension. Now follow claim, evidence, and warrant in the empty planner.",
+    }, "guided_practice", [
+      "Pause after the claim, chosen fact, and warrant. Connect each to the worked case and review why the sign is irrelevant.",
+      "Follow the nine arrivals into the Friday-only claim. Revisit why the next step stays a trial.",
+      "Follow each stated link on three fixed panels. Signal the claim, fact, or warrant you want to revisit.",
+      "Read the complete worked explanation in short portions. Model its three parts on a large fixed planner, including the limit on other days. Accept a request to replay any part.",
     ]),
     check({
       id: "w912-arg-guided", skillId: argument, title: "Select evidence that tests a claim",
@@ -319,6 +330,17 @@ const draft: Omit<ContentPack, "review"> = {
       "Follow the three boxes and the two results. Indicate which branch to hear again.",
       "On a full-size textured planner, model the shared hold in the first box and the approval decision in the middle. Read both outcomes in the last box and pause for a revisit signal.",
     ]),
+    model({
+      id: "w912-exp-worked", skillId: explain, title: "Work through a shared start and two outcomes",
+      asset: explanationCard, family: "reservation-workflow",
+      source: "Separate worked case. A recording booth request creates a fifteen-minute hold. The hold blocks another request for that time. A staff approval before the deadline confirms the booking. Without approval by the deadline, the hold expires and the time reopens.",
+      prompt: "Put request and temporary hold in the first box, because both outcomes start there. Put approval before the deadline in the condition box. Draw one branch to confirmed booking and another to expiry without approval. Draft the explanation: ‘A request temporarily blocks the time so staff can check it. If approval arrives within fifteen minutes, the booking is confirmed. Otherwise the hold expires and the time becomes available again.’ The words if and otherwise connect the different outcomes to their conditions, so the reader does not assume every request passes through both endings.",
+    }, "guided_practice", [
+      "Follow the shared start, the approval condition, and each branch. Read the connected explanation after tracing both paths.",
+      "One shared hold. Two possible endings. Follow if and otherwise in the worked explanation.",
+      "Keep both branches visible while the partner reads the entire explanation. Indicate a condition or outcome to revisit.",
+      "Read the full explanation and model its branches on a broad board. Keep both outcomes attached to the same hold and pause between the two conditions.",
+    ]),
     check({
       id: "w912-exp-guided", skillId: explain, title: "Select a plan that links the steps",
       asset: explanationCard, family: "reservation-workflow", phase: "guided_practice", difficulty: "intro",
@@ -429,6 +451,17 @@ const draft: Omit<ContentPack, "review"> = {
       "Lead with the outage. Add where and when to exchange. Name the lift clearly.",
       "Follow the lead, added detail, and plain wording on the audit board. Indicate a change to hear again.",
       "Read the draft and model changes using three full-size audit sections. In each, tell how the change helps the ticket holder decide or act.",
+    ]),
+    model({
+      id: "w912-rev-worked", skillId: revise, title: "Work through an audience-centered rewrite",
+      asset: revisionCard, family: "public-access-notice",
+      source: "Separate worked case. Gallery visitors need to enter on Saturday between 2 and 4 p.m. The west entrance is closed during those hours, while the east entrance remains open. Draft: ‘A facilities development is in progress. Visitor circulation may be impacted. We welcome everyone as usual.’",
+      prompt: "The visitors' immediate decision is where to enter. Move that action first: ‘Use the east entrance on Saturday from 2 to 4 p.m. The west entrance is closed during those hours.’ Annotate structure: the usable entrance leads, so readers can act. Annotate evidence: the exact day and hours prevent a claim that the entrance is closed all day. Annotate style: naming both entrances replaces vague ‘circulation’ language. Each edit has a stated effect for the same audience.",
+    }, "guided_practice", [
+      "Compare the original and revised notice. Follow the structure, evidence, and style annotations in separate boxes.",
+      "Lead with the action. Preserve the exact hours. Name the entrances. Follow how each edit helps the reader.",
+      "Read the two notices and each annotation in order. Indicate the edit or reader benefit to revisit.",
+      "Read the entire worked rewrite and its three annotations. Use full-size paired panels for original and revised wording, then the audit board for each reader benefit.",
     ]),
     check({
       id: "w912-rev-guided", skillId: revise, title: "Choose a revision ticket holders can act on",
@@ -543,6 +576,17 @@ const draft: Omit<ContentPack, "review"> = {
       "A measures refills. B gives eight users' accounts. Mark each limit before combining.",
       "Follow the source boxes and the combined finding. Indicate whether to hear a source strength, its limit, or the inference again.",
       "Model both sources on large fixed textured panels. Read a strength and limit for each before modeling an attributed combined statement.",
+    ]),
+    model({
+      id: "w912-src-worked", skillId: synthesize, title: "Work through source roles and a qualified synthesis",
+      asset: sourceCard, family: "student-council-source-review",
+      source: "Separate worked packet. Question: what should a campus repair desk investigate next? Source A is a desk log covering all four trial days. It records 36 equipment checks and does not record whether repaired items kept working afterward. Source B contains six volunteer interviews, of which five mention convenient opening hours. It contains no interviews with nonusers.",
+      prompt: "Evaluate A first: complete trial coverage makes its count useful for describing recorded checks, but it cannot establish lasting repair success. Evaluate B: it reports reasons named by interviewed users, but six volunteers cannot stand for all users or nonusers. Synthesize with attribution: ‘The desk log records 36 checks across four trial days. Five of six interviewed volunteers mentioned convenient hours. These findings suggest asking whether the hours also suit nonusers and whether repairs last.’ The first two sentences paraphrase source findings. The last sentence is the writer's proposed investigation, so it is marked as an inference rather than a measured result.",
+    }, "guided_practice", [
+      "Follow one strength and one limit for each source, then distinguish the two attributed findings from the proposed next question.",
+      "Count from A. User accounts from B. Limits on both. Follow the marked inference.",
+      "Keep the source cards and synthesis visible. Signal a source role, limit, or inference to hear again.",
+      "Read the full evaluation and synthesis on large fixed panels. Point to the relevant source while modeling attribution, then use a separate inference panel for the final sentence.",
     ]),
     check({
       id: "w912-src-guided", skillId: synthesize, title: "Choose what the refill counter can establish",
