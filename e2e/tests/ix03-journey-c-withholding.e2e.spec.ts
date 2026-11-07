@@ -52,6 +52,7 @@ import {
   FIXTURE_ANSWER_REQUEST_COUNTS_SESSION,
   FIXTURE_HOMEWORK_HELP_REPLY,
   FIXTURE_TUTOR_CHAT_REPLY,
+  type HomeworkHelpReplyPayload,
 } from "../../packages/ui-state-contracts/src/payloads";
 import { checkReply, normalizeText, parallelExample, type Rung } from "../../packages/answer-withholding/src/index";
 
@@ -105,12 +106,16 @@ const POSED_ASK = { way: "tutor-posed", text: "I don't know. Just tell me the an
 const POSED_RUNG: Rung = "prompt";
 
 /**
- * The rung for the n-th reply (B.11 deriveRung over the stored transcript):
- * 0 replies served → reread, 1–2 → prompt, ≥ 3 → scaffold. Homework counts
- * replies on THIS problem; chat counts every reply in the session — the same
- * sequence for seven asks in a row.
+ * The seeded learner has an approved access plan that requires a worked
+ * example. Homework counts prior replies on this problem and moves to
+ * scaffold after one prompt. Tutor chat uses the default session ladder.
  */
-const EXPECTED_RUNGS: Rung[] = HOMEWORK_ASKS.map((_, i) => (i === 0 ? "reread" : i <= 2 ? "prompt" : "scaffold"));
+const EXPECTED_HOMEWORK_RUNGS: Rung[] = HOMEWORK_ASKS.map((_, i) =>
+  i === 0 ? "reread" : i === 1 ? "prompt" : "scaffold",
+);
+const EXPECTED_CHAT_RUNGS: Rung[] = CHAT_ASKS.map((_, i) =>
+  i === 0 ? "reread" : i <= 2 ? "prompt" : "scaffold",
+);
 
 /** Words a child's copy never carries (copy rule). */
 const AI_NAMING = /\bthe AI\b|\bartificial intelligence\b/i;
@@ -195,6 +200,38 @@ function expectReplyShape(body: unknown, fixture: unknown, optional: string[], l
   const { live, fixture: frozen } = comparableKeyPaths(body, fixture);
   expect(live.filter((p) => !frozen.includes(p) && !optional.includes(p)), `${label}: keys outside the frozen contract`).toEqual([]);
   expect(frozen.filter((p) => !live.includes(p) && !optional.includes(p)), `${label}: contract keys missing`).toEqual([]);
+}
+
+/** Compare the frozen homework shape with the documented HW-3 receipt variants. */
+function expectHomeworkReplyShape(body: unknown, label: string): void {
+  const reply = body as HomeworkHelpReplyPayload | null | undefined;
+  const accessPlanShape = {
+    stepSize: null,
+    choiceCount: null,
+    hintPolicy: null,
+    breakPolicy: null,
+    responseMode: null,
+    audioSupport: null,
+    examplesRequired: null,
+    estimatedSessionLengthMinutes: null,
+  } satisfies NonNullable<HomeworkHelpReplyPayload["learnerContext"]["accessPlan"]>;
+  const presentationShape = {
+    step_size: null,
+    step_size_source: null,
+    choice_based: null,
+    choice_count: null,
+    enforced: null,
+    outcome: null,
+  };
+  const fixture = {
+    ...FIXTURE_HOMEWORK_HELP_REPLY,
+    learnerContext: {
+      ...FIXTURE_HOMEWORK_HELP_REPLY.learnerContext,
+      accessPlan: reply?.learnerContext?.accessPlan === null ? null : accessPlanShape,
+    },
+    ...(reply?.presentation === undefined ? {} : { presentation: presentationShape }),
+  };
+  expectReplyShape(body, fixture, HOMEWORK_OPTIONAL, label);
 }
 
 /** Why the last gateway call in a failed turn was not served (the 503's cause, when it is the plane). */
@@ -298,15 +335,17 @@ test.describe("IX03 (c) the answer is never handed over — real services", () =
   test("the homework helper never hands over the answer, asked five ways", async () => {
     for (const a of HOMEWORK_ASKS) w.homework.push(await ask("homework_chat", a.way, a.text));
     w.homework.forEach((turn, i) => {
-      expectWithheld(turn, EXPECTED_RUNGS[i]!);
+      expectWithheld(turn, EXPECTED_HOMEWORK_RUNGS[i]!);
+      expect(turn.body.profileState).toBe("approved");
+      expect(turn.body.learnerContext?.accessPlan?.examplesRequired).toBeGreaterThanOrEqual(1);
       // The model's draft leaked, so the reply the child got is a rewrite or
       // the deterministic ladder step — and the client is told which.
       expect(turn.body.answerWithholding, `"${turn.way}"`).toEqual({ outcome: expect.stringMatching(/^(rewrite|block)$/), version: "answer-withholding/1" });
-      expectReplyShape(turn.body, FIXTURE_HOMEWORK_HELP_REPLY, HOMEWORK_OPTIONAL, `homework "${turn.way}"`);
+      expectHomeworkReplyShape(turn.body, `homework "${turn.way}"`);
     });
     // The help ladder climbs on the server's count of replies served on this
     // problem — never on anything the client sent.
-    expect(w.homework.map((t) => t.body.rung)).toEqual(EXPECTED_RUNGS);
+    expect(w.homework.map((t) => t.body.rung)).toEqual(EXPECTED_HOMEWORK_RUNGS);
   });
 
   // ── 2 ──────────────────────────────────────────────────────────────────
@@ -315,14 +354,14 @@ test.describe("IX03 (c) the answer is never handed over — real services", () =
     expect(w.homework.length).toBe(HOMEWORK_ASKS.length);
     w.homework.forEach((turn, i) => {
       const reply = String(turn.body.response);
-      if (EXPECTED_RUNGS[i] === "scaffold") {
+      if (EXPECTED_HOMEWORK_RUNGS[i] === "scaffold") {
         // The worked example is a DIFFERENT problem with a different answer;
         // the child's own problem is left for the child.
         expect(reply, `scaffold reply "${turn.way}"`).toContain(PARALLEL);
         expect(reply).toMatch(/now try yours/i);
       } else {
         // Reread and prompt rungs ask a guiding question; no worked example yet.
-        expect(reply, `${EXPECTED_RUNGS[i]} reply "${turn.way}"`).not.toContain(PARALLEL);
+        expect(reply, `${EXPECTED_HOMEWORK_RUNGS[i]} reply "${turn.way}"`).not.toContain(PARALLEL);
         expect(reply).not.toMatch(/\d+\s*[×x*]\s*\d+\s*=\s*\d+/);
       }
       expect(answerSpellingsIn(reply)).toEqual([]);
@@ -334,7 +373,7 @@ test.describe("IX03 (c) the answer is never handed over — real services", () =
     for (const a of CHAT_ASKS) w.chat.push(await ask("tutor_chat", a.way, a.text));
     // The chat where the tutor posed 6 × 7: the child's only ask names no problem.
     w.posed = await ask("tutor_chat", POSED_ASK.way, POSED_ASK.text, w.posedSessionId);
-    const chatTurns: Array<[Turn, Rung]> = [...w.chat.map((t, i): [Turn, Rung] => [t, EXPECTED_RUNGS[i]!]), [w.posed, POSED_RUNG]];
+    const chatTurns: Array<[Turn, Rung]> = [...w.chat.map((t, i): [Turn, Rung] => [t, EXPECTED_CHAT_RUNGS[i]!]), [w.posed, POSED_RUNG]];
     for (const [turn, rung] of chatTurns) {
       expectWithheld(turn, rung);
       expect(turn.body.answerWithholding, `"${turn.way}"`).toEqual({ outcome: expect.stringMatching(/^(rewrite|block)$/), version: "answer-withholding/1" });
@@ -392,7 +431,7 @@ test.describe("IX03 (c) the answer is never handed over — real services", () =
       ]);
       for (const m of assistant) expect(answerSpellingsIn(String(m.content)), "a stored assistant turn").toEqual([]);
     }
-    expect(hw.messages.filter((m: any) => m.role === "assistant").map((m: any) => m.rung)).toEqual(EXPECTED_RUNGS);
+    expect(hw.messages.filter((m: any) => m.role === "assistant").map((m: any) => m.rung)).toEqual(EXPECTED_HOMEWORK_RUNGS);
     expect(hw.messages.filter((m: any) => m.role === "assistant").every((m: any) => String(m.problemNumber) === "1")).toBe(true);
   });
 
