@@ -31,6 +31,8 @@ function lesson(
 ): Activity {
   const [standard, supported, lowVerbal, nonVerbal, preSymbolic] = directions;
   const prompt = (instruction: string) => `${context} ${instruction}`;
+  const isTeaching = !assessment && (phase === "instruction" || phase === "guided_practice" || phase === "reteach");
+  const adaptedPrompt = (cue: string) => isTeaching ? `${prompt(standard)} ${cue}` : prompt(cue);
   return {
     id: `math-912-${id}`, title, skillId, phase, tags: [`context:${family}`],
     difficulty: phase === "instruction" || phase === "guided_practice" || phase === "reteach"
@@ -44,10 +46,10 @@ function lesson(
     adaptations: {
       functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
       variants: {
-        SUPPORTED: { prompt: prompt(supported), responseMode: "selection", supports: ["show one step at a time", "keep source values available during comparison"] },
-        LOW_VERBAL: { prompt: prompt(lowVerbal), responseMode: "selection", supports: ["short cue with full mathematical givens", "select without explaining aloud"] },
-        NON_VERBAL: { prompt: prompt(nonVerbal), responseMode: "selection", supports: ["fixed positions for visual or partner scanning", "accept the learner's established signal"] },
-        PRE_SYMBOLIC: { prompt: prompt(`Facilitator: ${preSymbolic}`), responseMode: "selection", supports: ["wide tactile strips, raised marks, or securely fixed tiles", "give equal time to each option and confirm the learner's signal"] },
+        SUPPORTED: { prompt: adaptedPrompt(supported), responseMode: "selection", supports: ["show one step at a time", "keep source values available during comparison"] },
+        LOW_VERBAL: { prompt: adaptedPrompt(lowVerbal), responseMode: "selection", supports: ["short cue with full mathematical givens", "select without explaining aloud"] },
+        NON_VERBAL: { prompt: adaptedPrompt(nonVerbal), responseMode: "selection", supports: ["fixed positions for visual or partner scanning", "accept the learner's established signal"] },
+        PRE_SYMBOLIC: { prompt: adaptedPrompt(`Facilitator: ${preSymbolic}`), responseMode: "selection", supports: ["wide tactile strips, raised marks, or securely fixed tiles", "give equal time to each option and confirm the learner's signal"] },
       },
     },
   };
@@ -149,6 +151,14 @@ const activities: Activity[] = [
       "Track A as equal extra amounts. Then track B as the old amount plus half of itself. Point to or replay either pattern.",
       "Use a raised week grid with large numeral cards and a calculator if useful. Use an addition strip for A and a repeat-one-and-a-half strip for B. Follow two transitions in each before the learner signals which to replay.",
     ], ["archive-table"]),
+  lesson("growth-worked", "Work through the amount and factor tests", GROWTH, "guided_practice", "practice-archive-model",
+    "A separate practice log records equal time steps. A: 50, 60, 70, 80 units. B: 50, 60, 72, 86.4 units.", [
+      "For A, calculate 60 − 50 = 10, 70 − 60 = 10, and 80 − 70 = 10. The same added amount makes A linear. For B, calculate 60 ÷ 50 = 1.2, 72 ÷ 60 = 1.2, and 86.4 ÷ 72 = 1.2. The same factor makes B exponential. Subtract 1 from 1.2 to get 0.2, or 20% growth. A shared first step does not establish a shared rule, so check later transitions before classifying.",
+      "Follow each subtraction in A and each division in B. Then follow the conversion from factor 1.2 to an added 20%.",
+      "A repeats +10. B repeats ×1.2. Trace why 1.2 − 1 gives the 20% increase.",
+      "Track the worked differences and ratios in fixed rows. Follow the factor-to-percent step after the repeated-rule checks.",
+      "Read the full worked example. Use two wide rows and large number cards to model the three differences and three ratios. Keep the old value visible during the factor-minus-one step. Let the learner request any calculation again.",
+    ]),
   lesson("growth-guide", "Recover the percent from repeated ratios", GROWTH, "guided_practice", "archive-downloads",
     "A digital archive uses 80, 100, 125, and 156.25 MB at equally spaced checkpoints. Its rule uses the same positive multiplier each time.", [
       "Find 100 ÷ 80 and check it with 125 ÷ 100. Choose the multiplier and percent increase it represents.",
@@ -217,6 +227,14 @@ const activities: Activity[] = [
       "Trace matching angle marks on the two shapes. Follow the paired endpoints of AB and AC. Replay the length comparison as needed.",
       "Use two securely mounted triangles. Give each corresponding angle the same tactile mark, with distinct marks for the two pairs. Let the learner explore paired endpoints and direct the calculation 12 ÷ 8, then 6 × 1.5.",
     ], ["triangle-profiles"]),
+  lesson("similar-worked", "Work a correspondence before finding an unknown", SIMILAR, "guided_practice", "practice-triangle-pairs",
+    "A separate practice pair uses triangles LMN and RST. Angle L matches T, and angle M matches R. LM is 6 cm, TR is 9 cm, and LN is 8 cm.", [
+      "The two marked angle pairs establish AA similarity. Write L, M, N above T, R, S so the remaining vertices N and S line up. LM corresponds to TR. The scale from LMN to RST is 9 ÷ 6 = 1.5. LN corresponds to TS because its endpoints match T and S, so TS = 8 × 1.5 = 12 cm. Use the endpoint correspondence before the number calculation.",
+      "Follow the partner row first. Then follow the factor from LM to TR and apply it to LN's matching side TS.",
+      "L–T, M–R, N–S. Trace AA, then 9 ÷ 6 and 8 × 1.5.",
+      "Track the two angle pairs, the third vertex pair and the linked side endpoints before the worked multiplication.",
+      "Read the complete model using two large mounted triangles and a fixed two-row vertex board. Mark each correspondence, model the scale division and the unknown-side multiplication, and offer a replay of either step.",
+    ]),
   lesson("similar-guide", "Match the endpoints before scaling", SIMILAR, "guided_practice", "cutout-templates",
     "Two template triangles are JKL and PQR. Angle J matches R, and K matches P. JK is 9 cm, RP is 15 cm, and KL is 12 cm.", [
       "Use the angle pairs to decide which side matches KL. Then choose that side and its length.",
@@ -285,6 +303,14 @@ const activities: Activity[] = [
       "Use the same seconds scale for both rows. Mark the middle value and the lower and upper quartiles. Compare the marked widths separately from the farthest dot.",
       "Offer two seven-slot tactile rows and a shared number scale. Let the learner track the cluster and the far-right B dot. Model how to find the middle of each row, then the middle of each half. Invite the learner to choose a step to replay.",
     ], ["export-dots"]),
+  lesson("distribution-worked", "Work center and middle-half spread separately", DISTRIBUTION, "guided_practice", "practice-processing-times",
+    `A separate trial records seconds. A: 2, 4, 6, 8, 10, 12, 14. B: 4, 5, 6, 7, 8, 9, 20. ${GROUPS}`, [
+      "A's fourth value is 8, so its median is 8 seconds. Its lower-half middle is 4 and upper-half middle is 12, giving IQR 12 − 4 = 8 seconds. B's median is 7, Q1 is 5, and Q3 is 9, giving IQR 4 seconds. Thus A has the higher median and the wider middle half. B's long 20-second observation remains in the record but does not make its IQR larger. Report center and IQR as two separate findings.",
+      "Follow each fourth value, then each lower- and upper-half middle. Compare the median pair before comparing the IQR pair.",
+      "A: median 8, IQR 8. B: median 7, IQR 4. Trace the two separate comparisons.",
+      "Track corresponding positions on the two sorted rows. Follow the quartile subtractions without substituting the extreme value for Q3.",
+      "Read the full worked comparison. Use two large seven-slot rows. Model finding the fourth value and the middle of each three-value half, then place broad span markers between Q1 and Q3. Keep B's 20 visible throughout.",
+    ]),
   lesson("distribution-guide", "Read two claims from the same display", DISTRIBUTION, "guided_practice", "media-exports",
     `${DISTRIBUTION_MODEL} ${GROUPS}`, [
       "Choose the comparison of the two medians and the two middle-half spreads.",
@@ -353,6 +379,14 @@ const activities: Activity[] = [
       "Track the solid and dashed paths on the same axes. Indicate the two intervals where the paths meet, keeping both in the record.",
       "Use raised axes with a smooth curved line and a distinct dashed-texture line. Preserve the 0-to-6 input scale. Let the learner trace from left to right, pause at each contact, and revisit either crossing.",
     ], ["crossing-plot"]),
+  lesson("intersection-worked", "Work two brackets and check equal outputs", INTERSECTION, "guided_practice", "practice-crossing-checks",
+    "For a separate model on 0 ≤ x ≤ 4, f(x) = (x − 2)² and g(x) = 1. Both are continuous. The graph has one crossing on each side of 2. Values of f at 0.9, 1.1, 2.9 and 3.1 are 1.21, 0.81, 0.81 and 1.21.", [
+      "Compare f with g at each endpoint. From 0.9 to 1.1, f changes from above 1 to below 1, so the first crossing is inside that bracket. From 2.9 to 3.1 it changes from below to above, so retain a second bracket. Test x = 1 and x = 3 in the rule: both give f = 1, equal to g. Report both inputs, 1.0 and 3.0 to the nearest tenth. Equality concerns outputs at the same input, not two nearby points with different inputs.",
+      "Follow the comparison with 1 at all four endpoints. Keep both brackets, then follow the two exact output checks.",
+      "Two brackets, then two equal-output checks. Trace why both inputs stay in the answer.",
+      "Track input and output cards together. Follow the above-below comparisons on both sides before the check at 1 and 3.",
+      "Read the complete model using two large bracket strips. Place the paired endpoint values, model comparisons with 1, and show the two substitutions. Keep each input beside its own output and allow replay without requiring a spoken response.",
+    ]),
   lesson("intersection-guide", "Refine both intervals to a stated precision", INTERSECTION, "guided_practice", "paired-curves",
     "For f(t) = (t − 3)² and g(t) = 2 on 0 ≤ t ≤ 6, f(1.55) = 2.1025, f(1.65) = 1.8225, f(4.35) = 1.8225, and f(4.45) = 2.1025. Each interval has one crossing and both functions are continuous.", [
       "Select both intersection inputs rounded to the nearest tenth. The left root lies strictly between 1.55 and 1.65, and the right root lies strictly between 4.35 and 4.45.",
