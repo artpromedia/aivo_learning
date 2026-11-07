@@ -1608,28 +1608,31 @@
     {
       "tutorKey": "forge",
       "bandGroup": "6-8",
-      "status": "missing",
+      "status": "covered",
       "grades": [
         {
           "gradeBand": "6",
-          "packIds": [],
+          "packIds": [
+            "stem-engineering-6-8-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "7",
-          "packIds": [],
+          "packIds": [
+            "stem-engineering-6-8-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "8",
-          "packIds": [],
+          "packIds": [
+            "stem-engineering-6-8-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
-      "skillGraphRefs": [
-        "k12w2-engineering-k-8",
-        "ngss-engineering-design-6-12"
-      ],
+      "skillGraphRefs": [],
       "graphFirstSubjects": []
     },
     {
