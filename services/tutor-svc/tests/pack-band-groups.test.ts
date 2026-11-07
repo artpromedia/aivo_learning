@@ -10,6 +10,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { getSeededPack } from "@aivo/content-pack";
+import { buildAdaptiveStateV2 } from "../src/agent/adaptive-state.js";
+import { pixelPedagogyPack } from "../src/agent/pedagogy/pixel.pedagogy.js";
+import { composeLearningPlan, graphsForDefinition } from "../src/agent/planner.js";
+import { codingTutor } from "../src/modes/codingTutor.js";
 import { getTutorDefinition } from "../src/modes/registry.js";
 import { packCoversBand, resolvePlanContentPacks } from "../src/routes/learningPlan.js";
 
@@ -76,8 +80,69 @@ describe("resolvePlanContentPacks band groups", () => {
   });
 });
 
+describe("Pixel Grades 3–5", () => {
+  const packIds = ["coding-3-5-fall-2026"] as const;
+  const grades = ["3", "4", "5"] as const;
+  const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
+
+  it("resolves the registered packs in order for all three grades", () => {
+    for (const grade of grades) {
+      const candidates = resolvePlanContentPacks("pixel", undefined, grade, DENY);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+    }
+    assert.deepEqual(resolvePlanContentPacks("pixel", undefined, "7", DENY), []);
+  });
+
+  for (const packId of packIds) {
+    it(`${packId} composes every objective at all five authored levels`, () => {
+      const pack = getSeededPack(packId);
+      assert.ok(pack);
+      const gradeBySkill = new Map(
+        graphsForDefinition(codingTutor)
+          .filter((graph) => pack.skillGraphRefs.includes(graph.id) && graph.subject === pack.subject)
+          .flatMap((graph) => graph.skills)
+          .filter((skill) => skill.subject === pack.subject)
+          .map((skill) => [skill.id, skill.gradeBand]),
+      );
+      const skillIds = new Set(pack.activities.map((activity) => activity.skillId));
+      const taughtGrades = new Set([...skillIds].map((id) => gradeBySkill.get(id)));
+      assert.deepEqual([...taughtGrades].sort(), [...grades]);
+
+      for (const skillId of skillIds) {
+        const grade = gradeBySkill.get(skillId);
+        assert.ok(grade && grades.some((band) => band === grade), `${skillId} must be in band`);
+        for (const functioningLevel of levels) {
+          const adaptiveState = buildAdaptiveStateV2({
+            brainContext: { grade_band: grade },
+            functioningLevel,
+            def: codingTutor,
+            aiPersonalizationConsent: false,
+          });
+          const input = {
+            tutorKey: "pixel" as const,
+            def: codingTutor,
+            pedagogyPack: pixelPedagogyPack,
+            contentPack: pack,
+            adaptiveState,
+            tenantId: "33333333-3333-4333-8333-333333333333",
+            learnerId: "11111111-1111-4111-8111-111111111111",
+            tutorProfileVersion: "1.0.0",
+            objectiveSkillIds: [skillId],
+          };
+          const plan = composeLearningPlan(input);
+          assert.deepEqual(plan.objective.skillIds, [skillId]);
+          assert.ok(plan.objective.standardRefs.length, `${skillId} must resolve in Pixel's graphs`);
+          assert.equal(plan.provenance.contentPackRefs[0]?.packId, packId);
+          assert.ok(plan.segments.some((segment) => segment.phase === "transfer"));
+        }
+      }
+    });
+  }
+});
+
 describe("orphan seeded packs are referenced (B23/C4)", () => {
   const EXPECTED: Array<[tutor: string, packId: string]> = [
+    ["pixel", "coding-3-5-fall-2026"],
     ["spark", "science-k2-fall-2026"],
     ["atlas", "geography-k2-fall-2026"],
     ["chrono", "history-3-5-fall-2026"],
