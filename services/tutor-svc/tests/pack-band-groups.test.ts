@@ -10,6 +10,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { getSeededPack } from "@aivo/content-pack";
+import { getSeedGraph, indexGraph } from "@aivo/skill-graphs";
 import { getTutorDefinition } from "../src/modes/registry.js";
 import { packCoversBand, resolvePlanContentPacks } from "../src/routes/learningPlan.js";
 
@@ -67,13 +68,57 @@ describe("resolvePlanContentPacks band groups", () => {
   });
 
   it("a pinned band with no group-covering pack is still an honest refusal", () => {
-    const candidates = resolvePlanContentPacks("nova", undefined, "7", DENY);
+    const candidates = resolvePlanContentPacks("nova", undefined, "10", DENY);
     assert.deepEqual(
       candidates.map((c) => c.pack.id),
       [],
-      "no nova pack covers 6-8; nothing may be substituted",
+      "no nova pack covers 9-12; nothing may be substituted",
     );
   });
+});
+
+describe("K12-4 Wave 4 — grade 6-8 learners resolve a reviewed 6-8 pack", () => {
+  // One row per Wave 4 pack (docs/curriculum/k12-4/wave-plan.md). Each pack
+  // is labelled grade "6" and must serve the whole 6-8 group.
+  const WAVE_4_SLICES: Array<[tutor: string, packId: string]> = [
+    // wave-4-slices-end
+  ];
+
+  for (const [tutor, packId] of WAVE_4_SLICES) {
+    it(`a grade-7 learner resolves ${tutor}'s ${packId}, and only 6-8 packs`, () => {
+      for (const grade of ["6", "7", "8"]) {
+        const candidates = resolvePlanContentPacks(tutor, undefined, grade, DENY);
+        assert.ok(
+          candidates.some((c) => c.pack.id === packId && c.source === `default:${packId}`),
+          `${tutor} grade-${grade} candidates: ${candidates.map((c) => c.pack.id).join(", ")}`,
+        );
+        assert.ok(
+          candidates.every((c) => packCoversBand(c.pack.gradeBand, grade)),
+          `${tutor} grade-${grade} must not borrow packs from another band group`,
+        );
+      }
+      const pack = getSeededPack(packId);
+      assert.ok(pack, `${packId} must resolve from the seed registry`);
+      assert.equal(pack!.gradeBand, "6");
+      assert.ok(
+        pack!.skillGraphRefs.every((ref) => /^k12w[12]-/.test(ref)),
+        `${packId} must reference only the reviewed k12w* graphs (got ${pack!.skillGraphRefs.join(", ")})`,
+      );
+      // Authored TO the band: every activity teaches a skill whose own grade
+      // is 6, 7 or 8 (the floor only checks the graph spans the band).
+      const skills = new Map(
+        pack!.skillGraphRefs.flatMap((ref) => [...indexGraph(getSeedGraph(ref)!)]),
+      );
+      const offBand = pack!.activities.filter(
+        (a) => !["6", "7", "8"].includes(skills.get(a.skillId)?.gradeBand ?? ""),
+      );
+      assert.deepEqual(
+        offBand.map((a) => `${a.id}:${a.skillId}`),
+        [],
+        `${packId} activities must teach grade 6-8 skills`,
+      );
+    });
+  }
 });
 
 describe("orphan seeded packs are referenced (B23/C4)", () => {
