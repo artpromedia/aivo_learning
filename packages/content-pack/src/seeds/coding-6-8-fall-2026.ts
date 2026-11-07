@@ -23,7 +23,8 @@
  *   7. turn a failing test into a fix that keeps the old tests passing
  *      (csta.2-AP-17.repair);
  *   8. leave a hand-off trail so next year's council can run and check
- *      the program (csta.2-AP-19).
+ *      the program (csta.2-AP-19), modeled in guided practice before
+ *      the summative hand-off card.
  *
  * Every trace, output, count, and test result in this pack was worked by
  * hand against the pseudocode shown in the inline SVGs (the reply
@@ -36,8 +37,8 @@
  * cards, number tiles) with no speech required; PRE_SYMBOLIC learners
  * work with a facilitator and an age-respectful ClubHub kit — palm-sized
  * laminated club badge cards, a sign-up clipboard, IN and WAITLIST trays,
- * a two-sided OPEN/FULL sign, and a large switch button that runs the
- * reply on a tablet — where sequence, decision, repetition, and
+ * a two-sided OPEN/FULL sign, and a large wireless switch button (no loose
+ * cords) that runs the reply on a tablet — where sequence, decision, repetition, and
  * cause-and-effect are observed in reaching, placing, pressing, and
  * looking. Every LOW_VERBAL / NON_VERBAL / PRE_SYMBOLIC claim carries an
  * authored variant; inline-SVG checksums are computed at seal time.
@@ -55,7 +56,7 @@ const PROC_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120'>
 
 const LOOPS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 92'><rect x='0' y='0' width='300' height='92' rx='6' fill='#1e2533'/><rect x='20' y='28' width='274' height='56' rx='4' fill='none' stroke='#f4a259' stroke-width='1.5'/><rect x='34' y='47' width='256' height='33' rx='4' fill='none' stroke='#5fa8ff' stroke-width='1.5'/><g font-family='sans-serif' font-size='9' fill='#7d8799'><text x='8' y='18'>1</text><text x='8' y='41'>2</text><text x='8' y='60'>3</text><text x='8' y='75'>4</text></g><g font-family='sans-serif' font-size='9.5' fill='#e8ecf3'><text x='24' y='18'>set clubs to [Robotics, Art, Chess]</text><text x='26' y='41'>for each club in clubs</text><text x='40' y='60'>for week from 1 to 2</text><text x='52' y='75'>show club + “ week ” + week</text></g><g font-family='sans-serif' font-size='8' text-anchor='end'><text x='288' y='41' fill='#f4a259'>outer loop</text><text x='284' y='60' fill='#5fa8ff'>inner loop</text></g></svg>`;
 
-const TESTS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 132'><text x='4' y='11' font-size='9' fill='#333' font-family='sans-serif'>reply, line 2 after a teammate’s edit:</text><rect x='4' y='15' width='312' height='16' rx='3' fill='#1e2533'/><text x='10' y='26' font-size='9.5' fill='#ffd166' font-family='sans-serif'>2  if hasForm and spots &gt; 1 then</text><g fill='#fff' stroke='#999'><rect x='4' y='36' width='26' height='18' fill='#e6ecf7'/><rect x='30' y='36' width='88' height='18' fill='#e6ecf7'/><rect x='118' y='36' width='99' height='18' fill='#e6ecf7'/><rect x='217' y='36' width='99' height='18' fill='#e6ecf7'/><rect x='4' y='54' width='312' height='18'/><rect x='4' y='72' width='312' height='18'/><rect x='4' y='90' width='312' height='18'/><rect x='4' y='108' width='312' height='18'/></g><g font-family='sans-serif' font-size='8' fill='#1b2b4a'><text x='9' y='48'>Test</text><text x='34' y='48'>name, spots, hasForm</text><text x='122' y='48'>Expected</text><text x='221' y='48'>Actual</text><text x='13' y='66'>A</text><text x='34' y='66'>Mei, 2, true</text><text x='122' y='66'>You’re in, Mei</text><text x='221' y='66'>You’re in, Mei</text><text x='13' y='84'>B</text><text x='34' y='84'>Jordan, 0, true</text><text x='122' y='84'>Waitlist, Jordan</text><text x='221' y='84'>Waitlist, Jordan</text><text x='13' y='102'>C</text><text x='34' y='102'>Luis, 5, false</text><text x='122' y='102'>Bring your form, Luis</text><text x='221' y='102'>Bring your form, Luis</text><text x='13' y='120'>D</text><text x='34' y='120'>Ava, 1, true</text><text x='122' y='120'>You’re in, Ava</text><text x='221' y='120'>Waitlist, Ava</text></g></svg>`;
+const TESTS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 150'><text x='4' y='11' font-size='9' fill='#333' font-family='sans-serif'>reply, line 2 after a teammate’s edit:</text><rect x='4' y='15' width='312' height='16' rx='3' fill='#1e2533'/><text x='10' y='26' font-size='9.5' fill='#ffd166' font-family='sans-serif'>2  if hasForm and spots &gt; 1 then</text><g fill='#fff' stroke='#999'><rect x='4' y='36' width='26' height='18' fill='#e6ecf7'/><rect x='30' y='36' width='88' height='18' fill='#e6ecf7'/><rect x='118' y='36' width='99' height='18' fill='#e6ecf7'/><rect x='217' y='36' width='99' height='18' fill='#e6ecf7'/><rect x='4' y='54' width='312' height='18'/><rect x='4' y='72' width='312' height='18'/><rect x='4' y='90' width='312' height='18'/><rect x='4' y='108' width='312' height='18'/><rect x='4' y='126' width='312' height='18'/></g><g font-family='sans-serif' font-size='8' fill='#1b2b4a'><text x='9' y='48'>Test</text><text x='34' y='48'>name, spots, hasForm</text><text x='122' y='48'>Expected</text><text x='221' y='48'>Actual</text><text x='13' y='66'>A</text><text x='34' y='66'>Mei, 2, true</text><text x='122' y='66'>You’re in, Mei</text><text x='221' y='66'>You’re in, Mei</text><text x='13' y='84'>B</text><text x='34' y='84'>Jordan, 0, true</text><text x='122' y='84'>Waitlist, Jordan</text><text x='221' y='84'>Waitlist, Jordan</text><text x='13' y='102'>C</text><text x='34' y='102'>Luis, 5, false</text><text x='122' y='102'>Bring your form, Luis</text><text x='221' y='102'>Bring your form, Luis</text><text x='13' y='120'>D</text><text x='34' y='120'>Ava, 1, true</text><text x='122' y='120'>You’re in, Ava</text><text x='221' y='120'>Waitlist, Ava</text><text x='13' y='138'>E</text><text x='34' y='138'>Noah, 1, true</text><text x='122' y='138'>You’re in, Noah</text><text x='221' y='138'>Waitlist, Noah</text></g></svg>`;
 
 const TABLE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 166'><text x='4' y='12' font-size='9.5' fill='#333' font-family='sans-serif'>ClubHub sign-up form export (raw)</text><g stroke='#999'><rect x='4' y='18' width='292' height='18' fill='#e6ecf7'/><rect x='4' y='36' width='292' height='18' fill='#fff'/><rect x='4' y='54' width='292' height='18' fill='#f6f6f6'/><rect x='4' y='72' width='292' height='18' fill='#fff'/><rect x='4' y='90' width='292' height='18' fill='#f6f6f6'/><rect x='4' y='108' width='292' height='18' fill='#fff'/><rect x='4' y='126' width='292' height='18' fill='#f6f6f6'/><rect x='4' y='144' width='292' height='18' fill='#fff'/><path d='M26 18 V162 M136 18 V162 M206 18 V162'/></g><g font-family='sans-serif' font-size='9' fill='#1b2b4a'><text x='10' y='30' font-weight='bold'>#</text><text x='32' y='30' font-weight='bold'>Name</text><text x='142' y='30' font-weight='bold'>Grade</text><text x='212' y='30' font-weight='bold'>Club</text><text x='11' y='48'>1</text><text x='32' y='48'>Mei Chen</text><text x='142' y='48'>7</text><text x='212' y='48'>Robotics</text><text x='11' y='66'>2</text><text x='32' y='66'>Jordan Ellis</text><text x='142' y='66'>7th</text><text x='212' y='66'>robotics</text><text x='11' y='84'>3</text><text x='32' y='84'>Luis Ortega</text><text x='142' y='84'>eight</text><text x='212' y='84'>Art</text><text x='11' y='102'>4</text><text x='32' y='102'>Ava Patel</text><text x='142' y='102'>8</text><text x='212' y='102'>Chess</text><text x='11' y='120'>5</text><text x='32' y='120'>Kai Nakamura</text><text x='142' y='120'>6</text><text x='212' y='120'>Robotics</text><text x='11' y='138'>6</text><text x='32' y='138'>Ava Patel</text><text x='142' y='138'>8</text><text x='212' y='138'>Chess</text><text x='11' y='156'>7</text><text x='32' y='156'>Sam Okafor</text><text x='212' y='156'>Chess</text></g></svg>`;
 
@@ -101,7 +102,7 @@ const draft: Omit<ContentPack, "review"> = {
     },
     PRE_SYMBOLIC: {
       description:
-        "Coding ideas reduce to facilitator-mediated routines with an age-respectful ClubHub kit: palm-sized laminated club badge cards (no small parts), a sign-up clipboard, IN and WAITLIST trays labeled with photos, a two-sided OPEN/FULL sign, and a large switch button that runs the reply on a tablet. Sequence, decision, repetition, and cause-and-effect are observed in the learner's reaching, placing, pressing, and looking.",
+        "Coding ideas reduce to facilitator-mediated routines with an age-respectful ClubHub kit: palm-sized laminated club badge cards (no small parts), a sign-up clipboard, IN and WAITLIST trays labeled with photos, a two-sided OPEN/FULL sign, and a large wireless switch button (no loose cords) that runs the reply on a tablet. Sequence, decision, repetition, and cause-and-effect are observed in the learner's reaching, placing, pressing, and looking.",
       supports: ["ClubHub real-object kit with photo-labeled trays", "facilitator script with model, pause, and wait", "observation notes recorded per trial"],
       responseModes: ["manipulation", "gesture", "eye_gaze"],
     },
@@ -141,7 +142,7 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-reply-tests",
       kind: "inline_svg",
       src: TESTS_SVG,
-      alt: "Line 2 of reply after a teammate's edit reads: if hasForm and spots greater than 1 then. A test table follows with columns Test, inputs (name, spots, hasForm), Expected, Actual. Test A: Mei, 2, true — expected You're in, Mei; actual You're in, Mei. Test B: Jordan, 0, true — expected Waitlist, Jordan; actual Waitlist, Jordan. Test C: Luis, 5, false — expected Bring your form, Luis; actual Bring your form, Luis. Test D: Ava, 1, true — expected You're in, Ava; actual Waitlist, Ava.",
+      alt: "Line 2 of reply after a teammate's edit reads: if hasForm and spots greater than 1 then. A test table follows with columns Test, inputs (name, spots, hasForm), Expected, Actual. Test A: Mei, 2, true — expected You're in, Mei; actual You're in, Mei. Test B: Jordan, 0, true — expected Waitlist, Jordan; actual Waitlist, Jordan. Test C: Luis, 5, false — expected Bring your form, Luis; actual Bring your form, Luis. Test D: Ava, 1, true — expected You're in, Ava; actual Waitlist, Ava. Test E: Noah, 1, true — expected You're in, Noah; actual Waitlist, Noah.",
     },
     {
       id: "img-signup-export",
@@ -246,7 +247,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "ClubHub must answer every student, and copying the same if-else code for each one would be a mess. Instead, write ONE named procedure and pass it different values. reply(name, spots, hasForm) has three PARAMETERS: placeholders that get filled in at each call. Line 2 checks TWO conditions joined by 'and', so both must be true. Call reply(\"Mei\", 2, true): Mei has a form AND 2 > 0, so line 3 shows 'You're in, Mei'. Same procedure, different inputs, different result. To check a procedure, programmers keep TEST CASES: the inputs, the expected result, and the actual result after running it. When actual does not match expected, that test fails.",
+        "ClubHub must answer every student, and copying the same if-else code for each one would be a mess. Instead, write ONE named procedure and pass it different values. reply(name, spots, hasForm) has three PARAMETERS: placeholders that get filled in at each call. Line 2 checks TWO conditions joined by 'and', so both must be true. Call reply(\"Mei\", 2, true): Mei has a form AND 2 > 0, so line 3 shows 'You're in, Mei'. Same procedure, different inputs, different result. To check a procedure, programmers keep TEST CASES: the inputs, the expected result, and the actual result after running it. When actual does not match expected, that test fails. The repair habit: change the code so the failing test passes, then rerun EVERY earlier test, because a fix that breaks an old test is not a fix.",
       difficulty: "intro",
       assetRefs: ["img-reply-procedure"],
       adaptations: {
@@ -260,9 +261,9 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: set up the large switch button on the tablet, which runs reply and speaks the result. Show a name card with a green 'form' folder, then guide the learner's hand to press: the tablet says 'You're in.' Swap to a different name card and folder, wait, and let the learner press again. Observe whether the learner presses for each new card and turns toward the spoken reply.",
+              "Facilitator: set up the large wireless switch button (no loose cords) paired to the tablet, which runs reply and speaks the result. Show a name card with a green 'form' folder, then guide the learner's hand to press: the tablet says 'You're in.' Swap to a different name card and folder, wait, and let the learner press again. Observe whether the learner presses for each new card and turns toward the spoken reply.",
             responseMode: "manipulation",
-            supports: ["single-switch button running the reply", "same button, new input card each trial"],
+            supports: ["wireless single-switch button running the reply", "same button, new input card each trial"],
           },
         },
       },
@@ -329,7 +330,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "guided_practice",
       prompt:
-        "Let's fill a trace table together. Robotics starts with spotsLeft = 3, as in the variable boxes. Step 1: Mei signs up, change spotsLeft by -1, so the row reads 2. Step 2: Kai signs up, change spotsLeft by -1. Step 3: Jordan drops the club, change spotsLeft by 1. Finish rows 2 and 3 yourself. What value does spotsLeft hold at the end?",
+        "Let's fill a trace table together. Robotics starts with spotsLeft = 3, as in the variable boxes. Step 1: Mei signs up, change spotsLeft by -1, so the row reads 2. Step 2: Kai signs up, change spotsLeft by -1. Step 3: Mei switches to Art, so Robotics runs change spotsLeft by 1. Finish rows 2 and 3 yourself. What value does spotsLeft hold at the end?",
       difficulty: "core",
       assetRefs: ["img-variables"],
       choices: [
@@ -342,9 +343,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Start: 3. Two join: minus 1, minus 1. One drops: plus 1. Say the number.",
-            responseMode: "single_word",
-            supports: ["trace table fills one row per step", "number line 0 to 6 on screen"],
+            prompt: "Start: 3. Two join: minus 1, minus 1. One leaves: plus 1. Tap the number.",
+            responseMode: "selection",
+            supports: ["trace table fills one row per step", "number cards 0, 1, 2, 6 matching the answer choices"],
           },
           PRE_SYMBOLIC: {
             prompt:
@@ -396,7 +397,7 @@ const draft: Omit<ContentPack, "review"> = {
       choices: [
         { id: "ask", label: "Keep Sam's sign-up, ask Sam for the grade, and log the fix once it is filled in", correct: true },
         { id: "delete-row", label: "Delete row 7 because it is incomplete", correct: false },
-        { id: "guess", label: "Type 7, since most students in the table are in grade 7", correct: false },
+        { id: "guess", label: "Type 8, since 8 shows up most often in the grade column", correct: false },
         { id: "ignore", label: "Leave it blank and say nothing, since the club column is filled in", correct: false },
       ],
       adaptations: {
@@ -412,6 +413,39 @@ const draft: Omit<ContentPack, "review"> = {
               "Facilitator: hold up Sam's printed sign-up card with the empty grade box circled. Place a recycling bin on one side and a classmate (or a photo of Sam) on the other. Model once with a different incomplete card: hand it to the person and say 'ask'. Then offer Sam's card and wait. Observe whether the learner hands, reaches, or looks toward the person rather than the bin.",
             responseMode: "gesture",
             supports: ["printed sign-up card with the blank box circled", "person vs. recycling-bin choice with one modeled trial"],
+          },
+        },
+      },
+    },
+    {
+      id: "code-68-guided-06",
+      title: "Write a note for the next coder",
+      skillId: "csta.2-AP-19",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Next year's council will open reply without you there to explain it. A trail for the next person has two parts: a short 'how to run and check it' note (an example call plus the tests to rerun), and code notes that say WHY a line is written the way it is, not what it obviously says. Let's judge notes for line 2 together. For each one, ask: would a newcomer learn something the code alone doesn't tell them? Which note is most useful beside line 2?",
+      difficulty: "core",
+      assetRefs: ["img-reply-procedure"],
+      choices: [
+        { id: "why-note", label: "// Both must be true: a signed form is required, and at least one open spot must be left", correct: true },
+        { id: "restates", label: "// this is an if statement", correct: false },
+        { id: "history", label: "// fixed it!!", correct: false },
+        { id: "warning", label: "// don't touch this line", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "A good note says WHY. Tap the note that tells a new coder why line 2 checks two things.",
+            responseMode: "selection",
+            supports: ["choices narrowed to the why-note and 'this is an if statement'", "line 2 highlighted beside the notes"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Drag each note tile next to line 2 to preview it, then tap the note that explains something the code alone does not.",
+            responseMode: "selection",
+            supports: ["note tiles preview beside the code line", "no spoken response required"],
           },
         },
       },
@@ -438,7 +472,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Tap each club in line 1, then tap each week the inner loop runs for it; every tap drops a counter. Tap the number tile that matches your counters: 2, 3, 5, or 6.",
+              "Tap each club in line 1, then tap each week the inner loop runs for it; every WEEK tap drops a counter. Tap the number tile that matches your counters: 2, 3, 5, or 6.",
             responseMode: "selection",
             supports: ["tap-to-count counters per loop pass", "number tiles as the answer"],
           },
@@ -465,9 +499,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "1 spot. Ana takes it. Now 0. Kofi asks. Say where he goes: roster or waitlist.",
-            responseMode: "single_word",
-            supports: ["spotsLeft counter shown beside the flowchart", "two answer words printed: roster, waitlist"],
+            prompt: "1 spot. Ana asks first, then Kofi. Tap where Kofi ends up.",
+            responseMode: "selection",
+            supports: ["spotsLeft counter shown beside the flowchart", "choices narrowed to the roster card and the waitlist card"],
           },
           NON_VERBAL: {
             prompt:
@@ -546,30 +580,30 @@ const draft: Omit<ContentPack, "review"> = {
     },
     {
       id: "code-68-indep-05",
-      title: "Find the failing test",
+      title: "Find and trace the failing tests",
       skillId: "csta.2-AP-17.repair",
       type: "multiple_choice",
       phase: "independent_practice",
       prompt:
-        "A teammate edited line 2 of reply, and the test table was rerun. Compare Expected with Actual for every row. Which test FAILS?",
+        "A teammate edited line 2 of reply, and the tests were rerun. First compare Expected with Actual to find the failing tests. Then trace line 2 with a failing test's inputs to find out WHY it fails. Which statement is true?",
       difficulty: "core",
       assetRefs: ["img-reply-tests"],
       choices: [
-        { id: "test-d", label: "Test D: Ava, 1 spot, has a form", correct: true },
-        { id: "test-b", label: "Test B: Jordan, 0 spots, has a form", correct: false },
-        { id: "test-c", label: "Test C: Luis, 5 spots, no form", correct: false },
-        { id: "none", label: "None: every test passes", correct: false },
+        { id: "d-e-spots", label: "Tests D and E fail: with spots = 1, the check 1 > 1 is false", correct: true },
+        { id: "b-spots", label: "Test B fails: with spots = 0, the check 0 > 1 is false", correct: false },
+        { id: "d-e-form", label: "Tests D and E fail: hasForm is false for Ava and Noah", correct: false },
+        { id: "none", label: "No test fails: every Actual is a real ClubHub message", correct: false },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Find the row where Expected and Actual don't match. Say the test letter.",
-            responseMode: "single_word",
-            supports: ["one test row highlighted at a time", "letters A to D printed large"],
+            prompt: "Find the rows where Expected and Actual don't match. Ava has spots = 1. Tap why her test fails.",
+            responseMode: "selection",
+            supports: ["one test row highlighted at a time", "choices narrowed to the 1 > 1 card and the hasForm card"],
           },
           NON_VERBAL: {
-            prompt: "Tap the Expected and Actual cells in each row to compare them. Then tap the row that does not match.",
+            prompt: "Tap the Expected and Actual cells in each row to compare them. Then, for Ava's row, tap the part of line 2 that is false: hasForm or spots > 1. Finally tap the statement that matches.",
             responseMode: "pointing",
             supports: ["tapped cells enlarge side by side", "no spoken response required"],
           },
@@ -617,7 +651,7 @@ const draft: Omit<ContentPack, "review"> = {
       phase: "formative_check",
       prompt:
         "Check yourself out loud. The student council adds a fourth club, Garden, to the list on line 1. Nothing else in the nested loops changes. How many lines will the program show now? Say the number.",
-      expectedAnswer: "8|eight|8 lines|eight lines",
+      expectedAnswer: "8|eight",
       difficulty: "core",
       assetRefs: ["img-nested-loops"],
       adaptations: {
@@ -656,9 +690,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
-            prompt: "3 spots. Three students join. Then: if spotsLeft = 0, set isOpen to false. Say isOpen now: true or false.",
-            responseMode: "single_word",
-            supports: ["trace table fills as each line runs", "true/false word cards"],
+            prompt: "3 spots. Three students join. Then: if spotsLeft = 0, set isOpen to false. Tap the final values.",
+            responseMode: "selection",
+            supports: ["trace table fills as each line runs", "choices narrowed to the 0/false card and the 0/true card"],
           },
           PRE_SYMBOLIC: {
             prompt:
@@ -793,9 +827,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Pick a program card. Pick two input cards for its procedure. Then say the procedure's name in one word.",
-            responseMode: "single_word",
-            supports: ["program and input picture cards", "one-word procedure name accepted"],
+            prompt: "Pick a program card and tap its procedure's two parameter cards. Then two input sets appear. Drag each input set to the result it gives.",
+            responseMode: "selection",
+            supports: ["program, parameter, and input-set picture cards", "two result cards per program (e.g. holdAlert: 'Ready on the shelf' / 'On hold, we'll text you')"],
           },
         },
       },
@@ -808,7 +842,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "summative",
       prompt:
-        "Final debug. Test D in the table fails. Which change fixes Test D AND keeps Tests A, B, and C passing? Run every test against your choice before you pick.",
+        "Final debug. Tests D and E in the table fail. Which change fixes them for EVERY student with one open spot (not just Ava or Noah) AND keeps Tests A, B, and C passing? Run all five tests against your choice before you pick. Then say aloud which earlier test the spots >= 0 change would break, and why.",
       difficulty: "stretch",
       assetRefs: ["img-reply-tests"],
       choices: [
@@ -823,18 +857,18 @@ const draft: Omit<ContentPack, "review"> = {
             id: "repair-correctness",
             description: "Chooses the change that makes the failing case pass for any student, not just Ava",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Chooses the Ava-only special case or removes the spots check." },
-              { score: 2, label: "Developing", descriptor: "Chooses spots >= 0 (fixes D) or picks the correct fix only after a hint." },
+              { score: 1, label: "Emerging", descriptor: "Chooses the Ava-only special case (Test E still fails) or removes the spots check." },
+              { score: 2, label: "Developing", descriptor: "Chooses spots >= 0 (fixes D and E but breaks B), or picks the correct fix only after a hint." },
               { score: 3, label: "Secure", descriptor: "Chooses spots > 0 on the first attempt." },
             ],
           },
           {
             id: "regression-check",
-            description: "Explains, in a follow-up talk turn, how the chosen fix keeps the earlier tests passing",
+            description: "Explains aloud, as the prompt asks, which earlier test a wrong fix (spots >= 0) would break",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Checks only Test D." },
+              { score: 1, label: "Emerging", descriptor: "Checks only the failing tests, or names no broken test." },
               { score: 2, label: "Developing", descriptor: "Re-checks some earlier tests, or says the fix 'should still work' without tracing one." },
-              { score: 3, label: "Secure", descriptor: "Re-traces A, B, and C and explains that spots >= 0 would wrongly let Jordan in with 0 spots." },
+              { score: 3, label: "Secure", descriptor: "Names Test B and explains that 0 >= 0 is true, so spots >= 0 would wrongly let Jordan in with 0 spots." },
             ],
           },
         ],
@@ -844,7 +878,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Tap a fix card to apply it; the test table reruns and each row turns green or red. Tap the fix that turns all four rows green.",
+              "Tap a fix card to apply it; the test table reruns and each of the five rows turns green or red. Tap the fix that turns all five rows green. Then apply the spots >= 0 card and tap the row it turns red.",
             responseMode: "selection",
             supports: ["live test rerun with green/red rows", "fix cards can be tried and undone"],
           },
@@ -858,7 +892,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "summative",
       prompt:
-        "End-of-unit data check. Clean the raw sign-up export the way a dependable table needs, then count each club. Which totals are correct for the cleaned table?",
+        "End-of-unit data check. Clean the raw sign-up export the way a dependable table needs, then count each club. Which totals are correct for the cleaned table? After you choose, say your fix log aloud: each fix you made and why it makes the table dependable.",
       difficulty: "stretch",
       assetRefs: ["img-signup-export"],
       choices: [
@@ -880,7 +914,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           {
             id: "fix-log",
-            description: "Lists, in a follow-up talk turn, each fix and why it makes the column dependable",
+            description: "Reports the fix log the prompt asks for: each fix and why it makes the table dependable (tapped fix cards in the variants)",
             levels: [
               { score: 1, label: "Emerging", descriptor: "Names no fixes, or deletes Sam's row as a fix." },
               { score: 2, label: "Developing", descriptor: "Names two or three of the fixes without reasons." },
@@ -893,13 +927,13 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Fix the club names. Remove the repeat. Count each club. Tap the right totals.",
+            prompt: "Clean the table. Count each club. Tap the right totals. Then tap each fix card you used.",
             responseMode: "selection",
             supports: ["cleaning steps listed as three icons", "rows can be tapped to mark as counted"],
           },
           NON_VERBAL: {
             prompt:
-              "Drag each sign-up card into its club basket; drop an exact repeat into the duplicate tray. Then tap the totals that match your baskets.",
+              "Drag each sign-up card into its club basket; drop an exact repeat into the duplicate tray. Then tap the totals that match your baskets, and tap each fix card you applied for your fix log.",
             responseMode: "manipulation",
             supports: ["club baskets with logos", "duplicate tray beside the baskets"],
           },
@@ -919,7 +953,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "draw",
       phase: "summative",
       prompt:
-        "ClubHub passes to next year's student council. Make a hand-off card for the repaired reply procedure: (1) a 'How to run it' section with one example call and what it shows; (2) at least two code notes placed beside the lines they explain, including one that says why line 2 uses spots > 0; (3) a 'How to check it' section listing the four tests from the table so the next coder can rerun them.",
+        "ClubHub passes to next year's student council. Make a hand-off card for the repaired reply procedure: (1) a 'How to run it' section with one example call and what it shows; (2) at least two code notes placed beside the lines they explain, including one that says why line 2 uses spots > 0; (3) a 'How to check it' section listing the five tests from the table so the next coder can rerun them.",
       difficulty: "stretch",
       assetRefs: ["img-reply-tests"],
       rubric: {
@@ -948,7 +982,7 @@ const draft: Omit<ContentPack, "review"> = {
             levels: [
               { score: 1, label: "Emerging", descriptor: "No tests listed." },
               { score: 2, label: "Developing", descriptor: "Lists some tests, or lists inputs without expected results." },
-              { score: 3, label: "Secure", descriptor: "Lists all four tests with inputs and expected results." },
+              { score: 3, label: "Secure", descriptor: "Lists all five tests with inputs and expected results." },
             ],
           },
         ],
@@ -958,7 +992,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Build the hand-off card by dragging tiles: drag each code-note tile to the line it explains, drag one example-call tile into 'How to run it', and drag the four test rows into 'How to check it'.",
+              "Build the hand-off card by dragging tiles: drag each code-note tile to the line it explains, drag one example-call tile into 'How to run it', and drag the five test rows into 'How to check it'.",
             responseMode: "manipulation",
             supports: ["pre-written note, call, and test tiles", "card template with three labeled drop zones"],
           },
@@ -983,5 +1017,5 @@ export const coding68Fall2026: ContentPack = sealAuthoredPack(draft, {
     "csta.2-DA-08",
   ],
   releaseNotes:
-    "Version 1.0.0: first grades 6-8 pack for pixel (K12-4 Wave 4). AI-authored; this sealed attestation is self-asserted — the curriculum owner's approval of the pack PR is the review of record. Learners build and maintain ClubHub, a middle-school club sign-up program, across 24 activities: decomposing it into jobs, naming and tracing variables, flowcharting the sign-up loop, writing and testing a parameterized reply procedure, reasoning about nested loops and two-condition choices, cleaning the raw sign-up export, repairing a failing test without breaking earlier ones, and writing a hand-off card — with five-level adaptations, facilitator-mediated real-object routines for pre-symbolic learners, rubrics on all constructed and summative evidence, and seven checksum-verified inline-SVG assets.",
+    "Version 1.0.0: first grades 6-8 pack for pixel (K12-4 Wave 4). AI-authored; this sealed attestation is self-asserted — the curriculum owner's approval of the pack PR is the review of record. Learners build and maintain ClubHub, a middle-school club sign-up program, across 25 activities: decomposing it into jobs, naming and tracing variables, flowcharting the sign-up loop, writing and testing a parameterized reply procedure, reasoning about nested loops and two-condition choices, cleaning the raw sign-up export, repairing a failing test without breaking earlier ones, and writing a hand-off card — with five-level adaptations, facilitator-mediated real-object routines for pre-symbolic learners, rubrics on all constructed and summative evidence, and seven checksum-verified inline-SVG assets.",
 });
