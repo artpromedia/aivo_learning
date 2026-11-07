@@ -33,8 +33,13 @@ export const geographyTutor: TutorDefinition = defineTutor({
     "ncge-geography-k2",
     "ncge-geography-3-12",
     "geography-k12-depth",
+    "k12w2-geography-9-12",
   ],
-  defaultContentPackRefs: ["geography-k-fall-2026", "geography-k2-fall-2026"],
+  defaultContentPackRefs: [
+    "geography-k-fall-2026",
+    "geography-k2-fall-2026",
+    "geography-9-12-fall-2026",
+  ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
   // covers it — machine-checked by `pnpm curriculum:coverage`.
