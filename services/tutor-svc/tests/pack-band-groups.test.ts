@@ -1210,8 +1210,89 @@ describe("Pixel Grades 9–12", () => {
   }
 });
 
+describe("Harmony Grades 9–12", () => {
+  const packIds = ["sel-9-12-fall-2026"] as const;
+  const grades = ["9", "10", "11", "12"] as const;
+  const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
+
+  it("resolves the registered packs in order for the declared grades", () => {
+    for (const grade of grades) {
+      const candidates = resolvePlanContentPacks("harmony", undefined, grade, DENY);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+    }
+  });
+
+  for (const packId of packIds) {
+    it(`${packId} composes every objective at all five authored levels`, () => {
+      const pack = getSeededPack(packId);
+      assert.ok(pack);
+      const skillsById = new Map(
+        graphsForDefinition(selTutor)
+          .filter((graph) => pack.skillGraphRefs.includes(graph.id) && graph.subject === pack.subject)
+          .flatMap((graph) => graph.skills)
+          .filter((skill) => skill.subject === pack.subject)
+          .map((skill) => [skill.id, skill]),
+      );
+      const skillIds = new Set(pack.activities.map((activity) => activity.skillId));
+      const taughtGrades = new Set([...skillIds].map((id) => skillsById.get(id)?.gradeBand));
+      assert.deepEqual([...taughtGrades].sort(), ([...grades]).sort());
+
+      for (const skillId of skillIds) {
+        const skill = skillsById.get(skillId);
+        assert.ok(skill && grades.some((band) => band === skill.gradeBand), `${skillId} must be in band`);
+        const grade = skill.gradeBand;
+        for (const functioningLevel of levels) {
+          const adaptiveState = buildAdaptiveStateV2({
+            brainContext: { grade_band: grade },
+            functioningLevel,
+            def: selTutor,
+            aiPersonalizationConsent: false,
+          });
+          const input = {
+            tutorKey: "harmony" as const,
+            def: selTutor,
+            pedagogyPack: harmonyPedagogyPack,
+            contentPack: pack,
+            adaptiveState,
+            tenantId: "33333333-3333-4333-8333-333333333333",
+            learnerId: "11111111-1111-4111-8111-111111111111",
+            tutorProfileVersion: "1.0.0",
+            objectiveSkillIds: [skillId],
+          };
+          const plan = composeLearningPlan(input);
+          assert.deepEqual(plan.objective.skillIds, [skillId]);
+          assert.deepEqual(
+            plan.objective.standardRefs.map(({ framework, code }) => ({ framework, code })),
+            skill.frameworkRefs.map(({ framework, code }) => ({ framework, code })),
+          );
+          assert.equal(plan.provenance.contentPackRefs[0]?.packId, packId);
+          const teachingPhases = [
+            "concept", "context", "worked_example", "guided_practice",
+            "independent_practice", "application", "transfer",
+          ] as const;
+          const positions = teachingPhases.map((phase) =>
+            plan.segments.findIndex((segment) => segment.phase === phase),
+          );
+          assert.ok(positions.every((position) => position >= 0));
+          assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+          const worked = plan.segments.find((segment) => segment.phase === "worked_example")!;
+          const guided = plan.segments.find((segment) => segment.phase === "guided_practice")!;
+          assert.ok(worked.activityRefs.length > 0);
+          for (const ref of worked.activityRefs) {
+            const activity: Activity | undefined = pack.activities.find((candidate) => candidate.id === ref);
+            assert.equal(activity?.type, "narration", "teach a worked example before the guided question");
+            assert.equal(activity?.phase, "guided_practice");
+            assert.ok(!guided.activityRefs.includes(ref), "worked teaching and guided practice must be distinct");
+          }
+        }
+      }
+    });
+  }
+});
+
 describe("orphan seeded packs are referenced (B23/C4)", () => {
   const EXPECTED: Array<[tutor: string, packId: string]> = [
+    ["harmony", "sel-9-12-fall-2026"],
     ["pixel", "coding-9-12-fall-2026"],
     ["spark", "science-9-12-fall-2026"],
     ["sage", "ela-9-12-fall-2026"],
