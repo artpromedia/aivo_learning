@@ -82,7 +82,11 @@ async function run() {
 
   // Store icons — reuse the generated app assets at their store names.
   copyFileSync(path.join(ASSETS, "icon.png"), path.join(OUT, "ios-app-icon-1024.png"));
-  copyFileSync(path.join(ASSETS, "favicon.png"), path.join(OUT, "play-app-icon-512.png"));
+  await sharp(path.join(ASSETS, "favicon.png"))
+    .resize(512, 512)
+    .ensureAlpha()
+    .png()
+    .toFile(path.join(OUT, "play-app-icon-512.png"));
   console.log(`\n✓ ${total} rendered listing graphics + 2 icons → ${path.relative(ROOT, OUT)}/`);
 }
 
