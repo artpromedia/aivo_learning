@@ -949,7 +949,20 @@ export interface ControllerApi {
     baselineReadiness?(
       session: Session,
       learnerId: string,
-    ): Promise<{ status: string; canStart: boolean }>;
+    ): Promise<{ status: string; canStart: boolean; blockers?: string[] }>;
+    /**
+     * GET /api/compliance/consent?learnerId= — the ordinary parent read of the
+     * learner's COPPA guardian consent (web-local ledger; the durable
+     * forwarder mirrors grants into the governance ledger readiness reads).
+     */
+    guardianConsentActive?(session: Session, learnerId: string): Promise<boolean>;
+    /**
+     * POST /api/compliance/consent {action:"grant", method:"in_app_attestation"}
+     * — the SAME call mobile activation makes right after creating a learner
+     * (features/activation-v2/api/bindRealApi.ts). Readiness fails closed on
+     * `required_guardian_consent` without it.
+     */
+    grantGuardianConsent?(session: Session, learnerId: string, evidenceRef: string): Promise<void>;
     /** PATCH /api/assessments/:learnerId/:section — ordinary parent assessment write. */
     saveAssessmentSection?(
       session: Session,
@@ -3241,9 +3254,24 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             readiness.canStart;
           const maySubmitParentEvidence =
             convergesMutable && holdsResource("learner.baseline_handoff.baseline");
+          let guardianConsentGranted = false;
           if (!isStartable(lastReadiness) && maySubmitParentEvidence) {
             if (!api.family.saveAssessmentSection || !api.family.submitAssessment) {
               throw new Error("ordinary parent assessment PATCH/submit routes are not wired");
+            }
+            // COPPA guardian consent (assessment-svc readiness, BD-1 item 2):
+            // readiness blocks START on `required_guardian_consent` until the
+            // governance ledger holds an active child_data_collection grant.
+            // A real parent records it during activation, right after the
+            // learner is created; the fixture's createLearner skipped that, so
+            // grant it here through the same ordinary parent route — only when
+            // no active grant exists, so re-runs never stack consent rows.
+            if (!api.family.guardianConsentActive || !api.family.grantGuardianConsent) {
+              throw new Error("ordinary parent COPPA consent read/grant routes are not wired");
+            }
+            if (!(await api.family.guardianConsentActive(session, learner.id))) {
+              await api.family.grantGuardianConsent(session, learner.id, `e2e-fixture:${opts.namespace}:baseline-handoff`);
+              guardianConsentGranted = true;
             }
             await api.family.saveAssessmentSection(session, learner.id, "communicationMode", { mode: "verbal" });
             await api.family.saveAssessmentSection(session, learner.id, "deviceInteraction", { mode: "independent" });
@@ -3268,10 +3296,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             }
           }
           const ready = isStartable(lastReadiness);
+          const blockerDetail = lastReadiness.blockers && lastReadiness.blockers.length > 0
+            ? ` blockers=${lastReadiness.blockers.join(",")}`
+            : "";
           postcondition(
             "baseline-handoff.readiness",
             ready,
-            `canonical readiness status=${lastReadiness.status} canStart=${lastReadiness.canStart}`,
+            `canonical readiness status=${lastReadiness.status} canStart=${lastReadiness.canStart}${blockerDetail}`,
           );
           if (!ready) {
             const readinessFailure = !convergesMutable
@@ -3282,9 +3313,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             put(
               "learner.baseline_handoff",
               action,
-              failedV(`canonical baseline readiness ${readinessFailure}; last status=${lastReadiness.status} canStart=${lastReadiness.canStart}`),
+              failedV(`canonical baseline readiness ${readinessFailure}; last status=${lastReadiness.status} canStart=${lastReadiness.canStart}${blockerDetail}`),
               { learnerId: learner.id, learnerName: display },
-              { setupNeeded: true, baselineEvidence: false, pinConfigured: true },
+              { setupNeeded: true, baselineEvidence: false, pinConfigured: true, ...(guardianConsentGranted ? { guardianConsentGranted: true } : {}) },
             );
           } else {
             const finalRoster = await api.family.listLearners(session);
@@ -3309,7 +3340,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
               put(
                 "learner.baseline_handoff",
                 action,
-                verified("namespace transient learner remains setup_needed after ordinary parent evidence; canonical readiness is startable, no baseline evidence row was created, and canonical PIN is configured"),
+                verified(`namespace transient learner remains setup_needed after ordinary parent evidence; canonical readiness is startable, no baseline evidence row was created, and canonical PIN is configured${guardianConsentGranted ? "; guardian consent granted via the ordinary parent route" : ""}`),
                 { learnerId: learner.id, learnerName: display },
                 {
                   setupNeeded: true,
