@@ -88,6 +88,8 @@ import { creativeArts912Fall2026 } from "./creative-arts-9-12-fall-2026.js";
 import { socialStudies912Fall2026 } from "./social-studies-9-12-fall-2026.js";
 import { stemEngineering912Fall2026 } from "./stem-engineering-9-12-fall-2026.js";
 import { worldLanguages912Fall2026 } from "./world-languages-9-12-fall-2026.js";
+import { lifeSkills912Fall2026 } from "./life-skills-9-12-fall-2026.js";
+import { executiveFunction912Fall2026 } from "./executive-function-9-12-fall-2026.js";
 
 export {
   mathKFall2026,
@@ -175,6 +177,8 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [socialStudies912Fall2026.id]: socialStudies912Fall2026,
   [stemEngineering912Fall2026.id]: stemEngineering912Fall2026,
   [worldLanguages912Fall2026.id]: worldLanguages912Fall2026,
+  [lifeSkills912Fall2026.id]: lifeSkills912Fall2026,
+  [executiveFunction912Fall2026.id]: executiveFunction912Fall2026,
 };
 
 
