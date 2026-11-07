@@ -56,6 +56,7 @@ import { computeFoundationPlan, refreshFoundationStatuses, type FoundationPlan }
 import { deriveSkillEvidenceState } from "./skill-evidence-state.js";
 import { scaffoldLevelFor, type ScaffoldLevels } from "./scaffold-fading.js";
 import type { PreviewWindow } from "./holiday-target.js";
+import { lessonScriptMode, type LessonScriptMode } from "./lesson-script-mode.js";
 import { selectStateStandardFocus, type StateOrder, type StateStandardFocus } from "./state-order-focus.js";
 
 export const PLANNER_VERSION = "adaptive-planner/2";
@@ -74,6 +75,14 @@ export interface PlanAdaptiveLessonInput {
   learnerId: string;
   tenantId: string;
   tutorSlug: string;
+  /**
+   * The resolved lesson-script mode (lessonScriptMode()). Under
+   * authored_only no lesson can be generated for an unauthored skill, so the
+   * generic walk prefers skills with an authored lesson; with generation on
+   * every walked skill gets a lesson and the walk keeps curriculum order.
+   * Absent = the mode the environment resolves (same default as the route).
+   */
+  scriptMode?: LessonScriptMode;
   subject: string;
   /** brain_states.curriculum_alignment (grade_band, delivery_level[s]). */
   alignment: unknown;
@@ -447,10 +456,13 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
         // with none is `teacher_objective_unbound` and never steers — not
         // even through its standard codes — so the default walk runs.
         ...focusSets,
-        // Owner decision 2026-11-06: in the generic walk, a skill this
-        // tutor has an authored lesson for comes first (lesson readiness
-        // passes the same predicate, so both agree on the target).
-        preferSkill: authoredLessonPreference(input.tutorSlug),
+        // Owner decision 2026-11-06: when only authored lessons can be
+        // served, a skill this tutor has an authored lesson for comes first
+        // in the generic walk (lesson readiness applies the same rule, so
+        // both agree on the target).
+        ...((input.scriptMode ?? lessonScriptMode()) === "authored_only"
+          ? { preferSkill: authoredLessonPreference(input.tutorSlug) }
+          : {}),
       });
   const skill = skillDecision.selected;
   const canonicalPath =

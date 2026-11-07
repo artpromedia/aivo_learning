@@ -2461,6 +2461,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           learnerId,
           tenantId,
           tutorSlug,
+          scriptMode,
           subject: identity.subject,
           alignment,
           // WS3: the live resolver's published objective is preserved by the
