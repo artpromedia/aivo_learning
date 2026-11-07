@@ -36,8 +36,16 @@ export const lifeSkillsTutor: TutorDefinition = defineTutor({
     "prek-executive-function-foundations",
     "cec-life-skills-6-plus",
     "cec-life-skills-9-12",
+    "k12w2-life-k-8",
+    "k12w2-executive-function-k-8",
   ],
-  defaultContentPackRefs: ["life-skills-k-fall-2026", "executive-function-k-fall-2026", "life-skills-6-plus-fall-2026"],
+  defaultContentPackRefs: [
+    "life-skills-k-fall-2026",
+    "executive-function-k-fall-2026",
+    "life-skills-6-plus-fall-2026",
+    "life-skills-3-5-fall-2026",
+    "executive-function-3-5-fall-2026",
+  ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
   // covers it — machine-checked by `pnpm curriculum:coverage`.
