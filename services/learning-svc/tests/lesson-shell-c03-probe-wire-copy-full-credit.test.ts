@@ -26,6 +26,7 @@ import { TUTOR_KEY_TO_SKU } from "@aivo/billing-entitlements";
 import { correctAnswerFor, getTemplatesForTutor, type ClientLesson, type Lesson, type Step } from "@aivo/lesson-shell";
 
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import { authoredSkillsToMaster, masteryEvidenceRows } from "./helpers/authored-walk.js";
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 let app: any;
@@ -97,6 +98,16 @@ test("C03 probe: the balance scene's wire copy states x = 4 (the stripped expect
   const index = above.findIndex((t) => t.lesson.steps.some((s) => s.scene?.answer.kind === "values" && s.scene.bandActivity?.kind === "balance"));
   assert.ok(index >= 0 && index <= 3, "nova authors an above_grade balance template within the recency window");
   const fam = await seedFamily();
+  // skill-sequencer/4: this probe reaches the template through the BAND
+  // HEURISTIC, so the grade-4 walk is kept on an unauthored target by
+  // recording mastery of the skills the authored-lesson preference would
+  // pick (tests/helpers/authored-walk.ts), older than the recency rows.
+  const { lessonSessions } = await import("@aivo/db");
+  const evidence = masteryEvidenceRows(
+    { tenantId: fam.tenantId, learnerId: fam.learnerId, tutorSku: TUTOR_KEY_TO_SKU.nova },
+    authoredSkillsToMaster("nova", "math", "4"),
+  );
+  if (evidence.length > 0) await db.insert(lessonSessions).values(evidence as any);
   await seedRecentCompleted(fam, above.slice(0, index).map((t) => t.id));
 
   const prep = await inject(fam, "POST", "/api/learning/lesson-shell/prepare", { learnerId: fam.learnerId, tutorSlug: "nova" });
