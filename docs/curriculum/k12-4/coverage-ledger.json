@@ -1720,30 +1720,34 @@
     {
       "tutorKey": "compass",
       "bandGroup": "3-5",
-      "status": "missing",
+      "status": "covered",
       "grades": [
         {
           "gradeBand": "3",
-          "packIds": [],
+          "packIds": [
+            "life-skills-3-5-fall-2026",
+            "executive-function-3-5-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "4",
-          "packIds": [],
+          "packIds": [
+            "life-skills-3-5-fall-2026",
+            "executive-function-3-5-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "5",
-          "packIds": [],
+          "packIds": [
+            "life-skills-3-5-fall-2026",
+            "executive-function-3-5-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
-      "skillGraphRefs": [
-        "cec-executive-function-k-12",
-        "cec-life-skills-k-5",
-        "k12w2-executive-function-k-8",
-        "k12w2-life-k-8"
-      ],
+      "skillGraphRefs": [],
       "graphFirstSubjects": []
     },
     {
