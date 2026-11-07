@@ -119,6 +119,14 @@ function seedAccount(
   return app.inject({ method: "POST", url: "/api/__test__/seed-account", payload, headers });
 }
 
+function seedClerkCohort(
+  app: any,
+  payload: any,
+  headers: Record<string, string> = { [HEADER]: FIXTURE_TOKEN },
+) {
+  return app.inject({ method: "POST", url: "/api/__test__/clerk-cohort", payload, headers });
+}
+
 // ---------------------------------------------------------------------------
 // mint-invite
 // ---------------------------------------------------------------------------
@@ -347,6 +355,54 @@ test("seed-account: invalid body → 400", { skip: SKIP }, async () => {
     await teardown(app, db, restoreEnv);
   }
 });
+
+test(
+  "clerk-cohort platform_prelink: re-seed restores platform role and district-door refusal",
+  { skip: SKIP },
+  async () => {
+    const { app, db, restoreEnv } = await bootstrap();
+    const email = randomEmail("e2e-clerk-j21-platform-district");
+    const password = "E2e-Platform-D00r!42";
+    try {
+      const first = await seedClerkCohort(app, { kind: "platform_prelink", email });
+      assert.equal(first.statusCode, 200, first.body);
+      const firstBody = first.json() as { userId: string; tenantId: string };
+
+      const { users } = await import("@aivo/db");
+      const { eq } = await import("drizzle-orm");
+      await db
+        .update(users)
+        .set({ role: "PARENT" as any, emailVerified: false, mfaEnabled: true, deactivatedAt: new Date() } as any)
+        .where(eq(users.id, firstBody.userId));
+
+      const reseeded = await seedClerkCohort(app, {
+        kind: "platform_prelink",
+        email,
+        password,
+      });
+      assert.equal(reseeded.statusCode, 200, reseeded.body);
+      assert.equal((reseeded.json() as { userId: string }).userId, firstBody.userId);
+
+      const [user] = await db.select().from(users).where(eq(users.id, firstBody.userId)).limit(1);
+      assert.equal(user.role, "PLATFORM_ADMIN");
+      assert.equal(user.tenantId, firstBody.tenantId);
+      assert.equal(user.emailVerified, true);
+      assert.equal(user.mfaEnabled, false);
+      assert.equal(user.deactivatedAt, null);
+
+      const login = await app.inject({
+        method: "POST",
+        url: "/api/auth/district-login",
+        payload: { email, password },
+      });
+      assert.equal(login.statusCode, 403, login.body);
+      assert.equal(login.json().error, "platform_surface_required");
+    } finally {
+      await cleanupFixtureRows(db, [email]);
+      await teardown(app, db, restoreEnv);
+    }
+  },
+);
 
 // ---------------------------------------------------------------------------
 // Guard: x-fixture-auth header + FIXTURE_AUTH_TOKEN registration gate

@@ -1572,8 +1572,19 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
                 } as any)
                 .returning()
             )[0];
-          if (passwordHash && existing) {
-            await db.update(users).set({ passwordHash }).where(eq(users.id, user.id));
+          if (existing) {
+            await db
+              .update(users)
+              .set({
+                name: existing.name ?? "E2E Platform Operator",
+                role: "PLATFORM_ADMIN" as any,
+                tenantId: tenant.id,
+                emailVerified: true,
+                mfaEnabled: false,
+                deactivatedAt: null,
+                ...(passwordHash ? { passwordHash } : {}),
+              } as any)
+              .where(eq(users.id, user.id));
           }
           await verifiedContact(db, user.id, "email", email);
           if (subject) {
