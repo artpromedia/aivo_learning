@@ -523,13 +523,20 @@ describe("operator lifecycle v1 — mutations", () => {
   });
 
   it("refuses an action whose grant expired after the list loaded", async () => {
-    await mount([v1Row("op-2", "SUPPORT", [grant("suspend", "op-2", "v7", { expiresAt: new Date(Date.now() + 120).toISOString() })])]);
+    // Expire the grant by moving the clock, not by racing a real timer against
+    // how long a slow runner takes to render the row.
+    const expiresAt = Date.now() + 60_000;
+    await mount([v1Row("op-2", "SUPPORT", [grant("suspend", "op-2", "v7", { expiresAt: new Date(expiresAt).toISOString() })])]);
     await click("Suspend", rowEl("op-2"));
     await giveReason();
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 150)); });
-    await click("Confirm");
-    expect(posts()).toHaveLength(0);
-    expect(document.body.textContent).toContain("Permission for this action expired.");
+    const clock = vi.spyOn(Date, "now").mockReturnValue(expiresAt + 1);
+    try {
+      await click("Confirm");
+      expect(posts()).toHaveLength(0);
+      expect(document.body.textContent).toContain("Permission for this action expired.");
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it("treats an undeployed lifecycle route as unavailable, never success", async () => {
