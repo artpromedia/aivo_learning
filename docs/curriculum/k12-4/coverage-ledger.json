@@ -1185,28 +1185,31 @@
     {
       "tutorKey": "cadence",
       "bandGroup": "3-5",
-      "status": "missing",
+      "status": "covered",
       "grades": [
         {
           "gradeBand": "3",
-          "packIds": [],
+          "packIds": [
+            "music-3-5-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "4",
-          "packIds": [],
+          "packIds": [
+            "music-3-5-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "5",
-          "packIds": [],
+          "packIds": [
+            "music-3-5-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
-      "skillGraphRefs": [
-        "k12w2-music-k-8",
-        "ncas-music-3-8"
-      ],
+      "skillGraphRefs": [],
       "graphFirstSubjects": []
     },
     {
