@@ -62,6 +62,7 @@ import { worldLanguages35Fall2026 } from "./world-languages-3-5-fall-2026.js";
 import { lifeSkills35Fall2026 } from "./life-skills-3-5-fall-2026.js";
 import { executiveFunction35Fall2026 } from "./executive-function-3-5-fall-2026.js";
 import { science35Fall2026 } from "./science-3-5-fall-2026.js";
+import { coding35Fall2026 } from "./coding-3-5-fall-2026.js";
 
 export {
   mathKFall2026,
@@ -123,6 +124,7 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [lifeSkills35Fall2026.id]: lifeSkills35Fall2026,
   [executiveFunction35Fall2026.id]: executiveFunction35Fall2026,
   [science35Fall2026.id]: science35Fall2026,
+  [coding35Fall2026.id]: coding35Fall2026,
 };
 
 

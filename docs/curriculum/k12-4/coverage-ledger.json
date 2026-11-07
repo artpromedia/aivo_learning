@@ -630,29 +630,31 @@
     {
       "tutorKey": "pixel",
       "bandGroup": "3-5",
-      "status": "missing",
+      "status": "covered",
       "grades": [
         {
           "gradeBand": "3",
-          "packIds": [],
+          "packIds": [
+            "coding-3-5-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "4",
-          "packIds": [],
+          "packIds": [
+            "coding-3-5-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "5",
-          "packIds": [],
+          "packIds": [
+            "coding-3-5-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
-      "skillGraphRefs": [
-        "coding-k12-depth",
-        "csta-coding-3-12",
-        "k12w2-coding-k-8"
-      ],
+      "skillGraphRefs": [],
       "graphFirstSubjects": []
     },
     {
