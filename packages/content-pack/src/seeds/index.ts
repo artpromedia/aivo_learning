@@ -15,6 +15,9 @@ import { validateAuthoredPackFloor } from "../validate-floor.js";
 import { mathKFall2026 } from "./math-k-fall-2026.js";
 import { math1Fall2026 } from "./math-1-fall-2026.js";
 import { math2Fall2026 } from "./math-2-fall-2026.js";
+import { math3Fall2026 } from "./math-3-fall-2026.js";
+import { math4Fall2026 } from "./math-4-fall-2026.js";
+import { math5Fall2026 } from "./math-5-fall-2026.js";
 import { ela1Fall2026 } from "./ela-1-fall-2026.js";
 import { ela2Fall2026 } from "./ela-2-fall-2026.js";
 import { coding1Fall2026 } from "./coding-1-fall-2026.js";
@@ -62,6 +65,9 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [mathKFall2026.id]: mathKFall2026,
   [math1Fall2026.id]: math1Fall2026,
   [math2Fall2026.id]: math2Fall2026,
+  [math3Fall2026.id]: math3Fall2026,
+  [math4Fall2026.id]: math4Fall2026,
+  [math5Fall2026.id]: math5Fall2026,
   [elaKFall2026.id]: elaKFall2026,
   [ela1Fall2026.id]: ela1Fall2026,
   [ela2Fall2026.id]: ela2Fall2026,
