@@ -331,7 +331,7 @@ const draft: Omit<ContentPack, "review"> = {
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED"],
         variants: {
-          SUPPORTED: { prompt: "Draw a trigger row and a four-pass frame. Place your instructions where they belong. Use the trace board once for the triangle case and again for the empty case.", responseMode: "drawing", supports: ["blank repeat frame", "two copies of the same trace strip"] },
+          SUPPORTED: { prompt: "Start should trigger four moves. After each move, ring only if the new tile has a triangle. Draw the trigger and repeat blocks, and place the check where it belongs. Put triangles on Tiles 1 and 4 of the first trace board. Leave the second board empty. Trace four visits on each board and mark each ring.", responseMode: "drawing", supports: ["blank repeat frame", "two copies of the same trace strip"] },
         },
       },
     },
