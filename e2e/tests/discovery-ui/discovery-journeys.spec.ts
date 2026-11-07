@@ -113,12 +113,24 @@ async function assessThroughUi(
     }
 
     const continueButton = page.getByRole("button", { name: /Save & continue/i }).first();
+    const heading = page.getByRole("heading", { level: 1 }).first();
+    const headingBefore = await heading.innerText().catch(() => "");
     const sectionSave = page.waitForResponse((response) =>
       response.url().includes("/api/assessments/") &&
       response.request().method() === "PATCH",
     );
     await continueButton.click();
     await sectionSave;
+    // The runner advances (setStep) only AFTER the PATCH resolves, so wait for
+    // the next section — or the review step's submit — to render before the
+    // loop reads the page again; otherwise a slow re-render leaves the loop on
+    // the old section and it waits for a Save & continue the review never has.
+    await expect
+      .poll(async () =>
+        (await submit.isVisible().catch(() => false)) ||
+        (await heading.innerText().catch(() => headingBefore)) !== headingBefore,
+      )
+      .toBe(true);
   }
 
   const attestation = page.getByRole("checkbox");
