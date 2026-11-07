@@ -10,6 +10,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { getSeededPack } from "@aivo/content-pack";
+import type { Activity } from "@aivo/content-pack";
 import { buildAdaptiveStateV2 } from "../src/agent/adaptive-state.js";
 import { pixelPedagogyPack } from "../src/agent/pedagogy/pixel.pedagogy.js";
 import { composeLearningPlan, graphsForDefinition } from "../src/agent/planner.js";
@@ -136,7 +137,24 @@ describe("Pixel Grades 9–12", () => {
             skill.frameworkRefs.map(({ framework, code }) => ({ framework, code })),
           );
           assert.equal(plan.provenance.contentPackRefs[0]?.packId, packId);
-          assert.ok(plan.segments.some((segment) => segment.phase === "transfer"));
+          const teachingPhases = [
+            "concept", "context", "worked_example", "guided_practice",
+            "independent_practice", "application", "transfer",
+          ] as const;
+          const positions = teachingPhases.map((phase) =>
+            plan.segments.findIndex((segment) => segment.phase === phase),
+          );
+          assert.ok(positions.every((position) => position >= 0));
+          assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+          const worked = plan.segments.find((segment) => segment.phase === "worked_example")!;
+          const guided = plan.segments.find((segment) => segment.phase === "guided_practice")!;
+          assert.ok(worked.activityRefs.length > 0);
+          for (const ref of worked.activityRefs) {
+            const activity: Activity | undefined = pack.activities.find((candidate) => candidate.id === ref);
+            assert.equal(activity?.type, "narration", "teach a worked example before the guided question");
+            assert.equal(activity?.phase, "guided_practice");
+            assert.ok(!guided.activityRefs.includes(ref), "worked teaching and guided practice must be distinct");
+          }
         }
       }
     });

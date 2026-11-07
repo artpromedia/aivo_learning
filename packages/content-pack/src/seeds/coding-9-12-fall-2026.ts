@@ -41,13 +41,15 @@ function task(
   response?: { key: 0 | 1 | 2; labels: [string, string, string] },
 ): Activity {
   const [supported, lowVerbal, nonVerbal, preSymbolic] = cues;
-  const withSource = (cue: string) => `${source}\n\n${cue}`;
+  const withSource = (cue: string) => item.type === "narration"
+    ? `${source}\n\n${question}\n\n${cue}`
+    : `${source}\n\n${cue}`;
   const makes = item.type === "draw";
   return {
     ...item,
     id: `coding-hs-${id}`,
     tags: [`context:${context}`],
-    prompt: withSource(question),
+    prompt: `${source}\n\n${question}`,
     ...(response && {
       choices: choices(response.key, response.labels),
       evidenceClaim: {
@@ -139,6 +141,16 @@ const draft: Omit<ContentPack, "review"> = {
       "Track each input record and each change in its map slot. Inspect both states for H7 in arrival order.",
       "Use four broad record cards and a board with fixed ID slots. Model moving through the cards in order and replacing the state in the H7 slot. Pause on request.",
     ]),
+    task("data-worked", "analogous-equipment-log", {
+      title: "Work through a current-state query", skillId: DATA, type: "narration", phase: "guided_practice", difficulty: "intro",
+      assetRefs: ["trace-blank"],
+    }, "An analogous equipment log reads N8 READY, P2 READY, N8 HOLD in arrival order. The latest state replaces any earlier state for that ID. An unseen queried ID returns UNKNOWN.",
+    "Start with no keys. Row 1 stores N8 READY. Row 2 adds P2 READY. Row 3 replaces N8's READY with HOLD while leaving P2 unchanged. The final lookup of N8 returns HOLD. Querying Q0 returns UNKNOWN because no event created that key. A repeated record changes one value, while an absent record follows the separate lookup rule.", [
+      "Follow all three rows and mark the map after each. Then compare the repeated-key query with the absent-key query.",
+      "Trace three updates. N8 changes to HOLD. Q0 never appears, so its query is UNKNOWN.",
+      "Track fixed N8 and P2 slots, then a separate missing-key query slot. Follow each modeled state and result.",
+      "Model all three updates on broad fixed ID slots. Read each state change and both query outputs, then invite the learner to retrace one handoff.",
+    ]),
     task("data-guided", "station-dashboard", {
       title: "Read a repeated key after the final update", skillId: DATA, type: "match", phase: "guided_practice", difficulty: "intro",
       assetRefs: ["station-events"],
@@ -225,6 +237,16 @@ const draft: Omit<ContentPack, "review"> = {
       "Parse text. Check quantity. Format only a valid record. Compare the two traces.",
       "Track the record or error card after each handoff. Indicate where the rejected record stops.",
       "Set out broad labeled module mats and the two input cards. Model both runs with separate record and error pieces. Let the learner signal a handoff to repeat.",
+    ]),
+    task("modules-worked", "analogous-import-handoff", {
+      title: "Work through a valid record and a parse error", skillId: MODULES, type: "narration", phase: "guided_practice", difficulty: "intro",
+      assetRefs: ["module-contracts"],
+    }, "In an analogous importer, Parse accepts ID,quantity text and returns an ID and integer quantity or a text error. Validate returns a nonnegative record as valid or a range error. Format accepts a valid record only. Compare K2,3 and K2,many.",
+    "For K2,3, Parse creates the record (K2, 3). Validate accepts 3 as nonnegative and passes the record. Format produces its display row. For K2,many, Parse cannot create an integer quantity, so it returns a text error. The controller reports that error and calls neither Validate nor Format. The different paths follow the types promised at each interface.", [
+      "Keep the two inputs on separate rows. Follow the successful record across all contracts and the parse error to the reporting path.",
+      "K2,3 reaches Format. K2,many stops at Parse. Trace the reason for each path.",
+      "Follow the modeled record and error cards. Compare what each next module can accept.",
+      "Model both paths on wide module mats using separate record and error pieces. Pause at every handoff and invite a replay.",
     ]),
     task("modules-guided", "tool-inventory-import", {
       title: "Match an invalid line to the stopping module", skillId: MODULES, type: "match", phase: "guided_practice", difficulty: "intro",
@@ -313,6 +335,16 @@ const draft: Omit<ContentPack, "review"> = {
       "Use separate boards for each structure. Trace each operation and inspect whether the record remains afterward.",
       "Set out four broad record boards labeled sequence, queue, stack, and map. Model the different access requests using the same three input records. Pause after each result.",
     ]),
+    task("structures-worked", "analogous-order-and-lookup", {
+      title: "Work through two different access requests", skillId: STRUCTURES, type: "narration", phase: "guided_practice", difficulty: "intro",
+      assetRefs: ["operation-map", "trace-blank"],
+    }, "An analogous tool has a queue R, S, T from oldest to newest, with a map R→10, S→20, T→30. Looking up an ID does not remove it. A separate dispatch operation removes the oldest queue ID and its map entry.",
+    "Looking up T returns 30 while the queue remains R, S, T and all three map entries remain. Dispatch then returns R because R arrived first. It leaves queue S, T and removes only R from the pending map. A later R lookup reports NOT PENDING. The queue controls service order, while the map answers exact-ID requests.", [
+      "Trace the read-only lookup first. Then trace both state changes made by the dispatch operation.",
+      "Lookup T keeps state. Dispatch removes R from queue and map. Trace both rules.",
+      "Follow the two structures separately and compare their state before and after each modeled request.",
+      "Use separate broad queue and map boards. Model the lookup without moving a record, then the synchronized removal. Let the learner request a replay.",
+    ]),
     task("structures-guided", "undo-and-service-order", {
       title: "Match a removal requirement to its structure", skillId: STRUCTURES, type: "match", phase: "guided_practice", difficulty: "intro",
       assetRefs: ["operation-map"],
@@ -399,6 +431,16 @@ const draft: Omit<ContentPack, "review"> = {
       "Distinct input. Pair checks grow faster. Set lookups grow with input length, and so do stored keys.",
       "Track checks and storage in separate columns. Compare how each changes when input size doubles.",
       "Offer broad count boards with separate positions for pair checks, set lookups, and set entries. Read all rows in order and model comparisons without equating operation counts with seconds.",
+    ]),
+    task("efficiency-worked", "five-distinct-id-trace", {
+      title: "Work through a count before naming its growth", skillId: EFFICIENCY, type: "narration", phase: "guided_practice", difficulty: "intro",
+      assetRefs: ["tradeoff-blank"],
+    }, "An analogous duplicate check reads five distinct IDs A, B, C, D, E. Pair Scan compares each position with all later positions. Set Scan checks membership once per visited ID and then inserts an absent ID. Assume expected constant-time set operations.",
+    "Pair Scan makes 4 checks from A, then 3 from B, 2 from C and 1 from D, totaling 10. It reuses its index variables. Set Scan makes 5 membership lookups and 5 insertions, ending with 5 stored keys. Doubling a long distinct input roughly quadruples the pair work but doubles the set work and set entries. The quicker expected growth of Set Scan comes with extra storage that grows with the input.", [
+      "Build the four pair-check counts, then a separate lookup and entry row. Compare work and storage independently.",
+      "Pair work 4+3+2+1=10. Set makes 5 lookups and stores 5 keys. Trace the trade-off.",
+      "Follow each count into its own work or storage column. Keep operation types separate.",
+      "Model the pair groups with large counters and the set with five fixed entry spaces. Read each modeled total and connect it to the appropriate resource.",
     ]),
     task("efficiency-guided", "duplicate-cost-model", {
       title: "Match a pair count to a distinct input", skillId: EFFICIENCY, type: "match", phase: "guided_practice", difficulty: "intro",
