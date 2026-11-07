@@ -24,8 +24,8 @@
  *   4. aivo.social-studies.7.first-amendment-scenarios (g7) — which First
  *      Amendment freedom a situation involves
  *   5. c3.6.D3.Src.1 (g6) — gathering and corroborating across sources
- *   6. c3.6.D2.His.15 (g6) — weighing the causes of the ruling and
- *      identifying the decisive one
+ *   6. c3.6.D2.His.15 (g6) — weighing the causes of the 1969 outcome
+ *      with a remove-it (counterfactual) test
  *   7. c3.6.D2.His.2.continuity (g6) — continuity (Tinker's default rule)
  *      and change (later exceptions) across 1969-2021
  *   8. c3.6.D3.Evi.4 (g6) — claim meets honest counterclaim, using the
@@ -33,14 +33,18 @@
  *   9. c3.6.D4.Act.7 (g6) — taking informed action through the lever that
  *      can actually move the rule
  *
- * Accuracy notes for reviewers: the only verbatim quotations are from
- * Justice Fortas's majority opinion ("shed their constitutional rights to
- * freedom of speech or expression at the schoolhouse gate"; "materially
- * and substantially interfere"; "undifferentiated fear or apprehension of
- * disturbance is not enough"). Doc A is a labeled SUMMARY of the December
- * 14, 1965 principals' policy. Docs B and D and all Harbor View data are
+ * Accuracy notes for reviewers: the only verbatim quotations from the real
+ * record are three phrases from Justice Fortas's majority opinion ("shed
+ * their constitutional rights to freedom of speech or expression at the
+ * schoolhouse gate"; "materially and substantially interfere", which
+ * Fortas quotes from the 1966 Fifth Circuit case Burnside v. Byars; and
+ * "undifferentiated fear or apprehension of disturbance is not enough").
+ * Doc A is a labeled SUMMARY of the December 14, 1965 principals' policy,
+ * not the original text. The quoted words on Docs B and D (an imagined
+ * classmate and an imagined parent) and all Harbor View data are
  * CLASSROOM-CREATED and labeled as such on screen; the pack teaches that
- * they model viewpoints but are not historical evidence. The Vietnam War is
+ * they model viewpoints but are not historical evidence. Harbor View is a
+ * PUBLIC middle school, because Tinker binds public (government) schools. The Vietnam War is
  * framed through the many perspectives Americans held, and the Court is
  * presented as judging the school's rule, never the war or the message.
  *
@@ -58,9 +62,9 @@ import { sealAuthoredPack } from "../digest.js";
 
 const INCIDENT_LOG_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 136'><g font-family='sans-serif'><rect x='2' y='2' width='296' height='132' rx='6' fill='#fbfaf6' stroke='#6b6b6b' stroke-width='2'/><text x='150' y='17' font-size='9' font-weight='bold' text-anchor='middle' fill='#222'>HARBOR VIEW MIDDLE SCHOOL · Office log, Oct 5-9</text><text x='150' y='28' font-size='7' font-style='italic' text-anchor='middle' fill='#666'>Classroom-created case data</text><rect x='8' y='34' width='284' height='18' fill='#e9eef5'/><rect x='8' y='74' width='284' height='18' fill='#e9eef5'/><g font-size='8' fill='#222'><text x='12' y='46'>Students wearing cause wristbands</text><text x='288' y='46' text-anchor='end'>140 of 620</text><text x='12' y='66'>Classes stopped by a wristband dispute</text><text x='288' y='66' text-anchor='end'>0</text><text x='12' y='86'>Cafeteria shouting matches</text><text x='288' y='86' text-anchor='end'>1 (staff ended it in 5 min)</text><text x='12' y='106'>Family emails about wristbands</text><text x='288' y='106' text-anchor='end'>4 (2 for a ban, 2 against)</text></g><line x1='8' y1='114' x2='292' y2='114' stroke='#bbb'/><text x='150' y='127' font-size='8' text-anchor='middle' fill='#a33333'>Proposed rule: no cause wristbands at school.</text></g></svg>`;
 
-const CASE_PATH_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 106'><g font-family='sans-serif' text-anchor='middle'><text x='170' y='14' font-size='10' fill='#222'>Tinker v. Des Moines: the case's path</text><rect x='4' y='24' width='72' height='62' rx='5' fill='#fdeaea' stroke='#a33333'/><rect x='92' y='24' width='72' height='62' rx='5' fill='#eef0fb' stroke='#3b4aa0'/><rect x='180' y='24' width='72' height='62' rx='5' fill='#eef0fb' stroke='#3b4aa0'/><rect x='268' y='24' width='68' height='62' rx='5' fill='#e6f4ea' stroke='#2e7d4f'/><g stroke='#444' stroke-width='2' fill='#444'><line x1='76' y1='55' x2='88' y2='55'/><polygon points='88,51 92,55 88,59'/><line x1='164' y1='55' x2='176' y2='55'/><polygon points='176,51 180,55 176,59'/><line x1='252' y1='55' x2='264' y2='55'/><polygon points='264,51 268,55 264,59'/></g><g font-size='7' fill='#222'><text x='40' y='38' font-weight='bold'>Dec 1965</text><text x='40' y='50'>3 students</text><text x='40' y='61'>suspended for</text><text x='40' y='72'>armbands</text><text x='128' y='38' font-weight='bold'>1966</text><text x='128' y='50'>U.S. district</text><text x='128' y='61'>court rules</text><text x='128' y='72'>for the school</text><text x='216' y='38' font-weight='bold'>1967</text><text x='216' y='50'>Appeals court</text><text x='216' y='61'>evenly split:</text><text x='216' y='72'>school win stands</text><text x='302' y='38' font-weight='bold'>Feb 24, 1969</text><text x='302' y='50'>Supreme Court</text><text x='302' y='61'>rules 7-2</text><text x='302' y='72'>for students</text></g><text x='170' y='100' font-size='7' fill='#555'>Question: may a public school punish silent, non-disruptive protest?</text></g></svg>`;
+const CASE_PATH_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 106'><g font-family='sans-serif' text-anchor='middle'><text x='170' y='14' font-size='10' fill='#222'>Tinker v. Des Moines: the case's path</text><rect x='4' y='24' width='72' height='62' rx='5' fill='#fdeaea' stroke='#a33333'/><rect x='92' y='24' width='72' height='62' rx='5' fill='#eef0fb' stroke='#3b4aa0'/><rect x='180' y='24' width='72' height='62' rx='5' fill='#eef0fb' stroke='#3b4aa0'/><rect x='268' y='24' width='68' height='62' rx='5' fill='#e6f4ea' stroke='#2e7d4f'/><g stroke='#444' stroke-width='2' fill='#444'><line x1='76' y1='55' x2='88' y2='55'/><polygon points='88,51 92,55 88,59'/><line x1='164' y1='55' x2='176' y2='55'/><polygon points='176,51 180,55 176,59'/><line x1='252' y1='55' x2='264' y2='55'/><polygon points='264,51 268,55 264,59'/></g><g font-size='7' fill='#222'><text x='40' y='38' font-weight='bold'>Dec 1965</text><text x='40' y='50'>Students</text><text x='40' y='61'>suspended, incl.</text><text x='40' y='72'>the 3 who sued</text><text x='128' y='38' font-weight='bold'>1966</text><text x='128' y='50'>U.S. district</text><text x='128' y='61'>court rules</text><text x='128' y='72'>for the school</text><text x='216' y='38' font-weight='bold'>1967</text><text x='216' y='50'>Appeals court</text><text x='216' y='61'>evenly split:</text><text x='216' y='72'>school win stands</text><text x='302' y='38' font-weight='bold'>Feb 24, 1969</text><text x='302' y='50'>Supreme Court</text><text x='302' y='61'>rules 7-2</text><text x='302' y='72'>for students</text></g><text x='170' y='100' font-size='7' fill='#555'>Question: may a public school punish silent, non-disruptive protest?</text></g></svg>`;
 
-const SOURCES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 346 150'><g font-family='sans-serif' text-anchor='middle'><rect x='3' y='6' width='82' height='138' rx='4' fill='#fff' stroke='#2a5d9f'/><rect x='3' y='6' width='82' height='26' rx='4' fill='#2a5d9f'/><rect x='89' y='6' width='82' height='138' rx='4' fill='#fff' stroke='#c0631b'/><rect x='89' y='6' width='82' height='26' rx='4' fill='#c0631b'/><rect x='175' y='6' width='82' height='138' rx='4' fill='#fff' stroke='#6a3d9a'/><rect x='175' y='6' width='82' height='26' rx='4' fill='#6a3d9a'/><rect x='261' y='6' width='82' height='138' rx='4' fill='#fff' stroke='#555'/><rect x='261' y='6' width='82' height='26' rx='4' fill='#555'/><g fill='#fff' font-size='8' font-weight='bold'><text x='44' y='17'>DOC A · 1965</text><text x='130' y='17'>DOC B</text><text x='216' y='17'>DOC C · 1969</text><text x='302' y='17'>DOC D</text></g><g fill='#fff' font-size='6.5'><text x='44' y='28'>Policy (summary)</text><text x='130' y='28'>Student journal</text><text x='216' y='28'>Supreme Court</text><text x='302' y='28'>Letter to the editor</text></g><g fill='#222' font-size='6.6'><text x='44' y='48'>Wearing an armband?</text><text x='44' y='58'>You will be asked</text><text x='44' y='68'>to remove it.</text><text x='44' y='78'>Refuse, and you are</text><text x='44' y='88'>suspended until you</text><text x='44' y='98'>return without it.</text><text x='130' y='48'>‘We wore black to</text><text x='130' y='58'>mourn the war’s dead</text><text x='130' y='68'>and to hope for a</text><text x='130' y='78'>holiday truce. We</text><text x='130' y='88'>stayed silent.’</text><text x='216' y='48'>Students do not</text><text x='216' y='58'>‘shed their</text><text x='216' y='68'>constitutional rights</text><text x='216' y='78'>... at the</text><text x='216' y='88'>schoolhouse gate.’</text><text x='302' y='48'>‘School is for</text><text x='302' y='58'>lessons. Protests</text><text x='302' y='68'>belong outside the</text><text x='302' y='78'>classroom.’</text><text x='302' y='88'>— a parent</text></g><g font-size='6' fill='#444'><text x='44' y='136'>Des Moines principals</text><text x='130' y='136' font-weight='bold'>CLASSROOM-CREATED</text><text x='216' y='136'>Justice Fortas, majority</text><text x='302' y='136' font-weight='bold'>CLASSROOM-CREATED</text></g></g></svg>`;
+const SOURCES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 346 150'><g font-family='sans-serif' text-anchor='middle'><rect x='3' y='6' width='82' height='138' rx='4' fill='#fff' stroke='#2a5d9f'/><rect x='3' y='6' width='82' height='26' rx='4' fill='#2a5d9f'/><rect x='89' y='6' width='82' height='138' rx='4' fill='#fff' stroke='#c0631b'/><rect x='89' y='6' width='82' height='26' rx='4' fill='#c0631b'/><rect x='175' y='6' width='82' height='138' rx='4' fill='#fff' stroke='#6a3d9a'/><rect x='175' y='6' width='82' height='26' rx='4' fill='#6a3d9a'/><rect x='261' y='6' width='82' height='138' rx='4' fill='#fff' stroke='#555'/><rect x='261' y='6' width='82' height='26' rx='4' fill='#555'/><g fill='#fff' font-size='8' font-weight='bold'><text x='44' y='17'>DOC A · 1965</text><text x='130' y='17'>DOC B</text><text x='216' y='17'>DOC C · 1969</text><text x='302' y='17'>DOC D</text></g><g fill='#fff' font-size='6.5'><text x='44' y='28'>Policy (summary)</text><text x='130' y='28'>Imagined classmate</text><text x='216' y='28'>Supreme Court</text><text x='302' y='28'>Letter to the editor</text></g><g fill='#222' font-size='6.6'><text x='44' y='48'>Wearing an armband?</text><text x='44' y='58'>You will be asked</text><text x='44' y='68'>to remove it.</text><text x='44' y='78'>Refuse, and you are</text><text x='44' y='88'>suspended until you</text><text x='44' y='98'>return without it.</text><text x='130' y='48'>‘My friends wore</text><text x='130' y='58'>black to protest the</text><text x='130' y='68'>war and mourn its</text><text x='130' y='78'>dead. I didn’t wear</text><text x='130' y='88'>one. I wasn’t sure.’</text><text x='216' y='48'>Students do not</text><text x='216' y='58'>‘shed their</text><text x='216' y='68'>constitutional rights</text><text x='216' y='78'>... at the</text><text x='216' y='88'>schoolhouse gate.’</text><text x='302' y='48'>‘School is for</text><text x='302' y='58'>lessons. Protests</text><text x='302' y='68'>belong outside the</text><text x='302' y='78'>classroom.’</text><text x='302' y='88'>— a parent</text></g><g font-size='6' fill='#444'><text x='44' y='136'>Des Moines principals</text><text x='130' y='136' font-weight='bold'>CLASSROOM-CREATED</text><text x='216' y='136'>Justice Fortas, majority</text><text x='302' y='136' font-weight='bold'>CLASSROOM-CREATED</text></g></g></svg>`;
 
 const TIMELINE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 114'><g font-family='sans-serif' text-anchor='middle'><text x='180' y='14' font-size='10' fill='#222'>Student speech at the U.S. Supreme Court</text><line x1='10' y1='50' x2='352' y2='50' stroke='#333' stroke-width='3'/><polygon points='352,50 342,45 342,55' fill='#333'/><circle cx='30' cy='50' r='6' fill='#888'/><circle cx='90' cy='50' r='6' fill='#2e7d4f'/><circle cx='150' cy='50' r='6' fill='#d9822b'/><circle cx='210' cy='50' r='6' fill='#d9822b'/><circle cx='270' cy='50' r='6' fill='#d9822b'/><circle cx='330' cy='50' r='6' fill='#2e7d4f'/><g font-size='9' fill='#222' font-weight='bold'><text x='30' y='36'>1965</text><text x='90' y='36'>1969</text><text x='150' y='36'>1986</text><text x='210' y='36'>1988</text><text x='270' y='36'>2007</text><text x='330' y='36'>2021</text></g><g font-size='8' fill='#222'><text x='30' y='70'>Armbands</text><text x='90' y='70'>Tinker</text><text x='150' y='70'>Fraser</text><text x='210' y='70'>Hazelwood</text><text x='270' y='70'>Morse</text><text x='330' y='70'>Mahanoy</text></g><g font-size='7' fill='#444'><text x='30' y='81'>worn in Iowa</text><text x='90' y='81'>students win</text><text x='90' y='91'>7-2</text><text x='150' y='81'>school wins</text><text x='210' y='81'>school wins</text><text x='270' y='81'>school wins</text><text x='330' y='81'>student wins</text><text x='330' y='91'>8-1</text></g><circle cx='96' cy='106' r='4' fill='#2e7d4f'/><text x='146' y='109' font-size='7' fill='#333'>= student side wins</text><circle cx='206' cy='106' r='4' fill='#d9822b'/><text x='254' y='109' font-size='7' fill='#333'>= school side wins</text></g></svg>`;
 
@@ -128,13 +132,13 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-case-path",
       kind: "inline_svg",
       src: CASE_PATH_SVG,
-      alt: "The path of Tinker v. Des Moines in four boxes: December 1965, three students suspended for armbands; 1966, a U.S. district court rules for the school; 1967, the appeals court is evenly split so the school's win stands; February 24, 1969, the Supreme Court rules 7-2 for the students. Caption: Question: may a public school punish silent, non-disruptive protest?",
+      alt: "The path of Tinker v. Des Moines in four boxes: December 1965, students suspended for armbands, including the three who sued; 1966, a U.S. district court rules for the school; 1967, the appeals court is evenly split so the school's win stands; February 24, 1969, the Supreme Court rules 7-2 for the students. Caption: Question: may a public school punish silent, non-disruptive protest?",
     },
     {
       id: "img-sources",
       kind: "inline_svg",
       src: SOURCES_SVG,
-      alt: "Four source cards. Doc A, 1965, a summary of the Des Moines principals' policy: a student wearing an armband is asked to remove it and, if they refuse, is suspended until they return without it. Doc B, a classroom-created student journal: 'We wore black to mourn the war's dead and to hope for a holiday truce. We stayed silent.' Doc C, 1969, Justice Fortas for the Supreme Court majority: students do not 'shed their constitutional rights ... at the schoolhouse gate.' Doc D, a classroom-created parent's letter to the editor: 'School is for lessons. Protests belong outside the classroom.'",
+      alt: "Four source cards. Doc A, 1965, a summary of the Des Moines principals' policy: a student wearing an armband is asked to remove it and, if they refuse, is suspended until they return without it. Doc B, a classroom-created imagined classmate: 'My friends wore black to protest the war and mourn its dead. I didn't wear one. I wasn't sure.' Doc C, 1969, Justice Fortas for the Supreme Court majority: students do not 'shed their constitutional rights ... at the schoolhouse gate.' Doc D, a classroom-created parent's letter to the editor: 'School is for lessons. Protests belong outside the classroom.'",
     },
     {
       id: "img-speech-timeline",
@@ -158,7 +162,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Case file: Harbor View Middle School, this October. The city is deciding whether the empty lot beside Miller Creek becomes a restored wetland or a skatepark, and students took sides — green 'Save Miller Creek' wristbands against orange 'Build the Skatepark' wristbands. After one shouting match in the cafeteria, the principal proposed a rule: no cause wristbands at school. Your civics club has been asked to advise the student council. Our COMPELLING question is: 'When should a school be allowed to limit what students say?' It is compelling because it reaches the central ideas of civics — rights, order, and who holds authority — and well-informed people still disagree about it. SUPPORTING questions are narrower and can be answered with sources, such as 'What did the Supreme Court decide when students wore protest armbands in 1965?' Start with the office log: it is our first piece of evidence, and it is classroom-created case data for this unit.",
+        "Case file: Harbor View Middle School, a public middle school, this October. The city is deciding whether the empty lot beside Miller Creek becomes a restored wetland or a skatepark, and students took sides — green 'Save Miller Creek' wristbands against orange 'Build the Skatepark' wristbands. After one shouting match in the cafeteria, the principal proposed a rule: no cause wristbands at school. Your civics club has been asked to advise the student council. Our COMPELLING question is: 'When should a school be allowed to limit what students say?' It is compelling because it reaches the central ideas of civics — rights, order, and who holds authority — and well-informed people still disagree about it. SUPPORTING questions are narrower and can be answered with sources, such as 'What did the Supreme Court decide when students wore protest armbands in 1965?' Start with the office log: it is our first piece of evidence, and it is classroom-created case data for this unit.",
       difficulty: "intro",
       assetRefs: ["img-incident-log"],
       adaptations: {
@@ -186,7 +190,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Our main supporting case comes from Des Moines, Iowa. In December 1965 a group of students planned to wear black armbands to mourn those killed in the Vietnam War and to support a call for a holiday truce. Principals learned of the plan and on December 14 adopted a rule: a student wearing an armband would be asked to remove it, and a student who refused would be suspended until they returned without it. On December 16 and 17, Mary Beth Tinker (13), Christopher Eckhardt (16), and John Tinker (15) wore armbands anyway and were suspended. Their families went to court. Follow the case path: a federal district court sided with the school in 1966; in 1967 the court of appeals split evenly, so that ruling stood; then on February 24, 1969, the Supreme Court ruled 7-2 for the students. Justice Abe Fortas wrote that students do not 'shed their constitutional rights to freedom of speech or expression at the schoolhouse gate.' Because public schools are part of government, the First Amendment limits them. To study any landmark case, track three things: the QUESTION the Court answered, the RULING, and what CHANGED after.",
+        "Our main supporting case comes from Des Moines, Iowa. In December 1965 a group of adults and students meeting at the Eckhardt family's home planned for students to wear black armbands to express their objection to the Vietnam War, to mourn those killed in it, and to support a call for a holiday truce. Principals learned of the plan and on December 14 adopted a rule: a student wearing an armband would be asked to remove it, and a student who refused would be suspended until they returned without it. On December 16 and 17, Mary Beth Tinker (13), Christopher Eckhardt (16), and John Tinker (15) wore armbands anyway. They were among the students suspended, and these three, through their families, went to court. Follow the case path: a federal district court sided with the school in 1966; in 1967 the court of appeals split evenly, so that ruling stood; then on February 24, 1969, the Supreme Court ruled 7-2 for the students. Justice Abe Fortas wrote that students do not 'shed their constitutional rights to freedom of speech or expression at the schoolhouse gate.' Because public schools are part of government, the First Amendment limits them. To study any landmark case, track three things: the QUESTION the Court answered, the RULING, and what CHANGED after.",
       difficulty: "intro",
       assetRefs: ["img-case-path"],
       adaptations: {
@@ -202,7 +206,7 @@ const draft: Omit<ContentPack, "review"> = {
             prompt:
               "Facilitator: fasten a wide black cloth armband (hook-and-loop) on your own arm and offer a matching one to the learner; if declined, carry it for them. Walk together to the classroom doorway. Pause at the threshold and say, 'Rights come through the school door with you,' then walk through together. Repeat the walk twice. Observe and record: whether the learner accepts or explores the armband, orients toward the doorway, moves with you through it, or anticipates the pause on the second walk.",
             responseMode: "gesture",
-            supports: ["real doorway as the 'schoolhouse gate'", "same three-word phrase each walk for predictability", "armband optional, never forced"],
+            supports: ["real doorway as the 'schoolhouse gate'", "the same short phrase each walk for predictability", "armband fastened loosely, optional, never forced"],
           },
         },
       },
@@ -214,7 +218,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Every source is created from a seat — a position and a purpose. Before trusting a source, ask four sourcing questions: WHO made it, WHEN, WHY, and for WHOM? Then ask what that seat would lead the creator to include or leave out. Doc A, the 1965 policy, was written by principals responsible for keeping order, so it states the rule and the penalty but not the students' reasons. Doc C, from 1969, was written by a justice explaining a legal decision to the whole country. A seat is not the same as a lie; it is a reason to read for what is missing. Remember that in 1965 Americans disagreed sharply about the war — many families had relatives serving, some supported the war, others opposed it — so every account carries its author's stake. One more note: Docs B and D are CLASSROOM-CREATED examples that model viewpoints from the time. They help us think about perspectives, but they are not historical evidence and cannot prove what happened.",
+        "Every source is created from a seat — a position and a purpose. Before trusting a source, ask four sourcing questions: WHO made it, WHEN, WHY, and for WHOM? Then ask what that seat would lead the creator to include or leave out. Doc A, the 1965 policy, was written by principals responsible for keeping order, so it states the rule and the penalty but not the students' reasons. Doc C, from 1969, was written by a justice explaining a legal decision to the whole country. A seat is not the same as a lie; it is a reason to read for what is missing. Remember that in 1965 most Americans still supported the war while a growing minority opposed it, and many families had relatives serving — so every account carries its author's stake. Doc A is a SUMMARY of the principals' policy, not its original wording, so a careful historian checks the original when possible. One more note: Docs B and D are CLASSROOM-CREATED — an imagined classmate and an imagined parent — that model viewpoints from the time. They help us think about perspectives, but they are not historical evidence and cannot prove what happened.",
       difficulty: "intro",
       assetRefs: ["img-sources"],
       adaptations: {
@@ -254,9 +258,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "The armband sends a message without words. Which freedom is that? Say one word.",
-            responseMode: "single_word",
-            supports: ["word bank: speech, press, petition", "picture icon beside each word"],
+            prompt: "The armband sends a message without words. Which freedom is that? Tap one card: speech, press, or petition.",
+            responseMode: "selection",
+            supports: ["three short word cards, one per answer choice", "picture icon on each card"],
           },
           NON_VERBAL: {
             prompt:
@@ -307,22 +311,88 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "guided_practice",
       prompt:
-        "Diego wants to write: 'Des Moines schools suspended students for wearing armbands.' To corroborate a claim, find two independent sources that agree — ideally made by different creators, at different times, for different purposes. Let's test each option. Doc A is the 1965 policy; Doc C comes from the 1969 Supreme Court opinion, which also recounts the suspensions in full. Which option best corroborates Diego's claim?",
+        "Diego wants to write: 'In December 1965, Des Moines principals adopted a rule that students who refused to remove armbands would be suspended.' To corroborate a claim, check it against more than one source — the strongest are made by different creators for different purposes. Let's test each option. Doc A is only a modern SUMMARY of the principals' policy, so on its own it is one retelling. Doc C's full 1969 opinion, written by the Court, describes the same December 14 rule. Which option best corroborates Diego's claim?",
       difficulty: "core",
       assetRefs: ["img-sources"],
       choices: [
-        { id: "a-and-c", label: "Doc A and Doc C — a 1965 school policy and a 1969 court opinion that agree", correct: true },
+        {
+          id: "opinion-and-original",
+          label: "Doc C's full opinion, checked against the original 1965 policy that Doc A summarizes",
+          correct: true,
+        },
         { id: "b-and-d", label: "Doc B and Doc D — together they show both sides", correct: false },
-        { id: "a-alone", label: "Doc A alone — the principals wrote it, so they would know", correct: false },
+        { id: "a-alone", label: "Doc A alone — it describes the rule clearly", correct: false },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Two real sources that agree make a claim stronger. B and D are classroom-created. Tap the pair to trust: A and C, or B and D.",
+              "Diego says the principals made an armband rule in 1965. Tap the best check: 'the court opinion plus the original policy' or 'Docs B and D'.",
             responseMode: "selection",
-            supports: ["two-choice pair cards", "CLASSROOM-CREATED labels highlighted"],
+            supports: ["two-choice cards tied to the real answer choices", "each source card read aloud on touch"],
+          },
+        },
+      },
+    },
+    {
+      id: "ss-68-guided-04",
+      title: "Weigh the causes of the 1969 outcome",
+      skillId: "c3.6.D2.His.15",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Historians weigh causes with a REMOVE-IT test: imagine a factor gone, then ask whether the outcome would likely change. Let's model one together. Factor: the Des Moines schools had allowed other political symbols, such as campaign buttons. Remove it — the students would still have had a record showing their silent armbands disrupted nothing, so that factor helped but probably did not decide the case. Now run the test yourself on the other two factors. Which factor mattered MOST to the students' 1969 win?",
+      difficulty: "core",
+      choices: [
+        { id: "no-disruption-record", label: "The record showed no evidence the armbands disrupted school", correct: true },
+        { id: "buttons-allowed", label: "The school had allowed other political symbols, such as campaign buttons", correct: false },
+        { id: "opinion-shift", label: "By 1969, more Americans opposed the war than in 1965", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "The Court asked: would the armbands cause big problems at school? Which fact mattered most for the students' win? Tap one card: 'no proof of problems', 'buttons were allowed', or 'more people opposed the war'.",
+            responseMode: "selection",
+            supports: ["three short cards tied to the answer choices", "the remove-it test shown as a crossed-out card"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Three factor cards. Drag one card off the table at a time; after each, tap 'outcome likely flips' or 'outcome stays'. Then tap the card that mattered most.",
+            responseMode: "manipulation",
+            supports: ["remove-it board with a two-button prediction after each removal", "factor cards with icons"],
+          },
+        },
+      },
+    },
+    {
+      id: "ss-68-guided-05",
+      title: "Model an honest counterclaim",
+      skillId: "c3.6.D3.Evi.4",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Let's model an honest argument about 1965 before you build one about Harbor View. CLAIM: 'The Des Moines armband rule was not justified.' EVIDENCE: the armbands were silent, and the record showed no classes disrupted. A fair arguer now states the STRONGEST counterclaim — the best case for the other side, not a weak version that is easy to knock down — and then answers it. Which is the strongest honest counterclaim?",
+      difficulty: "core",
+      choices: [
+        {
+          id: "fear-of-conflict",
+          label: "Officials feared that, with the war dividing the community, a protest at school could spark conflict, so they acted before trouble started",
+          correct: true,
+        },
+        { id: "attention", label: "The students only wanted attention, so their message did not count", correct: false },
+        { id: "fashion", label: "Black armbands do not match the school colors", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "NON_VERBAL"],
+        variants: {
+          NON_VERBAL: {
+            prompt:
+              "Our claim card says 'the armband rule was not justified.' Three OTHER SIDE cards: 'officials feared conflict', 'they wanted attention', 'wrong colors'. Drag the strongest other-side card into the COUNTERCLAIM box.",
+            responseMode: "manipulation",
+            supports: ["claim card pinned on the left", "COUNTERCLAIM drop box on the right"],
           },
         },
       },
@@ -338,7 +408,7 @@ const draft: Omit<ContentPack, "review"> = {
         "On your own, rebuild how Tinker v. Des Moines moved through the courts. The cards have no dates. Drag them into order from first to last.",
       difficulty: "core",
       choices: [
-        { id: "suspended", label: "Three students are suspended for wearing armbands", value: "slot-1" },
+        { id: "suspended", label: "Students, including the three who later sued, are suspended for wearing armbands", value: "slot-1" },
         { id: "district", label: "A federal district court rules for the school", value: "slot-2" },
         { id: "appeals", label: "The appeals court splits evenly, so the school's win stands", value: "slot-3" },
         { id: "supreme", label: "The Supreme Court rules 7-2 for the students", value: "slot-4" },
@@ -381,16 +451,16 @@ const draft: Omit<ContentPack, "review"> = {
         {
           id: "morse",
           label: "Morse v. Frederick (2007)",
-          value: "A banner reasonably read as promoting illegal drug use could be banned",
+          value: "At a school-supervised event, a banner reasonably read as promoting illegal drug use could be banned",
         },
-        { id: "mahanoy", label: "Mahanoy v. B.L. (2021)", value: "A student's off-campus social media post was protected" },
+        { id: "mahanoy", label: "Mahanoy v. B.L. (2021)", value: "A cheerleader's weekend post, made off campus, was protected in her case" },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "NON_VERBAL"],
         variants: {
           NON_VERBAL: {
             prompt:
-              "Four case cards sit on the timeline. Four rule cards have pictures: a microphone at an assembly, a school newspaper with an editor's pen, a banner, a phone posting from home. Drag each rule card onto its case.",
+              "Four case cards sit on the timeline. Four rule cards have pictures: a microphone at an assembly, a school newspaper with an editor's pen, a banner at a school-supervised event, a phone posting off campus on a weekend. Drag each rule card onto its case.",
             responseMode: "manipulation",
             supports: ["picture rule cards read aloud on touch", "drop zones on the timeline itself"],
           },
@@ -417,9 +487,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Which log row shows trouble that helps the principal's side? Say the row's first word.",
-            responseMode: "single_word",
-            supports: ["log rows read aloud one at a time", "first word of each row bolded"],
+            prompt: "Which log row shows trouble that helps the principal's side? Tap that row.",
+            responseMode: "selection",
+            supports: ["log rows read aloud one at a time", "each row is one large card"],
           },
           NON_VERBAL: {
             prompt:
@@ -467,7 +537,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Your word finishes a supporting question: 'What does the evidence show about ___ at Harbor View?' Say one word, like disruption, rules, or votes.",
+              "Your word finishes a supporting question: 'What does the evidence show about ___ at Harbor View?' Say one word, like disruption, rules, or votes. Then say the source you would check: log, policy, or opinion.",
             responseMode: "single_word",
             supports: ["question frame shown and read aloud", "key-word bank with icons"],
           },
@@ -477,30 +547,30 @@ const draft: Omit<ContentPack, "review"> = {
     // ────────────────────────── formative checks ────────────────────────
     {
       id: "ss-68-form-01",
-      title: "Check: the cause that decided the case",
+      title: "Check: what could have flipped the outcome?",
       skillId: "c3.6.D2.His.15",
       type: "multiple_choice",
       phase: "formative_check",
       prompt:
-        "Check your thinking: weigh the causes. The majority opinion gave more than one reason for ruling against the school. Which reason became the TEST that decided the case — the one courts still apply to student speech today?",
+        "Check your cause-weighing with the remove-it test turned around. Imagine ONE fact about the Des Moines case had been different. Which change would MOST likely have flipped the 1969 outcome to a win for the school?",
       difficulty: "stretch",
       choices: [
         {
-          id: "no-disruption",
-          label: "Officials had no evidence the armbands would materially and substantially disrupt schoolwork or discipline",
+          id: "evidence-of-disruption",
+          label: "Officials had shown real evidence that the armbands were disrupting classes",
           correct: true,
         },
-        { id: "other-symbols", label: "The school had allowed some other political symbols, such as campaign buttons", correct: false },
-        { id: "war-wrong", label: "The justices agreed with the students that the Vietnam War was wrong", correct: false },
+        { id: "war-popular", label: "More Americans had supported the war in 1969", correct: false },
+        { id: "older-students", label: "All three students had been in high school instead of junior high", correct: false },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
             prompt:
-              "The Court asked one test question: did the armbands cause big problems at school? Say the one word the test is about.",
-            responseMode: "single_word",
-            supports: ["word bank: disruption, war, buttons", "test question shown as a picture of a stopped class"],
+              "The Court asked: would the armbands cause big problems at school? What change would have helped the school win? Tap one card: 'proof the armbands were stopping classes', 'more people supporting the war', or 'older students'.",
+            responseMode: "selection",
+            supports: ["three short cards tied to the answer choices", "a stopped-class picture on the first card"],
           },
         },
       },
@@ -523,9 +593,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Students hand signed requests to the city council. Which freedom? Say one word.",
-            responseMode: "single_word",
-            supports: ["word bank: petition, assembly, religion", "picture of the signature sheet"],
+            prompt: "Students hand signed requests to the city council. Which freedom? Tap one word card: petition, assembly, or religion.",
+            responseMode: "selection",
+            supports: ["three word cards tied to the answer choices", "picture of the signature sheet"],
           },
           NON_VERBAL: {
             prompt:
@@ -569,36 +639,6 @@ const draft: Omit<ContentPack, "review"> = {
     },
     {
       id: "ss-68-form-04",
-      title: "Check: a supporting question that works",
-      skillId: "c3.6.D1.Q1",
-      type: "multiple_choice",
-      phase: "formative_check",
-      prompt:
-        "Priya is choosing a supporting question for the club's inquiry. Which one is focused, answerable with sources, AND helps answer 'When should a school be allowed to limit what students say?'",
-      difficulty: "core",
-      choices: [
-        {
-          id: "evidence-q",
-          label: "What evidence did the Des Moines principals have that armbands would disrupt classes?",
-          correct: true,
-        },
-        { id: "color-q", label: "What color were the wristbands at Harbor View?", correct: false },
-        { id: "opinion-q", label: "Is free speech a good thing?", correct: false },
-      ],
-      adaptations: {
-        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
-        variants: {
-          LOW_VERBAL: {
-            prompt:
-              "A good supporting question can be checked with a source and helps the big question. Tap one: 'What evidence of disruption did the principals have?' or 'What color were the wristbands?'",
-            responseMode: "selection",
-            supports: ["two-card choice", "both questions read aloud"],
-          },
-        },
-      },
-    },
-    {
-      id: "ss-68-form-05",
       title: "Check: probe Doc D's seat",
       skillId: "c3.6.D2.His.6",
       type: "multiple_choice",
@@ -636,7 +676,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "reteach",
       prompt:
-        "If you chose 'Hazelwood overturned Tinker,' try reading the timeline as a DEFAULT RULE plus EXCEPTIONS. Tinker set the default: public-school students keep their right to expression unless it would substantially disrupt school or invade the rights of others. Fraser, Hazelwood, and Morse each carved out one narrow exception for one kind of speech — lewd assembly speech, school-sponsored publications, and messages promoting illegal drug use. None of them erased the default, and in 2021 Mahanoy sided with a student whose post was made off campus. So the continuity is the default rule; the change is the growing list of exceptions. When you meet a later case, ask: did it replace the rule, or add a carve-out?",
+        "If you chose 'Hazelwood overturned Tinker,' try reading the timeline as a DEFAULT RULE plus EXCEPTIONS. Tinker set the default: public-school students keep their right to expression unless it would substantially disrupt school or invade the rights of others. Fraser, Hazelwood, and Morse each carved out one narrow exception for one kind of speech — lewd assembly speech, school-sponsored publications, and messages read as promoting illegal drug use at school-supervised events. None of them erased the default, and in 2021 Mahanoy sided with a cheerleader whose weekend post was made off campus, while saying schools keep some interest in off-campus speech. So the continuity is the default rule; the change is the growing list of exceptions. When you meet a later case, ask: did it replace the rule, or add a carve-out?",
       difficulty: "intro",
       assetRefs: ["img-speech-timeline"],
       adaptations: {
@@ -659,12 +699,12 @@ const draft: Omit<ContentPack, "review"> = {
     },
     {
       id: "ss-68-reteach-02",
-      title: "Reteach: the Court judged the rule, not the war",
+      title: "Reteach: the decisive cause was the missing evidence",
       skillId: "c3.6.D2.His.15",
       type: "narration",
       phase: "reteach",
       prompt:
-        "If you chose 'the justices agreed the war was wrong' on the cause check, look again at what the Court was asked. It was not asked whether the war was right. It was asked whether the SCHOOL's rule fit the Constitution. The decisive cause was the test: officials could not show that silent armbands would 'materially and substantially interfere' with schoolwork or discipline, and the Court said that 'undifferentiated fear or apprehension of disturbance is not enough.' Picture a quiet cloth armband during a math lesson. Now picture a student ringing a bell during the same lesson. The bell interrupts; the armband does not. Because the test looks at disruption rather than at whether the justices liked the message, the same test protects a student wearing an armband that SUPPORTS a war.",
+        "If you chose 'more Americans supporting the war' on the cause check, weigh the causes again by looking at what the Court was asked. It was not asked whether the war was right or popular. It was asked whether the SCHOOL's rule fit the Constitution, so the war's popularity was not a cause the ruling rested on. The decisive cause of the students' win was missing evidence: officials could not show that silent armbands would 'materially and substantially interfere' with schoolwork or discipline — a standard the Court borrowed from an earlier lower-court case — and Justice Fortas wrote that 'undifferentiated fear or apprehension of disturbance is not enough.' Remove that missing evidence — give the school proof of real disruption — and the outcome could flip. Picture a quiet cloth armband during a math lesson. Now picture a student ringing a bell during the same lesson. The bell interrupts; the armband does not. Because the decisive factor was disruption rather than the message or its popularity, the same reasoning protects a student wearing an armband that SUPPORTS a war.",
       difficulty: "intro",
       assetRefs: ["img-case-path"],
       adaptations: {
@@ -692,7 +732,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "reteach",
       prompt:
-        "If you treated 'printed in a newspaper' as proof, or used Docs B and D as evidence, try a different picture: every source needs a PASSPORT before it crosses into your argument. Stamp one: ORIGIN — is it a real document from the time, or classroom-created? Stamp two: SEAT — who made it, and what did they want? Stamp three: CORROBORATED BY — which independent source agrees? Doc A gets all three stamps: real 1965 policy, written by principals, and confirmed by the 1969 opinion. Doc D fails stamp one, so it can show a viewpoint but cannot prove anything. Publication alone is not a stamp; a newspaper can print a mistaken letter.",
+        "If you treated 'printed in a newspaper' as proof, or used Docs B and D as evidence, try a different picture: every source needs a PASSPORT before it crosses into your argument. Stamp one: ORIGIN — is it a real document from the time, or classroom-created? Stamp two: SEAT — who made it, and what did they want? Stamp three: CORROBORATED BY — which independent source agrees? Doc A is a summary of a real 1965 policy, so its origin stamp says 'check the original if you can'; its seat is the principals'; and the 1969 opinion, written by the Court, describes the same rule. Doc D fails stamp one, so it can show a viewpoint but cannot prove anything. Publication alone is not a stamp; a newspaper can print a mistaken letter.",
       difficulty: "intro",
       assetRefs: ["img-sources"],
       adaptations: {
@@ -732,9 +772,9 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "The chat says 'huge brawl.' The log says one argument, five minutes. Before we trust the chat, we should ___ it. Say one word.",
-            responseMode: "single_word",
-            supports: ["word bank: check, share, ignore", "chat and log shown side by side"],
+              "The chat says 'huge brawl.' The log says one argument, five minutes. Before we trust the chat, what should we do? Tap one card: check it, share it, or ignore all students.",
+            responseMode: "selection",
+            supports: ["three cards tied to the answer choices", "chat and log shown side by side"],
           },
           NON_VERBAL: {
             prompt:
@@ -822,21 +862,21 @@ const draft: Omit<ContentPack, "review"> = {
       rubric: {
         criteria: [
           {
-            id: "case-parts",
-            description: "Identifies the case's legal question, vote and ruling, and lasting effect",
+            id: "ruling-accuracy",
+            description: "Which summary is chosen shows how accurately the learner holds the ruling (diagnostic by choice)",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Picks a summary with the wrong ruling or a question the Court never decided." },
-              { score: 2, label: "Developing", descriptor: "Picks the accurate summary only after a reminder of the question/ruling/after frame." },
-              { score: 3, label: "Secure", descriptor: "Picks the accurate summary on the first attempt." },
+              { score: 1, label: "Emerging", descriptor: "Chooses the reversed summary: wrong winner and a question the Court never decided." },
+              { score: 2, label: "Developing", descriptor: "Chooses the overstated summary: right winner, but wrong vote and an 'always protected' scope." },
+              { score: 3, label: "Secure", descriptor: "Chooses the accurate summary with the 7-2 vote, the disruption limit, and the later exceptions." },
             ],
           },
           {
-            id: "error-explanation",
-            description: "Explains what is wrong in a rejected summary (follow-up talk or text turn)",
+            id: "independence",
+            description: "How much support the learner needs to reach the accurate summary",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Cannot name any error in the rejected summaries." },
-              { score: 2, label: "Developing", descriptor: "Names one error, such as the wrong vote, without explaining why it matters." },
-              { score: 3, label: "Secure", descriptor: "Explains an overstatement or reversal, such as that Tinker never said schools may never limit speech." },
+              { score: 1, label: "Emerging", descriptor: "Does not reach the accurate summary, even after the question/ruling/after frame is re-shown." },
+              { score: 2, label: "Developing", descriptor: "Reaches the accurate summary on a second attempt after the frame is re-shown." },
+              { score: 3, label: "Secure", descriptor: "Chooses the accurate summary on the first attempt with no reminders." },
             ],
           },
         ],
@@ -860,7 +900,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "voice",
       phase: "summative",
       prompt:
-        "Answer the compelling question for Harbor View. State your CLAIM: under the Tinker test, is the proposed wristband ban justified? Support it with at least two pieces of evidence from the office log or the cases. Then state the strongest honest COUNTERCLAIM and its evidence, and explain why your claim still holds — or where it is weakest. Finally, name one limit of the evidence: something the one-week log cannot tell us.",
+        "Answer the compelling question for Harbor View, a public school, so the First Amendment and the Tinker test apply. State your CLAIM: under the Tinker test, is the proposed wristband ban justified? Support it with at least two pieces of evidence from the office log or the cases. Then state the strongest honest COUNTERCLAIM and its evidence, and explain why your claim still holds — or where it is weakest. Finally, name one limit of the evidence: something the one-week log cannot tell us.",
       freeForm: true,
       difficulty: "stretch",
       assetRefs: ["img-incident-log"],
@@ -900,7 +940,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Choose your claim card: 'ban justified' or 'ban not justified'. Then say one word from the log that backs it up, and one word for the other side.",
+              "Choose your claim card: 'ban justified' or 'ban not justified'. Then say one word from the log that backs it up and one word for the other side. Last, tap a limit card: 'only one week' or 'no student interviews'.",
             responseMode: "single_word",
             supports: ["two claim cards", "log key words highlighted: zero, cafeteria, emails"],
           },
@@ -965,7 +1005,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Build the plan on a four-panel board. Drag a recommendation tile into panel 1, a log-row tile into panel 2, a decision-maker tile from the diagram into panel 3, and one CAN tile and one CANNOT tile into panel 4.",
+              "Build the plan on a four-panel board. Drag a recommendation tile into panel 1, a log-row tile into panel 2, a decision-maker tile from the diagram plus a when-and-where tile (such as 'school board public comment, next meeting') into panel 3, and one CAN tile and one CANNOT tile into panel 4.",
             responseMode: "manipulation",
             supports: ["four-panel plan board with tile palette", "decision-maker tiles match the diagram's boxes"],
           },
