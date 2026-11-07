@@ -39,6 +39,7 @@ export const stemEngineeringTutor: TutorDefinition = defineTutor({
     "stem-engineering-k-fall-2026",
     "stem-engineering-3-5-fall-2026",
     "stem-engineering-6-8-fall-2026",
+    "stem-engineering-9-12-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
