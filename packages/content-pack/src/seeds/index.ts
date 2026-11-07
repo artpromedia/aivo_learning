@@ -79,6 +79,7 @@ import { math912Fall2026 } from "./math-9-12-fall-2026.js";
 import { ela912Fall2026 } from "./ela-9-12-fall-2026.js";
 import { writing912Fall2026 } from "./writing-9-12-fall-2026.js";
 import { science912Fall2026 } from "./science-9-12-fall-2026.js";
+import { coding912Fall2026 } from "./coding-9-12-fall-2026.js";
 
 export {
   mathKFall2026,
@@ -157,6 +158,7 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [ela912Fall2026.id]: ela912Fall2026,
   [writing912Fall2026.id]: writing912Fall2026,
   [science912Fall2026.id]: science912Fall2026,
+  [coding912Fall2026.id]: coding912Fall2026,
 };
 
 
