@@ -82,6 +82,7 @@ import { science912Fall2026 } from "./science-9-12-fall-2026.js";
 import { coding912Fall2026 } from "./coding-9-12-fall-2026.js";
 import { sel912Fall2026 } from "./sel-9-12-fall-2026.js";
 import { geography912Fall2026 } from "./geography-9-12-fall-2026.js";
+import { music912Fall2026 } from "./music-9-12-fall-2026.js";
 
 export {
   mathKFall2026,
@@ -163,6 +164,7 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [coding912Fall2026.id]: coding912Fall2026,
   [sel912Fall2026.id]: sel912Fall2026,
   [geography912Fall2026.id]: geography912Fall2026,
+  [music912Fall2026.id]: music912Fall2026,
 };
 
 
