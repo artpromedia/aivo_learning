@@ -49,8 +49,8 @@ iep,special education,adaptive,tutor,dyslexia,autism,adhd,math,reading,homeschoo
 ## Promotional text (170 max — editable without review)
 
 ```
-New: homework help that reads photos and PDFs, phone and Apple sign-in, and
-a Focus & devices center for parents — plus faster, more reliable lessons.
+New: homework help that reads photos and PDFs, sign-in with phone, Apple,
+Google, or Microsoft, and faster, more reliable lessons.
 ```
 
 ## Description (4,000 max)
@@ -90,9 +90,8 @@ FAMILY CONTROLS
 
 - Children use simple profiles with a PIN their parent sets - no child
   email, phone number, or password.
-- Parents manage consent, review and correct what AIVO knows, export data,
-  and pair a child's device for distraction-free focus sessions from the
-  Focus & devices center.
+- Parents manage consent, review and correct what AIVO knows, and export
+  or delete data anytime.
 
 PRIVACY AND CONTROL
 
@@ -122,12 +121,15 @@ Privacy: https://aivolearning.com/privacy
 
 ## What's New (current resubmission)
 
+Use only if App Store Connect already has an approved version of this app.
+For a first version, leave What's New empty unless App Store Connect asks
+for it.
+
 ```
 - New ways to sign in: email code, phone (SMS code), or Apple, Google, and
   Microsoft - alongside email + password
 - Homework help now reads photos, pictures, and PDFs - snap it, upload it,
   and work through it together
-- Parental controls one tap away: "Focus & devices" in the parent menu
 - Fixed a sign-in error some users saw; a problem on one screen no longer
   blocks the rest of the app
 - Reliability improvements + anonymous crash diagnostics (never linked to

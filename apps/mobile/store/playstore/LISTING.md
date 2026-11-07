@@ -38,7 +38,7 @@ CONNECTED PROGRESS
 FAMILY CONTROLS
 
 - Children use simple profiles with a PIN their parent sets - no child email, phone number, or password.
-- Parents manage consent, review and correct what AIVO knows, export data, and pair a child's device for distraction-free focus sessions from the Focus & devices center.
+- Parents manage consent, review and correct what AIVO knows, and export or delete data anytime.
 
 PRIVACY AND CONTROL
 
@@ -52,7 +52,7 @@ Some features require an eligible subscription or organization-provided access. 
 - Contact email: support@aivolearning.com
 - Website: https://aivolearning.com
 - Privacy policy: https://aivolearning.com/privacy
-- Account deletion: https://aivolearning.com/delete-account
+- Account deletion: https://app.aivolearning.com/delete-account
 - Preview video: optional; leave empty until a public or unlisted YouTube video exists
 
 ## Graphics
@@ -64,14 +64,13 @@ Generate with `npm run export:store`, then upload from `store/out/`:
 - Phone screenshots: `play-phone-01.png` through `play-phone-08.png`
 - 10-inch tablet screenshots: `play-tablet-10-01.png` through `play-tablet-10-06.png`
 
-## Initial release notes
+## Initial release notes (use only if this is the first Google Play release)
 
 Initial Google Play release of AIVO Learning, including adaptive tutoring, learner progress, homework support, family and educator workspaces, accessibility preferences, and privacy controls.
 
-## Release notes — current resubmission (≤500 chars)
+## Release notes — current resubmission (≤500 chars; use only if a Google Play release already exists)
 
-- New ways to sign in: email code, phone (SMS code), or Apple/Google/Microsoft - alongside email + password
+- New ways to sign in: email code, phone (SMS code), or Apple, Google, and Microsoft - alongside email + password
 - Homework help now reads photos, pictures, and PDFs - snap it, upload it, and work through it together
-- Parental controls one tap away: "Focus & devices" in the parent menu
 - Fixed a sign-in error some users saw; a problem on one screen no longer blocks the rest of the app
 - Reliability improvements + anonymous crash diagnostics (never linked to your identity)
