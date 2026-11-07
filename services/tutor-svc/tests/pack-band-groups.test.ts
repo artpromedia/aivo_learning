@@ -10,6 +10,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { getSeededPack } from "@aivo/content-pack";
+import { buildAdaptiveStateV2 } from "../src/agent/adaptive-state.js";
+import { sagePedagogyPack } from "../src/agent/pedagogy/sage.pedagogy.js";
+import { composeLearningPlan, graphsForDefinition } from "../src/agent/planner.js";
+import { elaTutor } from "../src/modes/elaTutor.js";
 import { getTutorDefinition } from "../src/modes/registry.js";
 import { packCoversBand, resolvePlanContentPacks } from "../src/routes/learningPlan.js";
 
@@ -76,8 +80,81 @@ describe("resolvePlanContentPacks band groups", () => {
   });
 });
 
+describe("Sage Grades 9–12", () => {
+  const packIds = ["ela-9-12-fall-2026", "writing-9-12-fall-2026"] as const;
+  const grades = ["9", "10", "11", "12"] as const;
+  const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
+
+  it("resolves the registered packs in order for the declared grades", () => {
+    for (const grade of grades) {
+      const candidates = resolvePlanContentPacks("sage", undefined, grade, DENY);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+    }
+  });
+
+  for (const packId of packIds) {
+    it(`${packId} composes every objective at all five authored levels`, () => {
+      const pack = getSeededPack(packId);
+      assert.ok(pack);
+      const skillsById = new Map(
+        graphsForDefinition(elaTutor)
+          .filter((graph) => pack.skillGraphRefs.includes(graph.id) && graph.subject === pack.subject)
+          .flatMap((graph) => graph.skills)
+          .filter((skill) => skill.subject === pack.subject)
+          .map((skill) => [skill.id, skill]),
+      );
+      const skillIds = new Set(pack.activities.map((activity) => activity.skillId));
+      const taughtGrades = new Set([...skillIds].map((id) => skillsById.get(id)?.gradeBand));
+      assert.deepEqual([...taughtGrades].sort(), ([...grades]).sort());
+
+      for (const skillId of skillIds) {
+        const skill = skillsById.get(skillId);
+        assert.ok(skill && grades.some((band) => band === skill.gradeBand), `${skillId} must be in band`);
+        const grade = skill.gradeBand;
+        for (const functioningLevel of levels) {
+          const adaptiveState = buildAdaptiveStateV2({
+            brainContext: { grade_band: grade },
+            functioningLevel,
+            def: elaTutor,
+            aiPersonalizationConsent: false,
+          });
+          const input = {
+            tutorKey: "sage" as const,
+            def: elaTutor,
+            pedagogyPack: sagePedagogyPack,
+            contentPack: pack,
+            adaptiveState,
+            tenantId: "33333333-3333-4333-8333-333333333333",
+            learnerId: "11111111-1111-4111-8111-111111111111",
+            tutorProfileVersion: "1.0.0",
+            objectiveSkillIds: [skillId],
+          };
+          if (pack.subject === "writing") {
+            const first = resolvePlanContentPacks("sage", undefined, grade, DENY)[0]?.pack;
+            assert.ok(first && first.subject === "ela");
+            assert.throws(
+              () => composeLearningPlan({ ...input, contentPack: first }),
+              { code: "no_usable_content" },
+            );
+          }
+          const plan = composeLearningPlan(input);
+          assert.deepEqual(plan.objective.skillIds, [skillId]);
+          assert.deepEqual(
+            plan.objective.standardRefs.map(({ framework, code }) => ({ framework, code })),
+            skill.frameworkRefs.map(({ framework, code }) => ({ framework, code })),
+          );
+          assert.equal(plan.provenance.contentPackRefs[0]?.packId, packId);
+          assert.ok(plan.segments.some((segment) => segment.phase === "transfer"));
+        }
+      }
+    });
+  }
+});
+
 describe("orphan seeded packs are referenced (B23/C4)", () => {
   const EXPECTED: Array<[tutor: string, packId: string]> = [
+    ["sage", "ela-9-12-fall-2026"],
+    ["sage", "writing-9-12-fall-2026"],
     ["spark", "science-k2-fall-2026"],
     ["atlas", "geography-k2-fall-2026"],
     ["chrono", "history-3-5-fall-2026"],
