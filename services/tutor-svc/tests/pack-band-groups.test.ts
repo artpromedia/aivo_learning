@@ -24,6 +24,8 @@ import { cadencePedagogyPack } from "../src/agent/pedagogy/cadence.pedagogy.js";
 import { musicTutor } from "../src/modes/musicTutor.js";
 import { vigorPedagogyPack } from "../src/agent/pedagogy/vigor.pedagogy.js";
 import { peHealthTutor } from "../src/modes/peHealthTutor.js";
+import { musePedagogyPack } from "../src/agent/pedagogy/muse.pedagogy.js";
+import { creativeArtsTutor } from "../src/modes/creativeArtsTutor.js";
 import { getTutorDefinition } from "../src/modes/registry.js";
 import { packCoversBand, resolvePlanContentPacks } from "../src/routes/learningPlan.js";
 
@@ -469,8 +471,72 @@ describe("Vigor Grades 3–5", () => {
   }
 });
 
+describe("Muse Grades 3–5", () => {
+  const packIds = ["creative-arts-3-5-fall-2026"] as const;
+  const grades = ["3", "4", "5"] as const;
+  const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
+
+  it("resolves the registered packs in order for all three grades", () => {
+    for (const grade of grades) {
+      const candidates = resolvePlanContentPacks("muse", undefined, grade, DENY);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+    }
+  });
+
+  for (const packId of packIds) {
+    it(`${packId} composes every objective at all five authored levels`, () => {
+      const pack = getSeededPack(packId);
+      assert.ok(pack);
+      const skillsById = new Map(
+        graphsForDefinition(creativeArtsTutor)
+          .filter((graph) => pack.skillGraphRefs.includes(graph.id) && graph.subject === pack.subject)
+          .flatMap((graph) => graph.skills)
+          .filter((skill) => skill.subject === pack.subject)
+          .map((skill) => [skill.id, skill]),
+      );
+      const skillIds = new Set(pack.activities.map((activity) => activity.skillId));
+      const taughtGrades = new Set([...skillIds].map((id) => skillsById.get(id)?.gradeBand));
+      assert.deepEqual([...taughtGrades].sort(), [...grades]);
+
+      for (const skillId of skillIds) {
+        const skill = skillsById.get(skillId);
+        assert.ok(skill && grades.some((band) => band === skill.gradeBand), `${skillId} must be in band`);
+        const grade = skill.gradeBand;
+        for (const functioningLevel of levels) {
+          const adaptiveState = buildAdaptiveStateV2({
+            brainContext: { grade_band: grade },
+            functioningLevel,
+            def: creativeArtsTutor,
+            aiPersonalizationConsent: false,
+          });
+          const input = {
+            tutorKey: "muse" as const,
+            def: creativeArtsTutor,
+            pedagogyPack: musePedagogyPack,
+            contentPack: pack,
+            adaptiveState,
+            tenantId: "33333333-3333-4333-8333-333333333333",
+            learnerId: "11111111-1111-4111-8111-111111111111",
+            tutorProfileVersion: "1.0.0",
+            objectiveSkillIds: [skillId],
+          };
+          const plan = composeLearningPlan(input);
+          assert.deepEqual(plan.objective.skillIds, [skillId]);
+          assert.deepEqual(
+            plan.objective.standardRefs.map(({ framework, code }) => ({ framework, code })),
+            skill.frameworkRefs.map(({ framework, code }) => ({ framework, code })),
+          );
+          assert.equal(plan.provenance.contentPackRefs[0]?.packId, packId);
+          assert.ok(plan.segments.some((segment) => segment.phase === "transfer"));
+        }
+      }
+    });
+  }
+});
+
 describe("orphan seeded packs are referenced (B23/C4)", () => {
   const EXPECTED: Array<[tutor: string, packId: string]> = [
+    ["muse", "creative-arts-3-5-fall-2026"],
     ["vigor", "pe-health-3-5-fall-2026"],
     ["cadence", "music-3-5-fall-2026"],
     ["atlas", "geography-3-5-fall-2026"],

@@ -57,6 +57,7 @@ import { sel35Fall2026 } from "./sel-3-5-fall-2026.js";
 import { geography35Fall2026 } from "./geography-3-5-fall-2026.js";
 import { music35Fall2026 } from "./music-3-5-fall-2026.js";
 import { peHealth35Fall2026 } from "./pe-health-3-5-fall-2026.js";
+import { creativeArts35Fall2026 } from "./creative-arts-3-5-fall-2026.js";
 
 export {
   mathKFall2026,
@@ -113,6 +114,7 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [geography35Fall2026.id]: geography35Fall2026,
   [music35Fall2026.id]: music35Fall2026,
   [peHealth35Fall2026.id]: peHealth35Fall2026,
+  [creativeArts35Fall2026.id]: creativeArts35Fall2026,
 };
 
 
