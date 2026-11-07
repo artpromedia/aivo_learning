@@ -1,0 +1,1933 @@
+{
+  "schemaVersion": 1,
+  "slices": [
+    {
+      "tutorKey": "nova",
+      "bandGroup": "K-2",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "PRE_K",
+          "packIds": [
+            "math-k-fall-2026",
+            "math-1-fall-2026",
+            "math-2-fall-2026"
+          ],
+          "starterPackIds": [
+            "nova-math-k-starter"
+          ]
+        },
+        {
+          "gradeBand": "K",
+          "packIds": [
+            "math-k-fall-2026",
+            "math-1-fall-2026",
+            "math-2-fall-2026"
+          ],
+          "starterPackIds": [
+            "nova-math-k-starter"
+          ]
+        },
+        {
+          "gradeBand": "1",
+          "packIds": [
+            "math-1-fall-2026",
+            "math-k-fall-2026",
+            "math-2-fall-2026"
+          ],
+          "starterPackIds": [
+            "nova-math-k-starter"
+          ]
+        },
+        {
+          "gradeBand": "2",
+          "packIds": [
+            "math-2-fall-2026",
+            "math-k-fall-2026",
+            "math-1-fall-2026"
+          ],
+          "starterPackIds": [
+            "nova-math-k-starter"
+          ]
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "nova",
+      "bandGroup": "3-5",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "3",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "4",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "5",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "ccss-math-1-8",
+        "k12w1-math-k-8"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "nova",
+      "bandGroup": "6-8",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "6",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "7",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "8",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "ccss-math-1-8",
+        "k12w1-math-k-8"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "nova",
+      "bandGroup": "9-12",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "9",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "10",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "11",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "12",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "ccss-math-9-12",
+        "k12w2-math-9-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "sage",
+      "bandGroup": "K-2",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "PRE_K",
+          "packIds": [
+            "ela-k-fall-2026",
+            "ela-1-fall-2026",
+            "ela-2-fall-2026",
+            "writing-k-fall-2026"
+          ],
+          "starterPackIds": [
+            "sage-ela-k-starter"
+          ]
+        },
+        {
+          "gradeBand": "K",
+          "packIds": [
+            "ela-k-fall-2026",
+            "writing-k-fall-2026",
+            "ela-1-fall-2026",
+            "ela-2-fall-2026"
+          ],
+          "starterPackIds": [
+            "sage-ela-k-starter"
+          ]
+        },
+        {
+          "gradeBand": "1",
+          "packIds": [
+            "ela-1-fall-2026",
+            "ela-k-fall-2026",
+            "ela-2-fall-2026",
+            "writing-k-fall-2026"
+          ],
+          "starterPackIds": [
+            "sage-ela-k-starter"
+          ]
+        },
+        {
+          "gradeBand": "2",
+          "packIds": [
+            "ela-2-fall-2026",
+            "ela-k-fall-2026",
+            "ela-1-fall-2026",
+            "writing-k-fall-2026"
+          ],
+          "starterPackIds": [
+            "sage-ela-k-starter"
+          ]
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "sage",
+      "bandGroup": "3-5",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "3",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "4",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "5",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "ccss-ela-1-8",
+        "ccss-writing-k-8",
+        "k12w1-reading-k-8",
+        "k12w1-writing-k-8"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "sage",
+      "bandGroup": "6-8",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "6",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "7",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "8",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "ccss-ela-1-8",
+        "ccss-writing-k-8",
+        "k12w1-reading-k-8",
+        "k12w1-writing-k-8"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "sage",
+      "bandGroup": "9-12",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "9",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "10",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "11",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "12",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "ccss-ela-9-12",
+        "ccss-writing-9-12",
+        "k12w2-reading-9-12",
+        "k12w2-writing-9-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "spark",
+      "bandGroup": "K-2",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "PRE_K",
+          "packIds": [
+            "science-k-fall-2026",
+            "science-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "spark-science-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "K",
+          "packIds": [
+            "science-k-fall-2026",
+            "science-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "spark-science-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "1",
+          "packIds": [
+            "science-k-fall-2026",
+            "science-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "spark-science-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "2",
+          "packIds": [
+            "science-k-fall-2026",
+            "science-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "spark-science-k2-starter"
+          ]
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "spark",
+      "bandGroup": "3-5",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "3",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "4",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "5",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "k12w1-science-k-8",
+        "ngss-science-3-8"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "spark",
+      "bandGroup": "6-8",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "6",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "7",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "8",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "k12w1-science-k-8",
+        "ngss-science-3-8"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "spark",
+      "bandGroup": "9-12",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "9",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "10",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "11",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "12",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "k12w2-science-9-12",
+        "ngss-science-9-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "chrono",
+      "bandGroup": "K-2",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "PRE_K",
+          "packIds": [
+            "social-studies-k-fall-2026"
+          ],
+          "starterPackIds": [
+            "chrono-history-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "K",
+          "packIds": [
+            "social-studies-k-fall-2026"
+          ],
+          "starterPackIds": [
+            "chrono-history-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "1",
+          "packIds": [
+            "social-studies-k-fall-2026"
+          ],
+          "starterPackIds": [
+            "chrono-history-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "2",
+          "packIds": [
+            "social-studies-k-fall-2026"
+          ],
+          "starterPackIds": [
+            "chrono-history-k2-starter"
+          ]
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "chrono",
+      "bandGroup": "3-5",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "3",
+          "packIds": [
+            "history-3-5-fall-2026"
+          ],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "4",
+          "packIds": [
+            "history-3-5-fall-2026"
+          ],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "5",
+          "packIds": [
+            "history-3-5-fall-2026"
+          ],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "chrono",
+      "bandGroup": "6-8",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "6",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "7",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "8",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "c3-social-studies-3-8",
+        "k12w1-social-studies-k-8"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "chrono",
+      "bandGroup": "9-12",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "9",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "10",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "11",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "12",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "c3-social-studies-9-12",
+        "k12w2-social-studies-9-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "pixel",
+      "bandGroup": "K-2",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "PRE_K",
+          "packIds": [
+            "coding-k2-fall-2026",
+            "coding-1-fall-2026",
+            "coding-2-fall-2026"
+          ],
+          "starterPackIds": [
+            "pixel-coding-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "K",
+          "packIds": [
+            "coding-k2-fall-2026",
+            "coding-1-fall-2026",
+            "coding-2-fall-2026"
+          ],
+          "starterPackIds": [
+            "pixel-coding-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "1",
+          "packIds": [
+            "coding-1-fall-2026",
+            "coding-k2-fall-2026",
+            "coding-2-fall-2026"
+          ],
+          "starterPackIds": [
+            "pixel-coding-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "2",
+          "packIds": [
+            "coding-2-fall-2026",
+            "coding-k2-fall-2026",
+            "coding-1-fall-2026"
+          ],
+          "starterPackIds": [
+            "pixel-coding-k2-starter"
+          ]
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "pixel",
+      "bandGroup": "3-5",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "3",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "4",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "5",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "coding-k12-depth",
+        "csta-coding-3-12",
+        "k12w2-coding-k-8"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "pixel",
+      "bandGroup": "6-8",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "6",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "7",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "8",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "csta-coding-3-12",
+        "k12w2-coding-k-8"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "pixel",
+      "bandGroup": "9-12",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "9",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "10",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "11",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "12",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "csta-coding-3-12",
+        "k12w2-coding-9-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "echo",
+      "bandGroup": "K-2",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "PRE_K",
+          "packIds": [
+            "speech-early-fall-2026",
+            "speech-k-fall-2026"
+          ],
+          "starterPackIds": [
+            "echo-speech-early-starter"
+          ]
+        },
+        {
+          "gradeBand": "K",
+          "packIds": [
+            "speech-k-fall-2026",
+            "speech-early-fall-2026"
+          ],
+          "starterPackIds": [
+            "echo-speech-early-starter"
+          ]
+        },
+        {
+          "gradeBand": "1",
+          "packIds": [
+            "speech-k-fall-2026",
+            "speech-early-fall-2026"
+          ],
+          "starterPackIds": [
+            "echo-speech-early-starter"
+          ]
+        },
+        {
+          "gradeBand": "2",
+          "packIds": [
+            "speech-k-fall-2026",
+            "speech-early-fall-2026"
+          ],
+          "starterPackIds": [
+            "echo-speech-early-starter"
+          ]
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "echo",
+      "bandGroup": "3-5",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "3",
+          "packIds": [
+            "speech-3-fall-2026"
+          ],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "4",
+          "packIds": [
+            "speech-3-fall-2026"
+          ],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "5",
+          "packIds": [
+            "speech-3-fall-2026"
+          ],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "echo",
+      "bandGroup": "6-8",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "6",
+          "packIds": [
+            "speech-6-fall-2026"
+          ],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "7",
+          "packIds": [
+            "speech-6-fall-2026"
+          ],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "8",
+          "packIds": [
+            "speech-6-fall-2026"
+          ],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "echo",
+      "bandGroup": "9-12",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "9",
+          "packIds": [
+            "speech-9-fall-2026"
+          ],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "10",
+          "packIds": [
+            "speech-9-fall-2026"
+          ],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "11",
+          "packIds": [
+            "speech-9-fall-2026"
+          ],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "12",
+          "packIds": [
+            "speech-9-fall-2026"
+          ],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "harmony",
+      "bandGroup": "K-2",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "PRE_K",
+          "packIds": [
+            "sel-k-fall-2026",
+            "sel-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "harmony-sel-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "K",
+          "packIds": [
+            "sel-k-fall-2026",
+            "sel-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "harmony-sel-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "1",
+          "packIds": [
+            "sel-k-fall-2026",
+            "sel-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "harmony-sel-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "2",
+          "packIds": [
+            "sel-k-fall-2026",
+            "sel-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "harmony-sel-k2-starter"
+          ]
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "harmony",
+      "bandGroup": "3-5",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "3",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "4",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "5",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "casel-sel-3-12",
+        "k12w1-sel-k-8"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "harmony",
+      "bandGroup": "6-8",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "6",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "7",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "8",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "casel-sel-3-12",
+        "k12w1-sel-k-8"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "harmony",
+      "bandGroup": "9-12",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "9",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "10",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "11",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "12",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "casel-sel-3-12",
+        "k12w2-sel-9-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "atlas",
+      "bandGroup": "K-2",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "PRE_K",
+          "packIds": [
+            "geography-k-fall-2026",
+            "geography-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "atlas-geography-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "K",
+          "packIds": [
+            "geography-k-fall-2026",
+            "geography-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "atlas-geography-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "1",
+          "packIds": [
+            "geography-k-fall-2026",
+            "geography-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "atlas-geography-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "2",
+          "packIds": [
+            "geography-k-fall-2026",
+            "geography-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "atlas-geography-k2-starter"
+          ]
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "atlas",
+      "bandGroup": "3-5",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "3",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "4",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "5",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "k12w2-geography-k-8",
+        "ncge-geography-3-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "atlas",
+      "bandGroup": "6-8",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "6",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "7",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "8",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "k12w2-geography-k-8",
+        "ncge-geography-3-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "atlas",
+      "bandGroup": "9-12",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "9",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "10",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "11",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "12",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "k12w2-geography-9-12",
+        "ncge-geography-3-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "cadence",
+      "bandGroup": "K-2",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "PRE_K",
+          "packIds": [
+            "music-k-fall-2026",
+            "music-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "cadence-music-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "K",
+          "packIds": [
+            "music-k-fall-2026",
+            "music-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "cadence-music-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "1",
+          "packIds": [
+            "music-k-fall-2026",
+            "music-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "cadence-music-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "2",
+          "packIds": [
+            "music-k-fall-2026",
+            "music-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "cadence-music-k2-starter"
+          ]
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "cadence",
+      "bandGroup": "3-5",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "3",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "4",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "5",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "k12w2-music-k-8",
+        "ncas-music-3-8"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "cadence",
+      "bandGroup": "6-8",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "6",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "7",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "8",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "k12w2-music-k-8",
+        "ncas-music-3-8"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "cadence",
+      "bandGroup": "9-12",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "9",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "10",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "11",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "12",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "k12w2-music-9-12",
+        "ncas-music-9-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "vigor",
+      "bandGroup": "K-2",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "PRE_K",
+          "packIds": [
+            "pe-health-k-fall-2026",
+            "pe-health-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "vigor-pe-health-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "K",
+          "packIds": [
+            "pe-health-k-fall-2026",
+            "pe-health-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "vigor-pe-health-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "1",
+          "packIds": [
+            "pe-health-k-fall-2026",
+            "pe-health-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "vigor-pe-health-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "2",
+          "packIds": [
+            "pe-health-k-fall-2026",
+            "pe-health-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "vigor-pe-health-k2-starter"
+          ]
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "vigor",
+      "bandGroup": "3-5",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "3",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "4",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "5",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "k12w2-physical-education-k-8",
+        "pe-health-k12-depth",
+        "shape-pe-health-3-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "vigor",
+      "bandGroup": "6-8",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "6",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "7",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "8",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "k12w2-physical-education-k-8",
+        "shape-pe-health-3-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "vigor",
+      "bandGroup": "9-12",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "9",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "10",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "11",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "12",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "k12w2-physical-education-9-12",
+        "shape-pe-health-3-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "lingua",
+      "bandGroup": "K-2",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "PRE_K",
+          "packIds": [
+            "world-languages-k-fall-2026"
+          ],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "K",
+          "packIds": [
+            "world-languages-k-fall-2026"
+          ],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "1",
+          "packIds": [
+            "world-languages-k-fall-2026"
+          ],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "2",
+          "packIds": [
+            "world-languages-k-fall-2026"
+          ],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "lingua",
+      "bandGroup": "3-5",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "3",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "4",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "5",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "actfl-world-languages-k-5",
+        "k12w2-world-languages-k-8"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "lingua",
+      "bandGroup": "6-8",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "6",
+          "packIds": [
+            "world-languages-novice-low-fall-2026"
+          ],
+          "starterPackIds": [
+            "lingua-world-languages-nl-starter"
+          ]
+        },
+        {
+          "gradeBand": "7",
+          "packIds": [
+            "world-languages-novice-low-fall-2026"
+          ],
+          "starterPackIds": [
+            "lingua-world-languages-nl-starter"
+          ]
+        },
+        {
+          "gradeBand": "8",
+          "packIds": [
+            "world-languages-novice-low-fall-2026"
+          ],
+          "starterPackIds": [
+            "lingua-world-languages-nl-starter"
+          ]
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "lingua",
+      "bandGroup": "9-12",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "9",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "10",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "11",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "12",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "actfl-world-languages-7-12",
+        "k12w2-world-languages-9-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "forge",
+      "bandGroup": "K-2",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "PRE_K",
+          "packIds": [
+            "stem-engineering-k-fall-2026"
+          ],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "K",
+          "packIds": [
+            "stem-engineering-k-fall-2026"
+          ],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "1",
+          "packIds": [
+            "stem-engineering-k-fall-2026"
+          ],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "2",
+          "packIds": [
+            "stem-engineering-k-fall-2026"
+          ],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "forge",
+      "bandGroup": "3-5",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "3",
+          "packIds": [
+            "stem-engineering-3-5-fall-2026"
+          ],
+          "starterPackIds": [
+            "forge-engineering-3-5-starter"
+          ]
+        },
+        {
+          "gradeBand": "4",
+          "packIds": [
+            "stem-engineering-3-5-fall-2026"
+          ],
+          "starterPackIds": [
+            "forge-engineering-3-5-starter"
+          ]
+        },
+        {
+          "gradeBand": "5",
+          "packIds": [
+            "stem-engineering-3-5-fall-2026"
+          ],
+          "starterPackIds": [
+            "forge-engineering-3-5-starter"
+          ]
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "forge",
+      "bandGroup": "6-8",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "6",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "7",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "8",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "k12w2-engineering-k-8",
+        "ngss-engineering-design-6-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "forge",
+      "bandGroup": "9-12",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "9",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "10",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "11",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "12",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "k12w2-engineering-9-12",
+        "ngss-engineering-design-6-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "compass",
+      "bandGroup": "K-2",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "PRE_K",
+          "packIds": [
+            "life-skills-k-fall-2026",
+            "executive-function-k-fall-2026"
+          ],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "K",
+          "packIds": [
+            "life-skills-k-fall-2026",
+            "executive-function-k-fall-2026"
+          ],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "1",
+          "packIds": [
+            "life-skills-k-fall-2026",
+            "executive-function-k-fall-2026"
+          ],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "2",
+          "packIds": [
+            "life-skills-k-fall-2026",
+            "executive-function-k-fall-2026"
+          ],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "compass",
+      "bandGroup": "3-5",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "3",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "4",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "5",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "cec-executive-function-k-12",
+        "cec-life-skills-k-5",
+        "k12w2-executive-function-k-8",
+        "k12w2-life-k-8"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "compass",
+      "bandGroup": "6-8",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "6",
+          "packIds": [
+            "life-skills-6-plus-fall-2026"
+          ],
+          "starterPackIds": [
+            "compass-life-skills-6-plus-starter"
+          ]
+        },
+        {
+          "gradeBand": "7",
+          "packIds": [
+            "life-skills-6-plus-fall-2026"
+          ],
+          "starterPackIds": [
+            "compass-life-skills-6-plus-starter"
+          ]
+        },
+        {
+          "gradeBand": "8",
+          "packIds": [
+            "life-skills-6-plus-fall-2026"
+          ],
+          "starterPackIds": [
+            "compass-life-skills-6-plus-starter"
+          ]
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "compass",
+      "bandGroup": "9-12",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "9",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "10",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "11",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "12",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "ADULT",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "cec-executive-function-k-12",
+        "cec-life-skills-9-12",
+        "k12w2-executive-function-9-12",
+        "k12w2-life-9-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "muse",
+      "bandGroup": "K-2",
+      "status": "covered",
+      "grades": [
+        {
+          "gradeBand": "PRE_K",
+          "packIds": [
+            "creative-arts-k-fall-2026",
+            "creative-arts-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "muse-creative-arts-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "K",
+          "packIds": [
+            "creative-arts-k-fall-2026",
+            "creative-arts-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "muse-creative-arts-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "1",
+          "packIds": [
+            "creative-arts-k-fall-2026",
+            "creative-arts-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "muse-creative-arts-k2-starter"
+          ]
+        },
+        {
+          "gradeBand": "2",
+          "packIds": [
+            "creative-arts-k-fall-2026",
+            "creative-arts-k2-fall-2026"
+          ],
+          "starterPackIds": [
+            "muse-creative-arts-k2-starter"
+          ]
+        }
+      ],
+      "skillGraphRefs": [],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "muse",
+      "bandGroup": "3-5",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "3",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "4",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "5",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "k12w2-art-k-8",
+        "ncas-creative-arts-3-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "muse",
+      "bandGroup": "6-8",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "6",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "7",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "8",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "k12w2-art-k-8",
+        "ncas-creative-arts-3-12"
+      ],
+      "graphFirstSubjects": []
+    },
+    {
+      "tutorKey": "muse",
+      "bandGroup": "9-12",
+      "status": "missing",
+      "grades": [
+        {
+          "gradeBand": "9",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "10",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "11",
+          "packIds": [],
+          "starterPackIds": []
+        },
+        {
+          "gradeBand": "12",
+          "packIds": [],
+          "starterPackIds": []
+        }
+      ],
+      "skillGraphRefs": [
+        "k12w2-art-9-12",
+        "ncas-creative-arts-3-12"
+      ],
+      "graphFirstSubjects": []
+    }
+  ]
+}
