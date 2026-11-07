@@ -48,6 +48,18 @@ const carbonRecord = table("spark-hs-carbon-ledger", "Carbon box model with two 
   ["E = 12, step 2", "93.5", "70.5", "5.5"],
   ["E = 24, step 2", "114.5", "73.5", "8.5"],
 ]);
+const workedCart = table("spark-hs-worked-cart", "Analogous cart prediction and measurement", ["Mass (kg)", "Net force (N)", "Measured a (m/s²)"], [
+  ["1.50", "3.00", "2.00 ± 0.20"],
+]);
+const workedEnergy = table("spark-hs-worked-energy", "Analogous isolated energy ledger", ["Store", "Change (J)"], [
+  ["Motion", "−45"], ["Elastic", "+28"], ["Thermal", "unknown"],
+]);
+const workedWave = table("spark-hs-worked-wave", "Analogous joined-string measurement", ["Segment", "Frequency (Hz)", "Wavelength (m)"], [
+  ["X", "6.0", "0.50"], ["Y", "6.0", "0.75"],
+]);
+const workedCarbon = table("spark-hs-worked-carbon", "Analogous two-step carbon calculation", ["Step", "Starting air", "Starting ocean", "Emissions"], [
+  ["1", "90", "50", "16"], ["2", "96", "60", "16"],
+]);
 
 const cartData = "Cart A: mass 0.50 kg, net force 1.20 N, measured acceleration 2.30 ± 0.20 m/s². B: 1.00 kg, 1.20 N, 1.20 ± 0.20 m/s². C: 1.00 kg, 2.40 N, 2.10 ± 0.20 m/s².";
 const energyData = "No energy crosses the system boundary during this interval. The cart loses 32 J of kinetic energy and the spring gains 19 J of elastic energy. The thermal change is unknown. These are the only modeled stores.";
@@ -84,14 +96,14 @@ function access(context: string, [supported, low, nonverbal, pre]: Cues): NonNul
 }
 
 function present(
-  id: string, skillId: string, title: string, phase: "instruction" | "reteach",
+  id: string, skillId: string, title: string, phase: "instruction" | "guided_practice" | "reteach",
   asset: Asset, context: string, prompt: string, cues: Cues,
 ): Activity {
   return {
     id, skillId, title, type: "narration", phase, difficulty: "intro",
     prompt: `${context}\n\n${prompt}`, assetRefs: [asset.id],
     tags: ["representation:symbolic"],
-    adaptations: access(context, cues),
+    adaptations: access(`${context}\n\n${prompt}`, cues),
     evidenceClaim: { demand: "unscored_expression", note: "This worked example models the reasoning. Record participation without scoring." },
   };
 }
@@ -159,7 +171,7 @@ const draft: Omit<ContentPack, "review"> = {
       supports: ["fixed markers on one-piece boards", "neutral read-aloud and established response signal"], responseModes: ["selection", "gesture"],
     },
   },
-  assets: [carts, ledger, stringRecord, carbonRecord],
+  assets: [carts, ledger, stringRecord, carbonRecord, workedCart, workedEnergy, workedWave, workedCarbon],
   activities: [
     present(
       "spark-hs-force-model", force, "Compare a prediction with an uncertainty interval", "instruction", carts,
@@ -170,6 +182,17 @@ const draft: Omit<ContentPack, "review"> = {
         "Divide force by mass. The prediction is inside A’s interval.",
         "Track A’s predicted value and its position between the lower and upper bounds. Signal to replay either step.",
         "Present a large raised row for A and a raised interval strip. Read its limits and indicate where the prediction lies in the worked example.",
+      ],
+    ),
+    present(
+      "spark-hs-force-worked", force, "Work through a new force prediction and interval", "guided_practice", workedCart,
+      "An analogous virtual cart has mass 1.50 kg and net force 3.00 N. Its measured acceleration is 2.00 ± 0.20 m/s². The force–mass model predicts a = F/m.",
+      "Divide 3.00 N by 1.50 kg to predict 2.00 m/s². Calculate the lower bound as 2.00−0.20=1.80 and the upper bound as 2.00+0.20=2.20 m/s². The prediction lies between these bounds, so this record agrees with the model within the stated interval. This comparison supports this trial without settling every possible condition.",
+      [
+        "Follow the force-over-mass calculation, then construct both interval ends before making the agreement judgment.",
+        "Prediction 2.00. Bounds 1.80 and 2.20. Trace why the prediction is inside.",
+        "Track the calculated prediction and both measured bounds on separate rows. Follow the modeled conclusion.",
+        "Model the division and both signed interval calculations on a broad board. Place the predicted mark between the bounds and read the limited conclusion. Offer a replay.",
       ],
     ),
     select({
@@ -250,6 +273,17 @@ const draft: Omit<ContentPack, "review"> = {
         "Known sum: −13 J. Missing change: +13 J. Total zero.",
         "Track the three signed changes and the zero-sum check. Signal to replay the loss, gain, or balance.",
         "Offer one large fixed card for each store with a raised sign and number. Trace how the known changes add to −13 and how adding +13 returns the total to zero.",
+      ],
+    ),
+    present(
+      "spark-hs-energy-worked", energy, "Work through a different signed energy ledger", "guided_practice", workedEnergy,
+      "An analogous isolated model includes all changing stores. Motion energy changes by −45 J, elastic energy by +28 J, and thermal energy by an unknown amount. No energy crosses the boundary.",
+      "Add the known changes: −45+28=−17 J. The missing change must be the opposite, +17 J, so that −45+28+17=0 J. In a spreadsheet with the known changes in B2 and B3, =-(B2+B3) gives that reusable balance rule. It uses signed changes rather than adding their magnitudes.",
+      [
+        "Follow the known signed sum, its opposite, and the final zero-sum check. Then connect the same steps to the cell formula.",
+        "Known sum −17. Missing +17. Total zero. Trace the cell rule.",
+        "Track both signed inputs, their sum, the reversed sign, and the final ledger check.",
+        "Model the two input cells on a broad board, a grouping frame for their sum, and the outside minus. Read the numerical result and its zero-sum check, then offer a replay.",
       ],
     ),
     select({
@@ -351,6 +385,17 @@ const draft: Omit<ContentPack, "review"> = {
         "Use a wide two-row board and two fixed wave strips with visibly different peak spacing. Model the calculation for each row and connect the shorter spacing to the smaller product at the same frequency.",
       ],
     ),
+    present(
+      "spark-hs-wave-worked", waves, "Work through two speed products at one frequency", "guided_practice", workedWave,
+      "An analogous joined-string model has a stationary boundary and a 6.0-Hz driver. Wavelength is 0.50 m in X and 0.75 m in Y. Use v = fλ.",
+      "For X, multiply 6.0 by 0.50 to obtain 3.0 m/s. For Y, multiply 6.0 by 0.75 to obtain 4.5 m/s. Frequency stays the same across this stationary join, but the different wavelengths give different speeds. The larger spacing in Y corresponds to its larger speed at the shared frequency.",
+      [
+        "Follow one product per segment. Compare the products only after keeping the shared frequency and each wavelength distinct.",
+        "X gives 3.0 m/s. Y gives 4.5 m/s. Same frequency, different speed. Trace both products.",
+        "Track each wavelength to its calculated speed and compare the two outcomes on a shared speed scale.",
+        "Model each product on a broad two-row board. Preserve the common driver card and the two different spacing strips. Read the speed comparison and offer a replay.",
+      ],
+    ),
     select({
       id: "spark-hs-wave-guide", skillId: waves, title: "Match the heavy string to its speed", phase: "guided_practice",
       context: waveData, asset: stringRecord,
@@ -423,12 +468,23 @@ const draft: Omit<ContentPack, "review"> = {
     present(
       "spark-hs-carbon-model", carbon, "Trace two steps in a coupled carbon model", "instruction", carbonRecord,
       `${carbonData} At step 1, both runs transfer 0.25 × (80 − 60) = 5 units. With 12 emissions units the next air stock is 87. With 24 it is 99. The ocean reaches 65 in both runs. The different air stocks change the transfer at step 2.`,
-      "Emissions enter the air box first. Transfer moves carbon between the boxes. This model uses invented index values and one exchange rule for illustration. It does not forecast actual atmospheric or ocean carbon.",
+      "Compute transfer from both starting stocks before updating either box. Then apply emissions and that transfer in the two updates. This model uses invented index values and one exchange rule for illustration. It does not forecast actual atmospheric or ocean carbon.",
       [
         "Follow the first transfer into the ocean column. Compare the two air stocks that become the next inputs.",
         "Both transfer 5 first. Compare the next air stocks, 87 and 99.",
         "Track the same first transfer, then inspect the two different next air stocks. Signal to replay either comparison.",
         "Use two large relief boxes for air and ocean and a fixed arrow between them. Model the first transfer in both runs and then read the two different next air stocks.",
+      ],
+    ),
+    present(
+      "spark-hs-carbon-worked", carbon, "Work through simultaneous updates across two steps", "guided_practice", workedCarbon,
+      "An analogous carbon model starts with air 90 and ocean 50 index units, emissions 16 per step and k=0.25. Transfer uses the starting gap. Next air is starting air plus emissions minus transfer. Next ocean is starting ocean plus transfer.",
+      "Step 1 transfer is 0.25×(90−50)=10. Apply it to both starting stocks: next air is 90+16−10=96 and next ocean is 50+10=60. Step 2 starts from 96 and 60, so transfer is 0.25×36=9. Next air is 96+16−9=103 and next ocean is 60+9=69. Totals grow from 140 to 156 to 172, adding only the emissions; transfer moves stock between boxes.",
+      [
+        "Follow one starting gap into one transfer, then use that same transfer in both updates. Carry both results into step 2 before recalculating.",
+        "First transfer 10, next stocks 96 and 60. Then transfer 9, next stocks 103 and 69. Trace both rows.",
+        "Track each step's starting stocks, common transfer, and paired outputs. Follow both outputs into the next step.",
+        "Model both steps on broad air–ocean boards. Keep the starting marks fixed until transfer is calculated, then apply both updates together. Read the total-stock checks and offer a replay.",
       ],
     ),
     select({
