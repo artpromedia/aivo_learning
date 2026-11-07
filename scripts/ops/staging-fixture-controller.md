@@ -106,11 +106,13 @@ entitlement alias).
 `learner.baseline_handoff` is a synthetic transient learner that must remain
 `setup_needed`, with no completed baseline. Under its exclusive baseline lease,
 convergence submits the parent assessment and, when canonical readiness reports
-`required_guardian_consent`, records consent through `POST /api/compliance/consent`
-as the fixture parent. The consent is labelled
-`staging-fixture-controller:learner.baseline_handoff` and never grants speech
-capture or third-party-AI scope. Ownership and the transient E2E name are verified
-before this write; no non-fixture learner is changed.
+`required_guardian_consent` and `GET /api/compliance/consent` shows no active
+grant, records consent through `POST /api/compliance/consent` as the fixture
+parent. The web consent write inserts a row per call and reaches the governance
+ledger asynchronously, so an already-active web grant is never re-recorded. The
+consent is labelled `e2e-fixture:<namespace>:baseline-handoff` and never grants
+speech capture or third-party-AI scope. Ownership and the transient E2E name are
+verified before this write; no non-fixture learner is changed.
 
 The controller still requires the assessment service's readiness to become
 `ready` or `ready_optional_pending` with `canStart=true` within 60 seconds. A

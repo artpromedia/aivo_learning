@@ -139,7 +139,9 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     baselineProfiles: new Set(),
     parentAssessmentAnswers: new Map(),
     parentAssessmentSubmitted: new Set(),
-    guardianConsents: new Set(),
+    // learnerId set with an ACTIVE COPPA guardian consent. PRODUCTION-LIKE:
+    // canonical readiness fails closed on required_guardian_consent without it.
+    guardianConsent: new Set(),
     baselineReadinessOverride: null,
     therapistLinks: [], // { learnerId, email, userId, status: 'ACCEPTED' } (learner_therapists)
     resourceSlugs: ["building-reading-stamina-at-home", "talking-about-feelings"],
@@ -195,8 +197,8 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     assessmentSectionSaved: [],
     assessmentSubmitted: [],
     parentAssessmentWrites: [],
-    guardianConsentGranted: [],
     baselineReadiness: [],
+    guardianConsentGrant: [],
     teamEntitlements: [],
     focusEntitlement: [],
     entryCheckReset: [],
@@ -293,7 +295,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       },
       async baselineReadiness(session, learnerId) {
         const submitted = state.parentAssessmentSubmitted.has(learnerId);
-        const consented = state.guardianConsents.has(learnerId);
+        const consented = state.guardianConsent.has(learnerId);
         const readiness = state.baselineReadinessOverride ?? {
           status: submitted && consented ? "ready" : "waiting_for_required_inputs",
           canStart: submitted && consented,
@@ -305,10 +307,14 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         calls.baselineReadiness.push({ learnerId, ...readiness });
         return readiness;
       },
-      async grantBaselineConsent(session, learnerId) {
+      async guardianConsentActive(session, learnerId) {
         assert.ok(bySession(session).learners.some((learner) => learner.id === learnerId));
-        calls.guardianConsentGranted.push({ learnerId });
-        state.guardianConsents.add(learnerId);
+        return state.guardianConsent.has(learnerId);
+      },
+      async grantGuardianConsent(session, learnerId, evidenceRef) {
+        assert.ok(bySession(session).learners.some((learner) => learner.id === learnerId));
+        calls.guardianConsentGrant.push({ learnerId, evidenceRef });
+        state.guardianConsent.add(learnerId);
       },
       async saveAssessmentSection(session, learnerId, section, answers) {
         calls.assessmentSectionSaved.push({ learnerId, section, answers: { ...answers } });
@@ -1085,7 +1091,6 @@ test("converge on EMPTY staging provisions accounts/learners/relationships/entit
   assert.equal(entryOf(result.manifest, "care-team.beta.teacher-seat").verification.status, "verified");
   assert.equal(entryOf(result.manifest, "billing.pro_upgrade_subject").verification.status, "verified");
   const baselineLearnerId = entryOf(result.manifest, "learner.baseline_handoff").resolvedIds.learnerId;
-  assert.deepEqual(calls.guardianConsentGranted, [{ learnerId: baselineLearnerId }]);
   assert.deepEqual(
     calls.assessmentSectionSaved.filter((c) => c.learnerId === baselineLearnerId).map(({ section, answers }) => ({ section, answers })),
     [
@@ -1107,6 +1112,11 @@ test("converge on EMPTY staging provisions accounts/learners/relationships/entit
       { status: "ready", canStart: true },
     ],
     "canonical readiness is polled after ordinary parent assessment submission",
+  );
+  assert.deepEqual(
+    calls.guardianConsentGrant.filter((c) => c.learnerId === baselineLearnerId).map((c) => c.learnerId),
+    [baselineLearnerId],
+    "guardian consent is granted exactly once through the ordinary parent consent route (readiness requires it)",
   );
   assert.deepEqual(
     calls.parentAssessmentWrites.filter((c) => c.learnerId === baselineLearnerId),
@@ -1175,7 +1185,7 @@ test("baseline handoff requires both guardian consent and parent evidence before
   }
   const entry = entryOf(result.manifest, "learner.baseline_handoff");
   assert.equal(entry.verification.status, "verified", entry.verification.detail);
-  assert.deepEqual(calls.guardianConsentGranted, [{ learnerId: entry.resolvedIds.learnerId }]);
+  assert.deepEqual(calls.guardianConsentGrant.map((c) => c.learnerId), [entry.resolvedIds.learnerId]);
   assert.equal(state.parentAssessmentSubmitted.has(entry.resolvedIds.learnerId), true);
   assert.equal(state.readiness.has(entry.resolvedIds.learnerId), false);
   assert.equal(state.baselineProfiles.has(entry.resolvedIds.learnerId), false);
@@ -1184,7 +1194,7 @@ test("baseline handoff requires both guardian consent and parent evidence before
     only: ["parent.primary", "learner.baseline_handoff"],
   }));
   assert.equal(entryOf(second.manifest, "learner.baseline_handoff").verification.status, "verified");
-  assert.equal(calls.guardianConsentGranted.length, 1, "an already-ready learner gets no duplicate consent");
+  assert.equal(calls.guardianConsentGrant.length, 1, "an already-ready learner gets no duplicate consent");
 });
 
 test("baseline handoff fails with the final readiness status when it never becomes startable", async () => {
@@ -1194,10 +1204,11 @@ test("baseline handoff fails with the final readiness status when it never becom
     "learner.baseline_handoff",
   ).resolvedIds.learnerId;
   state.parentAssessmentSubmitted.delete(baselineLearnerId);
+  state.guardianConsent.delete(baselineLearnerId);
   state.baselineReadinessOverride = {
     status: "waiting_for_required_inputs", canStart: false, blockerCodes: ["required_guardian_consent"],
   };
-  calls.guardianConsentGranted.length = 0;
+  calls.guardianConsentGrant.length = 0;
   calls.baselineReadiness.length = 0;
   calls.assessmentSectionSaved.length = 0;
   calls.assessmentSubmitted.length = 0;
@@ -1230,9 +1241,62 @@ test("baseline handoff fails with the final readiness status when it never becom
     result.manifest.postconditions.find((p) => p.name === "baseline-handoff.readiness").detail,
     /blockers=\[required_guardian_consent\]/,
   );
-  assert.equal(calls.guardianConsentGranted.length, 1, "a local grant is not treated as canonical readiness");
+  assert.equal(calls.guardianConsentGrant.length, 1, "a local grant is not treated as canonical readiness");
+  assert.equal(entry.expectedState.guardianConsentGranted, true);
   assert.equal(calls.parentAssessmentWrites.length, 4, "evidence writes ran before readiness polling");
   assert.equal(calls.baselineReadiness.at(-1).status, "waiting_for_required_inputs");
+
+  // The governance mirror is asynchronous: while readiness still reports the
+  // blocker but the web ledger already holds an active grant, a re-run waits
+  // instead of stacking another consent row.
+  Date.now = () => fakeNow;
+  try {
+    const [controllerOpts, controllerDeps] = opts("converge", api, {
+      env,
+      only: ["parent.primary", "learner.baseline_handoff"],
+    });
+    result = await runController(controllerOpts, {
+      ...controllerDeps,
+      sleep: async (milliseconds) => {
+        fakeNow += milliseconds;
+      },
+    });
+  } finally {
+    Date.now = originalDateNow;
+  }
+  assert.equal(entryOf(result.manifest, "learner.baseline_handoff").verification.status, "failed");
+  assert.equal(calls.guardianConsentGrant.length, 1, "an active web-ledger grant is never re-recorded");
+});
+
+test("baseline handoff grants missing guardian consent for a reused learner whose readiness is blocked only on required_guardian_consent (Mobile E2E #1122)", async () => {
+  const { api, calls, state, env, first } = await convergedFixture();
+  const baselineLearnerId = entryOf(first.manifest, "learner.baseline_handoff").resolvedIds.learnerId;
+  // The staging shape after BD-1: parent evidence is already on file, but the
+  // fixture-created learner never had COPPA consent recorded.
+  assert.equal(state.parentAssessmentSubmitted.has(baselineLearnerId), true);
+  state.guardianConsent.delete(baselineLearnerId);
+  calls.baselineReadiness.length = 0;
+  calls.guardianConsentGrant.length = 0;
+
+  const verifyOnly = await runController(...opts("verify", api, { env, only: ["parent.primary", "learner.baseline_handoff"] }));
+  const failed = entryOf(verifyOnly.manifest, "learner.baseline_handoff");
+  assert.equal(failed.verification.status, "failed");
+  assert.match(failed.verification.detail, /blockers=\[required_guardian_consent\]/, "the failure names the canonical blocker");
+  assert.deepEqual(calls.guardianConsentGrant, [], "verify never grants consent");
+
+  calls.baselineReadiness.length = 0;
+  const result = await runController(...opts("converge", api, { env, only: ["parent.primary", "learner.baseline_handoff"] }));
+  const entry = entryOf(result.manifest, "learner.baseline_handoff");
+  assert.equal(entry.verification.status, "verified", JSON.stringify(entry.verification));
+  assert.equal(calls.guardianConsentGrant.length, 1);
+  assert.equal(calls.guardianConsentGrant[0].learnerId, baselineLearnerId);
+  assert.match(calls.guardianConsentGrant[0].evidenceRef, /^e2e-fixture:.+:baseline-handoff$/);
+  assert.equal(calls.baselineReadiness.at(-1).status, "ready");
+
+  // Idempotent: an active grant is never re-recorded.
+  const again = await runController(...opts("converge", api, { env, only: ["parent.primary", "learner.baseline_handoff"] }));
+  assert.equal(entryOf(again.manifest, "learner.baseline_handoff").verification.status, "verified");
+  assert.equal(calls.guardianConsentGrant.length, 1, "a second converge does not stack consent rows");
 });
 
 test("baseline handoff fails fast when canonical parent assessment delivery is parked", async () => {
@@ -1275,8 +1339,8 @@ test("baseline handoff verify-only runs read readiness and do not submit parent 
   state.baselineReadinessOverride = {
     status: "waiting_for_required_inputs", canStart: true, blockerCodes: ["required_guardian_consent"],
   };
-  calls.guardianConsentGranted.length = 0;
   calls.baselineReadiness.length = 0;
+  calls.guardianConsentGrant.length = 0;
   calls.assessmentSectionSaved.length = 0;
   calls.assessmentSubmitted.length = 0;
   calls.parentAssessmentWrites.length = 0;
@@ -1290,10 +1354,10 @@ test("baseline handoff verify-only runs read readiness and do not submit parent 
   assert.equal(entry.verification.status, "failed");
   assert.match(entry.verification.detail, /last status=waiting_for_required_inputs canStart=true/);
   assert.equal(calls.baselineReadiness.length, 1, "verify reads readiness once and fails closed without polling writes");
+  assert.deepEqual(calls.guardianConsentGrant, [], "verify never grants guardian consent");
   assert.deepEqual(calls.assessmentSectionSaved, []);
   assert.deepEqual(calls.assessmentSubmitted, []);
   assert.deepEqual(calls.parentAssessmentWrites, []);
-  assert.deepEqual(calls.guardianConsentGranted, []);
 });
 
 test("baseline handoff preflight does not submit parent evidence without its exclusive lease", async () => {
@@ -1303,7 +1367,7 @@ test("baseline handoff preflight does not submit parent evidence without its exc
   state.baselineReadinessOverride = {
     status: "waiting_for_required_inputs", canStart: true, blockerCodes: ["required_guardian_consent"],
   };
-  calls.guardianConsentGranted.length = 0;
+  calls.guardianConsentGrant.length = 0;
   calls.baselineReadiness.length = 0;
   calls.assessmentSectionSaved.length = 0;
   calls.assessmentSubmitted.length = 0;
@@ -1327,16 +1391,16 @@ test("baseline handoff preflight does not submit parent evidence without its exc
   assert.deepEqual(calls.assessmentSectionSaved, []);
   assert.deepEqual(calls.assessmentSubmitted, []);
   assert.deepEqual(calls.parentAssessmentWrites, []);
-  assert.deepEqual(calls.guardianConsentGranted, []);
+  assert.deepEqual(calls.guardianConsentGrant, []);
 });
 
 test("baseline handoff fails immediately if the guardian consent grant fails", async () => {
   const { api, calls, state, env, first } = await convergedFixture();
   const learnerId = entryOf(first.manifest, "learner.baseline_handoff").resolvedIds.learnerId;
-  state.guardianConsents.delete(learnerId);
+  state.guardianConsent.delete(learnerId);
   calls.baselineReadiness.length = 0;
   calls.parentAssessmentWrites.length = 0;
-  api.family.grantBaselineConsent = async () => {
+  api.family.grantGuardianConsent = async () => {
     throw new Error("guardian consent grant failed: HTTP 503");
   };
   const result = await runController(...opts("converge", api, {
@@ -2265,7 +2329,7 @@ test("baseline guardian consent uses the ordinary scoped parent route with synth
     assert.equal(new Headers(init.headers).get("cookie"), PARENT_SESSION.cookie);
     return json200({ status: "success", data: { id: "consent-1", status: "active" } });
   }]);
-  await buildLiveApi(BASE, {}, t.transport).family.grantBaselineConsent(PARENT_SESSION, LEARNER_UUID);
+  await buildLiveApi(BASE, {}, t.transport).family.grantGuardianConsent(PARENT_SESSION, LEARNER_UUID, "e2e-fixture:android-1-1:baseline-handoff");
   assert.equal(t.sent.length, 1);
   assert.equal(t.sent[0].method, "POST");
   assert.equal(t.sent[0].url, `${BASE}/api/compliance/consent`);
@@ -2274,7 +2338,7 @@ test("baseline guardian consent uses the ordinary scoped parent route with synth
     learnerId: LEARNER_UUID,
     method: "in_app_attestation",
     scope: "ai_tutoring,data_processing",
-    evidenceRef: "staging-fixture-controller:learner.baseline_handoff",
+    evidenceRef: "e2e-fixture:android-1-1:baseline-handoff",
   });
 });
 
@@ -2287,8 +2351,35 @@ test("baseline guardian consent rejects errors and incomplete success responses"
   ]) {
     const t = fakeTransport([response]);
     await assert.rejects(
-      buildLiveApi(BASE, {}, t.transport).family.grantBaselineConsent(PARENT_SESSION, LEARNER_UUID),
+      buildLiveApi(BASE, {}, t.transport).family.grantGuardianConsent(PARENT_SESSION, LEARNER_UUID, "e2e-fixture:android-1-1:baseline-handoff"),
       /guardian consent grant failed: HTTP/,
+    );
+  }
+});
+
+test("guardian consent read uses the ordinary scoped parent route and returns the web-ledger state", async () => {
+  for (const active of [true, false]) {
+    const t = fakeTransport([(_url, init) => {
+      assert.equal(new Headers(init.headers).get("cookie"), PARENT_SESSION.cookie);
+      return json200({ status: "success", data: { learnerId: LEARNER_UUID, active, thirdPartyAi: false } });
+    }]);
+    assert.equal(await buildLiveApi(BASE, {}, t.transport).family.guardianConsentActive(PARENT_SESSION, LEARNER_UUID), active);
+    assert.equal(t.sent.length, 1);
+    assert.equal(t.sent[0].method, "GET");
+    assert.equal(t.sent[0].url, `${BASE}/api/compliance/consent?learnerId=${encodeURIComponent(LEARNER_UUID)}`);
+  }
+});
+
+test("guardian consent read rejects errors and responses without a boolean active flag", async () => {
+  for (const response of [
+    json200({ status: "error", error: { code: "FORBIDDEN" } }, 403),
+    json200({ status: "success" }),
+    json200({ status: "success", data: { active: "true" } }),
+  ]) {
+    const t = fakeTransport([response]);
+    await assert.rejects(
+      buildLiveApi(BASE, {}, t.transport).family.guardianConsentActive(PARENT_SESSION, LEARNER_UUID),
+      /guardian consent read failed: HTTP/,
     );
   }
 });

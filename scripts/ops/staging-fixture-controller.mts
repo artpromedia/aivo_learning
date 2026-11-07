@@ -919,6 +919,7 @@ export function buildLiveApi(
         ) {
           throw new Error(`canonical baseline readiness read failed: HTTP ${r.status} ${wire?.error?.code ?? ""}`.trim());
         }
+        // Blocker codes are machine codes + ids only (PII-safe by contract).
         const blockerCodes = projection.blockers.map((blocker: unknown) => {
           if (!blocker || typeof blocker !== "object" || !("code" in blocker) ||
               typeof blocker.code !== "string" || !blocker.code) {
@@ -928,22 +929,25 @@ export function buildLiveApi(
         });
         return { status: projection.status, canStart: projection.canStart, blockerCodes };
       },
-      async grantBaselineConsent(session, learnerId) {
-        const r = await req("POST", "/api/compliance/consent", {
-          action: "grant",
-          learnerId,
-          method: "in_app_attestation",
-          scope: "ai_tutoring,data_processing",
-          evidenceRef: "staging-fixture-controller:learner.baseline_handoff",
-        }, session);
-        const wire = r.json as {
-          status?: string;
-          data?: { id?: string; status?: string };
-          error?: { code?: string };
-        } | null;
-        if (r.status !== 200 || wire?.status !== "success" ||
-            typeof wire.data?.id !== "string" || !wire.data.id || wire.data.status !== "active") {
-          throw new Error(`guardian consent grant failed: HTTP ${r.status} ${wire?.error?.code ?? ""}`.trim());
+      async guardianConsentActive(session, learnerId) {
+        const r = await req("GET", `/api/compliance/consent?learnerId=${encodeURIComponent(learnerId)}`, undefined, session);
+        const env = r.json as Envelope<{ active?: unknown }> | null;
+        if (r.status !== 200 || env?.status !== "success" || typeof env.data?.active !== "boolean") {
+          throw new Error(`guardian consent read failed: HTTP ${r.status} ${env?.error?.code ?? ""}`.trim());
+        }
+        return env.data.active;
+      },
+      async grantGuardianConsent(session, learnerId, evidenceRef) {
+        const r = await req(
+          "POST",
+          "/api/compliance/consent",
+          { action: "grant", learnerId, method: "in_app_attestation", scope: "ai_tutoring,data_processing", evidenceRef },
+          session,
+        );
+        const env = r.json as Envelope<{ id?: string; status?: string }> | null;
+        if (r.status !== 200 || env?.status !== "success" ||
+            typeof env.data?.id !== "string" || !env.data.id || env.data.status !== "active") {
+          throw new Error(`guardian consent grant failed: HTTP ${r.status} ${env?.error?.code ?? ""}`.trim());
         }
       },
       async saveAssessmentSection(session, learnerId, section, answers) {
