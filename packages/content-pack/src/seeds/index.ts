@@ -50,6 +50,7 @@ import { stemEngineering35Fall2026 } from "./stem-engineering-3-5-fall-2026.js";
 import { worldLanguagesNoviceLowFall2026 } from "./world-languages-novice-low-fall-2026.js";
 import { peHealth68Fall2026 } from "./pe-health-6-8-fall-2026.js";
 import { geography68Fall2026 } from "./geography-6-8-fall-2026.js";
+import { coding68Fall2026 } from "./coding-6-8-fall-2026.js";
 
 export {
   mathKFall2026,
@@ -99,6 +100,7 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [worldLanguagesNoviceLowFall2026.id]: worldLanguagesNoviceLowFall2026,
   [peHealth68Fall2026.id]: peHealth68Fall2026,
   [geography68Fall2026.id]: geography68Fall2026,
+  [coding68Fall2026.id]: coding68Fall2026,
 };
 
 
