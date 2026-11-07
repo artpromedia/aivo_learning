@@ -13,14 +13,19 @@
  *   4. acknowledge and answer a counterclaim       (ccss-writing.8.W.1a, g8)
  *   5. use transitions that show relationships     (ccss-writing.6.W.1c, g6)
  *   6. connect counterclaim, claim and reason      (ccss-writing.8.W.1c, g8)
- *   7. stay formal and respectful while disagreeing (ccss-writing.7.W.1d, g7)
- *   8. revise for clarity, purpose and audience    (ccss-writing.7.W.5, g7)
- *   9. compose a complete two-sided argument       (ccss-writing.8.W.1, g8)
- * A classmate's flawed draft (Mateo's letter) is revised across the unit;
- * transfer moves the same tools to a city-park issue and to a learner-chosen
- * issue. Evidence cards cite real findings (AAP 2014 start-time policy, AASM
- * teen sleep guideline, the 2018 Seattle start-time study); the Harbor View
- * survey and schedule are fictional local data.
+ *   7. establish a formal arguing voice            (ccss-writing.6.W.1d, g6)
+ *   8. stay formal and respectful while disagreeing (ccss-writing.7.W.1d, g7)
+ *   9. cut wordiness for precision and concision   (ccss-writing.7.L.3a, g7)
+ *  10. revise a draft for purpose and audience     (ccss-writing.7.W.5, g7)
+ *  11. compose a complete two-sided argument       (ccss-writing.8.W.1, g8)
+ * A classmate's flawed draft (Mateo's letter, for the change) is revised in
+ * practice; the summative revision check uses an unseen draft from the other
+ * side (Lina's letter). Transfer moves the same tools to a city-park issue and
+ * to a learner-chosen issue. Evidence cards cite real findings (AAP 2014
+ * start-time policy; AASM sleep guidance by age — 9-12 h for ages 6-12, 8-10 h
+ * for 13-18; the 2018 Seattle high-school start-time study) plus fictional
+ * local data on both sides (Harbor View student survey, bus-cost estimate,
+ * family child-care survey, bell schedule).
  *
  * Levels: STANDARD composes and revises; SUPPORTED gets modeled think-alouds
  * and paragraph frames; LOW_VERBAL answers in single words inside supplied
@@ -37,13 +42,14 @@ import { sealAuthoredPack } from "../digest.js";
 
 const BELL_SCHEDULE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 128'><rect width='300' height='128' fill='#fff'/><g font-family='sans-serif' fill='#223'><text x='150' y='15' font-size='10' text-anchor='middle' font-weight='bold'>Harbor View Middle School: move first bell?</text><text x='150' y='27' font-size='7.5' text-anchor='middle' fill='#555'>Board vote December 9 · proposed times are 55 min later</text><rect x='10' y='34' width='280' height='16' fill='#e3e9f3'/><g font-size='8' font-weight='bold'><text x='16' y='45'>Event</text><text x='150' y='45' text-anchor='middle'>NOW</text><text x='240' y='45' text-anchor='middle'>PROPOSED</text></g><g font-size='8'><text x='16' y='64'>Bus pickup</text><text x='150' y='64' text-anchor='middle'>6:55 a.m.</text><text x='240' y='64' text-anchor='middle'>7:50 a.m.</text><text x='16' y='82'>First bell</text><text x='150' y='82' text-anchor='middle'>7:50 a.m.</text><text x='240' y='82' text-anchor='middle'>8:45 a.m.</text><text x='16' y='100'>Dismissal</text><text x='150' y='100' text-anchor='middle'>2:35 p.m.</text><text x='240' y='100' text-anchor='middle'>3:30 p.m.</text><text x='16' y='118'>Practice ends</text><text x='150' y='118' text-anchor='middle'>4:45 p.m.</text><text x='240' y='118' text-anchor='middle'>5:40 p.m.</text></g></g><g stroke='#c5cede'><line x1='10' y1='70' x2='290' y2='70'/><line x1='10' y1='88' x2='290' y2='88'/><line x1='10' y1='106' x2='290' y2='106'/><line x1='10' y1='124' x2='290' y2='124'/><line x1='100' y1='34' x2='100' y2='124'/><line x1='195' y1='34' x2='195' y2='124'/></g></svg>`;
 
-const EVIDENCE_CARDS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 176'><rect width='300' height='176' fill='#f6f6f2'/><g fill='#fff' stroke='#8a8f99'><rect x='5' y='6' width='94' height='80' rx='4'/><rect x='103' y='6' width='94' height='80' rx='4'/><rect x='201' y='6' width='94' height='80' rx='4'/><rect x='5' y='90' width='94' height='80' rx='4'/><rect x='103' y='90' width='94' height='80' rx='4'/><rect x='201' y='90' width='94' height='80' rx='4'/></g><g font-family='sans-serif' font-size='6.5' fill='#222'><g font-weight='bold' font-size='6.2'><text x='10' y='18'>A · American Academy</text><text x='10' y='27'>of Pediatrics, 2014</text><text x='108' y='18'>B · American Academy</text><text x='108' y='27'>of Sleep Medicine</text><text x='206' y='18'>C · Seattle study, 2018</text><text x='206' y='27'>(Science Advances)</text><text x='10' y='102'>D · Harbor View survey</text><text x='10' y='111'>(2026, 500 students)</text><text x='108' y='102'>E · Anonymous post</text><text x='108' y='111'>(online forum)</text><text x='206' y='102'>F · Mattress Mart ad</text><text x='206' y='111'>(a mattress store)</text></g><text x='10' y='44'>Middle and high schools</text><text x='10' y='53'>should start at 8:30 a.m.</text><text x='10' y='62'>or later.</text><text x='108' y='44'>Teens ages 13 to 18</text><text x='108' y='53'>need 8 to 10 hours of</text><text x='108' y='62'>sleep a night.</text><text x='206' y='44'>High schools moved first</text><text x='206' y='53'>bell 7:50 to 8:45; median</text><text x='206' y='62'>sleep rose 34 minutes.</text><text x='10' y='128'>62% sleep under 8 hours</text><text x='10' y='137'>on school nights.</text><text x='108' y='128'>‘Kids are just lazy.</text><text x='108' y='137'>Make them go to bed.’</text><text x='206' y='128'>‘Teens sleep better on</text><text x='206' y='137'>OUR mattresses!’</text></g></svg>`;
+const EVIDENCE_CARDS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 260'><rect width='300' height='260' fill='#f6f6f2'/><g fill='#fff' stroke='#8a8f99'><rect x='5' y='6' width='94' height='80' rx='4'/><rect x='103' y='6' width='94' height='80' rx='4'/><rect x='201' y='6' width='94' height='80' rx='4'/><rect x='5' y='90' width='94' height='80' rx='4'/><rect x='103' y='90' width='94' height='80' rx='4'/><rect x='201' y='90' width='94' height='80' rx='4'/><rect x='54' y='174' width='94' height='80' rx='4'/><rect x='152' y='174' width='94' height='80' rx='4'/></g><g font-family='sans-serif' font-size='6.5' fill='#222'><g font-weight='bold' font-size='6.2'><text x='10' y='18'>A · American Academy</text><text x='10' y='27'>of Pediatrics, 2014</text><text x='108' y='18'>B · American Academy</text><text x='108' y='27'>of Sleep Medicine</text><text x='206' y='18'>C · Seattle study, 2018</text><text x='206' y='27'>(Science Advances)</text><text x='10' y='102'>D · Harbor View survey</text><text x='10' y='111'>(2026, 500 students)</text><text x='108' y='102'>E · Anonymous post</text><text x='108' y='111'>(online forum)</text><text x='206' y='102'>F · Mattress Mart ad</text><text x='206' y='111'>(a mattress store)</text><text x='59' y='186'>G · Harbor View district</text><text x='59' y='195'>(local data, 2026)</text><text x='157' y='186'>H · Harbor View family</text><text x='157' y='195'>survey (local, 2026)</text></g><text x='10' y='44'>Middle and high schools</text><text x='10' y='53'>should start at 8:30 a.m.</text><text x='10' y='62'>or later.</text><text x='108' y='44'>Sleep a night: ages 6</text><text x='108' y='53'>to 12 need 9 to 12 h;</text><text x='108' y='62'>ages 13 to 18 need 8 to</text><text x='108' y='71'>10 h.</text><text x='206' y='44'>High schools moved first</text><text x='206' y='53'>bell 7:50 to 8:45; median</text><text x='206' y='62'>sleep rose 34 minutes.</text><text x='10' y='128'>62% sleep under 8 hours</text><text x='10' y='137'>on school nights.</text><text x='108' y='128'>‘Kids are just lazy.</text><text x='108' y='137'>Make them go to bed.’</text><text x='206' y='128'>‘Teens sleep better on</text><text x='206' y='137'>OUR mattresses!’</text><text x='59' y='212'>New bus routes for an</text><text x='59' y='221'>8:45 start would cost</text><text x='59' y='230'>about $180,000 a year.</text><text x='157' y='212'>Of 400 families, 27% say</text><text x='157' y='221'>a 3:30 dismissal would</text><text x='157' y='230'>disrupt after-school care</text><text x='157' y='239'>for younger children.</text></g></svg>`;
 
-const SLEEP_SURVEY_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 160'><rect width='300' height='160' fill='#fff'/><g font-family='sans-serif' fill='#223' text-anchor='middle'><text x='150' y='13' font-size='9' font-weight='bold'>Harbor View survey, Oct. 2026 (500 students)</text><text x='150' y='24' font-size='7.5' fill='#555'>Hours of sleep on a school night</text><path d='M170 40 V35 H280 V40' fill='none' stroke='#3d7cc9' stroke-dasharray='3 2'/><text x='225' y='32' font-size='7' fill='#2b5d9c'>Experts: teens need 8 to 10 h</text><rect x='45' y='45' width='40' height='85' fill='#d9822b'/><rect x='105' y='60' width='40' height='70' fill='#d9822b'/><rect x='165' y='65' width='40' height='65' fill='#3d7cc9'/><rect x='225' y='100' width='40' height='30' fill='#3d7cc9'/><g font-size='8' font-weight='bold'><text x='65' y='41'>34%</text><text x='125' y='56'>28%</text><text x='185' y='61'>26%</text><text x='245' y='96'>12%</text></g><g font-size='7.5'><text x='65' y='142'>Under 7 h</text><text x='125' y='142'>7 to 8 h</text><text x='185' y='142'>8 to 9 h</text><text x='245' y='142'>9 h or more</text></g></g><line x1='30' y1='130' x2='280' y2='130' stroke='#333' stroke-width='1.5'/></svg>`;
+const SLEEP_SURVEY_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 172'><rect width='300' height='172' fill='#fff'/><g font-family='sans-serif' fill='#223' text-anchor='middle'><text x='150' y='13' font-size='9' font-weight='bold'>Harbor View survey, Oct. 2026 (500 students)</text><text x='150' y='24' font-size='7.5' fill='#555'>Hours of sleep on a school night</text><rect x='45' y='45' width='40' height='85' fill='#d9822b'/><rect x='105' y='60' width='40' height='70' fill='#d9822b'/><rect x='165' y='65' width='40' height='65' fill='#3d7cc9'/><rect x='225' y='100' width='40' height='30' fill='#3d7cc9'/><g font-size='8' font-weight='bold'><text x='65' y='41'>34%</text><text x='125' y='56'>28%</text><text x='185' y='61'>26%</text><text x='245' y='96'>12%</text></g><g font-size='7.5'><text x='65' y='142'>Under 7 h</text><text x='125' y='142'>7 to 8 h</text><text x='185' y='142'>8 to 9 h</text><text x='245' y='142'>9 h or more</text></g><g font-size='7'><text x='150' y='156' fill='#a85d16'>Orange bars: under 8 h, below expert advice at every age 6 to 18</text><text x='150' y='167' fill='#2b5d9c'>Experts (AASM): ages 6-12 need 9 to 12 h; ages 13-18 need 8 to 10 h</text></g></g><line x1='30' y1='130' x2='280' y2='130' stroke='#333' stroke-width='1.5'/></svg>`;
 
 const ARGUMENT_MAP_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 186'><rect width='300' height='186' fill='#fff'/><text x='150' y='14' font-size='9' text-anchor='middle' font-family='sans-serif' font-weight='bold' fill='#223'>Argument map: every sentence has a job</text><g stroke='#fff' stroke-width='1'><rect x='8' y='22' width='84' height='24' rx='4' fill='#2b5d9c'/><rect x='8' y='50' width='84' height='24' rx='4' fill='#3d7cc9'/><rect x='8' y='78' width='84' height='24' rx='4' fill='#5a93d6'/><rect x='8' y='106' width='84' height='24' rx='4' fill='#b4561e'/><rect x='8' y='134' width='84' height='24' rx='4' fill='#d9822b'/><rect x='8' y='162' width='84' height='22' rx='4' fill='#2e7d4f'/></g><g font-family='sans-serif' font-size='8' font-weight='bold' fill='#fff' text-anchor='middle'><text x='50' y='37'>CLAIM</text><text x='50' y='65'>EVIDENCE</text><text x='50' y='93'>REASONING</text><text x='50' y='121'>COUNTERCLAIM</text><text x='50' y='149'>REBUTTAL</text><text x='50' y='176'>CONCLUSION</text></g><g font-family='sans-serif' font-size='7.5' fill='#222'><text x='100' y='37'>Harbor View should …</text><text x='100' y='65'>According to … / The survey found …</text><text x='100' y='93'>This shows that … / As a result, …</text><text x='100' y='121'>Admittedly, … / Some families argue …</text><text x='100' y='149'>However, … / Even so, …</text><text x='100' y='176'>For these reasons, … / Therefore, …</text></g></svg>`;
 
 const MATEO_DRAFT_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 136'><rect width='320' height='136' fill='#fffdf5' stroke='#c9b98a'/><line x1='8' y1='22' x2='312' y2='22' stroke='#c9b98a'/><g font-family='sans-serif' fill='#222'><text x='12' y='16' font-size='8.5' font-weight='bold'>Mateo’s draft: letter to the Harbor View school board</text><g font-size='7'><text x='12' y='34'>(1) Honestly, starting at 7:50 is totally ridiculous and everyone hates it.</text><text x='12' y='48'>(2) According to the Harbor View survey, 62% of students sleep under</text><text x='24' y='57'>8 hours on school nights.</text><text x='12' y='71'>(3) Sleep is important.</text><text x='12' y='85'>(4) Some families worry that practices would end later in the evening.</text><text x='12' y='99'>(5) That is just wrong, and they are being dramatic.</text><text x='12' y='113'>(6) In conclusion, due to the fact that it is the case that we are tired,</text><text x='24' y='122'>we should start later.</text></g></g></svg>`;
+const LINA_DRAFT_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 134'><rect width='320' height='134' fill='#fffdf5' stroke='#c9b98a'/><line x1='8' y1='22' x2='312' y2='22' stroke='#c9b98a'/><g font-family='sans-serif' fill='#222'><text x='12' y='16' font-size='8.5' font-weight='bold'>Lina’s draft: letter to the Harbor View school board</text><g font-size='7'><text x='12' y='34'>(1) Harbor View should keep first bell at 7:50 a.m.</text><text x='12' y='46'>(2) Moving it is a dumb idea that literally nobody asked for.</text><text x='12' y='58'>(3) According to the district transportation office, new bus routes would</text><text x='24' y='67'>cost about $180,000 a year.</text><text x='12' y='79'>(4) That is a lot of money.</text><text x='12' y='91'>(5) Admittedly, many students sleep under 8 hours on school nights.</text><text x='12' y='103'>(6) But anyone who complains about being tired should just put down their phone.</text><text x='12' y='115'>(7) In my personal opinion, I think that the board should, at the end of the day,</text><text x='24' y='124'>keep the schedule the way that it currently is right now.</text></g></g></svg>`;
 
 const draft: Omit<ContentPack, "review"> = {
   id: "writing-6-8-fall-2026",
@@ -70,8 +76,8 @@ const draft: Omit<ContentPack, "review"> = {
     },
     SUPPORTED: {
       description:
-        "Each argument move is chunked — claim, then evidence, then reasoning, then counterclaim — with a modeled think-aloud before practice, choice sets of three or fewer, the argument map pinned on screen, and a six-box paragraph frame with one sentence starter per box for composing.",
-      supports: ["modeled think-aloud before each item", "argument map pinned on screen", "six-box paragraph frame with sentence starters"],
+        "Each argument move is chunked — claim, then evidence, then reasoning, then counterclaim — with a modeled think-aloud before practice, choice sets of three or fewer, the argument map pinned on screen, and an eight-box paragraph frame (claim, two evidence-and-reasoning pairs, counterclaim, rebuttal, conclusion) with one sentence starter per box for composing.",
+      supports: ["modeled think-aloud before each item", "argument map pinned on screen", "eight-box paragraph frame with sentence starters"],
       responseModes: ["text", "verbal", "selection", "pointing"],
     },
     LOW_VERBAL: {
@@ -104,13 +110,13 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-evidence-cards",
       kind: "inline_svg",
       src: EVIDENCE_CARDS_SVG,
-      alt: "Six evidence cards. A: American Academy of Pediatrics (2014) — middle and high schools should start at 8:30 a.m. or later. B: American Academy of Sleep Medicine — teens ages 13 to 18 need 8 to 10 hours of sleep a night. C: Seattle study, 2018 (Science Advances) — high schools moved first bell from 7:50 to 8:45 and median sleep rose 34 minutes. D: Harbor View survey (2026, 500 students) — 62% sleep under 8 hours on school nights. E: anonymous post on an online forum — 'Kids are just lazy. Make them go to bed.' F: Mattress Mart ad from a mattress store — 'Teens sleep better on OUR mattresses!'",
+      alt: "Eight evidence cards. A: American Academy of Pediatrics (2014) — middle and high schools should start at 8:30 a.m. or later. B: American Academy of Sleep Medicine — sleep a night: ages 6 to 12 need 9 to 12 hours; ages 13 to 18 need 8 to 10 hours. C: Seattle study, 2018 (Science Advances) — high schools moved first bell from 7:50 to 8:45 and median sleep rose 34 minutes. D: Harbor View survey (2026, 500 students) — 62% sleep under 8 hours on school nights. E: anonymous post on an online forum — 'Kids are just lazy. Make them go to bed.' F: Mattress Mart ad from a mattress store — 'Teens sleep better on OUR mattresses!' G: Harbor View district, local data (2026) — new bus routes for an 8:45 start would cost about $180,000 a year. H: Harbor View family survey, local (2026) — of 400 families, 27% say a 3:30 dismissal would disrupt after-school care for younger children.",
     },
     {
       id: "img-sleep-survey",
       kind: "inline_svg",
       src: SLEEP_SURVEY_SVG,
-      alt: "Bar graph of the Harbor View survey of 500 students, hours of sleep on a school night: under 7 hours 34%, 7 to 8 hours 28%, 8 to 9 hours 26%, 9 hours or more 12%. A dashed bracket over the last two bars reads 'Experts: teens need 8 to 10 h'.",
+      alt: "Bar graph of the Harbor View survey of 500 students, hours of sleep on a school night: under 7 hours 34%, 7 to 8 hours 28%, 8 to 9 hours 26%, 9 hours or more 12%. The two under-8-hour bars are orange and the two 8-hours-or-more bars are blue. A note under the graph reads 'Orange bars: under 8 h, below expert advice at every age 6 to 18', and a second note reads 'Experts (AASM): ages 6-12 need 9 to 12 h; ages 13-18 need 8 to 10 h'.",
     },
     {
       id: "img-argument-map",
@@ -123,6 +129,12 @@ const draft: Omit<ContentPack, "review"> = {
       kind: "inline_svg",
       src: MATEO_DRAFT_SVG,
       alt: "Mateo's draft letter to the Harbor View school board, six numbered sentences: (1) Honestly, starting at 7:50 is totally ridiculous and everyone hates it. (2) According to the Harbor View survey, 62% of students sleep under 8 hours on school nights. (3) Sleep is important. (4) Some families worry that practices would end later in the evening. (5) That is just wrong, and they are being dramatic. (6) In conclusion, due to the fact that it is the case that we are tired, we should start later.",
+    },
+    {
+      id: "img-lina-draft",
+      kind: "inline_svg",
+      src: LINA_DRAFT_SVG,
+      alt: "Lina's draft letter to the Harbor View school board, seven numbered sentences: (1) Harbor View should keep first bell at 7:50 a.m. (2) Moving it is a dumb idea that literally nobody asked for. (3) According to the district transportation office, new bus routes would cost about $180,000 a year. (4) That is a lot of money. (5) Admittedly, many students sleep under 8 hours on school nights. (6) But anyone who complains about being tired should just put down their phone. (7) In my personal opinion, I think that the board should, at the end of the day, keep the schedule the way that it currently is right now.",
     },
   ],
   activities: [
@@ -172,7 +184,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "A claim needs two kinds of support. EVIDENCE is the fact you can point to: in the Harbor View survey of 500 students, the two orange bars — 34% plus 28% — show that 62% sleep under 8 hours on school nights. REASONING is the sentence that explains why that fact supports your claim: 'Because sleep experts say teens need 8 to 10 hours a night, most of us start school already short on sleep, and an early bell makes that gap harder to close.' Evidence without reasoning leaves the reader to do your thinking for you. Check every source, too: card B comes from doctors who study sleep, while card E is an unnamed comment with no data behind it. Credible evidence tells you who found it and how.",
+        "A claim needs two kinds of support. EVIDENCE is the fact you can point to: in the Harbor View survey of 500 students, the two orange bars — 34% plus 28% — show that 62% sleep under 8 hours on school nights. REASONING is the sentence that explains why that fact supports your claim: 'Card B says students our age need at least 8 hours a night — 9 or more for anyone under 13 — so most of us start school already short on sleep, and an early bell makes that gap harder to close.' Evidence without reasoning leaves the reader to do your thinking for you. Check every source, too: card B comes from doctors who study sleep, while card E is an unnamed comment with no data behind it. Credible evidence tells you who found it and how. And read the whole set: cards G and H are local figures that support KEEPING 7:50, so whichever side you argue, you will have evidence to use and evidence to answer.",
       difficulty: "intro",
       assetRefs: ["img-sleep-survey", "img-evidence-cards"],
       adaptations: {
@@ -186,7 +198,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           NON_VERBAL: {
             prompt:
-              "The survey bars light up one at a time. Tap the two bars that show students sleeping under 8 hours. Then watch the experts' bracket light up — the gap between them is what reasoning explains.",
+              "The survey bars light up one at a time. Tap the two bars that show students sleeping under 8 hours. Then watch the experts' note under the graph light up — the gap between the bars and that advice is what reasoning explains.",
             responseMode: "pointing",
             supports: ["bars are enlarged tap targets", "no spoken response required"],
           },
@@ -269,7 +281,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "tap",
       phase: "guided_practice",
       prompt:
-        "Your letter goes to adults who will check your facts. Work through the six evidence cards with me, asking three questions of each: Who made it? Do they have data or expertise? Do they gain anything if I believe them? Tap EVERY card credible enough to cite in your letter.",
+        "Your letter goes to adults who will check your facts. Work through the eight evidence cards with me, asking three questions of each: Who made it? Do they have data or expertise? Do they gain anything if I believe them? Tap EVERY card credible enough to cite in your letter.",
       difficulty: "core",
       assetRefs: ["img-evidence-cards"],
       choices: [
@@ -279,6 +291,8 @@ const draft: Omit<ContentPack, "review"> = {
         { id: "survey", label: "D · Harbor View survey of 500 students", correct: true },
         { id: "anon", label: "E · Anonymous online post", correct: false },
         { id: "ad", label: "F · Mattress Mart advertisement", correct: false },
+        { id: "bus-cost", label: "G · Harbor View district bus-cost estimate", correct: true },
+        { id: "family-survey", label: "H · Harbor View survey of 400 families", correct: true },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
@@ -290,7 +304,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           NON_VERBAL: {
             prompt:
-              "Each card shows a 'who made it?' badge. Tap every card made by experts or researchers who collected real data.",
+              "Each card shows a 'who made it?' badge. Ask the same three questions of each card — who made it, do they have data or expertise, do they gain anything if you believe them? — and tap every card that passes.",
             responseMode: "pointing",
             supports: ["source badges enlarged on each card", "no spoken response required"],
           },
@@ -315,8 +329,8 @@ const draft: Omit<ContentPack, "review"> = {
         },
         {
           id: "card-c",
-          label: "Card C: Seattle students' median sleep rose 34 minutes",
-          value: "The same 7:50-to-8:45 change has already given real students more sleep, so the plan can work.",
+          label: "Card C: Seattle high schoolers' median sleep rose 34 minutes",
+          value: "The same 7:50-to-8:45 change gave high school students more sleep, which suggests it could help Harbor View students too.",
         },
         {
           id: "card-d",
@@ -343,7 +357,7 @@ const draft: Omit<ContentPack, "review"> = {
     {
       id: "writing-68-guided-04",
       title: "Revise Mateo's opening together",
-      skillId: "ccss-writing.7.W.1d",
+      skillId: "ccss-writing.6.W.1d",
       type: "multiple_choice",
       phase: "guided_practice",
       prompt:
@@ -384,7 +398,7 @@ const draft: Omit<ContentPack, "review"> = {
       choices: [
         { id: "claim", label: "Harbor View should move first bell to 8:45 a.m. so students can start the day rested.", value: "slot-1" },
         { id: "evidence", label: "A survey of 500 Harbor View students found that 62% sleep under 8 hours on school nights.", value: "slot-2" },
-        { id: "reasoning", label: "Since sleep experts say teens need 8 to 10 hours, most of us begin every school day short on sleep.", value: "slot-3" },
+        { id: "reasoning", label: "Since sleep experts say students our age need at least 8 hours, most of us begin every school day short on sleep.", value: "slot-3" },
         { id: "counterclaim", label: "Admittedly, a later dismissal would push practices and clubs almost an hour later.", value: "slot-4" },
         { id: "rebuttal", label: "However, a 55-minute shift is a manageable trade-off when most students lose sleep every school night.", value: "slot-5" },
         { id: "conclusion", label: "For these reasons, the board should vote for the 8:45 a.m. start.", value: "slot-6" },
@@ -427,7 +441,7 @@ const draft: Omit<ContentPack, "review"> = {
       choices: [
         {
           id: "links",
-          label: "Because experts recommend 8 to 10 hours for teens, most of us start school short on sleep, and a later bell would give us time to close that gap.",
+          label: "Because experts recommend at least 8 hours for anyone our age, and more for students under 13, most of us start school short on sleep, and a later bell would give us time to close that gap.",
           correct: true,
         },
         { id: "restates", label: "In other words, 62% of students reported sleeping under 8 hours on school nights.", correct: false },
@@ -440,10 +454,10 @@ const draft: Omit<ContentPack, "review"> = {
           LOW_VERBAL: {
             prompt: "Evidence: 62% sleep under 8 hours. Tap the sentence that says WHY that matters, not the one that just repeats the number.",
             responseMode: "selection",
-            supports: ["two-choice set (reasoning vs. restatement)", "experts' bracket highlighted on the graph"],
+            supports: ["two-choice set (reasoning vs. restatement)", "experts' note highlighted under the graph"],
           },
           NON_VERBAL: {
-            prompt: "Touch each sentence to hear it. Tap the one that connects the survey to the experts' 8-to-10-hour advice.",
+            prompt: "Touch each sentence to hear it. Tap the one that connects the survey to the experts' sleep advice.",
             responseMode: "selection",
             supports: ["read-aloud on touch", "no spoken response required"],
           },
@@ -459,10 +473,10 @@ const draft: Omit<ContentPack, "review"> = {
       freeForm: true,
       evidenceClaim: {
         demand: "independent_generation",
-        note: "The card supplies a fact, not a sentence; the learner composes the reasoning aloud.",
+        note: "The card supplies a fact, not a sentence; the learner composes the reasoning and names a limit of the evidence aloud.",
       },
       prompt:
-        "Now build a bridge on your own, out loud. Use card C, the Seattle study. Say one or two sentences of reasoning that explain how that evidence supports moving Harbor View's first bell to 8:45 a.m. Go beyond repeating the number: say what the result shows and why the board should care.",
+        "Now build a bridge on your own, out loud. Use card C, the Seattle study. Say one or two sentences of reasoning that explain how that evidence supports moving Harbor View's first bell to 8:45 a.m. Go beyond repeating the number: say what the result suggests for Harbor View. Then name one limit of this evidence — a reason the board should not treat it as a guarantee for a middle school.",
       difficulty: "stretch",
       assetRefs: ["img-evidence-cards"],
       rubric: {
@@ -472,24 +486,28 @@ const draft: Omit<ContentPack, "review"> = {
             description: "Reasoning explains how the Seattle evidence supports the Harbor View claim",
             levels: [
               { score: 1, label: "Emerging", descriptor: "Repeats the evidence or gives an opinion with no link to the claim." },
-              { score: 2, label: "Developing", descriptor: "States a link ('so a later start helps') without saying what the result shows." },
+              { score: 2, label: "Developing", descriptor: "States a link ('so a later start helps') without saying what the result suggests for Harbor View." },
               {
                 score: 3,
                 label: "Secure",
-                descriptor: "Explains that the same 7:50-to-8:45 change already produced more sleep, so it is likely to help Harbor View students too.",
+                descriptor: "Explains that the same 7:50-to-8:45 change gave high schoolers more sleep, which suggests it could help Harbor View students too.",
               },
             ],
           },
           {
-            id: "accurate-use",
-            description: "Uses the evidence accurately, without overclaiming",
+            id: "accurate-limited-use",
+            description: "Uses the evidence accurately and states its limit",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Misstates the evidence (wrong times or amount) or claims it guarantees results." },
-              { score: 2, label: "Developing", descriptor: "States the evidence accurately but stretches it (e.g., 'everyone will sleep an hour more')." },
+              { score: 1, label: "Emerging", descriptor: "Misstates the evidence (wrong times or a wrong amount of sleep) or names no limit." },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "States the 34-minute median gain accurately but stretches it ('this proves every Harbor View student will be rested'), or names a vague limit ('it might not work').",
+              },
               {
                 score: 3,
                 label: "Secure",
-                descriptor: "Uses the 34-minute median gain accurately and keeps the conclusion proportional; may note the study was of high school students.",
+                descriptor: "States the 34-minute median gain accurately, keeps the conclusion to 'could help', and names a real limit — for example, the study was of high school students, not middle schoolers.",
               },
             ],
           },
@@ -500,21 +518,22 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Card C: Seattle moved first bell from 7:50 to 8:45, and students slept 34 minutes more. Finish the bridge with one word: 'This shows a later start gives students more ___.'",
-            responseMode: "single_word",
-            supports: ["sentence frame with one blank", "card C enlarged and read aloud"],
+              "Card C: Seattle high schools moved first bell from 7:50 to 8:45, and students slept a median 34 minutes more. Finish the bridge by tapping one word card — 'This suggests a later start could give Harbor View students more ___': SLEEP, HOMEWORK, or PRACTICE.",
+            responseMode: "selection",
+            supports: ["three authored word cards read aloud on touch", "card C enlarged and read aloud"],
             evidenceClaim: {
-              demand: "cued_formulation",
-              note: "Supplies the reasoning frame; one word evidences grasping what the Seattle result shows, not composing a reasoning sentence.",
+              demand: "recognition",
+              note: "Keyed check (SLEEP) inside a supplied reasoning frame: evidences grasping what the Seattle result shows. Not scored by the sentence rubric and does not evidence composing reasoning or naming a limit.",
             },
           },
           NON_VERBAL: {
-            prompt: "Three bridge sentences for card C appear. Touch each to hear it, then tap the one that explains what the Seattle result means for Harbor View's plan.",
+            prompt:
+              "Touch each bridge to hear it, then tap the one that explains what card C means for Harbor View: (a) 'Seattle moved first bell from 7:50 to 8:45.' (b) 'Because the same change gave high schoolers a median 34 more minutes of sleep, it could help Harbor View students sleep more too.' (c) 'This proves every Harbor View student will sleep an hour more.'",
             responseMode: "selection",
             supports: ["three authored reasoning options read aloud on touch", "no spoken response required"],
             evidenceClaim: {
               demand: "recognition",
-              note: "Selecting among supplied reasoning sentences evidences recognizing valid reasoning, not generating it.",
+              note: "Keyed check (option b) among supplied reasoning sentences: evidences recognizing linked, proportional reasoning over restatement (a) and overclaim (c). Not scored by the sentence rubric; does not evidence generating reasoning.",
             },
           },
         },
@@ -549,7 +568,7 @@ const draft: Omit<ContentPack, "review"> = {
     {
       id: "writing-68-indep-05",
       title: "Cut Mateo's padding",
-      skillId: "ccss-writing.7.W.5",
+      skillId: "ccss-writing.7.L.3a",
       type: "multiple_choice",
       phase: "independent_practice",
       prompt:
@@ -691,21 +710,21 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "reteach",
       prompt:
-        "If you chose a sentence that only repeated the number, or a trustworthy card that did not fit the reason, try the 'So what?' test. Read your evidence, then ask: 'So what? What does this prove about MY claim?' Evidence: 62% of us sleep under 8 hours. So what? Experts say teens need at least 8, so most of us are short. So what? An early bell cuts into the time left for sleep, so moving it later answers a problem the board can see in its own survey. Each 'so what' moves you one step closer to the claim — that chain is your reasoning. And remember: a source can be credible but off-target. Card A is solid, but it is about start times, not about how much Harbor View students sleep.",
+        "If you chose a sentence that only repeated the number, or a trustworthy card that did not fit the reason, try the 'So what?' test. Read your evidence, then ask: 'So what? What does this prove about MY claim?' Evidence: 62% of us sleep under 8 hours. So what? Experts say students our age need at least 8 hours — 9 or more under age 13 — so most of us are short. So what? An early bell cuts into the time left for sleep, so moving it later answers a problem the board can see in its own survey. Each 'so what' moves you one step closer to the claim — that chain is your reasoning. And remember: a source can be credible but off-target. Card A is solid, but it is about start times, not about how much Harbor View students sleep.",
       difficulty: "intro",
       assetRefs: ["img-sleep-survey"],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Fact: 62% of us sleep under 8 hours. Ask: so what? Point to the experts' bracket on the graph — that is why the fact matters.",
+            prompt: "Fact: 62% of us sleep under 8 hours. Ask: so what? Point to the experts' note under the graph — that is why the fact matters.",
             responseMode: "pointing",
             supports: ["'so what?' card shown after each fact", "graph features highlight as named"],
           },
           NON_VERBAL: {
-            prompt: "Tap the two orange bars (our evidence), then tap the experts' bracket. The bridge between them is your reasoning.",
+            prompt: "Tap the two orange bars (our evidence), then tap the experts' note under the graph. The bridge between them is your reasoning.",
             responseMode: "pointing",
-            supports: ["evidence-then-bracket tap sequence", "no spoken response required"],
+            supports: ["evidence-then-advice tap sequence", "no spoken response required"],
           },
         },
       },
@@ -731,9 +750,9 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: offer the learner the object they did not choose earlier. When the learner refuses — turning away, pushing it back, or vocalizing — respond calmly, 'You don't want this. Thank you for telling me,' and remove it right away. Repeat once later in the session. Observe whether the refusal becomes calmer and clearer (a push or head turn rather than distress) when it is reliably honored.",
+              "Facilitator: during the day's natural choice moments (such as the start-of-day hoodie-or-backpack choice), whenever the learner declines something — turning away, pushing it back, or vocalizing — respond calmly, 'You don't want this. Thank you for telling me,' and remove it right away. Never re-offer a declined item just to test the response. Across the week, observe whether refusals become calmer and clearer (a push or head turn) as they are reliably honored.",
             responseMode: "gesture",
-            supports: ["refusal honored immediately every time", "calm, adult-to-teen acknowledgment script"],
+            supports: ["refusal honored immediately every time; no item re-offered to provoke a refusal", "calm, adult-to-teen acknowledgment script"],
             evidenceClaim: {
               demand: "unscored_expression",
               note: "Observes respectful refusal being honored; a self-advocacy precursor to disagreeing without attacking, not evidence of writing a rebuttal.",
@@ -837,22 +856,22 @@ const draft: Omit<ContentPack, "review"> = {
             supports: ["four-part argument frame shown one blank at a time", "issue picture cards"],
             evidenceClaim: {
               demand: "cued_formulation",
-              note: "The frame supplies the argument structure and connectors; single-word fills evidence choosing a position, reason and counterclaim in a new issue, not composing the argument.",
+              note: "The frame supplies the structure and connectors; the teacher records whether each fill fits its blank (a position, a reason for it, a worry from the other side, an answer to that worry). Not scored by the sentence rubric, and it does not evidence composing the argument.",
             },
           },
           NON_VERBAL: {
             prompt:
-              "On the AAC argument board, choose an issue, then SHOULD or SHOULD NOT, one reason card, and one 'other side' card. The board speaks your argument with 'however' before your answer; replay it and change any part you want.",
+              "New issue on the AAC argument board: phones in class. Build your argument in four taps. CLAIM: 'Students SHOULD be allowed to use phones in class' or 'Students SHOULD NOT be allowed to use phones in class.' REASON: 'Phones let students look up facts and use learning apps quickly' or 'Phone alerts pull students' attention away from the lesson.' OTHER SIDE: 'Some families want students to reach them in an emergency' or 'Some students may use phones to play games during class.' ANSWER (after HOWEVER): 'teachers can set phone-free times for tests and lessons' or 'phones can stay in a front basket and still be reached in an emergency.' The board speaks your four parts with HOWEVER before your answer; replay and swap any part.",
             responseMode: "aac_symbol",
-            supports: ["AAC argument board with issue, claim, reason and other-side buttons", "speak-and-revise playback"],
+            supports: ["AAC argument board with the authored claim, reason, other-side and answer buttons above", "speak-and-revise playback"],
             evidenceClaim: {
               demand: "reconstruction",
-              note: "Assembles supplied claim, reason and counterclaim symbols into an argument on a new issue; it evidences selecting and ordering argument parts, not composing sentences.",
+              note: "Assembles supplied parts on a new issue. Scored only on the counterclaim-rebuttal criterion, read as consistency: the reason matches the claim, the other-side card opposes it, and the answer addresses that other side. Claim-evidence and formal-voice are not scored at this level; it does not evidence composing sentences.",
             },
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: in a new setting — the school courtyard at break — offer two real activities within reach, such as a basketball and headphones playing the learner's music. After the learner shows a choice, walk together to the staff member who decides break plans, hand the learner the chosen object, and pause so they can give or show it to that adult. Observe whether the learner chooses, and whether they direct the object or their gaze to the decision-maker. Honor the choice.",
+              "Facilitator: in a new setting — the school courtyard at break — offer two real activities within reach, such as a basketball and headphones playing the learner's music at a low, comfortable volume. After the learner shows a choice, walk together to the staff member who decides break plans, hand the learner the chosen object, and pause so they can give or show it to that adult. Observe whether the learner chooses, and whether they direct the object or their gaze to the decision-maker. Honor the choice.",
             responseMode: "manipulation",
             supports: ["real break-activity objects in a new setting", "walk-to-the-decision-maker routine with a planned pause"],
             evidenceClaim: {
@@ -866,110 +885,108 @@ const draft: Omit<ContentPack, "review"> = {
     // ─────────────────────────────── summative ──────────────────────────
     {
       id: "writing-68-summ-01",
-      title: "Final check: turn sentence 3 into reasoning",
+      title: "Final check: reasoning for the other side",
       skillId: "ccss-writing.7.W.1b",
       type: "multiple_choice",
       phase: "summative",
       evidenceClaim: {
         demand: "recognition",
-        note: "Choosing the best revision evidences recognizing reasoning that links evidence to claim; composing reasoning is evidenced by independent 03 and summative 03.",
+        note: "Choosing the reasoning sentence (with attempts logged) evidences recognizing reasoning that links evidence to claim on new evidence; composing reasoning is evidenced by independent 03 and summative 03.",
       },
       prompt:
-        "End-of-unit check 1. Mateo's sentence 3 — 'Sleep is important.' — sits right after his survey evidence, exactly where reasoning belongs. Which revision turns it into reasoning a board member would find convincing?",
+        "End-of-unit check 1. Kenji is arguing that Harbor View should KEEP first bell at 7:50. His evidence is card H: 'Of 400 families, 27% say a 3:30 dismissal would disrupt after-school care for younger children.' Which sentence should come next — the reasoning that links this evidence to his claim?",
       difficulty: "stretch",
-      assetRefs: ["img-mateo-draft"],
+      assetRefs: ["img-evidence-cards"],
       choices: [
         {
-          id: "reasoning",
-          label: "Since sleep experts recommend 8 to 10 hours for teens, this survey shows that most Harbor View students begin each school day short on rest.",
+          id: "links",
+          label: "That means more than one in four families would have to rearrange child care, a real cost the board should weigh against the benefits of a later start.",
           correct: true,
         },
-        { id: "intensifier", label: "Sleep is very, very, very important for all students.", correct: false },
-        { id: "personal", label: "Sleep is important, and I personally love sleeping in on weekends.", correct: false },
-        { id: "everyone-knows", label: "Sleep is important, as everyone already knows.", correct: false },
+        { id: "restates", label: "In other words, 27% of families said a 3:30 dismissal would disrupt their after-school care.", correct: false },
+        { id: "most-families", label: "This proves that most Harbor View families are against a later start.", correct: false },
+        { id: "vague", label: "Families are important, so the board should think about them.", correct: false },
       ],
       rubric: {
         criteria: [
           {
             id: "selects-reasoning",
-            description: "Selects the revision that links the survey evidence to the claim",
+            description: "Reaches the reasoning that links the evidence to the claim (from the logged attempts)",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Selects an intensified, personal, or 'everyone knows' option." },
-              { score: 2, label: "Developing", descriptor: "Selects the linking revision after a hint to check for the experts' recommendation." },
-              { score: 3, label: "Secure", descriptor: "Selects the linking revision on the first attempt." },
+              { score: 1, label: "Emerging", descriptor: "Final answer is the restatement or the vague option." },
+              { score: 2, label: "Developing", descriptor: "Reaches the linking sentence on a second attempt." },
+              { score: 3, label: "Secure", descriptor: "Chooses the linking sentence on the first attempt." },
             ],
           },
           {
-            id: "explains-choice",
-            description: "Explains why the chosen sentence counts as reasoning (follow-up talk turn)",
+            id: "proportional-claim",
+            description: "Keeps the conclusion proportional to the evidence — 27% is not 'most families' (from the logged attempts; not scored on the two-choice LOW_VERBAL version, which omits the overclaim)",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Says it is 'longer' or 'sounds better' with no reference to evidence." },
-              { score: 2, label: "Developing", descriptor: "Says it 'explains more' but not what it connects." },
-              {
-                score: 3,
-                label: "Secure",
-                descriptor: "Explains that it connects the 62% survey result to the 8-to-10-hour recommendation, showing why the evidence supports the claim.",
-              },
+              { score: 1, label: "Emerging", descriptor: "Final answer is the 'most families' overclaim." },
+              { score: 2, label: "Developing", descriptor: "Chooses the overclaim first, then moves off it." },
+              { score: 3, label: "Secure", descriptor: "Never chooses the overclaim." },
             ],
           },
         ],
       },
       adaptations: {
-        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Sentence 3 should explain why the survey matters. Tap the better revision: the 'Since sleep experts recommend …' sentence or the 'very, very, very important' sentence.",
+              "Card H: 27% of families say a 3:30 dismissal would disrupt child care. Tap the sentence that explains why that matters to the board: 'That means more than one in four families would have to rearrange child care…' or 'In other words, 27% of families said…'",
             responseMode: "selection",
-            supports: ["two-choice set", "survey sentence 2 shown above for reference"],
+            supports: ["two-choice set (reasoning vs. restatement)", "card H enlarged and read aloud"],
+          },
+          NON_VERBAL: {
+            prompt: "Touch each of the four sentences to hear it. Tap the one that explains why card H matters to the board without claiming more than the number shows.",
+            responseMode: "selection",
+            supports: ["read-aloud on touch", "attempts logged for the rubric; no spoken response required"],
           },
         },
       },
     },
     {
       id: "writing-68-summ-02",
-      title: "Final check: what needs revising?",
+      title: "Final check: revise Lina's draft",
       skillId: "ccss-writing.7.W.5",
       type: "tap",
       phase: "summative",
       evidenceClaim: {
         demand: "recognition",
-        note: "Flagging sentences evidences judging a draft against purpose and audience; producing revisions is evidenced by summative 03's revise step.",
+        note: "Flagging sentences in an unseen draft evidences judging writing against purpose and audience; producing revisions is evidenced by summative 03's revise step.",
       },
       prompt:
-        "End-of-unit check 2. Reread Mateo's whole draft as if you were a board member deciding the vote. Tap EVERY sentence that should be revised before the letter is sent — because of tone, missing reasoning, an unanswered or disrespectful rebuttal, or wordiness. Leave the sentences that already do their job.",
+        "End-of-unit check 2. Lina, a new writer, argues the other side: keep first bell at 7:50. Read her whole draft as a board member deciding the vote. Tap EVERY sentence that should be revised before the letter is sent — because of tone, missing reasoning, a disrespectful or reason-free rebuttal, or wordiness. Leave the sentences that already do their job, even though you may disagree with her side.",
       difficulty: "stretch",
-      assetRefs: ["img-mateo-draft"],
+      assetRefs: ["img-lina-draft"],
       choices: [
-        { id: "s1", label: "Sentence 1", correct: true },
-        { id: "s2", label: "Sentence 2", correct: false },
-        { id: "s3", label: "Sentence 3", correct: true },
-        { id: "s4", label: "Sentence 4", correct: false },
-        { id: "s5", label: "Sentence 5", correct: true },
+        { id: "s1", label: "Sentence 1", correct: false },
+        { id: "s2", label: "Sentence 2", correct: true },
+        { id: "s3", label: "Sentence 3", correct: false },
+        { id: "s4", label: "Sentence 4", correct: true },
+        { id: "s5", label: "Sentence 5", correct: false },
         { id: "s6", label: "Sentence 6", correct: true },
+        { id: "s7", label: "Sentence 7", correct: true },
       ],
       rubric: {
         criteria: [
           {
-            id: "identification",
-            description: "Flags the four sentences that need revision (1, 3, 5, 6) and keeps the two that work (2, 4)",
+            id: "coverage",
+            description: "Finds the four sentences that need revision: 2 (tone and exaggeration), 4 (no reasoning), 6 (disrespectful, reason-free rebuttal), 7 (wordy)",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Flags two or fewer of the four, or flags both sentence 2 and sentence 4." },
-              { score: 2, label: "Developing", descriptor: "Flags three or four of the four with at most one false flag, but not exactly sentences 1, 3, 5 and 6." },
-              { score: 3, label: "Secure", descriptor: "Flags exactly sentences 1, 3, 5 and 6." },
+              { score: 1, label: "Emerging", descriptor: "Flags two or fewer of sentences 2, 4, 6 and 7." },
+              { score: 2, label: "Developing", descriptor: "Flags three of the four." },
+              { score: 3, label: "Secure", descriptor: "Flags all four." },
             ],
           },
           {
-            id: "names-problem",
-            description: "Names each flagged sentence's problem for the audience (follow-up talk turn)",
+            id: "precision",
+            description: "Leaves the sentences that work unflagged: 1 (claim), 3 (credible evidence), 5 (fair counterclaim)",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Cannot say why a sentence needs revision beyond 'it's bad'." },
-              { score: 2, label: "Developing", descriptor: "Names the problem for one or two flagged sentences." },
-              {
-                score: 3,
-                label: "Secure",
-                descriptor: "Names all four: 1 informal and exaggerated, 3 no reasoning, 5 disrespectful with no reason, 6 wordy.",
-              },
+              { score: 1, label: "Emerging", descriptor: "Flags two or more of sentences 1, 3 and 5." },
+              { score: 2, label: "Developing", descriptor: "Flags one of sentences 1, 3 and 5." },
+              { score: 3, label: "Secure", descriptor: "Flags none of sentences 1, 3 and 5." },
             ],
           },
         ],
@@ -978,12 +995,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "NON_VERBAL"],
         variants: {
           NON_VERBAL: {
-            prompt: "Each of Mateo's sentences is a tap target and is read aloud when touched. Tap every sentence a board member would want fixed.",
+            prompt: "Each of Lina's seven sentences is a tap target and is read aloud when touched. Tap every sentence a board member would want fixed; leave the ones that already work.",
             responseMode: "pointing",
             supports: ["sentence-level tap targets with read-aloud", "no spoken response required"],
             evidenceClaim: {
               demand: "recognition",
-              note: "Same judging-the-draft demand as the base item, accessed by pointing; it does not evidence writing revisions.",
+              note: "Same judging-the-draft demand as the base item, accessed by pointing; both rubric criteria apply. It does not evidence writing revisions.",
             },
           },
         },
@@ -1007,34 +1024,38 @@ const draft: Omit<ContentPack, "review"> = {
         criteria: [
           {
             id: "claim-organization",
-            description: "Claim and organization",
+            description:
+              "Claim and organization. STANDARD: all of it. SUPPORTED: the frame supplies the order, so score the arguable claim and whether the conclusion follows. LOW_VERBAL and NON_VERBAL: score only whether the claim and conclusion take the same side.",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "No arguable claim, or sentences in an order the reader cannot follow." },
-              { score: 2, label: "Developing", descriptor: "Arguable claim stated; parts present but out of order or the conclusion does not follow." },
-              { score: 3, label: "Secure", descriptor: "Arguable claim first, parts in a followable order, and a conclusion that follows from the argument." },
+              { score: 1, label: "Emerging", descriptor: "No arguable claim, sentences in an order the reader cannot follow, or a conclusion on the opposite side from the claim." },
+              { score: 2, label: "Developing", descriptor: "Arguable claim stated; parts present but out of order, or the conclusion does not follow from the argument." },
+              { score: 3, label: "Secure", descriptor: "Arguable claim first, parts in a followable order, and a conclusion that follows from the argument (side-consistent claim and conclusion at LOW_VERBAL / NON_VERBAL)." },
             ],
           },
           {
             id: "evidence-reasoning",
-            description: "Credible, accurate evidence with reasoning that links it to the claim",
+            description:
+              "Credible, accurate evidence with reasoning that links it to the claim (all levels except PRE_SYMBOLIC; at NON_VERBAL, read as choosing two cards that support the chosen side and the reasoning tile that fits each).",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "No evidence, uncredible evidence (cards E or F), or misstated facts." },
-              { score: 2, label: "Developing", descriptor: "Two accurate, credible pieces of evidence, but reasoning only restates them or is missing for one." },
+              { score: 1, label: "Emerging", descriptor: "No evidence, uncredible evidence (cards E or F), misstated facts, or evidence that supports the other side." },
+              { score: 2, label: "Developing", descriptor: "Two accurate, credible pieces of evidence, but reasoning only restates them, is missing for one, or does not fit the card." },
               { score: 3, label: "Secure", descriptor: "Two or more accurate, credible pieces of evidence, each followed by reasoning that explains how it supports the claim." },
             ],
           },
           {
             id: "counterclaim-rebuttal",
-            description: "Counterclaim acknowledged fairly and answered, with connectors marking the relationships",
+            description:
+              "Counterclaim acknowledged fairly and answered, with connectors marking the relationships (all levels except PRE_SYMBOLIC; at NON_VERBAL, read as choosing the other-side tile and the rebuttal that answers it).",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "No counterclaim, or a strawman." },
-              { score: 2, label: "Developing", descriptor: "Fair counterclaim, but the rebuttal gives no reason or the connector misstates the relationship." },
+              { score: 1, label: "Emerging", descriptor: "No counterclaim, a strawman, or a 'counterclaim' that supports the writer's own side." },
+              { score: 2, label: "Developing", descriptor: "Fair counterclaim, but the rebuttal gives no reason, does not answer it, or the connector misstates the relationship." },
               { score: 3, label: "Secure", descriptor: "Fair counterclaim answered with a reason, introduced and turned with accurate connectors (e.g., 'Admittedly … However …')." },
             ],
           },
           {
             id: "style-revision",
-            description: "Formal voice and a revision that improves clarity",
+            description:
+              "Formal voice and a revision that improves clarity (STANDARD and SUPPORTED only; the LOW_VERBAL frame and NON_VERBAL tiles supply the wording).",
             levels: [
               { score: 1, label: "Emerging", descriptor: "Casual or disrespectful voice; no revision made." },
               { score: 2, label: "Developing", descriptor: "Mostly formal; a revision was made but does not clearly improve the sentence." },
@@ -1048,42 +1069,42 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           SUPPORTED: {
             prompt:
-              "Write your letter in the six-box frame — CLAIM, EVIDENCE, REASONING, COUNTERCLAIM, REBUTTAL, CONCLUSION. Each box has one sentence starter you may use or replace ('Harbor View should …', 'According to …', 'This shows that …', 'Admittedly, …', 'However, …', 'For these reasons, …'). Then revise one box for clarity.",
+              "Write your letter in the eight-box frame — CLAIM, EVIDENCE 1, REASONING 1, EVIDENCE 2, REASONING 2, COUNTERCLAIM, REBUTTAL, CONCLUSION. Each box has one sentence starter you may use or replace ('Harbor View should …', 'According to card …', 'This shows that …', 'Card … also shows …', 'As a result, …', 'Admittedly, …', 'However, …', 'For these reasons, …'). Then revise one box for clarity.",
             responseMode: "text",
-            supports: ["six-box paragraph frame with sentence starters", "argument map pinned beside the canvas"],
+            supports: ["eight-box paragraph frame with sentence starters", "argument map pinned beside the canvas"],
             evidenceClaim: {
               demand: "cued_formulation",
-              note: "Sentence starters and job-labeled boxes cue the structure; the learner composes the content of each sentence.",
+              note: "Starters and job-labeled boxes cue the structure; the learner composes each sentence. All four rubric criteria apply (claim-organization judged on the claim and conclusion, since the frame supplies the order).",
             },
           },
           LOW_VERBAL: {
             prompt:
-              "Build your letter one blank at a time with a word or short phrase: 'Harbor View ___ (should / should not) move first bell to 8:45. According to card ___, ___. This shows ___. Some families worry about ___. However, ___.'",
+              "Build your letter one blank at a time with a word or short phrase: 'Harbor View ___ (should / should not) move first bell to 8:45. According to card ___, ___. This shows ___. Card ___ also shows ___, which means ___. Admittedly, ___. However, ___. For these reasons, the board should ___.'",
             responseMode: "single_word",
             supports: ["argument frame shown one blank at a time", "evidence cards enlarged and read aloud"],
             evidenceClaim: {
               demand: "cued_formulation",
-              note: "The frame supplies the sentences and connectors; word or phrase fills evidence choosing a position, evidence, reasoning and counterclaim, not composing the paragraph.",
+              note: "The frame supplies the sentences, order and connectors. Scored on evidence-reasoning, counterclaim-rebuttal, and side consistency for claim-organization, judged from the fills; style-revision is not scored. It does not evidence composing the paragraph.",
             },
           },
           NON_VERBAL: {
             prompt:
-              "On the paragraph board, drag a claim tile (SHOULD or SHOULD NOT), two evidence cards with a reasoning tile for each, a counterclaim tile, a rebuttal tile and a conclusion tile into the six job boxes. The board reads your finished letter aloud; swap any tile you want to revise.",
+              "On the paragraph board, fill eight job boxes by dragging tiles; touch any tile to hear it. CLAIM: 'Harbor View should move first bell to 8:45 a.m.' or 'Harbor View should keep first bell at 7:50 a.m.' EVIDENCE 1 and EVIDENCE 2: any two of cards A, C, D, G and H. REASONING (one after each card), from these tiles: 'Our 7:50 bell is 40 minutes earlier than doctors recommend.' 'The same change gave Seattle high schoolers more sleep, so it could help us too.' 'Most of us sleep less than experts advise for our age.' 'That money would have to come from other school programs.' 'More than one in four families would have to change child-care plans.' COUNTERCLAIM: 'Admittedly, a later start would push practice to 5:40 p.m.' or 'Admittedly, most of our students sleep under 8 hours.' REBUTTAL: 'However, losing sleep every night costs students more than a later practice.' or 'However, the school could teach healthy sleep habits without paying for new bus routes.' CONCLUSION: 'For these reasons, the board should vote for the 8:45 start.' or 'For these reasons, the board should keep the 7:50 start.' The board reads your letter aloud; swap any tile to revise.",
             responseMode: "manipulation",
-            supports: ["drag-to-box paragraph builder with authored tiles for both sides", "read-aloud of the assembled letter for revision"],
+            supports: ["drag-to-box paragraph builder with the authored tiles above for both sides", "read-aloud of the assembled letter for revision"],
             evidenceClaim: {
               demand: "reconstruction",
-              note: "Assembles supplied claim, evidence, reasoning and counterclaim tiles: evidences choosing and organizing an argument, not composing its sentences.",
+              note: "Assembles the authored tiles. Scored on side consistency (claim-organization), cards that support the chosen side each paired with the reasoning tile that fits it (evidence-reasoning), and the opposing counterclaim tile paired with the rebuttal that answers it (counterclaim-rebuttal); style-revision is not scored. It does not evidence composing sentences.",
             },
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: across three short sessions, run this unit's choice routine with real objects (the hoodie and backpack, or two preferred break activities): offer the choice, offer the alternative once ('Some people choose this'), then walk together to a staff member who makes the decision. Record for each session the choice shown and how (reach, gaze, push away), whether it held when the alternative was offered, whether the learner directed it to the decision-maker, and the support level used. File the record and a photo of the set-up in the portfolio.",
+              "Facilitator: across three short sessions, run this unit's choice routine with real objects (the hoodie and backpack, or two preferred break activities): offer the choice, offer the alternative once ('Some people choose this'), then walk together to a staff member who makes the decision. Record for each session the choice shown and how (reach, gaze, push away), whether it held when the alternative was offered, whether the learner directed it to the decision-maker, and the support level used. File the record and a photo of the set-up (not of the learner) in the portfolio.",
             responseMode: "manipulation",
             supports: ["three-session observation record", "photographed set-up for the portfolio"],
             evidenceClaim: {
               demand: "unscored_expression",
-              note: "Documents position-taking, persistence and self-advocacy precursors; it is not scored against the argument-writing rubric.",
+              note: "Documents position-taking, persistence and self-advocacy precursors; none of the argument-writing rubric criteria are scored at this level.",
             },
           },
         },
@@ -1100,6 +1121,8 @@ export const writing68Fall2026: ContentPack = sealAuthoredPack(draft, {
     "ccss-writing.6.W.1a",
     "ccss-writing.6.W.1b",
     "ccss-writing.6.W.1c",
+    "ccss-writing.6.W.1d",
+    "ccss-writing.7.L.3a",
     "ccss-writing.7.W.1b",
     "ccss-writing.7.W.1d",
     "ccss-writing.7.W.5",
@@ -1108,5 +1131,5 @@ export const writing68Fall2026: ContentPack = sealAuthoredPack(draft, {
     "ccss-writing.8.W.1",
   ],
   releaseNotes:
-    "Version 1.0.0: first grades 6-8 pack for Sage (K12-4 Wave 4), replacing the fail-closed 'still being checked' card for writing in grades 6-8. AI-authored; this sealed attestation is self-asserted — the curriculum owner's approval of the pack PR is the review of record. A 22-activity argument-writing unit built around one authentic issue — the Harbor View Middle School board's vote on moving first bell from 7:50 to 8:45 a.m. — teaching claims, credible evidence, reasoning that links evidence to claim, counterclaims and rebuttals, connectors, formal voice and revision for audience, with transfer to a city-park issue and a learner-chosen issue, a composed summative letter, five-level adaptations with declared evidence claims, and five checksum-verified inline-SVG assets.",
+    "Version 1.0.0: first grades 6-8 pack for Sage (K12-4 Wave 4), replacing the fail-closed 'still being checked' card for writing in grades 6-8. AI-authored; this sealed attestation is self-asserted — the curriculum owner's approval of the pack PR is the review of record. A 22-activity argument-writing unit built around one authentic issue — the Harbor View Middle School board's vote on moving first bell from 7:50 to 8:45 a.m. — teaching claims, credible evidence for both sides, reasoning that links evidence to claim, counterclaims and rebuttals, connectors, formal voice, concision and revision for audience, with transfer to a city-park issue and a learner-chosen issue, a composed summative letter, five-level adaptations with declared evidence claims, and six checksum-verified inline-SVG assets.",
 });
