@@ -51,6 +51,7 @@ import { worldLanguagesNoviceLowFall2026 } from "./world-languages-novice-low-fa
 import { peHealth68Fall2026 } from "./pe-health-6-8-fall-2026.js";
 import { geography68Fall2026 } from "./geography-6-8-fall-2026.js";
 import { coding68Fall2026 } from "./coding-6-8-fall-2026.js";
+import { socialStudies68Fall2026 } from "./social-studies-6-8-fall-2026.js";
 
 export {
   mathKFall2026,
@@ -101,6 +102,7 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [peHealth68Fall2026.id]: peHealth68Fall2026,
   [geography68Fall2026.id]: geography68Fall2026,
   [coding68Fall2026.id]: coding68Fall2026,
+  [socialStudies68Fall2026.id]: socialStudies68Fall2026,
 };
 
 

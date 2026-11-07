@@ -502,28 +502,31 @@
     {
       "tutorKey": "chrono",
       "bandGroup": "6-8",
-      "status": "missing",
+      "status": "covered",
       "grades": [
         {
           "gradeBand": "6",
-          "packIds": [],
+          "packIds": [
+            "social-studies-6-8-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "7",
-          "packIds": [],
+          "packIds": [
+            "social-studies-6-8-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "8",
-          "packIds": [],
+          "packIds": [
+            "social-studies-6-8-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
-      "skillGraphRefs": [
-        "c3-social-studies-3-8",
-        "k12w1-social-studies-k-8"
-      ],
+      "skillGraphRefs": [],
       "graphFirstSubjects": []
     },
     {
