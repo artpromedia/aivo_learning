@@ -33,6 +33,7 @@ export const peHealthTutor: TutorDefinition = defineTutor({
     "shape-pe-health-3-12",
     "pe-health-k12-depth",
     "k12w2-physical-education-k-8",
+    "k12w2-physical-education-9-12",
   ],
   defaultContentPackRefs: [
     "pe-health-k-fall-2026",

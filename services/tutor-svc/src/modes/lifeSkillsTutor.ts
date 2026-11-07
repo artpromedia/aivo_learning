@@ -38,6 +38,7 @@ export const lifeSkillsTutor: TutorDefinition = defineTutor({
     "cec-life-skills-9-12",
     "k12w2-life-k-8",
     "k12w2-executive-function-k-8",
+    "k12w2-executive-function-9-12",
   ],
   defaultContentPackRefs: [
     "life-skills-k-fall-2026",

@@ -12,4 +12,23 @@ cleanup() {
 }
 
 trap cleanup EXIT
-tsx --test "$@"
+
+parallel_tests=()
+explainer_tests=()
+for test_file in "$@"; do
+  if [[ "$test_file" == tests/lesson-explainer.test.ts ]]; then
+    explainer_tests+=("$test_file")
+  else
+    parallel_tests+=("$test_file")
+  fi
+done
+
+status=0
+if ((${#explainer_tests[@]})); then
+  # This suite retires a globally shared explainer asset while other suites use it.
+  tsx --test "${explainer_tests[@]}" || status=$?
+fi
+if ((${#parallel_tests[@]})) || (($# == 0)); then
+  tsx --test "${parallel_tests[@]}" || { result=$?; ((status != 0)) || status=$result; }
+fi
+exit "$status"

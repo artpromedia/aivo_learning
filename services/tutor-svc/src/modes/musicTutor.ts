@@ -34,6 +34,7 @@ export const musicTutor: TutorDefinition = defineTutor({
     "ncas-music-9-12",
     "music-k12-depth",
     "k12w2-music-k-8",
+    "k12w2-music-9-12",
   ],
   defaultContentPackRefs: [
     "music-k-fall-2026",

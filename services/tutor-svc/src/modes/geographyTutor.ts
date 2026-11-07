@@ -34,6 +34,7 @@ export const geographyTutor: TutorDefinition = defineTutor({
     "ncge-geography-3-12",
     "geography-k12-depth",
     "k12w2-geography-k-8",
+    "k12w2-geography-9-12",
   ],
   defaultContentPackRefs: [
     "geography-k-fall-2026",

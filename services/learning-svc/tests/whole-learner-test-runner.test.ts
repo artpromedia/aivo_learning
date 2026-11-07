@@ -39,3 +39,29 @@ for (const [testStatus, cleanupStatus, expectedStatus] of [
     }
   });
 }
+
+for (const explainerStatus of [0, 17]) {
+  test(`the explainer suite runs separately (status ${explainerStatus})`, () => {
+    const dir = mkdtempSync(join(tmpdir(), "learning-test-runner-"));
+    try {
+      const log = join(dir, "calls");
+      writeFileSync(join(dir, "tsx"), '#!/bin/sh\nprintf "test:%s\\n" "$*" >> "$CALL_LOG"\n[ "$2" != "tests/lesson-explainer.test.ts" ] || exit "$EXPLAINER_STATUS"\n', { mode: 0o755 });
+      writeFileSync(join(dir, "pnpm"), '#!/bin/sh\nprintf "cleanup:%s\\n" "$*" >> "$CALL_LOG"\n', { mode: 0o755 });
+      const result = spawnSync("bash", [
+        resolve("tests/run-tests.sh"), "tests/other.test.ts", "tests/lesson-explainer.test.ts",
+      ], {
+        env: { ...process.env, PATH: `${dir}${delimiter}${process.env.PATH ?? ""}`, CALL_LOG: log, EXPLAINER_STATUS: String(explainerStatus) },
+        encoding: "utf8",
+      });
+      assert.ifError(result.error);
+      assert.equal(result.status, explainerStatus, result.stderr);
+      assert.deepEqual(readFileSync(log, "utf8").trim().split("\n"), [
+        "test:--test tests/lesson-explainer.test.ts",
+        "test:--test tests/other.test.ts",
+        "cleanup:exec tsx tests/helpers/cleanup-whole-learner-policy-seed.ts",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
