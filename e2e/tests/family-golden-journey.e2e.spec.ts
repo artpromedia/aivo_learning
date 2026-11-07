@@ -181,6 +181,27 @@ function wrongChoice(item: any, answerKey: string): string {
  * boost. Answer keys come from the server-held bank via the sidecar; the
  * WIRE never exposes them (that is the point of reading them out-of-band).
  */
+/**
+ * Guardian child-data-collection consent through the shared dgov ledger's
+ * internal upsert — the same production sync seam G1 uses. Since BD-1 (#397)
+ * baseline /start fails closed with guardian_consent_required without it.
+ */
+async function grantGuardianConsent(fam: { learnerId: string; tenantId: string; parent: { id: string } }): Promise<void> {
+  const consent = await http("POST", `${stack.dgovUrl}/api/data-governance/internal/consents`, {
+    serviceToken: INTERNAL_SERVICE_TOKEN,
+    body: {
+      subjectId: fam.learnerId,
+      consentTypes: ["child_data_collection"],
+      granted: true,
+      tenantId: fam.tenantId,
+      actorId: fam.parent.id,
+      actorRole: "parent",
+      source: "golden_journey_onboarding",
+    },
+  });
+  expect([200, 201], JSON.stringify(consent.json)).toContain(consent.status);
+}
+
 async function runDeterministicBaseline(
   learnerId: string,
   token: string,
@@ -693,6 +714,8 @@ test.describe("family adaptive-learning golden journey — real services", () =>
 
   test("G5: duplicate baseline finalize replays idempotently", async () => {
     const fam = await newFamily("6");
+    // Consent is a precondition here, not the subject (G1 covers it).
+    await grantGuardianConsent(fam);
     await submitParentAssessment(fam.learnerId, fam.parentToken);
     const keys = await bankAnswerKeys();
     const run = await runDeterministicBaseline(fam.learnerId, fam.parentToken, keys);
@@ -707,6 +730,8 @@ test.describe("family adaptive-learning golden journey — real services", () =>
 
   test("G6: a superseded revision cannot be acknowledged (typed 409 with the current identity)", async () => {
     const fam = await newFamily("6");
+    // Consent is a precondition here, not the subject (G1 covers it).
+    await grantGuardianConsent(fam);
     await submitParentAssessment(fam.learnerId, fam.parentToken);
     const keys = await bankAnswerKeys();
     const run = await runDeterministicBaseline(fam.learnerId, fam.parentToken, keys);
