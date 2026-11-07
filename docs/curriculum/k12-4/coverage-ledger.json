@@ -200,30 +200,34 @@
     {
       "tutorKey": "sage",
       "bandGroup": "3-5",
-      "status": "missing",
+      "status": "covered",
       "grades": [
         {
           "gradeBand": "3",
-          "packIds": [],
+          "packIds": [
+            "ela-3-5-fall-2026",
+            "writing-3-5-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "4",
-          "packIds": [],
+          "packIds": [
+            "ela-3-5-fall-2026",
+            "writing-3-5-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "5",
-          "packIds": [],
+          "packIds": [
+            "ela-3-5-fall-2026",
+            "writing-3-5-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
-      "skillGraphRefs": [
-        "ccss-ela-1-8",
-        "ccss-writing-k-8",
-        "k12w1-reading-k-8",
-        "k12w1-writing-k-8"
-      ],
+      "skillGraphRefs": [],
       "graphFirstSubjects": []
     },
     {

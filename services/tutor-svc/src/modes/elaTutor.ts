@@ -36,8 +36,17 @@ export const elaTutor: TutorDefinition = defineTutor({
     "ccss-writing-k-8",
     "ccss-ela-9-12",
     "ccss-writing-9-12",
+    "k12w1-reading-k-8",
+    "k12w1-writing-k-8",
   ],
-  defaultContentPackRefs: ["ela-k-fall-2026", "ela-1-fall-2026", "ela-2-fall-2026", "writing-k-fall-2026"],
+  defaultContentPackRefs: [
+    "ela-k-fall-2026",
+    "ela-1-fall-2026",
+    "ela-2-fall-2026",
+    "writing-k-fall-2026",
+    "ela-3-5-fall-2026",
+    "writing-3-5-fall-2026",
+  ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
   // covers it — machine-checked by `pnpm curriculum:coverage`. K-8 rides
