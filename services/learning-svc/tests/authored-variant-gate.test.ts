@@ -359,14 +359,17 @@ test("certified variant is selected for below-target reading demand and served a
 // ---------------------------------------------------------------------------
 
 test("missing certified variant + measured breach → content_variant_unavailable, one queued request, no session", { skip: SKIP }, async () => {
-  await cleanMatrixKey("sage", "ELA.3.R.7");
+  await cleanMatrixKey("sage", "ELA.3.R.1");
 
-  // sage's default template measures well above a grade-2 demand + 1.5
-  // tolerance — assert that premise so the fixture can never rot silently.
-  const defaultTemplate = getTemplateById("sage.words-and-their-meanings.v1");
-  assert.ok(defaultTemplate);
-  const defaultFk = fleschKincaidGrade(extractProseFromLesson(defaultTemplate!.lesson));
-  assert.ok(defaultFk > 3.5, `fixture premise: sage default FK ${defaultFk} breaches 2 + 1.5`);
+  // The lesson the grade-4 walk serves: since skill-sequencer/4's
+  // authored-lesson preference the walk lands on a skill sage's authored
+  // reading-for-meaning template binds (ELA.3.R.1), not the unbound default.
+  // It measures well above a grade-2 demand + 1.5 tolerance — assert that
+  // premise so the fixture can never rot silently.
+  const servedTemplate = getTemplateById("sage.reading-for-meaning.v1");
+  assert.ok(servedTemplate);
+  const servedFk = fleschKincaidGrade(extractProseFromLesson(servedTemplate!.lesson));
+  assert.ok(servedFk > 3.5, `fixture premise: sage served FK ${servedFk} breaches 2 + 1.5`);
 
   // Grade-4 learner, delivered ON grade — ONLY the approved revision's
   // readingAccessLevel pulls the demand below target, proving the profile
@@ -382,7 +385,7 @@ test("missing certified variant + measured breach → content_variant_unavailabl
   assert.equal(first.body.status, "content_variant_unavailable");
   assert.equal(first.body.state, "content_variant_preparing");
   assert.equal(first.body.tutorSlug, "sage");
-  assert.equal(first.body.skillCode, "ELA.3.R.7");
+  assert.equal(first.body.skillCode, "ELA.3.R.1");
   assert.equal(first.body.targetGrade, "4", "the curriculum target is reported, never lowered");
   assert.equal(first.body.readingDemand, "2");
   assert.ok(first.body.measuredReadability > 3.5);
@@ -397,7 +400,7 @@ test("missing certified variant + measured breach → content_variant_unavailabl
   const openRows = async () =>
     db.select().from(contentVariantRequests).where(and(
       eq(contentVariantRequests.tutorSlug, "sage"),
-      eq(contentVariantRequests.skillCode, "ELA.3.R.7"),
+      eq(contentVariantRequests.skillCode, "ELA.3.R.1"),
       eq(contentVariantRequests.targetGrade, "4"),
       eq(contentVariantRequests.readingDemandBand, "2"),
       inArray(contentVariantRequests.status, ["queued", "generating", "review"]),

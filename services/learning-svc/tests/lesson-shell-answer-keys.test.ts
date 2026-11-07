@@ -46,6 +46,7 @@ import {
 } from "@aivo/lesson-shell";
 
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import { authoredLessonPreference, decideNextSkill, graphsForSubject } from "../src/services/skill-sequencer.js";
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 let app: any;
@@ -446,6 +447,52 @@ async function seedRecentCompleted(fam: Family, tutor: TutorKey, templateIds: st
   }
 }
 
+/**
+ * skill-sequencer/4 (owner decision 2026-11-06): under authored-only serving
+ * the generic walk prefers skills an authored lesson teaches (target or
+ * bridge), which binds grade-4 Nova objective-first (4.NF.B.3 bridges to the
+ * 3.NF.A.1 fraction lessons). The band-interface routes below exercise the
+ * BAND HEURISTIC, so the fixture records current mastery of every skill the
+ * preference would pick in the learner's window — computed from the
+ * sequencer itself, never hand-listed — and the walk lands on an unauthored
+ * target exactly as before the preference. The evidence rows are OLDER than
+ * the recency-steering rows, so the 3-session recency window is unchanged.
+ */
+async function masterAuthoredPreferredSkills(fam: Family, tutor: TutorKey, subject: string, grade: string) {
+  const prefer = authoredLessonPreference(tutor);
+  const byId = new Map(graphsForSubject(subject).flatMap((g) => g.skills.map((sk) => [sk.id, sk] as const)));
+  const mastered = new Set<string>();
+  for (let i = 0; i < 40; i++) {
+    const pick = decideNextSkill({ subject, deliveryLevel: grade, gradeTarget: grade, masteredSkillIds: mastered, preferSkill: prefer }).selected;
+    const skill = pick ? byId.get(pick.skillId) : undefined;
+    if (!skill || prefer(skill) === null) break;
+    mastered.add(skill.id);
+  }
+  const settled = decideNextSkill({ subject, deliveryLevel: grade, gradeTarget: grade, masteredSkillIds: mastered, preferSkill: prefer }).selected;
+  assert.ok(settled && prefer(byId.get(settled.skillId)!) === null, `${tutor}@${grade}: walk settles on an unauthored target`);
+  if (mastered.size === 0) return;
+  const { lessonSessions } = await import("@aivo/db");
+  const masteryAfter = Object.fromEntries([...mastered].map((id) => [id, 95]));
+  // masteryMinObservations = 2: two observations, days old (fresh), older
+  // than every recency-steering row.
+  for (const daysAgo of [2, 1]) {
+    const completedAt = new Date(Date.now() - daysAgo * 86_400_000);
+    await db.insert(lessonSessions).values({
+      tenantId: fam.tenantId,
+      learnerId: fam.learnerId,
+      tutorSku: TUTOR_KEY_TO_SKU[tutor],
+      subject: "seeded",
+      status: "COMPLETED",
+      contentType: "LESSON",
+      startedAt: new Date(completedAt.getTime() - 600_000),
+      completedAt,
+      durationSeconds: 600,
+      masteryAfter,
+      sessionData: { lessonShell: { templateId: "seed-mastery-evidence", lesson: { skillCode: "seed-mastery" }, state: {} } },
+    } as any);
+  }
+}
+
 interface SceneRoute {
   kind: SceneAnswer["kind"];
   tutor: TutorKey;
@@ -488,6 +535,7 @@ async function prepareSceneRoute(route: SceneRoute) {
   const authoredStep = target.lesson.steps.find((s) => s.scene?.answer.kind === route.kind);
   assert.ok(authoredStep?.scene, `${target.id}: authored ${route.kind} scene`);
   const fam = await seedFamily({ ...route.band, accommodations: route.accommodations, grade: route.grade });
+  if (route.tutor === "nova" && route.grade === "4") await masterAuthoredPreferredSkills(fam, route.tutor, "math", route.grade);
   await seedRecentCompleted(fam, route.tutor, skip);
   const prep = await prepare(fam, { tutorSlug: route.tutor });
   assert.equal(prep.body.status, "ready", `${route.tutor}/${route.kind}: ${JSON.stringify(prep.body)}`);

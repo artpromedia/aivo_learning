@@ -79,10 +79,12 @@ after(async () => { if (SKIP) return; await app?.close?.(); if (db && closeDb) a
 
 test("C1: an unbound serve's goal card names the served lesson's own objective, kind practice", { skip: SKIP }, async () => {
   // BX01 made grade-3 Nova a BOUND serve (comparing-fractions declares
-  // ccss-math.3.NF.A.1, the planner's first grade-3 target), so the unbound
-  // fixture moves to grade 4: the target there (4.NBT.B.4) has no authored
-  // lesson, and the band guard still serves 3-5 content as honest practice.
-  const fam = await seedFamily("4");
+  // ccss-math.3.NF.A.1), and skill-sequencer/4's authored-lesson preference
+  // (owner decision 2026-11-06) now also binds grade 4 (right-angles,
+  // 4.MD.C.5). The unbound fixture moves to grade 2, where no Nova authored
+  // lesson teaches an eligible skill or its prerequisite, so the band guard
+  // serves in-band content as honest practice.
+  const fam = await seedFamily("2");
   const res = await prepare(fam, { tutorSlug: "nova", startFresh: true });
   assert.equal(res.body.status, "ready", JSON.stringify(res.body).slice(0, 400));
   assert.equal(res.body.lessonGoal?.kind, "practice");

@@ -198,8 +198,11 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
           deliveryLevel: deliveryBand,
           gradeTarget,
           masteredSkillIds: input.masteredSkillIds,
-          // Same authored-lesson preference as the lesson planner.
-          preferSkill: authoredLessonPreference(input.tutorSlug),
+          // Same authored-lesson preference as the lesson planner: only when
+          // no lesson can be generated for an unauthored skill.
+          ...(input.scriptMode === "authored_only"
+            ? { preferSkill: authoredLessonPreference(input.tutorSlug) }
+            : {}),
         })
       : null;
   const target = decision?.selected ?? null;
