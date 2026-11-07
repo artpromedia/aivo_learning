@@ -810,6 +810,14 @@ jobs:
           # next build of apps/web exceeds Node's default ~2 GB old space.
           NODE_OPTIONS: --max-old-space-size=4096
 
+      # The e2e package pins @playwright/test; install it FIRST so the browser
+      # below is the build that pinned version launches. Without it `npx`
+      # fetched the newest playwright (1.65.0) and its headless shell, and the
+      # pinned 1.63.0 then found no executable (chromium_headless_shell-1243).
+      - name: Install E2E deps (standalone package)
+        working-directory: e2e
+        run: npm install --no-audit --no-fund
+
       - name: Install Playwright Chromium
         working-directory: e2e
         run: npx playwright install --with-deps chromium
