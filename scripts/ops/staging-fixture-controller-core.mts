@@ -949,7 +949,9 @@ export interface ControllerApi {
     baselineReadiness?(
       session: Session,
       learnerId: string,
-    ): Promise<{ status: string; canStart: boolean }>;
+    ): Promise<{ status: string; canStart: boolean; blockerCodes: string[] }>;
+    /** POST /api/compliance/consent — only for the namespace-verified synthetic handoff learner. */
+    grantBaselineConsent?(session: Session, learnerId: string): Promise<void>;
     /** PATCH /api/assessments/:learnerId/:section — ordinary parent assessment write. */
     saveAssessmentSection?(
       session: Session,
@@ -3245,6 +3247,12 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             if (!api.family.saveAssessmentSection || !api.family.submitAssessment) {
               throw new Error("ordinary parent assessment PATCH/submit routes are not wired");
             }
+            if (lastReadiness.blockerCodes.includes("required_guardian_consent")) {
+              if (!api.family.grantBaselineConsent) {
+                throw new Error("ordinary guardian consent route is not wired");
+              }
+              await api.family.grantBaselineConsent(session, learner.id);
+            }
             await api.family.saveAssessmentSection(session, learner.id, "communicationMode", { mode: "verbal" });
             await api.family.saveAssessmentSection(session, learner.id, "deviceInteraction", { mode: "independent" });
             await api.family.saveAssessmentSection(session, learner.id, "responseMethod", { method: "touch_select" });
@@ -3268,10 +3276,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             }
           }
           const ready = isStartable(lastReadiness);
+          const readinessDetail = `status=${lastReadiness.status} canStart=${lastReadiness.canStart} blockers=[${lastReadiness.blockerCodes.join(",")}]`;
           postcondition(
             "baseline-handoff.readiness",
             ready,
-            `canonical readiness status=${lastReadiness.status} canStart=${lastReadiness.canStart}`,
+            `canonical readiness ${readinessDetail}`,
           );
           if (!ready) {
             const readinessFailure = !convergesMutable
@@ -3282,7 +3291,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             put(
               "learner.baseline_handoff",
               action,
-              failedV(`canonical baseline readiness ${readinessFailure}; last status=${lastReadiness.status} canStart=${lastReadiness.canStart}`),
+              failedV(`canonical baseline readiness ${readinessFailure}; last ${readinessDetail}`),
               { learnerId: learner.id, learnerName: display },
               { setupNeeded: true, baselineEvidence: false, pinConfigured: true },
             );

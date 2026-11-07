@@ -906,18 +906,45 @@ export function buildLiveApi(
         const wire = r.json as {
           status?: string;
           canStart?: boolean;
-          data?: { status?: string; canStart?: boolean };
+          blockers?: unknown;
+          data?: { status?: string; canStart?: boolean; blockers?: unknown };
           error?: { code?: string };
         } | null;
         const projection = wire?.data ?? wire;
         if (
           r.status !== 200 ||
           typeof projection?.status !== "string" ||
-          typeof projection.canStart !== "boolean"
+          typeof projection.canStart !== "boolean" ||
+          !Array.isArray(projection.blockers)
         ) {
           throw new Error(`canonical baseline readiness read failed: HTTP ${r.status} ${wire?.error?.code ?? ""}`.trim());
         }
-        return { status: projection.status, canStart: projection.canStart };
+        const blockerCodes = projection.blockers.map((blocker: unknown) => {
+          if (!blocker || typeof blocker !== "object" || !("code" in blocker) ||
+              typeof blocker.code !== "string" || !blocker.code) {
+            throw new TypeError("canonical baseline readiness blocker code must be a non-empty string");
+          }
+          return blocker.code;
+        });
+        return { status: projection.status, canStart: projection.canStart, blockerCodes };
+      },
+      async grantBaselineConsent(session, learnerId) {
+        const r = await req("POST", "/api/compliance/consent", {
+          action: "grant",
+          learnerId,
+          method: "in_app_attestation",
+          scope: "ai_tutoring,data_processing",
+          evidenceRef: "staging-fixture-controller:learner.baseline_handoff",
+        }, session);
+        const wire = r.json as {
+          status?: string;
+          data?: { id?: string; status?: string };
+          error?: { code?: string };
+        } | null;
+        if (r.status !== 200 || wire?.status !== "success" ||
+            typeof wire.data?.id !== "string" || !wire.data.id || wire.data.status !== "active") {
+          throw new Error(`guardian consent grant failed: HTTP ${r.status} ${wire?.error?.code ?? ""}`.trim());
+        }
       },
       async saveAssessmentSection(session, learnerId, section, answers) {
         const r = await req(

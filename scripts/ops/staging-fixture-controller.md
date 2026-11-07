@@ -101,6 +101,26 @@ the fixture and never the deployment's web convergence subset (Deploy #1095,
 run 41894826937, failed journey-evidence while the check lived inside the
 entitlement alias).
 
+### Baseline handoff readiness
+
+`learner.baseline_handoff` is a synthetic transient learner that must remain
+`setup_needed`, with no completed baseline. Under its exclusive baseline lease,
+convergence submits the parent assessment and, when canonical readiness reports
+`required_guardian_consent`, records consent through `POST /api/compliance/consent`
+as the fixture parent. The consent is labelled
+`staging-fixture-controller:learner.baseline_handoff` and never grants speech
+capture or third-party-AI scope. Ownership and the transient E2E name are verified
+before this write; no non-fixture learner is changed.
+
+The controller still requires the assessment service's readiness to become
+`ready` or `ready_optional_pending` with `canStart=true` within 60 seconds. A
+successful local consent write is not proof of canonical delivery. Timeouts
+report the final blocker codes (no member names or assessment answers); a
+remaining `required_guardian_consent` points to consent forwarding into the
+governance ledger. Verify-only runs and runs without the baseline lease never
+grant consent or submit parent evidence. Do not waive readiness or create a
+completed baseline to make this fixture pass.
+
 ## Verbs
 
 | verb | what it does | exit-code scope |

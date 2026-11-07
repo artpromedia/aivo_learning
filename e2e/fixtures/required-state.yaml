@@ -479,6 +479,7 @@ aliases:
       - per-namespace transient learner associated with parent.primary
       - no baseline row exists
       - canonical learner PIN matches learner.alpha
+      - missing guardian consent is recorded by parent.primary through the ordinary consent route for this synthetic learner only
       - parent.primary assessment is submitted with communicationMode.mode=verbal
       - parent.primary assessment is submitted with deviceInteraction.mode=independent
       - parent.primary assessment is submitted with responseMethod.method=touch_select
@@ -487,6 +488,7 @@ aliases:
       - learner id belongs to parent.primary
       - parent assessment is submitted by parent.primary with the three required values
       - canonical baseline readiness is startable
+      - guardian consent has reached the canonical governance ledger, not just the web-local consent record
       - baseline is absent
 
   notification.destination_rows:
