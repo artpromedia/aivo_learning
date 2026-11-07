@@ -11,22 +11,30 @@
  * 400 km²); the only real-world figures (Canada and Japan, transfer item) are
  * rounded public totals.
  *
- * Skills, in arc order (each builds on the one before):
+ * Skills (7), in the order the unit teaches them:
  *   1. aivo.geography.6.calculate-population-density (g6) — people ÷ area per
  *      district, and why the valley average (150/km²) describes no district.
  *   2. aivo.geography.7.interpret-choropleth (g7) — the same densities shaded
  *      in three classes; reading ranks, ties, and what a class hides.
  *   3. aivo.geography.6.classify-settlement-patterns (g6) — clustered Old
  *      Town, linear Junction, dispersed Mesa Flats, and the reason for each.
- *   4. aivo.geography.6.analyze-migration-case (g6) — newcomer accounts
- *      separated into push, pull, and barrier.
- *   5. aivo.geography.7.analyze-water-scarcity (g7) — Mesa Flats' falling
+ *   4. aivo.geography.7.analyze-water-scarcity (g7) — Mesa Flats' falling
  *      wells (supply) vs. Canyon's unconnected homes (access).
- *   6. aivo.geography.8.combine-two-layers (g8) — overlaying flat land and the
- *      water-service area to find cells where both conditions hold.
- *   7. aivo.geography.8.forecast-development-effects (g8) — forecasting two
- *      consequences of a proposed Mesa Flats development, then of a new
- *      project near the learner's own school.
+ *   5. aivo.geography.8.forecast-development-effects (g8) — the now / adds /
+ *      two-changes method, modeled on a Junction warehouse proposal.
+ *   6. aivo.geography.6.analyze-migration-case (g6) — newcomer accounts
+ *      separated into push, pull, and barrier (taught by modeled guided
+ *      practice with Amara's account).
+ *   7. aivo.geography.8.combine-two-layers (g8) — overlaying flat land and the
+ *      water-service area to find cells where both conditions hold (taught by
+ *      modeled guided practice on cell B2).
+ * Instruction items 1-5 come first, then modeled guided practice (skills 1-3, 6, 7),
+ * independent practice, a formative check per skill except forecasting,
+ * reteaches of the two formative misconceptions most likely to recur
+ * (flipped density division; push/pull read as barrier), transfer (Canada vs.
+ * Japan density; a project beside the learner's own school), and summatives
+ * (re-classed choropleth, a layered build-zone map, the Solar Village
+ * forecast on Mesa Flats).
  *
  * How levels are served: STANDARD and SUPPORTED learners work the full data
  * tables and maps (SUPPORTED with chunked steps, modeled think-alouds and
@@ -47,7 +55,7 @@ const CHOROPLETH_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300
 
 const SETTLEMENT_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 140'><g font-family='sans-serif' font-size='9' fill='#222'><rect x='2' y='20' width='96' height='100' fill='#f3efe2' stroke='#999'/><rect x='102' y='20' width='96' height='100' fill='#f3efe2' stroke='#999'/><rect x='202' y='20' width='96' height='100' fill='#f3efe2' stroke='#999'/><text x='50' y='14' text-anchor='middle' font-weight='bold'>A · Old Town</text><text x='150' y='14' text-anchor='middle' font-weight='bold'>B · Junction</text><text x='250' y='14' text-anchor='middle' font-weight='bold'>C · Mesa Flats</text><path d='M2 76 q24 -8 48 0 t48 0' stroke='#5aa0dc' stroke-width='9' fill='none'/><rect x='45' y='64' width='10' height='24' fill='#777'/><text x='6' y='34' fill='#2a6fb0'>Sorrel River</text><line x1='102' y1='72' x2='198' y2='72' stroke='#777' stroke-width='5'/><text x='106' y='114'>Highway 9</text><g fill='#8a5a2b'><rect x='30' y='48' width='7' height='7'/><rect x='40' y='44' width='7' height='7'/><rect x='52' y='46' width='7' height='7'/><rect x='62' y='50' width='7' height='7'/><rect x='35' y='56' width='7' height='7'/><rect x='58' y='58' width='7' height='7'/><rect x='32' y='90' width='7' height='7'/><rect x='44' y='94' width='7' height='7'/><rect x='56' y='90' width='7' height='7'/><rect x='66' y='94' width='7' height='7'/><rect x='50' y='102' width='7' height='7'/><rect x='108' y='60' width='7' height='7'/><rect x='122' y='60' width='7' height='7'/><rect x='136' y='60' width='7' height='7'/><rect x='150' y='60' width='7' height='7'/><rect x='164' y='60' width='7' height='7'/><rect x='178' y='60' width='7' height='7'/><rect x='108' y='78' width='7' height='7'/><rect x='122' y='78' width='7' height='7'/><rect x='136' y='78' width='7' height='7'/><rect x='150' y='78' width='7' height='7'/><rect x='164' y='78' width='7' height='7'/><rect x='178' y='78' width='7' height='7'/><rect x='212' y='34' width='7' height='7'/><rect x='268' y='30' width='7' height='7'/><rect x='238' y='66' width='7' height='7'/><rect x='282' y='72' width='7' height='7'/><rect x='216' y='96' width='7' height='7'/><rect x='264' y='100' width='7' height='7'/></g><g fill='none' stroke='#2a6fb0' stroke-width='1.5'><circle cx='224' cy='38' r='2.5'/><circle cx='280' cy='34' r='2.5'/><circle cx='250' cy='70' r='2.5'/><circle cx='293' cy='76' r='2.5'/><circle cx='228' cy='100' r='2.5'/><circle cx='276' cy='104' r='2.5'/></g><text x='150' y='134' text-anchor='middle' fill='#555'>square = building · ring = private well</text></g></svg>`;
 
-const ACCOUNTS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 196'><rect width='300' height='196' fill='#fff'/><g font-family='sans-serif' font-size='9' fill='#222'><text x='150' y='12' text-anchor='middle' font-size='10' font-weight='bold'>Newcomers to Sorrel Valley (fictional accounts)</text><rect x='4' y='18' width='292' height='56' rx='5' fill='#eef4fb' stroke='#7a9cc6'/><text x='10' y='31' font-weight='bold'>AMARA, nurse, moved from Lakeport</text><text x='10' y='44'>1 “Valley Hospital in Old Town offered me a job.”</text><text x='10' y='56'>2 “No rentals were open here for three months.”</text><text x='10' y='68'>3 “My rent went up 40% in one year.”</text><rect x='4' y='78' width='292' height='56' rx='5' fill='#f6f1e6' stroke='#b39a6b'/><text x='10' y='91' font-weight='bold'>OKAFOR-REYES FAMILY, moved from Dunmore</text><text x='10' y='104'>4 “We could not move until our house sold.”</text><text x='10' y='116'>5 “The factory where Dad worked closed.”</text><text x='10' y='128'>6 “Cousins said Highway 9 warehouses were hiring.”</text><rect x='4' y='138' width='292' height='56' rx='5' fill='#eef6ee' stroke='#7fa57f'/><text x='10' y='151' font-weight='bold'>WEN, retired teacher, moved from Harbor City</text><text x='10' y='164'>7 “My daughter and grandkids live in Riverside.”</text><text x='10' y='176'>8 “Icy winters made walking outside risky for me.”</text><text x='10' y='188'>9 “I almost stayed: the clinic had an 8-month wait.”</text></g></svg>`;
+const ACCOUNTS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 196'><rect width='320' height='196' fill='#fff'/><g font-family='sans-serif' font-size='9' fill='#222'><text x='160' y='12' text-anchor='middle' font-size='10' font-weight='bold'>Newcomers to Sorrel Valley (fictional accounts)</text><rect x='4' y='18' width='312' height='56' rx='5' fill='#eef4fb' stroke='#7a9cc6'/><text x='10' y='31' font-weight='bold'>AMARA, nurse, moved from Lakeport</text><text x='10' y='44'>1 “Valley Hospital in Old Town offered me a job.”</text><text x='10' y='56'>2 “No rentals were open here for three months.”</text><text x='10' y='68'>3 “My Lakeport rent went up 40% in one year.”</text><rect x='4' y='78' width='312' height='56' rx='5' fill='#f6f1e6' stroke='#b39a6b'/><text x='10' y='91' font-weight='bold'>OKAFOR-REYES FAMILY, moved from Dunmore</text><text x='10' y='104'>4 “We could not move until our house sold.”</text><text x='10' y='116'>5 “The factory where Dad worked closed.”</text><text x='10' y='128'>6 “Cousins said Highway 9 warehouses were hiring.”</text><rect x='4' y='138' width='312' height='56' rx='5' fill='#eef6ee' stroke='#7fa57f'/><text x='10' y='151' font-weight='bold'>WEN, retired teacher, moved from Harbor City</text><text x='10' y='164'>7 “My daughter and grandkids live in Riverside.”</text><text x='10' y='176'>8 “Icy winters made walking outside risky for me.”</text><text x='10' y='188'>9 “I almost stayed: Sorrel Valley’s clinic had an 8-month wait.”</text></g></svg>`;
 
 const WATER_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 330 178'><rect width='330' height='178' fill='#fff'/><g font-family='sans-serif' font-size='9' fill='#222'><text x='165' y='13' text-anchor='middle' font-size='10' font-weight='bold'>Sorrel Valley water by district (fictional data)</text><rect x='4' y='20' width='322' height='18' fill='#e3ebf5'/><g font-weight='bold'><text x='8' y='32'>District</text><text x='70' y='32'>Main source</text><text x='196' y='32' text-anchor='middle'>Homes on pipes</text><text x='236' y='32'>Note</text></g><text x='8' y='52'>Old Town</text><text x='70' y='52'>Sorrel Reservoir</text><text x='196' y='52' text-anchor='middle'>100%</text><text x='236' y='52'>steady</text><text x='8' y='70'>Riverside</text><text x='70' y='70'>Sorrel Reservoir</text><text x='196' y='70' text-anchor='middle'>99%</text><text x='236' y='70'>steady</text><text x='8' y='88'>Junction</text><text x='70' y='88'>Sorrel Reservoir</text><text x='196' y='88' text-anchor='middle'>96%</text><text x='236' y='88'>steady</text><rect x='4' y='94' width='322' height='25' fill='#fbeee0'/><text x='8' y='106'>Mesa Flats</text><text x='70' y='106'>private wells</text><text x='196' y='106' text-anchor='middle'>0%</text><text x='236' y='106'>well levels down</text><text x='236' y='116' font-size='8'>14 m since 2010</text><rect x='4' y='122' width='322' height='25' fill='#e6f3f1'/><text x='8' y='134'>Canyon</text><text x='70' y='134'>Sorrel River, 200 m</text><text x='196' y='134' text-anchor='middle'>58%</text><text x='236' y='134'>hookup fee</text><text x='236' y='144' font-size='8'>$6,500 per home</text><text x='8' y='160'>Ridge</text><text x='70' y='160'>spring + wells</text><text x='196' y='160' text-anchor='middle'>0%</text><text x='236' y='160'>steady</text><text x='165' y='174' text-anchor='middle' font-size='8' fill='#555'>0% on pipes in Mesa Flats and Ridge = homes use their own wells</text></g></svg>`;
 
@@ -123,7 +131,7 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-newcomer-accounts",
       kind: "inline_svg",
       src: ACCOUNTS_SVG,
-      alt: "Three fictional newcomer accounts with numbered quotes. Amara, a nurse from Lakeport: 1 Valley Hospital in Old Town offered me a job; 2 no rentals were open here for three months; 3 my rent went up 40 percent in one year. The Okafor-Reyes family from Dunmore: 4 we could not move until our house sold; 5 the factory where Dad worked closed; 6 cousins said Highway 9 warehouses were hiring. Wen, a retired teacher from Harbor City: 7 my daughter and grandkids live in Riverside; 8 icy winters made walking outside risky for me; 9 I almost stayed, the clinic had an 8-month wait.",
+      alt: "Three fictional newcomer accounts with numbered quotes. Amara, a nurse from Lakeport: 1 Valley Hospital in Old Town offered me a job; 2 no rentals were open here for three months; 3 my Lakeport rent went up 40 percent in one year. The Okafor-Reyes family from Dunmore: 4 we could not move until our house sold; 5 the factory where Dad worked closed; 6 cousins said Highway 9 warehouses were hiring. Wen, a retired teacher from Harbor City: 7 my daughter and grandkids live in Riverside; 8 icy winters made walking outside risky for me; 9 I almost stayed, Sorrel Valley’s clinic had an 8-month wait.",
     },
     {
       id: "img-water-table",
@@ -211,15 +219,15 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Three shapes: clustered, linear, dispersed. Panel B follows the highway. Say the shape word for B: linear.",
+              "Three shapes: clustered, linear, dispersed. Look at panel B and the highway. Say the shape word for B.",
             responseMode: "single_word",
             supports: ["shape-word cards under each panel", "highway in panel B highlighted"],
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: lay a length of rope across a table mat as a 'road.' Place four large wooden blocks in a row along the rope while saying 'along the road.' Hand the learner a fifth block and pause. Observe whether the learner sets it near the rope (continuing the line), elsewhere, or hands it back; note where it lands.",
+              "Facilitator: stick a wide strip of painted tape across a table mat as a 'road' (tape, not rope or cord). Place four large wooden blocks (larger than 4.5 cm) in a row along the tape while saying 'along the road.' Hand the learner a fifth block and pause. Observe whether the learner sets it next to the tape (continuing the line), elsewhere, or hands it back; note where it lands.",
             responseMode: "manipulation",
-            supports: ["rope road on a table mat with large blocks", "model-then-pause placement routine"],
+            supports: ["taped-strip road on a table mat with large blocks", "model-then-pause placement routine"],
           },
         },
       },
@@ -239,7 +247,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Mesa Flats: wells dropping — supply. Canyon: river close, no pipes — access. Point to Canyon's row and say its word: access.",
+              "Mesa Flats: wells dropping — less water, a supply problem. Canyon: river close, no pipes — an access problem. Point to Canyon's row and say its problem word.",
             responseMode: "single_word",
             supports: ["two highlighted table rows", "supply / access word cards"],
           },
@@ -254,6 +262,34 @@ const draft: Omit<ContentPack, "review"> = {
               "Facilitator: show two clear 1-liter bottles. Bottle 1 holds only a little water with the cap loose ('not much water'). Bottle 2 is full but sealed inside a clear latched box ('water is there, but you can't reach it'). Let the learner handle both. Observe which one the learner tries to open, shakes, or hands to you for help — reaching for the box shows noticing a barrier to full water.",
             responseMode: "manipulation",
             supports: ["two clear bottles and a clear latched box", "learner-led handling before naming"],
+          },
+        },
+      },
+    },
+    {
+      id: "geo-68-inst-05",
+      title: "How planners forecast a project's effects",
+      skillId: "aivo.geography.8.forecast-development-effects",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "Before the council votes on any project, it forecasts what would change. A forecast is not a guess: it starts from how the place works NOW. Worked example: a company proposes a distribution warehouse beside Highway 9 in Junction, with 500 jobs and about 300 truck trips a day. Step 1, NOW: Junction has 9,000 people on 30 km² (300 per km²), and its homes and shops line both sides of Highway 9. Step 2, WHAT THE PROJECT ADDS: jobs, trucks, one very large building. Step 3, TWO CHANGES, each tied to a place and a group: first, the roadside homes and shops along Highway 9 would see heavy truck traffic all day; second, the jobs could pull newcomers — if 1,500 more people settled in Junction, its density would rise to 10,500 ÷ 30 = 350 per km². Name who feels each change and where.",
+      difficulty: "intro",
+      assetRefs: ["img-district-table", "img-settlement-patterns"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Forecast in three steps: NOW, ADD, CHANGE. A warehouse adds trucks on Highway 9. Point to the Junction homes in panel B that would hear the trucks.",
+            responseMode: "pointing",
+            supports: ["three step cards: now, add, change", "panel B enlarged"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Three step cards light up in turn: NOW, ADD, CHANGE. Tap each card as it lights. Then tap the homes in panel B that sit beside Highway 9, where the new trucks would pass.",
+            responseMode: "pointing",
+            supports: ["step cards light up one at a time", "no spoken response required"],
           },
         },
       },
@@ -314,9 +350,9 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Old Town and Riverside share the dark shade. Their numbers pop up: 1,500 and 600. Tap the district that is MORE crowded.",
+              "Old Town and Riverside share the dark shade. Their numbers pop up: 1,500 and 600. What does the shared shade mean? Tap a card: 'same number' or 'different numbers, same range'.",
             responseMode: "pointing",
-            supports: ["density numbers appear on the map", "no spoken response required"],
+            supports: ["density numbers appear on the map", "two meaning cards tied to the answer choices"],
           },
         },
       },
@@ -367,7 +403,7 @@ const draft: Omit<ContentPack, "review"> = {
       choices: [
         { id: "q1", label: "1 Valley Hospital in Old Town offered me a job", value: "pull" },
         { id: "q2", label: "2 No rentals were open here for three months", value: "barrier" },
-        { id: "q3", label: "3 My rent went up 40% in one year", value: "push" },
+        { id: "q3", label: "3 My Lakeport rent went up 40% in one year", value: "push" },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "NON_VERBAL"],
@@ -405,9 +441,10 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
-            prompt: "B1: flat? yes. Pipes? no. Does B1 meet both? Say yes or no.",
-            responseMode: "single_word",
-            supports: ["B1 highlighted on both layers", "yes / no cards"],
+            prompt:
+              "Find B1 on both layers. Is B1 tan? Is B1 blue? Now B3: tan? blue? Tap a card: 'neither meets both', 'only B1 meets both', or 'only B3 meets both'.",
+            responseMode: "selection",
+            supports: ["B1 and B3 outlined on both layers", "three answer cards tied to the choices"],
           },
           PRE_SYMBOLIC: {
             prompt:
@@ -462,7 +499,7 @@ const draft: Omit<ContentPack, "review"> = {
         { id: "q6", label: "6 Cousins said Highway 9 warehouses were hiring", value: "pull" },
         { id: "q7", label: "7 My daughter and grandkids live in Riverside", value: "pull" },
         { id: "q8", label: "8 Icy winters made walking outside risky for me", value: "push" },
-        { id: "q9", label: "9 I almost stayed: the clinic had an 8-month wait", value: "barrier" },
+        { id: "q9", label: "9 I almost stayed: Sorrel Valley’s clinic had an 8-month wait", value: "barrier" },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "NON_VERBAL"],
@@ -512,9 +549,10 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Canyon: river is close, many homes have no pipe. Supply or access? Say one word.",
-            responseMode: "single_word",
-            supports: ["Canyon row highlighted", "supply / access word cards"],
+            prompt:
+              "Mesa Flats: wells dropping. Canyon: river close, many homes have no pipe. Tap a card: 'Mesa supply, Canyon access' or 'Mesa access, Canyon supply'.",
+            responseMode: "selection",
+            supports: ["Mesa Flats and Canyon rows highlighted", "two answer cards tied to the choices"],
           },
         },
       },
@@ -566,7 +604,7 @@ const draft: Omit<ContentPack, "review"> = {
       phase: "formative_check",
       prompt:
         "Quick check. Mesa Flats has 6,000 people on 120 km². Say its population density in people per square kilometer.",
-      expectedAnswer: "50|fifty|50 people per square kilometer|fifty people per square kilometer",
+      expectedAnswer: "50",
       difficulty: "core",
       assetRefs: ["img-district-table"],
       adaptations: {
@@ -602,9 +640,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Canyon homes: one long row beside the road. Clustered, linear, or dispersed? Say one word.",
-            responseMode: "single_word",
-            supports: ["three shape-word cards", "row sketch shown beside the prompt"],
+            prompt: "Canyon homes: 40 homes, 3 km, between a cliff and the road. Tap one card: clustered, linear, or dispersed.",
+            responseMode: "selection",
+            supports: ["three shape-word cards tied to the choices", "row sketch shown beside the prompt"],
           },
           NON_VERBAL: {
             prompt:
@@ -669,15 +707,75 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Canyon has water nearby but missing pipes. Tap the fix picture that brings a pipe to the house: pipe-to-house, bigger lake, or water truck.",
+              "Canyon's row glows: river 200 m away, 58% of homes on pipes. Which fix matches Canyon's problem? Tap one picture: pipe to the house, bigger reservoir, deeper well, or shorter showers.",
             responseMode: "selection",
-            supports: ["three fix pictures", "Canyon row stays highlighted"],
+            supports: ["four fix pictures tied to the choices", "Canyon row stays highlighted"],
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: bring back the full bottle sealed in the clear latched box. Sit with the learner and wait. If the learner reaches for, taps, or pushes the box toward you, open the latch together and hand over the bottle — that is the 'access fix.' Note the learner's request behavior and the support level needed (independent, gesture prompt, or hand-under-hand).",
+              "Facilitator: bring back the model bottle sealed in the clear latched box (a teaching model, not the learner's drink — the learner's own drink stays freely available). Model opening and closing the latch once. Then offer the closed box. If the learner reaches for, taps, or pushes the box toward you, open the latch together right away — that is the 'access fix.' Note the learner's request behavior and the support level needed (independent, gesture prompt, or hand-under-hand).",
             responseMode: "gesture",
             supports: ["clear latched box with a full bottle", "request behavior honored immediately"],
+          },
+        },
+      },
+    },
+    {
+      id: "geo-68-form-05",
+      title: "Check: what can the map alone prove?",
+      skillId: "aivo.geography.7.interpret-choropleth",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "Cover the table and use ONLY the shaded map and its legend. Every statement below is true, but only one can be proven from the map by itself. Which one?",
+      difficulty: "core",
+      assetRefs: ["img-density-choropleth"],
+      choices: [
+        { id: "junction-mesa", label: "Junction is more crowded than Mesa Flats", correct: true },
+        { id: "oldtown-riverside", label: "Old Town is more crowded than Riverside", correct: false },
+        { id: "ridge-canyon-equal", label: "Ridge and Canyon are equally crowded", correct: false },
+        { id: "junction-people", label: "Junction has more people than Ridge", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "NON_VERBAL"],
+        variants: {
+          NON_VERBAL: {
+            prompt:
+              "Only the map and legend are on screen. Tap the one pair of districts whose shades show which is more crowded.",
+            responseMode: "selection",
+            supports: ["district pairs as large tap cards", "legend stays pinned beside the map"],
+          },
+        },
+      },
+    },
+    {
+      id: "geo-68-form-06",
+      title: "Check: does cell A3 qualify?",
+      skillId: "aivo.geography.8.combine-two-layers",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "A developer tells the council: 'Cell A3 qualifies for new homes — it is already inside the water service area.' Check A3 on both layers. Is the developer right?",
+      difficulty: "core",
+      assetRefs: ["img-growth-layers"],
+      choices: [
+        {
+          id: "fails-flat",
+          label: "No — A3 has pipes but is not flat on Layer 1, so it fails one of the two conditions",
+          correct: true,
+        },
+        { id: "pipes-enough", label: "Yes — being inside the water service area is enough", correct: false },
+        { id: "neighbor-flat", label: "Yes — the cell next to it, A2, is flat land", correct: false },
+        { id: "layers-swapped", label: "No — A3 is flat but outside the water service area", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "NON_VERBAL"],
+        variants: {
+          NON_VERBAL: {
+            prompt:
+              "A3 is outlined on both layers. Tap a card for each layer: tan or not tan on Layer 1, blue or not blue on Layer 2. Then tap 'qualifies' or 'does not qualify'.",
+            responseMode: "selection",
+            supports: ["A3 outlined on both layers", "layer-by-layer tap cards"],
           },
         },
       },
@@ -690,7 +788,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "reteach",
       prompt:
-        "If your Mesa Flats answer was 0.02, or you picked Riverside as most crowded, try this picture instead. Imagine cutting Mesa Flats into 120 squares, each one kilometer on a side. Now deal its 6,000 people out evenly, like cards: each square gets 6,000 ÷ 120 = 50 people. That is why people go on top — you are sharing PEOPLE among SQUARES. Dividing 120 ÷ 6,000 instead gives 0.02 km² per person: the space each person gets, a real number but the wrong measure. Second trap: Riverside has the most people (24,000), but Old Town crams 1,500 into every square. Most people and most crowded are different questions.",
+        "If your Mesa Flats answer was 0.02 or 720,000, try this picture instead of the formula. Imagine cutting Mesa Flats into 120 squares, each one kilometer on a side. Now deal its 6,000 people out evenly, like cards: each square gets 6,000 ÷ 120 = 50 people. That is why people go on top — you are sharing PEOPLE among SQUARES. Dividing 120 ÷ 6,000 instead gives 0.02 km² per person: the space each person gets, a real number but the wrong measure. Multiplying, 6,000 × 120 = 720,000, fails a quick sense check: the whole district only has 6,000 people, so no single square could hold more than that. Before you report a density, ask: could one square really hold this many?",
       difficulty: "intro",
       assetRefs: ["img-district-table"],
       adaptations: {
@@ -718,7 +816,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "reteach",
       prompt:
-        "If Lucía's smoke or robotics team looked like the barrier, picture the move as a trip with three zones. START, the old place: pushes live here — Lucía's school closures from smoke. FINISH, the new place: pulls live here — the robotics team in Junction. THE ROAD BETWEEN, including the gate at the end: barriers live here — anything that made the trip harder, such as the moving cost. A barrier never explains WHY someone moved; it explains what nearly stopped them. Test it on Wen: icy winters (start), her daughter in Riverside (finish), and the 8-month clinic wait (the gate) — quote 9 is her barrier.",
+        "If Lucía's smoke or robotics team looked like the barrier, picture the move as a trip with three zones. START, the old place: pushes live here — Lucía's school closures from smoke. FINISH, the new place: pulls live here — the robotics team in Junction. THE ROAD BETWEEN, including the gate at the end: barriers live here — anything that made the trip harder, such as the moving cost. A barrier never explains WHY someone moved; it explains what nearly stopped them. Test it on Wen: icy winters (start), her daughter in Riverside (finish), and Sorrel Valley’s 8-month clinic wait (the gate) — quote 9 is her barrier.",
       difficulty: "intro",
       assetRefs: ["img-newcomer-accounts"],
       adaptations: {
@@ -821,15 +919,15 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Skate park opens next to school, lights on until 10. Say two things that change. One word each is fine: traffic, noise, lights.",
+              "Look at the empty lot by your school today. Say one word for how it is now. Then the skate park opens, lights on until 10 p.m. Say one word for each of two things that change.",
             responseMode: "single_word",
-            supports: ["before / after picture of the lot", "change-word cards"],
+            supports: ["before / after pictures of the lot without word labels", "one question per screen: now, change 1, change 2"],
           },
           NON_VERBAL: {
             prompt:
-              "Look at the lot before and after. On your AAC page, choose two changes: more cars, more noise, bright lights at night, more teens outside, less grass.",
+              "Look at the lot as it is today. On your AAC page, choose one symbol for how it is NOW. Then look at the after picture and choose two symbols for things that CHANGE, and one symbol for who is affected.",
             responseMode: "aac_symbol",
-            supports: ["AAC page with change symbols", "before / after picture pinned on screen"],
+            supports: ["AAC page with place, change and people symbols (including ones that do not fit)", "before / after pictures pinned on screen"],
           },
         },
       },
@@ -839,51 +937,61 @@ const draft: Omit<ContentPack, "review"> = {
       id: "geo-68-summ-01",
       title: "Redraw the class breaks",
       skillId: "aivo.geography.7.interpret-choropleth",
-      type: "multiple_choice",
+      type: "drag_drop",
       phase: "summative",
       prompt:
-        "A council member redraws the map with four classes: under 50, 50 to 299, 300 to 999, and 1,000 and over people per km². Using the densities from the table, which two districts would now SHARE a shade even though one is exactly twice as dense as the other?",
+        "A council member redraws the density map with four classes: under 50, 50 to 299, 300 to 999, and 1,000 and over people per km². Part 1: drag each district's density card into its new class box. Part 2: in one or two sentences (spoken, typed, or AAC), name the two districts that now share a shade even though one is twice as dense as the other, and say what the new map hides about them.",
       difficulty: "stretch",
       assetRefs: ["img-density-choropleth", "img-district-table"],
       choices: [
-        { id: "junction-riverside", label: "Junction and Riverside", correct: true },
-        { id: "oldtown-riverside", label: "Old Town and Riverside", correct: false },
-        { id: "ridge-canyon-tie", label: "Ridge and Canyon", correct: false },
-        { id: "mesa-ridge", label: "Mesa Flats and Ridge", correct: false },
+        { id: "old-town", label: "Old Town · 1,500 per km²", value: "1,000 and over" },
+        { id: "riverside", label: "Riverside · 600 per km²", value: "300 to 999" },
+        { id: "junction", label: "Junction · 300 per km²", value: "300 to 999" },
+        { id: "mesa-flats", label: "Mesa Flats · 50 per km²", value: "50 to 299" },
+        { id: "canyon", label: "Canyon · 30 per km²", value: "under 50" },
+        { id: "ridge", label: "Ridge · 30 per km²", value: "under 50" },
       ],
       rubric: {
         criteria: [
           {
             id: "classify-values",
-            description: "Places each district's density in the correct new class",
+            description: "Part 1: places each district's density in the correct new class",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Uses the old map's shades instead of the new breaks." },
+              {
+                score: 1,
+                label: "Emerging",
+                descriptor: "Places three or fewer cards correctly, or sorts by the old map's shades.",
+              },
               {
                 score: 2,
                 label: "Developing",
-                descriptor: "Classifies most districts correctly but misplaces a value on a class edge (50 or 300).",
+                descriptor: "Places four or five cards correctly; the miss is usually an edge value (50 or 300).",
               },
               {
                 score: 3,
                 label: "Secure",
-                descriptor: "Classifies all six districts correctly, including the edge values 50 and 300.",
+                descriptor: "Places all six cards correctly, including the edge values 50 and 300.",
               },
             ],
           },
           {
             id: "explain-hidden",
-            description: "Explains what a shared shade hides (follow-up talk or AAC turn)",
+            description: "Part 2: names the pair that shares a shade and says what the shade hides",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Says a shared shade means equal values." },
+              {
+                score: 1,
+                label: "Emerging",
+                descriptor: "Names no pair, or says a shared shade means equal values.",
+              },
               {
                 score: 2,
                 label: "Developing",
-                descriptor: "Says the values differ but cannot say by how much or why the map hides it.",
+                descriptor: "Names Junction and Riverside but does not say what is hidden, or names Ridge and Canyon (a true tie) as the hidden difference.",
               },
               {
                 score: 3,
                 label: "Secure",
-                descriptor: "States that 300 and 600 fall in one range, so the map hides a 2-to-1 difference, and contrasts this with the true Ridge–Canyon tie.",
+                descriptor: "Names Junction and Riverside and explains that 300 and 600 fall in one range, so the map hides a 2-to-1 difference.",
               },
             ],
           },
@@ -894,9 +1002,9 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "The new legend has four shades. Drag each district's density card (1,500, 600, 300, 50, 30, 30) into its new class box. Then tap the two districts that share a box but are NOT equal.",
+              "The new legend has four class boxes. Drag each district's density card into its box. Then, on your AAC page, select the two district names that share a box but are NOT equal, and one symbol for how they differ.",
             responseMode: "manipulation",
-            supports: ["density cards and four class boxes", "AAC 'twice as much' button for the follow-up turn"],
+            supports: ["density cards and four class boxes", "AAC page with district names and comparison symbols (same, twice as much, half)"],
           },
         },
       },
@@ -975,56 +1083,39 @@ const draft: Omit<ContentPack, "review"> = {
       id: "geo-68-summ-03",
       title: "Forecast Solar Village",
       skillId: "aivo.geography.8.forecast-development-effects",
-      type: "multiple_choice",
+      type: "voice",
       phase: "summative",
       prompt:
-        "Capstone. A developer proposes Solar Village: 2,000 homes for about 6,000 people on Mesa Flats, every home on its own private well. Mesa Flats today has 6,000 people on 120 km², and its well levels are already down 14 m since 2010. Which pair of forecasts is best supported by the council's evidence?",
+        "Capstone. A developer proposes Solar Village: 2,000 homes for about 6,000 people on Mesa Flats, every home on its own private well. Mesa Flats today has 6,000 people on 120 km², and its well levels are already down 14 m since 2010. Give the council two forecasts (speak, type, or use AAC): first, Mesa Flats' new density and which class on the council's three-class map it would move into; second, what would likely happen to the wells and whether that is a supply problem or an access problem. Use a number from the tables in each forecast.",
+      freeForm: true,
       difficulty: "stretch",
-      assetRefs: ["img-district-table", "img-water-table"],
-      choices: [
-        {
-          id: "density-wells",
-          label: "Density would double from 50 to 100 per km², moving Mesa Flats into the 100 to 499 class, and well levels would likely fall faster as about twice as many households pump from the same groundwater",
-          correct: true,
-        },
-        {
-          id: "area-fixed",
-          label: "Density would stay at 50 per km² because Mesa Flats' area does not change, and the wells would be unaffected",
-          correct: false,
-        },
-        {
-          id: "more-wells-more-water",
-          label: "Density would rise to 100 per km², and well levels would recover because 2,000 new wells bring more water",
-          correct: false,
-        },
-        {
-          id: "valley-average",
-          label: "Density would rise to 150 per km² to match the valley average, and Canyon's pipe gap would close",
-          correct: false,
-        },
-      ],
+      assetRefs: ["img-district-table", "img-water-table", "img-density-choropleth"],
       rubric: {
         criteria: [
           {
             id: "quantitative-forecast",
-            description: "Recalculates density from the changed population and places it on the map's classes",
+            description: "Forecast 1: recalculates density from the changed population and places it in a map class",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Keeps the old density or adopts the valley average." },
+              {
+                score: 1,
+                label: "Emerging",
+                descriptor: "Keeps the old density of 50, adopts the valley average, or gives no number.",
+              },
               {
                 score: 2,
                 label: "Developing",
-                descriptor: "Recalculates 12,000 ÷ 120 = 100 but does not connect it to the map class.",
+                descriptor: "States 12,000 ÷ 120 = 100 per km² but names the wrong class or no class.",
               },
               {
                 score: 3,
                 label: "Secure",
-                descriptor: "Recalculates 100 per km² and states that Mesa Flats would move into the 100 to 499 class.",
+                descriptor: "States 100 per km² and that Mesa Flats would move from the under-100 class into the 100 to 499 class.",
               },
             ],
           },
           {
             id: "resource-forecast",
-            description: "Forecasts the water consequence from the existing trend (follow-up talk or AAC turn)",
+            description: "Forecast 2: predicts the water consequence from the recorded trend and names the scarcity type",
             levels: [
               {
                 score: 1,
@@ -1034,25 +1125,31 @@ const draft: Omit<ContentPack, "review"> = {
               {
                 score: 2,
                 label: "Developing",
-                descriptor: "Says water could become a problem without citing the falling well levels.",
+                descriptor: "Says the wells would drop or water would run short, but cites no figure or calls it an access problem.",
               },
               {
                 score: 3,
                 label: "Secure",
-                descriptor: "Links doubled pumping to the 14 m drop already recorded and calls it a supply problem, not an access one.",
+                descriptor: "Links about twice as much pumping to the 14 m drop already recorded and calls it a supply problem.",
               },
             ],
           },
         ],
       },
       adaptations: {
-        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "PRE_SYMBOLIC"],
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Mesa Flats doubles: 12,000 people on 120 km². Say the new density. Then tap: wells go up or wells go down.",
+              "Solar Village: Mesa Flats grows to 12,000 people on 120 km². Say the new density number. Then say what happens to the wells: up or down?",
             responseMode: "single_word",
-            supports: ["Mesa Flats row with the new population filled in", "up / down arrow cards"],
+            supports: ["Mesa Flats row with the new population filled in", "calculator on screen; one question per screen"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Solar Village doubles Mesa Flats' people. Choose the new density card (50, 100, or 150 per km²) and drag it onto its map class. Then, on your AAC page, choose a well symbol (rising, steady, or falling) and a problem symbol (supply or access).",
+            responseMode: "aac_symbol",
+            supports: ["density cards with the three-class legend", "AAC page with well-trend and scarcity symbols"],
           },
           PRE_SYMBOLIC: {
             prompt:
@@ -1080,5 +1177,5 @@ export const geography68Fall2026: ContentPack = sealAuthoredPack(draft, {
     "aivo.geography.8.forecast-development-effects",
   ],
   releaseNotes:
-    "Version 1.0.0: first grades 6-8 pack for atlas (K12-4 Wave 4), anchored on the reviewed k12w2-geography-k-8 graph. AI-authored; this sealed attestation is self-asserted — the curriculum owner's approval of the pack PR is the review of record. Learners sit on the Youth Planning Council of Sorrel Valley, a clearly fictional example region, and work from population density, a choropleth map, settlement patterns, newcomer push/pull/barrier accounts and supply-vs-access water data to layered site selection and forecasts for a proposed development, across 24 activities from instruction to summative with five-level adaptations and six inline-SVG data assets.",
+    "Version 1.0.0: first grades 6-8 pack for atlas (K12-4 Wave 4), anchored on the reviewed k12w2-geography-k-8 graph. AI-authored; this sealed attestation is self-asserted — the curriculum owner's approval of the pack PR is the review of record. Learners sit on the Youth Planning Council of Sorrel Valley, a clearly fictional example region, and work from population density, a choropleth map, settlement patterns, newcomer push/pull/barrier accounts and supply-vs-access water data to layered site selection and forecasts for a proposed development, across 27 activities from instruction to summative with five-level adaptations and six inline-SVG data assets.",
 });
