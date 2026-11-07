@@ -500,7 +500,7 @@ const draft: Omit<ContentPack, "review"> = {
         criterion("hotspot", "Identify the highest site in the observation.",
           "The map marks no highest site.", "It marks more than one site or gives no identifiable location.",
           "It identifies East Bench as the single highest site in the sample."),
-        criterion("sample-limit", "Name a valid limitation of the observation.",
+        criterion("observation-limit", "Name a valid limitation of the observation.",
           "No limit is stated, or the response treats the count as true at all times.",
           "It acknowledges a limited sample but gives no specific boundary.",
           "It notes a valid limit, such as no observations at other times, other days, or other sites."),
