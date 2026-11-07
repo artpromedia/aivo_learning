@@ -1356,33 +1356,38 @@
     {
       "tutorKey": "vigor",
       "bandGroup": "9-12",
-      "status": "missing",
+      "status": "covered",
       "grades": [
         {
           "gradeBand": "9",
-          "packIds": [],
+          "packIds": [
+            "pe-health-9-12-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "10",
-          "packIds": [],
+          "packIds": [
+            "pe-health-9-12-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "11",
-          "packIds": [],
+          "packIds": [
+            "pe-health-9-12-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "12",
-          "packIds": [],
+          "packIds": [
+            "pe-health-9-12-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
-      "skillGraphRefs": [
-        "k12w2-physical-education-9-12",
-        "shape-pe-health-3-12"
-      ],
+      "skillGraphRefs": [],
       "graphFirstSubjects": []
     },
     {
