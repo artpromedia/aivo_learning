@@ -1,15 +1,19 @@
 # P5 catalogue skill gaps
 
-Skills already present in the catalogue use their canonical ids. Where no catalogue id exists, the P5 scenes retain the NGSS code string and the gap is explicit rather than inventing a curriculum node.
+The K12-2 science catalogue now contains all five IDs previously listed as
+missing below. Their presence resolves the catalogue-ID gaps, but does not
+establish that each scene is instructionally aligned with its linked skill.
+The P5 scene-to-skill mappings still require curriculum-owner review.
 
-| NGSS code | P5 coverage | Gap |
+| NGSS code | P5 coverage | Catalogue status |
 | --- | --- | --- |
-| `ngss.HS-PS1-5` | Reaction rate / temperature and concentration | Catalogue entry not found. |
-| `ngss.HS-PS1-6` | Chemical equilibrium | Catalogue entry not found. |
-| `ngss.HS-PS2-4` | Momentum / collision model | Catalogue entry not found. |
-| `ngss.HS-ESS1-4` | Stellar evolution | Catalogue entry not found. |
-| `ngss.HS-ESS2-3` | Climate and carbon-cycle evidence | Catalogue entry not found. |
+| `ngss.HS-PS1-5` | Reaction rates and titration | Present in K12-2; mapping requires review. |
+| `ngss.HS-PS1-6` | Chemical equilibrium | Present in K12-2; mapping requires review. |
+| `ngss.HS-PS2-4` | Coulomb force and field | Present in K12-2; mapping requires review. |
+| `ngss.HS-ESS1-4` | Orbital motion | Present in K12-2; mapping requires review. |
+| `ngss.HS-ESS2-3` | Plate spreading | Present in K12-2; mapping requires review. |
 
 Existing catalogue ids used by P5 include `ngss.hs-ls1-1`, `hs-ls1-5`, `hs-ls2-4`, `hs-ls3-2`, `hs-ls4-2`, `hs-ps1-1`, `hs-ps1-7`, `hs-ps2-1`, `hs-ps3-1`, `hs-ps4-1`, `hs-ess1-1`, `hs-ess2-4`, and `hs-ess3-5`.
 
-Missing high-school sub-domains that need catalogue-owner review include chemical kinetics/equilibrium, momentum and collision models, stellar evolution, and climate-system/carbon-cycle interactions. Confirm exact NGSS mapping and grade-band scope with the curriculum owner before adding catalogue nodes.
+Confirm the exact NGSS mappings, instructional alignment, and grade-band
+scope with the curriculum owner; catalogue-ID presence alone is not approval.

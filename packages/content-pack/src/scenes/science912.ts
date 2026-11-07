@@ -601,10 +601,4 @@ export const P5_SCIENCE_SCENE_INPUTS: SceneSpecInput[] = [
   ),
 ];
 
-export const P5_SCIENCE_SKILL_GAPS = [
-  "ngss.HS-PS1-5",
-  "ngss.HS-PS1-6",
-  "ngss.HS-PS2-4",
-  "ngss.HS-ESS1-4",
-  "ngss.HS-ESS2-3",
-] as const;
+export const P5_SCIENCE_SKILL_GAPS = [] as const;
