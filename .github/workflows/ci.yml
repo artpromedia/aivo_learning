@@ -515,8 +515,9 @@ jobs:
 
   verify-build:
     runs-on: ubuntu-latest
-    # `turbo build --concurrency=2` measures ~11 min cold on top of install.
-    timeout-minutes: 30
+    # Hosted-runner variance has pushed the cold full-repo build beyond 30 min;
+    # keep a finite cap but leave enough room for the slowest observed runs.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
