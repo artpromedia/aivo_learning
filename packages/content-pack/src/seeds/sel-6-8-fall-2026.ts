@@ -10,7 +10,7 @@
  * skills in arc order:
  *
  *   1. aivo.sel.6.four-part-stress-story — break a stress moment into what
- *      happened, body, thoughts, and what I did (the camera test);
+ *      happened, body, thoughts, and what I did (camera and witness tests);
  *   2. aivo.sel.6.rate-stress-technique — test a calming technique with
  *      before/after 0-10 ratings, and know when numbers that stay high
  *      mean talking with a trusted adult;
@@ -24,8 +24,10 @@
  *      soften, or scrap;
  *   7. aivo.sel.6.name-pressure-moves — name normalizing, minimizing,
  *      rushing, guilt, and flattery (in person and online);
- *   8. aivo.sel.7.spot-skew-and-delay — notice rush, tiredness, and the
- *      group's lean bending a decision, and slow it down.
+ *   8. aivo.sel.7.spot-skew-and-delay — notice rush, mood (frustration,
+ *      tiredness, excitement), and the group's lean bending a decision,
+ *      and slow it down (modeled, practiced, then assessed on a new
+ *      showcase-day decision).
  *
  * SEL answer keys reflect defensible best practice (facts vs. thoughts,
  * data over hunches, private-first escalation, never sharing a login),
@@ -42,9 +44,12 @@
  * drag, or AAC; PRE_SYMBOLIC variants are facilitator scripts built on
  * real, age-respectful, choke-safe materials (squeeze ball too large to
  * mouth, weighted lap pad, noise-reducing headphones, a pause card, large
- * build-kit parts, a sealed sand timer, photo cards from the learner's own
- * day) with the evidence to OBSERVE named in each script — never a
- * stressor the facilitator creates.
+ * build-kit parts, photo cards of objects and settings from the learner's
+ * own day) with the evidence to OBSERVE named in each script. They use
+ * only naturally occurring moments — never a stressor the facilitator
+ * creates or a planned withholding — every communication bid is honored
+ * at once, photos show objects, settings, or hands (never a distressed
+ * learner), and any photo kept for a portfolio needs family consent.
  */
 import type { ContentPack } from "../types.js";
 import { sealAuthoredPack } from "../digest.js";
@@ -89,10 +94,10 @@ const draft: Omit<ContentPack, "review"> = {
     },
     SUPPORTED: {
       description:
-        "Each scenario is chunked into one decision at a time with the first item of every new task type worked aloud; choice sets are capped at four, the opener frame and camera test are kept on screen as reference cards, and extra thinking time is always on.",
+        "Each scenario is chunked into one decision at a time with the first item of every new task type worked aloud; choice sets are capped at four, the opener frame, camera test, and witness test are kept on screen as reference cards, and extra thinking time is always on.",
       supports: [
         "worked first item for each new task type",
-        "opener-frame and camera-test reference cards on screen",
+        "opener-frame, camera-test, and witness-test reference cards on screen",
         "extra thinking time",
       ],
       responseModes: ["selection", "pointing", "verbal"],
@@ -111,10 +116,10 @@ const draft: Omit<ContentPack, "review"> = {
     },
     PRE_SYMBOLIC: {
       description:
-        "Facilitator-mediated routines with real, age-respectful, choke-safe materials — a squeeze ball too large to mouth, a weighted lap pad, noise-reducing headphones, a pause card on a lanyard, large build-kit gears and beams, a sealed one-minute sand timer, and photo cards from the learner's own day. Facilitators use only naturally occurring moments (never a stressor they create) and record observable evidence: reaching for a calming option, easing of posture or breath, directing a bid to a peer partner before an adult, and using the pause card.",
+        "Facilitator-mediated routines with real, age-respectful, choke-safe materials — a squeeze ball too large to mouth, a weighted lap pad, noise-reducing headphones, a pause card on a lanyard, large build-kit gears and beams, and photo cards of objects and settings from the learner's own day. Facilitators use only naturally occurring moments (never a stressor they create, never a planned withholding), honor every communication bid immediately, never photograph a distressed learner, and keep portfolio photos only with family consent. They record observable evidence: reaching for a calming option, easing of posture or breath, directing a bid to a peer partner before an adult, and using the pause card.",
       supports: [
         "calming-option kit (squeeze ball, lap pad, headphones) offered by choice",
-        "pause card and sealed sand timer for wait-then-decide routines",
+        "pause card honored by the whole group every time it is used",
         "observation notes recorded after each session",
       ],
       responseModes: ["manipulation", "gesture", "eye_gaze"],
@@ -173,7 +178,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Meet Team Voltage, Eastside Middle School's robotics club, ten days before the regional showcase. At the test run, the robot arm froze mid-lift — and Amara, the captain, snapped at Dev and walked out of the lab. That night she broke the moment into four parts, shown on her stress map. What happened: just the facts — the arm froze at the test run. My body: heart pounding, face hot, shoulders tight. My thoughts: 'We're going to lose. It's all my fault.' What I did: snapped at Dev and walked out. Splitting a moment this way shows you where you can step in next time — for Amara, the body signals showed up first, before the snap. Stress before a big event is normal. It's information, not a verdict about who you are.",
+        "Meet Team Voltage, Eastside Middle School's robotics club, ten days before the regional showcase. At the test run, the robot arm froze mid-lift — and Amara, the captain, snapped at Dev and walked out of the lab. That night she broke the moment into four parts, shown on her stress map. What happened: just the facts — the arm froze at the test run. My body: heart pounding, face hot, shoulders tight. My thoughts: 'We're going to lose. It's all my fault.' What I did: snapped at Dev and walked out. Where do feelings like panic or embarrassment go? Next to the body signal where you noticed them — 'panic: heart pounding' — because WHAT I DID holds only actions someone could watch. Splitting a moment this way shows you where you can step in next time — for Amara, the body signals showed up first, before the snap. Stress before a big event is normal. It's information, not a verdict about who you are.",
       difficulty: "intro",
       assetRefs: ["img-stress-map"],
       adaptations: {
@@ -187,7 +192,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           NON_VERBAL: {
             prompt:
-              "Watch the four boxes of Amara's map fill in one at a time, with captions. Then tap the box that showed up first, before she snapped.",
+              "Watch the four boxes of Amara's map fill in one at a time, with captions. Then tap the body signal box — the warning that came before the snap.",
             responseMode: "selection",
             supports: ["captioned box-by-box reveal", "tap response — no speech required"],
           },
@@ -267,7 +272,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Three days before the showcase, Dev's fix is still buggy, and Jordan — an eighth grader who used to be on the team — messages the group. Read it like a detective. 'Everyone does it' is normalizing: making something sound standard so saying no feels weird. 'Nobody checks' is minimizing: shrinking the risk. 'Decide NOW, we're out of time' is rushing: no time to think means no time to say no. 'Don't be the reason we lose' is guilt: making the person who says no into the villain. Watch for two more in other scenes: flattery ('you're the smart one, you get it') and threats. Now notice the pinned Rule 4: all robot code must be written by your own team. Naming a move out loud — 'that's a rush move' — takes away some of its power and buys you a second to think. If pressure is ever about something unsafe, that's the moment to bring in a trusted adult.",
+        "Three days before the showcase, Dev's fix is still buggy, and Jordan — an eighth grader who used to be on the team — messages the group. Read it like a detective. 'Everyone does it' is normalizing: making something sound standard so saying no feels weird. 'Nobody checks' is minimizing: shrinking the risk. 'Decide NOW, we're out of time' is rushing: no time to think means no time to say no. 'Don't be the reason we lose' is guilt: making the person who says no into the villain. Watch for two more in other scenes: flattery ('you're the smart one, you get it') and the loyalty test ('if you were really my friend, you'd do it'). Now notice the pinned Rule 4: all robot code must be written by your own team. Naming a move out loud — 'that's a rush move' — takes away some of its power and buys you a second to think. If pressure is ever about something unsafe, that's the moment to bring in a trusted adult.",
       difficulty: "intro",
       assetRefs: ["img-pressure-msg"],
       adaptations: {
@@ -309,9 +314,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Malik's moment: four cards. Say one word for each card's box: happened, body, thought, or did.",
-            responseMode: "single_word",
-            supports: ["one card shown at a time", "four box-name word cards to read from"],
+            prompt: "Malik's moment, one card at a time. Point to the box each card goes in: happened, body, thoughts, or did.",
+            responseMode: "pointing",
+            supports: ["one card shown at a time", "four boxes with one-word labels and icons as pointing targets"],
           },
           NON_VERBAL: {
             prompt: "Drag Malik's four cards onto the four boxes of the map. Each card reads aloud when touched.",
@@ -320,7 +325,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: after a real, naturally occurring hiccup in the learner's routine (the tablet won't charge, the music won't start), take two photos on the spot — the problem object, and the learner's own action afterward (their hand on the charger, turning to a helper). Lay the problem photo on the table, then guide the learner hand-under-hand to place their own-action photo beside it, saying 'This happened… then you…'. OBSERVE: does the learner look at or touch the photo of their own action, and over sessions place it with less support?",
+              "Facilitator: after a real, naturally occurring hiccup in the learner's routine (the tablet won't charge, the music won't start) and once the learner is calm, photograph two things — the problem object, and the learner's hands doing what they did (plugging in the charger, handing over a help card); never photograph a distressed learner, and keep photos only with family consent. Lay the problem photo on the table, then guide the learner hand-under-hand to place their own-action photo beside it, saying 'This happened… then you…'. OBSERVE: does the learner look at or touch the photo of their own action, and over sessions place it with less support?",
             responseMode: "manipulation",
             supports: ["two real photo cards from the learner's own day", "hand-under-hand placement faded across sessions"],
           },
@@ -347,9 +352,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Look at the Change column. Which technique helped most? Say one word: breathing, walking, or scrolling.",
-            responseMode: "single_word",
-            supports: ["Change column highlighted", "three technique word cards with icons"],
+            prompt: "Look at the Change column. Tap the card for what helped most: breathing, walking, scrolling, or all the same.",
+            responseMode: "selection",
+            supports: ["Change column highlighted", "four answer cards with icons, one per real choice"],
           },
           NON_VERBAL: {
             prompt: "Tap the technique whose stress number dropped the most. Each Change cell reads aloud when touched.",
@@ -383,9 +388,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
-            prompt: "The code is late. Who does Amara talk to first? Say one word: Dev, advisor, or chat.",
-            responseMode: "single_word",
-            supports: ["bottom rung of the ladder highlighted", "three word cards with photos"],
+            prompt: "The code is late. Tap who Amara talks to first: Dev alone, Ms. Castillo, the team chat, or nobody.",
+            responseMode: "selection",
+            supports: ["bottom rung of the ladder highlighted", "four photo cards, one per real choice"],
           },
           NON_VERBAL: {
             prompt:
@@ -395,9 +400,9 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: during a real partner task — passing the large gears and beams of a club build kit back and forth — arrange beforehand for the peer partner to pause and hold the next part. Wait 10 seconds before helping. OBSERVE: does the learner orient to, touch, or reach toward the PARTNER before turning to you? Honor any bid toward the partner by having them hand the part over right away; if the learner turns to you first, gesture toward the partner once.",
+              "Facilitator: during a real partner task — passing the large gears and beams of a club build kit back and forth — watch for natural pauses, when the peer partner is busy fitting a part and the learner needs the next one. Nothing is withheld on purpose. Give the usual few seconds of wait time before you step in. OBSERVE: does the learner orient to, touch, or reach toward the PARTNER before turning to you? The partner hands the part over the moment the learner bids; if the learner bids to you first, honor it too, then point out the partner for next time.",
             responseMode: "gesture",
-            supports: ["large build-kit parts too big to mouth", "planned partner pause with a 10-second wait"],
+            supports: ["large build-kit parts too big to mouth", "every bid honored immediately, whoever receives it"],
           },
         },
       },
@@ -455,18 +460,48 @@ const draft: Omit<ContentPack, "review"> = {
         { id: "worst", label: "'Honestly Dev, you're the worst coder on the team.'", value: "scrap" },
       ],
       adaptations: {
-        functioningLevels: ["STANDARD", "SUPPORTED", "NON_VERBAL", "PRE_SYMBOLIC"],
+        functioningLevels: ["STANDARD", "SUPPORTED", "NON_VERBAL"],
         variants: {
           NON_VERBAL: {
             prompt: "Drag each of the three drafts onto SEND, SOFTEN, or SCRAP. Each draft reads aloud when touched.",
             responseMode: "manipulation",
             supports: ["three colored drop targets matching the timeline buttons", "drafts read aloud with captions"],
           },
-          PRE_SYMBOLIC: {
+        },
+      },
+    },
+    {
+      id: "sel-68-guided-06",
+      title: "Not tonight: mood is voting",
+      skillId: "aivo.sel.7.spot-skew-and-delay",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Rewind to 6:30 p.m. on test-run day. Everyone is frustrated and hungry, and Malik says, 'Let's scrap the whole arm and build a new one. Vote right now.' Watch Amara think aloud: 'Who is deciding? Five tired, upset people, ten minutes after a fail. Rush, mood, and the group's lean can all bend a call — and right now all three are in the room. The arm decision can wait a day; nothing breaks if we sleep on it.' Your turn to finish her thinking: what is her best move?",
+      difficulty: "core",
+      choices: [
+        {
+          id: "delay",
+          label: "Name it and set a time: 'We're all upset right now. Let's watch the test video Thursday and decide then.'",
+          correct: true,
+        },
+        { id: "energy", label: "Vote now while everyone is fired up — strong feelings mean people really care", correct: false },
+        { id: "first", label: "Let Malik decide, since he spoke up first", correct: false },
+        { id: "proof", label: "Scrap the arm — one failed test proves the design is bad", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Upset, hungry team. 'Vote right now!' Tap Amara's best move from four cards.",
+            responseMode: "selection",
+            supports: ["four short answer cards with icons, one per real choice", "Amara's think-aloud replayed in three short lines"],
+          },
+          NON_VERBAL: {
             prompt:
-              "Facilitator: practice the same wait-then-decide routine Amara uses. When the learner wants to press their single-message switch to call a peer over, set a large, sealed one-minute sand timer beside it and model 'wait… then decide.' When the sand runs out, offer two choices: press the switch, or place it in a 'not now' tray. OBSERVE: does the learner wait for the timer (hands still, eyes on the sand) and then make a choice? Honor either choice.",
-            responseMode: "manipulation",
-            supports: ["large sealed sand timer", "two-choice decision: press or 'not now' tray"],
+              "The scene and Amara's think-aloud play with captions. Tap the move that slows the decision down to a calmer time.",
+            responseMode: "selection",
+            supports: ["captioned think-aloud", "answer cards read aloud on touch"],
           },
         },
       },
@@ -512,7 +547,7 @@ const draft: Omit<ContentPack, "review"> = {
         { id: "minimize", label: "Minimizing — 'One practice won't matter'", correct: true },
         { id: "flattery", label: "Flattery — 'You've earned it, captain'", correct: true },
         { id: "rush", label: "Rushing — 'yes or no, right now?'", correct: true },
-        { id: "threat", label: "Threat — 'You're off the team if you don't come'", correct: false },
+        { id: "loyalty", label: "Loyalty test — 'If you were really on this team, you'd come'", correct: false },
         { id: "guilt", label: "Guilt — 'Don't be the reason we lose'", correct: false },
       ],
       adaptations: {
@@ -556,14 +591,14 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "The wait is over. Same angry words. Say one word: send, soften, or scrap?",
-            responseMode: "single_word",
-            supports: ["draft read aloud once", "three colored word cards matching the timeline buttons"],
+            prompt: "The wait is over. Same angry words. Tap the best plan from four short cards.",
+            responseMode: "selection",
+            supports: ["draft read aloud once", "four short plan cards, one per real choice: scrap these words and talk tomorrow / send now / add 'jk lol' / send to Sofía only"],
           },
           NON_VERBAL: {
-            prompt: "The draft reads aloud with captions. Tap SEND, SOFTEN, or SCRAP on the timeline for Amara's draft.",
+            prompt: "The draft reads aloud with captions. Four plans appear below the timeline. Tap the plan Amara should follow.",
             responseMode: "selection",
-            supports: ["timeline buttons are the tap targets", "captioned read-aloud of the draft"],
+            supports: ["four plan cards, one per real choice, read aloud on touch", "captioned read-aloud of the draft"],
           },
         },
       },
@@ -615,9 +650,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Malik wants to test music. What does he do FIRST? Say one word: rate, listen, or ask.",
-            responseMode: "single_word",
-            supports: ["rate-try-rate method card shown", "three word cards with icons"],
+            prompt: "Malik wants to test music. Hear four plans. Tap the one that is a real test.",
+            responseMode: "selection",
+            supports: ["four short plan cards with icons, one per real choice", "each plan read aloud on touch"],
           },
         },
       },
@@ -640,16 +675,16 @@ const draft: Omit<ContentPack, "review"> = {
           correct: true,
         },
         { id: "fine", label: "Nothing — it's how it felt to her, so it belongs there", correct: false },
-        { id: "body", label: "It belongs in MY BODY, because hating something is a feeling", correct: false },
+        { id: "names", label: "It's fine — she just needs to add which teammates 'everyone' means", correct: false },
         { id: "short", label: "It's too short — the box needs more detail about the design", correct: false },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "'Everyone hated my design.' Fact or thought? Say one word.",
-            responseMode: "single_word",
-            supports: ["fact and thought word cards with icons", "sentence read aloud twice"],
+            prompt: "'Everyone hated my design' in the WHAT HAPPENED box. Tap the card that says what is wrong.",
+            responseMode: "selection",
+            supports: ["four short cards, one per real choice, with icons", "sentence read aloud twice"],
           },
           NON_VERBAL: {
             prompt:
@@ -733,30 +768,31 @@ const draft: Omit<ContentPack, "review"> = {
     // ─────────────────────────────── reteach ───────────────────────────
     {
       id: "sel-68-reteach-01",
-      title: "The camera test",
+      title: "The witness test",
       skillId: "aivo.sel.6.four-part-stress-story",
       type: "narration",
       phase: "reteach",
       prompt:
-        "In the check, lots of people kept 'Everyone hated my design' in the WHAT HAPPENED box. Here's a different tool: the camera test. Imagine a security camera in the robotics lab, pointed at Amara's map. It could record 'the arm froze mid-lift' and 'Amara walked out' — so those are what happened and what I did. It could NOT record 'It's all my fault'; no camera sees words in your head, so that's a thought. And from across the room it can't record a pounding heart, but Amara could feel it — that's body. Now run Sofía's line through: no camera sees 'everyone hated it.' It would see two teammates suggesting a change. Facts first; then you can decide what the thoughts are worth.",
+        "In the check, lots of people kept 'Everyone hated my gripper design' in the WHAT HAPPENED box, even after the camera question. Here's a different angle: the witness test. Picture everyone who was in the lab — Sofía, the two teammates, Ms. Castillo, even someone who loves the design. Would EVERY one of them agree with the sentence? 'Two teammates suggested changing the gripper' — yes, everyone saw that. 'Everyone hated it' — the teammates themselves would say no, they just had an idea. When witnesses would argue about a sentence, it's a thought, so it moves to MY THOUGHTS. Look at Amara's map the same way: every witness would agree the arm froze and that she walked out. Those two pass, and the difference between them is simple — WHAT HAPPENED is what came at her; WHAT I DID is what she did back. Only Amara can report her pounding heart, so that one is MY BODY.",
       difficulty: "core",
       assetRefs: ["img-stress-map"],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Camera test: could a camera see it? Yes means it happened. Words in your head mean thought. Point to a camera-yes box.",
+            prompt: "Witness test: would everyone in the room agree? Point to a box on Amara's map that everyone would agree on.",
             responseMode: "pointing",
-            supports: ["camera icon over boxes a camera can see", "yes / no camera cards"],
+            supports: ["row of witness faces shown above the map", "agree / argue icon cards"],
           },
           NON_VERBAL: {
-            prompt: "A camera icon sweeps across Amara's map with captions. Tap each box the camera could record.",
+            prompt:
+              "Witness faces appear above Amara's map with captions. Tap each box that every witness would agree on — there are two.",
             responseMode: "selection",
-            supports: ["animated camera sweep with reduced motion", "multi-tap selection with captions"],
+            supports: ["multi-tap selection with captions", "witness faces nod or shake for each tapped box"],
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: re-show the two photo cards from the learner's earlier hiccup (the problem object and their own action). Hold the real object from the problem photo — for example the uncharged tablet — next to its photo and invite the learner to touch the matching photo. Then say 'and then you…' and wait. OBSERVE: does the learner match the real object to its photo, and look at or touch their own-action photo after your cue?",
+              "Facilitator: at a calm time, re-show the two photo cards from the learner's earlier hiccup (the problem object and their hands taking action). Hold the real object from the problem photo — for example the uncharged tablet — next to its photo and invite the learner to touch the matching photo. Then say 'and then you…' and wait. OBSERVE: does the learner match the real object to its photo, and look at or touch their own-action photo after your cue? Stop and put the photos away if the learner shows any distress.",
             responseMode: "manipulation",
             supports: ["real object paired with its photo", "same two photo cards reused for consistency"],
           },
@@ -814,9 +850,10 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Vex says: everyone shares, 5 minutes, you're not squad. Your login: say one word — share or keep?",
-            responseMode: "single_word",
-            supports: ["message shortened to three push phrases", "share / keep cards with lock icons"],
+            prompt:
+              "Vex says: everyone shares, 5 minutes, you're not squad. Hear four replies. Tap the one that NAMES the push moves and keeps your login.",
+            responseMode: "selection",
+            supports: ["message shortened to three push phrases", "four short reply cards, one per real choice, read aloud on touch"],
           },
           NON_VERBAL: {
             prompt:
@@ -894,9 +931,8 @@ const draft: Omit<ContentPack, "review"> = {
       type: "drag_drop",
       phase: "summative",
       prompt:
-        "End-of-unit task: two days before the showcase, the fix Dev promised still fails the lift test. Using the raise-it ladder, drag the six steps of how Amara should raise it into the order that gives the problem its best chance of getting fixed — with the friendship still standing. Then explain why the step with Ms. Castillo comes where it does, and when you would skip straight to an adult.",
+        "End-of-unit task: two days before the showcase, the fix Dev promised still fails the lift test. Without looking back at the ladder, drag the six steps of how Amara should raise it into the order that gives the problem its best chance of getting fixed — with the friendship still standing. Then say or type your reasons: why the step with Ms. Castillo comes where it does, and when you would skip straight to a trusted adult.",
       difficulty: "stretch",
-      assetRefs: ["img-raise-ladder"],
       choices: [
         { id: "private", label: "Find Dev privately at a calm moment, not in the chat", value: "slot-1" },
         { id: "noticed", label: "Say what she noticed, no labels: 'The fix still fails the lift test'", value: "slot-2" },
@@ -918,7 +954,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           {
             id: "escalation-reasoning",
-            description: "Explains when and why the problem moves up the ladder (follow-up turn)",
+            description: "Explains when and why the problem moves up the ladder (the reasons part of the prompt)",
             levels: [
               { score: 1, label: "Emerging", descriptor: "No reason given, or 'adults fix things faster' with no mention of the teammate." },
               { score: 2, label: "Developing", descriptor: "Says Dev deserves to hear it first, but gives no rule for when to involve the advisor or a trusted adult." },
@@ -932,57 +968,56 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Six steps for raising the broken fix with Dev. Drag them into order from first to last, then tap the ladder rung where Ms. Castillo comes in.",
+              "Six steps for raising the broken fix with Dev. Drag them into order from first to last. Then build your reasons on the AAC bar: pick WHY Ms. Castillo comes in where she does, and WHEN you'd go straight to a trusted adult.",
             responseMode: "manipulation",
-            supports: ["snap-to-slot step strip", "steps read aloud with captions on touch"],
+            supports: ["snap-to-slot step strip", "AAC reason cards (some that don't apply) for the why and when answers"],
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: during a real partner build task, arrange beforehand for the peer partner to stop passing parts. Wait 10 seconds. If the learner bids to the partner (looks, touches, reaches), have the partner respond right away. If the partner (by plan) doesn't respond to a second bid, offer two photo cards — the partner and the advisor — and see whether the learner now turns to the advisor. OBSERVE and record: the order of the learner's bids and the support level needed at each step.",
+              "Facilitator: across a week of real partner build sessions, note each naturally occurring moment when the learner needs something the peer partner has (the next large gear, a turn with the tool). Nothing is withheld on purpose, and every bid is honored right away by whoever receives it. OBSERVE and record whom the learner bids to first — the partner or an adult. On days the partner is naturally away from the table, offer two photo cards (the partner and the advisor) and record whether the learner chooses the advisor card to ask for help instead. Note the support level for each bid.",
             responseMode: "gesture",
-            supports: ["large build-kit parts too big to mouth", "per-bid recording sheet with support level"],
+            supports: ["large build-kit parts too big to mouth", "per-bid recording sheet: who received the bid and support level"],
           },
         },
       },
     },
     {
       id: "sel-68-summ-02",
-      title: "The 11:15 p.m. vote",
+      title: "Showcase morning: the bonus bracket",
       skillId: "aivo.sel.7.spot-skew-and-delay",
       type: "voice",
       phase: "summative",
       prompt:
-        "End-of-unit task: it's 11:15 p.m., the chat vote is 3-1 to copy Ridgeview's code, and Jordan's message is still on the screen. You're Amara. Record what you would say to the team. Include what is bending the decision right now, how you would slow it down, and the call you'd stand behind — with your reasons. There is more than one strong answer; you're scored on your reasoning.",
+        "End-of-unit task: it's showcase morning. Team Voltage just ran its best practice match ever, the crowd cheered, and everyone is buzzing. A volunteer announces an optional bonus bracket — three extra matches starting at 2 p.m. — and sign-up closes in 10 minutes. Malik shouts, 'We're on fire, sign us up!' and the others start chanting. The facts: the team has two charged batteries, each lasts about two matches, and if Voltage wins its morning rounds, its main-bracket final is at 3 p.m. You're Amara. Record what you would say to the team: what could be bending this decision, how you'd use the 10 minutes to slow it down, and the call you'd stand behind — with your reasons. Signing up or passing can both be strong; you're scored on your reasoning.",
       freeForm: true,
       difficulty: "stretch",
-      assetRefs: ["img-pressure-msg"],
       rubric: {
         criteria: [
           {
             id: "names-skew",
-            description: "Names what is bending the decision",
+            description: "Names what could be bending this decision",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Names nothing, or blames one person ('Jordan is bad')." },
-              { score: 2, label: "Developing", descriptor: "Names one general factor ('we're stressed') without tying it to this moment." },
-              { score: 3, label: "Secure", descriptor: "Names at least two specific forces in this scene — the late hour or tiredness, the 3-1 group lean, or Jordan's rush, normalizing, minimizing, or guilt moves." },
+              { score: 1, label: "Emerging", descriptor: "Names nothing, or only 'Malik is being annoying'." },
+              { score: 2, label: "Developing", descriptor: "Names one general factor ('we're excited') without tying it to this moment." },
+              { score: 3, label: "Secure", descriptor: "Names at least two specific forces in this scene — the high from one great run, the 10-minute deadline, or the chanting group." },
             ],
           },
           {
             id: "delay-move",
-            description: "Gives a concrete way to slow the decision down",
+            description: "Uses the time available to slow the decision down",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "No delay; decides on the spot." },
-              { score: 2, label: "Developing", descriptor: "Says 'let's wait' with no time, place, or next step." },
-              { score: 3, label: "Secure", descriptor: "A specific delay with a time and a step, e.g. 'We decide at practice tomorrow after we ask Ms. Castillo about Rule 4.'" },
+              { score: 1, label: "Emerging", descriptor: "No delay; signs up or refuses on the spot." },
+              { score: 2, label: "Developing", descriptor: "Says 'let's think' with no concrete step for the 10 minutes." },
+              { score: 3, label: "Secure", descriptor: "A concrete use of the time, e.g. a two-minute huddle to count batteries and check the 2 p.m. and 3 p.m. times, or asking Ms. Castillo or the volunteer a specific question." },
             ],
           },
           {
             id: "call-reasoning",
             description: "Stands behind a call with reasons tied to the facts",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "A call with no reason, or a reason that ignores Rule 4 entirely." },
-              { score: 2, label: "Developing", descriptor: "A call with one reason (the rule OR a consequence) and no alternative for the team." },
-              { score: 3, label: "Secure", descriptor: "A call grounded in Rule 4 and a likely consequence, plus a real alternative (simplify the arm, ask the advisor what help is allowed, show the working parts) — said without shaming teammates." },
+              { score: 1, label: "Emerging", descriptor: "A call with no reason, or a reason that ignores the battery and schedule facts ('we're hot, so we'll win')." },
+              { score: 2, label: "Developing", descriptor: "A call with one fact-based reason and no plan for the risk it carries." },
+              { score: 3, label: "Secure", descriptor: "A call grounded in the facts (three extra matches would use the batteries needed for a 3 p.m. final, or a charger plan that makes both possible) plus a plan for the risk — said without putting down excited teammates." },
             ],
           },
         ],
@@ -992,15 +1027,15 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Late-night vote: copy or not. Record three short answers: what's pushing, when you'll decide, and your call.",
+              "Bonus bracket, 10 minutes to sign up, everyone cheering. Record three short answers, one at a time: what's pushing, how you'd use the 10 minutes, and your call with one reason.",
             responseMode: "single_word",
-            supports: ["three prompts asked one at a time", "word bank: late, tired, group, rush, tomorrow, rule, no"],
+            supports: ["three prompts asked one at a time", "picture fact strip: 2 batteries, 2 p.m. bracket, 3 p.m. final"],
           },
           NON_VERBAL: {
             prompt:
-              "Build Amara's message on the AAC bar: pick what's pushing (late / tired / group / rush), pick a slow-down move, then pick your call and a reason card.",
+              "Build Amara's message on the AAC bar: pick what could be bending the decision (from six cards — some don't apply), pick a slow-down move, then pick your call and a reason card.",
             responseMode: "aac_symbol",
-            supports: ["AAC bar with push, slow-down, call, and reason card sets", "message preview read aloud before sending"],
+            supports: ["AAC bar with push, slow-down, call, and reason card sets including non-applicable cards", "picture fact strip and message preview read aloud before sending"],
           },
         },
       },
@@ -1012,7 +1047,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "draw",
       phase: "summative",
       prompt:
-        "End-of-unit task: draw a four-part stress map using Amara's as the layout. You choose the moment — one from your own life, or Malik's or Sofía's from this unit; you never have to share something private. Fill all four boxes: what happened (camera test!), my body, my thoughts, what I did. Then add a strip along the bottom: one technique you'd test next time, and how you'd rate it before and after.",
+        "End-of-unit task: draw a four-part stress map using Amara's as the layout. You choose the moment — one from your own life, or Malik's or Sofía's from this unit; you never have to share something private. Fill all four boxes: what happened (camera test!), my body, my thoughts, what I did. Then add a strip along the bottom: one technique you'd test next time, and how you'd rate it before and after. Last, mark the spot on your map where you could step in next time, and write or say why that spot.",
       difficulty: "stretch",
       assetRefs: ["img-stress-map"],
       rubric: {
@@ -1023,7 +1058,7 @@ const draft: Omit<ContentPack, "review"> = {
             levels: [
               { score: 1, label: "Emerging", descriptor: "Two or more boxes mix parts (a thought in WHAT HAPPENED, an action in MY BODY)." },
               { score: 2, label: "Developing", descriptor: "Three boxes are right; one mixes a thought into WHAT HAPPENED or a feeling into WHAT I DID." },
-              { score: 3, label: "Secure", descriptor: "All four boxes hold the right kind of content; WHAT HAPPENED passes the camera test." },
+              { score: 3, label: "Secure", descriptor: "All four boxes hold the right kind of content; WHAT HAPPENED passes the camera and witness tests." },
             ],
           },
           {
@@ -1051,15 +1086,15 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Build your map with tiles: pick a moment (yours, Malik's, or Sofía's), drag picture-and-word tiles into the four boxes, then pick a technique tile and set the before and after sliders.",
+              "Build your map with tiles: pick a moment (yours, Malik's, or Sofía's), drag picture-and-word tiles into the four boxes, pick a technique tile and set the before and after sliders, then drop a star on your step-in spot and pick a reason card for it.",
             responseMode: "manipulation",
-            supports: ["tile palette replaces freehand drawing", "before/after 0-10 sliders"],
+            supports: ["tile palette replaces freehand drawing", "before/after 0-10 sliders, a step-in star, and reason cards"],
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: over a week, build a photo board with the learner on a four-section mat: a photo of a real, naturally occurring hard moment, a photo of the calming option they chose (headphones, lap pad, squeeze ball), and a photo of them after. When the learner sees the hard-moment photo, offer the real calming objects. OBSERVE and record: does the learner reach for or look at the calming option — and which one — and how much support was needed? Photograph the finished board for the portfolio.",
+              "Facilitator: over a week, build a board with the learner on a three-section mat: a photo of the object or setting from a real, naturally occurring hard moment (the fire-drill alarm, the uncharged tablet — never the learner while upset), the real calming option they chose (headphones, lap pad, or squeeze ball), and a photo of the activity they returned to afterward. At a calm time, show the object-or-setting photo and offer the real calming objects; stop if the learner shows distress. OBSERVE and record: does the learner reach for or look at a calming option — and which one — and how much support was needed? Photograph the finished board for the portfolio only with family consent.",
             responseMode: "manipulation",
-            supports: ["four-section photo mat with real calming objects", "support-level notes and photographed board for the portfolio"],
+            supports: ["three-section mat with real calming objects", "support-level notes; board photographed only with family consent"],
           },
         },
       },
@@ -1082,5 +1117,5 @@ export const sel68Fall2026: ContentPack = sealAuthoredPack(draft, {
     "aivo.sel.8.pause-before-sending",
   ],
   releaseNotes:
-    "Version 1.0.0: first grades 6-8 pack for harmony (sel) (K12-4 Wave 4), replacing the fail-closed 'still being checked' card for grades 6, 7 and 8. AI-authored; this sealed attestation is self-asserted — the curriculum owner's approval of the pack PR is the review of record. Content: one robotics-club through-line (Team Voltage's ten days before a regional showcase) teaches eight k12w1 SEL skills across grades 6-8 — mapping a stress moment, testing a calming technique with before/after ratings, three-sided perspective-taking, raising missed work with a teammate first, cooling a group chat, parking a hot draft, naming pressure moves in person and online, and slowing a skewed group decision — with a trusted-adult pathway, reasoning-based rubrics, authored variants for all five functioning levels, and seven checksum-verified inline-SVG assets.",
+    "Version 1.0.0: first grades 6-8 pack for harmony (sel) (K12-4 Wave 4), replacing the fail-closed 'still being checked' card for grades 6, 7 and 8. AI-authored; this sealed attestation is self-asserted — the curriculum owner's approval of the pack PR is the review of record. Content: one robotics-club through-line (Team Voltage's ten days before a regional showcase) teaches eight k12w1 SEL skills across grades 6-8 — mapping a stress moment, testing a calming technique with before/after ratings, three-sided perspective-taking, raising missed work with a teammate first, cooling a group chat, parking a hot draft, naming pressure moves in person and online, and slowing a decision bent by mood, rush, or the group — with a trusted-adult pathway, reasoning-based rubrics, authored variants for all five functioning levels, and seven checksum-verified inline-SVG assets.",
 });
