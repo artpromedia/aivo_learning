@@ -7,7 +7,8 @@
  *
  * Shared by tests/whole-learner-district-approval.test.ts and
  * tests/whole-learner-policy-resolution.test.ts. Nothing here touches the
- * release flag.
+ * release flag. Run these suites through tests/run-tests.sh so the shared
+ * active test pack is retired after both parallel test processes finish.
  */
 import { randomUUID } from "node:crypto";
 
@@ -81,7 +82,15 @@ export async function activateFederalPack(ctx: SeedContext): Promise<{ id: strin
       reviewedAt: now,
       activatedAt: now,
     } as any)
-    .onConflictDoNothing();
+    .onConflictDoUpdate({
+      target: [
+        dbmod.wholeLearnerPolicyPacks.domain,
+        dbmod.wholeLearnerPolicyPacks.jurisdiction,
+        dbmod.wholeLearnerPolicyPacks.layer,
+        dbmod.wholeLearnerPolicyPacks.version,
+      ],
+      set: { state: "active", activatedAt: now, updatedAt: now },
+    });
   const [row] = await db.select({ id: dbmod.wholeLearnerPolicyPacks.id }).from(dbmod.wholeLearnerPolicyPacks).where(activeWhere).limit(1);
   if (!row) throw new Error("activateFederalPack: no active US/federal_baseline pack after insert");
   return { id: row.id };
