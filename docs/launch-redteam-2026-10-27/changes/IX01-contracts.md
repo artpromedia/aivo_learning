@@ -402,6 +402,10 @@ leaks "42" and the server withholds it.
   policyEnforcedBy?: string /* "answer-withholding/1" | "responsible-ai-svc" */,
   answerWithholding: { outcome: "pass" | "rewrite" | "block", version: "answer-withholding/1" },
   rung: "reread" | "prompt" | "scaffold" | "review_chat",          // section 11
+  profileState: "approved" | "stale" | "unavailable",
+  learnerContext: HomeworkLearnerContextPayload /* child-safe presentation projection */,
+  breakPrompt: { due: boolean, cadenceMinutes: number | null }, adaptationStale: boolean,
+  readapted?: true, adaptedProblems?: HomeworkAdaptedProblemPayload[], presentation?: unknown,
   usage?: { remainingSeconds: number | null, warningLevel?: string, exhausted?: boolean } }
 // FIXTURE_HOMEWORK_HELP_SAFETY_REPLY — the safety route (no model call; same shape on tutor chat):
 { response: string /* the shared safe line, verbatim */, safetyRoute: true, learnerId: string, messageCount: number }
@@ -412,6 +416,9 @@ leaks "42" and the server withholds it.
 
 Closed enums: `ANSWER_WITHHOLDING_OUTCOMES` (3), `HOMEWORK_POLICY_OUTCOMES`
 (4); `ANSWER_WITHHOLDING_VERSION` = `"answer-withholding/1"`.
+The HW-1/HW-3 fields above are also present on normal homework replies;
+their typed projection is defined by `HomeworkLearnerContextPayload`. The
+safety route retains its separate, smaller response shape.
 
 The keys `integrityGated` and `policyEnforcedBy` appear only on a reply the
 server withheld. A reply ai-svc had already rewritten carries every other key.

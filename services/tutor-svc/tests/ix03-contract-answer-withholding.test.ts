@@ -133,6 +133,10 @@ test("homework: a reply the server withheld carries exactly FIXTURE_HOMEWORK_HEL
   const body = res.json();
   assert.ok(aiCalls.length >= 1, "the model was asked (and leaked)");
   assertShape(body, FIXTURE_HOMEWORK_HELP_REPLY as any, Object.keys(FIXTURE_HOMEWORK_HELP_REPLY), "withheld homework reply");
+  assert.deepEqual(Object.keys(body.learnerContext).sort(), Object.keys(FIXTURE_HOMEWORK_HELP_REPLY.learnerContext).sort());
+  assert.deepEqual(Object.keys(body.learnerContext.accessSettings).sort(), Object.keys(FIXTURE_HOMEWORK_HELP_REPLY.learnerContext.accessSettings).sort());
+  assert.deepEqual(Object.keys(body.breakPrompt).sort(), ["cadenceMinutes", "due"]);
+  assert.equal(body.profileState, body.learnerContext.profileState);
   assert.deepEqual(body.answerWithholding, { outcome: "block", version: ANSWER_WITHHOLDING_VERSION });
   assert.equal(body.integrityGated, true);
   assert.equal(body.policyEnforcedBy, "answer-withholding/1");

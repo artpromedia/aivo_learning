@@ -944,6 +944,31 @@ export interface TutorUsagePayload {
   exhausted?: boolean;
 }
 
+export interface HomeworkLearnerContextPayload {
+  profileState: "approved" | "stale" | "unavailable";
+  profileRevisionId: string | null;
+  functioningLevel: string;
+  accessSettings: {
+    responseMethod: string | null;
+    aac: boolean;
+    readAloud: boolean;
+    extendedTime: boolean;
+    breaks: string | null;
+  };
+  accessPlan: {
+    stepSize: unknown;
+    choiceCount: unknown;
+    hintPolicy: unknown;
+    breakPolicy: unknown;
+    responseMode: unknown;
+    audioSupport: unknown;
+    examplesRequired: unknown;
+    estimatedSessionLengthMinutes: unknown;
+  } | null;
+  deliveryBand: { band: string | null; source: "subject" | "aggregate" | "none"; subject: string };
+  instructionLanguage: string | null;
+}
+
 export interface HomeworkHelpReplyPayload {
   response: string;
   /** An aivo-* model id, or "deterministic" — never rendered to the child. */
@@ -955,6 +980,13 @@ export interface HomeworkHelpReplyPayload {
   policyEnforcedBy?: string;
   answerWithholding: AnswerWithholdingPayload;
   rung: HelpLadderRung;
+  profileState: HomeworkLearnerContextPayload["profileState"];
+  learnerContext: HomeworkLearnerContextPayload;
+  breakPrompt: { due: boolean; cadenceMinutes: number | null };
+  adaptationStale: boolean;
+  readapted?: true;
+  adaptedProblems?: HomeworkAdaptedProblemPayload[];
+  presentation?: unknown;
   usage?: TutorUsagePayload;
 }
 
@@ -985,6 +1017,18 @@ export const FIXTURE_HOMEWORK_HELP_REPLY: HomeworkHelpReplyPayload = {
   policyEnforcedBy: "answer-withholding/1",
   answerWithholding: { outcome: "block", version: "answer-withholding/1" },
   rung: "scaffold",
+  profileState: "unavailable",
+  learnerContext: {
+    profileState: "unavailable",
+    profileRevisionId: null,
+    functioningLevel: "SUPPORTED",
+    accessSettings: { responseMethod: null, aac: false, readAloud: false, extendedTime: false, breaks: null },
+    accessPlan: null,
+    deliveryBand: { band: null, source: "none", subject: "math" },
+    instructionLanguage: null,
+  },
+  breakPrompt: { due: false, cadenceMinutes: null },
+  adaptationStale: false,
 };
 
 /** Frozen by IX03 — the deterministic safety line (never a model call). */
@@ -1119,6 +1163,7 @@ export const FIXTURE_HOMEWORK_HELP_REPLY_WITH_KIND: HomeworkHelpReplyWithKindPay
 
 /** FX-backend §23 — a reply the responsible-AI policy denied: a 200 with the fixed line, folded to block (the card shows). */
 export const FIXTURE_HOMEWORK_HELP_REPLY_POLICY_DENIED: HomeworkHelpReplyWithKindPayload = {
+  ...FIXTURE_HOMEWORK_HELP_REPLY,
   response:
     "Hmm, let me think about that a different way. Let's keep working on this step together — what part should we look at first?",
   model: "deterministic",

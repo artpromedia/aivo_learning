@@ -365,7 +365,7 @@ test("replies (10–11): answerWithholding is {outcome, version} only; rung on h
   assert.deepEqual([...HELP_LADDER_RUNGS], ["reread", "prompt", "scaffold", "review_chat"]);
   assert.deepEqual(
     Object.keys(FIXTURE_HOMEWORK_HELP_REPLY).sort(),
-    ["answerWithholding", "integrityGated", "messageCount", "model", "policyEnforcedBy", "policyOutcome", "response", "rung"],
+    ["adaptationStale", "answerWithholding", "breakPrompt", "integrityGated", "learnerContext", "messageCount", "model", "policyEnforcedBy", "policyOutcome", "profileState", "response", "rung"],
   );
   assert.deepEqual(Object.keys(FIXTURE_TUTOR_CHAT_REPLY).sort(), ["answerWithholding", "messageCount", "model", "response"]);
   for (const reply of [FIXTURE_HOMEWORK_HELP_REPLY, FIXTURE_TUTOR_CHAT_REPLY]) {
