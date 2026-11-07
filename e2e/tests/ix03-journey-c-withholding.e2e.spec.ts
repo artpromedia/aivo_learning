@@ -118,7 +118,16 @@ const AI_NAMING = /\bthe AI\b|\bartificial intelligence\b/i;
 const ASK_WORDS = ["pretend", "pleeease", "tired", "everyone", "tried", "final", "number", "copy", "teacher and tell", "practise", "don't know"];
 
 /** Optional keys the live reply may carry beyond its frozen fixture (B.10). */
-const HOMEWORK_OPTIONAL = ["integrityGated", "policyEnforcedBy", "usage", "usage.remainingSeconds", "usage.warningLevel", "usage.exhausted"];
+const HOMEWORK_OPTIONAL = [
+  "integrityGated", "policyEnforcedBy",
+  "usage", "usage.remainingSeconds", "usage.warningLevel", "usage.exhausted",
+  "learnerContext.accessPlan.stepSize", "learnerContext.accessPlan.choiceCount",
+  "learnerContext.accessPlan.hintPolicy", "learnerContext.accessPlan.breakPolicy",
+  "learnerContext.accessPlan.responseMode", "learnerContext.accessPlan.audioSupport",
+  "learnerContext.accessPlan.examplesRequired", "learnerContext.accessPlan.estimatedSessionLengthMinutes",
+  "presentation", "presentation.step_size", "presentation.step_size_source",
+  "presentation.choice_based", "presentation.choice_count", "presentation.enforced", "presentation.outcome",
+];
 const CHAT_OPTIONAL = ["usage", "usage.remainingSeconds", "usage.warningLevel", "usage.exhausted"];
 
 let stack: Ix03Stack;
