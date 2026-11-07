@@ -82,6 +82,7 @@ describe("K12-4 Wave 4 — grade 6-8 learners resolve a reviewed 6-8 pack", () =
   // is labelled grade "6" and must serve the whole 6-8 group.
   const WAVE_4_SLICES: Array<[tutor: string, packId: string]> = [
     ["vigor", "pe-health-6-8-fall-2026"],
+    ["atlas", "geography-6-8-fall-2026"],
     // wave-4-slices-end
   ];
 
@@ -136,6 +137,7 @@ describe("orphan seeded packs are referenced (B23/C4)", () => {
     ["forge", "stem-engineering-3-5-fall-2026"],
     ["lingua", "world-languages-novice-low-fall-2026"],
     ["vigor", "pe-health-6-8-fall-2026"],
+    ["atlas", "geography-6-8-fall-2026"],
   ];
 
   for (const [tutor, packId] of EXPECTED) {

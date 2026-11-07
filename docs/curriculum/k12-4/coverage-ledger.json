@@ -1058,28 +1058,31 @@
     {
       "tutorKey": "atlas",
       "bandGroup": "6-8",
-      "status": "missing",
+      "status": "covered",
       "grades": [
         {
           "gradeBand": "6",
-          "packIds": [],
+          "packIds": [
+            "geography-6-8-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "7",
-          "packIds": [],
+          "packIds": [
+            "geography-6-8-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "8",
-          "packIds": [],
+          "packIds": [
+            "geography-6-8-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
-      "skillGraphRefs": [
-        "k12w2-geography-k-8",
-        "ncge-geography-3-12"
-      ],
+      "skillGraphRefs": [],
       "graphFirstSubjects": []
     },
     {
