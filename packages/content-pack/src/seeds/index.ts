@@ -63,6 +63,18 @@ import { lifeSkills35Fall2026 } from "./life-skills-3-5-fall-2026.js";
 import { executiveFunction35Fall2026 } from "./executive-function-3-5-fall-2026.js";
 import { science35Fall2026 } from "./science-3-5-fall-2026.js";
 import { coding35Fall2026 } from "./coding-3-5-fall-2026.js";
+import { peHealth68Fall2026 } from "./pe-health-6-8-fall-2026.js";
+import { geography68Fall2026 } from "./geography-6-8-fall-2026.js";
+import { coding68Fall2026 } from "./coding-6-8-fall-2026.js";
+import { socialStudies68Fall2026 } from "./social-studies-6-8-fall-2026.js";
+import { science68Fall2026 } from "./science-6-8-fall-2026.js";
+import { creativeArts68Fall2026 } from "./creative-arts-6-8-fall-2026.js";
+import { stemEngineering68Fall2026 } from "./stem-engineering-6-8-fall-2026.js";
+import { sel68Fall2026 } from "./sel-6-8-fall-2026.js";
+import { math68Fall2026 } from "./math-6-8-fall-2026.js";
+import { ela68Fall2026 } from "./ela-6-8-fall-2026.js";
+import { writing68Fall2026 } from "./writing-6-8-fall-2026.js";
+import { music68Fall2026 } from "./music-6-8-fall-2026.js";
 
 export {
   mathKFall2026,
@@ -125,6 +137,18 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [executiveFunction35Fall2026.id]: executiveFunction35Fall2026,
   [science35Fall2026.id]: science35Fall2026,
   [coding35Fall2026.id]: coding35Fall2026,
+  [peHealth68Fall2026.id]: peHealth68Fall2026,
+  [geography68Fall2026.id]: geography68Fall2026,
+  [coding68Fall2026.id]: coding68Fall2026,
+  [socialStudies68Fall2026.id]: socialStudies68Fall2026,
+  [science68Fall2026.id]: science68Fall2026,
+  [creativeArts68Fall2026.id]: creativeArts68Fall2026,
+  [stemEngineering68Fall2026.id]: stemEngineering68Fall2026,
+  [sel68Fall2026.id]: sel68Fall2026,
+  [math68Fall2026.id]: math68Fall2026,
+  [ela68Fall2026.id]: ela68Fall2026,
+  [writing68Fall2026.id]: writing68Fall2026,
+  [music68Fall2026.id]: music68Fall2026,
 };
 
 

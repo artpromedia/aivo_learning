@@ -44,6 +44,7 @@ export const mathTutor: TutorDefinition = defineTutor({
     "math-3-fall-2026",
     "math-4-fall-2026",
     "math-5-fall-2026",
+    "math-6-8-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph

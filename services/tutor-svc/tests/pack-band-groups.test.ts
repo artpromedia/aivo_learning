@@ -34,12 +34,30 @@ import { sparkPedagogyPack } from "../src/agent/pedagogy/spark.pedagogy.js";
 import { scienceTutor } from "../src/modes/scienceTutor.js";
 import { pixelPedagogyPack } from "../src/agent/pedagogy/pixel.pedagogy.js";
 import { codingTutor } from "../src/modes/codingTutor.js";
+import { getSeedGraph, indexGraph } from "@aivo/skill-graphs";
 import { getTutorDefinition } from "../src/modes/registry.js";
 import { packCoversBand, resolvePlanContentPacks } from "../src/routes/learningPlan.js";
 
 const DENY: Record<string, string | undefined> = { AIVO_DRAFT_TUTOR_CONTENT: "deny" };
 const NOVA_GRADES = ["3", "4", "5"] as const;
 const NOVA_3_5_PACK_IDS = NOVA_GRADES.map((grade) => `math-${grade}-fall-2026`);
+
+function assertInstructionBeforeAssessment(
+  plan: ReturnType<typeof composeLearningPlan>,
+  pack: NonNullable<ReturnType<typeof getSeededPack>>,
+  skillId: string,
+) {
+  const targets = plan.segments.filter((segment) => segment.objectiveRole === "target" && segment.skillId === skillId);
+  const concept = targets.findIndex((segment) => segment.phase === "concept");
+  const assessment = targets.findIndex((segment) =>
+    segment.phase === "independent_practice" || segment.phase === "application" || segment.phase === "transfer",
+  );
+  assert.ok(concept >= 0 && assessment > concept, `${pack.id}/${skillId} must teach before target assessment`);
+  const instructionIds = new Set(pack.activities.filter((activity) =>
+    activity.skillId === skillId && activity.phase === "instruction",
+  ).map((activity) => activity.id));
+  assert.ok(targets[concept]!.activityRefs.some((id) => instructionIds.has(id)), `${pack.id}/${skillId} concept must use instruction`);
+}
 
 describe("packCoversBand", () => {
   it("covers a learner band in the same band group", () => {
@@ -102,11 +120,11 @@ describe("resolvePlanContentPacks band groups", () => {
   }
 
   it("a pinned band with no group-covering pack is still an honest refusal", () => {
-    const candidates = resolvePlanContentPacks("nova", undefined, "7", DENY);
+    const candidates = resolvePlanContentPacks("nova", undefined, "10", DENY);
     assert.deepEqual(
       candidates.map((c) => c.pack.id),
       [],
-      "no nova pack covers 6-8; nothing may be substituted",
+      "no nova pack covers 9-12; nothing may be substituted",
     );
   });
 });
@@ -153,6 +171,7 @@ describe("Nova Grades 3–5 compose objective-specific lessons", () => {
           assert.ok(plan.objective.standardRefs.length, `${skillId} must resolve in Nova's graphs`);
           assert.equal(plan.provenance.contentPackRefs[0]?.packId, packId);
           assert.ok(plan.segments.some((segment) => segment.phase === "transfer"));
+          assertInstructionBeforeAssessment(plan, pack, skillId);
         }
       }
     });
@@ -169,7 +188,7 @@ describe("Sage Grades 3–5", () => {
       const candidates = resolvePlanContentPacks("sage", undefined, grade, DENY);
       assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
     }
-    assert.deepEqual(resolvePlanContentPacks("sage", undefined, "7", DENY), []);
+    assert.deepEqual(resolvePlanContentPacks("sage", undefined, "10", DENY), []);
   });
 
   for (const packId of packIds) {
@@ -221,6 +240,7 @@ describe("Sage Grades 3–5", () => {
           assert.ok(plan.objective.standardRefs.length, `${skillId} must resolve in Sage's graphs`);
           assert.equal(plan.provenance.contentPackRefs[0]?.packId, packId);
           assert.ok(plan.segments.some((segment) => segment.phase === "transfer"));
+          assertInstructionBeforeAssessment(plan, pack, skillId);
         }
       }
     });
@@ -284,6 +304,7 @@ describe("Harmony Grades 3–5", () => {
           );
           assert.equal(plan.provenance.contentPackRefs[0]?.packId, packId);
           assert.ok(plan.segments.some((segment) => segment.phase === "transfer"));
+          assertInstructionBeforeAssessment(plan, pack, skillId);
         }
       }
     });
@@ -347,6 +368,7 @@ describe("Atlas Grades 3–5", () => {
           );
           assert.equal(plan.provenance.contentPackRefs[0]?.packId, packId);
           assert.ok(plan.segments.some((segment) => segment.phase === "transfer"));
+          assertInstructionBeforeAssessment(plan, pack, skillId);
         }
       }
     });
@@ -410,6 +432,7 @@ describe("Cadence Grades 3–5", () => {
           );
           assert.equal(plan.provenance.contentPackRefs[0]?.packId, packId);
           assert.ok(plan.segments.some((segment) => segment.phase === "transfer"));
+          assertInstructionBeforeAssessment(plan, pack, skillId);
         }
       }
     });
@@ -473,6 +496,7 @@ describe("Vigor Grades 3–5", () => {
           );
           assert.equal(plan.provenance.contentPackRefs[0]?.packId, packId);
           assert.ok(plan.segments.some((segment) => segment.phase === "transfer"));
+          assertInstructionBeforeAssessment(plan, pack, skillId);
         }
       }
     });
@@ -536,6 +560,7 @@ describe("Muse Grades 3–5", () => {
           );
           assert.equal(plan.provenance.contentPackRefs[0]?.packId, packId);
           assert.ok(plan.segments.some((segment) => segment.phase === "transfer"));
+          assertInstructionBeforeAssessment(plan, pack, skillId);
         }
       }
     });
@@ -599,6 +624,7 @@ describe("Lingua Grades 3–5", () => {
           );
           assert.equal(plan.provenance.contentPackRefs[0]?.packId, packId);
           assert.ok(plan.segments.some((segment) => segment.phase === "transfer"));
+          assertInstructionBeforeAssessment(plan, pack, skillId);
         }
       }
     });
@@ -670,6 +696,7 @@ describe("Compass Grades 3–5", () => {
           );
           assert.equal(plan.provenance.contentPackRefs[0]?.packId, packId);
           assert.ok(plan.segments.some((segment) => segment.phase === "transfer"));
+          assertInstructionBeforeAssessment(plan, pack, skillId);
         }
       }
     });
@@ -686,7 +713,7 @@ describe("Spark Grades 3–5", () => {
       const candidates = resolvePlanContentPacks("spark", undefined, grade, DENY);
       assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
     }
-    assert.deepEqual(resolvePlanContentPacks("spark", undefined, "7", DENY), []);
+    assert.deepEqual(resolvePlanContentPacks("spark", undefined, "10", DENY), []);
   });
 
   for (const packId of packIds) {
@@ -730,6 +757,7 @@ describe("Spark Grades 3–5", () => {
           assert.ok(plan.objective.standardRefs.length, `${skillId} must resolve in Spark's graphs`);
           assert.equal(plan.provenance.contentPackRefs[0]?.packId, packId);
           assert.ok(plan.segments.some((segment) => segment.phase === "transfer"));
+          assertInstructionBeforeAssessment(plan, pack, skillId);
         }
       }
     });
@@ -746,7 +774,7 @@ describe("Pixel Grades 3–5", () => {
       const candidates = resolvePlanContentPacks("pixel", undefined, grade, DENY);
       assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
     }
-    assert.deepEqual(resolvePlanContentPacks("pixel", undefined, "7", DENY), []);
+    assert.deepEqual(resolvePlanContentPacks("pixel", undefined, "10", DENY), []);
   });
 
   for (const packId of packIds) {
@@ -790,14 +818,83 @@ describe("Pixel Grades 3–5", () => {
           assert.ok(plan.objective.standardRefs.length, `${skillId} must resolve in Pixel's graphs`);
           assert.equal(plan.provenance.contentPackRefs[0]?.packId, packId);
           assert.ok(plan.segments.some((segment) => segment.phase === "transfer"));
+          assertInstructionBeforeAssessment(plan, pack, skillId);
         }
       }
     });
   }
 });
 
+describe("K12-4 Wave 4 — grade 6-8 learners resolve a reviewed 6-8 pack", () => {
+  // One row per Wave 4 pack (docs/curriculum/k12-4/wave-plan.md). Each pack
+  // is labelled grade "6" and must serve the whole 6-8 group.
+  const WAVE_4_SLICES: Array<[tutor: string, packId: string]> = [
+    ["vigor", "pe-health-6-8-fall-2026"],
+    ["atlas", "geography-6-8-fall-2026"],
+    ["pixel", "coding-6-8-fall-2026"],
+    ["chrono", "social-studies-6-8-fall-2026"],
+    ["spark", "science-6-8-fall-2026"],
+    ["muse", "creative-arts-6-8-fall-2026"],
+    ["forge", "stem-engineering-6-8-fall-2026"],
+    ["harmony", "sel-6-8-fall-2026"],
+    ["nova", "math-6-8-fall-2026"],
+    ["sage", "ela-6-8-fall-2026"],
+    ["sage", "writing-6-8-fall-2026"],
+    ["cadence", "music-6-8-fall-2026"],
+    // wave-4-slices-end
+  ];
+
+  for (const [tutor, packId] of WAVE_4_SLICES) {
+    it(`a grade-7 learner resolves ${tutor}'s ${packId}, and only 6-8 packs`, () => {
+      for (const grade of ["6", "7", "8"]) {
+        const candidates = resolvePlanContentPacks(tutor, undefined, grade, DENY);
+        assert.ok(
+          candidates.some((c) => c.pack.id === packId && c.source === `default:${packId}`),
+          `${tutor} grade-${grade} candidates: ${candidates.map((c) => c.pack.id).join(", ")}`,
+        );
+        assert.ok(
+          candidates.every((c) => packCoversBand(c.pack.gradeBand, grade)),
+          `${tutor} grade-${grade} must not borrow packs from another band group`,
+        );
+      }
+      const pack = getSeededPack(packId);
+      assert.ok(pack, `${packId} must resolve from the seed registry`);
+      assert.equal(pack!.gradeBand, "6");
+      assert.ok(
+        pack!.skillGraphRefs.every((ref) => /^k12w[12]-/.test(ref)),
+        `${packId} must reference only the reviewed k12w* graphs (got ${pack!.skillGraphRefs.join(", ")})`,
+      );
+      // Authored TO the band: every activity teaches a skill whose own grade
+      // is 6, 7 or 8 (the floor only checks the graph spans the band).
+      const skills = new Map(
+        pack!.skillGraphRefs.flatMap((ref) => [...indexGraph(getSeedGraph(ref)!)]),
+      );
+      const offBand = pack!.activities.filter(
+        (a) => !["6", "7", "8"].includes(skills.get(a.skillId)?.gradeBand ?? ""),
+      );
+      assert.deepEqual(
+        offBand.map((a) => `${a.id}:${a.skillId}`),
+        [],
+        `${packId} activities must teach grade 6-8 skills`,
+      );
+    });
+  }
+});
+
 describe("orphan seeded packs are referenced (B23/C4)", () => {
   const EXPECTED: Array<[tutor: string, packId: string]> = [
+    ["vigor", "pe-health-6-8-fall-2026"],
+    ["atlas", "geography-6-8-fall-2026"],
+    ["pixel", "coding-6-8-fall-2026"],
+    ["chrono", "social-studies-6-8-fall-2026"],
+    ["spark", "science-6-8-fall-2026"],
+    ["muse", "creative-arts-6-8-fall-2026"],
+    ["forge", "stem-engineering-6-8-fall-2026"],
+    ["harmony", "sel-6-8-fall-2026"],
+    ["nova", "math-6-8-fall-2026"],
+    ["sage", "ela-6-8-fall-2026"],
+    ["sage", "writing-6-8-fall-2026"],
+    ["cadence", "music-6-8-fall-2026"],
     ["pixel", "coding-3-5-fall-2026"],
     ["spark", "science-3-5-fall-2026"],
     ["compass", "life-skills-3-5-fall-2026"],

@@ -46,6 +46,8 @@ export const elaTutor: TutorDefinition = defineTutor({
     "writing-k-fall-2026",
     "ela-3-5-fall-2026",
     "writing-3-5-fall-2026",
+    "ela-6-8-fall-2026",
+    "writing-6-8-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph

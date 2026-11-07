@@ -44,22 +44,24 @@ The legacy CSTA and SHAPE graphs have a grade-3 graph label and skills in Grades
 
 ## Wave 4 · Grades 6–8
 
-Use grade label `6` for each pack.
+Use grade label `6` for each pack. Wave 4 packs reference only the reviewed `k12w1-*` / `k12w2-*` graphs from PR #383 (curriculum owner decision, 2026-11-07). The legacy framework graphs (`ccss-*`, `ngss-*`, `csta-*`, `casel-*`, `ncge-*`, `ncas-*`, `shape-*`, `c3-*`) are not used for these packs. Each pack teaches skills whose own `gradeBand` is 6, 7, or 8.
 
 | Slice | Tutor | Pack ID | Pack subject | Skill graph references |
 | --- | --- | --- | --- | --- |
-| 12 | `nova` | `math-6-8-fall-2026` | `math` | `ccss-math-1-8`, `k12w1-math-k-8` |
-| 13 | `sage` | `ela-6-8-fall-2026` | `ela` | `ccss-ela-1-8` |
-| 13 | `sage` | `writing-6-8-fall-2026` | `writing` | `ccss-writing-k-8`, `k12w1-writing-k-8` |
-| 14 | `spark` | `science-6-8-fall-2026` | `science` | `ngss-science-3-8` |
-| 15 | `pixel` | `coding-6-8-fall-2026` | `coding` | `csta-coding-3-12` |
-| 16 | `harmony` | `sel-6-8-fall-2026` | `sel` | `casel-sel-3-12` |
-| 17 | `atlas` | `geography-6-8-fall-2026` | `geography` | `ncge-geography-3-12` |
-| 18 | `cadence` | `music-6-8-fall-2026` | `music` | `ncas-music-3-8` |
-| 19 | `vigor` | `pe-health-6-8-fall-2026` | `pe_health` | `shape-pe-health-3-12` |
-| 20 | `muse` | `creative-arts-6-8-fall-2026` | `creative_arts` | `ncas-creative-arts-3-12` |
-| 21 | `chrono` | `social-studies-6-8-fall-2026` | `social_studies` | `c3-social-studies-3-8` |
-| 22 | `forge` | `stem-engineering-6-8-fall-2026` | `stem_engineering` | `ngss-engineering-design-6-12` |
+| 12 | `nova` | `math-6-8-fall-2026` | `math` | `k12w1-math-k-8` |
+| 13 | `sage` | `ela-6-8-fall-2026` | `ela` | `k12w1-reading-k-8` |
+| 13 | `sage` | `writing-6-8-fall-2026` | `writing` | `k12w1-writing-k-8` |
+| 14 | `spark` | `science-6-8-fall-2026` | `science` | `k12w1-science-k-8` |
+| 15 | `pixel` | `coding-6-8-fall-2026` | `coding` | `k12w2-coding-k-8` |
+| 16 | `harmony` | `sel-6-8-fall-2026` | `sel` | `k12w1-sel-k-8` |
+| 17 | `atlas` | `geography-6-8-fall-2026` | `geography` | `k12w2-geography-k-8` |
+| 18 | `cadence` | `music-6-8-fall-2026` | `music` | `k12w2-music-k-8` |
+| 19 | `vigor` | `pe-health-6-8-fall-2026` | `pe_health` | `k12w2-physical-education-k-8` |
+| 20 | `muse` | `creative-arts-6-8-fall-2026` | `creative_arts` | `k12w2-art-k-8` |
+| 21 | `chrono` | `social-studies-6-8-fall-2026` | `social_studies` | `k12w1-social-studies-k-8` |
+| 22 | `forge` | `stem-engineering-6-8-fall-2026` | `stem_engineering` | `k12w2-engineering-k-8` |
+
+Lingua and compass already have reviewed 6-8 coverage (`world-languages-novice-low-fall-2026`, `life-skills-6-plus-fall-2026`), and echo is covered in every band, so Wave 4 has 11 slices.
 
 ## Wave 5 · Grades 9–12
 
