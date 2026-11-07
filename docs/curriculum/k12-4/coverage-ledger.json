@@ -1425,28 +1425,31 @@
     {
       "tutorKey": "lingua",
       "bandGroup": "3-5",
-      "status": "missing",
+      "status": "covered",
       "grades": [
         {
           "gradeBand": "3",
-          "packIds": [],
+          "packIds": [
+            "world-languages-3-5-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "4",
-          "packIds": [],
+          "packIds": [
+            "world-languages-3-5-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "5",
-          "packIds": [],
+          "packIds": [
+            "world-languages-3-5-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
-      "skillGraphRefs": [
-        "actfl-world-languages-k-5",
-        "k12w2-world-languages-k-8"
-      ],
+      "skillGraphRefs": [],
       "graphFirstSubjects": []
     },
     {
