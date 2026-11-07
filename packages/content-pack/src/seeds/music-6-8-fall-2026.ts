@@ -13,17 +13,20 @@
  *   3. aivo.music.7.asymmetric-meters (g7): group 7/8 as 2+2+3 vs 3+2+2
  *      and place the accents;
  *   4. aivo.music.6.theme-and-variation (g6): vary the E-G-A-G motif by
- *      changing one feature (sequence, rhythm) while keeping its identity;
+ *      changing one feature (sequence, rhythm, inversion) while keeping its
+ *      identity, then judge new variations of a second motif;
  *   5. aivo.music.8.analyze-melodic-design (g8): find the theme's high
  *      point (bar 6) and contrast its resting places (bar 4 on D vs bar 8
  *      on home C);
  *   6. aivo.music.7.show-expression-terms (g7): turn pp / cresc. / ff /
- *      rit. / legato / staccato into sound and mood;
+ *      rit. / legato / staccato into sound and mood, and perform the motif
+ *      twice with audibly contrasting markings;
  *   7. aivo.music.8.score-video-clip (g8): convert seconds to bars (120 BPM
  *      4/4 = 2 s per bar, bar 1 at 0:00) to land hits on the robot's
  *      actions, then transfer to an 80 BPM food-drive PSA;
- *   8. aivo.music.8.design-an-interpretation (g8): pitch a justified
- *      performance plan for the 8-bar theme.
+ *   8. aivo.music.8.design-an-interpretation (g8): judge a modeled,
+ *      justified choice, then pitch a justified performance plan for the
+ *      8-bar theme.
  *
  * No audio assets (they would need captions): every rhythm/pitch item is
  * carried by inline-SVG notation, a sixteenth-note grid, 7/8 pulse rows, a
@@ -32,9 +35,10 @@
  *
  * Levels: STANDARD/SUPPORTED work from the notation with chunked,
  * modeled counting; LOW_VERBAL answers with one count word or a tap;
- * NON_VERBAL answers entirely by tap, press-and-hold, or drag; PRE_SYMBOLIC
- * variants are facilitator scripts using age-respectful, choke-safe real
- * instruments (hand drum, cajón, chime bars, rainstick, mounted cymbal)
+ * NON_VERBAL answers entirely by pointing, tapping the item's own answer
+ * cards, dragging, or tapping a rhythm; PRE_SYMBOLIC variants are
+ * facilitator scripts using age-respectful, choke-safe real instruments
+ * (hand drum, cajón, chime bars, rainstick, large floor drum)
  * and printed video stills, each naming what to observe as evidence.
  * Every LOW_VERBAL / NON_VERBAL / PRE_SYMBOLIC claim carries an authored
  * variant.
@@ -79,19 +83,19 @@ const draft: Omit<ContentPack, "review"> = {
     },
     LOW_VERBAL: {
       description:
-        "Questions accept one count word, note name, bar number, or a tap: learners say 'hold', 'five' or 'e', point to an orange grid cell, or tap a measure instead of explaining it in sentences.",
-      supports: ["single-word answer cards (clap / hold, bar numbers, count syllables)", "tappable grid cells, notes, and bars"],
+        "Prompts are cut to one short line. Answer-keyed items are answered by tapping the item's own answer cards (read aloud on touch); narrations are followed by pointing to a grid cell, note, or tick; open spoken or performed tasks accept one word, a hum, or a tapped rhythm.",
+      supports: ["answer cards read aloud on touch", "one-line prompts with the key notation feature highlighted"],
       responseModes: ["single_word", "pointing", "selection"],
     },
     NON_VERBAL: {
       description:
-        "Every item can be answered without speech: tap grid cells and noteheads, press and hold to show note length, drag marking and cue cards onto icons or timeline moments, and build a variation from note tiles with a beat counter.",
-      supports: ["enlarged tap targets on grids, notes, and timelines", "drag-and-drop cue and note-tile boards"],
+        "Every item can be answered without speech: point to grid cells, notes, and ticks on the static notation, tap the item's own answer cards, drag marking and cue cards onto their matches, tap a rhythm on a table or drum, or stamp notes onto a staff on the drawing canvas.",
+      supports: ["enlarged answer cards and notation regions", "drag-and-drop marking and cue boards"],
       responseModes: ["pointing", "selection", "manipulation"],
     },
     PRE_SYMBOLIC: {
       description:
-        "Items become facilitator-led music making with real, age-appropriate instruments: hand drum, frame drum, cajón, single chime bars with large-headed mallets, a sealed rainstick, a mounted cymbal, and printed stills from the team's video. All of these are too large to choke on. Evidence is what the facilitator sees: when the learner strikes, holds, stops, sways, anticipates a pause, or chooses an instrument by reaching or looking.",
+        "Items become facilitator-led music making with real, age-appropriate instruments: hand drum, frame drum, cajón, large floor drum, single chime bars with large-headed mallets, a sealed rainstick, and printed stills from the team's video. All of these are too large to choke on, and volume stays moderate; any learner who covers their ears, turns away, or pushes an instrument away is offered a quieter option or a break straight away. Evidence is what the facilitator sees: when the learner strikes, holds, stops, sways, anticipates a pause, or chooses an instrument by reaching or looking.",
       supports: [
         "large, choke-safe instruments only (no small shakers or beads)",
         "facilitator script with an explicit observation target for each item",
@@ -160,9 +164,9 @@ const draft: Omit<ContentPack, "review"> = {
           },
           NON_VERBAL: {
             prompt:
-              "A cursor moves through the 16 cells at a slow, steady speed, and each thick line flashes as a new beat starts. Tap the screen each time the cursor lands on an orange cell.",
+              "Run your finger along the grid from left to right, pausing at each thick beat line. Point to each orange cell in turn. Then point to the first orange cell after the empty cell at the start of beat 2.",
             responseMode: "pointing",
-            supports: ["visual cursor carries the pulse", "no spoken response required"],
+            supports: ["grid cells enlarged as pointing targets", "no spoken response required"],
           },
           PRE_SYMBOLIC: {
             prompt:
@@ -188,9 +192,9 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Watch measure 1 with a moving cursor. The two tied notes glow as one long bar of light. Tap when a new note starts, and keep your finger still while the glow carries through beat 3.",
+              "In measure 1, point to the curved tie line. Then point to the two notes it joins, the '&' of 2 and beat 3: together they are one sound, played once. Last, point to the next note that starts a new sound.",
             responseMode: "pointing",
-            supports: ["tied notes animate as one continuous glow", "no spoken response required"],
+            supports: ["notes and tie enlarged as pointing targets", "no spoken response required"],
           },
           PRE_SYMBOLIC: {
             prompt:
@@ -215,9 +219,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Seven pulses, in groups of 2 and 3. Watch Row A play. Say 'long' when it reaches the group of 3.",
-            responseMode: "single_word",
-            supports: ["group boxes highlight as they play", "one-word cue 'long' accepted"],
+            prompt: "Seven pulses, in groups of 2 and 3. Point to Row A's group of 3, the long group.",
+            responseMode: "pointing",
+            supports: ["group boundaries drawn as thick lines", "one-line prompt read aloud"],
           },
           PRE_SYMBOLIC: {
             prompt:
@@ -235,7 +239,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "A theme people remember grows from a motif: a short idea you can recognise in a second. The Gearheads motif is four quarter notes, E, G, A, G, which go up, up, then back down. To develop a motif, change ONE thing and keep the rest. Version A keeps the rhythm and the up-up-down shape but moves every note up one step (F, A, B, A). This is called a sequence, and the full theme uses it in bar 2. Version B keeps the pitches E, G, A, G but swaps in a dotted, long-short rhythm at the start, which gives it more drive. Version C changes the pitches, the rhythm and the direction all at once, so the listener can no longer hear the link. A variation has to keep enough of the original to sound related.",
+        "A theme people remember grows from a motif: a short idea you can recognise in a second. The Gearheads motif is four quarter notes, E, G, A, G, which go up, up, then back down. To develop a motif, change ONE thing and keep the rest. Version A keeps the rhythm and the up-up-down shape but moves every note up one step (F, A, B, A). This is called a sequence, and the full theme uses it in bar 2. Version B keeps the pitches E, G, A, G but swaps in a dotted, long-short rhythm at the start, which gives it more drive. A third move is to flip the direction and keep everything else. This is called an inversion: E-G-A-G goes up, up, down, so its inversion E-C-B-C goes down, down, up, in the same four-quarter-note rhythm and starting on the same note. Version C changes the pitches, the rhythm and the direction all at once, so the listener can no longer hear the link. A variation has to keep enough of the original to sound related.",
       difficulty: "intro",
       assetRefs: ["img-motif"],
       adaptations: {
@@ -248,9 +252,9 @@ const draft: Omit<ContentPack, "review"> = {
           },
           NON_VERBAL: {
             prompt:
-              "The original motif glows. Then Version A glows, with arrows showing each note moving up one step. Tap Version A when the arrows finish.",
+              "Point to the first note of the original motif, then to the first note of Version A. Do the same for the other three notes: each Version A note sits one step higher. Point to Version C, the version that changes everything.",
             responseMode: "pointing",
-            supports: ["animated step arrows connect matching notes", "no spoken response required"],
+            supports: ["note names printed under every note", "no spoken response required"],
           },
         },
       },
@@ -270,9 +274,9 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Watch the cue sheet. A bar counter goes up by one each time the playhead passes a 2-second tick mark. Tap each red hit line as the playhead reaches it.",
+              "Point to 0:00, where bar 1 starts. Move your finger one tick mark at a time; each tick is the start of a new bar. Point to each red hit line when you reach it.",
             responseMode: "pointing",
-            supports: ["bar counter animates along the 2-second ticks", "no spoken response required"],
+            supports: ["tick marks enlarged as pointing targets", "no spoken response required"],
           },
         },
       },
@@ -297,9 +301,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Count with the grid. Find the empty '2' cell. Say the count of the next orange cell.",
-            responseMode: "single_word",
-            supports: ["count syllable printed in each cell", "one-syllable answer accepted ('e')"],
+            prompt: "Find the empty '2' cell. Find the next orange cell. Tap the answer card with its count.",
+            responseMode: "selection",
+            supports: ["count syllable printed in each cell", "answer cards read aloud on touch"],
           },
         },
       },
@@ -324,9 +328,9 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Each of the six notes in measure 1 is a tap target. Tap only the notes that start a NEW sound. Skip any note that the tie curve runs into.",
-            responseMode: "pointing",
-            supports: ["each notehead is an enlarged tap target", "tie curve drawn thick and in color"],
+              "Point along measure 1 note by note, skipping the note the tie curve runs into. Then tap the answer card that lists only the counts you pointed to.",
+            responseMode: "selection",
+            supports: ["answer cards read aloud on touch", "no spoken response required"],
           },
           PRE_SYMBOLIC: {
             prompt:
@@ -356,14 +360,14 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Row A. Find its last accent. Say that pulse number.",
-            responseMode: "single_word",
-            supports: ["pulse numbers enlarged above each cell", "number answer accepted as one word"],
+            prompt: "Row A. Read the pulse numbers above its dark cells. Tap the matching card.",
+            responseMode: "selection",
+            supports: ["pulse numbers enlarged above each cell", "answer cards read aloud on touch"],
           },
           NON_VERBAL: {
-            prompt: "Tap the pulse numbers (1-7) that sit above Row A's three accented cells.",
+            prompt: "Point to each of Row A's three dark accented cells and the pulse number above it. Then tap the answer card that lists those pulse numbers.",
             responseMode: "selection",
-            supports: ["pulse-number row enlarged as tap targets", "no spoken response required"],
+            supports: ["pulse-number row enlarged", "no spoken response required"],
           },
         },
       },
@@ -390,9 +394,9 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Drag each marking card onto its icon: a dial turned low (very soft), a rising ramp (gradually louder), a dial turned to max (very loud), a metronome arm swinging slower (gradually slower), an unbroken line (smooth and connected), a dotted line (short and detached).",
+              "Drag each marking card onto its meaning card. Touch any card to hear it read aloud before you drag.",
             responseMode: "manipulation",
-            supports: ["meaning icons replace word definitions", "snap-to-icon drop zones"],
+            supports: ["marking and meaning cards read aloud on touch", "snap-to-card drop zones"],
           },
         },
       },
@@ -416,9 +420,39 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Find the highest block on the graph. Tap its bar number.",
+            prompt: "Find the highest block on the graph. Tap the answer card with its bar.",
             responseMode: "selection",
-            supports: ["bar numbers enlarged as tap targets", "pitch rows labeled with note names"],
+            supports: ["answer cards read aloud on touch", "pitch rows labeled with note names"],
+          },
+        },
+      },
+    },
+    {
+      id: "mus-68-guided-06",
+      title: "Model: a performance choice with a reason",
+      skillId: "aivo.music.8.design-an-interpretation",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Performers don't just decide how loud or fast to play; they give reasons that come from the music. Here's a model: 'I'll make bar 4 a little softer and hold its D slightly, because it's a pause, not the ending.' That choice names a bar, says what changes in the sound, and gives a melodic reason. Use the same test on the plans below. Which one is a performance choice backed by evidence from the theme?",
+      difficulty: "core",
+      assetRefs: ["img-theme-contour"],
+      choices: [
+        {
+          id: "build-to-peak",
+          label: "Crescendo through bar 5 into bar 6, because the high C there is the theme's peak",
+          correct: true,
+        },
+        { id: "halfway-loud", label: "Play bar 4 loudest, because it's halfway through the theme", correct: false },
+        { id: "all-ff", label: "Play every bar ff, because the video is meant to be hype", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Good plans give a reason from the music. Tap the plan that points to the theme's highest note.",
+            responseMode: "selection",
+            supports: ["answer cards read aloud on touch", "contour graph beside the cards"],
           },
         },
       },
@@ -449,9 +483,9 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Tap each orange cell that does NOT sit right after a thick beat line. Those are the hits that start between beats.",
-            responseMode: "pointing",
-            supports: ["grid cells are the tap targets", "no spoken response required"],
+              "Each answer card names a count. Find that count's cell on the grid. Tap every card whose cell is orange and does NOT sit right after a thick beat line.",
+            responseMode: "selection",
+            supports: ["count labels printed above every grid cell", "answer cards read aloud on touch"],
           },
           PRE_SYMBOLIC: {
             prompt:
@@ -469,22 +503,22 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "independent_practice",
       prompt:
-        "The video editor cut the teaser so that a gear clunks on pulses 1, 4 and 6 of every 7/8 measure. Your groove's accents have to line up with those clunks. Which grouping puts the accents exactly there?",
+        "The video editor recut the teaser, and now a gear clunks on pulses 1, 3 and 6 of every 7/8 measure. Neither Row A nor Row B fits anymore, so you need a new grouping. Your groove's accents have to line up with the clunks. Which grouping puts the accents exactly there?",
       difficulty: "core",
       assetRefs: ["img-seven-eight"],
       choices: [
-        { id: "three-two-two", label: "3+2+2", correct: true },
+        { id: "two-three-two", label: "2+3+2", correct: true },
         { id: "two-two-three", label: "2+2+3", correct: false },
-        { id: "two-three-two", label: "2+3+2", correct: false },
-        { id: "four-three", label: "4+3", correct: false },
+        { id: "three-two-two", label: "3+2+2", correct: false },
+        { id: "three-four", label: "3+4", correct: false },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Clunks on pulses 1, 4, 6. Tap the row whose accents match: Row A or Row B.",
+            prompt: "Clunks on pulses 1, 3, 6. Tap the grouping card that matches.",
             responseMode: "selection",
-            supports: ["two-row choice instead of four groupings", "pulse numbers printed above both rows"],
+            supports: ["each grouping card shows its groups as blocks over pulses 1-7", "answer cards read aloud on touch"],
           },
         },
       },
@@ -496,29 +530,29 @@ const draft: Omit<ContentPack, "review"> = {
       type: "tap",
       phase: "independent_practice",
       prompt:
-        "You're choosing variations to use in the video. Compare Versions A, B and C with the original E-G-A-G motif. Tap EVERY version that keeps enough of the original (its shape, its rhythm or its pitches) to still sound related.",
+        "The student council heard about the Gearheads theme and wants a jingle for its food drive. Its motif is C-D-E-C in four quarter notes: up, up, then down a leap. Four students sent in versions, written as note names and rhythms. Use the moves from the Gearheads motif to judge them. Tap EVERY version that changes only one thing and keeps enough of the original to still sound related.",
       difficulty: "core",
-      assetRefs: ["img-motif"],
       choices: [
-        { id: "ver-a", label: "Version A", correct: true },
-        { id: "ver-b", label: "Version B", correct: true },
-        { id: "ver-c", label: "Version C", correct: false },
-        { id: "none", label: "None of them: any change breaks the link", correct: false },
+        { id: "sequence", label: "D-E-F-D, four quarter notes", correct: true },
+        { id: "rhythm", label: "C-D-E-C as dotted quarter, eighth, quarter, quarter", correct: true },
+        { id: "inversion", label: "C-B-A-C, four quarter notes", correct: true },
+        { id: "unrelated", label: "A half-note G, then quarter notes F and B", correct: false },
+        { id: "reordered", label: "E-C-D-C as eighth, eighth, half, quarter", correct: false },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           NON_VERBAL: {
             prompt:
-              "Each version box is a tap target. Turn on the contour arrows, then tap every box that keeps the original's up-up-down shape or its exact notes E, G, A, G.",
-            responseMode: "pointing",
-            supports: ["contour arrows can be shown over each measure", "no spoken response required"],
+              "Each answer card shows its version as note names with a small up/down arrow above each move. The original C-D-E-C goes up, up, down in four even notes. Compare each card's arrows and rhythm with that, then tap every card that changes only one thing.",
+            responseMode: "selection",
+            supports: ["contour arrows printed on every answer card", "no spoken response required"],
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: set out three chime bars, E, G and A, in a row. Play the motif E-G-A-G on them a few times. Next, play Version B's long-short rhythm on the same bars. Last, play a contrasting idea on bars from another set. After each one, pause and offer the mallet. Observe whether the learner reaches for or plays the E-G-A bars after the related versions, and whether their response changes after the unrelated one (stillness, looking away, choosing a different bar).",
+              "Facilitator: set out three chime bars, C, D and E, in a row. Play the food-drive motif C-D-E-C on them a few times. Next, play the same bars in the long-short rhythm (dotted quarter, eighth, quarter, quarter). Last, play a contrasting idea on bars from another set. After each one, pause and offer the mallet. Observe whether the learner reaches for or plays the C-D-E bars after the related version, and whether their response changes after the unrelated one (stillness, looking away, choosing a different bar).",
             responseMode: "manipulation",
-            supports: ["chime bars on a stable stand with a large-headed mallet", "pause-and-offer turn after each version"],
+            supports: ["chime bars on a stable stand with a large-headed mallet", "pause-and-offer turn after each version, with any reach or look honored"],
           },
         },
       },
@@ -540,6 +574,78 @@ const draft: Omit<ContentPack, "review"> = {
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED"],
+      },
+    },
+    {
+      id: "mus-68-indep-05",
+      title: "Perform two markings",
+      skillId: "aivo.music.7.show-expression-terms",
+      type: "voice",
+      phase: "independent_practice",
+      prompt:
+        "Now turn markings into sound yourself. Perform the Gearheads motif E-G-A-G twice. You can sing it on 'doo', hum it, or play it on any instrument. Take 1 is marked pp and legato. Take 2 is marked ff and staccato. Keep the same notes and tempo in both takes, so the only differences a listener hears are the ones the markings ask for.",
+      freeForm: true,
+      difficulty: "core",
+      assetRefs: ["img-motif"],
+      rubric: {
+        criteria: [
+          {
+            id: "dynamic-contrast",
+            description: "Take 1 is audibly very soft and Take 2 is audibly very loud (pp vs ff)",
+            levels: [
+              { score: 1, label: "Emerging", descriptor: "The two takes are at about the same volume." },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "Take 2 is louder than Take 1, but the gap is small, or the volume drifts within a take.",
+              },
+              {
+                score: 3,
+                label: "Secure",
+                descriptor: "Take 1 stays clearly very soft and Take 2 stays clearly very loud from first note to last.",
+              },
+            ],
+          },
+          {
+            id: "articulation-contrast",
+            description: "Take 1 notes are connected (legato) and Take 2 notes are separated (staccato)",
+            levels: [
+              { score: 1, label: "Emerging", descriptor: "Both takes join (or separate) the notes the same way." },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "One take shows its articulation clearly, but the other doesn't.",
+              },
+              {
+                score: 3,
+                label: "Secure",
+                descriptor: "Take 1's notes flow into each other with no gaps, and Take 2's notes are short with audible gaps between them.",
+              },
+            ],
+          },
+        ],
+      },
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Hum or tap the motif twice: first soft and smooth, then loud and short.",
+            responseMode: "gesture",
+            supports: ["two cards shown in turn: 'pp legato' and 'ff staccato'", "humming or tapping accepted instead of words"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Tap the motif's four notes on a table or drum, twice. Take 1: soft taps with your fingertips, sliding from one tap to the next. Take 2: firm, short taps that bounce straight off.",
+            responseMode: "gesture",
+            supports: ["marking cards 'pp legato' and 'ff staccato' shown in turn", "no spoken response required"],
+          },
+          PRE_SYMBOLIC: {
+            prompt:
+              "Facilitator: give the learner a hand drum. Play four soft, smooth strokes, letting your hand glide between them, then four firm, short strokes at a moderate (not startling) volume. Offer the drum after each pair and copy back whatever the learner plays. Observe whether the learner's strikes change in force or length between your soft and firm models.",
+            responseMode: "manipulation",
+            supports: ["hand drum played with an open hand at moderate volume", "facilitator copies the learner's playing back as a turn-taking reply"],
+          },
+        },
       },
     },
     // ────────────────────────── formative checks ────────────────────────
@@ -566,9 +672,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Measure 2. The tie runs into beat 3. On beat 3, do you clap or hold? Say one word.",
-            responseMode: "single_word",
-            supports: ["tie curve highlighted", "two word cards: clap / hold"],
+            prompt: "Measure 2. The tie runs into beat 3. What did Jordan do on beat 3? Tap the card.",
+            responseMode: "selection",
+            supports: ["tie curve highlighted", "answer cards read aloud on touch"],
           },
         },
       },
@@ -593,9 +699,9 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Starting at 0:00, tap the tick marks one by one. Each tick lights up when you tap it. Stop at the 0:20 hit line, then tap the number card that matches the bar you landed on: 10, 11 or 20.",
+              "Point to 0:00: that's bar 1. Point to each tick mark in turn, counting bars on your fingers, until you reach the 0:20 hit line. Then tap the answer card for the bar you landed on.",
             responseMode: "selection",
-            supports: ["tick marks are tap targets that light as you count", "three large number cards"],
+            supports: ["tick marks enlarged as pointing targets", "three large answer cards"],
           },
         },
       },
@@ -623,9 +729,10 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           NON_VERBAL: {
-            prompt: "Two long blocks: bar 4 and bar 8. Tap the one that rests on the home note, C.",
-            responseMode: "pointing",
-            supports: ["the two long blocks are enlarged tap targets", "scale-degree labels enlarged"],
+            prompt:
+              "Point to the long block in bar 4 and read its note name at the left. Do the same for bar 8. Then tap the answer card that explains why only one of them sounds finished.",
+            responseMode: "selection",
+            supports: ["scale-degree labels enlarged", "answer cards read aloud on touch"],
           },
           PRE_SYMBOLIC: {
             prompt:
@@ -651,15 +758,15 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Tap your foot on every beat. Say 'doo' only on new notes. Hold the 'doo' through beat 3.",
-            responseMode: "single_word",
-            supports: ["beat shown as a pulsing dot for the foot tap", "the syllable 'doo' is the whole response"],
+            prompt: "Point to the note where the long 'doo' starts. Slide your finger along the tie to beat 3. One sound.",
+            responseMode: "pointing",
+            supports: ["tie curve highlighted", "one-line prompt read aloud"],
           },
           NON_VERBAL: {
             prompt:
-              "Press and HOLD the screen for each note. For the tied note, press on the '&' of 2 and keep holding through beat 3. Then lift your finger and press again on the next '&'.",
-            responseMode: "manipulation",
-            supports: ["press-and-hold input draws note length as a growing bar", "no spoken response required"],
+              "Use your finger as the 'doo'. In measure 2, touch the note on the '&' of 2 and slide along the tie through beat 3 and its '&' without lifting. Lift, then touch the note on 4. Your finger shows one long sound, then one new sound.",
+            responseMode: "pointing",
+            supports: ["notes and tie enlarged as pointing targets", "no spoken response required"],
           },
           PRE_SYMBOLIC: {
             prompt:
@@ -684,9 +791,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Finger on 0:00: bar 1. Move one tick: bar 2. Keep going. Say the bar number at the 0:06 line.",
-            responseMode: "single_word",
-            supports: ["tick marks numbered as you touch them", "single number word accepted"],
+            prompt: "Finger on 0:00: that's bar 1. Move one tick: bar 2. Keep going, one bar per tick, until you point to the 0:06 line.",
+            responseMode: "pointing",
+            supports: ["tick marks enlarged as pointing targets", "one-line steps read aloud"],
           },
         },
       },
@@ -710,9 +817,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "At 80 BPM, one bar lasts 3 seconds. Bar 1 starts at 0:00. Tap the bar card for 0:18.",
+            prompt: "80 BPM, 4 beats per bar. Bar 1 starts at 0:00. Which bar starts at 0:18? Tap the answer card.",
             responseMode: "selection",
-            supports: ["bar cards show their start times when touched", "seconds-per-bar fact given on screen"],
+            supports: ["answer cards read aloud on touch", "a blank timeline to mark bar starts on"],
           },
         },
       },
@@ -737,12 +844,12 @@ const draft: Omit<ContentPack, "review"> = {
               {
                 score: 1,
                 label: "Emerging",
-                descriptor: "Names no marking, or defines it wrongly (for example, says 'staccato means smooth').",
+                descriptor: "Names no marking, or defines every marking named wrongly (for example, says 'staccato means smooth').",
               },
               {
                 score: 2,
                 label: "Developing",
-                descriptor: "Names two markings, but defines only one of them accurately.",
+                descriptor: "Accurately defines exactly one marking, whether one or more markings are named.",
               },
               {
                 score: 3,
@@ -854,15 +961,15 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Build Version D by dragging note tiles (E, F, G, A, B, C in quarter, eighth, dotted-quarter, or half lengths) into one 4-beat measure. The beat counter turns green at exactly 4 beats. Then tap the card for what you changed: pitch level, rhythm, or direction.",
-            responseMode: "manipulation",
-            supports: ["note-tile palette with a beat counter replaces freehand notation", "tap cards for labeling the change"],
+              "On the drawing canvas, use the note stamps (quarter, eighth, dotted quarter, half) to place one 4-beat measure of Version D on the blank staff, with the note-name strip under it as a guide. Then circle one of the printed words under the staff: pitch level, rhythm, or direction.",
+            responseMode: "drawing",
+            supports: ["note-shape stamps and a note-name strip replace freehand notation", "printed change words to circle"],
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: set out the E, G and A chime bars, plus an F and a B. Play the original motif E-G-A-G. Then keep its four-beat rhythm going by lightly tapping the learner's hand on each beat while offering the mallet. Accept whatever bars the learner strikes as their Version D, and write down the pitches they choose. Observe and record how many of the four beats the learner plays, whether they repeat a bar or move between bars, and whether they stay within the four-beat frame. Keep the written record as the composition sample.",
+              "Facilitator: set out the E, G and A chime bars and play the original motif E-G-A-G twice, keeping the same four even beats. Then swap in the F, A and B bars (the same layout, one step higher), play E-G-A-G's rhythm once on the hand drum, and offer the mallet with an expectant pause. Observe and record: whether the learner plays four strikes in the motif's even rhythm (rhythm kept), whether they use the new bars (pitch changed), and whether their strikes move up and then back down like the original (shape kept). On another turn, keep the E-G-A bars and tap a long-short rhythm on the learner's shoulder to see whether they keep the bars but change the rhythm. Write down the bars struck in order as the composition sample.",
             responseMode: "manipulation",
-            supports: ["five chime bars on a stand with a large-headed mallet", "facilitator writes down the learner's chosen bars as the work sample"],
+            supports: ["chime bars E, F, G, A, B on a stand with a large-headed mallet", "keep-versus-change observation record for each turn"],
           },
         },
       },
@@ -874,7 +981,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "drag_drop",
       phase: "summative",
       prompt:
-        "Final scoring task: drag each music cue card onto the moment on the cue sheet that it should accompany, so the soundtrack follows the action from the logo to the cheers. Be ready to explain one of your placements in a follow-up talk turn.",
+        "Final scoring task: drag each music cue card onto the moment on the cue sheet that it should accompany, so the soundtrack follows the action from the logo to the cheers. Think about which moment deserves the biggest hit, and how the music should start and end.",
       difficulty: "stretch",
       assetRefs: ["img-cue-sheet"],
       choices: [
@@ -887,32 +994,32 @@ const draft: Omit<ContentPack, "review"> = {
       rubric: {
         criteria: [
           {
-            id: "sync-placement",
-            description: "Places each cue on the moment it fits, with both hits on their hit points",
+            id: "hit-points",
+            description: "Puts the two hit cards on the two hit points, with the bigger hit on the bigger moment",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Two or fewer cards are placed correctly, or the hits miss both hit points." },
+              { score: 1, label: "Emerging", descriptor: "Neither hit card is on a red hit-point moment." },
               {
                 score: 2,
                 label: "Developing",
-                descriptor: "Three or four cards are placed correctly, or the two hits are swapped (the biggest hit is on the power-on).",
+                descriptor: "Both hit cards are on hit points but swapped (the ff hit is on the power-on), or only one hit card is on a hit point.",
               },
-              { score: 3, label: "Secure", descriptor: "All five cards are placed correctly, with the ff hit on the 0:20 cube lift." },
+              { score: 3, label: "Secure", descriptor: "The mf hit is on 0:06 (power-on) and the ff hit is on 0:20 (cube lift)." },
             ],
           },
           {
-            id: "placement-reason",
-            description: "Explains one placement by linking the musical feature to the visual action (follow-up talk turn)",
+            id: "mood-arc",
+            description: "Shapes the cue's mood around the hits: soft opening, building montage, slowing ending",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Gives no reason, or a reason unrelated to the video." },
+              { score: 1, label: "Emerging", descriptor: "None of the three non-hit cards (pad, crescendo, ritardando) is on its moment." },
               {
                 score: 2,
                 label: "Developing",
-                descriptor: "Names the visual moment but not the musical feature that fits it.",
+                descriptor: "One or two of the pad, crescendo and ritardando cards are on their moments.",
               },
               {
                 score: 3,
                 label: "Secure",
-                descriptor: "Links a specific feature (dynamic, accent, crescendo, or ritardando) to what happens on screen.",
+                descriptor: "The pp pad opens at 0:00, the crescendo covers the 0:08-0:20 montage, and the ritardando ends on the 0:26 cheers.",
               },
             ],
           },
@@ -923,15 +1030,15 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Each cue card has a symbol: a low dial, a single spark, a rising ramp, a large burst, and a returning arrow. Drag each card onto a moment on the timeline.",
+              "Touch each cue card to hear it read aloud. Then drag each card onto the video moment it fits.",
             responseMode: "manipulation",
-            supports: ["cue cards carry symbols as well as words", "snap-to-moment drop zones"],
+            supports: ["cue and moment cards read aloud on touch", "snap-to-moment drop zones"],
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: lay out five printed stills from the Gearheads video, in order: logo, robot powering on, building, cube lift, cheering. Give the learner a mounted cymbal or a large drum and a soft beater. Flip through the stills one at a time at a steady pace, humming softly under the first one. Observe whether the learner strikes when the power-on and cube-lift stills appear, and whether their biggest strike comes on the cube lift. Note when each strike happens compared with each flip.",
+              "Facilitator: lay out five printed stills from the Gearheads video, in order: logo, robot powering on, building, cube lift, cheering. Set a large floor drum on the floor in front of the learner and give them a soft, padded beater. (Use a cymbal only if the learner already enjoys loud sounds, and then only on a weighted stand set below ear level and an arm's length away, played with a yarn mallet. Skip it entirely for sound-sensitive learners.) Flip through the stills one at a time at a steady pace, humming softly under the first one. Observe whether the learner strikes when the power-on and cube-lift stills appear, and whether their strongest strike comes on the cube lift. Note when each strike happens compared with each flip, and stop at once if the learner covers their ears or pulls away.",
             responseMode: "manipulation",
-            supports: ["printed video stills flipped at a steady pace", "mounted cymbal or large drum with a soft beater"],
+            supports: ["printed video stills flipped at a steady pace", "large floor drum with a padded beater as the default instrument"],
           },
         },
       },
@@ -943,10 +1050,10 @@ const draft: Omit<ContentPack, "review"> = {
       type: "voice",
       phase: "summative",
       prompt:
-        "Last step: the Gearheads captain wants to know how your ensemble will perform the 8-bar theme. Using the contour graph, give a performance plan with at least three choices. For example, say where you will build toward the high point, how you will shape the resting place in bar 4 compared with bar 8, and which dynamic, tempo, or articulation marking you will use. Give a reason for each choice that connects to the melody or to the video.",
+        "Last step: the Gearheads captain wants to know how your ensemble will perform the 8-bar theme. Using the contour graph, give a performance plan with at least three choices. For example, say where you will build toward the high point, how you will shape the resting place in bar 4 compared with bar 8, and which dynamic, tempo, or articulation marking you will use. Give a reason for each choice that connects to the melody (its shape, high point, or home note) or to the hype mood of the video.",
       freeForm: true,
       difficulty: "stretch",
-      assetRefs: ["img-theme-contour", "img-cue-sheet"],
+      assetRefs: ["img-theme-contour"],
       rubric: {
         criteria: [
           {
@@ -1018,5 +1125,5 @@ export const music68Fall2026: ContentPack = sealAuthoredPack(draft, {
     "aivo.music.8.design-an-interpretation",
   ],
   releaseNotes:
-    "Version 1.0.0: first grades 6-8 pack for the Cadence music tutor (K12-4 Wave 4). Students score a 30-second hype video for a middle-school robotics team, the Gearheads. Along the way they count sixteenth-note entrances, hold ties across the beat, group 7/8 pulses, develop a motif, trace the theme's high point and resting places, decode expressive markings, place hit points by converting seconds to bars, and plan a justified interpretation. The pack runs from instruction through summative evidence, with five-level adaptations, facilitator-led real-instrument routines for PRE_SYMBOLIC learners, rubrics on all constructed responses, and six checksum-verified inline-SVG notation, grid and cue-sheet assets. There are no audio assets; learners clap, tap, and read notation instead. AI-authored; this sealed attestation is self-asserted — the curriculum owner's approval of the pack PR is the review of record.",
+    "Version 1.0.0: first grades 6-8 pack for the Cadence music tutor (K12-4 Wave 4). Students score a 30-second hype video for a middle-school robotics team, the Gearheads. Along the way they count sixteenth-note entrances, hold ties across the beat, group 7/8 pulses, develop a motif (sequence, rhythm change, inversion), trace the theme's high point and resting places, decode and perform expressive markings, place hit points by converting seconds to bars, and plan a justified interpretation. The pack runs from instruction through summative evidence, with five-level adaptations, facilitator-led real-instrument routines for PRE_SYMBOLIC learners (moderate volume, choke-safe, stop on any sign of distress), rubrics on all constructed responses, and six checksum-verified inline-SVG notation, grid and cue-sheet assets. There are no audio assets; learners clap, tap, and read notation instead. AI-authored; this sealed attestation is self-asserted — the curriculum owner's approval of the pack PR is the review of record.",
 });
