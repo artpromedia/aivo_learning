@@ -28,6 +28,7 @@
  * Reteaching targets the two misconceptions the formative checks expose:
  * additive scaling ("always one more cup of water") and "every straight line
  * is proportional". Transfer moves to bike-share pricing and mural paint.
+ * Numeric answers are always scored by choice, never by voice matching.
  *
  * Levels: STANDARD and SUPPORTED learners work the full problems (SUPPORTED
  * with chunked worked steps and fewer choices); LOW_VERBAL learners answer
@@ -72,7 +73,7 @@ const draft: Omit<ContentPack, "review"> = {
   levelAdaptations: {
     STANDARD: {
       description:
-        "Full grade 6-8 problems set in the festival-stand investigation, with the double number line, ratio table, tape diagram, price tags, or graph beside every item; learners select, tap several answers, drag values into tables, match lines to equations, say numeric answers, and draw cost and revenue graphs.",
+        "Full grade 6-8 problems set in the festival-stand investigation, with the double number line, ratio table, tape diagram, price tags, or graph beside every item; learners select, tap several answers, drag values into tables, match lines to equations, explain a choice aloud to the tutor, and draw cost and revenue graphs.",
       supports: ["math model beside every item", "read-aloud prompt audio with captions"],
       responseModes: ["selection", "verbal", "manipulation", "drawing"],
     },
@@ -84,9 +85,9 @@ const draft: Omit<ContentPack, "review"> = {
     },
     LOW_VERBAL: {
       description:
-        "Prompts shrink to the key numbers in short lines; learners answer with a single number or word (\"18\", \"B\", \"25\") or by tapping a number card or a spot on the model.",
+        "Prompts shrink to the key numbers in short lines, with the setup of each calculation shown but never its result; learners answer by tapping one of two or three cards tied to the item's real choices, or by pointing to a spot on the model.",
       supports: ["key numbers highlighted in short-line prompts", "number cards read aloud on touch"],
-      responseModes: ["single_word", "pointing", "selection"],
+      responseModes: ["selection", "pointing"],
     },
     NON_VERBAL: {
       description:
@@ -191,9 +192,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Every column: water = purée × the same number. Say the number the crew multiplies by.",
-            responseMode: "single_word",
-            supports: ["×1.5 arrow animates on each column", "single-number answer accepted"],
+            prompt: "Every column: water = purée × the same number. Tap the card with that number: ×1, ×1.5, or ×3.",
+            responseMode: "selection",
+            supports: ["×1.5 arrow animates on each column", "three multiplier cards on screen"],
           },
           NON_VERBAL: {
             prompt:
@@ -267,7 +268,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "guided_practice",
       prompt:
-        "Let's scale up together. For Saturday the crew wants to use 12 cups of purée. Step 1: how many 2-cup groups of purée are in 12 cups? Six. Step 2: each group needs its own 3 cups of water, so the water grows by the same factor. Check your thinking on the double number line. How much water goes with 12 cups of purée?",
+        "Let's scale up together. For Saturday the crew wants to use 12 cups of purée. Step 1: how many 2-cup groups of purée are in 12 cups? Six. Step 2: each group needs its own 3 cups of water, so the water grows by the same factor. To check, extend the double number line one more 2-and-3 jump past its end at 10 and 15. How much water goes with 12 cups of purée?",
       difficulty: "core",
       assetRefs: ["img-recipe-dnl"],
       choices: [
@@ -313,9 +314,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "One cup from Pack A: 8 cents. One cup from Pack B: 7 cents. Say the better pack: A or B.",
-            responseMode: "single_word",
-            supports: ["per-cup prices shown under each tag", "single-letter answer accepted"],
+            prompt: "Price for one cup. Pack A: $4.00 ÷ 50. Pack B: $8.40 ÷ 120. Use the calculator, then tap the better buy: Pack A or Pack B.",
+            responseMode: "selection",
+            supports: ["division set up under each tag, result left for the learner", "on-screen calculator and two pack cards"],
           },
           NON_VERBAL: {
             prompt: "Tap each price tag to flip it and see its price for one cup. Then tap the pack that costs less per cup.",
@@ -421,6 +422,46 @@ const draft: Omit<ContentPack, "review"> = {
     // ──────────────────────── independent practice ──────────────────────
     {
       id: "math-68-indep-01",
+      title: "Say the recipe ratio three ways",
+      skillId: "ccss-math.6.RP.A.1",
+      type: "tap",
+      phase: "independent_practice",
+      prompt:
+        "The crew is printing a recipe card for volunteers who join the stand. Using the 2:3 recipe on the double number line, tap EVERY statement that describes the recipe correctly.",
+      difficulty: "core",
+      assetRefs: ["img-recipe-dnl"],
+      choices: [
+        { id: "for-every", label: "For every 2 cups of purée there are 3 cups of water", correct: true },
+        { id: "water-to-puree", label: "The ratio of water to purée is 3:2", correct: true },
+        { id: "part-whole", label: "Purée is 2 out of every 5 cups of the drink", correct: true },
+        { id: "part-part-as-whole", label: "Purée is 2/3 of the drink", correct: false },
+        { id: "additive", label: "Every batch, of any size, has exactly 1 more cup of water than purée", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "One batch: 2 purée, 3 water. Tap each true card: '2 purée for every 3 water', 'purée is 2 of every 5 cups', 'purée is 2/3 of the drink'.",
+            responseMode: "selection",
+            supports: ["three statement cards with cup pictures", "cards read aloud on touch"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "One batch is pictured as 2 red cups and 3 clear cups. Each statement card highlights the cups it talks about. Tap every card that matches the picture, then tap done.",
+            responseMode: "selection",
+            supports: ["card-to-picture highlighting", "multi-select with a done button"],
+          },
+          PRE_SYMBOLIC: {
+            prompt:
+              "Facilitator: place one batch of full-size plastic festival cups on a tray in a mixed row: 2 red cups (purée) and 3 clear cups (water). Model moving one red cup to the left side of the tray and one clear cup to the right, then invite the learner to sort the rest the same way. Then ask, 'Which side has more?' Observe whether the learner sorts by color into a group of 2 and a group of 3, and whether they touch, point to, or look at the clear side as the larger group.",
+            responseMode: "manipulation",
+            supports: ["one batch of full-size red and clear cups on a tray (no small parts)", "sort-then-compare observation note"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-68-indep-02",
       title: "Batch cards for every cooler",
       skillId: "ccss-math.6.RP.A.3a",
       type: "drag_drop",
@@ -458,7 +499,7 @@ const draft: Omit<ContentPack, "review"> = {
       },
     },
     {
-      id: "math-68-indep-02",
+      id: "math-68-indep-03",
       title: "An equation for the cup cost",
       skillId: "ccss-math.7.RP.A.2c",
       type: "multiple_choice",
@@ -485,7 +526,7 @@ const draft: Omit<ContentPack, "review"> = {
       },
     },
     {
-      id: "math-68-indep-03",
+      id: "math-68-indep-04",
       title: "Same slope, any two points",
       skillId: "ccss-math.8.EE.B.6",
       type: "multiple_choice",
@@ -505,7 +546,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Diego's and Mei's slope triangles glow on the graph, each labeled with its rise and run. Tap the slope card that both triangles share: 0.67, 1.5, or 9.",
+              "Diego's points (2, 3) and (8, 12) and Mei's points (4, 6) and (6, 9) glow on the recipe line. Captions give each pair's change: Diego rise 9, run 6; Mei rise 3, run 2. Tap the slope card that both pairs share: 0.67, 1.5, or 9.",
             responseMode: "selection",
             supports: ["rise and run labels on both triangles", "three slope cards on screen"],
           },
@@ -513,7 +554,7 @@ const draft: Omit<ContentPack, "review"> = {
       },
     },
     {
-      id: "math-68-indep-04",
+      id: "math-68-indep-05",
       title: "Read the recipe graph",
       skillId: "ccss-math.7.RP.A.2d",
       type: "tap",
@@ -545,22 +586,26 @@ const draft: Omit<ContentPack, "review"> = {
       },
     },
     {
-      id: "math-68-indep-05",
+      id: "math-68-indep-06",
       title: "Sunday's sales jump",
       skillId: "ccss-math.7.RP.A.3",
-      type: "voice",
+      type: "multiple_choice",
       phase: "independent_practice",
       prompt:
-        "Sales picked up over the weekend: the stand sold 80 cups on Saturday and 100 cups on Sunday. By what percent did sales increase from Saturday to Sunday? Say the percent.",
-      expectedAnswer: "25|25%|25 percent|twenty-five|twenty five|twenty-five percent|twenty five percent",
+        "Sales picked up over the weekend: the stand sold 80 cups on Saturday and 100 cups on Sunday. By what percent did sales increase from Saturday to Sunday?",
       difficulty: "core",
+      choices: [
+        { id: "twenty-five", label: "25%", correct: true },
+        { id: "twenty", label: "20%", correct: false },
+        { id: "one-twenty-five", label: "125%", correct: false },
+      ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Saturday: 80 cups. Sunday: 100 cups. Up by 20. Say the percent increase.",
-            responseMode: "single_word",
-            supports: ["increase of 20 shown on a bar model", "single-number answer accepted"],
+            prompt: "Saturday: 80 cups. Sunday: 100 cups. Percent increase compares the change to Saturday. Tap: 20%, 25%, or 125%.",
+            responseMode: "selection",
+            supports: ["Saturday and Sunday bars side by side", "three percent cards read aloud on touch"],
           },
           NON_VERBAL: {
             prompt:
@@ -603,9 +648,9 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: line up four full-size plastic festival cups and set a basket of palm-size foam blocks (the 'ice') beside them. Model 'one for each cup' by dropping one block into the first cup. Hand the learner the basket. Observe whether they place exactly one block in each remaining cup, skip a cup, or put two in one cup.",
+              "Facilitator: set two open boxes on the table as two 'packs' at the same price. Put one large laminated price card in front of each box so both clearly cost the same. Box A holds 2 full-size plastic festival cups; box B holds 5. Hand the learner a matching laminated 'pay' card and say, 'Same price. Which pack gets the stand more cups?' Observe which box the learner places the pay card on, reaches for, or looks at, and repeat once with the boxes switched sides.",
             responseMode: "manipulation",
-            supports: ["four full-size cups and palm-size foam blocks", "one-for-each observation checklist"],
+            supports: ["two same-price boxes of full-size cups with large laminated cards (no small parts)", "repeat trial with sides switched to rule out position preference"],
           },
         },
       },
@@ -630,9 +675,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "7 cups purée. Water = purée × 1.5. Tap: 8 or 10.5.",
+            prompt: "Recipe 2 : 3. Batch: 7 cups purée. Tap the water: 8 or 10.5.",
             responseMode: "selection",
-            supports: ["×1.5 reminder card", "two number cards only"],
+            supports: ["2-and-3 batch groups shown as brackets", "two number cards only"],
           },
           NON_VERBAL: {
             prompt:
@@ -667,6 +712,38 @@ const draft: Omit<ContentPack, "review"> = {
               "The cost line glows on the graph. Tap the spot where it meets the vertical axis, then tap the card 'proportional' or 'not proportional'.",
             responseMode: "selection",
             supports: ["vertical axis highlighted", "two answer cards with line icons"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-68-form-04",
+      title: "Check: how big is the booth fee?",
+      skillId: "ccss-math.6.RP.A.3c",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "Check your percents. Priya wants the club to know how much of the trip money the festival's $30 booth fee uses up. What percent of the $600 trip goal is $30?",
+      difficulty: "core",
+      choices: [
+        { id: "five", label: "5%", correct: true },
+        { id: "twenty", label: "20%", correct: false },
+        { id: "thirty", label: "30%", correct: false },
+        { id: "point-oh-five", label: "0.05%", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Fee: $30. Goal: $600. Percent means out of 100. Tap: 5%, 20%, or 30%.",
+            responseMode: "selection",
+            supports: ["$600 goal shown as a 100-square grid of $6 squares", "three percent cards read aloud on touch"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "The $600 goal is drawn as 100 squares worth $6 each. Tap squares to shade $30 of them; the counter shows dollars shaded. Then tap the percent card that matches the number of shaded squares: 5%, 20%, or 30%.",
+            responseMode: "selection",
+            supports: ["100-square grid with a running dollar counter", "three percent cards"],
           },
         },
       },
@@ -775,25 +852,30 @@ const draft: Omit<ContentPack, "review"> = {
       id: "math-68-trans-02",
       title: "Mixing paint for the mural",
       skillId: "ccss-math.7.RP.A.2c",
-      type: "voice",
+      type: "multiple_choice",
       phase: "transfer",
       prompt:
-        "Another new context: the art club is mixing 'harbor teal' paint for the festival mural, using 3 cups of blue for every 5 cups of white. White paint W is proportional to blue paint B. First find the constant of proportionality, the cups of white per cup of blue, and use it to write the equation. Then say how many cups of white go with 12 cups of blue.",
-      expectedAnswer: "20|twenty|20 cups|twenty cups",
+        "Another new context: the art club is mixing 'harbor teal' paint for the festival mural, using 3 cups of blue for every 5 cups of white. White paint W is proportional to blue paint B. Find the constant of proportionality (cups of white per cup of blue). Which choice gives the correct equation AND the correct amount of white for 12 cups of blue? Test each equation on the recipe itself: 3 cups of blue must give 5 cups of white.",
       difficulty: "stretch",
+      choices: [
+        { id: "five-thirds", label: "W = (5/3)B; 20 cups of white", correct: true },
+        { id: "add-eight", label: "W = B + 8; 20 cups of white", correct: false },
+        { id: "three-fifths", label: "W = (3/5)B; 7.2 cups of white", correct: false },
+        { id: "five-eighths", label: "W = (5/8)B; 7.5 cups of white", correct: false },
+      ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "3 blue : 5 white. 12 blue is 4 groups of 3. Say the cups of white.",
-            responseMode: "single_word",
-            supports: ["paint groups pictured as cup icons", "single-number answer accepted"],
+            prompt: "3 blue : 5 white. Which rule turns 3 blue into 5 white? Tap: W = (5/3)B or W = B + 8.",
+            responseMode: "selection",
+            supports: ["two rule cards, each with a 'try 3' button that shows its output", "paint groups pictured as cup icons"],
           },
           NON_VERBAL: {
             prompt:
-              "Drag paint groups (3 cups blue with 5 cups white) onto the mixing tray until 12 cups of blue are used. Then tap the white total: 14, 20, or 7.2.",
-            responseMode: "manipulation",
-            supports: ["running blue and white counters", "three total cards"],
+              "Drag a 3-cup blue scoop onto each rule card to test it; the card shows how much white it makes. Then tap the rule card that gives 5 cups of white for 3 cups of blue; it shows its 12-cup total.",
+            responseMode: "selection",
+            supports: ["drag-to-test rule cards", "rule cards match the item's four choices"],
           },
         },
       },
@@ -806,7 +888,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "summative",
       prompt:
-        "Final tally. The tape diagram shows the car wash's $240. At the festival the stand sold 180 cups, for a profit of $240 after the booth fee and supplies. Then a local credit union donated an extra 25% of everything the club had raised. What percent of the $600 trip goal does the club have now?",
+        "Final tally. The tape diagram shows the car wash's $240. At the festival the stand sold 180 cups, for a profit of $240 after the booth fee and supplies. Then a local credit union donated an extra 25% of everything the club had raised. What percent of the $600 trip goal does the club have now? After you choose, tell your tutor in one or two sentences why 105% is NOT the answer.",
       difficulty: "stretch",
       assetRefs: ["img-goal-tape"],
       choices: [
@@ -819,16 +901,16 @@ const draft: Omit<ContentPack, "review"> = {
         criteria: [
           {
             id: "percent-chain",
-            description: "Chains the steps: totals the money raised ($480), finds 25% of it ($120), and adds it ($600)",
+            description: "Chains the percent steps, as shown by the choice selected",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Uses only one amount or adds percents from different wholes (for example 40% + 25%)." },
-              { score: 2, label: "Developing", descriptor: "Totals $480 correctly but leaves out the donation or applies 25% to the goal instead of the money raised." },
-              { score: 3, label: "Secure", descriptor: "Finds $480, then $120, then $600, and states each step's amount." },
+              { score: 1, label: "Emerging", descriptor: "Selects 65% or 105%, adding percents taken of different wholes." },
+              { score: 2, label: "Developing", descriptor: "Selects 80%, stopping at the money raised before the donation." },
+              { score: 3, label: "Secure", descriptor: "Selects 100%." },
             ],
           },
           {
             id: "percent-whole",
-            description: "Names the correct whole for each percent (follow-up talk turn: 'Why isn't the answer 105%?')",
+            description: "Explains, when asked in the prompt, why 105% is not the answer by naming the whole each percent is taken of",
             levels: [
               { score: 1, label: "Emerging", descriptor: "Cannot say what each percent is a percent of." },
               { score: 2, label: "Developing", descriptor: "Says 105% is wrong but cannot explain that 80% is of the goal and 25% is of the money raised." },
@@ -841,9 +923,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Raised: $240 + $240 = $480. Donation: 25% of $480. Goal: $600. Tap the percent of the goal: 80%, 100%, or 105%.",
+            prompt: "Car wash: $240. Festival: $240. Bonus: 25% of all money raised. Goal: $600. Tap the percent of the goal: 80%, 100%, or 105%. Then tap why 105% is wrong: '25% is of the money raised, not the goal' or '105% is too big to be a percent.'",
             responseMode: "selection",
-            supports: ["running total shown on screen", "three percent cards with an on-screen calculator"],
+            supports: ["amounts listed one per line", "three percent cards and two reason cards, with an on-screen calculator"],
           },
         },
       },
@@ -855,33 +937,32 @@ const draft: Omit<ContentPack, "review"> = {
       type: "match",
       phase: "summative",
       prompt:
-        "End-of-unit match. Use the recipe graph and the cost-and-revenue graph. Find each line's slope from its two points and decide whether it starts at the origin, then match each line to its equation.",
+        "End-of-unit match. Use the recipe graph and the cost-and-revenue graph. For each line, find its slope from the two points given and check where it crosses the vertical axis, then match the line to its equation, written in x and y. After matching, tell your tutor in one sentence why only one of the equations has a '+' term.",
       difficulty: "stretch",
       assetRefs: ["img-recipe-graph", "img-cost-revenue"],
       choices: [
-        { id: "recipe-line", label: "Recipe line through (0, 0) and (4, 6)", value: "w = 1.5p" },
-        { id: "revenue-line", label: "Revenue line through (0, 0) and (20, 40)", value: "R = 2n" },
-        { id: "cost-line", label: "Cost line through (0, 30) and (20, 40)", value: "C = 0.5n + 30" },
-        { id: "cup-line", label: "Cup-cost line through (0, 0) and (100, 7)", value: "C = 0.07n" },
+        { id: "recipe-line", label: "Recipe line through (0, 0) and (4, 6)", value: "y = 1.5x" },
+        { id: "revenue-line", label: "Revenue line through (0, 0) and (20, 40)", value: "y = 2x" },
+        { id: "cost-line", label: "Cost line through (0, 30) and (20, 40)", value: "y = 0.5x + 30" },
       ],
       rubric: {
         criteria: [
           {
-            id: "slope-from-points",
-            description: "Finds each line's slope as rise ÷ run from its two points",
+            id: "slope-matching",
+            description: "Uses slope (rise ÷ run) to tell the two origin lines apart, as shown by the matches",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Matches by surface features (largest numbers, first number) with fewer than two slopes correct." },
-              { score: 2, label: "Developing", descriptor: "Finds two or three slopes correctly, or reverses rise and run on one line." },
-              { score: 3, label: "Secure", descriptor: "Finds all four slopes (1.5, 2, 0.5, 0.07) correctly." },
+              { score: 1, label: "Emerging", descriptor: "Neither origin line is matched correctly (for example, recipe and revenue are swapped)." },
+              { score: 2, label: "Developing", descriptor: "One origin line is matched to its equation; the other is on y = 0.5x + 30." },
+              { score: 3, label: "Secure", descriptor: "Recipe line matched to y = 1.5x and revenue line to y = 2x." },
             ],
           },
           {
-            id: "intercept-form",
-            description: "Distinguishes y = mx lines through the origin from the y = mx + b line",
+            id: "intercept-reasoning",
+            description: "Matches the cost line to y = 0.5x + 30 and explains the '+ 30' when asked in the prompt",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Ignores where the lines start; the cost line is matched to a y = mx equation." },
-              { score: 2, label: "Developing", descriptor: "Places the cost line correctly but cannot say why it needs '+ 30' (follow-up talk turn)." },
-              { score: 3, label: "Secure", descriptor: "Matches the cost line to C = 0.5n + 30 and explains that it starts at $30 instead of $0." },
+              { score: 1, label: "Emerging", descriptor: "Cost line matched to a y = mx equation, or the explanation names steepness instead of the starting value." },
+              { score: 2, label: "Developing", descriptor: "Cost line matched correctly, but the explanation only says it 'doesn't start at zero' without naming (0, 30) or the $30 fee." },
+              { score: 3, label: "Secure", descriptor: "Cost line matched correctly, with an explanation that it crosses the vertical axis at (0, 30), the $30 booth fee, while the other two lines start at (0, 0)." },
             ],
           },
         ],
@@ -891,9 +972,9 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Each line card shows its line with a slope triangle drawn on it. Drag each line card onto the equation card it belongs to.",
+              "Each line card shows its line with a slope triangle drawn on it and its two points labeled. Drag each line card onto its y = … equation card. Then tap the reason card for the '+ 30': 'it starts at (0, 30), the $30 fee' or 'it is the steepest line'.",
             responseMode: "manipulation",
-            supports: ["slope triangles drawn on every line card", "snap-to-target equation cards"],
+            supports: ["slope triangles drawn on every line card", "snap-to-target equation cards and two reason cards"],
           },
         },
       },
@@ -943,9 +1024,9 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Build the graph by dragging: drag the cost line's start dot to $24 and the revenue line's start dot to $0, set each line's steepness with the rate cards ($0.50 per cup, $2.00 per cup), then tap the point where the lines cross.",
+              "Build both models by dragging. First drag rate and starting-value cards into the blanks C = __n + __ and R = __n. Then drag the cost line's start dot and the revenue line's start dot onto the vertical axis, set each line's steepness with the same rate cards, and tap the point where the lines cross. Finish by tapping the sentence card that says what the crossing means for the club.",
             responseMode: "manipulation",
-            supports: ["draggable start dots and rate cards replace freehand drawing", "gridlines every 4 cups and $8"],
+            supports: ["number cards (0, 0.50, 2, 24, 30) for the equation blanks; draggable start dots replace freehand drawing", "gridlines every 4 cups and $8, plus three meaning cards"],
           },
           PRE_SYMBOLIC: {
             prompt:
@@ -975,5 +1056,5 @@ export const math68Fall2026: ContentPack = sealAuthoredPack(draft, {
     "ccss-math.8.F.B.4",
   ],
   releaseNotes:
-    "Version 1.0.0: first grades 6-8 pack for nova (math) (K12-4 Wave 4), a complete 24-activity proportional-reasoning unit from instruction through summative evidence, with five-level adaptations, authored low-communication variants, rubrics on every summative and draw item, and six checksum-verified inline-SVG math models. AI-authored; this sealed attestation is self-asserted — the curriculum owner's approval of the pack PR is the review of record. The unit follows a middle-school robotics club's festival drink stand from ratio language, unit rates, ratio tables and percent (grade 6) through constants of proportionality, proportional graphs and multistep percent (grade 7) to slope and linear models with an initial value (grade 8), then transfers to bike-share pricing and mural paint mixing.",
+    "Version 1.0.0: first grades 6-8 pack for nova (math) (K12-4 Wave 4), a complete 26-activity proportional-reasoning unit from instruction through summative evidence, with five-level adaptations, authored low-communication variants, rubrics on every summative and draw item, and six checksum-verified inline-SVG math models. AI-authored; this sealed attestation is self-asserted — the curriculum owner's approval of the pack PR is the review of record. The unit follows a middle-school robotics club's festival drink stand from ratio language, unit rates, ratio tables and percent (grade 6) through constants of proportionality, proportional graphs and multistep percent (grade 7) to slope and linear models with an initial value (grade 8), then transfers to bike-share pricing and mural paint mixing.",
 });
