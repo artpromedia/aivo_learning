@@ -56,6 +56,7 @@ import { science68Fall2026 } from "./science-6-8-fall-2026.js";
 import { creativeArts68Fall2026 } from "./creative-arts-6-8-fall-2026.js";
 import { stemEngineering68Fall2026 } from "./stem-engineering-6-8-fall-2026.js";
 import { sel68Fall2026 } from "./sel-6-8-fall-2026.js";
+import { math68Fall2026 } from "./math-6-8-fall-2026.js";
 
 export {
   mathKFall2026,
@@ -111,6 +112,7 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [creativeArts68Fall2026.id]: creativeArts68Fall2026,
   [stemEngineering68Fall2026.id]: stemEngineering68Fall2026,
   [sel68Fall2026.id]: sel68Fall2026,
+  [math68Fall2026.id]: math68Fall2026,
 };
 
 
