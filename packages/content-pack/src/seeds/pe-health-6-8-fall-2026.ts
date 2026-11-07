@@ -5,7 +5,7 @@
  * `k12w2-physical-education-k-8` graph (grade 6-8 skills). The unit runs
  * one through-line — "The Move Plan: building a 4-week personal activity
  * plan at the Northside Move Club" — an after-school club where members
- * (Dev, Amara, Kenji, Lucía, Leila, Jordan) plan, track, and adjust their
+ * (Dev, Amara, Kenji, Lucía, Leila, Jordan, Mateo; Nia in the summative) plan, track, and adjust their
  * own activity. Goals are always about what a body can DO or ENJOY
  * (energy for a sport, lasting a full game, a longer jog); there is no
  * weight, appearance, or body-comparison framing anywhere in the pack.
@@ -15,8 +15,8 @@
  *   2. aivo.physical-education.6.log-sixty-minutes    (g6) total a log against the 60-min youth guideline
  *   3. aivo.physical-education.7.design-lead-warmup   (g7) raise → mobilize → rehearse warm-up
  *   4. aivo.physical-education.8.monitor-with-rpe     (g8) RPE, talk test, and pulse checks (15-s count × 4)
- *   5. aivo.physical-education.6.spot-heat-illness    (g6) heat warning signs → stop, get an adult
- *   6. aivo.physical-education.7.adjust-fitt-element  (g7) change ONE FITT element, read two weeks of records
+ *   5. aivo.physical-education.6.spot-heat-illness    (g6) warning signs → stop, get an adult; emergency signs → 911
+ *   6. aivo.physical-education.7.adjust-fitt-element  (g7) change ONE FITT element; compare the week before with the week of the change
  *   7. aivo.physical-education.8.create-fitness-plan  (g8) build a few weeks around places the learner can use
  *
  * Safety runs through every activity: effort is okay, pain is not; stop and
@@ -41,7 +41,7 @@ import type { ContentPack } from "../types.js";
 import { sealAuthoredPack } from "../digest.js";
 
 /** Dev's one-week activity log: day, activity, minutes, RPE, and a minutes bar against a 60-minute line. */
-const WEEK_LOG_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'><rect x='1' y='1' width='298' height='198' rx='6' fill='#f7f9fc' stroke='#3d6ea5'/><g font-family='sans-serif' font-size='9' fill='#222'><text x='150' y='15' font-size='11' text-anchor='middle' fill='#1d3f61'>Dev's week · Move Club log</text><text x='10' y='32' fill='#555'>Day</text><text x='38' y='32' fill='#555'>Activity</text><text x='178' y='32' text-anchor='end' fill='#555'>Min</text><text x='202' y='32' text-anchor='end' fill='#555'>RPE</text><text x='272' y='32' text-anchor='middle' fill='#555'>60-min line</text><line x1='272' y1='36' x2='272' y2='162' stroke='#d3387f' stroke-dasharray='3 2'/><text x='10' y='48'>Mon</text><text x='38' y='48'>Soccer practice</text><text x='178' y='48' text-anchor='end'>60</text><text x='202' y='48' text-anchor='end'>7</text><rect x='212' y='40' width='60' height='10' fill='#2a7de1'/><text x='10' y='66'>Tue</text><text x='38' y='66'>Brisk dog walk</text><text x='178' y='66' text-anchor='end'>25</text><text x='202' y='66' text-anchor='end'>5</text><rect x='212' y='58' width='25' height='10' fill='#2a7de1'/><text x='10' y='84'>Wed</text><text x='38' y='84'>Soccer practice</text><text x='178' y='84' text-anchor='end'>60</text><text x='202' y='84' text-anchor='end'>7</text><rect x='212' y='76' width='60' height='10' fill='#2a7de1'/><text x='10' y='102'>Thu</text><text x='38' y='102'>Stretching (light)</text><text x='178' y='102' text-anchor='end'>10</text><text x='202' y='102' text-anchor='end'>2</text><rect x='212' y='94' width='10' height='10' fill='#9aa5b1'/><text x='10' y='120'>Fri</text><text x='38' y='120'>Bike to a friend's</text><text x='178' y='120' text-anchor='end'>20</text><text x='202' y='120' text-anchor='end'>5</text><rect x='212' y='112' width='20' height='10' fill='#2a7de1'/><text x='10' y='138'>Sat</text><text x='38' y='138'>Soccer game</text><text x='178' y='138' text-anchor='end'>50</text><text x='202' y='138' text-anchor='end'>8</text><rect x='212' y='130' width='50' height='10' fill='#2a7de1'/><text x='10' y='156'>Sun</text><text x='38' y='156'>Basketball shoot-around</text><text x='178' y='156' text-anchor='end'>35</text><text x='202' y='156' text-anchor='end'>6</text><rect x='212' y='148' width='35' height='10' fill='#2a7de1'/><text x='10' y='178' fill='#1d3f61'>RPE 5 or more = moderate-to-vigorous (counts toward the guideline)</text><text x='10' y='192' fill='#1d3f61'>Youth guideline: 60+ min a day of moderate-to-vigorous = 420+ a week</text></g></svg>`;
+const WEEK_LOG_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'><rect x='1' y='1' width='298' height='198' rx='6' fill='#f7f9fc' stroke='#3d6ea5'/><g font-family='sans-serif' font-size='9' fill='#222'><text x='150' y='15' font-size='11' text-anchor='middle' fill='#1d3f61'>Dev's week · Move Club log</text><text x='10' y='32' fill='#555'>Day</text><text x='38' y='32' fill='#555'>Activity</text><text x='178' y='32' text-anchor='end' fill='#555'>Min</text><text x='202' y='32' text-anchor='end' fill='#555'>RPE</text><text x='272' y='32' text-anchor='middle' fill='#555'>60-min line</text><line x1='272' y1='36' x2='272' y2='162' stroke='#d3387f' stroke-dasharray='3 2'/><text x='10' y='48'>Mon</text><text x='38' y='48'>Soccer practice</text><text x='178' y='48' text-anchor='end'>60</text><text x='202' y='48' text-anchor='end'>7</text><rect x='212' y='40' width='60' height='10' fill='#2a7de1'/><text x='10' y='66'>Tue</text><text x='38' y='66'>Brisk dog walk</text><text x='178' y='66' text-anchor='end'>25</text><text x='202' y='66' text-anchor='end'>5</text><rect x='212' y='58' width='25' height='10' fill='#2a7de1'/><text x='10' y='84'>Wed</text><text x='38' y='84'>Soccer practice</text><text x='178' y='84' text-anchor='end'>60</text><text x='202' y='84' text-anchor='end'>7</text><rect x='212' y='76' width='60' height='10' fill='#2a7de1'/><text x='10' y='102'>Thu</text><text x='38' y='102'>Stretching (light)</text><text x='178' y='102' text-anchor='end'>10</text><text x='202' y='102' text-anchor='end'>2</text><rect x='212' y='94' width='10' height='10' fill='#9aa5b1'/><text x='10' y='120'>Fri</text><text x='38' y='120'>Bike to a friend's</text><text x='178' y='120' text-anchor='end'>20</text><text x='202' y='120' text-anchor='end'>5</text><rect x='212' y='112' width='20' height='10' fill='#2a7de1'/><text x='10' y='138'>Sat</text><text x='38' y='138'>Soccer game</text><text x='178' y='138' text-anchor='end'>50</text><text x='202' y='138' text-anchor='end'>8</text><rect x='212' y='130' width='50' height='10' fill='#2a7de1'/><text x='10' y='156'>Sun</text><text x='38' y='156'>Basketball shoot-around</text><text x='178' y='156' text-anchor='end'>35</text><text x='202' y='156' text-anchor='end'>6</text><rect x='212' y='148' width='35' height='10' fill='#2a7de1'/><text x='10' y='178' font-size='8' fill='#1d3f61'>RPE 5 or more = moderate-to-vigorous (counts toward the guideline)</text><text x='10' y='192' font-size='8' fill='#1d3f61'>Guideline: 60+ min moderate-to-vigorous EVERY day (7 × 60 = 420)</text></g></svg>`;
 
 /** Effort chart: RPE bands with talk test and a heart-rate column for an example 13-year-old, plus the pulse formula. */
 const EFFORT_CHART_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 212'><rect x='1' y='1' width='298' height='210' rx='6' fill='#ffffff' stroke='#3d6ea5'/><g font-family='sans-serif' font-size='9' fill='#222'><text x='150' y='15' font-size='11' text-anchor='middle' fill='#1d3f61'>Effort check chart</text><text x='8' y='28' fill='#555'>RPE</text><text x='40' y='28' fill='#555'>Feels</text><text x='100' y='28' fill='#555'>Talk test</text><text x='200' y='28' fill='#555'>Heart rate*</text><rect x='4' y='31' width='292' height='24' fill='#d8f0dc'/><text x='8' y='47'>0–2</text><text x='40' y='47'>Very light</text><text x='100' y='47'>can sing</text><text x='200' y='47'>—</text><rect x='4' y='55' width='292' height='24' fill='#c3e6c9'/><text x='8' y='71'>3–4</text><text x='40' y='71'>Light</text><text x='100' y='71'>can sing</text><text x='200' y='71'>under 104</text><rect x='4' y='79' width='292' height='24' fill='#fff2b3'/><text x='8' y='95'>5–6</text><text x='40' y='95'>Moderate</text><text x='100' y='95'>can talk, not sing</text><text x='200' y='95'>104–144 bpm</text><rect x='4' y='103' width='292' height='24' fill='#ffd1a6'/><text x='8' y='119'>7–8</text><text x='40' y='119'>Vigorous</text><text x='100' y='119'>a few words only</text><text x='200' y='119'>145–176 bpm</text><rect x='4' y='127' width='292' height='24' fill='#f7b2b2'/><text x='8' y='143'>9–10</text><text x='40' y='143'>All-out</text><text x='100' y='143'>can't talk</text><text x='200' y='143'>not a plan target</text><text x='8' y='166' fill='#1d3f61'>Pulse check: beats counted in 15 seconds × 4 = beats per minute (bpm)</text><text x='8' y='180' fill='#555'>*Example, age 13: estimated max = 220 − 13 = 207 bpm;</text><text x='8' y='192' fill='#555'>moderate ≈ 50–70% of 207, vigorous ≈ 70–85% of 207.</text><text x='8' y='204' fill='#555'>Estimates only. RPE and the talk test count just as much.</text></g></svg>`;
@@ -50,13 +50,13 @@ const EFFORT_CHART_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3
 const WARMUP_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 166'><g font-family='sans-serif' font-size='9' fill='#222'><text x='150' y='14' font-size='11' text-anchor='middle' fill='#1d3f61'>3-part warm-up (about 10 minutes)</text><rect x='10' y='22' width='280' height='36' rx='5' fill='#dbeafe' stroke='#2a7de1'/><text x='18' y='37' font-size='10' fill='#1d3f61'>1 RAISE · 3–5 min, easy pace</text><text x='18' y='51'>easy jog, marching, or wheelchair push laps</text><polygon points='150,60 144,66 156,66' fill='#888'/><rect x='10' y='68' width='280' height='36' rx='5' fill='#dcfce7' stroke='#1f9d55'/><text x='18' y='83' font-size='10' fill='#14532d'>2 MOBILIZE · moving (dynamic) stretches</text><text x='18' y='97'>arm circles, leg swings, trunk turns (seated is fine)</text><polygon points='150,106 144,112 156,112' fill='#888'/><rect x='10' y='114' width='280' height='36' rx='5' fill='#fef3c7' stroke='#e8710a'/><text x='18' y='129' font-size='10' fill='#7c2d12'>3 REHEARSE · the real skill, building speed</text><text x='18' y='143'>e.g. partner passes at half speed, then three-quarter</text><text x='150' y='162' text-anchor='middle' fill='#555'>Long still (static) stretches? Save them for the cool-down.</text></g></svg>`;
 
 /** The club heat plan card: warning signs on the left, the four action steps on the right, normal-effort note below. */
-const HEAT_PLAN_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 190'><g font-family='sans-serif' font-size='9' fill='#222'><text x='150' y='14' font-size='11' text-anchor='middle' fill='#1d3f61'>Move Club heat plan</text><rect x='6' y='22' width='138' height='128' rx='5' fill='#fde2e2' stroke='#c0392b'/><text x='75' y='37' text-anchor='middle' font-size='10' fill='#8b1d1d'>WARNING SIGNS</text><text x='14' y='55'>• dizzy or faint</text><text x='14' y='71'>• headache</text><text x='14' y='87'>• sick to the stomach</text><text x='14' y='103'>• muscle cramps</text><text x='14' y='119'>• confused, acting off</text><text x='14' y='135'>• very weak or tired</text><rect x='156' y='22' width='138' height='128' rx='5' fill='#e0f2fe' stroke='#2a7de1'/><text x='225' y='37' text-anchor='middle' font-size='10' fill='#1d3f61'>DO THIS</text><text x='164' y='55'>1 STOP the activity</text><text x='164' y='73'>2 GET the coach or</text><text x='174' y='85'>nearest adult now</text><text x='164' y='103'>3 STAY with them</text><text x='174' y='115'>in the shade</text><text x='164' y='133'>4 ADULT decides cooling</text><text x='174' y='145'>and calls 911 if needed</text><text x='150' y='168' text-anchor='middle' fill='#555'>Normal effort: breathing hard after a sprint that</text><text x='150' y='181' text-anchor='middle' fill='#555'>settles within a few minutes of rest.</text></g></svg>`;
+const HEAT_PLAN_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 198'><g font-family='sans-serif' font-size='9' fill='#222'><text x='150' y='14' font-size='11' text-anchor='middle' fill='#1d3f61'>Move Club heat plan</text><rect x='6' y='22' width='138' height='104' rx='5' fill='#fde2e2' stroke='#c0392b'/><text x='75' y='37' text-anchor='middle' font-size='10' fill='#8b1d1d'>WARNING SIGNS</text><text x='14' y='53'>• dizzy</text><text x='14' y='68'>• headache</text><text x='14' y='83'>• sick to the stomach</text><text x='14' y='98'>• muscle cramps</text><text x='14' y='113'>• suddenly very weak</text><rect x='156' y='22' width='138' height='104' rx='5' fill='#e0f2fe' stroke='#2a7de1'/><text x='225' y='37' text-anchor='middle' font-size='10' fill='#1d3f61'>DO THIS</text><text x='164' y='53'>1 STOP the activity</text><text x='164' y='68'>2 GET the coach or</text><text x='174' y='80'>nearest adult now</text><text x='164' y='95'>3 STAY with them</text><text x='174' y='107'>in the shade</text><text x='164' y='120'>4 ADULT decides cooling</text><rect x='6' y='132' width='288' height='30' rx='5' fill='#c0392b'/><text x='150' y='145' text-anchor='middle' fill='#ffffff'>EMERGENCY SIGNS: confused, acting off, or faints</text><text x='150' y='157' text-anchor='middle' fill='#ffffff'>CALL 911 NOW and send someone for an adult</text><text x='150' y='176' text-anchor='middle' font-size='8' fill='#1d3f61'>No adult close by? Send a teammate to get one. Never leave them alone.</text><text x='150' y='190' text-anchor='middle' font-size='8' fill='#555'>Normal effort: hard breathing after a sprint that settles with rest.</text></g></svg>`;
 
 /** Amara's 4-week plan grid: F / I / T / Type per week with the one changed cell highlighted each week. */
-const PLAN_GRID_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 170'><rect x='1' y='1' width='298' height='168' rx='6' fill='#f7f9fc' stroke='#3d6ea5'/><g font-family='sans-serif' font-size='9' fill='#222'><text x='150' y='15' font-size='11' text-anchor='middle' fill='#1d3f61'>Amara's 4-week plan · goal: last a full rec game</text><text x='150' y='29' text-anchor='middle' fill='#555'>Places: rec-center track, school court, home</text><text x='10' y='46' fill='#555'>Week</text><text x='62' y='46' fill='#555'>F (days)</text><text x='112' y='46' fill='#555'>I (RPE)</text><text x='160' y='46' fill='#555'>T (min)</text><text x='204' y='46' fill='#555'>Type</text><rect x='156' y='71' width='40' height='15' fill='#fde68a'/><rect x='58' y='89' width='44' height='15' fill='#fde68a'/><rect x='156' y='107' width='40' height='15' fill='#fde68a'/><text x='10' y='64'>Week 1</text><text x='70' y='64'>3</text><text x='116' y='64'>5–6</text><text x='166' y='64'>20</text><text x='204' y='64'>push laps + band arms</text><text x='10' y='82'>Week 2</text><text x='70' y='82'>3</text><text x='116' y='82'>5–6</text><text x='166' y='82'>25</text><text x='204' y='82'>push laps + band arms</text><text x='10' y='100'>Week 3</text><text x='70' y='100'>4</text><text x='116' y='100'>5–6</text><text x='166' y='100'>25</text><text x='204' y='100'>push laps + band arms</text><text x='10' y='118'>Week 4</text><text x='70' y='118'>4</text><text x='116' y='118'>5–6</text><text x='166' y='118'>30</text><text x='204' y='118'>push laps + band arms</text><rect x='10' y='134' width='12' height='9' fill='#fde68a'/><text x='28' y='142'>= the one thing that changed that week</text><text x='10' y='160' fill='#1d3f61'>Every session: 3-part warm-up · effort check · heat plan</text></g></svg>`;
+const PLAN_GRID_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 170'><rect x='1' y='1' width='298' height='168' rx='6' fill='#f7f9fc' stroke='#3d6ea5'/><g font-family='sans-serif' font-size='9' fill='#222'><text x='150' y='15' font-size='11' text-anchor='middle' fill='#1d3f61'>Amara's 4-week plan · goal: last a full rec game</text><text x='150' y='29' text-anchor='middle' fill='#555'>Places: rec-center track, school court, home</text><text x='10' y='46' fill='#555'>Week</text><text x='62' y='46' fill='#555'>F (days)</text><text x='112' y='46' fill='#555'>I (RPE)</text><text x='160' y='46' fill='#555'>T (min)</text><text x='204' y='46' fill='#555'>Type</text><rect x='156' y='71' width='40' height='15' fill='#fde68a'/><rect x='156' y='89' width='40' height='15' fill='#fde68a'/><rect x='200' y='107' width='96' height='15' fill='#fde68a'/><text x='10' y='64'>Week 1</text><text x='70' y='64'>3</text><text x='116' y='64'>5–6</text><text x='166' y='64'>20</text><text x='204' y='64'>push laps + band arms</text><text x='10' y='82'>Week 2</text><text x='70' y='82'>3</text><text x='116' y='82'>5–6</text><text x='166' y='82'>25</text><text x='204' y='82'>push laps + band arms</text><text x='10' y='100'>Week 3</text><text x='70' y='100'>3</text><text x='116' y='100'>5–6</text><text x='166' y='100'>30</text><text x='204' y='100'>push laps + band arms</text><text x='10' y='118'>Week 4</text><text x='70' y='118'>3</text><text x='116' y='118'>5–6</text><text x='166' y='118'>30</text><text x='204' y='118'>push laps + ball drills</text><rect x='10' y='134' width='12' height='9' fill='#fde68a'/><text x='28' y='142'>= the one change; compare that week with the week before</text><text x='10' y='160' fill='#1d3f61'>Every session: 3-part warm-up · effort check · heat plan</text></g></svg>`;
 
 /** Kenji's two-week record: his plan, the single Time change, and his longest jog before a walk break each session. */
-const KENJI_RECORD_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 150'><rect x='1' y='1' width='298' height='148' rx='6' fill='#ffffff' stroke='#3d6ea5'/><g font-family='sans-serif' font-size='9' fill='#222'><text x='150' y='15' font-size='11' text-anchor='middle' fill='#1d3f61'>Kenji's two-week record</text><text x='10' y='32'>Plan: Mon / Wed / Fri · RPE 5–6 · 20 min · jog-walk club loop</text><text x='10' y='46' fill='#7c2d12'>Week 2 change: Time 20 → 25 min (nothing else changed)</text><text x='10' y='68' fill='#555'>Longest jog before a walk break (minutes)</text><text x='150' y='86' text-anchor='middle' fill='#555'>Mon</text><text x='200' y='86' text-anchor='middle' fill='#555'>Wed</text><text x='250' y='86' text-anchor='middle' fill='#555'>Fri</text><rect x='10' y='92' width='280' height='18' fill='#eef2f7'/><text x='16' y='105'>Week 1</text><text x='150' y='105' text-anchor='middle'>4</text><text x='200' y='105' text-anchor='middle'>4</text><text x='250' y='105' text-anchor='middle'>5</text><rect x='10' y='112' width='280' height='18' fill='#fef3c7'/><text x='16' y='125'>Week 2</text><text x='150' y='125' text-anchor='middle'>5</text><text x='200' y='125' text-anchor='middle'>6</text><text x='250' y='125' text-anchor='middle'>6</text><text x='10' y='143' fill='#555'>Goal: jog longer before needing a walk break</text></g></svg>`;
+const KENJI_RECORD_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 150'><rect x='1' y='1' width='298' height='148' rx='6' fill='#ffffff' stroke='#3d6ea5'/><g font-family='sans-serif' font-size='9' fill='#222'><text x='150' y='15' font-size='11' text-anchor='middle' fill='#1d3f61'>Kenji's two-week record</text><text x='10' y='32'>Plan: Mon / Wed / Fri · RPE 5–6 · 20 min · jog-walk club loop</text><text x='10' y='46' fill='#7c2d12'>Week 2 change: 20 → 25 min per session (nothing else changed)</text><text x='10' y='68' fill='#555'>Longest jog before a walk break (minutes)</text><text x='150' y='86' text-anchor='middle' fill='#555'>Mon</text><text x='200' y='86' text-anchor='middle' fill='#555'>Wed</text><text x='250' y='86' text-anchor='middle' fill='#555'>Fri</text><rect x='10' y='92' width='280' height='18' fill='#eef2f7'/><text x='16' y='105'>Week 1</text><text x='150' y='105' text-anchor='middle'>4</text><text x='200' y='105' text-anchor='middle'>4</text><text x='250' y='105' text-anchor='middle'>5</text><rect x='10' y='112' width='280' height='18' fill='#fef3c7'/><text x='16' y='125'>Week 2</text><text x='150' y='125' text-anchor='middle'>5</text><text x='200' y='125' text-anchor='middle'>6</text><text x='250' y='125' text-anchor='middle'>6</text><text x='10' y='143' fill='#555'>Goal: jog longer before needing a walk break</text></g></svg>`;
 
 const draft: Omit<ContentPack, "review"> = {
   id: "pe-health-6-8-fall-2026",
@@ -114,7 +114,7 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-week-log",
       kind: "inline_svg",
       src: WEEK_LOG_SVG,
-      alt: "Dev's one-week Move Club log. Mon soccer practice 60 min RPE 7; Tue brisk dog walk 25 min RPE 5; Wed soccer practice 60 min RPE 7; Thu light stretching 10 min RPE 2; Fri bike to a friend's 20 min RPE 5; Sat soccer game 50 min RPE 8; Sun basketball shoot-around 35 min RPE 6. A bar for each day's minutes reaches a dashed 60-minute line only on Monday and Wednesday. Notes: RPE 5 or more counts as moderate-to-vigorous; youth guideline 60+ minutes a day, 420+ a week.",
+      alt: "Dev's one-week Move Club log. Mon soccer practice 60 min RPE 7; Tue brisk dog walk 25 min RPE 5; Wed soccer practice 60 min RPE 7; Thu light stretching 10 min RPE 2; Fri bike to a friend's 20 min RPE 5; Sat soccer game 50 min RPE 8; Sun basketball shoot-around 35 min RPE 6. A bar for each day's minutes reaches a dashed 60-minute line only on Monday and Wednesday. Notes: RPE 5 or more counts as moderate-to-vigorous; guideline: 60+ minutes of moderate-to-vigorous activity every day (7 × 60 = 420).",
     },
     {
       id: "img-effort-chart",
@@ -132,19 +132,19 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-heat-plan",
       kind: "inline_svg",
       src: HEAT_PLAN_SVG,
-      alt: "The Move Club heat plan card. Warning signs: dizzy or faint, headache, sick to the stomach, muscle cramps, confused or acting off, very weak or tired. Do this: 1 stop the activity; 2 get the coach or nearest adult now; 3 stay with them in the shade; 4 the adult decides cooling and calls 911 if needed. Note: breathing hard after a sprint that settles within a few minutes of rest is normal effort.",
+      alt: "The Move Club heat plan card. Warning signs: dizzy, headache, sick to the stomach, muscle cramps, suddenly very weak. Do this: 1 stop the activity; 2 get the coach or nearest adult now; 3 stay with them in the shade; 4 the adult decides cooling. A red emergency band: if the person is confused, acting off, or faints, call 911 now and send someone for an adult. No adult close by? Send a teammate to get one, and never leave the person alone. Note: hard breathing after a sprint that settles with rest is normal effort.",
     },
     {
       id: "img-plan-grid",
       kind: "inline_svg",
       src: PLAN_GRID_SVG,
-      alt: "Amara's 4-week plan, goal: last a full rec game; places: rec-center track, school court, home. Week 1: 3 days, RPE 5–6, 20 minutes, push laps plus band arm work. Week 2: 3 days, RPE 5–6, 25 minutes (time highlighted). Week 3: 4 days (frequency highlighted), RPE 5–6, 25 minutes. Week 4: 4 days, RPE 5–6, 30 minutes (time highlighted). Highlight means the one thing that changed that week. Every session: 3-part warm-up, effort check, heat plan.",
+      alt: "Amara's 4-week plan, goal: last a full rec game; places: rec-center track, school court, home. Week 1: 3 days, RPE 5–6, 20 minutes, push laps plus band arm work. Week 2: 3 days, RPE 5–6, 25 minutes (time highlighted). Week 3: 3 days, RPE 5–6, 30 minutes (time highlighted). Week 4: 3 days, RPE 5–6, 30 minutes, push laps plus ball drills (type highlighted). Highlight means the one change; compare that week with the week before. Every session: 3-part warm-up, effort check, heat plan.",
     },
     {
       id: "img-kenji-record",
       kind: "inline_svg",
       src: KENJI_RECORD_SVG,
-      alt: "Kenji's two-week record. Plan: Monday, Wednesday, Friday; RPE 5–6; 20 minutes; jog-walk club loop. Week 2 change: time 20 to 25 minutes, nothing else changed. Longest jog before a walk break, in minutes — Week 1: Mon 4, Wed 4, Fri 5. Week 2: Mon 5, Wed 6, Fri 6. Goal: jog longer before needing a walk break.",
+      alt: "Kenji's two-week record. Plan: Monday, Wednesday, Friday; RPE 5–6; 20 minutes; jog-walk club loop. Week 2 change: 20 to 25 minutes per session, nothing else changed. Longest jog before a walk break, in minutes — Week 1: Mon 4, Wed 4, Fri 5. Week 2: Mon 5, Wed 6, Fri 6. Goal: jog longer before needing a walk break.",
     },
   ],
   activities: [
@@ -184,7 +184,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "US physical activity guidelines suggest young people get at least 60 minutes of moderate-to-vigorous activity every day — that adds up to 420 minutes across a week. On our club scale, RPE 5 or more is moderate-to-vigorous. So to read a log, first find the rows at RPE 5 or more, then add their minutes. Dev's Thursday stretching (RPE 2) is still good for his body, but it is light, so it does not count toward the 60. Any activity counts when it reaches moderate effort: wheelchair pushing, arm-cycling, swimming, dance, or walking your dog briskly. The guideline is a target to build toward — not a grade, and not a reason to compare yourself with anyone else.",
+        "US physical activity guidelines suggest young people get at least 60 minutes of moderate-to-vigorous activity every day. Seven days × 60 is 420 minutes a week, but the guideline is about EVERY day: 420 minutes crammed into three days would still miss it. On our club scale, RPE 5 or more is moderate-to-vigorous. So to read a log, first find the rows at RPE 5 or more, then add their minutes. Dev's Thursday stretching (RPE 2) is still good for his body, but it is light, so it does not count toward the 60. Any activity counts when it reaches moderate effort: wheelchair pushing, arm-cycling, swimming, dance, or walking your dog briskly. The guideline is a target to build toward — not a grade, and not a reason to compare yourself with anyone else.",
       difficulty: "intro",
       assetRefs: ["img-week-log"],
       adaptations: {
@@ -234,7 +234,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Here is Amara's 4-week plan. She plays wheelchair basketball at the rec center, and her goal is to last a full rec game. Notice the highlighted boxes: each week she changes only ONE FITT element. Week 1 to Week 2, Time goes from 20 to 25 minutes. Week 2 to Week 3, Frequency goes from 3 to 4 days. Week 3 to Week 4, Time goes from 25 to 30. Why only one? Because when her records change, she knows which change caused it. Planners record each session, look at two weeks of records after a change, and then decide: keep it, undo it, or try a different element.",
+        "Here is Amara's 4-week plan. She plays wheelchair basketball at the rec center, and her goal is to last a full rec game. Notice the highlighted boxes: each week she changes only ONE FITT element, in a small step. Week 1 to Week 2, Time goes from 20 to 25 minutes. Week 2 to Week 3, Time goes from 25 to 30. Week 3 to Week 4, she keeps the days, effort, and minutes and changes the Type, swapping band arm work for ball-handling drills. Why only one? Because when her records change, she knows which change caused it. The club rule: after a change, compare two weeks of records — the week before the change and the week of the change — then decide: keep it, undo it, or try a different element next.",
       difficulty: "intro",
       assetRefs: ["img-plan-grid"],
       adaptations: {
@@ -242,7 +242,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           NON_VERBAL: {
             prompt:
-              "Watch the plan grid: each week, one box lights up — the one thing that changed. Tap the lit box in Week 3.",
+              "Watch the plan grid: each week, one box lights up — the one thing that changed. Tap the lit box in Week 4.",
             responseMode: "pointing",
             supports: ["changed cell pulses for each week in turn", "grid cells are large tap targets"],
           },
@@ -366,7 +366,7 @@ const draft: Omit<ContentPack, "review"> = {
             prompt:
               "Dev (13) counted 33 beats in 15 seconds. Use the calculator: 33 × 4. Then put your finger on the 104–144 row and the 145–176 row. Which choice matches?",
             responseMode: "selection",
-            supports: ["calculator allowed", "three choices on screen"],
+            supports: ["calculator allowed", "three choices on screen: the 198 bpm choice is hidden"],
           },
           LOW_VERBAL: {
             prompt: "33 beats × 4 = ? Tap the number: 132 or 48. Then tap its band on the chart.",
@@ -383,7 +383,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "tap",
       phase: "guided_practice",
       prompt:
-        "Coach Okafor walks the club through the heat plan card before an outdoor practice in early September. Hard effort feels uncomfortable — that is normal. A warning sign is different: it means the body is struggling with heat, and the plan says stop and get an adult. Halfway through practice, your teammate Mateo is showing several things. Tap EVERY one that is a warning sign on the card.",
+        "Coach Okafor walks the club through the heat plan card before an outdoor practice in early September. Hard effort feels uncomfortable — that is normal. A warning sign is different: it means the body is struggling with heat, and the plan says stop, get an adult, and stay with the person in the shade. The red band is the most serious row: if someone is confused, acting off, or faints, call 911 right away AND send someone for an adult. And if no adult is close by, send a teammate to get one — never leave the person alone. Halfway through practice, your teammate Mateo is showing several things. Tap EVERY one that is a sign on the card, warning or emergency.",
       difficulty: "core",
       assetRefs: ["img-heat-plan"],
       choices: [
@@ -391,7 +391,7 @@ const draft: Omit<ContentPack, "review"> = {
         { id: "headache-sick", label: "Has a headache and feels sick to his stomach", correct: true },
         { id: "confused", label: "Seems confused about which drill the group is on", correct: true },
         { id: "breathing", label: "Was breathing hard right after a sprint, and it settled after a couple of minutes of rest", correct: false },
-        { id: "tired-legs", label: "Says his legs feel tired at the end of a long practice, and otherwise feels fine", correct: false },
+        { id: "heavy-legs", label: "Says his legs feel heavy after the last sprint set — the same normal tiredness he gets after every hard practice — and nothing else feels wrong", correct: false },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
@@ -403,15 +403,15 @@ const draft: Omit<ContentPack, "review"> = {
           },
           NON_VERBAL: {
             prompt:
-              "Look at the warning-signs side of the card. Tap each picture of Mateo that matches a warning sign.",
+              "Look at the warning-signs box and the red emergency band. Tap each picture of Mateo that matches a sign on the card.",
             responseMode: "pointing",
-            supports: ["picture cards of each sign", "warning-signs column highlighted"],
+            supports: ["picture cards of each sign", "warning-signs box and emergency band highlighted"],
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: practice the get-help routine. Keep a large red help card within the learner's reach. A second adult acts out a heat sign — sits down, fans their face, and holds their head. Model handing the red card to the coach, who responds right away. Repeat the scene and wait; honor any reach toward, touch of, or hand-off of the red card as the learner getting help. Record how much prompting was needed.",
+              "Facilitator: teach the get-help routine. Keep a large red help card within the learner's reach. Announce the club's calm 'practice time' cue, then a familiar adult calmly role-plays a heat sign for a few seconds — sits down, fans their face, and holds their head. Model handing the red card to the coach, who responds right away and the role-play ends. Repeat once and wait; honor any reach toward, touch of, or hand-off of the red card. Record how much prompting was needed. Any time the learner uses the help card for their own needs, respond immediately.",
             responseMode: "manipulation",
-            supports: ["large red help card always within reach", "modeled hand-off with an immediate adult response"],
+            supports: ["large red help card always within reach", "announced, brief, calm role-play with an immediate adult response"],
           },
         },
       },
@@ -424,7 +424,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "independent_practice",
       prompt:
-        "On your own: using Dev's log, how many days reach 60 moderate-to-vigorous minutes by themselves, and how many more moderate-to-vigorous minutes would his week need to reach the 420-minute weekly guideline?",
+        "On your own: using Dev's log, how many days reach the 60-minute daily target by themselves, and how many more moderate-to-vigorous minutes would his week need just to reach a 420-minute total? (Remember: even with 420 in total, Dev only meets the guideline if every one of the seven days reaches 60 — right now five days still fall short.)",
       difficulty: "core",
       assetRefs: ["img-week-log"],
       choices: [
@@ -468,9 +468,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Plan: 5–6. She feels 8. Say one: faster, same, or easier.",
-            responseMode: "single_word",
-            supports: ["one check-in shown at a time", "three word cards: faster / same / easier"],
+            prompt: "Plan: 5–6. Lucía feels 8. Tap the action card for this check-in.",
+            responseMode: "selection",
+            supports: ["one check-in shown at a time", "three action cards from the item: pick up / keep going / ease off"],
           },
           NON_VERBAL: {
             prompt:
@@ -489,22 +489,44 @@ const draft: Omit<ContentPack, "review"> = {
     },
     {
       id: "peh-68-indep-03",
-      title: "Read Kenji's Frequency",
+      title: "Kenji's plan in FITT terms",
       skillId: "aivo.physical-education.6.describe-week-fitt",
       type: "voice",
       phase: "independent_practice",
       prompt:
-        "Look at the plan line at the top of Kenji's record. Say the Frequency of his plan in days per week.",
-      expectedAnswer: "3|three|3 days|three days|3 days a week|three days a week|3 times a week|three times a week",
+        "On your own, use Kenji's record. First describe his Week 1 plan using all four FITT parts — Frequency, Intensity, Time, and Type. Then say which FITT part his Week 2 change belongs to, from what to what, and whether any other part changed.",
+      freeForm: true,
       difficulty: "core",
       assetRefs: ["img-kenji-record"],
+      rubric: {
+        criteria: [
+          {
+            id: "fitt-parts",
+            description: "Describes the Week 1 plan accurately in all four FITT parts",
+            levels: [
+              { score: 1, label: "Emerging", descriptor: "Names two or fewer parts correctly, or swaps Frequency and Time." },
+              { score: 2, label: "Developing", descriptor: "Names three parts correctly, or all four with one error (e.g. gives 25 minutes as the Week 1 Time)." },
+              { score: 3, label: "Secure", descriptor: "Names all four accurately: 3 days a week (Mon/Wed/Fri), RPE 5–6, 20 minutes, jog-walk on the club loop." },
+            ],
+          },
+          {
+            id: "change-in-fitt",
+            description: "Classifies the Week 2 change as a FITT element",
+            levels: [
+              { score: 1, label: "Emerging", descriptor: "Names no change, or calls the 20 → 25 minute change Frequency or Intensity." },
+              { score: 2, label: "Developing", descriptor: "Calls it Time but omits the numbers, or says other parts changed too." },
+              { score: 3, label: "Secure", descriptor: "Says only Time changed, from 20 to 25 minutes per session, with Frequency, Intensity, and Type the same." },
+            ],
+          },
+        ],
+      },
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Kenji moves Monday, Wednesday, Friday. How many days? Say one number.",
+            prompt: "Kenji's Week 2: 20 → 25 minutes. Which FITT part is that? Say one word.",
             responseMode: "single_word",
-            supports: ["the three day names highlighted", "single-number answer accepted"],
+            supports: ["F / I / T / Type icon strip on screen", "single-word answer accepted"],
           },
         },
       },
@@ -643,43 +665,43 @@ const draft: Omit<ContentPack, "review"> = {
     },
     {
       id: "peh-68-form-03",
-      title: "Check: what do you do first?",
+      title: "Check: what does the heat plan say to do?",
       skillId: "aivo.physical-education.6.spot-heat-illness",
       type: "multiple_choice",
       phase: "formative_check",
       prompt:
-        "It is a 90°F afternoon at the outdoor court. Twenty minutes into a passing drill, your partner Jordan stops and says he is dizzy and feels sick to his stomach. Using the heat plan card, what do you do FIRST?",
+        "It is a 90°F afternoon at the outdoor court, and Coach Okafor is across the field with another group. Twenty minutes into a passing drill, your partner Jordan stops, says he is dizzy, and then cannot remember which drill you are doing. Using the heat plan card, what do you do?",
       difficulty: "core",
       assetRefs: ["img-heat-plan"],
       choices: [
         {
-          id: "stop-get-adult",
-          label: "Stop the drill, get Coach Okafor or the nearest adult right away, and stay with Jordan in the shade",
+          id: "call-911",
+          label: "Stop, stay with Jordan in the shade, call 911 because confusion is an emergency sign, and send a teammate running for Coach Okafor",
           correct: true,
         },
+        { id: "leave-alone", label: "Stop, and have Jordan wait alone in the shade while you jog across the field to get the coach", correct: false },
+        { id: "wait-see", label: "Stop, get Jordan some water, and wait ten minutes to see if he feels better before telling anyone", correct: false },
         { id: "push-through", label: "Tell him to finish the drill, since hard effort is supposed to feel bad", correct: false },
-        { id: "alone", label: "Send him to sit by himself in the shade while you finish the drill", correct: false },
-        { id: "energy-drink", label: "Give him your energy drink and tell him he will feel better soon", correct: false },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Jordan is dizzy in the heat. Say one: stop, or keep going?",
-            responseMode: "single_word",
-            supports: ["stop / keep-going picture cards", "heat-plan steps read aloud"],
+            prompt: "Jordan is dizzy and confused. The coach is far away. Tap the picture card that follows the heat plan.",
+            responseMode: "selection",
+            supports: ["three picture cards drawn from the item's choices", "heat-plan card shown beside the choices"],
           },
           NON_VERBAL: {
             prompt:
-              "Jordan is dizzy. Tap the picture that shows step 1 and step 2 of the heat plan: stopping and getting the coach.",
+              "Four picture cards show what you could do. Tap the one that matches the card's red emergency band and its 'never leave them alone' line.",
             responseMode: "pointing",
-            supports: ["four picture cards of possible actions", "heat-plan DO THIS column highlighted"],
+            supports: ["picture card for each choice", "emergency band and no-adult line highlighted on the card"],
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: after a short movement bout, say 'too hot — break' and offer two choices on a tray: a water bottle with a cooling towel, or the playground ball. Model moving to the shade or rest area with the water and towel. Repeat on later sessions and observe whether the learner chooses the cool-down items or moves to the rest area when the 'too hot' cue is given.",
+              "Facilitator: check whether the learner uses the help-card hand-off without a model. Give the same calm 'practice time' cue used in guided practice; a familiar adult nearby sits down, fans their face, and holds their head. Do not model or prompt: wait up to 30 seconds with the large red help card within reach and the coach close by. Observe whether the learner looks toward, reaches for, or hands the card to the coach. If there is no response, model once and record 'modeled'. End the role-play immediately and reassure if the learner seems upset, and always honor the learner's own help-card use right away.",
             responseMode: "manipulation",
-            supports: ["water bottle and cooling towel as the break objects", "consistent 'too hot — break' cue and rest area"],
+            supports: ["large red help card within reach, coach close by", "unprompted 30-second wait, then one model if needed"],
           },
         },
       },
@@ -742,32 +764,32 @@ const draft: Omit<ContentPack, "review"> = {
     // ─────────────────────────────── transfer ───────────────────────────
     {
       id: "peh-68-trans-01",
-      title: "When the gym closes",
+      title: "When the track closes",
       skillId: "aivo.physical-education.8.create-fitness-plan",
       type: "multiple_choice",
       phase: "transfer",
       prompt:
-        "New situation: the rec center gym closes for two weeks for floor repairs, right when Amara's plan says 4 days, RPE 5–6, 30 minutes of push laps and band arm work there. A good plan works with places you can actually use. Which change keeps her plan going?",
+        "New situation: the rec-center track closes for two weeks for floor repairs, right when Amara's Week 4 plan says 3 days, RPE 5–6, 30 minutes of push laps and ball-handling drills. A good plan works with the places you can actually use, so check the places she listed on her plan. Which change keeps her plan going?",
       difficulty: "stretch",
       assetRefs: ["img-plan-grid"],
       choices: [
         {
-          id: "swap-place",
-          label: "Move the sessions to the paved park loop and her driveway for push laps, with band arm work at home — still 4 days, RPE 5–6, 30 minutes",
+          id: "school-court",
+          label: "Move the sessions to the school court she already listed, doing push laps and ball drills there — still 3 days, RPE 5–6, 30 minutes",
           correct: true,
         },
-        { id: "pause", label: "Pause the plan for two weeks and restart when the gym reopens", correct: false },
+        { id: "pause", label: "Pause the plan for two weeks and restart when the track reopens", correct: false },
         { id: "cram", label: "Do two 60-minute sessions at RPE 9 to make up the time", correct: false },
-        { id: "same-place", label: "Keep every part of the plan the same and go to the rec center anyway", correct: false },
+        { id: "far-pool", label: "Switch to 5 days of swimming at a city pool that is not on her list and that she has no ride to", correct: false },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "NON_VERBAL"],
         variants: {
           NON_VERBAL: {
             prompt:
-              "The rec center picture has a CLOSED sign. Tap the place card Amara can still use for her sessions: park loop, closed gym, or nowhere.",
+              "Place cards: the rec-center track with a CLOSED sign, the school court, and a city pool with a 'no ride' icon. Tap the place on Amara's list that is open and has room for push laps and ball drills.",
             responseMode: "selection",
-            supports: ["place picture cards", "closed sign on the gym card"],
+            supports: ["place picture cards with open / closed / no-ride icons", "Amara's places line highlighted on the grid"],
           },
         },
       },
@@ -809,9 +831,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Frisbee warm-up. Say the three parts in order. One word each: raise, mobilize, rehearse.",
-            responseMode: "single_word",
-            supports: ["warm-up ladder with picture cues", "one word per part accepted"],
+            prompt: "Frisbee warm-up. Three picture cards are scrambled: a frisbee toss, arm circles, an easy jog or push lap. Tap them in the order you would lead them.",
+            responseMode: "selection",
+            supports: ["scrambled picture cards with no step numbers", "warm-up ladder hidden until the order is set"],
           },
           PRE_SYMBOLIC: {
             prompt:
@@ -825,54 +847,41 @@ const draft: Omit<ContentPack, "review"> = {
     // ─────────────────────────────── summative ──────────────────────────
     {
       id: "peh-68-summ-01",
-      title: "Read Amara's progression",
+      title: "Nia's two weeks: keep, undo, or try another?",
       skillId: "aivo.physical-education.7.adjust-fitt-element",
       type: "multiple_choice",
       phase: "summative",
       prompt:
-        "End-of-unit check. On Amara's plan grid, between Week 2 and Week 3, which FITT element did she change, and why does changing only one element at a time help her?",
+        "End-of-unit check with a new planner. Nia (grade 7) is training to dance a full 3-minute routine without stopping. Week 1: dance-cardio 3 days, RPE 5–6, 20 minutes — she did all 3 sessions and stopped 2, 2, and 1 times in her end-of-session run-through. For Week 2 she changed only Intensity, to RPE 7–8. Week 2: she did 1 of 3 sessions (she skipped two, writing 'too wiped out') and stopped 4 times in that run-through. Using the club rule — compare the week before with the week of the change — what should she do next?",
       difficulty: "stretch",
-      assetRefs: ["img-plan-grid"],
       choices: [
         {
-          id: "freq",
-          label: "Frequency, from 3 to 4 days — with one change, her records show what that change did",
+          id: "undo",
+          label: "Undo the change and go back to RPE 5–6, because her stops went up and she missed sessions; once she is steady again, test one small change to a different element",
           correct: true,
         },
-        {
-          id: "time",
-          label: "Time, from 25 to 30 minutes — with one change, her records show what that change did",
-          correct: false,
-        },
-        {
-          id: "int-type",
-          label: "Intensity and Type — changing several things at once makes progress faster",
-          correct: false,
-        },
-        {
-          id: "freq-locked",
-          label: "Frequency, from 3 to 4 days — once one element changes, the others can never change",
-          correct: false,
-        },
+        { id: "keep-harder", label: "Keep RPE 7–8, because harder sessions always build fitness faster", correct: false },
+        { id: "stack", label: "Keep RPE 7–8 and also add a day and 10 minutes so she catches up on the missed sessions", correct: false },
+        { id: "quit", label: "Drop the whole plan, since one hard week shows it cannot work for her", correct: false },
       ],
       rubric: {
         criteria: [
           {
-            id: "read-grid",
-            description: "Reads the plan grid to identify the changed element between two named weeks",
+            id: "records-evidence",
+            description: "Uses both weeks of records (sessions completed and stops) to judge the single change",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Picks an element that did not change between Week 2 and Week 3." },
-              { score: 2, label: "Developing", descriptor: "Picks a real change but from the wrong pair of weeks (Week 3 to 4)." },
-              { score: 3, label: "Secure", descriptor: "Identifies Frequency, 3 to 4 days, between Week 2 and Week 3." },
+              { score: 1, label: "Emerging", descriptor: "Selects 'keep RPE 7–8' or 'keep and add more', treating the change as working although stops rose from 1–2 to 4 and sessions fell from 3 to 1." },
+              { score: 2, label: "Developing", descriptor: "Selects 'drop the whole plan': sees that Week 2 went worse but blames the whole plan instead of the one change." },
+              { score: 3, label: "Secure", descriptor: "Selects 'undo', linking the worse Week 2 records to the single Intensity change." },
             ],
           },
           {
-            id: "one-change-reason",
-            description: "Explains why one change at a time matters (follow-up talk turn)",
+            id: "next-step-rule",
+            description: "Chooses a next step that keeps to one change at a time",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Gives no reason, or says more changes at once is better." },
-              { score: 2, label: "Developing", descriptor: "Says one change is 'safer' or 'easier' without linking it to reading the records." },
-              { score: 3, label: "Secure", descriptor: "Explains that with one change, a difference in the records can be traced to that change." },
+              { score: 1, label: "Emerging", descriptor: "Selects 'keep and also add a day and 10 minutes', stacking three changes at once." },
+              { score: 2, label: "Developing", descriptor: "Selects 'keep RPE 7–8' or 'drop the whole plan', keeping or abandoning everything instead of adjusting one element." },
+              { score: 3, label: "Secure", descriptor: "Selects 'undo', returning to the known plan before testing one small change to a different element." },
             ],
           },
         ],
@@ -906,9 +915,9 @@ const draft: Omit<ContentPack, "review"> = {
             id: "progression",
             description: "Progresses gradually by changing one element per week toward an ability- or enjoyment-based goal",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "No change across weeks, or several elements change at once with big jumps." },
+              { score: 1, label: "Emerging", descriptor: "No change across weeks, or several elements change at once, or a big jump (e.g. doubling minutes)." },
               { score: 2, label: "Developing", descriptor: "Changes are gradual, but at least one week changes more than one element, or the goal is unclear." },
-              { score: 3, label: "Secure", descriptor: "Exactly one element changes each week in a small step, and the goal names something to do or enjoy." },
+              { score: 3, label: "Secure", descriptor: "Exactly one element changes each week in a small step (for example about 5 more minutes per session, one swapped activity, or one more day while minutes stay modest), and the goal names something to do or enjoy." },
             ],
           },
           {
@@ -984,18 +993,18 @@ const draft: Omit<ContentPack, "review"> = {
             id: "pulse-computation",
             description: "Converts each 15-second count to beats per minute",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Compares raw counts to the zone, or adds 15 instead of multiplying." },
-              { score: 2, label: "Developing", descriptor: "Multiplies by 4 for some check-ins but makes an arithmetic error on one." },
-              { score: 3, label: "Secure", descriptor: "Correctly gets 104, 152, and 136 bpm." },
+              { score: 1, label: "Emerging", descriptor: "Selects 'none — all under 104', comparing the raw 15-second counts to a per-minute zone." },
+              { score: 2, label: "Developing", descriptor: "Selects the 10-minute or 30-minute option: the × 4 values are right but the wrong check-in is flagged." },
+              { score: 3, label: "Secure", descriptor: "Selects the 20-minute check, 38 × 4 = 152 bpm." },
             ],
           },
           {
             id: "range-decision",
-            description: "Compares to the planned range and chooses a fitting adjustment (follow-up talk turn)",
+            description: "Compares to the 104–144 range and picks a proportionate adjustment",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Flags an in-range check-in or chooses an extreme response (sprint or stop for the day)." },
-              { score: 2, label: "Developing", descriptor: "Flags the 152 bpm check-in but does not say how to adjust." },
-              { score: 3, label: "Secure", descriptor: "Flags only 152 bpm, says ease off to return to 104–144, and notes RPE or the talk test as a cross-check." },
+              { score: 1, label: "Emerging", descriptor: "Selects 'stop for the day' for an in-range 136 bpm, or 'go harder the whole time'." },
+              { score: 2, label: "Developing", descriptor: "Selects 'sprint' at 104 bpm, reading the zone's lower edge as outside the range." },
+              { score: 3, label: "Secure", descriptor: "Selects easing the pace at 152 bpm until he is back within 104–144." },
             ],
           },
         ],
@@ -1004,9 +1013,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Dev's 20-minute count: 38 × 4 = 152. His zone ends at 144. Say one word: faster, same, or easier?",
-            responseMode: "single_word",
-            supports: ["one check-in shown at a time with the multiplication done", "zone row highlighted on the chart"],
+            prompt: "Dev counted 26, 38, and 34 beats, 15 seconds each. Times 4 each. Zone: 104–144. Tap the check-in card that is outside it.",
+            responseMode: "selection",
+            supports: ["three check-in cards with a × 4 helper", "zone row highlighted on the chart"],
           },
         },
       },
@@ -1028,5 +1037,5 @@ export const peHealth68Fall2026: ContentPack = sealAuthoredPack(draft, {
     "aivo.physical-education.8.create-fitness-plan",
   ],
   releaseNotes:
-    "Version 1.0.0: first grades 6-8 pack for vigor (pe_health) (K12-4 Wave 4), anchored on the reviewed k12w2-physical-education-k-8 graph. AI-authored; this sealed attestation is self-asserted — the curriculum owner's approval of the pack PR is the review of record. Learners build a 4-week personal Move Plan at an after-school club: describing a week with FITT, totaling a log against the 60-minute youth guideline, leading a raise-mobilize-rehearse warm-up, monitoring effort with RPE, the talk test, and 15-second pulse counts, using a heat plan to stop and get an adult, testing one FITT change against two weeks of records, and drawing their own accessible plan — with seated/wheelchair options throughout, no weight or body-image framing, and five-level adaptations including facilitator-mediated real-equipment routines.",
+    "Version 1.0.0: first grades 6-8 pack for vigor (pe_health) (K12-4 Wave 4), anchored on the reviewed k12w2-physical-education-k-8 graph. AI-authored; this sealed attestation is self-asserted — the curriculum owner's approval of the pack PR is the review of record. Learners build a 4-week personal Move Plan at an after-school club: describing a week with FITT, totaling a log against the 60-minute youth guideline, leading a raise-mobilize-rehearse warm-up, monitoring effort with RPE, the talk test, and 15-second pulse counts, using a heat plan to stop, get an adult, and call 911 for emergency signs, testing one FITT change by comparing the week before with the week of the change, and drawing their own accessible plan — with seated/wheelchair options throughout, no weight or body-image framing, and five-level adaptations including facilitator-mediated real-equipment routines.",
 });
