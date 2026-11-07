@@ -1215,28 +1215,31 @@
     {
       "tutorKey": "cadence",
       "bandGroup": "6-8",
-      "status": "missing",
+      "status": "covered",
       "grades": [
         {
           "gradeBand": "6",
-          "packIds": [],
+          "packIds": [
+            "music-6-8-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "7",
-          "packIds": [],
+          "packIds": [
+            "music-6-8-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "8",
-          "packIds": [],
+          "packIds": [
+            "music-6-8-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
-      "skillGraphRefs": [
-        "k12w2-music-k-8",
-        "ncas-music-3-8"
-      ],
+      "skillGraphRefs": [],
       "graphFirstSubjects": []
     },
     {

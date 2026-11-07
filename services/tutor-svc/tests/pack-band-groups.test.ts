@@ -92,6 +92,7 @@ describe("K12-4 Wave 4 — grade 6-8 learners resolve a reviewed 6-8 pack", () =
     ["nova", "math-6-8-fall-2026"],
     ["sage", "ela-6-8-fall-2026"],
     ["sage", "writing-6-8-fall-2026"],
+    ["cadence", "music-6-8-fall-2026"],
     // wave-4-slices-end
   ];
 
@@ -156,6 +157,7 @@ describe("orphan seeded packs are referenced (B23/C4)", () => {
     ["nova", "math-6-8-fall-2026"],
     ["sage", "ela-6-8-fall-2026"],
     ["sage", "writing-6-8-fall-2026"],
+    ["cadence", "music-6-8-fall-2026"],
   ];
 
   for (const [tutor, packId] of EXPECTED) {
