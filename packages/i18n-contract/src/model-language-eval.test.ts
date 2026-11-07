@@ -82,7 +82,8 @@ describe("scoring one reply (fake responder, no model)", () => {
   });
 });
 
-describe("the runner", () => {
+// The CLI tests spawn tsx, which takes several seconds per run on a contended CI runner.
+describe("the runner", { timeout: 60_000 }, () => {
   it("never writes results inside the repository", () => {
     expect(refuseOutPath(join(REPO_ROOT, "results.json"), REPO_ROOT)).toMatch(/outside the repository/);
     expect(refuseOutPath(join(REPO_ROOT, "packages", "x.json"), REPO_ROOT)).toMatch(/outside the repository/);

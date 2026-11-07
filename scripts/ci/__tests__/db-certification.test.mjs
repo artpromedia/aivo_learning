@@ -1420,7 +1420,7 @@ describe("the committed certification (real repository)", () => {
     assert.deepEqual(shape(integration), { runner: "vitest", databaseEnv: "DATABASE_URL", runtimeRole: undefined, journal: "packages/db/drizzle/meta/_journal.json", migrate: undefined });
     // Discovery covers exactly what the service's own `test` collects.
     const pkg = (dir) => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, dir, "package.json"), "utf8"));
-    assert.match(pkg(learning.dir).scripts.test, /tsx --test tests\/\*\.test\.ts src\/routes\/__tests__\/\*\.test\.ts evals\/__tests__\/\*\.test\.ts$/);
+    assert.match(pkg(learning.dir).scripts.test, /bash tests\/run-tests\.sh tests\/\*\.test\.ts src\/routes\/__tests__\/\*\.test\.ts evals\/__tests__\/\*\.test\.ts$/);
     assert.deepEqual({ roots: learning.testRoot, recursive: learning.recursive }, { roots: ["tests", "src/routes/__tests__", "evals/__tests__"], recursive: false });
     assert.match(fs.readFileSync(path.join(REPO_ROOT, integration.dir, "vitest.config.ts"), "utf8"), /include: \["src\/__tests__\/\*\*\/\*\.test\.ts", "__tests__\/\*\*\/\*\.test\.ts"\]/);
     assert.deepEqual({ roots: integration.testRoot, recursive: integration.recursive }, { roots: ["src/__tests__", "__tests__"], recursive: true });
