@@ -3200,6 +3200,71 @@ export const listContinuityLinksSchema = {
   },
 } as const;
 
+export const listContinuityDestinationsSchema = {
+  tags: ["Continuity"],
+  operationId: "listContinuityDestinations",
+  summary: "GET /api/family/continuity/destinations?learnerId=&q=&kind=",
+  querystring: {
+    type: "object",
+    required: ["learnerId", "q"],
+    additionalProperties: true,
+    // Shape only: the handler answers every bad value with the typed
+    // `400 VALIDATION_FAILED { fields }` envelope (q 2–120 chars, kind in
+    // {family_to_school_link, school_change}, cursor minted here); `limit`
+    // is clamped to 1–20 rather than refused.
+    properties: {
+      learnerId: { type: "string" },
+      q: { type: "string" },
+      kind: { type: "string" },
+      limit: { type: "integer" },
+      cursor: { type: "string" },
+    },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["destinations", "kind", "hasMore", "nextCursor", "source", "asOf"],
+      additionalProperties: true,
+      properties: {
+        destinations: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["tenantId", "name", "kind", "current", "schools"],
+            additionalProperties: false,
+            properties: {
+              tenantId: { type: "string" },
+              name: { type: "string" },
+              kind: { type: "string", enum: ["district", "school"] },
+              current: { type: "boolean" },
+              schools: {
+                type: "array",
+                items: {
+                  type: "object",
+                  required: ["id", "name"],
+                  additionalProperties: false,
+                  properties: {
+                    id: { type: "string" },
+                    name: { type: "string" },
+                    city: { type: ["string", "null"] },
+                    state: { type: ["string", "null"] },
+                  },
+                },
+              },
+            },
+          },
+        },
+        kind: { type: "string", enum: ["family_to_school_link", "school_change"] },
+        hasMore: { type: "boolean" },
+        nextCursor: { type: ["string", "null"] },
+        source: continuitySource,
+        asOf: { type: "string" },
+      },
+    },
+    ...continuityErrors,
+  },
+} as const;
+
 export const discoverContinuityDuplicatesSchema = {
   tags: ["Continuity"],
   operationId: "discoverContinuityDuplicates",
