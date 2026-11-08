@@ -318,13 +318,11 @@ export function ParentResultPanel({
   testID?: string;
   connection?: ConnectionNotice;
 }) {
-  const isAlert = kind === "error" || kind === "permission";
   return (
     <>
       {connection ? <MobileConnectionBanner {...connection} /> : null}
       {/* Never `accessible`: grouping merges the card into one iOS element and hides the Retry button. */}
       <View
-        accessibilityRole={isAlert ? "alert" : undefined}
         accessibilityLiveRegion="polite"
         testID={testID}
       >

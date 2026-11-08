@@ -135,7 +135,8 @@ export function MobileState({ kind, title, reason, onRetry, testID }: {
     <View style={s.state} testID={testID} accessibilityLiveRegion="polite" accessibilityRole={kind === "loading" ? "progressbar" : undefined}>
       {kind === "loading" ? <ActivityIndicator color={action} /> : <Icon name={kind === "permission" ? "lock" : kind === "empty" ? "resources" : "refresh"} color={action} size={24} strokeWidth={1.75} />}
       <Text accessibilityRole="header" style={s.cardTitle}>{title ?? t(`${kind}Title`)}</Text>
-      <Text style={s.body}>{reason ?? t(`${kind}Body`)}</Text>
+      {/* Announce the reason without merging the title and Retry into one iOS element. */}
+      <Text accessibilityRole={kind === "error" || kind === "permission" ? "alert" : undefined} style={s.body}>{reason ?? t(`${kind}Body`)}</Text>
       {onRetry && kind !== "loading" ? <MobileButton label={t("retry")} variant="outline" onPress={onRetry} /> : null}
     </View>
   );

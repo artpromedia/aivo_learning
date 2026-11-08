@@ -24,13 +24,14 @@ describe("ParentHome", () => {
           status: "setup_needed",
         }]);
       }
-      if (initialData === null) {
+      if (source.includes("getBaselineReadiness")) {
         return readSuccess({ blockers: [{ code: "required_guardian_consent" }] });
       }
-      return readSuccess(initialData ?? []);
+      return readSuccess(initialData === undefined ? [] : initialData);
     });
 
     render(<ParentHome />);
+    expect(screen.queryByTestId("parent-home-baseline-start-cta")).toBeNull();
     fireEvent.press(screen.getByTestId("parent-home-guardian-consent-cta"));
     expect(mockAppState.navigate).toHaveBeenCalledWith("onboarding", {
       detail: { kind: "learner", id: "learner-1", title: "Maya Chen", startAt: "consent" },

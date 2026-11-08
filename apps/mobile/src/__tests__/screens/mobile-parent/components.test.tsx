@@ -153,14 +153,21 @@ test("resultState preserves emptiness, permission, retryable errors, and network
 // iOS run 42423454839 (cross-tenant-denial): an `accessible` wrapper merged the
 // card into one VoiceOver element ("Could not load The request failed. Please
 // retry. Retry"), hiding the Retry button and the reason text as separate items.
-test("error result panel keeps its reason and Retry button as separate accessibility elements", () => {
+test.each(["error", "permission"] as const)("%s result panel keeps its alert, title, and Retry separately accessible", (kind) => {
   const reload = jest.fn();
-  render(<ParentResultPanel kind="error" onRetry={reload} testID="result-panel" />);
+  const reason = "The selected learner is unavailable.";
+  render(<ParentResultPanel kind={kind} reason={reason} onRetry={reload} testID="result-panel" />);
 
   const panel = screen.getByTestId("result-panel");
   expect(panel.props.accessible).not.toBe(true);
-  expect(panel.props.accessibilityRole).toBe("alert");
-  expect(screen.getByText("The request failed. Please retry.")).toBeTruthy();
+  expect(panel.props.accessibilityRole).toBeUndefined();
+  expect(screen.getByRole("alert")).toBe(screen.getByText(reason));
+  expect(screen.getByRole("header")).toBeTruthy();
   fireEvent.press(screen.getByRole("button", { name: "Retry" }));
   expect(reload).toHaveBeenCalledTimes(1);
+});
+
+test.each(["loading", "unavailable", "empty"] as const)("%s result panel does not announce an alert", (kind) => {
+  render(<ParentResultPanel kind={kind} />);
+  expect(screen.queryByRole("alert")).toBeNull();
 });

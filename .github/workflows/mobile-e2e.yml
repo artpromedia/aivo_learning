@@ -3417,7 +3417,27 @@ jobs:
         if: always()
         run: |
           if [ -n "${SIM_UDID:-}" ]; then
-            xcrun simctl spawn "$SIM_UDID" log show --style compact --last 45m > "$RUNNER_TEMP/simulator-log.txt" 2>/dev/null || true
+            python3 - "$SIM_UDID" "$RUNNER_TEMP/simulator-log.txt" <<'PY'
+          import subprocess
+          import sys
+
+          udid, output_path = sys.argv[1:]
+          try:
+              with open(output_path, "wb") as output:
+                  result = subprocess.run(
+                      ["xcrun", "simctl", "spawn", udid, "log", "show", "--style", "compact", "--last", "45m"],
+                      stdout=output,
+                      stderr=subprocess.DEVNULL,
+                      timeout=90,
+                      check=False,
+                  )
+              if result.returncode:
+                  print(f"::warning title=Simulator diagnostics failed::xcrun exited with status {result.returncode}.")
+          except subprocess.TimeoutExpired:
+              print("::warning title=Simulator diagnostics timed out::Saved partial simulator log after 90 seconds.")
+          except OSError as exc:
+              print(f"::warning title=Simulator diagnostics unavailable::{type(exc).__name__}")
+          PY
           fi
           CS_LOG="$HOME/Library/Logs/CoreSimulator/CoreSimulator.log"
           if [ -f "$CS_LOG" ]; then
@@ -4118,7 +4138,27 @@ jobs:
         if: always()
         run: |
           if [ -n "${SIM_UDID:-}" ]; then
-            xcrun simctl spawn "$SIM_UDID" log show --style compact --last 45m > "$RUNNER_TEMP/simulator-log.txt" 2>/dev/null || true
+            python3 - "$SIM_UDID" "$RUNNER_TEMP/simulator-log.txt" <<'PY'
+          import subprocess
+          import sys
+
+          udid, output_path = sys.argv[1:]
+          try:
+              with open(output_path, "wb") as output:
+                  result = subprocess.run(
+                      ["xcrun", "simctl", "spawn", udid, "log", "show", "--style", "compact", "--last", "45m"],
+                      stdout=output,
+                      stderr=subprocess.DEVNULL,
+                      timeout=90,
+                      check=False,
+                  )
+              if result.returncode:
+                  print(f"::warning title=Simulator diagnostics failed::xcrun exited with status {result.returncode}.")
+          except subprocess.TimeoutExpired:
+              print("::warning title=Simulator diagnostics timed out::Saved partial simulator log after 90 seconds.")
+          except OSError as exc:
+              print(f"::warning title=Simulator diagnostics unavailable::{type(exc).__name__}")
+          PY
           fi
           CS_LOG="$HOME/Library/Logs/CoreSimulator/CoreSimulator.log"
           if [ -f "$CS_LOG" ]; then

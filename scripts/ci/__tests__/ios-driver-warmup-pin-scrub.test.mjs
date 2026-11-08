@@ -74,6 +74,60 @@ test("iOS driver warm-up removes flow variables but retains Maestro CLI and driv
   }
 });
 
+test("both iOS simulator log collectors bound capture and preserve partial logs on failure", () => {
+  const workflow = loadWorkflow();
+  const collectors = Object.values(workflow.jobs).flatMap((job) =>
+    (job.steps ?? []).filter((step) => step.name === "Collect simulator diagnostics (success and failure)"),
+  );
+  assert.equal(collectors.length, 2);
+
+  for (const step of collectors) {
+    assert.equal(step.if, "always()");
+    execFileSync("bash", ["-n"], { input: step.run });
+    const script = step.run.match(/python3 - "\$SIM_UDID" "\$RUNNER_TEMP\/simulator-log.txt" <<'PY'\n([\s\S]*?)\nPY(?:\n|$)/);
+    assert.ok(script, "collector must contain the bounded Python log capture");
+
+    for (const outcome of ["success", "timeout", "nonzero", "oserror"]) {
+      const temp = mkdtempSync(path.join(tmpdir(), "ios-simulator-log-"));
+      try {
+        const outputPath = path.join(temp, "simulator-log.txt");
+        const output = execFileSync("python3", ["-", "test-udid", outputPath], {
+          encoding: "utf8",
+          input: `
+import subprocess
+from unittest.mock import patch
+
+def capture(args, **kwargs):
+    assert args == ["xcrun", "simctl", "spawn", "test-udid", "log", "show", "--style", "compact", "--last", "45m"]
+    assert kwargs["timeout"] == 90
+    kwargs["stdout"].write(b"captured simulator output\\n")
+    if ${JSON.stringify(outcome)} == "timeout":
+        raise subprocess.TimeoutExpired(args, kwargs["timeout"])
+    if ${JSON.stringify(outcome)} == "oserror":
+        raise OSError("simulator unavailable")
+    return subprocess.CompletedProcess(args, 3 if ${JSON.stringify(outcome)} == "nonzero" else 0)
+
+with patch("subprocess.run", side_effect=capture) as run:
+    exec(${JSON.stringify(script[1])})
+    assert run.call_count == 1
+`,
+        });
+        assert.equal(readFileSync(outputPath, "utf8"), "captured simulator output\n");
+        if (outcome === "success") {
+          assert.equal(output, "");
+        } else {
+          assert.match(output, /^::warning title=Simulator diagnostics /);
+          if (outcome === "timeout") assert.match(output, /Saved partial simulator log after 90 seconds/);
+          if (outcome === "nonzero") assert.match(output, /exited with status 3/);
+          if (outcome === "oserror") assert.match(output, /unavailable::OSError/);
+        }
+      } finally {
+        rmSync(temp, { recursive: true, force: true });
+      }
+    }
+  }
+});
+
 test("all four scrubbers remove PIN values in Maestro command maps before artifact uploads", () => {
   const workflow = loadWorkflow();
   const scrubSteps = getScrubSteps(workflow);
