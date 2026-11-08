@@ -134,6 +134,25 @@ onFlowComplete:
           notVisible:
             id: "lesson-root-error-recoverable"
           timeout: 1000
+      # REVEAL THE STEP'S CONTROL (exact-release 42423454839, android shard
+      # 1): representation controls above a Teach card push its "Got it,
+      # next" (lesson-advance) below the Pixel 7 fold, every guarded tap
+      # no-ops, and the walk spun 40 iterations on the same Learn step. Same
+      # reveal as learner-lesson-complete.yaml; revealing an ARMED Next is
+      # safe — the taps below stay guarded and the while ends the loop.
+      - runFlow:
+          when:
+            visible:
+              id: "lesson-root-step"
+            notVisible:
+              id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|feedback-(ok|support|accepted|retry))"
+          commands:
+            - scrollUntilVisible:
+                element:
+                  id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move)"
+                direction: DOWN
+                timeout: 10000
+                optional: true
       - runFlow:
           when:
             visible:

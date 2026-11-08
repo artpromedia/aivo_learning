@@ -113,6 +113,21 @@ jest.mock("@/lib/api/adaptive-learning", () => ({
   ),
 }));
 
+jest.mock("@/lib/api/onboarding-projection", () => ({
+  getAdaptiveOnboardingProjection: jest.fn((learnerId: string) =>
+    Promise.resolve({
+      status: "success",
+      data: {
+        learnerId,
+        stages: [
+          { id: "parent_assessment", status: "complete" },
+          { id: "baseline", status: "complete" },
+        ],
+      },
+    }),
+  ),
+}));
+
 /** A minimal AppContext stand-in that keeps the real selection semantics: the
  *  chosen learner is state, and every consumer reads the same value. */
 jest.mock("@mobile/AppContext", () => {
@@ -140,6 +155,8 @@ jest.mock("@mobile/AppContext", () => {
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const api = require("@/lib/api");
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { getAdaptiveOnboardingProjection } = require("@/lib/api/onboarding-projection");
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { ParentHome } = require("@mobile/screens/ParentHome");
 
@@ -176,6 +193,7 @@ test("choosing the second learner re-issues EVERY per-learner read for that lear
     api.listRecommendations,
     api.listSessions,
     api.getIepTeam,
+    getAdaptiveOnboardingProjection,
   ]) {
     await waitFor(() => expect(fn).toHaveBeenCalled());
     expect(new Set(calledWith(fn))).toEqual(new Set(["l-bo"]));

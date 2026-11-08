@@ -89,6 +89,11 @@ def build_turn_prompts(
             "or:",
             '  {"tool_calls": [{"name": "<allowed tool>", "arguments": {...}}], "rationale": "..."}',
             "",
+            "Make corrections silently before sending. Send only the final object;",
+            "never output drafts, alternate objects, or correction commentary.",
+            "Use only the fields listed for the chosen action kind.",
+            "Never pad an action with empty fields from other action kinds.",
+            "",
             "ALLOWED ACTIONS:",
             *action_lines,
             "",
@@ -119,6 +124,9 @@ def build_turn_prompts(
             f"Learner-visible text must read at or below Flesch-Kincaid grade {fk_ceiling:g}:",
             "short sentences (about 8 words or fewer), everyday one- and",
             "two-syllable words, no jargon.",
+            "This includes encouragement, focus, scaffold, and text; remediate",
+            "focus is shown to the learner, not audit metadata. Write it as a",
+            "short, plain sentence. Put technical reasoning in rationale only.",
             *level_lines,
             # Pin the learner-visible response language (action text,
             # encouragement, etc.) to the learner's selected/stored language.
@@ -140,6 +148,8 @@ def build_turn_prompts(
             "YOUR PREVIOUS REPLY WAS REJECTED:\n"
             + validation_feedback
             + "\nReply again with ONE valid JSON object. Use only the fields "
-            "listed for the chosen action kind; any other field is rejected."
+            "listed for the chosen action kind; any other field is rejected. "
+            "Do not print the rejected draft or describe your correction. "
+            "Check the final object silently and send it once."
         )
     return system, "\n\n".join(user_parts)

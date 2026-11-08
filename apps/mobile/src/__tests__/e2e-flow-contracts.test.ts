@@ -223,6 +223,18 @@ test("a language row past the first screen is revealed inside the sheet before i
   assert.deepEqual(problems, []);
 });
 
+test("both learner-edit deep links reveal the save control without submitting the form", () => {
+  const saveLabel = label("parent.learnerProfile.edit.save");
+  assert.equal(saveLabel, "Save changes");
+  for (const file of ["deeplink-parent-edit-form.yaml", "deeplink-parent-edit-form-scheme.yaml"]) {
+    const text = readFlow(file);
+    const commands = commandsOf(text);
+    assert.deepEqual(revealsOf(text), [{ id: null, text: saveLabel, center: false, timeout: 30000 }], file);
+    assert.match(commands, /assertVisible: "First name"[\s\S]*scrollUntilVisible:[\s\S]*text: "Save changes"[\s\S]*direction: DOWN[\s\S]*assertVisible: "Save changes"/, file);
+    assert.doesNotMatch(commands, /optional:\s*true|-\s*(?:tapOn|inputText):/, `${file} must remain a required, read-only form assertion`);
+  }
+});
+
 test("every flow that commits a non-English ANONYMOUS language clears the app data and the iOS Keychain however it ends", () => {
   const nonEnglish = SUPPORTED_LOCALES.filter((t) => t !== "en");
   const committers: string[] = [];

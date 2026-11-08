@@ -249,6 +249,31 @@ test("Maestro lesson walks reveal the verdict below a saved or verified receipt 
 });
 
 /**
+ * Run 39670593949 (ios small-iphone) and exact-release 42423454839 (android
+ * shard 1): header content above the step (representation controls, Why-this-
+ * lesson) pushes the step's own control — the Teach card's lesson-advance —
+ * below the fold, every tap is visibility-gated, and the walk spins 40 no-op
+ * iterations. Every lesson walk must scroll like a learner until a step
+ * control shows, BEFORE its taps; never centred (the column's last control).
+ */
+test("Maestro lesson walks reveal the current step's control before their visibility-gated taps", () => {
+  const reveal =
+    /when:\s*\n\s*visible:\s*\n\s*id: "lesson-root-step"\s*\n\s*notVisible:\s*\n\s*id: "\(lesson-next\|lesson-advance\|lesson-choice-0\|lesson-speak-attest\|lesson-scene-attest\|lesson-move\|feedback-\(ok\|support\|accepted\|retry\)\)"\s*\n\s*commands:\s*\n\s*- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "\(lesson-next\|lesson-advance\|lesson-choice-0\|lesson-speak-attest\|lesson-scene-attest\|lesson-move\)"\s*\n\s*direction: DOWN\s*\n\s*timeout: 10000\s*\n\s*optional: true\s*\n/;
+  for (const file of [
+    "apps/mobile/.maestro/flows/learner-lesson-complete.yaml",
+    "apps/mobile/.maestro/flows/learner-lesson-complete-recovery.yaml",
+    "apps/mobile/.maestro/flows/learner-lesson-lock.yaml",
+  ]) {
+    const flow = read(file);
+    const m = reveal.exec(flow);
+    assert.ok(m, `${file} must reveal the current step's control when lesson-root-step shows none`);
+    const firstAdvanceTap = flow.search(/- tapOn:\s*\n\s*id: "lesson-advance"/);
+    assert.ok(firstAdvanceTap > 0, `${file} must tap lesson-advance`);
+    assert.ok(m.index < firstAdvanceTap, `${file} must reveal the step control BEFORE the guarded taps`);
+  }
+});
+
+/**
  * P04 (nightly 35815707186): learner-lesson-complete sat on
  * lesson-root-error-recoverable while its loop kept tapping no-ops and its
  * completion wait burned another minute. The happy walk now stops at the

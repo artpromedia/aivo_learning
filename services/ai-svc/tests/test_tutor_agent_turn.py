@@ -127,6 +127,40 @@ def test_advance_prompt_uses_the_strict_wire_field_name():
     assert '"encouragement?"' not in system_prompt
 
 
+def test_prompt_requires_final_only_json_and_action_specific_fields():
+    system, retry = build_turn_prompts(
+        persona_context="You are Vigor.",
+        observation={"beat": "guided"},
+        allowed_actions=["remediate", "switch_modality"],
+        allowed_tools=[],
+        validation_feedback="invalid JSON: Extra data",
+    )
+    assert "Make corrections silently before sending" in system
+    assert "never output drafts, alternate objects, or correction commentary" in system
+    assert "Never pad an action with empty fields from other action kinds" in system
+    assert "encouragement, focus, scaffold, and text" in system
+    assert "focus is shown to the learner, not audit metadata" in system
+    assert "Do not print the rejected draft or describe your correction" in retry
+
+
+_CORRECTION_PROSE_REPLY = (
+    '{"action":{"kind":"switch_modality","modality":"kinesthetic","scaffold":"","focus":""},'
+    '"rationale":"Change the activity."}'
+    "\n\nWait - invalid fields. Correcting.\n\n"
+    '{"action":{"kind":"switch_modality","modality":"kinesthetic"},'
+    '"rationale":"Use a different channel."}'
+)
+
+
+def test_correction_prose_is_rejected_even_when_the_last_object_is_valid():
+    with pytest.raises(ReplyValidationError, match="invalid JSON: Extra data"):
+        parse_agent_reply(
+            _CORRECTION_PROSE_REPLY,
+            allowed_actions=["switch_modality"],
+            allowed_tools=[],
+        )
+
+
 # ── run_turn ────────────────────────────────────────────────────────────────
 
 
@@ -162,6 +196,51 @@ def test_malformed_reply_retries_once_with_feedback_then_falls_back(monkeypatch)
     assert len(calls) == 2
     # The second prompt carries the rejection feedback.
     assert "REJECTED" in calls[1]
+
+
+def test_multiple_object_corrections_never_count_as_an_action(monkeypatch):
+    calls: list[str] = []
+
+    async def fake_generate(**kwargs):
+        calls.append(kwargs["user_prompt"])
+        return {"content": _CORRECTION_PROSE_REPLY, "model": "fake"}
+
+    _inject_fake_gateway(monkeypatch, fake_generate)
+    result = _run(run_turn(_req(tutor_key="vigor", allowed_actions=["switch_modality"])))
+    assert result.kind == "fallback"
+    assert result.fallback_reason == "validation_retries_exhausted"
+    assert len(calls) == 2
+    assert "invalid JSON: Extra data" in calls[1]
+    assert "Do not print the rejected draft or describe your correction" in calls[1]
+
+
+def test_vigor_readability_rejection_recovers_only_with_simple_valid_json(monkeypatch):
+    calls: list[str] = []
+    focuses = iter(
+        [
+            "same star shape, no jumping \u2014 use seated star reaches to protect sore knees",
+            "Sit tall. Reach your arms out.",
+        ]
+    )
+
+    async def fake_generate(**kwargs):
+        calls.append(kwargs["user_prompt"])
+        return {
+            "content": json.dumps({
+                "action": {"kind": "remediate", "focus": next(focuses), "approach": "simpler_item"},
+            }),
+            "model": "fake",
+        }
+
+    _inject_fake_gateway(monkeypatch, fake_generate)
+    result = _run(run_turn(_req(tutor_key="vigor", allowed_actions=["remediate"])))
+    assert len(calls) == 2
+    assert "Flesch-Kincaid grade 4.91" in calls[1]
+    assert "ceiling for this learner is 4.5" in calls[1]
+    assert "Do not print the rejected draft or describe your correction" in calls[1]
+    assert result.kind == "action"
+    assert result.action is not None and result.action.kind == "remediate"
+    assert result.action.focus == "Sit tall. Reach your arms out."
 
 
 def test_anthropic_rejected_output_retries_once_with_feedback_and_accounts_usage(monkeypatch):

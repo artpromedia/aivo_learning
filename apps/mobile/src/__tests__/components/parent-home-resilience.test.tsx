@@ -70,6 +70,10 @@ jest.mock("@/lib/api/adaptive-learning", () => ({
   ),
 }));
 
+jest.mock("@/lib/api/onboarding-projection", () => ({
+  getAdaptiveOnboardingProjection: jest.fn(),
+}));
+
 jest.mock("@mobile/AppContext", () => {
   const React2 = jest.requireActual("react");
   return {
@@ -96,10 +100,16 @@ jest.mock("@mobile/AppContext", () => {
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const api = require("@/lib/api");
 // eslint-disable-next-line @typescript-eslint/no-var-requires
+const { getAdaptiveOnboardingProjection } = require("@/lib/api/onboarding-projection");
+// eslint-disable-next-line @typescript-eslint/no-var-requires
 const { ParentHome } = require("@mobile/screens/ParentHome");
 
 beforeEach(() => {
   jest.clearAllMocks();
+  getAdaptiveOnboardingProjection.mockResolvedValue({
+    status: "error",
+    error: { code: "SERVICE_UNREACHABLE", message: "Projection unavailable" },
+  });
 });
 
 test("the home RENDERS over malformed wire rows + errored reads — never a render throw", async () => {
@@ -147,6 +157,90 @@ test("a startable baseline exposes the first-run start CTA by contract id", asyn
   render(<ParentHome />);
 
   expect(await screen.findByTestId("parent-home-baseline-start-cta")).toBeTruthy();
+});
+
+test.each([
+  ["unavailable", { status: "error", error: { code: "SERVICE_UNREACHABLE" } }],
+  ["empty", { status: "success", data: null }],
+  ["stale", { status: "success", data: { sources: [
+    { type: "parent_report", status: "complete" },
+    { type: "learner_baseline", status: "complete" },
+  ] } }],
+])("canonical unfinished baseline overrides %s legacy readiness and an active roster status", async (_label, result) => {
+  api.getBrainCloneReadiness.mockResolvedValue(result);
+  api.getBaselineReadiness.mockResolvedValue(ok({ status: "ready", canStart: true }));
+  getAdaptiveOnboardingProjection.mockResolvedValue(ok({
+    learnerId: "l-alex",
+    stages: [
+      { id: "parent_assessment", status: "complete" },
+      { id: "baseline", status: "active" },
+    ],
+  }));
+  render(<ParentHome />);
+
+  expect(await screen.findByTestId("parent-home-baseline-start-cta")).toBeTruthy();
+  expect(getAdaptiveOnboardingProjection).toHaveBeenCalledWith("l-alex");
+  expect(screen.queryByText("See Alex's recent progress")).toBeNull();
+});
+
+test("a completed canonical baseline does not send the learner back to first-run from stale legacy readiness", async () => {
+  api.getBrainCloneReadiness.mockResolvedValue(ok({
+    sources: [
+      { type: "parent_report", status: "complete" },
+      { type: "learner_baseline", status: "pending" },
+    ],
+  }));
+  api.getBaselineReadiness.mockResolvedValue(ok({ status: "ready", canStart: true }));
+  getAdaptiveOnboardingProjection.mockResolvedValue(ok({
+    learnerId: "l-alex",
+    stages: [
+      { id: "parent_assessment", status: "complete" },
+      { id: "baseline", status: "complete" },
+    ],
+  }));
+  render(<ParentHome />);
+
+  expect(await screen.findByText("See Alex's recent progress")).toBeTruthy();
+  expect(screen.queryByTestId("parent-home-baseline-start-cta")).toBeNull();
+});
+
+test.each([
+  { kind: "required inputs", blockers: [], cta: "parent-home-baseline-readiness-cta" },
+  { kind: "guardian consent", blockers: [{ code: "required_guardian_consent" }], cta: "parent-home-guardian-consent-cta" },
+])("canonical first-run preserves the $kind gate", async ({ blockers, cta }) => {
+  api.getBrainCloneReadiness.mockResolvedValue({
+    status: "error", error: { code: "SERVICE_UNREACHABLE" },
+  });
+  api.getBaselineReadiness.mockResolvedValue(ok({
+    status: "waiting_for_required_inputs", canStart: false, blockers,
+  }));
+  getAdaptiveOnboardingProjection.mockResolvedValue(ok({
+    learnerId: "l-alex",
+    stages: [
+      { id: "parent_assessment", status: "complete" },
+      { id: "baseline", status: "blocked" },
+    ],
+  }));
+  render(<ParentHome />);
+
+  expect(await screen.findByTestId(cta)).toBeTruthy();
+  expect(screen.queryByTestId("parent-home-baseline-start-cta")).toBeNull();
+});
+
+test("the home waits for canonical onboarding before offering a baseline start", async () => {
+  api.getBrainCloneReadiness.mockResolvedValue(ok({
+    sources: [
+      { type: "parent_report", status: "complete" },
+      { type: "learner_baseline", status: "pending" },
+    ],
+  }));
+  api.getBaselineReadiness.mockResolvedValue(ok({ status: "ready", canStart: true }));
+  getAdaptiveOnboardingProjection.mockReturnValue(new Promise(() => {}));
+  render(<ParentHome />);
+
+  await waitFor(() => expect(getAdaptiveOnboardingProjection).toHaveBeenCalledWith("l-alex"));
+  expect(screen.queryByTestId("parent-home-baseline-start-cta")).toBeNull();
+  expect(screen.queryByText("See Alex's recent progress")).toBeNull();
 });
 
 test("isOpenHomework tolerates missing statuses and still recognizes workable rows", () => {

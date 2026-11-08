@@ -182,6 +182,14 @@ seeded backend — the flow proves the whole chain into the signed-in shell.
 | `session-review` | Completed session review and honest not-found deep link. |
 | `classroom-sync` | Teacher weekly classroom freshness/results card and web handoff; no mobile sync trigger exists. |
 
+Both learner-edit deep-link flows scroll to **Save changes** after the date-of-birth
+and grade controls. They assert the writable form but never submit it.
+
+The `baseline-handoff` learner must have an unfinished canonical onboarding
+baseline. Parent home prefers that projection over legacy brain readiness and
+roster status, while retaining the guardian-consent and required-input gates.
+A missing first-run CTA is not satisfied by the normal active-home actions.
+
 ## Push-notification taps
 
 Maestro cannot tap a real OS push notification cross-platform. Notification taps and

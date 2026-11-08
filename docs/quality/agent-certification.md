@@ -163,6 +163,14 @@ and reminds the model to use only the chosen action kind's fields.
 Only a response that passes validation is served or counted; if the retry is
 also rejected, the turn and certification still fail closed.
 
+Agent replies must contain one final JSON object, not a draft followed by a
+prose correction and another object. Action fields cannot be borrowed from
+another action kind, even as empty strings. The readability ceiling also
+applies to `remediate.focus`, `insert_scaffold.scaffold`, `advance.encouragement`,
+and `say.text`; technical explanations belong in the audit-only `rationale`.
+These producer instructions do not relax validation or the 0.75 pass threshold.
+A prompt change requires a new image and fresh post-image certification.
+
 ### Private staging access (restricted SSH)
 
 When the services are cluster-private, set repository variables

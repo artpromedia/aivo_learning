@@ -32,4 +32,10 @@ tags:
 # …with its writable field label and the save CTA — form chrome the read-only
 # profile never renders.
 - assertVisible: "First name"
+# Date-of-birth and grade controls can push Save below the phone viewport.
+- scrollUntilVisible:
+    element:
+      text: "Save changes"
+    direction: DOWN
+    timeout: 30000
 - assertVisible: "Save changes"

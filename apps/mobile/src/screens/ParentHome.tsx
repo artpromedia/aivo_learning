@@ -6,6 +6,7 @@ import type { Learner, Session, Conversation } from "@mobile/shared";
 import type { Recommendation } from "@/lib/contracts/types";
 import type { BrainTask, MainBrainFinding, TaskCenter } from "@/lib/api/main-brain";
 import { listAdaptationExplainability, type AdaptationExplainabilityEvent } from "@/lib/api/adaptive-learning";
+import { getAdaptiveOnboardingProjection, type AdaptiveOnboardingProjectionV1 } from "@/lib/api/onboarding-projection";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import type { DetailRef } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
@@ -130,11 +131,15 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
     [activeLearnerId],
     null,
   );
-  // Assessment truth (doc 04 rung 1 / board 1b): the readiness report reads
-  // the real assessment/baseline stores — first-run is decided from HERE,
-  // never from the IEP-derived learner.status (web ParentHomeV2 parity).
+  // Legacy brain readiness remains the fallback when the canonical
+  // onboarding projection is unavailable (web ParentHomeV2 parity).
   const readiness = useData<Awaited<ReturnType<typeof api.getBrainCloneReadiness>>["data"] | null>(
     () => (activeLearnerId ? api.getBrainCloneReadiness(activeLearnerId) : present<null>(null)),
+    [activeLearnerId],
+    null,
+  );
+  const onboarding = useData<AdaptiveOnboardingProjectionV1 | null>(
+    () => (activeLearnerId ? getAdaptiveOnboardingProjection(activeLearnerId) : present<null>(null)),
     [activeLearnerId],
     null,
   );
@@ -218,10 +223,9 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       // inline template at every site: the flow audit resolves dynamic testID
       // prefixes from the attribute expression itself.)
 
-      // The readiness read decides WHICH composition renders (first-run card
-      // vs the active home) — web parity: never decide before it answers, or
-      // the wrong composition flashes with a live CTA in it.
-      if (readiness.status === "loading") {
+      // Match web: the canonical projection takes precedence over legacy
+      // readiness/roster state. Wait for both before showing a live CTA.
+      if (readiness.status === "loading" || onboarding.status === "loading") {
         return (
           <View testID={`parent-home-learner-${active.id}`} style={{ backgroundColor: WORKSPACE.canvas }}>
             <HomeContextHeader greeting={greeting} switcher={switcher} workspace />
@@ -230,14 +234,14 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
         );
       }
 
-      // Real assessment state via the SHARED doc-04 resolver; when the read
-      // failed the answer is unknown and the legacy learner.status heuristic
-      // is the honest fallback (web ParentHomeV2 parity).
+      // The shared resolver prefers canonical stages, then brain readiness,
+      // then the roster heuristic if neither read supplies an answer.
       const readinessSources =
         readiness.status === "success" ? (readiness.data?.sources ?? null) : null;
       const needsBaseline = resolveNeedsBaseline(
         readinessSources,
         active.status === "setup_needed",
+        onboarding.status === "success" ? (onboarding.data ?? null) : null,
       );
 
       // First-run (board 1b): the baseline card IS the home — no zeros, no

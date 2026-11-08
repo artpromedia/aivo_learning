@@ -23,4 +23,9 @@ tags:
     visible: "Edit profile"
     timeout: 30000
 - assertVisible: "First name"
+- scrollUntilVisible:
+    element:
+      text: "Save changes"
+    direction: DOWN
+    timeout: 30000
 - assertVisible: "Save changes"

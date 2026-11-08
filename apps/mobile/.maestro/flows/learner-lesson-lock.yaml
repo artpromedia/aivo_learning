@@ -127,6 +127,22 @@ tags:
           when:
             notVisible: "You did it!.*"
           commands:
+            # REVEAL THE STEP'S CONTROL (same rule as learner-lesson-complete):
+            # header content can push a step's control — a Teach card's
+            # lesson-advance — below the fold, where every guarded tap no-ops.
+            - runFlow:
+                when:
+                  visible:
+                    id: "lesson-root-step"
+                  notVisible:
+                    id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|feedback-(ok|support|accepted|retry))"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move)"
+                      direction: DOWN
+                      timeout: 10000
+                      optional: true
             # No centerElement on these reveals: Next is the column's last element
             # and can never be centered; iOS ran out the timeout (35853001348).
             - runFlow:
