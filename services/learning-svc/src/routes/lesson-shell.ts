@@ -115,6 +115,7 @@ import {
   type RenderProfile,
   type ResponseMethod,
   type Step,
+  type SpeechEvidence,
   type TutorAdaptationProfile,
   scoreTaskSupportAttempt,
   scorerUnavailableReceipt,
@@ -153,6 +154,8 @@ import {
 } from "@aivo/entitlement-runtime";
 import { requireLearnerAccess } from "../lib/tenant.js";
 import { countNotYetResponses, hydrateDomainItemPayloads, loadDomainItem, scoreBankedDomainResponse, updateCalibrationStats, type DomainScoreOutcome } from "../services/domain-item-bank.js";
+import { defaultCodeRunnerClient } from "../services/code-run-client.js";
+import { defaultSpeechEvalClient, scoreSpeechAttempt, typedFallbackOutcome, verifySpeechReceipt, type SpeechOutcome } from "../services/speech-response.js";
 import {
   assistanceForAttempt,
   bindTaskSupportStep,
@@ -4356,7 +4359,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       operationId: "answerLessonShellStep",
       summary: "Submit a step response; scored server-side with the hint ladder",
       body: LOOSE,
-      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE, 500: LOOSE },
+      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE, 500: LOOSE, 503: LOOSE },
     },
   }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
@@ -4387,7 +4390,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // replay, so no client ever has to guess a receipt id.
     const scope = { sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug };
     const attemptKey = body.clientEventId;
-    const inputDigest = answerInputDigest(body.stepId, body.response);
+    // B10: a speech receipt is part of the attempt's input — the stored
+    // response names it, so a replay digests identically and a reuse of the
+    // key with another receipt is refused like any other changed input.
+    const submittedResponse: Record<string, unknown> = body.speech
+      ? { ...body.response, speechReceipt: { attemptId: body.speech.attemptId, digest: body.speech.digest } }
+      : body.response;
+    const inputDigest = answerInputDigest(body.stepId, submittedResponse);
 
     let committed: AnswerCommit;
     try {
@@ -4493,6 +4502,46 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // mastery/stars delta, no hint reveal. It advances like a non-graded
         // (accepted) step.
         const domainUnscored = body.domainResponse != null && !taskAttempt;
+        // B10 (Lingua speaking capture): a speak step's response mode. A
+        // speech receipt is verified against speech-eval-svc's RECORDED
+        // attempt (learner / session / step / digest) BEFORE any write and
+        // scored from the recorded transcript against the step's expected
+        // utterance with its declared tolerance; a recorded low-confidence /
+        // poor-audio attempt is inconclusive (never incorrect, never
+        // correct). A speak step answered without a receipt is a
+        // typed_fallback: recorded, zero mastery, never acoustic evidence.
+        let speechScoring: { outcome: SpeechOutcome | null; evidence: SpeechEvidence } | null = null;
+        if (body.speech) {
+          if (step.kind !== "speak") {
+            throw new AnswerReject(409, { error: "speech_not_accepted_for_step", stepId: step.id, kind: step.kind });
+          }
+          const verified = await verifySpeechReceipt(defaultSpeechEvalClient(), {
+            tenantId: scope.tenantId,
+            learnerId: scope.learnerId,
+            sessionId,
+            stepId: step.id,
+            speech: body.speech,
+          });
+          if (!verified.ok) {
+            throw new AnswerReject(verified.status, { error: verified.error, detail: verified.detail, retryable: verified.retryable, stepId: step.id, attemptId: body.speech.attemptId });
+          }
+          speechScoring = scoreSpeechAttempt({ step, attempt: verified.attempt });
+        } else if (step.kind === "speak" && !taskSchema && !domainUnscored) {
+          speechScoring = typedFallbackOutcome({ step, shell: shellDef });
+        }
+        const speechEvidence = speechScoring?.evidence ?? null;
+        // A verified speech verdict is valid evidence; an inconclusive attempt
+        // is inconclusive (never a miss); a graded shell's typed fallback is
+        // unscored (never acoustic evidence). Gentle shells' typed fallback
+        // keeps their own participation validity (null here).
+        const speechValidity =
+          speechScoring?.outcome && speechEvidence
+            ? speechEvidence.status === "scored"
+              ? { validity: "valid" as const, reasonCode: null, countsTowardMastery: true }
+              : speechEvidence.status === "inconclusive"
+                ? { validity: "inconclusive" as const, reasonCode: speechEvidence.reason, countsTowardMastery: false }
+                : { validity: "unscored" as const, reasonCode: "typed_fallback", countsTowardMastery: false }
+            : null;
         // BH-09 (P8 district approval + release flag, answer time): the same
         // trusted policy that decides what the wire serves decides what an
         // answer may score. A step the policy withholds NOW — the release
@@ -4606,6 +4655,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             persistedResponse: submittedDomainResponse,
             idempotencyKey: attemptKey,
             numeralLocale,
+            // B10: PIXEL-CODE items run their server-side declared tests
+            // through tutor-svc's sandboxed runner and score from the
+            // verified receipt (fail-closed → inconclusive, never a verdict).
+            codeRunner: defaultCodeRunnerClient(),
           });
         }
         // BH-02 (P8 whole-learner): `not_yet` keeps the learner's work and
@@ -4649,6 +4702,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                   : {}),
               }
             : { result: "recorded" as const, masteryDelta: 0, starsDelta: 0, revealHint: null, revealAnotherWay: null, advance: true, feedback: "" }
+          // B10: a verified speech receipt (scored / inconclusive) or a graded
+          // shell's typed fallback (recorded). Gentle shells fall through.
+          : speechScoring?.outcome
+          ? speechScoring.outcome
           : scoreAnswer({
               step,
               shell: shellDef,
@@ -4687,7 +4744,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           clientEventId: attemptKey,
           now: new Date(),
           outcome,
-          response: body.response,
+          response: submittedResponse,
           hintsUsedThisStep: Math.max(prior.hintLevel, body.hintsUsed),
           // Bridge credit stays separate from target credit (B7): a
           // bridge-role step that names the prerequisite it evidences is
@@ -4733,6 +4790,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // the attempt verbatim (never graded here).
           payload: {
             result: outcome.result, inputMode: body.inputMode, hintsUsed: body.hintsUsed, clientMs: body.clientMs ?? null, inputDigest, domainResponse: submittedDomainResponse,
+            // B10: how a speak step was answered — speech (verified receipt)
+            // or typed_fallback — recorded on the attempt itself.
+            ...(speechEvidence ? { responseMode: speechEvidence.responseMode, speechAttemptId: speechEvidence.attemptId, acousticEvidence: speechEvidence.acousticEvidence } : {}),
             // BH-03: the attempt row names the withheld paths and the policy
             // version — the text at those paths is already gone above.
             ...(safetyRouted ? { safetyRoute: { flaggedPaths: safetyRouted.screen.flaggedPaths, policyVersion: safetyRouted.screen.version } } : {}),
@@ -4771,6 +4831,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // snapshotted so a replay is verbatim (never re-scored).
           ...(taskAttempt ? { taskEvidence: taskAttempt.receipt, ...taskAttempt.validity } : {}),
           ...(taskSkipped ? { validity: "unscored" as const, reasonCode: "task_not_attempted", countsTowardMastery: false } : {}),
+          // B10: the speak step's response-mode record and validity ride the
+          // verdict so a replay says exactly how the response was given.
+          ...(speechEvidence ? { speechEvidence, ...(speechValidity ?? {}) } : {}),
         };
         const verdictRow = await recordShellEventStrict(tx, {
           ...scope,
@@ -4860,7 +4923,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 : { validity: "unscored" as const, reasonCode: bankedScore.result, countsTowardMastery: false }
             : domainUnscored
               ? { validity: "unscored" as const, reasonCode: "scorer_pending", countsTowardMastery: false }
-              : null;
+              // B10: the speak step's own validity (computed with the verdict).
+              : speechValidity;
         if (taskAttempt) {
           request.log.info(
             {
@@ -7018,6 +7082,7 @@ type VerdictSnapshot = Pick<
   | "validity"
   | "reasonCode"
   | "countsTowardMastery"
+  | "speechEvidence"
 >;
 
 interface AnswerCommit {
@@ -7030,7 +7095,7 @@ interface AnswerCommit {
 
 /** A typed non-2xx answer the transaction aborts with (rolled back, never a 500). */
 class AnswerReject extends Error {
-  constructor(readonly status: 400 | 404 | 409 | 422, readonly body: Record<string, unknown>) {
+  constructor(readonly status: 400 | 404 | 409 | 422 | 503, readonly body: Record<string, unknown>) {
     super(`answer_rejected:${status}`);
     this.name = "AnswerReject";
   }
@@ -7200,6 +7265,19 @@ async function replayCommittedAttempt(
         ? {
             taskEvidence: snap.taskEvidence,
             advance: snap.advance,
+            validity: snap.validity ?? null,
+            reasonCode: snap.reasonCode ?? null,
+            countsTowardMastery: snap.countsTowardMastery ?? false,
+          }
+        : {}),
+      // B10: a speak step's response-mode record, verdict interpretation and
+      // validity exactly as committed (a speech miss advanced; keep that).
+      ...(snap?.speechEvidence
+        ? {
+            speechEvidence: snap.speechEvidence,
+            ...(snap.responseInterpretation ? { responseInterpretation: snap.responseInterpretation } : {}),
+            advance: snap.advance,
+            nextStepIndex: state.completedAt ? null : state.stepIndex,
             validity: snap.validity ?? null,
             reasonCode: snap.reasonCode ?? null,
             countsTowardMastery: snap.countsTowardMastery ?? false,

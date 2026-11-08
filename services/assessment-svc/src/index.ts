@@ -53,6 +53,7 @@ import { registerSensoryProfileRoutes } from "./routes/sensory-profile.js";
 import { registerAccessibilityPreferencesRoutes } from "./routes/accessibility-preferences.js";
 import { registerPrekObservationRoutes } from "./routes/prek-observations.js";
 import { registerBaselineAccessModeRoutes } from "./routes/baseline-access-modes.js";
+import { registerSpeechEducationalProbeRoutes } from "./routes/speech-educational-probes.js";
 
 const logger = createLogger("assessment-svc");
 const PORT = parseInt(process.env.PORT || process.env.ASSESSMENT_PORT || "3012", 10);
@@ -172,6 +173,10 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   await registerAccessibilityPreferencesRoutes(app);
   await registerPrekObservationRoutes(app);
   await registerBaselineAccessModeRoutes(app);
+  // B10: Speech Discovery educational communication probes (source
+  // educational_probe) with a specialist-review queue; provenance is
+  // reported separately from the governed clinical source.
+  await registerSpeechEducationalProbeRoutes(app);
 
   // Outbox observability: backlog depth + oldest undelivered age. Internal
   // surface — requires the service token when one is configured.

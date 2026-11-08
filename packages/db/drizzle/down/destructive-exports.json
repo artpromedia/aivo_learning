@@ -975,5 +975,13 @@
       ],
       "where": "district_released_at IS NOT NULL"
     }
+  ],
+  "0391_speech_educational_probes": [
+    {
+      "table": "speech_probe_reviews"
+    },
+    {
+      "table": "speech_educational_probes"
+    }
   ]
 }

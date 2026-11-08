@@ -133,7 +133,12 @@ export type AssessmentAuditEventType =
   | "BASELINE_POLICY_TEMPLATE_AUDIT_VIEWED"
   | "BASELINE_POLICY_EXCEPTION_REQUESTED"
   | "BASELINE_POLICY_EXCEPTION_APPROVED"
-  | "BASELINE_POLICY_EXCEPTION_DENIED";
+  | "BASELINE_POLICY_EXCEPTION_DENIED"
+  // B10: Speech Discovery educational probes — recorded (source
+  // educational_probe) and specialist-reviewed (provenance unchanged).
+  | "SPEECH_PROBE_RECORDED"
+  | "SPEECH_PROBE_REVIEWED"
+  | "SPEECH_PROBE_RELABEL_REFUSED";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

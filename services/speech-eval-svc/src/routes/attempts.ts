@@ -23,6 +23,7 @@
  *     one. Inline base64 bytes are accepted as the evaluation transport and
  *     discarded with the request.
  */
+import { createHash } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { and, eq } from "drizzle-orm";
 import { appendAudit, auditEvents, learners, resolveLearnerAccess, speechEvalAttempts } from "@aivo/db";
@@ -52,15 +53,140 @@ interface AttemptOutcome {
   modelVersion: string | null;
 }
 
+/**
+ * B10 — the verifiable attempt receipt. learning-svc's lesson-shell answer
+ * route accepts a speech response ONLY as `{ attemptId, digest }` naming an
+ * attempt this service recorded, then re-reads the attempt over the internal
+ * route below and checks learner / session / step / digest before anything
+ * is scored. The digest is deterministic over the persisted attempt fields
+ * in a fixed order (never object-key order), so a client cannot present a
+ * transcript or status the service did not record.
+ */
+export const SPEECH_ATTEMPT_RECEIPT_VERSION = "speech-attempt-receipt@v1";
+
+export type SpeechQualityFlag = "no_audio" | "audio_unusable" | "low_confidence" | "evaluation_unavailable" | "language_unsupported";
+
+export function attemptReceiptDigest(row: {
+  id: string;
+  learnerId: string;
+  sessionId: string;
+  stepId: string;
+  attemptKey: string;
+  targetLang: string;
+  status: string;
+  transcript: string | null;
+  evidence: unknown;
+}): string {
+  const ev = (row.evidence ?? {}) as Partial<AttemptEvidence>;
+  const canonical = JSON.stringify([
+    SPEECH_ATTEMPT_RECEIPT_VERSION,
+    row.id,
+    row.learnerId,
+    row.sessionId,
+    row.stepId,
+    row.attemptKey,
+    row.targetLang,
+    row.status,
+    row.transcript ?? null,
+    ev.participation === true,
+    ev.semantic ? [ev.semantic.match === true, Number(ev.semantic.confidence)] : null,
+    ev.articulation ? [Number(ev.articulation.score), String(ev.articulation.model)] : null,
+  ]);
+  return createHash("sha256").update(canonical, "utf8").digest("hex");
+}
+
+/**
+ * Quality flags derived from the RECORDED attempt (never client-asserted):
+ * the consumer maps any of them to `inconclusive` — low confidence or poor
+ * audio is never incorrect and never correct.
+ */
+export function attemptQualityFlags(row: { status: string; transcript: string | null; evidence: unknown; provider?: string | null }): SpeechQualityFlag[] {
+  const ev = (row.evidence ?? {}) as Partial<AttemptEvidence>;
+  const flags: SpeechQualityFlag[] = [];
+  if (ev.participation !== true) flags.push("no_audio");
+  if (row.status === "unavailable") flags.push(row.provider === "none" && ev.participation === true ? "language_unsupported" : "evaluation_unavailable");
+  if (row.status === "uncertain") flags.push(row.transcript ? "low_confidence" : "audio_unusable");
+  return flags;
+}
+
 function attemptWire(row: any) {
+  const ev = (row.evidence ?? {}) as Partial<AttemptEvidence>;
   return {
     attemptId: row.id,
     status: row.status,
     evidence: row.evidence,
     transcript: row.transcript ?? null,
+    /** The semantic-match confidence the service recorded (null when none). */
+    confidence: ev.semantic && typeof ev.semantic.confidence === "number" ? ev.semantic.confidence : null,
+    quality: { flags: attemptQualityFlags(row) },
     provider: row.provider ?? "none",
     modelVersion: row.modelVersion ?? null,
+    binding: {
+      learnerId: row.learnerId,
+      sessionId: row.sessionId,
+      stepId: row.stepId,
+      attemptKey: row.attemptKey,
+      targetLang: row.targetLang,
+    },
+    receipt: {
+      version: SPEECH_ATTEMPT_RECEIPT_VERSION,
+      receiptId: row.id,
+      attemptId: row.id,
+      digest: attemptReceiptDigest(row),
+    },
   };
+}
+
+/**
+ * B10 — internal verification read for learning-svc:
+ *   GET /api/speech-eval/internal/attempts/:attemptId
+ * Service principals only (x-service-token); the delegated tenant scope
+ * (x-tenant-id) must cover the attempt's tenant. Returns the same wire shape
+ * the POST returned, so the consumer compares the receipt digest and the
+ * binding (learner / session / step) against what the learner submitted.
+ */
+export function registerInternalAttemptLookupRoute(app: FastifyInstance, db: any | null) {
+  app.get(
+    "/api/speech-eval/internal/attempts/:attemptId",
+    {
+      preHandler: requireAuth,
+      schema: {
+        tags: ["SpeechEval", "internal"],
+        operationId: "speechEvalInternalAttemptLookup",
+        summary: "Verify a recorded speech attempt receipt (internal service callers only)",
+        params: { type: "object", required: ["attemptId"], properties: { attemptId: { type: "string" } } },
+        response: {
+          200: { type: "object", additionalProperties: true },
+          401: { type: "object", additionalProperties: true },
+          403: { type: "object", additionalProperties: true },
+          404: { type: "object", additionalProperties: true },
+          503: { type: "object", additionalProperties: true },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = request.auth;
+      if (!auth) return reply.code(401).send({ error: "authentication required" });
+      if (auth.role !== "service") {
+        return reply.code(403).send({ error: "attempt verification is an internal service surface", code: "internal_only" });
+      }
+      if (!db) return reply.code(503).send({ error: "attempts store unavailable", code: "attempts_unavailable", retryable: true });
+      const { attemptId } = request.params as { attemptId: string };
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(attemptId)) {
+        return reply.code(404).send({ error: "unknown attempt", code: "attempt_not_found" });
+      }
+      const [row] = await db.select().from(speechEvalAttempts).where(eq(speechEvalAttempts.id, attemptId)).limit(1);
+      if (!row) return reply.code(404).send({ error: "unknown attempt", code: "attempt_not_found" });
+      const tenantScope = (auth.tenantId ?? "").trim();
+      if (!tenantScope) {
+        return reply.code(403).send({ error: "service caller must present its tenant scope (x-tenant-id)", code: "tenant_scope_missing" });
+      }
+      if (row.tenantId && row.tenantId !== tenantScope) {
+        return reply.code(403).send({ error: "tenant scope does not cover this attempt", code: "tenant_scope_mismatch" });
+      }
+      return attemptWire(row);
+    },
+  );
 }
 
 export function registerAttemptsRoute(app: FastifyInstance, db: any | null) {

@@ -88,6 +88,30 @@ export type ResponseInterpretation =
       reason: "qualified_scorer_required" | "participation_only";
     }
   /**
+   * B10 (Lingua speaking capture): the verdict reached from a VERIFIED
+   * speech-eval-svc attempt receipt. `scored` carries the ordered-token
+   * coverage of the expected utterance against the declared tolerance;
+   * `inconclusive` names why no verdict was reachable (low confidence, poor
+   * audio, evaluation unavailable, no expected utterance) and is never a
+   * miss; `recorded` is the typed fallback — never acoustic evidence.
+   */
+  | {
+      version: "speech-interpretation/v2";
+      raw: string | null;
+      status: "scored" | "inconclusive" | "recorded";
+      responseMode: "speech" | "typed_fallback";
+      reason:
+        | "utterance_matched"
+        | "utterance_not_matched"
+        | "low_confidence"
+        | "poor_audio"
+        | "evaluation_unavailable"
+        | "no_expected_utterance"
+        | "typed_fallback";
+      coverage: number | null;
+      tolerance: number | null;
+    }
+  /**
    * task-support@v1: the response could not be evaluated yet and is NOT a
    * knowledge attempt — unconfirmed handwriting recognition, a scorer or
    * stored key that is unavailable, or a presentation the server never
