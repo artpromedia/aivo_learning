@@ -222,7 +222,10 @@
       "viewStatus": "Anfragestatus anzeigen",
       "attachedTitle": "An diese Anfrage angehängt",
       "scanClean": "Sauber",
-      "scanUnscanned": "Nicht gescannt"
+      "scanUnscanned": "Nicht gescannt",
+      "unconfirmedTitle": "Diese Anfrage konnte nicht bestätigt werden",
+      "unconfirmedBody": "Diese Anfrage-ID passt zu keiner in diesem Browser gespeicherten Anfrage. Wenn Sie sie gesendet haben, melden Sie sich an, um den Status zu sehen; andernfalls senden Sie die Anfrage erneut.",
+      "unconfirmedSignIn": "Anmelden, um Ihre Anfragen zu sehen"
     },
     "requestStatus": {
       "title": "Anfragestatus",

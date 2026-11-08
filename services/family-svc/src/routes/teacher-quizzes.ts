@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { createHash } from "node:crypto";
-import { eq, and, inArray, desc, isNull } from "drizzle-orm";
+import { eq, and, inArray, desc, isNull, sql } from "drizzle-orm";
 import {
   teacherQuizzes,
   quizQuestions,
@@ -20,6 +20,7 @@ import { sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { getLearnerQuizzesSchema, getTeacherQuizImpactSchema } from "./schemas.js";
 
 const QUESTION_TYPES = new Set(["multiple_choice", "true_false", "short_answer"]);
+const TRUE_FALSE_KEYS = new Set(["true", "false"]);
 
 function normalize(s: string | null | undefined): string {
   return (s ?? "").trim().toLowerCase().replace(/\s+/g, " ");
@@ -297,43 +298,234 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
   });
 
   // ── Teacher: questions ───────────────────────────────────────
+  //
+  // B15 — the complete builder contract: create, PATCH (edit), reorder,
+  // duplicate and delete, all author + tenant scoped, all guarded by the
+  // quiz version (If-Match = the quiz's updatedAt token; every question
+  // mutation bumps it, so an in-flight take sees `quiz_version_changed`).
+  // Published-attempt snapshots are immutable: a question that already has
+  // recorded responses cannot be edited or deleted (409
+  // question_has_submissions) — the teacher duplicates it instead, so every
+  // historical submission keeps the exact question it was graded against.
+
+  const MAX_QUESTIONS_PER_QUIZ = 500;
+  const MAX_POINTS = 1000;
+
+  type QuestionDraft = { type: string; prompt: string; options: string[]; correctAnswer: string; points: number };
+
+  /** Validate an authored question body (create or full/partial edit). */
+  function validateQuestionDraft(input: Record<string, unknown>, current?: QuestionDraft): { ok: true; draft: QuestionDraft } | { ok: false; error: string; detail?: string } {
+    const type = input.type !== undefined ? input.type : current?.type;
+    if (typeof type !== "string" || !QUESTION_TYPES.has(type)) return { ok: false, error: "type_invalid", detail: "type must be multiple_choice | true_false | short_answer" };
+    const prompt = input.prompt !== undefined ? input.prompt : current?.prompt;
+    if (typeof prompt !== "string" || !prompt.trim()) return { ok: false, error: "prompt_required" };
+    if (prompt.length > 4000) return { ok: false, error: "prompt_too_long" };
+    const rawOptions = input.options !== undefined ? input.options : current?.options ?? [];
+    if (!Array.isArray(rawOptions) || rawOptions.some((o) => typeof o !== "string")) return { ok: false, error: "options_invalid", detail: "options must be an array of strings" };
+    const options = (rawOptions as string[]).map((o) => o.trim()).filter(Boolean);
+    const correctRaw = input.correctAnswer !== undefined ? input.correctAnswer : current?.correctAnswer;
+    if (correctRaw === undefined || correctRaw === null || !String(correctRaw).trim()) return { ok: false, error: "correctAnswer_required" };
+    const correctAnswer = String(correctRaw).trim();
+    const pointsRaw = input.points !== undefined ? input.points : current?.points ?? 1;
+    if (typeof pointsRaw !== "number" || !Number.isFinite(pointsRaw) || pointsRaw <= 0 || pointsRaw > MAX_POINTS) return { ok: false, error: "points_invalid", detail: `points must be a number in (0, ${MAX_POINTS}]` };
+    if (type === "multiple_choice") {
+      if (options.length < 2) return { ok: false, error: "options_invalid", detail: "multiple_choice needs at least two options" };
+      if (new Set(options.map(normalize)).size !== options.length) return { ok: false, error: "options_invalid", detail: "options must be unique" };
+      if (!options.map(normalize).includes(normalize(correctAnswer))) return { ok: false, error: "correctAnswer_not_an_option" };
+    }
+    if (type === "true_false" && !TRUE_FALSE_KEYS.has(normalize(correctAnswer))) return { ok: false, error: "correctAnswer_invalid", detail: "true_false key must be true or false" };
+    return { ok: true, draft: { type, prompt: prompt.trim(), options: type === "multiple_choice" ? options : [], correctAnswer, points: pointsRaw } };
+  }
+
+  /** The author's quiz row, locked for the mutation, or the denial. */
+  async function lockAuthoredQuiz(tx: any, claims: { sub: string; tenantId: string }, quizId: string): Promise<{ quiz: typeof teacherQuizzes.$inferSelect } | { status: 404; body: Record<string, unknown> }> {
+    if (!isUuid(quizId)) return { status: 404, body: { error: "Quiz not found" } };
+    const [quiz] = await tx.select().from(teacherQuizzes).where(and(eq(teacherQuizzes.id, quizId), eq(teacherQuizzes.tenantId, claims.tenantId), eq(teacherQuizzes.teacherUserId, claims.sub))).limit(1).for("update");
+    if (!quiz) return { status: 404, body: { error: "Quiz not found" } };
+    return { quiz };
+  }
+
+  function versionGuard(request: any, quiz: { updatedAt: Date | string }): Record<string, unknown> | null {
+    const presented = ifMatchToken(request);
+    if (presented !== null && presented !== versionOf(quiz.updatedAt)) {
+      return { error: "version_conflict", serverUpdatedAt: versionOf(quiz.updatedAt), version: versionOf(quiz.updatedAt) };
+    }
+    return null;
+  }
+
+  async function questionHasSubmissions(tx: any, questionId: string): Promise<number> {
+    const rows = await tx.select({ id: quizResponses.id }).from(quizResponses).where(eq(quizResponses.questionId, questionId)).limit(1);
+    return rows.length;
+  }
+
+  async function bumpQuizVersion(tx: any, quizId: string): Promise<string> {
+    // A monotonic bump: never earlier than the current token (clock skew).
+    const [row] = await tx.update(teacherQuizzes).set({ updatedAt: sql`GREATEST(now(), ${teacherQuizzes.updatedAt} + interval '1 millisecond')` }).where(eq(teacherQuizzes.id, quizId)).returning({ updatedAt: teacherQuizzes.updatedAt });
+    return versionOf(row.updatedAt);
+  }
+
+  async function authoredQuestions(tx: any, claims: { tenantId: string }, quizId: string) {
+    return tx.select().from(quizQuestions).where(and(eq(quizQuestions.quizId, quizId), eq(quizQuestions.tenantId, claims.tenantId))).orderBy(quizQuestions.sortOrder, quizQuestions.id);
+  }
+
+  const teacherGate = (claims: { role: string; tenantId: string }, reply: any): boolean => {
+    if (!isTeacher(claims)) { reply.code(403).send({ error: "Teacher access required" }); return false; }
+    if (!isUuid(claims.tenantId)) { reply.code(403).send({ error: "tenant-scoped teacher required" }); return false; }
+    return true;
+  };
+
   app.post("/api/family/teacher/quizzes/:id/questions", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    if (!isTeacher(claims)) return reply.code(403).send({ error: "Teacher access required" });
+    if (!teacherGate(claims, reply)) return;
     const { id } = request.params as { id: string };
-    const [quiz] = await db.select({ id: teacherQuizzes.id }).from(teacherQuizzes).where(and(eq(teacherQuizzes.id, id), eq(teacherQuizzes.teacherUserId, claims.sub))).limit(1);
-    if (!quiz) return reply.code(404).send({ error: "Quiz not found" });
-    const body = (request.body || {}) as { type?: string; prompt?: string; options?: string[]; correctAnswer?: string; points?: number; sortOrder?: number };
-    if (!body.type || !QUESTION_TYPES.has(body.type)) return reply.code(400).send({ error: "type must be multiple_choice | true_false | short_answer" });
-    if (!body.prompt?.trim()) return reply.code(400).send({ error: "prompt is required" });
-    if (!body.correctAnswer?.toString().trim()) return reply.code(400).send({ error: "correctAnswer is required" });
-    const [count] = await db.select({ n: quizQuestions.id }).from(quizQuestions).where(eq(quizQuestions.quizId, id));
-    const [question] = await db
-      .insert(quizQuestions)
-      .values({
-        tenantId: claims.tenantId,
-        quizId: id,
-        type: body.type,
-        prompt: body.prompt.trim(),
-        options: Array.isArray(body.options) ? body.options : [],
-        correctAnswer: String(body.correctAnswer),
-        points: typeof body.points === "number" && body.points > 0 ? body.points : 1,
-        sortOrder: body.sortOrder ?? (count ? 1 : 0),
-      } as any)
-      .returning();
-    return reply.code(201).send({ question });
+    const body = (request.body || {}) as Record<string, unknown>;
+    const validated = validateQuestionDraft(body);
+    if (!validated.ok) return reply.code(400).send({ error: validated.error, ...(validated.detail ? { detail: validated.detail } : {}) });
+    const outcome = await db.transaction(async (tx: any) => {
+      const locked = await lockAuthoredQuiz(tx, claims, id);
+      if ("status" in locked) return locked;
+      const conflict = versionGuard(request, locked.quiz);
+      if (conflict) return { status: 412 as const, body: conflict };
+      const existing = await authoredQuestions(tx, claims, id);
+      if (existing.length >= MAX_QUESTIONS_PER_QUIZ) return { status: 409 as const, body: { error: "quiz_question_limit" } };
+      const maxOrder = existing.reduce((m: number, q: any) => Math.max(m, q.sortOrder ?? 0), -1);
+      const requestedOrder = typeof body.sortOrder === "number" && Number.isInteger(body.sortOrder) && body.sortOrder >= 0 ? body.sortOrder : null;
+      const [question] = await tx.insert(quizQuestions).values({
+        tenantId: claims.tenantId, quizId: id, ...validated.draft, sortOrder: requestedOrder ?? maxOrder + 1,
+      } as any).returning();
+      const version = await bumpQuizVersion(tx, id);
+      await emitFamilyAudit({ db: tx, request, eventType: "QUIZ_QUESTION_CREATED", tenantId: claims.tenantId, learnerId: "", resourceId: id, details: { questionId: question.id, type: question.type }, actor: { userId: claims.sub, role: claims.role } });
+      return { status: 201 as const, body: { question, version } };
+    });
+    return reply.code(outcome.status).send(outcome.body);
+  });
+
+  app.patch("/api/family/teacher/quizzes/:quizId/questions/:id", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    if (!teacherGate(claims, reply)) return;
+    const { quizId, id } = request.params as { quizId: string; id: string };
+    const body = (request.body || {}) as Record<string, unknown>;
+    const editable = ["type", "prompt", "options", "correctAnswer", "points"] as const;
+    const changed = editable.filter((k) => body[k] !== undefined);
+    if (changed.length === 0) return reply.code(400).send({ error: "no_editable_fields", detail: `one of ${editable.join(", ")} is required` });
+    const outcome = await db.transaction(async (tx: any) => {
+      const locked = await lockAuthoredQuiz(tx, claims, quizId);
+      if ("status" in locked) return locked;
+      const conflict = versionGuard(request, locked.quiz);
+      if (conflict) return { status: 412 as const, body: conflict };
+      if (!isUuid(id)) return { status: 404 as const, body: { error: "Question not found" } };
+      const [current] = await tx.select().from(quizQuestions).where(and(eq(quizQuestions.id, id), eq(quizQuestions.quizId, quizId), eq(quizQuestions.tenantId, claims.tenantId))).limit(1).for("update");
+      if (!current) return { status: 404 as const, body: { error: "Question not found" } };
+      if (await questionHasSubmissions(tx, current.id)) {
+        return { status: 409 as const, body: { error: "question_has_submissions", detail: "This question has recorded learner responses and is immutable; duplicate it to author a changed version.", recovery: "duplicate" } };
+      }
+      const validated = validateQuestionDraft(body, { type: current.type, prompt: current.prompt, options: Array.isArray(current.options) ? (current.options as string[]) : [], correctAnswer: current.correctAnswer, points: current.points });
+      if (!validated.ok) return { status: 400 as const, body: { error: validated.error, ...(validated.detail ? { detail: validated.detail } : {}) } };
+      const [question] = await tx.update(quizQuestions).set({ ...validated.draft } as any).where(eq(quizQuestions.id, current.id)).returning();
+      const version = await bumpQuizVersion(tx, quizId);
+      // Field NAMES only — prompt/answer text never lands in the audit trail.
+      await emitFamilyAudit({ db: tx, request, eventType: "QUIZ_QUESTION_UPDATED", tenantId: claims.tenantId, learnerId: "", resourceId: quizId, details: { questionId: current.id, changed }, actor: { userId: claims.sub, role: claims.role } });
+      return { status: 200 as const, body: { question, version } };
+    });
+    return reply.code(outcome.status).send(outcome.body);
+  });
+
+  app.post("/api/family/teacher/quizzes/:quizId/questions/reorder", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    if (!teacherGate(claims, reply)) return;
+    const { quizId } = request.params as { quizId: string };
+    const body = (request.body || {}) as { order?: unknown };
+    if (!Array.isArray(body.order) || body.order.some((v) => !isUuid(v))) return reply.code(400).send({ error: "order_invalid", detail: "order must be an array of question ids" });
+    const order = body.order as string[];
+    if (new Set(order).size !== order.length) return reply.code(400).send({ error: "order_invalid", detail: "order contains a duplicate question id" });
+    const outcome = await db.transaction(async (tx: any) => {
+      const locked = await lockAuthoredQuiz(tx, claims, quizId);
+      if ("status" in locked) return locked;
+      const conflict = versionGuard(request, locked.quiz);
+      if (conflict) return { status: 412 as const, body: conflict };
+      const existing = await authoredQuestions(tx, claims, quizId);
+      const ids = new Set(existing.map((q: any) => q.id as string));
+      // A complete permutation of THIS quiz's questions — nothing missing,
+      // nothing foreign — so the resulting ordering is valid and unique.
+      if (order.length !== ids.size || order.some((qid) => !ids.has(qid))) {
+        return { status: 400 as const, body: { error: "order_incomplete", detail: "order must list every question of this quiz exactly once", expected: ids.size, received: order.length } };
+      }
+      for (let i = 0; i < order.length; i += 1) {
+        await tx.update(quizQuestions).set({ sortOrder: i }).where(and(eq(quizQuestions.id, order[i]), eq(quizQuestions.quizId, quizId)));
+      }
+      const version = await bumpQuizVersion(tx, quizId);
+      await emitFamilyAudit({ db: tx, request, eventType: "QUIZ_QUESTIONS_REORDERED", tenantId: claims.tenantId, learnerId: "", resourceId: quizId, details: { questionCount: order.length }, actor: { userId: claims.sub, role: claims.role } });
+      const questions = await authoredQuestions(tx, claims, quizId);
+      return { status: 200 as const, body: { questions, version } };
+    });
+    return reply.code(outcome.status).send(outcome.body);
+  });
+
+  app.post("/api/family/teacher/quizzes/:quizId/questions/:id/duplicate", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    if (!teacherGate(claims, reply)) return;
+    const { quizId, id } = request.params as { quizId: string; id: string };
+    const rawKey = request.headers["idempotency-key"];
+    if (rawKey !== undefined && (typeof rawKey !== "string" || !/^[A-Za-z0-9._:-]{1,200}$/.test(rawKey))) return reply.code(400).send({ error: "idempotency_key_invalid" });
+    const route = `teacher-quiz-question-duplicate:${claims.sub}:${quizId}:${id}`;
+    const outcome = await db.transaction(async (tx: any) => {
+      const locked = await lockAuthoredQuiz(tx, claims, quizId);
+      if ("status" in locked) return locked;
+      const conflict = versionGuard(request, locked.quiz);
+      if (conflict) return { status: 412 as const, body: conflict };
+      if (typeof rawKey === "string") {
+        const [existing] = await tx.select().from(idempotencyKeys).where(and(eq(idempotencyKeys.tenantId, claims.tenantId), eq(idempotencyKeys.route, route), eq(idempotencyKeys.idempotencyKey, rawKey))).limit(1);
+        if (existing) return { status: 200 as const, body: { ...(existing.responseBody as Record<string, unknown>), deduped: true } };
+      }
+      if (!isUuid(id)) return { status: 404 as const, body: { error: "Question not found" } };
+      const [source] = await tx.select().from(quizQuestions).where(and(eq(quizQuestions.id, id), eq(quizQuestions.quizId, quizId), eq(quizQuestions.tenantId, claims.tenantId))).limit(1);
+      if (!source) return { status: 404 as const, body: { error: "Question not found" } };
+      const existing = await authoredQuestions(tx, claims, quizId);
+      if (existing.length >= MAX_QUESTIONS_PER_QUIZ) return { status: 409 as const, body: { error: "quiz_question_limit" } };
+      // Insert directly after the source: shift later questions down one.
+      for (const q of existing as any[]) {
+        if (q.sortOrder > source.sortOrder) await tx.update(quizQuestions).set({ sortOrder: q.sortOrder + 1 }).where(eq(quizQuestions.id, q.id));
+      }
+      const [question] = await tx.insert(quizQuestions).values({
+        tenantId: claims.tenantId, quizId, type: source.type, prompt: source.prompt, options: source.options ?? [], correctAnswer: source.correctAnswer, points: source.points, sortOrder: source.sortOrder + 1,
+      } as any).returning();
+      const version = await bumpQuizVersion(tx, quizId);
+      await emitFamilyAudit({ db: tx, request, eventType: "QUIZ_QUESTION_DUPLICATED", tenantId: claims.tenantId, learnerId: "", resourceId: quizId, details: { sourceQuestionId: source.id, questionId: question.id }, actor: { userId: claims.sub, role: claims.role } });
+      const result = { question, sourceQuestionId: source.id, version, deduped: false };
+      if (typeof rawKey === "string") {
+        await tx.insert(idempotencyKeys).values({ tenantId: claims.tenantId, route, idempotencyKey: rawKey, responseBody: result, responseStatus: 201, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) });
+      }
+      return { status: 201 as const, body: result };
+    });
+    return reply.code(outcome.status).send(outcome.body);
   });
 
   app.delete("/api/family/teacher/quizzes/:quizId/questions/:id", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    if (!isTeacher(claims)) return reply.code(403).send({ error: "Teacher access required" });
+    if (!teacherGate(claims, reply)) return;
     const { quizId, id } = request.params as { quizId: string; id: string };
-    const [quiz] = await db.select({ id: teacherQuizzes.id }).from(teacherQuizzes).where(and(eq(teacherQuizzes.id, quizId), eq(teacherQuizzes.teacherUserId, claims.sub))).limit(1);
-    if (!quiz) return reply.code(404).send({ error: "Quiz not found" });
-    await db.delete(quizQuestions).where(and(eq(quizQuestions.id, id), eq(quizQuestions.quizId, quizId)));
-    return { deleted: true };
+    const outcome = await db.transaction(async (tx: any) => {
+      const locked = await lockAuthoredQuiz(tx, claims, quizId);
+      if ("status" in locked) return locked;
+      const conflict = versionGuard(request, locked.quiz);
+      if (conflict) return { status: 412 as const, body: conflict };
+      if (!isUuid(id)) return { status: 404 as const, body: { error: "Question not found" } };
+      const [current] = await tx.select().from(quizQuestions).where(and(eq(quizQuestions.id, id), eq(quizQuestions.quizId, quizId), eq(quizQuestions.tenantId, claims.tenantId))).limit(1).for("update");
+      if (!current) return { status: 404 as const, body: { error: "Question not found" } };
+      if (await questionHasSubmissions(tx, current.id)) {
+        return { status: 409 as const, body: { error: "question_has_submissions", detail: "This question has recorded learner responses; historical submissions are immutable. Archive the quiz instead.", recovery: "archive_quiz" } };
+      }
+      await tx.delete(quizQuestions).where(eq(quizQuestions.id, current.id));
+      const version = await bumpQuizVersion(tx, quizId);
+      await emitFamilyAudit({ db: tx, request, eventType: "QUIZ_QUESTION_DELETED", tenantId: claims.tenantId, learnerId: "", resourceId: quizId, details: { questionId: current.id }, actor: { userId: claims.sub, role: claims.role } });
+      return { status: 200 as const, body: { deleted: true, version } };
+    });
+    return reply.code(outcome.status).send(outcome.body);
   });
 
   // Teacher: results across submissions.

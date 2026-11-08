@@ -222,7 +222,10 @@
       "viewStatus": "Ver estado de la solicitud",
       "attachedTitle": "Adjuntado a esta solicitud",
       "scanClean": "Limpio",
-      "scanUnscanned": "Sin analizar"
+      "scanUnscanned": "Sin analizar",
+      "unconfirmedTitle": "No pudimos confirmar esta solicitud",
+      "unconfirmedBody": "Este ID de solicitud no coincide con una solicitud guardada desde este navegador. Si la enviaste, inicia sesión para ver su estado; si no, envía tu solicitud de nuevo.",
+      "unconfirmedSignIn": "Inicia sesión para ver tus solicitudes"
     },
     "requestStatus": {
       "title": "Estado de la solicitud",

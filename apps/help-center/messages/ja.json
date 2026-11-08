@@ -222,7 +222,10 @@
       "viewStatus": "リクエストの状況を見る",
       "attachedTitle": "このリクエストへの添付",
       "scanClean": "クリーン",
-      "scanUnscanned": "未スキャン"
+      "scanUnscanned": "未スキャン",
+      "unconfirmedTitle": "このリクエストを確認できませんでした",
+      "unconfirmedBody": "このリクエストIDは、このブラウザから保存されたリクエストと一致しません。送信済みの場合はサインインして状況を確認してください。そうでない場合はもう一度送信してください。",
+      "unconfirmedSignIn": "サインインしてリクエストを表示"
     },
     "requestStatus": {
       "title": "リクエストの状況",

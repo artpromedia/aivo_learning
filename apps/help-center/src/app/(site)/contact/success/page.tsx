@@ -7,6 +7,7 @@ import { CheckCircle2, ArrowRight, Paperclip, ShieldCheck, ShieldAlert } from "l
 import { Container } from "@/components/ui";
 import { openHcToken } from "@/lib/cookie-crypto";
 import { getRequestForConfirmation, type AttachmentSummary } from "@/lib/support";
+import { SIGNIN_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Request received",
@@ -32,13 +33,36 @@ export default async function ContactSuccessPage({ searchParams }: { searchParam
   const t = await getTranslations("help.contactSuccess");
 
   let attachments: AttachmentSummary[] | null = null;
+  // B13: a confirmation is only ever rendered from a PERSISTED, owner-bound
+  // record. The request id in the URL alone proves nothing: with no matching
+  // owner token or no saved record (unknown, expired, failed submit) the page
+  // says so instead of claiming the request was received.
+  let confirmed = false;
   if (id) {
     const token = (await cookies()).get(OWNER_COOKIE)?.value;
     const claims = await openHcToken<{ rid?: string }>(token, "hc-request-owner");
     if (claims?.rid === id) {
       const record = await getRequestForConfirmation(id);
-      if (record) attachments = record.attachments ?? [];
+      if (record) {
+        confirmed = true;
+        attachments = record.attachments ?? [];
+      }
     }
+  }
+
+  if (id && !confirmed) {
+    return (
+      <Container className="py-12 sm:py-16">
+        <div className="mx-auto max-w-xl rounded-lg border border-[var(--status-watch-fg)]/40 bg-[var(--status-watch-bg)] p-6 text-center sm:p-8" data-testid="contact-unconfirmed">
+          <h1 className="font-heading text-2xl font-bold text-ink">{t("unconfirmedTitle")}</h1>
+          <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-muted">{t("unconfirmedBody")}</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <a href={SIGNIN_URL} className="inline-flex min-h-[44px] items-center rounded-sm bg-action px-5 py-2.5 text-sm font-semibold text-action-fg transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("unconfirmedSignIn")}</a>
+            <Link href="/contact" className="inline-flex min-h-[44px] items-center rounded-sm border border-default px-5 py-2.5 text-sm font-semibold text-ink-2 transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("backHome")}</Link>
+          </div>
+        </div>
+      </Container>
+    );
   }
 
   return (

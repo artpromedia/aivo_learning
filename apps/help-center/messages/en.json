@@ -222,7 +222,10 @@
       "viewStatus": "View request status",
       "attachedTitle": "Attached to this request",
       "scanClean": "Clean",
-      "scanUnscanned": "Not scanned"
+      "scanUnscanned": "Not scanned",
+      "unconfirmedTitle": "We couldn't confirm this request",
+      "unconfirmedBody": "This request ID doesn't match a saved request from this browser. If you sent it, sign in to view its status; otherwise send your request again.",
+      "unconfirmedSignIn": "Sign in to view your requests"
     },
     "requestStatus": {
       "title": "Request status",

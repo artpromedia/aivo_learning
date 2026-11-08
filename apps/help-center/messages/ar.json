@@ -222,7 +222,10 @@
       "viewStatus": "عرض حالة الطلب",
       "attachedTitle": "مرفق بهذا الطلب",
       "scanClean": "سليم",
-      "scanUnscanned": "غير مفحوص"
+      "scanUnscanned": "غير مفحوص",
+      "unconfirmedTitle": "تعذّر تأكيد هذا الطلب",
+      "unconfirmedBody": "معرّف الطلب هذا لا يطابق أي طلب محفوظ من هذا المتصفح. إذا كنت قد أرسلته، فسجّل الدخول لعرض حالته؛ وإلا فأرسل طلبك مرة أخرى.",
+      "unconfirmedSignIn": "سجّل الدخول لعرض طلباتك"
     },
     "requestStatus": {
       "title": "حالة الطلب",

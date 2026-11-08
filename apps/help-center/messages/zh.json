@@ -222,7 +222,10 @@
       "viewStatus": "查看请求状态",
       "attachedTitle": "此请求的附件",
       "scanClean": "安全",
-      "scanUnscanned": "未扫描"
+      "scanUnscanned": "未扫描",
+      "unconfirmedTitle": "我们无法确认此请求",
+      "unconfirmedBody": "此请求 ID 与此浏览器中保存的任何请求都不匹配。如果您已提交，请登录查看其状态；否则请重新提交请求。",
+      "unconfirmedSignIn": "登录以查看您的请求"
     },
     "requestStatus": {
       "title": "请求状态",

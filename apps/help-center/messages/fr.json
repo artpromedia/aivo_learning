@@ -222,7 +222,10 @@
       "viewStatus": "Voir l'état de la demande",
       "attachedTitle": "Joint à cette demande",
       "scanClean": "Sain",
-      "scanUnscanned": "Non analysé"
+      "scanUnscanned": "Non analysé",
+      "unconfirmedTitle": "Nous n'avons pas pu confirmer cette demande",
+      "unconfirmedBody": "Cet identifiant ne correspond à aucune demande enregistrée depuis ce navigateur. Si vous l'avez envoyée, connectez-vous pour voir son statut ; sinon, renvoyez votre demande.",
+      "unconfirmedSignIn": "Connectez-vous pour voir vos demandes"
     },
     "requestStatus": {
       "title": "État de la demande",

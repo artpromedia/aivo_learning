@@ -98,21 +98,91 @@ const cadNote: DomainScorer = (value, key) => {
  * non-English lesson (K-T3) a cell typed as text ("0,5") is read in the
  * answer locale; an unreadable or ambiguous cell stays incorrect, as before.
  */
+/**
+ * B12 — safe rational/numeric answer reading. Accepts an integer, a decimal
+ * ("0.5", ".5", "-1.25"), a simple fraction ("1/2", "2/4", "-3/4") or a mixed
+ * number ("1 1/2") typed as text, and returns its exact numeric value, or
+ * null when the text is not one of those shapes. Pure string parsing: no
+ * eval, no Function, no locale guessing (non-English contexts go through
+ * the locale numeral reader instead). A zero denominator is not a number.
+ */
+export function parseRationalAnswer(raw: unknown): number | null {
+  if (typeof raw === "number") return Number.isFinite(raw) ? raw : null;
+  if (typeof raw !== "string") return null;
+  const text = raw.trim().replace(/\s+/g, " ");
+  if (!text || text.length > 40) return null;
+  const mixed = /^([+-])?(\d{1,9}) (\d{1,9})\/(\d{1,9})$/.exec(text);
+  if (mixed) {
+    const sign = mixed[1] === "-" ? -1 : 1;
+    const den = Number(mixed[4]);
+    if (den === 0) return null;
+    return sign * (Number(mixed[2]) + Number(mixed[3]) / den);
+  }
+  const fraction = /^([+-])?(\d{1,9})\/(\d{1,9})$/.exec(text);
+  if (fraction) {
+    const den = Number(fraction[3]);
+    if (den === 0) return null;
+    return (fraction[1] === "-" ? -1 : 1) * (Number(fraction[2]) / den);
+  }
+  if (/^[+-]?(\d{1,12}(\.\d{1,12})?|\.\d{1,12})$/.test(text)) {
+    const n = Number(text);
+    return Number.isFinite(n) ? n : null;
+  }
+  return null;
+}
+
+/**
+ * Item-defined precision → the comparison tolerance: an explicit
+ * `tolerance` wins; otherwise `precision` (decimal places) means "equal
+ * when rounded to that many places" (half a unit in the last place); with
+ * neither, exact equality within floating-point noise (1e-9) so 2/4 and
+ * 0.5 compare equal to 1/2.
+ */
+export function ratioTolerance(key: Record<string, unknown>): number {
+  if (typeof key.tolerance === "number" && Number.isFinite(key.tolerance) && key.tolerance >= 0) return key.tolerance;
+  if (typeof key.precision === "number" && Number.isInteger(key.precision) && key.precision >= 0 && key.precision <= 12) {
+    return 0.5 * Math.pow(10, -key.precision);
+  }
+  return 1e-9;
+}
+
+/**
+ * Whether a submitted numeric/rational cell equals the keyed number under
+ * the item's precision. Numbers and English-context strings go through the
+ * safe rational reader; a locale context reads typed numerals in that
+ * locale. Unreadable text is simply not equal.
+ */
+export function ratioCellEquals(got: unknown, expected: number, key: Record<string, unknown>, locale?: NumeralLocaleContext): boolean {
+  const tolerance = ratioTolerance(key);
+  if (typeof got === "string" && isNonEnglishNumeralContext(locale)) {
+    if (localeNumeralsEqual(got, expected, locale!, tolerance) === true) return true;
+    // A fraction typed in a non-English lesson ("1/2") is still a fraction.
+    if (!/\//.test(got)) return false;
+  }
+  const value = parseRationalAnswer(got);
+  if (value === null) return false;
+  return Math.abs(value - expected) <= tolerance + 1e-12;
+}
+
 const novaRatio: DomainScorer = (value, key, locale) => {
   if (!isRecord(value)) return "malformed";
   const cells = isRecord(value.cells) ? (value.cells as Record<string, unknown>) : null;
   const expected = isRecord(key.cells) ? (key.cells as Record<string, unknown>) : null;
-  const tolerance = typeof key.tolerance === "number" ? key.tolerance : 0;
   if (!expected) return "invalid";
   if (!cells) return "malformed";
   for (const [k, exp] of Object.entries(expected)) {
     const got = cells[k];
     if (typeof exp === "number") {
-      if (typeof got === "string" && isNonEnglishNumeralContext(locale)) {
-        if (localeNumeralsEqual(got, exp, locale!, tolerance) !== true) return "incorrect";
-        continue;
+      if (got === undefined || got === null || (typeof got !== "number" && typeof got !== "string")) return "malformed";
+      if (!ratioCellEquals(got, exp, key, locale)) return "incorrect";
+    } else if (typeof exp === "string" && typeof got === "string") {
+      // A keyed fraction string ("1/2") accepts any equivalent rational form.
+      const expValue = parseRationalAnswer(exp);
+      if (expValue !== null) {
+        if (!ratioCellEquals(got, expValue, key, locale)) return "incorrect";
+      } else if (got !== exp) {
+        return "incorrect";
       }
-      if (typeof got !== "number" || Math.abs(got - exp) > tolerance) return "incorrect";
     } else if (got !== exp) {
       return "incorrect";
     }
