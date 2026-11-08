@@ -222,7 +222,11 @@
       "viewStatus": "リクエストの状況を見る",
       "attachedTitle": "このリクエストへの添付",
       "scanClean": "クリーン",
-      "scanUnscanned": "未スキャン"
+      "scanUnscanned": "未スキャン",
+      "unconfirmedTitle": "このリクエストはここでは確認できません",
+      "unconfirmedBody": "このページでは、このブラウザから最近送信されたリクエストのみ確認できます。送信したばかりの場合は確認メールをご確認いただくか、新しいリクエストを送信してください。",
+      "unavailableBody": "現在リクエストを確認できませんでした。送信したばかりの場合は、再送信する前に確認メールをご確認ください。",
+      "contactAgain": "サポートに問い合わせる"
     },
     "requestStatus": {
       "title": "リクエストの状況",

@@ -4553,6 +4553,104 @@
       "start": "はじめる",
       "withdrawn": "出すものはありません — 先生が取り下げました",
       "nothingDue": "出すものはありません"
+    },
+    "kindergarten": {
+      "roadmapLabel": "レッスンのステップ",
+      "stages": {
+        "learn": "まなぶ",
+        "together": "いっしょに",
+        "check": "たしかめる",
+        "yourTurn": "きみのばん",
+        "newPlace": "ちがうばしょで",
+        "showMe": "みせてね"
+      },
+      "hearAgain": "もういちどきく",
+      "readAloudHeld": "これはじぶんで文字を読む問題なので、声に出して読みません。",
+      "helpMe": "てつだって",
+      "check": "こたえあわせ",
+      "done": "できた",
+      "next": "つぎへ",
+      "ready": "じゅんびOK",
+      "finish": "おわる",
+      "undo": "もどす",
+      "startOver": "さいしょから",
+      "touched": "{total}こ中{count}こタッチ",
+      "taskChanged": "この問題はかわりました。あたらしい問題です。",
+      "submitFailed": "送れませんでした。もういちどやってみよう。",
+      "retry": "もういちど",
+      "feedback": {
+        "celebrate": "できたね!",
+        "tryTogether": "いっしょにもういちどやってみよう。",
+        "keepGoing": "よくがんばったね。つづけよう。",
+        "teacherWillCheck": "よくできました。先生があとで見てくれます。"
+      },
+      "voice": {
+        "tapInstead": "この端末ではまだ声のこたえをきけません。こたえをタッチしてね。",
+        "noTap": "これは声でこたえる問題ですが、この端末はまだきけません。いまはとばそう。"
+      },
+      "complete": {
+        "title": "おわったね!",
+        "onYourOwn": "じぶんで{count}こできたよ。",
+        "saving": "ほしをほぞんしています…",
+        "retrying": "まだほぞん中です。つづけてためします。",
+        "saved": "ほしをほぞんしました。",
+        "next": "つぎは",
+        "home": "きょうにもどる",
+        "again": "もういちどあそぶ"
+      },
+      "facilitator": {
+        "title": "おとなのサポート",
+        "question": "{name}さんは何をしましたか?",
+        "save": "見たことをほぞん",
+        "saved": "ほぞんしました。",
+        "unavailable": "ここではまだ記録できません。先生に記録してもらってください。"
+      },
+      "ladder": {
+        "independent": "ひとりでできた",
+        "prompted": "ヒント1回でできた",
+        "partner_assisted": "手をそえていっしょにできた",
+        "not_observed": "機会がなかった・参加しなかった"
+      },
+      "progress": {
+        "title": "幼稚園での進み具合",
+        "skill": "スキル",
+        "status": "いまの様子",
+        "basis": "もとにしたこと",
+        "basisCounts": "ひとりで{independent}回、サポートつきで{supported}回",
+        "teacherChecked": "先生が確認済み",
+        "withHelpNote": "「サポートつき」はヒントやいっしょに取り組んだことです。練習することを示すもので、点数にはなりません。",
+        "empty": "まだ幼稚園の取り組みはありません。",
+        "prekTitle": "プレK(おとなが見たこと)",
+        "prekNote": "おとなが記録した観察で、幼稚園の取り組みとは分けています。",
+        "loadFailed": "この部分を読み込めませんでした。"
+      },
+      "status": {
+        "not_started": "未開始",
+        "emerging": "芽生え",
+        "developing": "成長中",
+        "secure": "定着"
+      },
+      "tryAtHome": {
+        "title": "おうちでやってみよう",
+        "tried": "やってみた",
+        "notYet": "まだ"
+      },
+      "review": {
+        "title": "取り組みを確認",
+        "answer": "こたえ:{answer}",
+        "trace": "タッチ:{objects}こに{touches}回",
+        "confirm": "確定",
+        "anotherLook": "もう一度確認が必要",
+        "alreadyChecked": "{name}さんが確認済みです。二重に保存されていません。",
+        "waiting": "{count}件待ち"
+      },
+      "drawUnavailable": "この画面ではまだお絵かきを使えません。",
+      "prekStatus": {
+        "not_measured": "まだ測っていません",
+        "emerging": "芽生え",
+        "observed_independent": "ひとりでできるのを確認"
+      },
+      "skip": "いまはとばす"
     }
   },
   "parent": {
@@ -20832,7 +20930,9 @@
             "active": "いま",
             "upcoming": "つぎ"
           }
-        }
+        },
+        "readAloudConstruct": "この問題は自分で文字を読めるかを確かめるので、読み上げはしません。手伝う人は見る場所を指してもいいですが、音を言ってはいけません。",
+        "speechCaptureUnavailable": "このチェックでは、声に出した答えはまだ記録されません。答えをタップするか、選んだものを手伝う人にタップしてもらってください。同じように数えられます。"
       },
       "accessScope": {
         "title": "あなたのアクセス",
@@ -30670,7 +30770,13 @@
         "revoked": "共有解除済み"
       },
       "revoke": "共有を取り消す",
-      "backToWork": "自分の作業に戻る"
+      "backToWork": "自分の作業に戻る",
+      "cardSaveConflict": "カードは別の場所で変更されたため、保存が完了しませんでした。書いた内容は残っています。確認してからもう一度保存してください。",
+      "cardSavedRefreshFailed": "カードは保存されましたが、最新の内容を表示できませんでした。もう一度試して更新してください。",
+      "revokeFailed": "共有をまだ停止できませんでした。もう一度試してください。",
+      "loadUnavailable": "目標とサポートカードは今は利用できません。",
+      "loadDenied": "これらの目標とサポートカードを開く権限がありません。",
+      "loadFailed": "目標とサポートカードを読み込めませんでした。作業内容は保存されたままです。"
     },
     "entryPoints": {
       "helpChildLearn": "子どもの学習を手伝う",

@@ -65,10 +65,11 @@ export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
                 <MobileScratchPad learnerId={learnerId} onBanner={setBanner} />
               ) : surface === "math" ? (
                 <View>
+                  <Text style={s.cardTitle} testID="surface-math-problem" accessibilityRole="header">{data!.problem}</Text>
                   <Text style={s.label}>{t("numberLine")}</Text>
                   <View style={s.tickRow}>
                     {(data!.ticks ?? []).map((tick) => (
-                      <Pressable key={tick} onPress={() => { setSelectedTick(tick); void capture({ tickLabel: tick }); }} style={[s.tick, selectedTick === tick && s.tickOn]}>
+                      <Pressable key={tick} onPress={() => { setSelectedTick(tick); void capture({ tickLabel: tick, taskId: data!.taskId, taskVersion: data!.taskVersion }); }} style={[s.tick, selectedTick === tick && s.tickOn]}>
                         <Text style={[s.tickText, selectedTick === tick && s.tickTextOn]}>{tick}</Text>
                       </Pressable>
                     ))}
@@ -83,7 +84,7 @@ export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
                 </View>
               )}
               <Pressable
-                onPress={() => void capture(surface === "math" ? { expr: draft.trim(), tickLabel: selectedTick } : { text: draft.trim(), chars: draft.trim().length })}
+                onPress={() => void capture(surface === "math" ? { expr: draft.trim(), tickLabel: selectedTick, taskId: data!.taskId, taskVersion: data!.taskVersion } : { text: draft.trim(), chars: draft.trim().length })}
                 disabled={!draft.trim() && surface !== "math"}
                 accessibilityRole="button"
                 style={[s.save, (!draft.trim() && surface !== "math") && { opacity: 0.45 }]}

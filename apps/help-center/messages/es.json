@@ -222,7 +222,11 @@
       "viewStatus": "Ver estado de la solicitud",
       "attachedTitle": "Adjuntado a esta solicitud",
       "scanClean": "Limpio",
-      "scanUnscanned": "Sin analizar"
+      "scanUnscanned": "Sin analizar",
+      "unconfirmedTitle": "No podemos confirmar esta solicitud aquí",
+      "unconfirmedBody": "Esta página solo confirma una solicitud enviada desde este navegador hace poco. Si acabas de enviar una, revisa tu correo para ver la confirmación o envía una nueva solicitud.",
+      "unavailableBody": "No pudimos revisar tu solicitud en este momento. Si acabas de enviar una, revisa tu correo para ver la confirmación antes de enviarla otra vez.",
+      "contactAgain": "Contactar al soporte"
     },
     "requestStatus": {
       "title": "Estado de la solicitud",

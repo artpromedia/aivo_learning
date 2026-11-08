@@ -1175,6 +1175,104 @@
           }
         }
       }
+    },
+    "kindergarten": {
+      "roadmapLabel": "Étapes de la leçon",
+      "stages": {
+        "learn": "Apprendre",
+        "together": "Ensemble",
+        "check": "Vérifier",
+        "yourTurn": "À toi",
+        "newPlace": "Ailleurs",
+        "showMe": "Montre-moi"
+      },
+      "hearAgain": "Réécouter",
+      "readAloudHeld": "Ici, tu lis les lettres tout seul, alors je ne le lis pas à voix haute.",
+      "helpMe": "Aide-moi",
+      "check": "Valider",
+      "done": "Terminé",
+      "next": "Suivant",
+      "ready": "Je suis prêt",
+      "finish": "Finir",
+      "undo": "Annuler",
+      "startOver": "Recommencer",
+      "touched": "{count} touchés sur {total}",
+      "taskChanged": "Cette question a changé. Voici la nouvelle.",
+      "submitFailed": "L'envoi n'a pas marché. Réessayons.",
+      "retry": "Réessayer",
+      "feedback": {
+        "celebrate": "Tu as réussi !",
+        "tryTogether": "Réessayons ensemble.",
+        "keepGoing": "Bel essai. Continuons.",
+        "teacherWillCheck": "Beau travail. Ta maîtresse va regarder."
+      },
+      "voice": {
+        "tapInstead": "Les réponses parlées ne sont pas encore entendues sur cet appareil. Touche ta réponse.",
+        "noTap": "Celle-ci demande une réponse parlée, et cet appareil ne peut pas encore entendre. Passons-la pour l'instant."
+      },
+      "complete": {
+        "title": "Tu as fini !",
+        "onYourOwn": "Tu en as fait {count} tout seul.",
+        "saving": "Enregistrement de tes étoiles…",
+        "retrying": "Enregistrement en cours. On continue d'essayer.",
+        "saved": "Tes étoiles sont enregistrées.",
+        "next": "La prochaine fois",
+        "home": "Retour à Aujourd'hui",
+        "again": "Rejouer"
+      },
+      "facilitator": {
+        "title": "Aide adulte",
+        "question": "Qu'a fait {name} ?",
+        "save": "Enregistrer ce que j'ai vu",
+        "saved": "Enregistré.",
+        "unavailable": "Cela ne peut pas encore être noté ici. Demandez à l'enseignant de le noter."
+      },
+      "ladder": {
+        "independent": "L'a fait tout seul",
+        "prompted": "L'a fait après un indice",
+        "partner_assisted": "Fait ensemble, main sur main",
+        "not_observed": "Pas d'occasion ou n'a pas participé"
+      },
+      "progress": {
+        "title": "Progrès en maternelle",
+        "skill": "Compétence",
+        "status": "Où en est l'enfant",
+        "basis": "D'après",
+        "basisCounts": "{independent} seul, {supported} avec aide",
+        "teacherChecked": "vérifié par l'enseignant",
+        "withHelpNote": "« Avec aide » veut dire des indices ou le faire ensemble. Cela montre quoi pratiquer et ne compte pas comme une note.",
+        "empty": "Pas encore de travail de maternelle.",
+        "prekTitle": "De la petite section (ce que les adultes ont vu)",
+        "prekNote": "Observations rapportées par des adultes, séparées du travail de maternelle.",
+        "loadFailed": "Cette partie n'a pas chargé."
+      },
+      "status": {
+        "not_started": "Pas commencé",
+        "emerging": "Émergent",
+        "developing": "En progrès",
+        "secure": "Acquis"
+      },
+      "tryAtHome": {
+        "title": "À essayer à la maison",
+        "tried": "On a essayé",
+        "notYet": "Pas encore"
+      },
+      "review": {
+        "title": "Vérifier le travail",
+        "answer": "Réponse : {answer}",
+        "trace": "Touches : {touches} sur {objects} objets",
+        "confirm": "Confirmer",
+        "anotherLook": "À revoir",
+        "alreadyChecked": "Déjà vérifié par {name}. Rien n'a été enregistré deux fois.",
+        "waiting": "{count} en attente"
+      },
+      "drawUnavailable": "Le dessin n'est pas encore prêt sur cet écran.",
+      "prekStatus": {
+        "not_measured": "Pas encore mesuré",
+        "emerging": "Émergent",
+        "observed_independent": "Vu en autonomie"
+      },
+      "skip": "Passer pour l'instant"
     }
   },
   "domain": {

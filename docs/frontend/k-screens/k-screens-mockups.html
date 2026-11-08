@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AIVO Kindergarten screens — design mockups</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#FFFAEF;--surface:#FFFCF4;--alt:#FBF1DE;--primary:#7C3AED;--psoft:#EDE3FE;--accent:#FFB700;--text:#292F3D;--soft:#5C5067;--warm:#F8C4A0;--green:#2E8B57;--gsoft:#DDF3E6;--r-sm:14px;--r-md:22px;--r-lg:32px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#ECE7F3;color:var(--text)}
+header{padding:28px 36px 8px}h1{margin:0 0 6px;font-size:26px}header p{margin:0;max-width:1000px;color:#4a4458;line-height:1.45}
+h2{margin:30px 36px 4px;font-size:19px}.sec{margin:0 36px 8px;color:#4a4458;max-width:1100px}
+.grid{display:flex;flex-wrap:wrap;gap:28px;padding:16px 36px 10px}
+.cell{width:360px}.cell h3{font-size:14px;margin:0 0 8px}.cell .id{display:inline-block;background:#2a1f4d;color:#fff;border-radius:6px;padding:1px 7px;font-size:12px;margin-right:6px}
+.phone{width:360px;height:720px;border-radius:40px;background:var(--bg);border:10px solid #1d1a24;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.tablet{width:760px;height:540px;border-radius:28px;background:#F7F5FB;border:10px solid #1d1a24;overflow:hidden;display:flex;flex-direction:column}
+.cell.wide{width:760px}
+.top{display:flex;align-items:center;gap:10px;padding:16px 18px 8px}
+.exit{width:44px;height:44px;border-radius:50%;background:var(--alt);display:grid;place-items:center;font-weight:700}
+.meter{flex:1;display:flex;gap:5px}.meter i{height:12px;border-radius:99px;background:var(--alt);flex:1}.meter i.d{background:var(--green)}.meter i.c{background:var(--primary);flex:2.2}
+.body{flex:1;padding:6px 20px 0;display:flex;flex-direction:column;gap:14px}
+.bubble{display:flex;gap:10px;align-items:flex-start}.av{width:58px;height:58px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;font-size:22px}
+.say{background:var(--surface);border-radius:var(--r-md);padding:12px 14px;font-size:19px;line-height:1.35;box-shadow:0 2px 0 var(--alt);flex:1}
+.ra{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:var(--psoft);color:var(--primary);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:700}
+.stagecard{background:var(--surface);border-radius:var(--r-lg);padding:16px;display:grid;place-items:center;min-height:150px}
+.choices{display:flex;gap:14px;justify-content:center}
+.ch{width:88px;height:88px;border-radius:var(--r-md);background:#fff;border:3px solid var(--alt);display:grid;place-items:center;font-size:40px;font-weight:800}
+.ch.sel{border-color:var(--primary);background:var(--psoft)}.ch.ok{border-color:var(--green);background:var(--gsoft)}
+.cta{margin:12px 20px 22px;height:72px;border-radius:var(--r-md);background:var(--primary);color:#fff;font-size:22px;font-weight:800;display:grid;place-items:center}
+.cta.off{background:#D9D2E6;color:#7d748c}.cta.sec{background:var(--alt);color:var(--text)}
+.row{display:flex;gap:10px}.pill{border-radius:99px;padding:8px 14px;font-weight:700;font-size:15px;background:var(--alt)}
+.note{font-size:12.5px;color:#4a4458;margin-top:10px;line-height:1.45}.note b{color:#2a1f4d}.note code{background:#e0d9ec;padding:0 4px;border-radius:4px;font-size:12px}
+.banner{border-radius:var(--r-sm);padding:10px 12px;font-size:15px;line-height:1.35}
+.b-info{background:var(--psoft)}.b-warn{background:#FFF1CC}.b-ok{background:var(--gsoft)}
+.tut{background:var(--surface);border-radius:var(--r-md);padding:12px;display:flex;align-items:center;gap:12px}
+.tut .av{width:64px;height:64px}.tut b{font-size:19px;display:block}.tut span{font-size:14px;color:var(--soft)}
+.big{font-size:28px;font-weight:800;margin:4px 0}
+.tbar{background:#fff;border-bottom:1px solid #e4def0;padding:12px 18px;display:flex;align-items:center;gap:12px;font-weight:700}
+.tbody{padding:16px 18px;display:flex;gap:16px;flex:1;overflow:hidden}
+.panel{background:#fff;border:1px solid #e4def0;border-radius:14px;padding:14px;flex:1;font-size:14px}
+.panel h4{margin:0 0 8px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:6px 6px;border-bottom:1px solid #eee}
+.lv{display:inline-block;border-radius:99px;padding:2px 9px;font-weight:700;font-size:12px}
+.lv.e{background:#FFF1CC}.lv.d{background:var(--psoft)}.lv.s{background:var(--gsoft)}.lv.n{background:#eee;color:#666}
+.seg{display:flex;gap:6px}.seg span{flex:1;text-align:center;border:2px solid #e4def0;border-radius:10px;padding:8px 4px;font-weight:700;font-size:12.5px}.seg span.on{border-color:var(--primary);background:var(--psoft)}
+.legend{margin:8px 36px 30px;font-size:13px;color:#4a4458;max-width:1100px;line-height:1.5}
+</style></head><body>
+<header><h1>AIVO Kindergarten (K) — learner and adult screens</h1>
+<p>Design mockups for the K instructional level. K is a <b>measured</b> level (CCSS-K graphs, scored items, rubric summatives), unlike PreK, which runs on the adult observation ladder (<code>prek-observation/1</code>). These mockups reuse the shipped early tier (“Soft Meadow” palette, support-level hit targets 56–96 pt), the six-stage roadmap, the functioning-level variants authored in the 15 <code>*-k-fall-2026</code> packs, and the fail-closed patterns from PR #427. Content shown is quoted from <code>math-k-fall-2026</code>. Fields marked <b>K1–K6</b> need a backend contract; see <code>k-screens-design.md</code>.</p></header>
+
+<h2>Learner journey (phone, support level 3: 72 pt targets)</h2>
+<p class="sec">Enter → learn → try together → check → reteach when needed → your turn → use it somewhere new → show what you know → saved progress and resume.</p>
+<div class="grid">
+
+<div class="cell"><h3><span class="id">K-L1</span>Today (K home)</h3>
+<div class="phone"><div class="top"><div class="av" style="background:var(--accent);width:44px;height:44px;font-size:17px">M</div><b style="font-size:20px">Hi, Maya!</b></div>
+<div class="body">
+<div class="tut" style="border:3px solid var(--primary)"><div class="av" style="background:#3B82F6">N</div><div style="flex:1"><b>Keep going with Nova</b><span>Counting apples · stage 3 of 6</span><div class="meter" style="margin-top:8px"><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i><i></i></div></div></div>
+<div class="big" style="font-size:20px">Pick a friend</div>
+<div class="tut"><div class="av" style="background:#10B981">S</div><div><b>Sage</b><span>Letters and stories</span></div></div>
+<div class="tut"><div class="av" style="background:#F59E0B">H</div><div><b>Harmony</b><span>Feelings and friends</span></div></div>
+<div class="tut"><div class="av" style="background:#EC4899">M</div><div><b>Muse</b><span>Colors and drawing</span></div></div>
+</div><div class="cta">Keep going</div></div>
+<div class="note"><b>Data:</b> resume card from the persisted lesson session (stage index, tutor). At most 3 tutor cards at support level 3+ (<code>density: focused</code>). Locked tutors are hidden, not shown greyed out. <b>Resume:</b> “Keep going” reopens the saved step; if the session can’t be found, show “Start this lesson again”. Never a blank home.</div></div>
+
+<div class="cell"><h3><span class="id">K-L2</span>Learn (instruction)</h3>
+<div class="phone"><div class="top"><div class="exit">✕</div><div class="meter"><i class="c"></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="body">
+<div class="bubble"><div class="av" style="background:#3B82F6">N</div><div class="say">We count one at a time. Touch each apple once and say the next number.<div class="ra">▶ Hear it again</div></div></div>
+<div class="stagecard"><svg viewBox="0 0 200 60" width="290"><g fill="#e23"><circle cx="30" cy="30" r="20"/><circle cx="100" cy="30" r="20"/><circle cx="170" cy="30" r="20"/></g><g font-size="16" font-weight="800" fill="#fff" text-anchor="middle"><text x="30" y="36">1</text><text x="100" y="36">2</text><text x="170" y="36">3</text></g></svg></div>
+<div class="banner b-info">Nova shows you first. Watch the numbers light up.</div>
+</div><div class="cta">I'm ready</div></div>
+<div class="note"><b>Phase:</b> <code>instruction</code>, type <code>narration</code>. Prompt is spoken automatically when read-aloud is <code>always</code>, and held while a break is open (PR #427 F06). Subtitles are always on (<code>forceSubtitles</code>). <code>extraThinkingTimeMs: 5000</code>: no auto-advance.</div></div>
+
+<div class="cell"><h3><span class="id">K-L3</span>Try together (guided)</h3>
+<div class="phone"><div class="top"><div class="exit">✕</div><div class="meter"><i class="d"></i><i class="c"></i><i></i><i></i><i></i><i></i></div></div>
+<div class="body">
+<div class="bubble"><div class="av" style="background:#3B82F6">N</div><div class="say">Let's count together. Touch each apple as we go. How many apples?</div></div>
+<div class="stagecard"><svg viewBox="0 0 200 60" width="290"><g fill="#e23"><circle cx="30" cy="30" r="20" stroke="#7C3AED" stroke-width="5"/><circle cx="100" cy="30" r="20" stroke="#7C3AED" stroke-width="5"/><circle cx="170" cy="30" r="20"/></g><g font-size="16" font-weight="800" fill="#fff" text-anchor="middle"><text x="30" y="36">1</text><text x="100" y="36">2</text></g></svg><div style="font-size:14px;color:var(--soft);margin-top:6px">Touched 2 of 3</div></div>
+<div class="choices"><div class="ch">2</div><div class="ch sel">3</div><div class="ch">4</div></div>
+<div class="row" style="justify-content:center"><span class="pill">Help me</span></div>
+</div><div class="cta">Check</div></div>
+<div class="note"><b>Phase:</b> <code>guided_practice</code>. Touch-to-count overlay comes from the pack variant (<code>NON_VERBAL: tap-each-object counting overlay</code>). The touch trace is sent with the answer because the summative rubric scores <code>one-to-one</code> from it (<b>K2</b>). “Help me” opens the hint ladder and marks the step <code>practice: guided</code>, so it never counts toward mastery.</div></div>
+
+<div class="cell"><h3><span class="id">K-L4</span>Check: feedback</h3>
+<div class="phone"><div class="top"><div class="exit">✕</div><div class="meter"><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i><i></i></div></div>
+<div class="body">
+<div class="banner b-ok" style="font-size:20px;font-weight:800;text-align:center;padding:16px">You counted 5 apples!</div>
+<div class="bubble"><div class="av" style="background:#3B82F6">N</div><div class="say">The last number you said tells how many. Five!</div></div>
+<div style="height:8px"></div>
+<div style="font-size:13px;font-weight:700;color:var(--soft)">IF THE ANSWER IS NOT YET RIGHT</div>
+<div class="banner b-warn" style="font-size:18px">Let's count again together.</div>
+<div class="bubble"><div class="av" style="background:#3B82F6">N</div><div class="say" style="font-size:16px">Touch each apple one time. I'll count with you.</div></div>
+</div><div class="cta">Next</div></div>
+<div class="note"><b>Phase:</b> <code>formative_check</code>. Feedback comes from the server’s score, never from a key held by the client (F01: no answer key in the payload). No red ✕, no buzzer, no “wrong”. A miss sends the learner to the next <code>reteach</code> step for that skill. A 409 <code>SURFACE_TASK_CHANGED</code> shows “This question changed. Here's the new one.” and reloads.</div></div>
+
+<div class="cell"><h3><span class="id">K-L5</span>Your turn: sort (drag / draw)</h3>
+<div class="phone"><div class="top"><div class="exit">✕</div><div class="meter"><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i></div></div>
+<div class="body">
+<div class="bubble"><div class="av" style="background:#3B82F6">N</div><div class="say">Put each shape in its house.</div></div>
+<div class="stagecard" style="min-height:120px"><svg viewBox="0 0 240 60" width="290"><rect x="10" y="10" width="40" height="40" fill="#39c"/><polygon points="120,8 145,52 95,52" fill="#fa3"/><circle cx="210" cy="30" r="22" fill="#9c3"/></svg></div>
+<div class="row"><div class="stagecard" style="flex:1;min-height:96px;border:3px dashed var(--warm)"><b>□</b></div><div class="stagecard" style="flex:1;min-height:96px;border:3px dashed var(--warm)"><b>△</b></div><div class="stagecard" style="flex:1;min-height:96px;border:3px dashed var(--warm)"><b>○</b></div></div>
+<div class="row" style="justify-content:center"><span class="pill">Undo</span><span class="pill">Start over</span></div>
+</div><div class="cta off">Done</div></div>
+<div class="note"><b>Phase:</b> <code>independent_practice</code>, <code>drag_drop</code>. Done stays disabled until something has been moved, the same rule as the blank-ink guard in F02. For <code>draw</code> items (“Build and draw a shape picture”), the ink canvas uses the F02 gesture fixes. Saving a drawing so it survives a refresh still needs backend contract <b>C1</b>.</div></div>
+
+<div class="cell"><h3><span class="id">K-L6</span>Say it (voice item, honest fallback)</h3>
+<div class="phone"><div class="top"><div class="exit">✕</div><div class="meter"><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i></div></div>
+<div class="body">
+<div class="bubble"><div class="av" style="background:#3B82F6">N</div><div class="say">Count out loud to ten. What comes after 7?</div></div>
+<div class="banner b-info">Talking answers can’t be heard yet on this device. Tap the number instead.</div>
+<div class="choices"><div class="ch">6</div><div class="ch">8</div><div class="ch">9</div></div>
+<div class="note" style="margin:0">(If speech is <code>requires_permission</code>: a “Use my voice” button that asks the OS for the microphone. If permission is denied, show an alert and stay on tapping.)</div>
+</div><div class="cta">Check</div></div>
+<div class="note"><b>Type:</b> <code>voice</code>. The state comes from <code>baseline-access-states/1</code> (<code>available</code> / <code>requires_permission</code> / <code>unavailable</code> / <code>pending_review</code>). We never label typing as speech. The tap fallback uses the pack’s <code>LOW_VERBAL</code>/<code>NON_VERBAL</code> variant. Real capture needs <b>C3</b>; until then this screen is the only voice path.</div></div>
+
+<div class="cell"><h3><span class="id">K-L7</span>Use it somewhere new (transfer)</h3>
+<div class="phone"><div class="top"><div class="exit">✕</div><div class="meter"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i><i></i></div></div>
+<div class="body">
+<div class="bubble"><div class="av" style="background:#3B82F6">N</div><div class="say">Math at snack time! Give each friend one cracker. How many crackers did you need?</div></div>
+<div class="stagecard"><svg viewBox="0 0 220 70" width="280"><g fill="#F8C4A0"><circle cx="35" cy="22" r="15"/><circle cx="110" cy="22" r="15"/><circle cx="185" cy="22" r="15"/></g><g fill="#E3B04B"><rect x="22" y="48" width="26" height="16" rx="3"/><rect x="97" y="48" width="26" height="16" rx="3"/></g></svg></div>
+<div class="choices"><div class="ch">2</div><div class="ch">3</div><div class="ch">4</div></div>
+<div class="banner b-info" style="font-size:14px">We'll send this to your grown-up to try at real snack time too.</div>
+</div><div class="cta">Check</div></div>
+<div class="note"><b>Phase:</b> <code>transfer</code>. The on-screen item is scored like any other. The “try at home” copy is sent to the parent screen (K-A1) only when <b>K5</b> exists; until then the banner is not shown.</div></div>
+
+<div class="cell"><h3><span class="id">K-L8</span>Show what you know (summative)</h3>
+<div class="phone"><div class="top"><div class="exit">✕</div><div class="meter"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i></div></div>
+<div class="body">
+<div class="bubble"><div class="av" style="background:#3B82F6">N</div><div class="say">Last one on counting! Count very carefully. How many apples in all?</div></div>
+<div class="stagecard"><svg viewBox="0 0 200 40" width="290"><g fill="#e23"><circle cx="15" cy="20" r="12"/><circle cx="55" cy="20" r="12"/><circle cx="95" cy="20" r="12"/><circle cx="135" cy="20" r="12"/><circle cx="175" cy="20" r="12"/></g></svg></div>
+<div class="choices"><div class="ch">3</div><div class="ch sel">5</div><div class="ch">7</div></div>
+<div class="banner b-info" style="font-size:15px">Nice work. Your teacher will look at how you counted.</div>
+</div><div class="cta">Finish</div></div>
+<div class="note"><b>Phase:</b> <code>summative</code> with a rubric (<code>one-to-one</code>, <code>cardinality</code>: Emerging / Developing / Secure). There’s no right/wrong reveal here. Rubric items go to the adult review queue (<code>status.needs_review: "A teacher will check"</code>). The criterion IDs, levels and touch trace in the review payload need <b>K3</b>.</div></div>
+
+<div class="cell"><h3><span class="id">K-L9</span>Lesson done, saved state</h3>
+<div class="phone"><div class="top"><div class="exit">✕</div><div class="meter"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i></div></div>
+<div class="body" style="align-items:center;text-align:center">
+<svg viewBox="0 0 120 40" width="200"><g fill="#FFB700"><polygon points="20,4 25,16 38,16 28,24 32,37 20,29 8,37 12,24 2,16 15,16"/><polygon points="60,0 66,14 81,14 69,23 74,38 60,29 46,38 51,23 39,14 54,14"/><polygon points="100,4 105,16 118,16 108,24 112,37 100,29 88,37 92,24 82,16 95,16"/></g></svg>
+<div class="big">You finished counting!</div>
+<div class="banner b-ok" style="width:100%">You counted on your own 4 times.</div>
+<div class="banner b-info" style="width:100%;font-size:14px">Saving your stars… <span style="color:var(--soft)">(you can keep playing)</span></div>
+<div class="tut" style="width:100%;text-align:left"><div class="av" style="background:#3B82F6">N</div><div><b>Next time</b><span>Which group has more?</span></div></div>
+</div><div class="cta">Back to Today</div><div class="cta sec" style="margin-top:-8px">Play again</div></div>
+<div class="note"><b>Data:</b> completion receipt. “Saving…” stays up while <code>delivery.state</code> is <code>pending</code> or <code>retrying</code> (B11), and we never claim “saved” early. The count shows only <code>independent</code> correct steps, never guided ones. “Next time” comes from the next-lesson projection; if it hasn’t loaded, the card is hidden.</div></div>
+
+<div class="cell"><h3><span class="id">K-L10</span>K starting check (baseline)</h3>
+<div class="phone"><div class="top"><div class="exit">II</div><div class="meter"><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i></div></div>
+<div class="body">
+<div class="bubble"><div class="av" style="background:#10B981">S</div><div class="say">Which letter makes the /m/ sound?</div></div>
+<div class="banner b-warn" style="font-size:14px">This one is about reading the letters yourself, so I won't read it out loud.</div>
+<div class="choices"><div class="ch">s</div><div class="ch">m</div><div class="ch">t</div></div>
+<div class="stagecard" style="min-height:90px;background:var(--psoft)"><b style="font-size:18px">Want a rest?</b><div class="row" style="margin-top:8px"><span class="pill" style="background:#fff">Keep going</span><span class="pill" style="background:#fff">Take a break</span></div></div>
+</div><div class="cta">Next</div></div>
+<div class="note"><b>Data:</b> adaptive baseline items for a K learner. <code>letter_sounds</code> items carry <code>readAloudSuppressed: "construct_restricted"</code>, and the notice explains why (B14). The break cloud holds read-aloud until the learner comes back (F06). K results are a measured placement. A learner coming up from PreK keeps their observation history separate (<b>K1</b>).</div></div>
+
+<div class="cell"><h3><span class="id">K-L11</span>Do-it-together mode (PRE_SYMBOLIC)</h3>
+<div class="phone" style="background:#F7F5FB"><div class="top"><div class="exit">✕</div><b>Grown-up helper</b></div>
+<div class="body">
+<div class="banner b-info" style="font-size:15px"><b>Set up:</b> make a pile of 4 counters and a pile of 2 counters. Offer both piles and ask for “more”.</div>
+<div style="font-size:15px;font-weight:700">What did Maya do?</div>
+<div class="seg" style="flex-direction:column"><span>Reached for the bigger pile on her own</span><span class="on">Reached after I pointed once</span><span>We did it hand-under-hand</span><span>Didn't get a chance / didn't join in</span></div>
+<div class="note" style="margin:0">No “wrong” option: if she picked the smaller pile, choose “after I pointed”, or skip this one.</div>
+</div><div class="cta">Save what I saw</div></div>
+<div class="note"><b>Variant:</b> pack <code>PRE_SYMBOLIC</code> (<code>responseMode: gesture</code>, “reach-and-choice observation protocol”). It reuses the PreK four-level ladder UI, recorded as <b>adult-reported</b> and never relabelled as the learner’s own score. K has no observation endpoint today (<code>prek-observation/1</code> only accepts <code>aivo.*.prek.*</code> skills), so this needs <b>K6</b>. Until then the screen fails closed with “Ask your teacher to record this one.”</div></div>
+
+</div>
+
+<h2>Adult screens (tablet / web)</h2>
+<div class="grid">
+
+<div class="cell wide"><h3><span class="id">K-A1</span>Parent: Maya's kindergarten progress</h3>
+<div class="tablet"><div class="tbar">Maya · Kindergarten <span class="lv d" style="margin-left:auto">Starting point: measured in K check, Oct 2026</span></div>
+<div class="tbody">
+<div class="panel"><h4>Math (Nova)</h4><table>
+<tr><th>Skill</th><th>Where she is</th><th>Based on</th></tr>
+<tr><td>Count objects to 5</td><td><span class="lv s">Secure</span></td><td>4 on her own · teacher-checked</td></tr>
+<tr><td>Count on from 5</td><td><span class="lv d">Developing</span></td><td>2 on her own, 3 with help</td></tr>
+<tr><td>Which group has more</td><td><span class="lv e">Emerging</span></td><td>with help only</td></tr>
+<tr><td>Name flat shapes</td><td><span class="lv n">Not started</span></td><td>—</td></tr>
+</table>
+<div class="banner b-info" style="margin-top:10px;font-size:13px">“With help” means Maya used hints or did it with you. It shows what to practise and isn’t counted as a score.</div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:280px">
+<div class="panel"><h4>Try at home</h4><b>Math at snack time</b><div style="font-size:13px;color:#555;margin:4px 0 8px">Give each person one cracker, then ask how many you used.</div><div class="seg"><span>We tried it</span><span>Not yet</span></div></div>
+<div class="panel"><h4>From PreK (what grown-ups saw)</h4><div style="font-size:13px">Counting: <span class="lv d">emerging</span><br>Rhymes: <span class="lv n">not measured</span></div><div style="font-size:12px;color:#666;margin-top:6px">Adult-reported observations. Kept separate from her kindergarten work.</div></div>
+</div></div></div>
+<div class="note"><b>Data:</b> per-skill K status from scored and rubric evidence, with where each status came from: learner on her own, with help, or teacher-checked (<b>K4</b>). This is not θ, a percentile or a grade equivalent. The PreK panel reads <code>GET /api/assessment/prek/observations</code> and keeps the B07 wording (“adult-reported”). “Try at home” needs <b>K5</b>. If any section fails to load it shows its own retry card, and the other sections still render.</div></div>
+
+<div class="cell wide"><h3><span class="id">K-A2</span>Teacher: check K summative work (rubric review)</h3>
+<div class="tablet"><div class="tbar">Check work · Kindergarten · Room 4 <span style="margin-left:auto;font-weight:400;font-size:13px">3 waiting</span></div>
+<div class="tbody">
+<div class="panel" style="max-width:250px"><h4>Waiting</h4><div class="banner b-info" style="font-size:13px;margin-bottom:6px"><b>Maya R.</b><br>Show all your counting</div><div style="font-size:13px;padding:6px 10px">Leo T. · Compare and explain</div><div style="font-size:13px;padding:6px 10px">Ana P. · Shape picture</div></div>
+<div class="panel"><h4>Show all your counting · Maya R.</h4>
+<div style="font-size:13px;margin-bottom:8px">Answer: <b>5</b> · Touch trace: 5 touches, 5 apples, no repeats <span class="lv s">matches</span></div>
+<div style="font-size:13px;font-weight:700;margin:6px 0">Counts each object exactly once</div><div class="seg"><span>Emerging</span><span>Developing</span><span class="on">Secure</span></div>
+<div style="font-size:13px;font-weight:700;margin:10px 0 6px">Reports the last count word as the quantity</div><div class="seg"><span>Emerging</span><span class="on">Developing</span><span>Secure</span></div>
+<div class="row" style="margin-top:14px"><span class="pill" style="background:var(--primary);color:#fff">Confirm</span><span class="pill">Needs another look</span></div>
+<div style="font-size:12px;color:#666;margin-top:8px">If someone else already checked this, you'll see “Already checked by Ms. Lee” and nothing is saved twice.</div></div>
+</div></div>
+<div class="note"><b>Data:</b> <code>GET /api/learning/domain-reviews</code> + <code>POST …/:responseId/decide</code> (B03/B04: one winner, exactly-once evidence). The rubric criteria, level descriptors and touch trace in the payload need <b>K3</b>. A 409 from a concurrent decision shows the read-only “already checked” state.</div></div>
+
+</div>
+<p class="legend"><b>Code:</b> web components in <code>apps/web/src/components/learner/kindergarten/</code>, React Native twins in <code>apps/mobile/src/components/kindergarten/</code>; K-L1 and K-L10 reuse the existing learner home and baseline screens with K data. <b>Rules on every screen:</b> all copy goes through i18n keys (10 locales), and no English is hard-coded in the presentation helpers. There are no red marks or failure sounds. Hit targets follow <code>a11yFor(level)</code>. Motion is turned off at support level 5 or when the system asks to reduce motion. Anything the backend can’t provide fails closed with a named reason and a retry; we never show made-up progress.</p>
+</body></html>

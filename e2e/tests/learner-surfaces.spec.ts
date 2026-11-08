@@ -7,10 +7,11 @@ import { authHeaders, expectOk, LEARNER_ID } from "../utils/session";
  */
 test("GET /api/learn/surfaces/:learner as learner → 200 surface config", async ({ request }) => {
   const res = await request.get(`/api/learn/surfaces/${LEARNER_ID}`, { headers: authHeaders("learner") });
-  const data = await expectOk<{ problem: unknown; ticks: unknown; answerLabel: unknown; inputMethods: unknown }>(res);
+  const data = await expectOk<{ taskId: unknown; problem: unknown; ticks: unknown; inputMethods: unknown }>(res);
+  expect(data.taskId).toBeTruthy();
   expect(data.problem).toBeTruthy();
   expect(data.ticks).toBeTruthy();
-  expect(data.answerLabel).toBeTruthy();
+  expect(data).not.toHaveProperty("answerLabel");
   expect(data.inputMethods).toBeTruthy();
 });
 

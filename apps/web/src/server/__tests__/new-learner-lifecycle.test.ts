@@ -13,7 +13,7 @@ import * as s from "../db/schema";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
 import { hasActiveConsent, recordConsent } from "../services/compliance/consent";
 import { ensureCbmSeries, recordProbe, getLearnerProgress } from "../services/progress/service";
-import { getSurfaces, resolveMathProblem } from "../services/surfaces/service";
+import { getSurfaces, captureSurface, resolveMathProblem } from "../services/surfaces/service";
 
 const admin: Actor = { id: "ppl-okafor", role: "district_admin", tenantId: T };
 const teacher: Actor = { id: "ppl-alvarez", role: "teacher", tenantId: T };
@@ -114,10 +114,14 @@ describe("F-09 — surfaces are differentiated per learner (not one global probl
     expect(g2).toBeTruthy();
     expect(g4).toBeTruthy();
     expect(g2!.problem).not.toBe(g4!.problem);
-    expect(g2!.answerLabel).not.toBe(g4!.answerLabel);
+    expect(g2!.taskId).not.toBe(g4!.taskId);
     // Grade-2 gets the whole-number problem; Grade-4 keeps the fraction problem.
-    expect(g2!.answerLabel).toBe("7");
-    expect(g4!.answerLabel).toBe("1/2");
+    expect(g2!.problem).toBe("What is 3 + 4?");
+    expect(g4!.problem).toBe("What is 2/3 − 1/6?");
+    // The displayed task is the scored task: each learner's own answer grades correct.
+    expect((await captureSurface(db, teacher, "nl-g2", { surface: "math", payload: { tickLabel: "7", taskId: g2!.taskId } }))!.correct).toBe(1);
+    expect((await captureSurface(db, teacher, "nl-g4", { surface: "math", payload: { tickLabel: "1/2", taskId: g4!.taskId } }))!.correct).toBe(1);
+    expect(g2).not.toHaveProperty("answerLabel");
     // Input-parity bar is unchanged (5 methods) for both.
     expect(g2!.inputMethods.length).toBe(5);
   });

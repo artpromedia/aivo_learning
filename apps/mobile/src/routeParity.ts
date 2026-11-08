@@ -421,6 +421,16 @@ export const GLOBAL_ROUTE_PARITY: Record<string, Partial<Record<AppRole, MobileR
 // ---------------------------------------------------------------------------
 
 /** How the link entered the app. */
+const REGISTERED_MOBILE_SCREENS: ReadonlySet<string> = new Set([
+  ...Object.values(WEB_TO_MOBILE_ROUTE_PARITY).flatMap((table) => Object.values(table).map((r) => r.mobileScreen)),
+  ...Object.values(GLOBAL_ROUTE_PARITY).flatMap((byRole) => Object.values(byRole).map((r) => r!.mobileScreen)),
+]);
+
+/** True when any role's parity table registers `screen` as a native destination. */
+export function isRegisteredMobileScreen(screen: string): boolean {
+  return REGISTERED_MOBILE_SCREENS.has(screen);
+}
+
 export type RouteIntentSource =
   | "nav"
   | "internal_link"

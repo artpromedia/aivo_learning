@@ -4553,6 +4553,104 @@
       "start": "Empezar",
       "withdrawn": "Nada pendiente — tu docente retiró esto",
       "nothingDue": "Nada pendiente"
+    },
+    "kindergarten": {
+      "roadmapLabel": "Etapas de la lección",
+      "stages": {
+        "learn": "Aprender",
+        "together": "Juntos",
+        "check": "Comprobar",
+        "yourTurn": "Tu turno",
+        "newPlace": "En otro lugar",
+        "showMe": "Muéstrame"
+      },
+      "hearAgain": "Escuchar otra vez",
+      "readAloudHeld": "Esta es para leer las letras tú solo, así que no la leeré en voz alta.",
+      "helpMe": "Ayúdame",
+      "check": "Revisar",
+      "done": "Listo",
+      "next": "Siguiente",
+      "ready": "Estoy listo",
+      "finish": "Terminar",
+      "undo": "Deshacer",
+      "startOver": "Empezar de nuevo",
+      "touched": "Tocaste {count} de {total}",
+      "taskChanged": "Esta pregunta cambió. Aquí está la nueva.",
+      "submitFailed": "No se envió. Intentémoslo otra vez.",
+      "retry": "Reintentar",
+      "feedback": {
+        "celebrate": "¡Lo lograste!",
+        "tryTogether": "Intentémoslo otra vez juntos.",
+        "keepGoing": "Buen intento. Sigamos.",
+        "teacherWillCheck": "Buen trabajo. Tu maestra lo revisará."
+      },
+      "voice": {
+        "tapInstead": "Todavía no se pueden oír respuestas habladas en este dispositivo. Toca tu respuesta.",
+        "noTap": "Esta necesita una respuesta hablada y este dispositivo aún no puede oír. Saltémosla por ahora."
+      },
+      "complete": {
+        "title": "¡Terminaste!",
+        "onYourOwn": "Hiciste {count} tú solo.",
+        "saving": "Guardando tus estrellas…",
+        "retrying": "Aún guardando. Seguiremos intentando.",
+        "saved": "Tus estrellas están guardadas.",
+        "next": "La próxima vez",
+        "home": "Volver a Hoy",
+        "again": "Jugar otra vez"
+      },
+      "facilitator": {
+        "title": "Ayudante adulto",
+        "question": "¿Qué hizo {name}?",
+        "save": "Guardar lo que vi",
+        "saved": "Guardado.",
+        "unavailable": "Esto aún no se puede registrar aquí. Pide a su maestra que lo registre."
+      },
+      "ladder": {
+        "independent": "Lo hizo solo",
+        "prompted": "Lo hizo tras una pista",
+        "partner_assisted": "Lo hicimos juntos, mano sobre mano",
+        "not_observed": "No hubo ocasión o no participó"
+      },
+      "progress": {
+        "title": "Progreso de kínder",
+        "skill": "Habilidad",
+        "status": "Dónde está",
+        "basis": "Basado en",
+        "basisCounts": "{independent} solo, {supported} con ayuda",
+        "teacherChecked": "revisado por la maestra",
+        "withHelpNote": "\"Con ayuda\" significa pistas o hacerlo juntos. Muestra qué practicar y no cuenta como puntuación.",
+        "empty": "Todavía no hay trabajo de kínder.",
+        "prekTitle": "De preescolar (lo que vieron los adultos)",
+        "prekNote": "Observaciones de adultos, separadas del trabajo de kínder.",
+        "loadFailed": "Esta parte no se cargó."
+      },
+      "status": {
+        "not_started": "Sin empezar",
+        "emerging": "Emergente",
+        "developing": "En desarrollo",
+        "secure": "Seguro"
+      },
+      "tryAtHome": {
+        "title": "Prueben en casa",
+        "tried": "Lo probamos",
+        "notYet": "Todavía no"
+      },
+      "review": {
+        "title": "Revisar trabajo",
+        "answer": "Respuesta: {answer}",
+        "trace": "Toques: {touches} en {objects} objetos",
+        "confirm": "Confirmar",
+        "anotherLook": "Necesita otra revisión",
+        "alreadyChecked": "Ya lo revisó {name}. No se guardó dos veces.",
+        "waiting": "{count} pendientes"
+      },
+      "drawUnavailable": "Dibujar aún no está listo en esta pantalla.",
+      "prekStatus": {
+        "not_measured": "Aún sin medir",
+        "emerging": "Emergente",
+        "observed_independent": "Visto haciéndolo solo"
+      },
+      "skip": "Saltar por ahora"
     }
   },
   "parent": {
@@ -20832,7 +20930,9 @@
             "active": "Ahora",
             "upcoming": "A continuación"
           }
-        }
+        },
+        "readAloudConstruct": "Esta pregunta revisa que leas las letras tú mismo, así que no se lee en voz alta. Un ayudante puede señalar dónde mirar, pero no decir los sonidos.",
+        "speechCaptureUnavailable": "Decir las respuestas en voz alta todavía no se graba en esta prueba. Toca tu opción o pide a un ayudante que toque la que elijas; cuenta igual."
       },
       "accessScope": {
         "title": "Tu acceso",
@@ -30670,7 +30770,13 @@
         "revoked": "Ya no se comparte"
       },
       "revoke": "Revocar",
-      "backToWork": "Volver a Mi trabajo"
+      "backToWork": "Volver a Mi trabajo",
+      "cardSaveConflict": "No se terminó de guardar tu tarjeta porque cambió en otro lugar. Tus palabras siguen aquí: revísalas y guarda otra vez.",
+      "cardSavedRefreshFailed": "Tu tarjeta se guardó, pero no pudimos mostrar la copia más reciente. Inténtalo de nuevo para actualizarla.",
+      "revokeFailed": "Todavía no se pudo dejar de compartir. Inténtalo de nuevo.",
+      "loadUnavailable": "Las metas y tu tarjeta de apoyo no están disponibles ahora.",
+      "loadDenied": "No tienes permiso para abrir estas metas y esta tarjeta de apoyo.",
+      "loadFailed": "No pudimos cargar tus metas ni tu tarjeta de apoyo. Tu trabajo sigue guardado."
     },
     "entryPoints": {
       "helpChildLearn": "Ayudar a mi hijo a aprender",

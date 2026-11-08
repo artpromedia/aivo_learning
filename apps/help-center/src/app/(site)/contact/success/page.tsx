@@ -3,10 +3,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
-import { CheckCircle2, ArrowRight, Paperclip, ShieldCheck, ShieldAlert } from "lucide-react";
+import { CheckCircle2, ArrowRight, Paperclip, ShieldCheck, ShieldAlert, CircleHelp } from "lucide-react";
 import { Container } from "@/components/ui";
 import { openHcToken } from "@/lib/cookie-crypto";
-import { getRequestForConfirmation, type AttachmentSummary } from "@/lib/support";
+import { getRequestForConfirmation } from "@/lib/support";
+import { resolveRequestConfirmation } from "@/lib/request-confirmation";
 
 export const metadata: Metadata = {
   title: "Request received",
@@ -25,21 +26,37 @@ function humanSize(bytes: number): string {
  * Post-submit confirmation. The attachment list renders from the PERSISTED
  * record — never client memory — and only when the signed owner cookie the
  * submit route set matches the ?id in the URL (the requestId alone never
- * unlocks the record).
+ * unlocks the record). Anything short of a verified, persisted, owned record
+ * renders a recovery state — never the success copy or the URL's id.
  */
 export default async function ContactSuccessPage({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
   const { id } = await searchParams;
   const t = await getTranslations("help.contactSuccess");
 
-  let attachments: AttachmentSummary[] | null = null;
-  if (id) {
-    const token = (await cookies()).get(OWNER_COOKIE)?.value;
-    const claims = await openHcToken<{ rid?: string }>(token, "hc-request-owner");
-    if (claims?.rid === id) {
-      const record = await getRequestForConfirmation(id);
-      if (record) attachments = record.attachments ?? [];
-    }
+  const token = id ? (await cookies()).get(OWNER_COOKIE)?.value : undefined;
+  const claims = id ? await openHcToken<{ rid?: string }>(token, "hc-request-owner") : null;
+  const confirmation = await resolveRequestConfirmation(id, claims, getRequestForConfirmation);
+
+  if (confirmation.kind !== "verified") {
+    return (
+      <Container className="py-12 sm:py-16">
+        <div className="mx-auto max-w-xl rounded-lg border border-default bg-canvas p-6 text-center sm:p-8" data-confirmation={confirmation.kind}>
+          <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-sm bg-[var(--status-warn-bg)]">
+            <CircleHelp className="size-9 text-[var(--status-warn-fg)]" aria-hidden />
+          </div>
+          <h1 className="font-heading text-2xl font-bold text-ink">{t("unconfirmedTitle")}</h1>
+          <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-muted">
+            {confirmation.kind === "unavailable" ? t("unavailableBody") : t("unconfirmedBody")}
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/contact" className="inline-flex min-h-[44px] items-center rounded-sm bg-action px-5 py-2.5 text-sm font-semibold text-action-fg transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("contactAgain")}</Link>
+            <Link href="/" className="inline-flex min-h-[44px] items-center rounded-sm border border-default px-5 py-2.5 text-sm font-semibold text-ink-2 transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("backHome")}</Link>
+          </div>
+        </div>
+      </Container>
+    );
   }
+  const { requestId, attachments } = confirmation;
 
   return (
     <Container className="py-12 sm:py-16">
@@ -50,14 +67,12 @@ export default async function ContactSuccessPage({ searchParams }: { searchParam
         <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
         <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-muted">{t("body")}</p>
 
-        {id ? (
-          <div className="mx-auto mt-6 inline-flex flex-col items-center rounded-md border border-default bg-surface px-6 py-4">
-            <span className="text-xs font-semibold text-muted">{t("requestId")}</span>
-            <span className="mt-1 font-mono text-lg font-bold text-ink">{id}</span>
-          </div>
-        ) : null}
+        <div className="mx-auto mt-6 inline-flex flex-col items-center rounded-md border border-default bg-surface px-6 py-4">
+          <span className="text-xs font-semibold text-muted">{t("requestId")}</span>
+          <span className="mt-1 font-mono text-lg font-bold text-ink">{requestId}</span>
+        </div>
 
-        {attachments && attachments.length > 0 ? (
+        {attachments.length > 0 ? (
           <div className="mx-auto mt-6 max-w-md rounded-md border border-default bg-surface p-5 text-left">
             <h2 className="flex items-center gap-2 text-sm font-bold text-ink">
               <Paperclip className="size-4 text-muted" aria-hidden /> {t("attachedTitle")}
@@ -87,7 +102,7 @@ export default async function ContactSuccessPage({ searchParams }: { searchParam
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/" className="inline-flex min-h-[44px] items-center rounded-sm bg-action px-5 py-2.5 text-sm font-semibold text-action-fg transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("backHome")}</Link>
-          {id ? <Link href={`/requests/${encodeURIComponent(id)}`} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-default px-5 py-2.5 text-sm font-semibold text-ink-2 transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("viewStatus")} <ArrowRight className="size-4" aria-hidden /></Link> : null}
+          {requestId ? <Link href={`/requests/${encodeURIComponent(requestId)}`} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-default px-5 py-2.5 text-sm font-semibold text-ink-2 transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("viewStatus")} <ArrowRight className="size-4" aria-hidden /></Link> : null}
         </div>
       </div>
     </Container>

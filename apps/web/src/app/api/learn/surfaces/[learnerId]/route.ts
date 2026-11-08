@@ -2,7 +2,7 @@ import { z } from "zod";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { parseJson } from "@/server/core/validate";
 import { getDb } from "@/server/db/client";
-import { getSurfaces, captureSurface } from "@/server/services/surfaces/service";
+import { getSurfaces, captureSurface, SurfaceTaskChangedError } from "@/server/services/surfaces/service";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -23,6 +23,8 @@ const Body = z.object({
     tickLabel: z.string().max(20).optional(),
     expr: z.string().max(200).optional(),
     chars: z.number().int().min(0).max(100_000).optional(),
+    taskId: z.string().max(80).optional(),
+    taskVersion: z.number().int().min(1).optional(),
   }).default({}),
 });
 
@@ -48,7 +50,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     if (parsed instanceof NextResponse) return parsed;
     const db = await getDb();
     const { learnerId } = await params;
-    const result = await captureSurface(db, auth.actor, learnerId, { surface: parsed.data.surface, payload: parsed.data.payload ?? {} });
+    let result;
+    try {
+      result = await captureSurface(db, auth.actor, learnerId, { surface: parsed.data.surface, payload: parsed.data.payload ?? {} });
+    } catch (e) {
+      if (e instanceof SurfaceTaskChangedError) return fail("SURFACE_TASK_CHANGED", "This task changed. Reload to get the current task.", 409);
+      throw e;
+    }
     if (!result) return fail("FORBIDDEN", "No access to this learner", 403);
     return ok(result);
   });

@@ -4553,6 +4553,104 @@
       "start": "Starten",
       "withdrawn": "Nichts fällig — deine Lehrkraft hat dies zurückgezogen",
       "nothingDue": "Nichts fällig"
+    },
+    "kindergarten": {
+      "roadmapLabel": "Lektionsschritte",
+      "stages": {
+        "learn": "Lernen",
+        "together": "Zusammen",
+        "check": "Prüfen",
+        "yourTurn": "Du bist dran",
+        "newPlace": "Woanders",
+        "showMe": "Zeig es mir"
+      },
+      "hearAgain": "Nochmal hören",
+      "readAloudHeld": "Hier liest du die Buchstaben selbst, darum lese ich es nicht vor.",
+      "helpMe": "Hilf mir",
+      "check": "Überprüfen",
+      "done": "Fertig",
+      "next": "Weiter",
+      "ready": "Ich bin bereit",
+      "finish": "Abschließen",
+      "undo": "Rückgängig",
+      "startOver": "Neu anfangen",
+      "touched": "{count} von {total} berührt",
+      "taskChanged": "Diese Frage hat sich geändert. Hier ist die neue.",
+      "submitFailed": "Das wurde nicht gesendet. Versuchen wir es nochmal.",
+      "retry": "Erneut versuchen",
+      "feedback": {
+        "celebrate": "Geschafft!",
+        "tryTogether": "Versuchen wir es nochmal zusammen.",
+        "keepGoing": "Gut versucht. Machen wir weiter.",
+        "teacherWillCheck": "Gut gemacht. Deine Lehrkraft schaut sich das an."
+      },
+      "voice": {
+        "tapInstead": "Gesprochene Antworten können auf diesem Gerät noch nicht gehört werden. Tippe deine Antwort an.",
+        "noTap": "Hier braucht es eine gesprochene Antwort, und dieses Gerät kann noch nicht zuhören. Wir überspringen sie erst einmal."
+      },
+      "complete": {
+        "title": "Du bist fertig!",
+        "onYourOwn": "Du hast {count} allein geschafft.",
+        "saving": "Deine Sterne werden gespeichert…",
+        "retrying": "Wird noch gespeichert. Wir versuchen es weiter.",
+        "saved": "Deine Sterne sind gespeichert.",
+        "next": "Nächstes Mal",
+        "home": "Zurück zu Heute",
+        "again": "Nochmal spielen"
+      },
+      "facilitator": {
+        "title": "Erwachsene Hilfe",
+        "question": "Was hat {name} gemacht?",
+        "save": "Speichern, was ich gesehen habe",
+        "saved": "Gespeichert.",
+        "unavailable": "Das kann hier noch nicht erfasst werden. Bitten Sie die Lehrkraft, es zu erfassen."
+      },
+      "ladder": {
+        "independent": "Allein geschafft",
+        "prompted": "Nach einem Hinweis geschafft",
+        "partner_assisted": "Zusammen gemacht, Hand über Hand",
+        "not_observed": "Keine Gelegenheit oder nicht mitgemacht"
+      },
+      "progress": {
+        "title": "Fortschritt im Kindergarten",
+        "skill": "Fähigkeit",
+        "status": "Stand",
+        "basis": "Grundlage",
+        "basisCounts": "{independent} allein, {supported} mit Hilfe",
+        "teacherChecked": "von der Lehrkraft geprüft",
+        "withHelpNote": "„Mit Hilfe“ heißt Hinweise oder gemeinsam. Es zeigt, was geübt werden kann, und zählt nicht als Bewertung.",
+        "empty": "Noch keine Kindergartenarbeit.",
+        "prekTitle": "Aus der Vorschule (was Erwachsene gesehen haben)",
+        "prekNote": "Beobachtungen von Erwachsenen, getrennt von der Kindergartenarbeit.",
+        "loadFailed": "Dieser Teil wurde nicht geladen."
+      },
+      "status": {
+        "not_started": "Nicht begonnen",
+        "emerging": "Beginnend",
+        "developing": "Im Aufbau",
+        "secure": "Sicher"
+      },
+      "tryAtHome": {
+        "title": "Zu Hause ausprobieren",
+        "tried": "Ausprobiert",
+        "notYet": "Noch nicht"
+      },
+      "review": {
+        "title": "Arbeit prüfen",
+        "answer": "Antwort: {answer}",
+        "trace": "Berührungen: {touches} bei {objects} Objekten",
+        "confirm": "Bestätigen",
+        "anotherLook": "Nochmal ansehen",
+        "alreadyChecked": "Bereits von {name} geprüft. Nichts wurde doppelt gespeichert.",
+        "waiting": "{count} offen"
+      },
+      "drawUnavailable": "Zeichnen ist auf diesem Bildschirm noch nicht bereit.",
+      "prekStatus": {
+        "not_measured": "Noch nicht erfasst",
+        "emerging": "Beginnend",
+        "observed_independent": "Allein beobachtet"
+      },
+      "skip": "Erst einmal überspringen"
     }
   },
   "parent": {
@@ -20832,7 +20930,9 @@
             "active": "Jetzt",
             "upcoming": "Als Nächstes"
           }
-        }
+        },
+        "readAloudConstruct": "Diese Frage prüft, ob du die Buchstaben selbst liest, deshalb wird sie nicht vorgelesen. Ein Helfer darf zeigen, wo du schauen sollst, aber die Laute nicht sagen.",
+        "speechCaptureUnavailable": "Laut gesagte Antworten werden in diesem Check noch nicht aufgenommen. Tippe deine Wahl an oder lass einen Helfer die Antwort antippen, die du wählst – das zählt genauso."
       },
       "accessScope": {
         "title": "Ihr Zugriff",
@@ -30670,7 +30770,13 @@
         "revoked": "Nicht mehr geteilt"
       },
       "revoke": "Widerrufen",
-      "backToWork": "Zurück zu Meine Arbeit"
+      "backToWork": "Zurück zu Meine Arbeit",
+      "cardSaveConflict": "Deine Karte wurde nicht gespeichert, weil sie woanders geändert wurde. Deine Worte sind noch da – prüfe sie und speichere erneut.",
+      "cardSavedRefreshFailed": "Deine Karte wurde gespeichert, aber wir konnten die neueste Fassung nicht anzeigen. Versuche es erneut, um sie zu aktualisieren.",
+      "revokeFailed": "Das Teilen konnte noch nicht beendet werden. Versuche es erneut.",
+      "loadUnavailable": "Ziele und deine Unterstützungskarte sind gerade nicht verfügbar.",
+      "loadDenied": "Du hast keine Berechtigung, diese Ziele und diese Unterstützungskarte zu öffnen.",
+      "loadFailed": "Wir konnten deine Ziele und deine Unterstützungskarte nicht laden. Deine Arbeit ist weiterhin gespeichert."
     },
     "entryPoints": {
       "helpChildLearn": "Mein Kind beim Lernen unterstützen",
