@@ -1,7 +1,7 @@
 import { FastifyInstance } from "fastify";
-import { and, desc, eq, isNull } from "drizzle-orm";
-import { consentRecords } from "@aivo/db";
-import { authenticateRequest } from "../auth.js";
+import { and, desc, eq, isNull, or } from "drizzle-orm";
+import { consentRecords, learners } from "@aivo/db";
+import { authenticateRequest, isUuid, verifyParentOwnership } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 
 /**
@@ -15,9 +15,27 @@ import { emitFamilyAudit } from "../lib/audit.js";
  * fresh non-revoked row for the (parent, type, learner) tuple; a
  * "revoke" stamps `revokedAt` on the active rows. The current grant
  * state for a type is "most recent row is non-revoked".
+ *
+ * Writes are PARENT-only, the `consentType` must be on the allowlist, and a
+ * `learnerId` (the child's users.id, which `child_id` references; a
+ * learners.id is also resolved) must name a learner the caller owns in the
+ * caller's tenant. school admin consent-gap reads count these rows, so an
+ * unowned write would forge consent for another family's child.
  */
 
 const CONSENT_VERSION = "1.0";
+
+export const FAMILY_CONSENT_TYPES: ReadonlySet<string> = new Set([
+  "child_data_collection",
+  "ai_personalization",
+  "research_participation",
+  "model_training",
+  "service_improvement",
+  "speech_capture",
+  "communication",
+  "MEDIA_RELEASE",
+  "COPPA_PARENTAL",
+]);
 
 interface ConsentBody {
   consentType?: string;
@@ -57,12 +75,38 @@ export async function registerConsentRoutes(app: FastifyInstance) {
   app.post("/api/family/consent", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
+    if (claims.role !== "PARENT") {
+      return reply.code(403).send({ error: "Only parents can record consent" });
+    }
     const body = (request.body as ConsentBody) || {};
-    const consentType = (body.consentType ?? "").trim();
+    const consentType = typeof body.consentType === "string" ? body.consentType.trim() : "";
     if (!consentType) {
       return reply.code(400).send({ error: "consentType required" });
     }
-    const childId = body.learnerId ?? null;
+    if (!FAMILY_CONSENT_TYPES.has(consentType)) {
+      return reply.code(400).send({ error: "unsupported consentType" });
+    }
+    let childId: string | null = null;
+    if (body.learnerId !== undefined && body.learnerId !== null) {
+      if (!isUuid(body.learnerId)) {
+        return reply.code(400).send({ error: "learnerId must be a UUID" });
+      }
+      const [learner] = await db
+        .select({ id: learners.id, userId: learners.userId, tenantId: learners.tenantId })
+        .from(learners)
+        .where(or(eq(learners.userId, body.learnerId), eq(learners.id, body.learnerId)))
+        .limit(1);
+      const sameTenant = !learner || !isUuid(claims.tenantId) || learner.tenantId === claims.tenantId;
+      if (
+        !learner ||
+        !learner.userId ||
+        !sameTenant ||
+        !(await verifyParentOwnership(db, claims.tenantId, claims.sub, learner.id))
+      ) {
+        return reply.code(403).send({ error: "Learner does not belong to this parent" });
+      }
+      childId = learner.userId;
+    }
 
     // Revoke any currently-active rows for this (parent, type, learner).
     const activeWhere = and(

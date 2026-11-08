@@ -181,7 +181,13 @@ export function registerSchoolActionRoutes(app: FastifyInstance, db: any): void 
         const [active] = await db
           .select({ id: consentRecords.id })
           .from(consentRecords)
-          .where(and(eq(consentRecords.childId, learner.userId), isNull(consentRecords.revokedAt)))
+          .where(
+            and(
+              eq(consentRecords.childId, learner.userId),
+              eq(consentRecords.parentId, learner.parentId),
+              isNull(consentRecords.revokedAt),
+            ),
+          )
           .limit(1);
         if (active) return reply.code(409).send({ error: "consent_already_active" });
       }

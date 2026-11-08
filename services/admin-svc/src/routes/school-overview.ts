@@ -571,6 +571,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
                 .where(
                   and(
                     eq(consentRecords.childId, learners.userId),
+                    eq(consentRecords.parentId, learners.parentId),
                     isNull(consentRecords.revokedAt),
                   ),
                 ),
@@ -591,7 +592,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .from(consentRecords)
               .innerJoin(users, eq(consentRecords.childId, users.id))
               .innerJoin(learners, eq(learners.userId, users.id))
-              .where(campusLearnerFilter(ctx))
+              .where(and(campusLearnerFilter(ctx), eq(consentRecords.parentId, learners.parentId)))
               .orderBy(desc(consentRecords.grantedAt))
               .limit(CONSENT_ROW_LIMIT),
             // Consent GAPS (redesign follow-up): real unbounded COUNT of
