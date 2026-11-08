@@ -112,6 +112,43 @@ async function requireAdmin(req: any, reply: any) {
   }
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Whether `caller` may act on `userId`'s notification data. The user
+ * themself and PLATFORM_ADMIN always may; DISTRICT_ADMIN only when the target
+ * belongs to the caller's tenant (a tenantless admin matches nobody, since
+ * null === null is not scope). Sends 403/404 and returns false otherwise.
+ */
+async function authorizeUserScope(db: any, caller: any, userId: string, reply: any, deniedError: string): Promise<boolean> {
+  if (caller?.sub && caller.sub === userId) return true;
+  if (caller?.role === "PLATFORM_ADMIN") return true;
+  if (caller?.role !== "DISTRICT_ADMIN" || !caller?.tenantId) {
+    reply.code(403).send({ error: deniedError });
+    return false;
+  }
+  if (typeof userId !== "string" || !UUID_RE.test(userId)) {
+    reply.code(404).send({ error: "User not found" });
+    return false;
+  }
+  const { users } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const [target] = await db
+    .select({ tenantId: users.tenantId })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+  if (!target) {
+    reply.code(404).send({ error: "User not found" });
+    return false;
+  }
+  if (target.tenantId !== caller.tenantId) {
+    reply.code(403).send({ error: deniedError });
+    return false;
+  }
+  return true;
+}
+
 type RelayCaller =
   | { kind: "internal" }
   | { kind: "platform_admin"; sub: string; tenantId: string | null };
@@ -573,24 +610,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       const caller = (request as any).user;
       if (!(await relayRateLimit(db, "comms:push", `user:${caller?.sub ?? "unknown"}`, PUSH_RATE, reply))) return reply;
 
-      // Cross-tenant scope check: DISTRICT_ADMIN may only push to users
-      // within their own tenant; PLATFORM_ADMIN may target any tenant. A
-      // tenantless district admin matches nobody (null === null is not scope).
-      if (caller?.role !== "PLATFORM_ADMIN") {
-        const { users } = await import("@aivo/db");
-        const { eq } = await import("drizzle-orm");
-        const [target] = await db
-          .select({ tenantId: users.tenantId })
-          .from(users)
-          .where(eq(users.id, userId))
-          .limit(1);
-        if (!target) {
-          return reply.code(404).send({ error: "User not found" });
-        }
-        if (!caller?.tenantId || target.tenantId !== caller.tenantId) {
-          return reply.code(403).send({ error: "Cross-tenant push not allowed" });
-        }
-      }
+      if (!(await authorizeUserScope(db, caller, userId, reply, "Cross-tenant push not allowed"))) return reply;
 
       // Resolve the user's registered devices, fan out via the push-router,
       // and prune any tokens the provider reports as invalid. Previously this
@@ -667,9 +687,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { userId } = request.params as any;
       const user = (request as any).user;
-      if (user.sub !== userId && !["PLATFORM_ADMIN", "DISTRICT_ADMIN"].includes(user.role)) {
-        return reply.status(403).send({ error: "Access denied" });
-      }
+      if (!(await authorizeUserScope(db, user, userId, reply, "Access denied"))) return reply;
       const { parentNotificationPreferences } = await import("@aivo/db");
       const { eq } = await import("drizzle-orm");
       const [row] = await db
@@ -704,9 +722,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { userId } = request.params as any;
       const user = (request as any).user;
-      if (user.sub !== userId && !["PLATFORM_ADMIN", "DISTRICT_ADMIN"].includes(user.role)) {
-        return reply.status(403).send({ error: "Access denied" });
-      }
+      if (!(await authorizeUserScope(db, user, userId, reply, "Access denied"))) return reply;
       const prefs = (request.body as any) ?? {};
       if (!validNotificationPreferences(prefs)) return reply.code(400).send({ error: "Invalid notification preferences", code: "notification_preferences_invalid" });
       const { parentNotificationPreferences } = await import("@aivo/db");
@@ -1343,9 +1359,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const user = (request as any).user;
       const { userId } = request.params as { userId: string };
-      if (user.sub !== userId && !["PLATFORM_ADMIN", "DISTRICT_ADMIN"].includes(user.role)) {
-        return reply.status(403).send({ error: "Forbidden" });
-      }
+      if (!(await authorizeUserScope(db, user, userId, reply, "Forbidden"))) return reply;
       const { parentInAppNotifications } = await import("@aivo/db");
       const { desc, eq } = await import("drizzle-orm");
       const rows = await db
