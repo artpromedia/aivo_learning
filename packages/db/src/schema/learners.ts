@@ -148,6 +148,22 @@ export const learnerAccessibilityPrefs = pgTable("learner_accessibility_prefs", 
     .primaryKey(),
   prefs: jsonb("prefs").notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  /**
+   * Optimistic-concurrency version (migration 0393, audit B14). Every writer
+   * bumps it; the baseline access-preferences PUT requires the caller to echo
+   * the version it read and answers 409 stale_version otherwise.
+   */
+  version: integer("version").notNull().default(1),
+  /**
+   * The learner's pre-run baseline access check (migration 0393).
+   * PRESENTATION ONLY — ADR 0009 Rule A: never a theta or score input.
+   * `touch | keyboard | speech | partner | aac`; `always | onRequest | off`.
+   * NULL = no choice recorded (never a default pretending to be one).
+   */
+  baselineResponseMode: varchar("baseline_response_mode", { length: 20 }),
+  baselineReadAloud: varchar("baseline_read_aloud", { length: 20 }),
+  baselineAccessUpdatedBy: uuid("baseline_access_updated_by"),
+  baselineAccessUpdatedAt: timestamp("baseline_access_updated_at"),
 });
 
 export const iepDocuments = pgTable("iep_documents", {

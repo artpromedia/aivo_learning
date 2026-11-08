@@ -51,6 +51,7 @@ import { registerBaselinePolicyExceptionRoutes } from "./routes/baseline-policy-
 import { verifyAssessmentScorecardBoot } from "./services/baseline-item-mode.js";
 import { registerSensoryProfileRoutes } from "./routes/sensory-profile.js";
 import { registerAccessibilityPreferencesRoutes } from "./routes/accessibility-preferences.js";
+import { registerBaselineAccessModeRoutes } from "./routes/baseline-access-modes.js";
 
 const logger = createLogger("assessment-svc");
 const PORT = parseInt(process.env.PORT || process.env.ASSESSMENT_PORT || "3012", 10);
@@ -168,6 +169,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   await registerBaselinePolicyExceptionRoutes(app);
   await registerSensoryProfileRoutes(app);
   await registerAccessibilityPreferencesRoutes(app);
+  await registerBaselineAccessModeRoutes(app);
 
   // Outbox observability: backlog depth + oldest undelivered age. Internal
   // surface — requires the service token when one is configured.

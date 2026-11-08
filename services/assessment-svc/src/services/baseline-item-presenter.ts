@@ -185,6 +185,48 @@ export function hashPayload(payload: unknown): string {
   return `sha256:${sha256Hex(canonicalJson(payload))}`;
 }
 
+/** Marker a served item carries when its construct refuses read-aloud (B14). */
+export const READ_ALOUD_SUPPRESSED_CONSTRUCT = "construct_restricted" as const;
+
+/**
+ * B14 — construct restriction on read-aloud. When the run would read items
+ * aloud (the learner asked, or adult evidence requires it) but the item's
+ * construct refuses it (a decoding item read aloud no longer measures
+ * decoding), the SERVED payload says so explicitly:
+ * `readAloudSuppressed: "construct_restricted"` + `readAloudConstruct`.
+ * The client must not read the item aloud, and the frozen provenance row
+ * records the suppression (`accessibilityResult.readAloudSuppressed`) so
+ * nobody later reads the session as "read-aloud throughout". The payload
+ * hash is recomputed over the marked payload, so freeze/verify/resume stay
+ * consistent. Presentation only — the item, its key and theta are untouched.
+ */
+export function applyReadAloudSuppression(
+  serving: PreparedServing,
+  input: { readAloudRequested: boolean; refuses: (construct: string | undefined) => boolean },
+): PreparedServing {
+  if (!input.readAloudRequested) return serving;
+  const construct = typeof serving.payload.area === "string" ? (serving.payload.area as string) : undefined;
+  if (!input.refuses(construct)) return serving;
+  const payload = {
+    ...serving.payload,
+    readAloudSuppressed: READ_ALOUD_SUPPRESSED_CONSTRUCT,
+    readAloudConstruct: construct,
+  };
+  return {
+    ...serving,
+    payload,
+    payloadHash: hashPayload(payload),
+    gates: {
+      ...serving.gates,
+      accessibilityResult: {
+        ...serving.gates.accessibilityResult,
+        readAloudSuppressed: READ_ALOUD_SUPPRESSED_CONSTRUCT,
+        readAloudConstruct: construct,
+      },
+    },
+  };
+}
+
 /** `sha256:<hex>` over the blueprint's correct-response specification. */
 export function computeAnswerSpecHash(item: ScoredBankItem): string {
   return `sha256:${sha256Hex(
