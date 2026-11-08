@@ -1,7 +1,10 @@
 /**
- * PreK observation evidence (migration 0390; audit item B07).
+ * PreK observation evidence (migration 0390; audit item B07) — and, since
+ * migration 0394 (K6), KINDERGARTEN facilitator observations on the same
+ * ladder, kept apart by `grade_band`.
  *
- * One row per OBSERVATION of one `k12w5-prek-<subject>` graph skill on the
+ * One row per OBSERVATION of one `k12w5-prek-<subject>` graph skill (PRE_K
+ * rows) or one gradeBand-"K" skill of a kindergarten graph (K rows) on the
  * shared four-state observation ladder (`PREK_OBSERVATION_LEVELS` in
  * @aivo/skill-graphs): independent | prompted | partner_assisted |
  * not_observed. Only `independent` is a demonstrated skill; `prompted` and
@@ -13,7 +16,9 @@
  * learner, a TEACHER or THERAPIST with a live relationship, platform) and the
  * internal intake learning-svc's first-lesson probes deliver to. Nothing here
  * is a theta, a percentile, a grade equivalent or a clinical finding, and
- * the `baseline:<subject>` mastery anchors are untouched.
+ * the `baseline:<subject>` mastery anchors are untouched. K rows are
+ * adult-reported, informational evidence: they never write the learner's
+ * curriculum alignment.
  */
 import { index, pgTable, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 
@@ -28,7 +33,8 @@ export const PREK_OBSERVER_ROLES = [
 export type PrekObserverRole = (typeof PREK_OBSERVER_ROLES)[number];
 
 /**
- * Where the evidence came from. `adult_observation` and `play_discovery` are
+ * Where the evidence came from. `adult_observation`, `play_discovery` and
+ * `facilitator_observation` (the K stage's PRE_SYMBOLIC step, K6) are
  * adult-reported (an adult watched and recorded); `first_lesson_probe` is the
  * learner's own performance on a lesson step the server graded. Consumers
  * keep them apart — adult-reported evidence is never relabelled as
@@ -38,8 +44,13 @@ export const PREK_OBSERVATION_SOURCES = [
   "adult_observation",
   "first_lesson_probe",
   "play_discovery",
+  "facilitator_observation",
 ] as const;
 export type PrekObservationSource = (typeof PREK_OBSERVATION_SOURCES)[number];
+
+/** The grade band a row belongs to; statuses are derived per band (K6). */
+export const OBSERVATION_GRADE_BANDS = ["PRE_K", "K"] as const;
+export type ObservationGradeBand = (typeof OBSERVATION_GRADE_BANDS)[number];
 
 /** Bounds enforced by the service AND the column widths. */
 export const PREK_OBSERVATION_NOTE_MAX = 280;
@@ -51,12 +62,14 @@ export const prekObservationEvidence = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     tenantId: uuid("tenant_id").notNull(),
     learnerId: uuid("learner_id").notNull(),
-    /** `k12w5-prek-<subject>` — the draft PreK graph the skill belongs to. */
+    /** `k12w5-prek-<subject>` (PRE_K rows) or a kindergarten graph id (K rows, 0394). */
     graphId: varchar("graph_id", { length: 64 }).notNull(),
-    /** `aivo.<subject>.prek.<slug>` — validated against @aivo/skill-graphs. */
+    /** The skill id — validated against @aivo/skill-graphs. */
     skillId: varchar("skill_id", { length: 160 }).notNull(),
-    /** PreK universe subject token (graph id suffix), e.g. "math", "social-studies". */
+    /** Universe subject token, e.g. "math", "social-studies" (PreK graph id suffix; K graph subject mapped). */
     subject: varchar("subject", { length: 48 }).notNull(),
+    /** PRE_K | K — the band the row's status derivation belongs to (0394; default PRE_K). */
+    gradeBand: varchar("grade_band", { length: 8 }).notNull().default("PRE_K"),
     subDomain: varchar("sub_domain", { length: 96 }),
     /** independent | prompted | partner_assisted | not_observed. */
     level: varchar("level", { length: 24 }).notNull(),
@@ -65,7 +78,7 @@ export const prekObservationEvidence = pgTable(
     observerRole: varchar("observer_role", { length: 32 }).notNull(),
     /** Null for `system_probe`. */
     observerUserId: uuid("observer_user_id"),
-    /** adult_observation | first_lesson_probe | play_discovery. */
+    /** adult_observation | first_lesson_probe | play_discovery | facilitator_observation. */
     source: varchar("source", { length: 32 }).notNull(),
     /** Lesson session id or other occasion reference. */
     sessionRef: varchar("session_ref", { length: 128 }),
@@ -87,6 +100,12 @@ export const prekObservationEvidence = pgTable(
     ),
     learnerSubjectIdx: index("idx_prek_observation_evidence_learner_subject").on(
       t.learnerId,
+      t.subject,
+      t.observedAt,
+    ),
+    learnerBandSubjectIdx: index("idx_prek_observation_evidence_learner_band_subject").on(
+      t.learnerId,
+      t.gradeBand,
       t.subject,
       t.observedAt,
     ),

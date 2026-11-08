@@ -2234,6 +2234,35 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         { basis?: string; standardError?: number | null; independentCount?: number; supportedCount?: number }
       >;
       const gradeBand = typeof alignment.grade_band === "string" ? alignment.grade_band : learner.gradeLevel ?? null;
+      // K1 (additive): the band the learner was MEASURED at — the PreK interim
+      // writes PRE_K here while serving K — plus the per-subject status map,
+      // the PreK → grade transition record and the placement's source.
+      const measuredBand =
+        typeof alignment.measured_band_extended === "string"
+          ? alignment.measured_band_extended
+          : typeof alignment.delivery_level === "string"
+            ? alignment.delivery_level
+            : gradeBand;
+      const transition =
+        alignment.prek_transition && typeof alignment.prek_transition === "object"
+          ? (alignment.prek_transition as Record<string, unknown>)
+          : null;
+      const transitionedFromPreK =
+        transition && typeof transition.at === "string"
+          ? {
+              at: transition.at,
+              prekObservationStatuses:
+                transition.prek_observation_statuses && typeof transition.prek_observation_statuses === "object"
+                  ? (transition.prek_observation_statuses as Record<string, string>)
+                  : {},
+            }
+          : null;
+      const placementSource =
+        typeof alignment.delivery_level_source === "string" ? alignment.delivery_level_source : null;
+      const deliveryLevelsStatus: Record<string, string> = {};
+      for (const [key, value] of Object.entries(statuses)) {
+        if (typeof value === "string") deliveryLevelsStatus[key] = value;
+      }
 
       const tutorFor = (key: string): string | null => {
         for (const [slug, subjects] of Object.entries(TUTOR_SUBJECTS)) {
@@ -2294,6 +2323,11 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           ? new Date(profileRow.baselineCompletedAt as unknown as string | Date).toISOString()
           : null,
         placements,
+        // K1 additive fields.
+        measuredBand,
+        deliveryLevelsStatus,
+        transitionedFromPreK,
+        placementSource,
       });
     },
   );

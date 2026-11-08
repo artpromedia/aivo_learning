@@ -1,13 +1,20 @@
 /**
  * PreK observation evidence — catalogue, validation, recording and the
- * honest per-subject status derivation (audit item B07; K12-5 ladder).
+ * honest per-subject status derivation (audit item B07; K12-5 ladder) —
+ * and, since K6, the KINDERGARTEN facilitator observations recorded on the
+ * same ladder and kept apart by grade band.
  *
  * What this module makes true:
  *
  *   - Every recorded observation names a skill of a `k12w5-prek-<subject>`
- *     graph (validated against @aivo/skill-graphs — never a free-text skill),
- *     one level of the shared four-state ladder, its source (adult-reported
- *     vs the learner's own lesson performance) and its observer.
+ *     graph (PRE_K rows) or a gradeBand-"K" skill of one of the kindergarten
+ *     graphs in `K_OBSERVATION_GRAPH_IDS` (K rows) — validated against
+ *     @aivo/skill-graphs, never a free-text skill — one level of the shared
+ *     four-state ladder, its source (adult-reported vs the learner's own
+ *     lesson performance), its observer and its `grade_band`.
+ *   - Statuses are derived PER GRADE BAND: K rows never mix with PreK rows,
+ *     and K rows never write the learner's curriculum alignment (they are
+ *     adult-reported, informational evidence for the K progress surface).
  *   - A PreK subject's status is DERIVED from that evidence by the pure
  *     `derivePrekSubjectStatus`: `not_measured` (no performance evidence at
  *     all), `emerging` (some evidence but not yet independent on enough
@@ -26,12 +33,14 @@ import {
   PREK_OBSERVATION_LEVELS,
   type PreKObservationLevel,
   type Skill,
+  type Subject as GraphSubject,
 } from "@aivo/skill-graphs";
 import {
   learners,
   prekObservationEvidence,
   PREK_OBSERVATION_CUE_MAX,
   PREK_OBSERVATION_NOTE_MAX,
+  type ObservationGradeBand,
   type PrekObservationEvidenceRow,
   type PrekObservationSource,
   type PrekObserverRole,
@@ -39,18 +48,77 @@ import {
 import { parseGrade, PREK_GRADE } from "./baseline-bank-readiness.js";
 
 export { PREK_OBSERVATION_LEVELS };
-export type { PreKObservationLevel };
+export type { PreKObservationLevel, ObservationGradeBand };
 
 /** Every PreK graph the K12-5 repair authored is `k12w5-prek-<subject>`. */
 export const PREK_GRAPH_ID_PREFIX = "k12w5-prek-";
 
+/** The band every pre-K6 row, fact and caller belongs to. */
+export const DEFAULT_OBSERVATION_GRADE_BAND: ObservationGradeBand = "PRE_K";
+
+/**
+ * K6: the kindergarten graphs whose gradeBand-"K" skills are facilitator
+ * observation protocols. Pinned here AND in the DB CHECK
+ * `chk_prek_observation_graph` (migration 0394) — change both together.
+ */
+export const K_OBSERVATION_GRAPH_IDS = [
+  "ccss-math-k",
+  "ccss-ela-k",
+  "ccss-writing-k-8",
+  "ngss-k2-physical-science",
+  "casel-sel-k2",
+  "c3-social-studies-k2",
+  "csta-coding-k2",
+  "k12w1-math-k-8",
+  "k12w1-reading-k-8",
+  "k12w1-writing-k-8",
+  "k12w1-science-k-8",
+  "k12w1-social-studies-k-8",
+  "k12w1-sel-k-8",
+  "k12w2-coding-k-8",
+  "k12w2-speech-k-8",
+  "k12w2-geography-k-8",
+  "k12w2-music-k-8",
+  "k12w2-physical-education-k-8",
+  "k12w2-world-languages-k-8",
+  "k12w2-engineering-k-8",
+  "k12w2-executive-function-k-8",
+  "k12w2-life-k-8",
+  "k12w2-art-k-8",
+] as const;
+
+/**
+ * K6: graph `subject` → universe subject key (the token a K row's `subject`
+ * carries; the same vocabulary as the PreK graph id suffixes).
+ */
+export const K_GRAPH_SUBJECT_KEYS: Readonly<Record<GraphSubject, string>> = {
+  math: "math",
+  ela: "reading",
+  writing: "writing",
+  science: "science",
+  social_studies: "social-studies",
+  sel: "social",
+  coding: "coding",
+  speech: "speech",
+  geography: "geography",
+  music: "music",
+  pe_health: "physical-education",
+  world_languages: "world-languages",
+  stem_engineering: "engineering",
+  executive_function: "executive-function",
+  life_skills: "life",
+  creative_arts: "art",
+};
+
 /* ───────────────────────── protocol catalogue ───────────────────────── */
 
-/** One PreK skill as an OBSERVATION PROTOCOL: what to watch for and the permitted cue. */
+/** One skill as an OBSERVATION PROTOCOL: what to watch for and the permitted cue. */
 export interface PrekProtocol {
   skillId: string;
   graphId: string;
-  /** PreK universe subject token — the graph id suffix (e.g. "math", "social-studies"). */
+  /** PRE_K for a `k12w5-prek-*` skill; K for a kindergarten graph's K skill (K6). */
+  gradeBand: ObservationGradeBand;
+  /** Universe subject token (e.g. "math", "social-studies"): the PreK graph id suffix, or the K graph subject mapped. */
   subject: string;
   /** The graph's Subject enum value (e.g. "ela" for "reading"). */
   graphSubject: string;
@@ -62,60 +130,120 @@ export interface PrekProtocol {
   prerequisites: string[];
 }
 
-let catalogue: Map<string, PrekProtocol> | null = null;
-let bySubject: Map<string, PrekProtocol[]> | null = null;
+interface BandCatalogue {
+  bySkill: Map<string, PrekProtocol>;
+  bySubject: Map<string, PrekProtocol[]>;
+}
+
+let catalogues: Map<ObservationGradeBand, BandCatalogue> | null = null;
+
+function toProtocol(skill: Skill, graphId: string, gradeBand: ObservationGradeBand, subject: string): PrekProtocol {
+  return {
+    skillId: skill.id,
+    graphId,
+    gradeBand,
+    subject,
+    graphSubject: skill.subject,
+    subDomain: skill.subDomain ?? null,
+    title: skill.title,
+    description: skill.description,
+    evidenceStatements: [...(skill.evidenceStatements ?? [])],
+    entryPoint: skill.entryPoint === true,
+    prerequisites: [...skill.prerequisites],
+  };
+}
 
 function buildCatalogue(): void {
-  const map = new Map<string, PrekProtocol>();
-  const subjectMap = new Map<string, PrekProtocol[]>();
+  const built = new Map<ObservationGradeBand, BandCatalogue>([
+    ["PRE_K", { bySkill: new Map(), bySubject: new Map() }],
+    ["K", { bySkill: new Map(), bySubject: new Map() }],
+  ]);
+  const add = (band: ObservationGradeBand, protocol: PrekProtocol) => {
+    const target = built.get(band)!;
+    // First graph in registration order wins a duplicate id (none exist today).
+    if (target.bySkill.has(protocol.skillId)) return;
+    target.bySkill.set(protocol.skillId, protocol);
+    const list = target.bySubject.get(protocol.subject) ?? [];
+    list.push(protocol);
+    target.bySubject.set(protocol.subject, list);
+  };
+  const kGraphIds = new Set<string>(K_OBSERVATION_GRAPH_IDS);
   for (const graph of SEED_GRAPHS) {
-    if (!graph.id.startsWith(PREK_GRAPH_ID_PREFIX)) continue;
-    const subject = graph.id.slice(PREK_GRAPH_ID_PREFIX.length);
-    for (const skill of graph.skills as readonly Skill[]) {
-      const protocol: PrekProtocol = {
-        skillId: skill.id,
-        graphId: graph.id,
-        subject,
-        graphSubject: skill.subject,
-        subDomain: skill.subDomain ?? null,
-        title: skill.title,
-        description: skill.description,
-        evidenceStatements: [...(skill.evidenceStatements ?? [])],
-        entryPoint: skill.entryPoint === true,
-        prerequisites: [...skill.prerequisites],
-      };
-      map.set(skill.id, protocol);
-      const list = subjectMap.get(subject) ?? [];
-      list.push(protocol);
-      subjectMap.set(subject, list);
+    if (graph.id.startsWith(PREK_GRAPH_ID_PREFIX)) {
+      // PreK: every skill of the graph; the subject is the graph id suffix.
+      const subject = graph.id.slice(PREK_GRAPH_ID_PREFIX.length);
+      for (const skill of graph.skills as readonly Skill[]) add("PRE_K", toProtocol(skill, graph.id, "PRE_K", subject));
+      continue;
+    }
+    if (kGraphIds.has(graph.id)) {
+      // K6: only the gradeBand-"K" skills; the subject is the universe key of the graph subject.
+      const subject = K_GRAPH_SUBJECT_KEYS[graph.subject] ?? graph.subject;
+      for (const skill of graph.skills as readonly Skill[]) {
+        if (skill.gradeBand !== "K") continue;
+        add("K", toProtocol(skill, graph.id, "K", subject));
+      }
     }
   }
-  catalogue = map;
-  bySubject = subjectMap;
+  catalogues = built;
+}
+
+function bandCatalogue(gradeBand: ObservationGradeBand): BandCatalogue {
+  if (!catalogues) buildCatalogue();
+  return catalogues!.get(gradeBand)!;
+}
+
+/** Every observation protocol of one grade band, keyed by skill id (built once). */
+export function observationProtocolCatalogue(
+  gradeBand: ObservationGradeBand = DEFAULT_OBSERVATION_GRADE_BAND,
+): ReadonlyMap<string, PrekProtocol> {
+  return bandCatalogue(gradeBand).bySkill;
 }
 
 /** Every PreK observation protocol, keyed by skill id (built once). */
 export function prekProtocolCatalogue(): ReadonlyMap<string, PrekProtocol> {
-  if (!catalogue) buildCatalogue();
-  return catalogue!;
+  return observationProtocolCatalogue("PRE_K");
+}
+
+/** The protocol for a skill id IN ONE GRADE BAND, or null (a K skill is never a PreK protocol and vice versa). */
+export function resolveObservationProtocol(
+  skillId: unknown,
+  gradeBand: ObservationGradeBand = DEFAULT_OBSERVATION_GRADE_BAND,
+): PrekProtocol | null {
+  if (typeof skillId !== "string" || skillId.length === 0) return null;
+  return bandCatalogue(gradeBand).bySkill.get(skillId) ?? null;
 }
 
 /** The protocol for a skill id, or null when it is not a `k12w5-prek-*` skill. */
 export function resolvePrekProtocol(skillId: unknown): PrekProtocol | null {
-  if (typeof skillId !== "string" || skillId.length === 0) return null;
-  return prekProtocolCatalogue().get(skillId) ?? null;
+  return resolveObservationProtocol(skillId, "PRE_K");
+}
+
+/** Universe subject tokens that have protocols in one grade band, sorted. */
+export function observationSubjects(gradeBand: ObservationGradeBand = DEFAULT_OBSERVATION_GRADE_BAND): string[] {
+  return [...bandCatalogue(gradeBand).bySubject.keys()].sort();
 }
 
 /** PreK universe subject tokens that have a graph, sorted. */
 export function prekSubjects(): string[] {
-  if (!bySubject) buildCatalogue();
-  return [...bySubject!.keys()].sort();
+  return observationSubjects("PRE_K");
 }
 
-/** Protocols of one subject in graph (authoring) order. */
+/** Protocols of one subject in one grade band, in graph (authoring) order. */
+export function observationProtocolsForSubject(
+  subject: string,
+  gradeBand: ObservationGradeBand = DEFAULT_OBSERVATION_GRADE_BAND,
+): readonly PrekProtocol[] {
+  return bandCatalogue(gradeBand).bySubject.get(subject) ?? [];
+}
+
+/** PreK protocols of one subject in graph (authoring) order. */
 export function prekProtocolsForSubject(subject: string): readonly PrekProtocol[] {
-  if (!bySubject) buildCatalogue();
-  return bySubject!.get(subject) ?? [];
+  return observationProtocolsForSubject(subject, "PRE_K");
+}
+
+/** The grade band a row or fact belongs to; anything recorded before 0394 is PreK. */
+export function observationGradeBandOf(value: { gradeBand?: string | null } | null | undefined): ObservationGradeBand {
+  return value?.gradeBand === "K" ? "K" : "PRE_K";
 }
 
 /* ───────────────────────── derivation ───────────────────────── */
@@ -151,6 +279,8 @@ export interface PrekObservationFact {
   observedAt: Date | string;
   sessionRef?: string | null;
   source?: PrekObservationSource | string;
+  /** PRE_K when absent (every fact before K6). A fact of another band is never counted. */
+  gradeBand?: ObservationGradeBand | string | null;
 }
 
 /**
@@ -166,6 +296,8 @@ export function occasionKeyOf(fact: Pick<PrekObservationFact, "sessionRef" | "ob
 
 export interface PrekSubjectDerivation {
   subject: string;
+  /** The band the facts and the protocol count belong to (K6). */
+  gradeBand: ObservationGradeBand;
   status: PrekSubjectStatus;
   /** Distinct skills with at least one `independent` observation. */
   independentSkillIds: string[];
@@ -205,12 +337,15 @@ const LEVEL_RANK: Record<PreKObservationLevel, number> = {
 export function derivePrekSubjectStatus(
   subject: string,
   facts: readonly PrekObservationFact[],
+  gradeBand: ObservationGradeBand = DEFAULT_OBSERVATION_GRADE_BAND,
 ): PrekSubjectDerivation {
   const best = new Map<string, PreKObservationLevel>();
   const independentOccasions = new Set<string>();
   let observationCount = 0;
   for (const fact of facts) {
     if (fact.subject !== subject) continue;
+    // K6: a K fact never moves a PreK status and vice versa.
+    if (observationGradeBandOf(fact) !== gradeBand) continue;
     if (!(PREK_OBSERVATION_LEVELS as readonly string[]).includes(fact.level)) continue;
     observationCount += 1;
     const prev = best.get(fact.skillId);
@@ -232,7 +367,7 @@ export function derivePrekSubjectStatus(
   partnerAssistedSkillIds.sort();
   notObservedOnlySkillIds.sort();
 
-  const protocols = prekProtocolsForSubject(subject);
+  const protocols = observationProtocolsForSubject(subject, gradeBand);
   const performed = new Set([...independentSkillIds, ...promptedSkillIds, ...partnerAssistedSkillIds]);
   const unobservedSkillIds = protocols.map((p) => p.skillId).filter((id) => !performed.has(id));
 
@@ -247,6 +382,7 @@ export function derivePrekSubjectStatus(
 
   return {
     subject,
+    gradeBand,
     status,
     independentSkillIds,
     independentOccasions: independentOccasions.size,
@@ -263,13 +399,20 @@ export function derivePrekSubjectStatus(
   };
 }
 
-/** Pure: every subject's derivation (defaults to every PreK graph subject). */
+/**
+ * Pure: every subject's derivation of ONE grade band (defaults to every
+ * subject that has protocols in that band — every PreK graph subject for
+ * PRE_K). K6: pass `"K"` for the kindergarten picture; PreK facts are ignored.
+ */
 export function derivePrekStatuses(
   facts: readonly PrekObservationFact[],
-  subjects: readonly string[] = prekSubjects(),
+  subjects?: readonly string[] | null,
+  gradeBand: ObservationGradeBand = DEFAULT_OBSERVATION_GRADE_BAND,
 ): Record<string, PrekSubjectDerivation> {
   const out: Record<string, PrekSubjectDerivation> = {};
-  for (const subject of subjects) out[subject] = derivePrekSubjectStatus(subject, facts);
+  for (const subject of subjects ?? observationSubjects(gradeBand)) {
+    out[subject] = derivePrekSubjectStatus(subject, facts, gradeBand);
+  }
   return out;
 }
 
@@ -308,7 +451,7 @@ export function prekNextSteps(
     const d = derivations[subject]!;
     unobservedCount[subject] = d.unobservedSkillIds.length;
     const protocols = d.unobservedSkillIds
-      .map((id) => resolvePrekProtocol(id))
+      .map((id) => resolveObservationProtocol(id, d.gradeBand))
       .filter((p): p is PrekProtocol => p !== null);
     const ordered = [...protocols.filter((p) => p.entryPoint), ...protocols.filter((p) => !p.entryPoint)];
     for (const p of ordered.slice(0, limit)) {
@@ -350,24 +493,39 @@ export interface PrekSubjectSummary {
   skills: PrekSkillSummary[];
 }
 
-/** Pure: the per-subject / per-skill summary of a learner's rows (only subjects with rows). */
-export function summarizePrekObservations(rows: readonly PrekObservationEvidenceRow[]): {
-  subjects: PrekSubjectSummary[];
-  statuses: Record<string, PrekSubjectStatus>;
-  evidenceCount: number;
-} {
-  const facts: PrekObservationFact[] = rows.map((r) => ({
+/** The derivation input of a stored row. */
+export function factOfRow(r: PrekObservationEvidenceRow): PrekObservationFact {
+  return {
     skillId: r.skillId,
     subject: r.subject,
     level: r.level as PreKObservationLevel,
     observedAt: r.observedAt,
     sessionRef: r.sessionRef,
     source: r.source,
-  }));
-  const derivations = derivePrekStatuses(facts);
+    gradeBand: observationGradeBandOf(r),
+  };
+}
+
+/**
+ * Pure: the per-subject / per-skill summary of a learner's rows IN ONE GRADE
+ * BAND (only subjects with rows). Rows of another band are ignored, so a K
+ * learner's facilitator observations never surface in the PreK summary.
+ */
+export function summarizePrekObservations(
+  allRows: readonly PrekObservationEvidenceRow[],
+  gradeBand: ObservationGradeBand = DEFAULT_OBSERVATION_GRADE_BAND,
+): {
+  gradeBand: ObservationGradeBand;
+  subjects: PrekSubjectSummary[];
+  statuses: Record<string, PrekSubjectStatus>;
+  evidenceCount: number;
+} {
+  const rows = allRows.filter((r) => observationGradeBandOf(r) === gradeBand);
+  const facts: PrekObservationFact[] = rows.map(factOfRow);
+  const derivations = derivePrekStatuses(facts, null, gradeBand);
   const subjectsWithRows = [...new Set(rows.map((r) => r.subject))].sort();
   const subjects: PrekSubjectSummary[] = subjectsWithRows.map((subject) => {
-    const d = derivations[subject] ?? derivePrekSubjectStatus(subject, facts);
+    const d = derivations[subject] ?? derivePrekSubjectStatus(subject, facts, gradeBand);
     const perSkill = new Map<string, PrekSkillSummary>();
     for (const r of rows) {
       if (r.subject !== subject) continue;
@@ -376,7 +534,7 @@ export function summarizePrekObservations(rows: readonly PrekObservationEvidence
       if (!s) {
         s = {
           skillId: r.skillId,
-          title: resolvePrekProtocol(r.skillId)?.title ?? r.skillId,
+          title: resolveObservationProtocol(r.skillId, gradeBand)?.title ?? r.skillId,
           counts: { independent: 0, prompted: 0, partner_assisted: 0, not_observed: 0 },
           latest: null,
         };
@@ -405,7 +563,7 @@ export function summarizePrekObservations(rows: readonly PrekObservationEvidence
       skills: [...perSkill.values()].sort((a, b) => a.skillId.localeCompare(b.skillId)),
     };
   });
-  return { subjects, statuses: prekStatusMap(derivations), evidenceCount: rows.length };
+  return { gradeBand, subjects, statuses: prekStatusMap(derivations), evidenceCount: rows.length };
 }
 
 /* ───────────────────────── validation ───────────────────────── */
@@ -452,15 +610,20 @@ export interface ResolvedPrekObservation {
 export const IDEMPOTENCY_KEY_RE = /^[A-Za-z0-9._:-]{1,200}$/;
 const REF_RE = /^[A-Za-z0-9._:-]{1,128}$/;
 
-/** Pure: resolve every input against the catalogue and the ladder, or name each fault. */
+/**
+ * Pure: resolve every input against ONE grade band's catalogue and the
+ * ladder, or name each fault. A K skill on the PreK band (and a PreK skill
+ * on the K band) is `unknown_skill`.
+ */
 export function validatePrekObservations(
   inputs: readonly PrekObservationInput[],
-  opts: { batchKey: string; now: Date; defaultSessionRef?: string | null },
+  opts: { batchKey: string; now: Date; defaultSessionRef?: string | null; gradeBand?: ObservationGradeBand },
 ): { ok: true; resolved: ResolvedPrekObservation[] } | { ok: false; errors: PrekObservationValidationError[] } {
   const errors: PrekObservationValidationError[] = [];
   const resolved: ResolvedPrekObservation[] = [];
+  const gradeBand = opts.gradeBand ?? DEFAULT_OBSERVATION_GRADE_BAND;
   inputs.forEach((input, index) => {
-    const protocol = resolvePrekProtocol(input.skillId);
+    const protocol = resolveObservationProtocol(input.skillId, gradeBand);
     if (!protocol) {
       errors.push({ index, code: "unknown_skill", skillId: String(input.skillId ?? "") });
       return;
@@ -535,15 +698,18 @@ export interface RecordPrekObservationsInput {
   observer: PrekObserver;
   source: PrekObservationSource;
   observations: readonly ResolvedPrekObservation[];
+  /** PRE_K (default) or K (K6). Every observation's protocol must be of this band. */
+  gradeBand?: ObservationGradeBand;
   now?: Date;
 }
 
 export interface RecordPrekObservationsResult {
+  gradeBand: ObservationGradeBand;
   recorded: number;
   deduped: number;
-  /** Every subject touched by this batch, with its derived status AFTER the write. */
+  /** Every subject touched by this batch, with its derived status (this band only) AFTER the write. */
   statuses: Record<string, PrekSubjectStatus>;
-  /** True when the learner's curriculum alignment carried the derived PreK status. */
+  /** True when the learner's curriculum alignment carried the derived PreK status (never for K rows). */
   alignmentUpdated: boolean;
 }
 
@@ -573,19 +739,36 @@ export function applyPrekObservationStatusToAlignment(
   };
 }
 
-/** Is this learner's record a PreK record (enrolled PreK, or the PreK interim placement)? */
+/**
+ * Is this learner's record a PreK record (enrolled PreK, or the PreK interim
+ * placement)? K1: a school-grade finalize moves `measured_band_extended` off
+ * `PRE_K` (and records `prek_transition`), so a learner who came up from PreK
+ * reads false here afterwards and later PreK observations leave the
+ * alignment alone.
+ */
 export function learnerIsPrek(learner: { gradeLevel?: string | null; curriculumAlignment?: unknown }): boolean {
   if (parseGrade(learner.gradeLevel ?? null) === PREK_GRADE) return true;
   const alignment = learner.curriculumAlignment as Record<string, unknown> | null | undefined;
   return alignment?.measured_band_extended === "PRE_K";
 }
 
-/** All of a learner's evidence rows, oldest first. */
-export async function loadPrekObservations(db: any, learnerId: string): Promise<PrekObservationEvidenceRow[]> {
+/**
+ * A learner's evidence rows of ONE grade band (PRE_K by default; `null` for
+ * every band), oldest first.
+ */
+export async function loadPrekObservations(
+  db: any,
+  learnerId: string,
+  gradeBand: ObservationGradeBand | null = DEFAULT_OBSERVATION_GRADE_BAND,
+): Promise<PrekObservationEvidenceRow[]> {
   const rows = (await db
     .select()
     .from(prekObservationEvidence)
-    .where(eq(prekObservationEvidence.learnerId, learnerId))
+    .where(
+      gradeBand
+        ? and(eq(prekObservationEvidence.learnerId, learnerId), eq(prekObservationEvidence.gradeBand, gradeBand))
+        : eq(prekObservationEvidence.learnerId, learnerId),
+    )
     .orderBy(prekObservationEvidence.observedAt)) as PrekObservationEvidenceRow[];
   return rows;
 }
@@ -595,15 +778,21 @@ export async function loadPrekObservations(db: any, learnerId: string): Promise<
  *   1. replay check — a key already recorded for this tenant must name the
  *      same learner, skill and level (else `PrekIdempotencyConflictError`);
  *   2. insert the new rows (`ON CONFLICT DO NOTHING` on the unique key);
- *   3. re-derive the learner's PreK statuses from ALL their rows and, for a
- *      PreK learner, publish them on `learners.curriculum_alignment` under
- *      the additive `prek_observation_*` keys.
+ *   3. re-derive the learner's statuses of THIS grade band from all their
+ *      rows of the band and, for a PreK batch on a PreK learner, publish
+ *      them on `learners.curriculum_alignment` under the additive
+ *      `prek_observation_*` keys. A K batch never touches the alignment.
  */
 export async function recordPrekObservations(
   db: any,
   input: RecordPrekObservationsInput,
 ): Promise<RecordPrekObservationsResult> {
   const now = input.now ?? new Date();
+  const gradeBand = input.gradeBand ?? DEFAULT_OBSERVATION_GRADE_BAND;
+  const offBand = input.observations.find((o) => o.protocol.gradeBand !== gradeBand);
+  if (offBand) {
+    throw new Error(`observation protocol ${offBand.protocol.skillId} is ${offBand.protocol.gradeBand}, not ${gradeBand}`);
+  }
   return db.transaction(async (tx: any) => {
     const keys = input.observations.map((o) => o.idempotencyKey);
     const existing: PrekObservationEvidenceRow[] =
@@ -626,7 +815,12 @@ export async function recordPrekObservations(
         fresh.push(o);
         continue;
       }
-      if (prior.learnerId !== input.learnerId || prior.skillId !== o.protocol.skillId || prior.level !== o.level) {
+      if (
+        prior.learnerId !== input.learnerId ||
+        prior.skillId !== o.protocol.skillId ||
+        prior.level !== o.level ||
+        observationGradeBandOf(prior) !== gradeBand
+      ) {
         throw new PrekIdempotencyConflictError(o.idempotencyKey);
       }
     }
@@ -641,6 +835,7 @@ export async function recordPrekObservations(
             graphId: o.protocol.graphId,
             skillId: o.protocol.skillId,
             subject: o.protocol.subject,
+            gradeBand,
             subDomain: o.protocol.subDomain,
             level: o.level,
             cue: o.cue,
@@ -662,33 +857,37 @@ export async function recordPrekObservations(
       recorded = inserted.length;
     }
 
-    const all = await loadPrekObservations(tx, input.learnerId);
-    const summary = summarizePrekObservations(all);
+    const all = await loadPrekObservations(tx, input.learnerId, gradeBand);
+    const summary = summarizePrekObservations(all, gradeBand);
     const touched = new Set(input.observations.map((o) => o.protocol.subject));
     const statuses: Record<string, PrekSubjectStatus> = {};
     for (const subject of [...touched].sort()) statuses[subject] = summary.statuses[subject] ?? "not_measured";
 
+    // K6: the alignment is written for PreK evidence on a PreK learner only.
+    // K rows are adult-reported, informational evidence — never a placement.
     let alignmentUpdated = false;
-    const [learner] = await tx
-      .select({ gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
-      .from(learners)
-      .where(eq(learners.id, input.learnerId))
-      .limit(1);
-    if (learner && learnerIsPrek(learner)) {
-      await tx
-        .update(learners)
-        .set({
-          curriculumAlignment: applyPrekObservationStatusToAlignment(
-            learner.curriculumAlignment,
-            summary.statuses,
-            summary.evidenceCount,
-            now,
-          ),
-        })
-        .where(eq(learners.id, input.learnerId));
-      alignmentUpdated = true;
+    if (gradeBand === "PRE_K") {
+      const [learner] = await tx
+        .select({ gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
+        .from(learners)
+        .where(eq(learners.id, input.learnerId))
+        .limit(1);
+      if (learner && learnerIsPrek(learner)) {
+        await tx
+          .update(learners)
+          .set({
+            curriculumAlignment: applyPrekObservationStatusToAlignment(
+              learner.curriculumAlignment,
+              summary.statuses,
+              summary.evidenceCount,
+              now,
+            ),
+          })
+          .where(eq(learners.id, input.learnerId));
+        alignmentUpdated = true;
+      }
     }
 
-    return { recorded, deduped: input.observations.length - recorded, statuses, alignmentUpdated };
+    return { gradeBand, recorded, deduped: input.observations.length - recorded, statuses, alignmentUpdated };
   });
 }

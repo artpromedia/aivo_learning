@@ -511,14 +511,33 @@ export interface BaselinePlacement {
   itemsSeen: number;
 }
 
+/** K1: recorded when a school-grade baseline replaced the PreK observational interim. */
+export interface BaselinePrekTransition {
+  at: string;
+  /** The PreK observation statuses at the moment of transition (shown as history, never a band). */
+  prekObservationStatuses: Record<string, string>;
+}
+
 export interface BaselinePlacementsResult {
   learnerId: string;
   gradeBand: string | null;
   baselineCompletedAt: string | null;
   placements: BaselinePlacement[];
+  /**
+   * K1: the band the learner was MEASURED at ("PRE_K" while the PreK
+   * interim serves K; the grade band afterwards). The K parent progress
+   * surface mounts when this reads "K".
+   */
+  measuredBand: string | null;
+  /** K1: per-subject placement status map as stored. */
+  deliveryLevelsStatus: Record<string, string>;
+  /** K1: set once the learner came up from PreK; the parent surface then also shows the PreK picture. */
+  transitionedFromPreK: BaselinePrekTransition | null;
+  /** K1: "baseline_theta" | "prek_observational_interim" | …; null before any placement. */
+  placementSource: string | null;
 }
 
-/** BX02 "here is where you start": one row per tutor subject. */
+/** BX02 "here is where you start": one row per tutor subject (K1 additive provenance fields). */
 export const getBaselinePlacements = async (
   learnerId: ID,
 ): Promise<Result<BaselinePlacementsResult>> =>
@@ -530,6 +549,17 @@ export const getBaselinePlacements = async (
       gradeBand: w?.gradeBand ?? null,
       baselineCompletedAt: w?.baselineCompletedAt ?? null,
       placements: Array.isArray(w?.placements) ? w.placements : [],
+      measuredBand: w?.measuredBand ?? w?.gradeBand ?? null,
+      deliveryLevelsStatus:
+        w?.deliveryLevelsStatus && typeof w.deliveryLevelsStatus === "object" ? w.deliveryLevelsStatus : {},
+      transitionedFromPreK:
+        w?.transitionedFromPreK && typeof w.transitionedFromPreK.at === "string"
+          ? {
+              at: w.transitionedFromPreK.at,
+              prekObservationStatuses: w.transitionedFromPreK.prekObservationStatuses ?? {},
+            }
+          : null,
+      placementSource: w?.placementSource ?? null,
     }),
     () => unavailable<BaselinePlacementsResult>(),
   );

@@ -87,6 +87,11 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     // B14: baseline access-mode states + access preferences (optimistic concurrency).
     { method: "GET", pattern: "/api/assessment/baseline/access-modes" },
     { method: "PUT", pattern: "/api/assessment/baseline/access-preferences" },
+    // K6: kindergarten facilitator observations + the PreK observation summary (B07).
+    { method: "GET", pattern: "/api/assessment/k/observations" },
+    { method: "POST", pattern: "/api/assessment/k/observations" },
+    { method: "GET", pattern: "/api/assessment/prek/observations" },
+    { method: "POST", pattern: "/api/assessment/prek/observations" },
     { method: "POST", pattern: "/api/assessments/accessibility-preferences" },
     { method: "GET", pattern: "/api/assessments/accessibility-preferences/:param" },
     { method: "GET", pattern: "/api/assessments/baseline-policy-exceptions" },

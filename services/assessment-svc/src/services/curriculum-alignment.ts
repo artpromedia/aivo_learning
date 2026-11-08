@@ -129,6 +129,21 @@ export type AlignmentPatchResult =
   | { ok: true; patch: AlignmentPatch }
   | { ok: false; reason: "grade_band_unresolvable"; rawGradeLevel: string | null };
 
+/** The PreK interim placement's `measured_band_extended` / `delivery_level_source` value. */
+export const PREK_INTERIM_SOURCE = "prek_observational_interim" as const;
+export const PREK_MEASURED_BAND = "PRE_K" as const;
+
+/**
+ * K1: recorded on the alignment when a school-grade finalize replaces the
+ * PreK observational interim. The `prek_observation_*` keys stay beside it
+ * as history; `measured_band_extended` becomes the resolved grade band.
+ */
+export interface PrekTransitionRecord {
+  at: string;
+  from: typeof PREK_INTERIM_SOURCE;
+  prek_observation_statuses: Record<string, string>;
+}
+
 /**
  * Pure placement policy: merge grade_band + θ-derived delivery_level into the
  * learner's existing curriculum_alignment. Grade band comes from the existing
@@ -230,9 +245,25 @@ export function buildBaselineAlignmentPatch(opts: {
   const deliveryLevel = policy === 2 && v2Band !== null ? v2Band : v1Band;
 
   const now = (opts.now ?? new Date()).toISOString();
+  // K1: a learner who came up from the PreK observational interim is now
+  // measured at a school grade — the extended band follows, and the
+  // transition is recorded so `learnerIsPrek` reads false from here on
+  // (adult PreK observations recorded later leave the alignment alone).
+  const prekTransition: PrekTransitionRecord | null =
+    base.measured_band_extended === PREK_MEASURED_BAND
+      ? {
+          at: now,
+          from: PREK_INTERIM_SOURCE,
+          prek_observation_statuses:
+            base.prek_observation_status && typeof base.prek_observation_status === "object"
+              ? { ...(base.prek_observation_status as Record<string, string>) }
+              : {},
+        }
+      : null;
   const alignment: Record<string, unknown> = {
     ...base,
     grade_band: gradeBand,
+    ...(prekTransition ? { measured_band_extended: gradeBand, prek_transition: prekTransition } : {}),
     delivery_level: deliveryLevel,
     // Never `source`: identity-svc keeps a measured placement across a grade
     // change only for this value (the estimator key names the producer).

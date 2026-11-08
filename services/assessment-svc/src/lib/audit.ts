@@ -108,6 +108,8 @@ export type AssessmentAuditEventType =
   | "BASELINE_PREK_OBSERVATIONAL_COMPLETED"
   // B07: adult-assisted / probe PreK observation evidence recorded on the ladder.
   | "PREK_OBSERVATIONS_RECORDED"
+  // K6: kindergarten facilitator observations (same table, grade_band K; never the alignment).
+  | "K_OBSERVATIONS_RECORDED"
   | "PROFILE_REVISION_REJECTED"
   | "IEP_EVALUATION_EVIDENCE_SUMMARIZED"
   // Care-team baseline readiness (ADR 0014): requirement policy lifecycle +
