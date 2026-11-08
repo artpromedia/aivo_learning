@@ -23,10 +23,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -47,8 +49,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -70,10 +71,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -94,8 +97,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -117,10 +119,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -141,8 +145,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -166,10 +169,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -190,8 +195,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -213,10 +217,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -227,18 +233,50 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "life-skills-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "life-skills-prek-fall-2026",
+      "source": "default:life-skills-prek-fall-2026",
+      "skillId": "aivo.life.prek.first-then-board",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -262,10 +300,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -286,8 +326,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -311,10 +350,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -335,8 +376,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -360,10 +400,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -384,8 +426,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -409,10 +450,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -433,8 +476,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -458,10 +500,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -482,8 +526,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -505,10 +548,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -519,18 +564,50 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "life-skills-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "life-skills-prek-fall-2026",
+      "source": "default:life-skills-prek-fall-2026",
+      "skillId": "aivo.life.prek.choose-between-two",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -554,10 +631,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -568,18 +647,50 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "life-skills-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "life-skills-prek-fall-2026",
+      "source": "default:life-skills-prek-fall-2026",
+      "skillId": "aivo.life.prek.request-preferred-item",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -603,10 +714,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -627,8 +740,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -651,7 +763,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -691,7 +805,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -731,7 +847,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -771,7 +889,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -811,7 +931,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -853,7 +975,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -893,7 +1017,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -935,7 +1061,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -977,7 +1105,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1017,7 +1147,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1059,7 +1191,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1099,7 +1233,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1141,7 +1277,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1181,7 +1319,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1223,7 +1363,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1266,7 +1408,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1306,7 +1450,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1348,7 +1494,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1388,7 +1536,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "executive-function-k-fall-2026",
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1429,6 +1579,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -1471,6 +1623,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -1514,6 +1668,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -1556,6 +1712,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -1599,6 +1757,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -1641,6 +1801,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -1683,6 +1845,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -1726,6 +1890,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -1768,6 +1934,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -1810,6 +1978,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -1852,6 +2022,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -1895,6 +2067,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -1938,6 +2112,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -1980,6 +2156,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2023,6 +2201,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2066,6 +2246,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2109,6 +2291,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2151,6 +2335,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2194,6 +2380,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2237,6 +2425,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2279,6 +2469,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2321,6 +2513,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2364,6 +2558,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2407,6 +2603,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2449,6 +2647,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2491,6 +2691,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2534,6 +2736,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2577,6 +2781,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2620,6 +2826,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2663,6 +2871,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2706,6 +2916,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2749,6 +2961,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2792,6 +3006,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2835,6 +3051,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2878,6 +3096,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2921,6 +3141,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -2963,6 +3185,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -3006,6 +3230,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -3049,6 +3275,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -3092,6 +3320,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -3135,6 +3365,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],
@@ -3177,6 +3409,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-prek-fall-2026",
+    "executive-function-prek-fall-2026",
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026"
    ],

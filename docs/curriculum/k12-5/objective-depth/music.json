@@ -23,11 +23,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -48,8 +49,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -74,11 +74,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -99,8 +100,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -124,11 +124,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -149,8 +150,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -172,11 +172,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -187,18 +188,50 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-fall-2026",
+      "source": "default:music-prek-fall-2026",
+      "skillId": "aivo.music.prek.find-the-sound",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -222,11 +255,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -247,8 +281,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -272,11 +305,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -287,18 +321,50 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-fall-2026",
+      "source": "default:music-prek-fall-2026",
+      "skillId": "aivo.music.prek.move-and-freeze",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -322,11 +388,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -347,8 +414,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -370,11 +436,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -395,8 +462,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -420,11 +486,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -445,8 +512,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -468,11 +534,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -483,18 +550,50 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-fall-2026",
+      "source": "default:music-prek-fall-2026",
+      "skillId": "aivo.music.prek.copy-one-move",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -518,11 +617,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -543,8 +643,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -568,11 +667,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -593,8 +693,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -620,6 +719,7 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -663,6 +763,7 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -704,6 +805,7 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -747,6 +849,7 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -790,6 +893,7 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -833,6 +937,7 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -874,6 +979,7 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -915,6 +1021,7 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -959,6 +1066,7 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1002,6 +1110,7 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1043,6 +1152,7 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1086,6 +1196,7 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1129,6 +1240,7 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1173,6 +1285,7 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1214,6 +1327,7 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1255,6 +1369,7 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1297,6 +1412,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1340,6 +1456,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1383,6 +1500,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1427,6 +1545,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1470,6 +1589,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1514,6 +1634,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1558,6 +1679,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1601,6 +1723,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1645,6 +1768,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1689,6 +1813,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1732,6 +1857,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1775,6 +1901,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1818,6 +1945,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1861,6 +1989,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1905,6 +2034,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1948,6 +2078,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1992,6 +2123,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2036,6 +2168,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2080,6 +2213,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2124,6 +2258,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2167,6 +2302,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2211,6 +2347,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2255,6 +2392,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2299,6 +2437,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2342,6 +2481,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2386,6 +2526,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2429,6 +2570,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2474,6 +2616,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2518,6 +2661,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2561,6 +2705,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2605,6 +2750,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2648,6 +2794,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2691,6 +2838,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2734,6 +2882,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2778,6 +2927,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"

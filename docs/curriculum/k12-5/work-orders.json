@@ -72,9 +72,9 @@
    "file": "work-orders/art.json",
    "byClassification": {
     "full_gap": 0,
-    "mapping_only": 12,
+    "mapping_only": 9,
     "partial_loop": 0,
-    "loop_bound": 0
+    "loop_bound": 3
    }
   },
   {
@@ -147,9 +147,9 @@
    "file": "work-orders/coding.json",
    "byClassification": {
     "full_gap": 0,
-    "mapping_only": 12,
+    "mapping_only": 9,
     "partial_loop": 0,
-    "loop_bound": 0
+    "loop_bound": 3
    }
   },
   {
@@ -222,9 +222,9 @@
    "file": "work-orders/engineering.json",
    "byClassification": {
     "full_gap": 0,
-    "mapping_only": 9,
+    "mapping_only": 6,
     "partial_loop": 0,
-    "loop_bound": 0
+    "loop_bound": 3
    }
   },
   {
@@ -297,9 +297,9 @@
    "file": "work-orders/executive-function.json",
    "byClassification": {
     "full_gap": 0,
-    "mapping_only": 14,
+    "mapping_only": 11,
     "partial_loop": 0,
-    "loop_bound": 0
+    "loop_bound": 3
    }
   },
   {
@@ -372,9 +372,9 @@
    "file": "work-orders/geography.json",
    "byClassification": {
     "full_gap": 0,
-    "mapping_only": 18,
+    "mapping_only": 15,
     "partial_loop": 0,
-    "loop_bound": 0
+    "loop_bound": 3
    }
   },
   {
@@ -447,9 +447,9 @@
    "file": "work-orders/life.json",
    "byClassification": {
     "full_gap": 0,
-    "mapping_only": 13,
+    "mapping_only": 10,
     "partial_loop": 0,
-    "loop_bound": 0
+    "loop_bound": 3
    }
   },
   {
@@ -597,9 +597,9 @@
    "file": "work-orders/music.json",
    "byClassification": {
     "full_gap": 0,
-    "mapping_only": 12,
+    "mapping_only": 9,
     "partial_loop": 0,
-    "loop_bound": 0
+    "loop_bound": 3
    }
   },
   {
@@ -672,9 +672,9 @@
    "file": "work-orders/physical-education.json",
    "byClassification": {
     "full_gap": 0,
-    "mapping_only": 9,
+    "mapping_only": 6,
     "partial_loop": 0,
-    "loop_bound": 0
+    "loop_bound": 3
    }
   },
   {
@@ -747,9 +747,9 @@
    "file": "work-orders/reading.json",
    "byClassification": {
     "full_gap": 0,
-    "mapping_only": 15,
+    "mapping_only": 12,
     "partial_loop": 0,
-    "loop_bound": 0
+    "loop_bound": 3
    }
   },
   {
@@ -822,9 +822,9 @@
    "file": "work-orders/science.json",
    "byClassification": {
     "full_gap": 0,
-    "mapping_only": 13,
+    "mapping_only": 10,
     "partial_loop": 0,
-    "loop_bound": 0
+    "loop_bound": 3
    }
   },
   {
@@ -897,9 +897,9 @@
    "file": "work-orders/social-studies.json",
    "byClassification": {
     "full_gap": 0,
-    "mapping_only": 13,
+    "mapping_only": 10,
     "partial_loop": 0,
-    "loop_bound": 0
+    "loop_bound": 3
    }
   },
   {
@@ -972,9 +972,9 @@
    "file": "work-orders/social.json",
    "byClassification": {
     "full_gap": 0,
-    "mapping_only": 15,
+    "mapping_only": 12,
     "partial_loop": 0,
-    "loop_bound": 0
+    "loop_bound": 3
    }
   },
   {
@@ -1122,9 +1122,9 @@
    "file": "work-orders/world-languages.json",
    "byClassification": {
     "full_gap": 0,
-    "mapping_only": 7,
+    "mapping_only": 4,
     "partial_loop": 0,
-    "loop_bound": 0
+    "loop_bound": 3
    }
   },
   {

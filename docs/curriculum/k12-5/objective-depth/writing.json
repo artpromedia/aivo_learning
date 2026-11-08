@@ -23,13 +23,14 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
     "sage-ela-k-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -50,8 +51,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -73,13 +73,14 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
     "sage-ela-k-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -100,8 +101,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -125,13 +125,14 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
     "sage-ela-k-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -152,8 +153,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -175,13 +175,14 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
     "sage-ela-k-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -202,8 +203,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -225,13 +225,14 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
     "sage-ela-k-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -252,8 +253,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -277,13 +277,14 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
     "sage-ela-k-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -304,8 +305,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -329,13 +329,14 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
     "sage-ela-k-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -356,8 +357,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -383,6 +383,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -428,6 +429,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -471,6 +473,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -514,6 +517,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -557,6 +561,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -609,6 +614,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -695,6 +701,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -797,6 +804,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -842,6 +850,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -887,6 +896,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -933,6 +943,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -982,6 +993,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1027,6 +1039,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1070,6 +1083,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1115,6 +1129,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1160,6 +1175,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1205,6 +1221,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1250,6 +1267,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1297,6 +1315,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1342,6 +1361,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1387,6 +1407,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1432,6 +1453,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1477,6 +1499,7 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1521,6 +1544,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1566,6 +1590,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1611,6 +1636,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1656,6 +1682,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1699,6 +1726,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1742,6 +1770,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1785,6 +1814,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1830,6 +1860,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1875,6 +1906,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1931,6 +1963,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1977,6 +2010,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2033,6 +2067,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2096,6 +2131,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2141,6 +2177,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2187,6 +2224,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2232,6 +2270,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2277,6 +2316,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2322,6 +2362,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2367,6 +2408,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2412,6 +2454,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2457,6 +2500,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2503,6 +2547,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2551,6 +2596,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2596,6 +2642,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2641,6 +2688,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2686,6 +2734,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2731,6 +2780,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2776,6 +2826,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2822,6 +2873,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -2867,6 +2919,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -2913,6 +2966,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -2958,6 +3012,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3003,6 +3058,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3059,6 +3115,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3104,6 +3161,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3149,6 +3207,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3194,6 +3253,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3239,6 +3299,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3287,6 +3348,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3332,6 +3394,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3377,6 +3440,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3422,6 +3486,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3467,6 +3532,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3512,6 +3578,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3557,6 +3624,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3604,6 +3672,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3649,6 +3718,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3694,6 +3764,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3739,6 +3810,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3784,6 +3856,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3829,6 +3902,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3875,6 +3949,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3920,6 +3995,7 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",

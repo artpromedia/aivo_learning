@@ -2415,7 +2415,8 @@
       "stem-engineering-k-fall-2026"
      ],
      "boundPackIds": [
-      "stem-engineering-k-fall-2026"
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-prek-fall-2026"
      ],
      "templates": [
       "forge.all-tutors.v1"
@@ -2443,7 +2444,8 @@
       "stem-engineering-k-fall-2026"
      ],
      "boundPackIds": [
-      "stem-engineering-k-fall-2026"
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-prek-fall-2026"
      ],
      "templates": [
       "forge.all-tutors.v1"
@@ -2469,7 +2471,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "stem-engineering-k-fall-2026"
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-prek-fall-2026"
      ],
      "templates": []
     },
@@ -2493,7 +2496,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "stem-engineering-k-fall-2026"
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-prek-fall-2026"
      ],
      "templates": []
     },
@@ -2517,7 +2521,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "stem-engineering-k-fall-2026"
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-prek-fall-2026"
      ],
      "templates": []
     },
@@ -2541,6 +2546,7 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -2565,6 +2571,7 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -2589,6 +2596,7 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -2613,6 +2621,7 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -2637,6 +2646,7 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -2661,6 +2671,7 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -2685,6 +2696,7 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -2709,6 +2721,7 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -2733,6 +2746,7 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -2757,6 +2771,7 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -2781,6 +2796,7 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -2805,6 +2821,7 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -2840,11 +2857,11 @@
      "missing": [
       "reviewed teaching activities for the covering skill (no pack, no template)",
       "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+      "covering skill lives only in a draft graph (not servable)"
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -2871,11 +2888,11 @@
      "missing": [
       "reviewed teaching activities for the covering skill (no pack, no template)",
       "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+      "covering skill lives only in a draft graph (not servable)"
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -2887,7 +2904,7 @@
      "universeEntry": "u.engineering.aivo.defining-problems.prek.spot-the-gap",
      "skillId": "aivo.engineering.prek.spot-the-gap",
      "graphStatus": "draft",
-     "classification": "mapping_only",
+     "classification": "loop_bound",
      "evidence": [
       {
        "index": 0,
@@ -2900,13 +2917,14 @@
       }
      ],
      "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
       "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+      "covering skill lives only in a draft graph (not servable)"
      ],
-     "reviewedTeachingPacks": [],
+     "reviewedTeachingPacks": [
+      "stem-engineering-prek-fall-2026"
+     ],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -2918,7 +2936,7 @@
      "universeEntry": "u.engineering.aivo.developing-solutions.prek.choose-material-fix",
      "skillId": "aivo.engineering.prek.choose-material-fix",
      "graphStatus": "draft",
-     "classification": "mapping_only",
+     "classification": "loop_bound",
      "evidence": [
       {
        "index": 0,
@@ -2931,13 +2949,14 @@
       }
      ],
      "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
       "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+      "covering skill lives only in a draft graph (not servable)"
      ],
-     "reviewedTeachingPacks": [],
+     "reviewedTeachingPacks": [
+      "stem-engineering-prek-fall-2026"
+     ],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -2964,11 +2983,11 @@
      "missing": [
       "reviewed teaching activities for the covering skill (no pack, no template)",
       "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+      "covering skill lives only in a draft graph (not servable)"
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -2995,11 +3014,11 @@
      "missing": [
       "reviewed teaching activities for the covering skill (no pack, no template)",
       "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+      "covering skill lives only in a draft graph (not servable)"
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -3026,11 +3045,11 @@
      "missing": [
       "reviewed teaching activities for the covering skill (no pack, no template)",
       "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+      "covering skill lives only in a draft graph (not servable)"
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -3057,11 +3076,11 @@
      "missing": [
       "reviewed teaching activities for the covering skill (no pack, no template)",
       "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+      "covering skill lives only in a draft graph (not servable)"
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
@@ -3073,7 +3092,7 @@
      "universeEntry": "u.engineering.aivo.structures.prek.stack-five-tower",
      "skillId": "aivo.engineering.prek.stack-five-tower",
      "graphStatus": "draft",
-     "classification": "mapping_only",
+     "classification": "loop_bound",
      "evidence": [
       {
        "index": 0,
@@ -3086,13 +3105,14 @@
       }
      ],
      "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
       "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+      "covering skill lives only in a draft graph (not servable)"
      ],
-     "reviewedTeachingPacks": [],
+     "reviewedTeachingPacks": [
+      "stem-engineering-prek-fall-2026"
+     ],
      "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
       "stem-engineering-k-fall-2026"
      ],
      "templates": []
