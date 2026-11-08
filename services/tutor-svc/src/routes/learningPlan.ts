@@ -634,6 +634,17 @@ export async function composeAndPersistPlanForSession(
         gaps.push(err);
         continue;
       }
+      // K12-5 B09: every tutor lists a PRE_K-labelled (scaffold) pack among
+      // its defaults. A scaffold-band pack that is merely a band-group or
+      // unknown-band CANDIDATE is skipped, never fatal: the learner's own
+      // band may still plan from an authored pack further down the tier.
+      // When the candidate IS the learner's exact band (a PRE_K learner and
+      // the PRE_K pack) the refusal stands: a scaffold band never silently
+      // plans, and the K pack is never served to a PreK learner as PreK.
+      if (err instanceof PlannerError && err.code === "band_not_authored" && candidate.pack.gradeBand !== gradeBand) {
+        gaps.push(err);
+        continue;
+      }
       throw err;
     }
   }

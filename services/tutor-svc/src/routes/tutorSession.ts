@@ -40,7 +40,7 @@ import {
   type LearnerContext,
   type SessionPlan,
 } from "@aivo/tutor-runtime";
-import type { ContentPack } from "@aivo/content-pack";
+import { summarizeWorldLanguageInventory, type ContentPack } from "@aivo/content-pack";
 import type { MasteryRecord, AnswerOutcome } from "@aivo/pedagogy";
 import type { LearnerInterestProfile } from "@aivo/special-interest-engine";
 import type { DapeProfileSummary } from "@aivo/scoring";
@@ -201,6 +201,14 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
       const def = getTutorDefinition(req.params.tutorKey);
       if (!def) {
         return reply.code(404).send({ error: `unknown tutor "${req.params.tutorKey}"` });
+      }
+      // K12-5 B09 / blocker B6: the world-languages tutor carries its explicit,
+      // typed supported-language inventory as read-only metadata, so a client
+      // can never infer support for a language from the tutor's existence.
+      // Spanish is the only offered language; PreK is language-agnostic
+      // exposure that claims no proficiency.
+      if (def.subjects.includes("world_languages")) {
+        return { ...def, worldLanguages: summarizeWorldLanguageInventory() };
       }
       return def;
     },
@@ -425,7 +433,21 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
       if (!contentPack) {
         const draftDecision = draftTutorContentDecision();
         const candidates = resolvePlanContentPacks(tutorKey, undefined, planningBand.band ?? undefined);
-        const chosen = candidates.find((c) => c.pack.activities.length > 0);
+        // K12-5 B09: every tutor now lists a PRE_K-labelled pack FIRST in its
+        // defaults, and PRE_K is `scaffold` for every tutor. `planSession`
+        // only gates on the coverage matrix when the learner's band is
+        // known, so with NO resolvable planning band the first default would
+        // otherwise be a scaffold-band pack served as production content.
+        // A scaffold band never silently plans: without a band, only packs
+        // whose band this tutor marks `authored` may lead, unless the
+        // deployment opted into scaffold preview. With a band, the exact-band
+        // tier leads and `planSession` applies the same gate below.
+        const scaffoldAllowed = isScaffoldAllowedByEnv();
+        const chosen = candidates.find(
+          (c) =>
+            c.pack.activities.length > 0 &&
+            (scaffoldAllowed || Boolean(planningBand.band) || def.coverageMatrix?.[c.pack.gradeBand] === "authored"),
+        );
         if (!chosen) {
           const starter = getStarterContentPack(tutorKey);
           if (!starter) {

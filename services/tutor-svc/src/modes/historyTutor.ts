@@ -28,6 +28,9 @@ export const historyTutor: TutorDefinition = defineTutor({
   gradeBands: ["PRE_K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
   functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
   skillGraphRefs: [
+    // K12-5 PreK repair graph (draft until early-childhood review); gives the
+    // planner the PreK objectives the PRE_K pack teaches.
+    "k12w5-prek-social-studies",
     "prek-social-studies-foundations",
     "c3-social-studies-k2",
     "c3-social-studies-3-8",
@@ -35,6 +38,10 @@ export const historyTutor: TutorDefinition = defineTutor({
     "social-studies-k12-depth",
   ],
   defaultContentPackRefs: [
+    // K12-5 B09: the PRE_K-labelled pack leads for PreK learners; the K-2 packs
+    // remain the in-group fallback and are never relabelled as PreK.
+    // coverageMatrix.PRE_K stays scaffold until the graph is reviewed.
+    "social-studies-prek-fall-2026",
     "social-studies-k-fall-2026",
     "history-3-5-fall-2026",
     "social-studies-6-8-fall-2026",

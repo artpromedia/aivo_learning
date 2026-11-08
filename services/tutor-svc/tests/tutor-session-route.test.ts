@@ -116,6 +116,46 @@ describe("tutor-svc generic plan route", () => {
     assert.deepEqual(def.subjects, ["ela", "writing"]);
   });
 
+  it("GET /api/tutors/lingua carries the typed supported-language inventory; other tutors do not", async () => {
+    const res = await app.inject({ method: "GET", url: "/api/tutors/lingua" });
+    assert.equal(res.statusCode, 200);
+    const body = res.json() as {
+      persona: { id: string };
+      worldLanguages?: {
+        schemaVersion: number;
+        offered: string[];
+        candidates: string[];
+        proficiencyClaims: Array<{ code: string; band: string; claim: string; packIds: string[] }>;
+        prek: { status: string; packIds: string[]; proficiencyClaim: string; graphStatus: string };
+        languages: Array<{ code: string; programDecision: string; bands: Record<string, { status: string; packIds: string[] }> }>;
+      };
+    };
+    assert.equal(body.persona.id, "lingua");
+    assert.ok(body.worldLanguages, "lingua metadata must carry the inventory");
+    assert.equal(body.worldLanguages.schemaVersion, 1);
+    // Spanish is the only offered language; every other row is an explicit not_authored candidate.
+    assert.deepEqual(body.worldLanguages.offered, ["es"]);
+    assert.ok(body.worldLanguages.candidates.length >= 1);
+    for (const language of body.worldLanguages.languages) {
+      for (const [band, cell] of Object.entries(language.bands)) {
+        if (band === "PRE_K") assert.equal(cell.status, "exposure_language_agnostic");
+        else if (language.code === "es") assert.equal(cell.status, "authored");
+        else assert.equal(cell.status, "not_authored", `${language.code}/${band}`);
+      }
+    }
+    // The only proficiency claim anywhere is Spanish novice-low at 6-8.
+    assert.deepEqual(body.worldLanguages.proficiencyClaims, [
+      { code: "es", band: "6-8", claim: "actfl_novice_low", packIds: ["world-languages-novice-low-fall-2026"] },
+    ]);
+    // PreK is language-agnostic exposure on a draft graph and claims no level.
+    assert.equal(body.worldLanguages.prek.proficiencyClaim, "pre_novice_exposure");
+    assert.equal(body.worldLanguages.prek.graphStatus, "draft");
+    assert.deepEqual(body.worldLanguages.prek.packIds, ["world-languages-prek-fall-2026"]);
+    // The inventory is Lingua's alone.
+    const sage = await app.inject({ method: "GET", url: "/api/tutors/sage" });
+    assert.equal((sage.json() as { worldLanguages?: unknown }).worldLanguages, undefined);
+  });
+
   it("GET /api/tutors/:key 404s on unknown tutor", async () => {
     const res = await app.inject({ method: "GET", url: "/api/tutors/not-a-tutor" });
     assert.equal(res.statusCode, 404);

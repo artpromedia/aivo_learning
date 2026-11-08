@@ -38,12 +38,23 @@ describe("B02: tutor coverage matrix", () => {
     assert.equal(novaK?.resolution, "covered_exact", JSON.stringify(novaK));
     assert.ok(novaK!.candidateSources.some((s) => s.startsWith("default:")));
 
-    // Honesty: the catalog is not all-green. starter_only and unresolvable
-    // are real statuses in today's registry, not theoretical ones.
-    assert.ok(
-      matrix.summary.starter_only + matrix.summary.unresolvable > 0,
-      `expected visible gaps, got ${JSON.stringify(matrix.summary)}`,
+    // Honesty: the summary is a partition of the cells and the matrix never
+    // relabels a fallback as exact. (An earlier pin required starter_only +
+    // unresolvable > 0; the K12-4/K12-5 packs have since given every
+    // declared band a reviewed default, so that pin would now assert a gap
+    // that honestly no longer exists. Band-group fallback, however, is
+    // still real and must stay visible as its own status.)
+    assert.equal(
+      matrix.summary.covered_exact + matrix.summary.covered_band_group + matrix.summary.starter_only + matrix.summary.unresolvable,
+      matrix.summary.total,
+      `summary must partition the cells: ${JSON.stringify(matrix.summary)}`,
     );
+    assert.ok(matrix.summary.covered_band_group > 0, `band-group fallback is still a real status: ${JSON.stringify(matrix.summary)}`);
+    for (const cell of matrix.cells) {
+      if (cell.resolution === "covered_exact") {
+        assert.ok(cell.candidateSources.some((s) => s.startsWith("default:") || s.startsWith("cms:")), `${cell.tutorKey}/${cell.subject}/${cell.gradeBand} exact without a reviewed default`);
+      }
+    }
 
     // A starter-only cell never claims coverage and names only the starter.
     const starterCell = matrix.cells.find((c) => c.resolution === "starter_only");
