@@ -315,3 +315,117 @@ The final integration runs `journeys:inventory:write`, `route:audit`, `destinati
 ## As built
 
 _(filled in per stream)_
+
+### As built — S1 (K1, K6)
+
+Branch `worktree-agent-ac2fe16bfdaa39722` off `twf6vb-integration` (40170cf6); commits: db → assessment-svc K6
+→ assessment-svc K1 → web → docs. Nothing of K2–K5 was touched.
+
+#### Migration `0394_k_facilitator_observations` (journal idx 394, when 1792526404505)
+
+`packages/db/drizzle/0394_k_facilitator_observations.sql`: `ALTER TABLE prek_observation_evidence ADD COLUMN
+grade_band varchar(8) NOT NULL DEFAULT 'PRE_K'`; `chk_prek_observation_graph` replaced with `graph_id LIKE
+'k12w5-prek-%' OR graph_id IN (<the 23 K graph ids of the K6 design>)`; `chk_prek_observation_source` widened with
+`'facilitator_observation'`; new `chk_prek_observation_grade_band CHECK (grade_band IN ('PRE_K','K'))`; new index
+`idx_prek_observation_evidence_learner_band_subject (learner_id, grade_band, subject, observed_at)`. Down file
+`drizzle/down/0394_k_facilitator_observations.down.sql` drops the index, DELETEs the K rows (`grade_band <> 'PRE_K'
+OR source = 'facilitator_observation'` — the 0390 constraints would otherwise refuse them), drops the grade-band
+CHECK, restores the 0390 graph/source CHECKs and drops the column (marked IRREVERSIBLE with the export as restore
+path). `destructive-exports.json["0394_k_facilitator_observations"]` exports the deleted rows and every row's
+`(id, tenant_id, learner_id, grade_band)`. Verified on a scratch database: migrate → insert one K + one PreK row → down
+(K row gone, PreK row kept, constraints restored) → forward re-applied cleanly. Drizzle schema
+(`packages/db/src/schema/prek-observation-evidence.ts`): `gradeBand` column (default `PRE_K`),
+`PREK_OBSERVATION_SOURCES` + `facilitator_observation`, `OBSERVATION_GRADE_BANDS` / `ObservationGradeBand`.
+
+#### K6 service (`services/assessment-svc/src/services/prek-observation-evidence.ts`)
+
+- Catalogue per band. `K_OBSERVATION_GRAPH_IDS` (the 23 ids; pinned with the DB CHECK) and `K_GRAPH_SUBJECT_KEYS`
+  (graph subject → universe key exactly as the K6 table). The K band holds every `gradeBand === "K"` skill of those
+  graphs: **352 protocols, 16 subjects** (no duplicate ids across graphs, none colliding with PreK). PreK protocols
+  are unchanged (`k12w5-prek-*`, 16 subjects). `PrekProtocol.gradeBand` is `"PRE_K" | "K"`.
+- New band-aware functions with PreK-defaulting wrappers kept for every existing caller:
+  `observationProtocolCatalogue(band)`, `resolveObservationProtocol(skillId, band)`, `observationSubjects(band)`,
+  `observationProtocolsForSubject(subject, band)`, `observationGradeBandOf(rowOrFact)`, `factOfRow(row)`;
+  `derivePrekSubjectStatus(subject, facts, band = "PRE_K")` skips facts of another band;
+  `derivePrekStatuses(facts, subjects?, band = "PRE_K")`; `summarizePrekObservations(rows, band = "PRE_K")` filters
+  rows to the band and returns `gradeBand`; `validatePrekObservations(inputs, { …, gradeBand })` — a K skill on the
+  PreK band and a PreK skill on the K band are `unknown_skill`; `loadPrekObservations(db, learnerId, band = "PRE_K"
+  | null)`; `recordPrekObservations(db, { …, gradeBand })` inserts `grade_band`, re-derives over the band's rows only,
+  treats a replayed key whose band differs as `idempotency_key_conflict`, and writes the alignment **only when
+  `gradeBand === "PRE_K"` and `learnerIsPrek`** — K rows never touch `learners.curriculum_alignment`.
+  `prek-observational.ts` (the PreK baseline) is untouched and keeps PreK-only behaviour through the defaults.
+
+#### K6 routes (`services/assessment-svc/src/routes/prek-observations.ts`)
+
+One `registerObservationSurface(app, db, surface)` registers each band's POST + GET pair; the PreK surface keeps the
+previous behaviour plus a `gradeBand` field on its responses. Authorization (`resolveObserver`) and idempotency rules
+are shared unchanged. The internal intake `POST /api/assessment/internal/prek-observations` is unchanged (PreK only).
+
+`POST /api/assessment/k/observations` — headers `Idempotency-Key?` (`^[A-Za-z0-9._:-]{1,200}$`); body
+`{ learnerId: uuid, source?: "facilitator_observation" | "adult_observation" | "play_discovery" (default
+facilitator_observation; `first_lesson_probe` is refused by the schema), sessionRef?, observations: [{ skillId,
+level: independent|prompted|partner_assisted|not_observed, cue? ≤200, note? ≤280, activityRef?, sessionRef?,
+observedAt?, idempotencyKey? }] (1..50) }`. Responses: `201` recorded / `200` replay
+`{ learnerId, gradeBand: "K", source, recorded, deduped, dedupedCount, statuses: { <subject>: not_measured |
+emerging | observed_independent } (touched subjects, K rows only), alignmentUpdated: false }`;
+`400 observations_invalid { details: [{ index, code: unknown_skill | invalid_level | cue_too_long | note_too_long |
+invalid_observed_at | invalid_ref | invalid_idempotency_key, skillId }] }`, `400 idempotency_key_invalid`,
+`401`, `403 adult_observer_required | observer_role_not_allowed | observer_relationship_required`,
+`404 learner_not_found`, `409 idempotency_key_conflict { idempotencyKey }`, `503 authorization_unavailable`.
+Audit event `K_OBSERVATIONS_RECORDED` (details `{ gradeBand, source, observerRole, recorded, deduped, subjects }`).
+
+`GET /api/assessment/k/observations?learnerId=` → `200 { learnerId, gradeBand: "K", evidenceCount, statuses (all
+16 K subjects), subjects: [{ subject, status, independentSkillCount, independentOccasions, observedSkillCount,
+unobservedSkillCount, protocolCount, skills: [{ skillId, title, counts, latest }] }] (subjects with rows),
+nextSteps: [{ subject, skillId, title, evidenceStatement, entryPoint }] (K protocols, ≤ 3 per subject),
+unobservedCount, ladder: ["independent","prompted","partner_assisted","not_observed"], thresholds: { minSkills: 3,
+minOccasions: 2 } }`; `401 | 403 | 404 | 503` as the POST. The PreK GET now also carries `gradeBand: "PRE_K"`.
+
+#### K1 (`curriculum-alignment.ts`, `routes/baseline-run.ts`)
+
+`buildBaselineAlignmentPatch`: when `base.measured_band_extended === "PRE_K"` the patch sets
+`measured_band_extended = <resolved grade band>` and `prek_transition = { at: now, from:
+"prek_observational_interim", prek_observation_statuses: base.prek_observation_status ?? {} }` (exported
+`PrekTransitionRecord`, `PREK_INTERIM_SOURCE`, `PREK_MEASURED_BAND`). The `prek_observation_*` keys stay; a later
+finalize over an already-transitioned alignment leaves the record alone. `learnerIsPrek` reads false afterwards
+(verified: a PreK observation recorded after the transition answers `alignmentUpdated: false` and the alignment is
+byte-identical).
+
+`GET /api/baseline/:learnerId/placements` additive fields: `measuredBand` (`measured_band_extended ??
+delivery_level ?? gradeBand`), `deliveryLevelsStatus` (the stored `delivery_levels_status` map, `{}` when absent),
+`transitionedFromPreK: { at, prekObservationStatuses } | null`, `placementSource` (`delivery_level_source`, null when
+absent). The IX01-frozen fixture `FIXTURE_BASELINE_PLACEMENTS` / `BaselinePlacementsPayload`
+(`packages/ui-state-contracts/src/payloads.ts`) carries the four fields so the exact key-set pin holds; its own test
+lists the new keys. Web `BaselinePlacementsResult` / `getBaselinePlacements` (`apps/web/src/lib/api/baseline-new.ts`,
+shared by mobile) carry them with safe defaults (`measuredBand` falls back to `gradeBand`).
+
+#### Web (K6)
+
+`apps/web/src/lib/services/bff-allowlist.ts` (assessment): `GET/POST /api/assessment/k/observations`,
+`GET/POST /api/assessment/prek/observations`. `apps/web/src/lib/api/k-observations.ts`:
+`recordKObservation(learnerId, observation | observations[], { source?, sessionRef?, idempotencyKey? })` →
+`Result<RecordObservationsResult>` (relabels `observations_invalid`, `adult_observer_required`,
+`idempotency_key_conflict` onto `error.code`), `getKObservations(learnerId)` and `getPrekObservations(learnerId)` →
+`Result<ObservationsSummaryResult>`; exports `OBSERVATION_LADDER`, `ObservationLadderLevel`,
+`ObservationSubjectStatus`, `KObservationInput`. The K stage (S2) wires `KFacilitatorObservation.onSave(level)` →
+`recordKObservation(learnerId, { skillId, level, activityRef: stepId, sessionRef: sessionId })`.
+
+#### Tests and gates (all on `aivo_test_k1`, Postgres 16)
+
+- `services/assessment-svc/test/k-facilitator-observations.test.ts` — 5/5: K catalogue (352 protocols, subject
+  mapping, no cross-band resolution, PreK unchanged); band validation; per-band derivation; K route accepted /
+  PreK route rejected / PreK skill rejected on K / probe source refused, LEARNER 403, unlinked teacher 403, grade_band
+  + default source stored, replay 200 deduped, conflict 409, K learner alignment untouched, audit row; statuses + GET
+  summary over K rows only beside a PreK row of the same learner (PreK-interim alignment untouched by K rows), GET 403s.
+- `test/k1-placement-provenance.test.ts` — 3/3 (interim → `PRE_K`/`prek_observational_interim`/null; after finalize →
+  `K` + transition record + `baseline_theta`, later PreK observation leaves the alignment alone; bare learner).
+- `test/curriculum-alignment.test.ts` — 17/17 (two new K1 cases). `test/prek-observation-evidence.test.ts` — 10/10
+  unchanged. `test/ix01-contract-placements.test.ts` — 1/1. `test/bx02-placement-for-every-subject.test.ts` — 7/7.
+  `test/bd3-curriculum-link.test.ts` — 8/8. `@aivo/ui-state-contracts` — typecheck + 53/53.
+- Gates: assessment-svc `tsc --noEmit` clean; `pnpm --filter @aivo/db run db:check:down` OK (411 down files);
+  `check:schema-drift` OK (818 tables); `pnpm -w run mastery:write-authority` PASS; `node
+  apps/web/scripts/extract-bff-calls.mjs --check` OK (701 web sites covered); `pnpm -w run i18n:call-sites` 0 defects;
+  `apps/web` `tsc --noEmit` clean; web vitest `baseline-result.test.tsx` + `starting-levels.test.ts` 9/9.
+
+Not done by S1 (out of scope or other streams): the K stage / parent mounts that call the new client (S2/S3); the
+final-integration audits (`journeys:inventory:write`, `route:audit`, `destinations:audit`, parity, `i18n:audit`).
