@@ -2,7 +2,7 @@ import Link from 'next/link';
 import {cookies} from 'next/headers';
 import {shopBusiness} from '@/lib/shop-policies';
 import {db} from '@/lib/commerce';
-import {ORDER_COOKIE,openOrderToken,orderStatusView} from '@/lib/order-status.mjs';
+import {isOrderCookie,openOrderToken,orderStatusView,selectOrderRow} from '@/lib/order-status.mjs';
 import '@/components/inner-pages.css';
 export const metadata={title:'Payment status',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
@@ -11,12 +11,13 @@ type View=ReturnType<typeof orderStatusView>;
 const money=(c:number)=>`$${(c/100).toFixed(2)}`;
 
 async function readView(sessionId:string|undefined):Promise<View>{
- const orderId=openOrderToken((await cookies()).get(ORDER_COOKIE)?.value);
- if(!orderId)return orderStatusView({orderId:null,sessionId});
+ const ids=[...new Set((await cookies()).getAll().filter((c)=>isOrderCookie(c.name)).slice(0,10).map((c)=>openOrderToken(c.value)).filter((id):id is string=>Boolean(id)))];
+ if(!ids.length)return orderStatusView({orderId:null,sessionId});
  try{
-  const [row]=await db()`SELECT o.id,o.status,o.subtotal_cents,o.total_cents,o.stripe_session_id,f.processed_at AS fulfillment_processed_at FROM shop_orders o LEFT JOIN shop_fulfillment_outbox f ON f.order_id=o.id WHERE o.id=${orderId}`;
-  return orderStatusView({orderId,sessionId,row});
- }catch{return orderStatusView({orderId,sessionId,lookupFailed:true});}
+  const rows=await Promise.all(ids.map(async(id)=>(await db()`SELECT o.id,o.status,o.subtotal_cents,o.total_cents,o.stripe_session_id,o.updated_at,f.processed_at AS fulfillment_processed_at FROM shop_orders o LEFT JOIN shop_fulfillment_outbox f ON f.order_id=o.id WHERE o.id=${id}`)[0]));
+  const row=selectOrderRow(rows,sessionId);
+  return orderStatusView({orderId:row?.id??ids[0],sessionId,row});
+ }catch{return orderStatusView({orderId:ids[0],sessionId,lookupFailed:true});}
 }
 
 export default async function Page({searchParams}:{searchParams:Promise<{session_id?:string}>}){

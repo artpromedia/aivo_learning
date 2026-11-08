@@ -3,7 +3,7 @@ import {variants} from '@/lib/catalog';
 import {parseCheckoutItems,assertStoreOrigin,CheckoutError} from '@/lib/checkout-guards.mjs';
 import {liveConfig,stripe,db,limitCheckout,reserveOrder,releaseOrder} from '@/lib/commerce';
 import {merchandiseMetadata,platformSuccess,platformFailure,trustedClientIp} from '@/lib/platform-contract.mjs';
-import {ORDER_COOKIE,ORDER_COOKIE_MAX_AGE,sealOrderToken} from '@/lib/order-status.mjs';
+import {ORDER_COOKIE_MAX_AGE,orderCookieName,sealOrderToken} from '@/lib/order-status.mjs';
 export const runtime='nodejs';
 export async function POST(req:NextRequest){
  let reservationId:string|undefined;let sessionCreated=false;let sessionAttempted=false;
@@ -39,7 +39,7 @@ export async function POST(req:NextRequest){
   const res=NextResponse.json(platformSuccess({checkoutUrl:session.url,orderId:reservation.id}),{headers:{'Cache-Control':'no-store'}});
   // Binds the return page to the order THIS browser created; the status itself is read from the webhook-written row.
   const orderToken=sealOrderToken(reservation.id);
-  if(orderToken)res.cookies.set(ORDER_COOKIE,orderToken,{httpOnly:true,sameSite:'lax',secure:true,path:'/order-status',maxAge:ORDER_COOKIE_MAX_AGE});
+  if(orderToken)res.cookies.set(orderCookieName(reservation.id),orderToken,{httpOnly:true,sameSite:'lax',secure:true,path:'/order-status',maxAge:ORDER_COOKIE_MAX_AGE});
   return res;
  }catch(e){
   // Network timeouts can leave an existing Stripe session. Keep the reservation

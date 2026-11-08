@@ -2,6 +2,12 @@ import {createHmac,timingSafeEqual} from 'node:crypto';
 
 export const ORDER_COOKIE='aivo_shop_order';
 export const ORDER_COOKIE_MAX_AGE=60*60*24*30;
+// One cookie per checkout, so starting a second checkout never hides the
+// return page of an earlier one that was paid in another tab.
+/** @param {string} orderId */
+export function orderCookieName(orderId){return `${ORDER_COOKIE}_${orderId.slice(0,8)}`;}
+/** @param {string} name */
+export function isOrderCookie(name){return name===ORDER_COOKIE||name.startsWith(`${ORDER_COOKIE}_`);}
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // The status key is derived from the server-only Stripe secret, so the order
@@ -22,6 +28,17 @@ export function openOrderToken(token,env=process.env){
  const [orderId,sig,...rest]=token.split('.');if(rest.length||!orderId||!sig||!UUID.test(orderId))return null;
  const want=Buffer.from(sign(key,orderId));const got=Buffer.from(sig);
  return want.length===got.length&&timingSafeEqual(want,got)?orderId:null;
+}
+
+/**
+ * Which of this browser's orders a return refers to: the one Stripe's
+ * ?session_id names, else the most recently updated. Null when the session
+ * matches none of them.
+ * @param {any[]} rows @param {string|undefined} sessionId
+ */
+export function selectOrderRow(rows,sessionId){
+ if(sessionId)return rows.find((r)=>r&&r.stripe_session_id===sessionId)??null;
+ return [...rows].filter(Boolean).sort((a,b)=>new Date(b.updated_at??0).getTime()-new Date(a.updated_at??0).getTime())[0]??null;
 }
 
 /**
