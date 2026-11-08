@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {sealOrderToken,openOrderToken,orderStatusView} from '../src/lib/order-status.mjs';
+const env={STRIPE_SECRET_KEY:'sk_test_x'};const id='0f1e2d3c-4b5a-4968-8776-655443322110';
+const row=(o)=>({id,status:'pending',subtotal_cents:7900,total_cents:null,stripe_session_id:'cs_1',fulfillment_processed_at:null,...o});
+test('only a token minted by this store opens an order',()=>{const t=sealOrderToken(id,env);assert.equal(openOrderToken(t,env),id);for(const bad of [undefined,'',id,`${id}.forged`,t+'x',`${id}.${t.split('.')[1]}.extra`])assert.equal(openOrderToken(bad,env),null);assert.equal(openOrderToken(t,{STRIPE_SECRET_KEY:'sk_other'}),null);assert.equal(sealOrderToken(id,{}),null);assert.equal(openOrderToken(t,{}),null);});
+test('session_id alone is never payment proof',()=>{assert.deepEqual(orderStatusView({orderId:null,sessionId:'cs_1',row:row({status:'paid'})}),{kind:'unverified'});});
+test('a delayed webhook shows confirming, not paid',()=>{assert.equal(orderStatusView({orderId:id,sessionId:'cs_1',row:row()}).kind,'confirming');});
+test('paid and fulfilment states come from the webhook-written row',()=>{const paid=orderStatusView({orderId:id,sessionId:'cs_1',row:row({status:'paid',total_cents:8650})});assert.equal(paid.kind,'paid');assert.equal(paid.fulfillment,'queued');assert.equal(paid.totalCents,8650);assert.equal(orderStatusView({orderId:id,row:row({status:'paid',fulfillment_processed_at:new Date()})}).fulfillment,'released');});
+test('expired checkout is not shown as paid',()=>{assert.equal(orderStatusView({orderId:id,sessionId:'cs_1',row:row({status:'expired'})}).kind,'expired');});
+test('unknown, mismatched and failed lookups are non-success',()=>{assert.equal(orderStatusView({orderId:id,sessionId:'cs_1',row:undefined}).kind,'unknown');assert.equal(orderStatusView({orderId:id,sessionId:'cs_other',row:row({status:'paid'})}).kind,'unknown');assert.equal(orderStatusView({orderId:id,sessionId:'cs_1',lookupFailed:true}).kind,'unavailable');});
+test('repeat return without session_id still reads this browser\'s order',()=>{assert.equal(orderStatusView({orderId:id,row:row({status:'paid'})}).kind,'paid');});
