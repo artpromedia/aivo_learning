@@ -9,7 +9,14 @@
  *   GET    /api/learning/domain-items/:id/stats           calibration stats + flag
  *   GET    /api/learning/domain-items/serve               client-safe item payload (approved only)
  *   GET    /api/learning/domain-reviews                   teacher/parent-authority review queue
- *   POST   /api/learning/domain-reviews/:responseId/decide  confirm|reject
+ *   POST   /api/learning/domain-reviews/:responseId/decide  confirm|reject (legacy) or the K rubric body
+ *   POST   /api/learning/internal/k-summative-reviews     K3 intake from tutor-svc's outbox (service token only)
+ *
+ * K3 (docs/backend-prek12-adaptive-2026-11-08/contracts-k1-k6.md): a K
+ * summative lands as a `k_summative` item + pending review; every queue row
+ * carries `kind`, the item rubric and the learner's answer; the decide route
+ * accepts `{ criteria, decision: confirm | needs_another_look }` for K rows
+ * (services/k-summative-reviews.ts) and the legacy body unchanged otherwise.
  *
  * answer_key is NEVER serialized: list/serve/detail all pass through
  * `domainItemForClient` or an admin projection that also drops the key's
@@ -28,6 +35,17 @@ import { appendAudit, auditEvents, domainItems, domainItemResponses, domainItemS
 import { extractAuth } from "../lib/tenant.js";
 import { decideDomainReview, domainItemForClient, loadDomainItem, resolveReviewSkillBinding, wholeLearnerItemIssues, type DomainItemRow } from "../services/domain-item-bank.js";
 import { DOMAIN_SCORERS } from "../services/domain-scorers.js";
+import {
+  K_SUMMATIVE_SCHEMA,
+  decideKSummativeReview,
+  intakeKSummativeReview,
+  isKDecisionBody,
+  kQueueRowExtras,
+  parseKRubric,
+  parseKSummativeIntake,
+  reviewDecisionAttribution,
+  validateKRubricScores,
+} from "../services/k-summative-reviews.js";
 import {
   domainItemCursors,
   domainItemOrderBy,
@@ -408,6 +426,34 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
     return domainItemForClient(item);
   });
 
+  // ---- K3 intake (tutor-svc outbox → pending adult review) ---------------
+
+  app.post("/api/learning/internal/k-summative-reviews", { schema: { tags: ["DomainItems"], operationId: "intakeKSummativeReview", body: LOOSE } }, async (request, reply) => {
+    // Internal seam: the global auth hook admits JWTs too, so pin this write
+    // to service-token callers explicitly (same rule as the other
+    // /api/learning/internal routes).
+    if ((request as any).auth?.role !== "service") {
+      return reply.code(403).send({ error: "internal_route", message: "service token required" });
+    }
+    const parsed = parseKSummativeIntake(request.body);
+    if (!parsed.ok) return reply.code(400).send({ error: parsed.error, missing: parsed.missing });
+    const outcome = await intakeKSummativeReview(db, parsed.value);
+    if (!outcome.ok) return reply.code(outcome.status).send({ error: outcome.error });
+    if (!outcome.deduped) {
+      await emitItemBankAudit(request, "K_SUMMATIVE_REVIEW_QUEUED", outcome.itemId, {
+        responseId: outcome.responseId,
+        reviewId: outcome.reviewId,
+        tenantId: parsed.value.tenantId,
+        learnerId: parsed.value.learnerId,
+        sessionId: parsed.value.sessionId,
+        stepId: parsed.value.stepId,
+        skillId: parsed.value.skillId,
+        idempotencyKey: parsed.value.idempotencyKey,
+      }, db);
+    }
+    return { responseId: outcome.responseId, reviewId: outcome.reviewId, deduped: outcome.deduped };
+  });
+
   // ---- Adult review queue ------------------------------------------------
 
   app.get("/api/learning/domain-reviews", { schema: { tags: ["DomainItems"], operationId: "listDomainReviews", querystring: LOOSE } }, async (request, reply) => {
@@ -446,27 +492,57 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
         createdAt: domainItemResponses.createdAt,
         rubricVersion: domainResponseReviews.rubricVersion,
         aiSuggestion: domainResponseReviews.aiSuggestion,
+        // K3: the item columns every row's `kind` / `rubric` / `title` /
+        // `prompt` / `subject` / `grade` derive from (null for a response
+        // recorded against a missing item).
+        itemSchema: domainItems.schema,
+        itemRubric: domainItems.rubric,
+        itemPayload: domainItems.payload,
+        itemSubject: domainItems.subject,
+        itemGrade: domainItems.grade,
       })
       .from(domainResponseReviews)
       .innerJoin(domainItemResponses, eq(domainResponseReviews.responseId, domainItemResponses.id))
       .innerJoin(learners, eq(domainItemResponses.learnerId, learners.id))
+      .leftJoin(domainItems, eq(domainItemResponses.itemId, domainItems.id))
       .where(and(
         inArray(domainItemResponses.learnerId, learnerScope),
         eq(domainResponseReviews.status, "pending"),
       ))
       .orderBy(desc(domainItemResponses.createdAt))
       .limit(200);
-    return { reviews: rows };
+    return {
+      reviews: rows.map((row: Record<string, unknown>) => {
+        const { itemSchema, itemRubric, itemPayload, itemSubject, itemGrade, ...base } = row;
+        return {
+          ...base,
+          ...kQueueRowExtras({
+            itemSchema: itemSchema as string | null,
+            itemRubric,
+            itemPayload,
+            itemSubject: itemSubject as string | null,
+            itemGrade: itemGrade as string | null,
+            rubricVersion: base.rubricVersion as string | null,
+            response: base.response,
+          }),
+        };
+      }),
+    };
   });
 
   app.post("/api/learning/domain-reviews/:responseId/decide", { schema: { tags: ["DomainItems"], operationId: "decideDomainReview", params: LOOSE, body: LOOSE } }, async (request, reply) => {
     const { responseId } = request.params as { responseId: string };
-    const body = request.body as { decision?: string; score?: { correct?: unknown } };
-    if (body.decision !== "confirmed" && body.decision !== "rejected") {
-      return reply.code(400).send({ error: "invalid_decision" });
-    }
-    if (body.decision === "confirmed" && typeof body.score?.correct !== "boolean") {
-      return reply.code(400).send({ error: "score_required", detail: "confirmed requires score.correct (boolean)" });
+    const body = request.body as { decision?: string; score?: { correct?: unknown }; criteria?: unknown };
+    // K3: `{ criteria, decision: confirm | needs_another_look }` is the K
+    // rubric body; anything else is validated as the legacy boolean body.
+    const kBody = isKDecisionBody(body) ? body : null;
+    if (!kBody) {
+      if (body.decision !== "confirmed" && body.decision !== "rejected") {
+        return reply.code(400).send({ error: "invalid_decision" });
+      }
+      if (body.decision === "confirmed" && typeof body.score?.correct !== "boolean") {
+        return reply.code(400).send({ error: "score_required", detail: "confirmed requires score.correct (boolean)" });
+      }
     }
     const [resp] = await db.select({
       learnerId: domainItemResponses.learnerId,
@@ -475,14 +551,27 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
       stepId: domainItemResponses.stepId,
       itemId: domainItemResponses.itemId,
       itemVersion: domainItemResponses.itemVersion,
+      response: domainItemResponses.response,
       rubricVersion: domainResponseReviews.rubricVersion,
       reviewStatus: domainResponseReviews.status,
+      itemSchema: domainItems.schema,
+      itemRubric: domainItems.rubric,
+      itemConstruct: domainItems.construct,
+      itemSubject: domainItems.subject,
     })
       .from(domainItemResponses)
       .innerJoin(domainResponseReviews, eq(domainResponseReviews.responseId, domainItemResponses.id))
+      .leftJoin(domainItems, eq(domainItemResponses.itemId, domainItems.id))
       .where(eq(domainItemResponses.id, responseId))
       .limit(1);
     if (!resp) return reply.code(404).send({ error: "response_not_found" });
+    const isKRow = resp.itemSchema === K_SUMMATIVE_SCHEMA;
+    if (kBody && !isKRow) {
+      return reply.code(400).send({ error: "invalid_decision", detail: "criteria + confirm|needs_another_look is the k_summative body; this row takes confirmed|rejected" });
+    }
+    if (!kBody && isKRow) {
+      return reply.code(400).send({ error: "invalid_decision", detail: "a k_summative row takes { criteria: [{ id, score }], decision: confirm|needs_another_look }" });
+    }
     // Reviewer authorization first (tenant + active relationship), then the
     // B03 binding: tenant/learner/session/step/item-version/rubric must all
     // agree with the ORIGINAL lesson before any decision is written, and the
@@ -490,7 +579,67 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
     const access = await reviewerCanAccess(request, reply, db, resp.learnerId);
     if (!access) return;
     if (access.tenantId !== resp.tenantId) return reply.code(409).send({ error: "response_tenant_mismatch" });
-    if (resp.reviewStatus !== "pending") return reply.code(409).send({ error: "review_already_decided" });
+    if (resp.reviewStatus !== "pending") {
+      if (!kBody) return reply.code(409).send({ error: "review_already_decided" });
+      const who = await reviewDecisionAttribution(db, responseId);
+      return reply.code(409).send({ error: "review_already_decided", decidedBy: who.decidedBy, decidedAt: who.decidedAt });
+    }
+
+    if (kBody) {
+      // K row: the skill is the item's construct (the K lesson's skill) —
+      // there is no lesson session to bind to; the rubric is the item's.
+      const rubric = parseKRubric(resp.itemRubric);
+      if (!rubric) return reply.code(409).send({ error: "rubric_unavailable", detail: "the k_summative item carries no usable rubric" });
+      const scored = validateKRubricScores(rubric, kBody.criteria as Array<{ id?: unknown; score?: unknown }>);
+      if (!scored.ok) return reply.code(400).send({ error: scored.error, missing: scored.missing });
+      const skillId = typeof resp.itemConstruct === "string" && resp.itemConstruct.length > 0 ? resp.itemConstruct : null;
+      if (!skillId || skillId === resp.stepId) return reply.code(409).send({ error: "skill_binding_unresolved" });
+      const responsePayload = (resp.response && typeof resp.response === "object" ? resp.response : {}) as Record<string, unknown>;
+      const serverVerdict =
+        responsePayload.serverVerdict === "correct" || responsePayload.serverVerdict === "incorrect"
+          ? (responsePayload.serverVerdict as "correct" | "incorrect")
+          : null;
+      const decided = await decideKSummativeReview(db, {
+        responseId,
+        reviewerId: access.auth.sub,
+        decision: kBody.decision,
+        scores: scored.scores,
+        rubric,
+        skillId,
+        subject: resp.itemSubject ?? null,
+        learnerId: resp.learnerId,
+        tenantId: resp.tenantId,
+        sessionId: resp.sessionId,
+        stepId: resp.stepId,
+        itemId: resp.itemId ?? null,
+        itemVersion: resp.itemVersion,
+        serverVerdict,
+      });
+      if (!decided.ok) {
+        if (decided.status === 409) {
+          const who = await reviewDecisionAttribution(db, responseId);
+          return reply.code(409).send({ error: decided.error, decidedBy: who.decidedBy, decidedAt: who.decidedAt });
+        }
+        return reply.code(decided.status).send({ error: decided.error });
+      }
+      await emitItemBankAudit(request, kBody.decision === "confirm" ? "DOMAIN_REVIEW_CONFIRMED" : "DOMAIN_REVIEW_NEEDS_ANOTHER_LOOK", responseId, {
+        decision: kBody.decision,
+        kind: "k_summative",
+        reviewId: decided.reviewId,
+        skillId,
+        skillBinding: "construct",
+        criteria: scored.scores,
+        sessionId: resp.sessionId,
+        stepId: resp.stepId,
+        itemId: resp.itemId ?? null,
+        itemVersion: resp.itemVersion,
+        masteryEnqueued: decided.masteryEnqueued,
+      }, db);
+      return { ok: true, decision: decided.decision, reviewId: decided.reviewId, skillId, masteryEnqueued: decided.masteryEnqueued };
+    }
+
+    // Legacy body on a legacy row — exactly as before the K3 extension.
+    const legacyDecision = body.decision as "confirmed" | "rejected";
     const bound = await resolveReviewSkillBinding(db, {
       tenantId: resp.tenantId,
       learnerId: resp.learnerId,
@@ -504,7 +653,7 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
     const decided = await decideDomainReview(db, {
       responseId,
       reviewerId: access.auth.sub,
-      decision: body.decision,
+      decision: legacyDecision,
       score: body.score,
       skillId: bound.binding.skillId,
       skillBinding: bound.binding.binding,
@@ -518,8 +667,8 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
       itemVersion: resp.itemVersion,
     });
     if (!decided.ok) return reply.code(decided.status).send({ error: decided.error });
-    await emitItemBankAudit(request, body.decision === "confirmed" ? "DOMAIN_REVIEW_CONFIRMED" : "DOMAIN_REVIEW_REJECTED", responseId, {
-      decision: body.decision,
+    await emitItemBankAudit(request, legacyDecision === "confirmed" ? "DOMAIN_REVIEW_CONFIRMED" : "DOMAIN_REVIEW_REJECTED", responseId, {
+      decision: legacyDecision,
       reviewId: decided.reviewId,
       skillId: bound.binding.skillId,
       skillBinding: bound.binding.binding,
