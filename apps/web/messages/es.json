@@ -2505,7 +2505,8 @@
         "entry": "entrada de expresión matemática",
         "hint": "Toca dónde cae la respuesta o escríbela abajo. Ambas opciones funcionan.",
         "lineLabel": "Recta numérica del 0 al 1",
-        "problem": "¿Cuánto es 2/3 − 1/6?"
+        "problem": "¿Cuánto es 2/3 − 1/6?",
+        "unavailable": "La tarea de matemáticas no está disponible ahora mismo; no se califica nada hasta que el servicio de aprendizaje vuelva."
       },
       "pad": {
         "keep": "Guardar en mis notas",
@@ -21032,7 +21033,8 @@
         "scratchOpenFailed": "No se pudo abrir el bloc de notas.",
         "scratchSaved": "Trabajo del bloc guardado.",
         "openScratchPad": "Abrir bloc de notas",
-        "openingScratchPad": "Abriendo bloc de notas…"
+        "openingScratchPad": "Abriendo bloc de notas…",
+        "mathUnavailable": "La tarea de matemáticas no está disponible ahora mismo. No se califica nada hasta que el servicio de aprendizaje vuelva."
       },
       "teacherCalendar": {
         "title": "Calendario",

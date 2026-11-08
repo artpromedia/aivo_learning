@@ -6275,7 +6275,8 @@
         "hint": "Tap where the answer lands, or type it below. Both work.",
         "lineLabel": "Number line from 0 to 1",
         "entry": "math-expression entry",
-        "check": "Check"
+        "check": "Check",
+        "unavailable": "The math task is unavailable right now — nothing is scored until the learning service is back."
       },
       "pad": {
         "label": "My scratchpad: nothing here is graded",
@@ -22196,7 +22197,8 @@
         "scratchOpenFailed": "Scratch pad could not open.",
         "scratchSaved": "Scratch work saved.",
         "openScratchPad": "Open scratch pad",
-        "openingScratchPad": "Opening scratch pad…"
+        "openingScratchPad": "Opening scratch pad…",
+        "mathUnavailable": "The math task is unavailable right now. Nothing is scored until the learning service is back."
       },
       "teacherCalendar": {
         "title": "Calendar",

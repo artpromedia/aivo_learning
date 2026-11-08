@@ -2505,7 +2505,8 @@
         "entry": "saisie d'expression mathématique",
         "hint": "Appuie là où se place la réponse, ou saisis-la ci-dessous. Les deux fonctionnent.",
         "lineLabel": "Droite numérique de 0 à 1",
-        "problem": "Combien fait 2/3 − 1/6 ?"
+        "problem": "Combien fait 2/3 − 1/6 ?",
+        "unavailable": "La tâche de maths est indisponible pour le moment ; rien n'est noté tant que le service d'apprentissage n'est pas rétabli."
       },
       "pad": {
         "keep": "Conserver dans mes notes",
@@ -21032,7 +21033,8 @@
         "scratchOpenFailed": "Le brouillon n'a pas pu s'ouvrir.",
         "scratchSaved": "Travail au brouillon enregistré.",
         "openScratchPad": "Ouvrir le brouillon",
-        "openingScratchPad": "Ouverture du brouillon…"
+        "openingScratchPad": "Ouverture du brouillon…",
+        "mathUnavailable": "La tâche de maths est indisponible pour le moment. Rien n'est noté tant que le service d'apprentissage n'est pas rétabli."
       },
       "teacherCalendar": {
         "title": "Calendrier",

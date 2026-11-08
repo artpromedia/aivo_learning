@@ -2505,7 +2505,8 @@
         "entry": "Eingabe eines mathematischen Ausdrucks",
         "hint": "Tippe dorthin, wo die Antwort hingehört, oder gib sie unten ein. Beides funktioniert.",
         "lineLabel": "Zahlenstrahl von 0 bis 1",
-        "problem": "Was ist 2/3 − 1/6?"
+        "problem": "Was ist 2/3 − 1/6?",
+        "unavailable": "Die Matheaufgabe ist gerade nicht verfügbar – es wird nichts bewertet, bis der Lerndienst wieder erreichbar ist."
       },
       "pad": {
         "keep": "In meinen Notizen behalten",
@@ -21032,7 +21033,8 @@
         "scratchOpenFailed": "Der Notizblock konnte nicht geöffnet werden.",
         "scratchSaved": "Notizblock-Arbeit gespeichert.",
         "openScratchPad": "Notizblock öffnen",
-        "openingScratchPad": "Notizblock wird geöffnet…"
+        "openingScratchPad": "Notizblock wird geöffnet…",
+        "mathUnavailable": "Die Matheaufgabe ist gerade nicht verfügbar. Es wird nichts bewertet, bis der Lerndienst wieder erreichbar ist."
       },
       "teacherCalendar": {
         "title": "Kalender",

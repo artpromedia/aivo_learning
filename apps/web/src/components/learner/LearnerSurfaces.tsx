@@ -27,11 +27,26 @@ export function LearnerSurfaces({ learnerId }: { learnerId: string }) {
   const [tab, setTab] = React.useState<WorkSurfaceKind>("ink");
   const [live, setLive] = React.useState("");
 
-  async function capture(surface: WorkSurfaceKind, payload: Record<string, unknown>) {
+  async function capture(surface: Exclude<WorkSurfaceKind, "math">, payload: Record<string, unknown>) {
     const res = await api.captureSurface(learnerId, surface, payload);
+    if (res.status === "success" && res.data) setLive(res.data.description);
+  }
+
+  // B12: a math answer is bound to the attempt the task came with and scored by
+  // learning-svc (equivalent forms accepted there); the verdict never carries the
+  // key. A retried send replays under the same Idempotency-Key. When the task
+  // is `unavailable` there is nothing to score and the math tab says so.
+  async function answerMath(response: { tickLabel?: string; expr?: string }) {
+    if (!r.data || r.data.state !== "ready") return;
+    const key = `math-surface:${r.data.attemptId}:${response.tickLabel ?? response.expr ?? ""}`;
+    const res = await api.answerMathSurface(r.data.attemptId, { taskId: r.data.task.taskId, taskVersion: r.data.taskVersion }, response, key);
     if (res.status === "success" && res.data) {
-      const r2 = res.data;
-      setLive(r2.description + (r2.correct === 1 ? ` ${t("correct")}` : r2.correct === 0 ? ` ${t("tryAgain")}` : ""));
+      setLive(res.data.description + (res.data.verdict === "correct" ? ` ${t("correct")}` : ` ${t("tryAgain")}`));
+      return;
+    }
+    if (res.status === "error" && (res.error?.code === "stale_task_version" || res.error?.code === "attempt_already_answered")) {
+      // The task moved on (or this attempt was already scored): reload for a fresh attempt.
+      r.reload();
     }
   }
 
@@ -67,7 +82,14 @@ export function LearnerSurfaces({ learnerId }: { learnerId: string }) {
 
       {tab === "ink" && <InkSurface onDone={(strokes) => capture("ink", { strokes })} />}
       {tab === "geometry" && <GeometrySurface onMeasure={(m) => setLive(m)} onDone={(work) => capture("geometry", work)} />}
-      {tab === "math" && <MathSurface ticks={data.ticks} onSelect={(tickLabel) => capture("math", { tickLabel })} onCheck={(expr) => capture("math", { expr })} />}
+      {tab === "math" && data.state === "ready" && <MathSurface problem={data.problem} ticks={data.ticks} onSelect={(tickLabel) => answerMath({ tickLabel })} onCheck={(expr) => answerMath({ expr })} />}
+      {tab === "math" && data.state === "unavailable" && (
+        <div role="status" data-testid="math-surface-unavailable" data-reason={data.reason} className="rounded-lg bg-card p-7 shadow-none">
+          <div className="font-heading text-xl font-bold text-ink">{t("tab.math")}</div>
+          <p className="mt-2 text-sm text-muted">{t("math.unavailable")}</p>
+          {data.retryable && <button type="button" onClick={r.reload} className="mt-4 rounded-md bg-primary px-4 py-2 text-sm font-extrabold text-white shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{tc("actions.tryAgain")}</button>}
+        </div>
+      )}
       {tab === "scratchpad" && <ScratchPadPractice learnerId={learnerId} />}
 
       {live && <p className="mt-3 rounded-lg bg-card px-4 py-2.5 text-sm font-semibold text-ink shadow-none" aria-hidden>{live}</p>}
@@ -357,13 +379,14 @@ function GeometrySurface({ onMeasure, onDone }: { onMeasure: (m: string) => void
   );
 }
 
-function MathSurface({ ticks, onSelect, onCheck }: { ticks: string[]; onSelect: (label: string) => void; onCheck: (expr: string) => void }) {
+function MathSurface({ problem, ticks, onSelect, onCheck }: { problem: string; ticks: string[]; onSelect: (label: string) => void; onCheck: (expr: string) => void }) {
   const t = useTranslations("learner.surfaces");
   const [sel, setSel] = React.useState<number | null>(null);
   const [expr, setExpr] = React.useState("");
   return (
     <div className="rounded-lg bg-card p-7 shadow-none">
-      <div className="font-heading text-xl font-bold text-ink">{t("math.problem")}</div>
+      {/* B12: the prompt is the SERVER's resolved task for this learner's band, not a fixed string. */}
+      <div className="font-heading text-xl font-bold text-ink" data-testid="math-surface-problem">{problem}</div>
       <p className="mb-6 mt-0.5 text-sm text-muted">{t("math.hint")}</p>
       <div className="relative mx-2.5 mb-2 mt-8 h-1.5 rounded-input bg-primary/15">
         <div className="absolute -top-4 left-0 right-0 flex justify-between" role="group" aria-label={t("math.lineLabel")}>

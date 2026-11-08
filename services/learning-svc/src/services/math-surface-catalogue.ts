@@ -132,22 +132,20 @@ const TASKS: readonly MathSurfaceTaskEntry[] = [
   },
 ];
 
-const BY_ID = new Map<string, MathSurfaceTaskEntry[]>();
-for (const entry of TASKS) {
-  const list = BY_ID.get(entry.public.taskId) ?? [];
-  list.push(entry);
-  BY_ID.set(entry.public.taskId, list);
-}
+// The catalogue is authored content (frozen, versioned source), not a runtime
+// store: nothing is written to it, and learner state lives in Postgres
+// (math_surface_attempts / math_surface_artifacts via the routes).
+const versionsOf = (taskId: string): readonly MathSurfaceTaskEntry[] => TASKS.filter((e) => e.public.taskId === taskId);
 
 /** The current (highest) version of a task id, or null for an unknown id. */
 export function currentTaskVersion(taskId: string): number | null {
-  const list = BY_ID.get(taskId);
-  if (!list || list.length === 0) return null;
+  const list = versionsOf(taskId);
+  if (list.length === 0) return null;
   return Math.max(...list.map((e) => e.public.version));
 }
 
 function entryFor(taskId: string, version: number): MathSurfaceTaskEntry | null {
-  return BY_ID.get(taskId)?.find((e) => e.public.version === version) ?? null;
+  return versionsOf(taskId).find((e) => e.public.version === version) ?? null;
 }
 
 /** Public projection of (taskId, version), or null when the pair is not in the catalogue. */
