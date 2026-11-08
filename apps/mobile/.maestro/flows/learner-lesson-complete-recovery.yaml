@@ -73,7 +73,6 @@ onFlowComplete:
       id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
     direction: DOWN
     timeout: 20000
-    centerElement: true
 - runFlow:
     file: ../helpers/assert-lesson-tutor-unlocked.yaml
 - tapOn:
@@ -145,11 +144,11 @@ onFlowComplete:
             visible:
               id: "lesson-root-step"
             notVisible:
-              id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|feedback-(ok|support|accepted|retry))"
+              id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry))"
           commands:
             - scrollUntilVisible:
                 element:
-                  id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move)"
+                  id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check)"
                 direction: DOWN
                 timeout: 10000
                 optional: true
@@ -219,6 +218,8 @@ onFlowComplete:
                 optional: true
                 retryTapIfNoChange: false
             - runFlow:
+                file: ../helpers/submit-lesson-band.yaml
+            - runFlow:
                 when:
                   visible:
                     id: "feedback-retry"
@@ -227,10 +228,9 @@ onFlowComplete:
                 commands:
                   - scrollUntilVisible:
                       element:
-                        id: "lesson-(choice-1|scene-attest)"
+                        id: "(lesson-choice-1|lesson-scene-attest|band-check)"
                       direction: UP
                       timeout: 10000
-                      centerElement: true
                   - tapOn:
                       id: "lesson-choice-1"
                       optional: true
@@ -239,6 +239,8 @@ onFlowComplete:
                       id: "lesson-scene-attest"
                       optional: true
                       retryTapIfNoChange: false
+                  - runFlow:
+                      file: ../helpers/submit-lesson-band.yaml
 # The walk must END on the armed finish (40 iterations without it is a
 # failure here, never a silent pass into the scenario).
 - scrollUntilVisible:

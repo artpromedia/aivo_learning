@@ -1,0 +1,25 @@
+# Use the visible native controls, never an answer key. The server decides
+# whether this attempt needs a retry or has armed the shell's Next button.
+appId: com.aivo.mobile
+---
+- runFlow:
+    when:
+      visible:
+        id: "band-check"
+        enabled: true
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "band-adjuster-.*-increment"
+              enabled: true
+          commands:
+            - tapOn:
+                id: "band-adjuster-.*-increment"
+                enabled: true
+                index: 0
+                retryTapIfNoChange: false
+      - tapOn:
+          id: "band-check"
+          enabled: true
+          retryTapIfNoChange: false

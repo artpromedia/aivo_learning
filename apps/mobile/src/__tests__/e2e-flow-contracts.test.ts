@@ -385,6 +385,23 @@ test("learner chip viewport guard requires a shell-body top edge match", () => {
     "the viewport guard anchors to the role-specific shell body");
 });
 
+test("lesson tutor cards must clear the fixed header before entitlement assertions and taps", () => {
+  const helper = commandsOf(readFileSync(join(HELPERS, "assert-lesson-tutor-unlocked.yaml"), "utf8"));
+  assert.match(helper,
+    /repeat:\s*\n\s*while:\s*\n\s*notVisible:\s*\n\s*id: "tutors-card-\$\{MAESTRO_LESSON_TUTOR_SLUG\}"\s*\n\s*below:\s*\n\s*id: "shell-body-learner"\s*\n\s*times: 4\s*\n\s*commands:\s*\n\s*- swipe:[\s\S]*?duration: 1500/);
+  const viewportAssert = helper.indexOf('- assertVisible:\n    id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"\n    below:\n      id: "shell-body-learner"');
+  assert.ok(viewportAssert >= 0 && viewportAssert < helper.indexOf("platform: Android"));
+  for (const name of ["learner-lesson-complete", "learner-lesson-complete-recovery", "learner-lesson-lock"]) {
+    const flow = readFlow(`${name}.yaml`);
+    const card = revealsOf(flow).find((reveal) => reveal.id === "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}");
+    assert.ok(card, `${name}: reveal the manifest-selected card`);
+    assert.equal(card.center, false, `${name}: centring can overscroll the card beneath the header`);
+    const guard = flow.indexOf("file: ../helpers/assert-lesson-tutor-unlocked.yaml");
+    const tap = flow.indexOf('- tapOn:\n    id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"');
+    assert.ok(guard >= 0 && tap > guard, `${name}: prove the card's position before tapping`);
+  }
+});
+
 type Reveal = { id: string | null; text: string | null; center: boolean; timeout: number | null };
 test("account-language flows keep settings targets clear of the fixed tab bar", () => {
   for (const file of [

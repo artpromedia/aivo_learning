@@ -190,11 +190,10 @@ test("Maestro lesson flows script the CANONICAL shell, not the retired beat runn
     // …and completion is the SERVER-confirmed card's real copy.
     assert.match(flow, /You did it!/);
   }
-  // The full walk additionally drives scene-backed steps (ADR-003 §3: band
-  // interfaces play their deterministic answer through the fallback card).
+  // Unscored scene acknowledgements remain separate from native band checks.
   assert.ok(
     read("apps/mobile/.maestro/flows/learner-lesson-complete.yaml").includes("lesson-scene-attest"),
-    "learner-lesson-complete must drive the scene fallback testID lesson-scene-attest",
+    "learner-lesson-complete must drive the unscored scene attestation",
   );
   // Every helper MUST carry a config section (appId + ---): maestro
   // check-syntax accepts a headerless subflow, but a runtime runFlow include
@@ -236,7 +235,7 @@ test("Maestro lesson walks reveal the verdict below a saved or verified receipt 
     );
     assert.match(
       flow,
-      /visible:\s*\n\s*id: "feedback-retry"\s*\n\s*notVisible:\s*\n\s*id: "lesson-next"\s*\n\s*commands:\s*\n\s*- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "lesson-\(choice-1\|scene-attest\)"\s*\n\s*direction: UP/,
+      /visible:\s*\n\s*id: "feedback-retry"\s*\n\s*notVisible:\s*\n\s*id: "lesson-next"\s*\n\s*commands:\s*\n\s*- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "\(lesson-choice-1\|lesson-scene-attest\|band-check\)"\s*\n\s*direction: UP/,
       `${file} must reveal an answer control before retrying from a scrolled verdict`,
     );
     // Next and Done are the column's last elements; centering them exhausts the iOS timeout.
@@ -258,7 +257,7 @@ test("Maestro lesson walks reveal the verdict below a saved or verified receipt 
  */
 test("Maestro lesson walks reveal the current step's control before their visibility-gated taps", () => {
   const reveal =
-    /when:\s*\n\s*visible:\s*\n\s*id: "lesson-root-step"\s*\n\s*notVisible:\s*\n\s*id: "\(lesson-next\|lesson-advance\|lesson-choice-0\|lesson-speak-attest\|lesson-scene-attest\|lesson-move\|feedback-\(ok\|support\|accepted\|retry\)\)"\s*\n\s*commands:\s*\n\s*- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "\(lesson-next\|lesson-advance\|lesson-choice-0\|lesson-speak-attest\|lesson-scene-attest\|lesson-move\)"\s*\n\s*direction: DOWN\s*\n\s*timeout: 10000\s*\n\s*optional: true\s*\n/;
+    /when:\s*\n\s*visible:\s*\n\s*id: "lesson-root-step"\s*\n\s*notVisible:\s*\n\s*id: "\(lesson-next\|lesson-advance\|lesson-choice-0\|lesson-speak-attest\|lesson-scene-attest\|lesson-move\|band-check\|feedback-\(ok\|support\|accepted\|retry\)\)"\s*\n\s*commands:\s*\n\s*- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "\(lesson-next\|lesson-advance\|lesson-choice-0\|lesson-speak-attest\|lesson-scene-attest\|lesson-move\|band-check\)"\s*\n\s*direction: DOWN\s*\n\s*timeout: 10000\s*\n\s*optional: true\s*\n/;
   for (const file of [
     "apps/mobile/.maestro/flows/learner-lesson-complete.yaml",
     "apps/mobile/.maestro/flows/learner-lesson-complete-recovery.yaml",
@@ -271,6 +270,21 @@ test("Maestro lesson walks reveal the current step's control before their visibi
     assert.ok(firstAdvanceTap > 0, `${file} must tap lesson-advance`);
     assert.ok(m.index < firstAdvanceTap, `${file} must reveal the step control BEFORE the guarded taps`);
   }
+});
+
+test("all lesson walks submit native band controls initially and after a server retry", () => {
+  for (const name of ["learner-lesson-complete", "learner-lesson-complete-recovery", "learner-lesson-lock"]) {
+    const flow = read(`apps/mobile/.maestro/flows/${name}.yaml`);
+    const calls = [...flow.matchAll(/file: \.\.\/helpers\/submit-lesson-band\.yaml/g)];
+    assert.equal(calls.length, 2, `${name}: native band checks must run for first and retry attempts`);
+    const retry = flow.indexOf('id: "feedback-retry"');
+    assert.ok(calls[0].index! < retry && calls[1].index! > retry, `${name}: both attempt paths must use the helper`);
+  }
+  const helper = read("apps/mobile/.maestro/helpers/submit-lesson-band.yaml");
+  assert.match(helper, /visible:\s*\n\s*id: "band-check"\s*\n\s*enabled: true/);
+  assert.match(helper, /tapOn:\s*\n\s*id: "band-adjuster-\.\*-increment"\s*\n\s*enabled: true\s*\n\s*index: 0/);
+  assert.match(helper, /tapOn:\s*\n\s*id: "band-check"\s*\n\s*enabled: true\s*\n\s*retryTapIfNoChange: false/);
+  assert.doesNotMatch(helper, /lesson-next|lesson-finish-armed|inputText|band-revealed-answer/);
 });
 
 /**

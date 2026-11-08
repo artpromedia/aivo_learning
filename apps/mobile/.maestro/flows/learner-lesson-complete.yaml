@@ -19,6 +19,7 @@
 #   • lesson-scene-attest   — an unscored scene's acknowledgement (answer kind
 #                             "none"); the retry branch taps it again
 #   • lesson-move           — the move step's tap counter
+#   • band-check            — a native activity's server-scored submission
 # Each iteration taps whichever control the current step offers (all optional)
 # and the loop stops as soon as the shell reports the SERVER-confirmed
 # completion ("You did it!" renders only after the durable completion write).
@@ -83,13 +84,12 @@ tags:
 # SCROLL first: discovery stacks Continue-with, Recently-visited and the
 # want-to-do chips above the grid, so every card can sit below the fold —
 # absent from the a11y tree (run 33386506732; the run-185 offscreen class).
-# Center it so the tap never lands under the tab bar.
+# The entitlement helper also proves it clears the fixed shell header.
 - scrollUntilVisible:
     element:
       id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
     direction: DOWN
     timeout: 20000
-    centerElement: true
 # The card's semantic entitlement state — platform-aware (iOS flattens the
 # accessible card, swallowing the child marker id; see the helper).
 - runFlow:
@@ -279,11 +279,11 @@ tags:
                   visible:
                     id: "lesson-root-step"
                   notVisible:
-                    id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|feedback-(ok|support|accepted|retry))"
+                    id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry))"
                 commands:
                   - scrollUntilVisible:
                       element:
-                        id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move)"
+                        id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check)"
                       direction: DOWN
                       timeout: 10000
                       optional: true
@@ -371,6 +371,8 @@ tags:
                 id: "lesson-move"
                 optional: true
                 retryTapIfNoChange: false
+            - runFlow:
+                file: ../helpers/submit-lesson-band.yaml
             # RETRY VERDICT (wrong #1): the server's retry card is on screen
             # and no advance control exists — answer again the way a learner
             # would: the next choice, or the scene fallback's action once
@@ -386,10 +388,9 @@ tags:
                 commands:
                   - scrollUntilVisible:
                       element:
-                        id: "lesson-(choice-1|scene-attest)"
+                        id: "(lesson-choice-1|lesson-scene-attest|band-check)"
                       direction: UP
                       timeout: 10000
-                      centerElement: true
                   - tapOn:
                       id: "lesson-choice-1"
                       optional: true
@@ -398,6 +399,8 @@ tags:
                       id: "lesson-scene-attest"
                       optional: true
                       retryTapIfNoChange: false
+                  - runFlow:
+                      file: ../helpers/submit-lesson-band.yaml
 # The SHELL — not the client — declares completion after the server accepted
 # the completion write (status "complete" carries the durable summary).
 # First the TERMINAL root (completed, or the recoverable error the final

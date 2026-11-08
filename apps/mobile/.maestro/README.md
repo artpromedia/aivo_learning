@@ -82,6 +82,20 @@ relative filters inside a `childOf` parent's subtree, so never combine `childOf`
 with `below`, `above`, `leftOf`, or `rightOf`. Keep the subsequent selected-state
 and learner-scoped content assertions; finding a chip alone does not prove a switch.
 
+## Lesson walks
+
+The completion, recovery and Lesson Lock walks handle both `lesson-*` controls
+and native `band-check` activities. They use `helpers/submit-lesson-band.yaml`
+for initial and retry attempts, adjusting an enabled visible stepper when
+available and submitting through the normal server-scored Check action. Never
+read an answer key or bypass the server verdict. The recovery walk still stops
+at `lesson-finish-armed` before taking the device offline.
+
+Do not centre tutor-card reveals: iOS can overscroll a card beneath the fixed
+header while still reporting it visible. `helpers/assert-lesson-tutor-unlocked.yaml`
+uses the same bounded viewport guard as the learner-chip helper before checking
+entitlement; keep it immediately before the card tap.
+
 ## Required environment variables
 
 Placeholders only — **never commit real credentials**. Pass them with `-e` (or export

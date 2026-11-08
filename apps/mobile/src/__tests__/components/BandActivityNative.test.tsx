@@ -1,7 +1,7 @@
-import { render, fireEvent } from "@testing-library/react-native";
+import { render, fireEvent, waitFor } from "@testing-library/react-native";
 import { answerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { StepActivity, type StepActivityProps } from "../../components/lessonShell";
-import { bandScene, tutor } from "./band-native-test-utils";
+import { bandScene, renderBand, tutor } from "./band-native-test-utils";
 
 const kinds = [
   ["fracline", { kind: "fracline", denominator: 4, numerator: 1 }],
@@ -59,4 +59,25 @@ it("does not treat an AnswerNotSent refusal as a win", () => {
   const { getByTestId } = render(<StepActivity {...props} />);
   fireEvent.press(getByTestId("band-check"));
   expect(getByTestId("band-status").props.children).not.toMatch(/correct/i);
+});
+
+it("the lesson walk's native increment/check actions retry through the server support verdict", async () => {
+  const scene = bandScene("fracline", { kind: "fracline", denominator: 4, numerator: 3 });
+  const onAnswer = jest.fn()
+    .mockResolvedValueOnce({ result: "incorrect", feedback: "Try another tick", revealHint: "Count the hops" })
+    .mockResolvedValueOnce({ result: "support", feedback: "Let's solve it together" });
+  const api = renderBand(scene, onAnswer);
+
+  fireEvent.press(api.getByTestId("band-adjuster-fracline-increment"));
+  fireEvent.press(api.getByTestId("band-check"));
+  await waitFor(() => expect(api.getByTestId("band-check").props.accessibilityState.disabled).toBe(false));
+  expect(onAnswer).toHaveBeenNthCalledWith(1, { sceneResponse: { value: 1 } }, "tap", { hintsUsed: 0 });
+
+  fireEvent.press(api.getByTestId("band-adjuster-fracline-increment"));
+  fireEvent.press(api.getByTestId("band-check"));
+  await waitFor(() => expect(api.getByTestId("band-stuck").props.accessibilityState.disabled).toBe(true));
+  expect(api.getByTestId("band-check").props.accessibilityState.disabled).toBe(true);
+  expect(onAnswer).toHaveBeenNthCalledWith(2, { sceneResponse: { value: 2 } }, "tap", { hintsUsed: 1 });
+  expect(api.getByTestId("band-feedback")).toBeTruthy();
+  expect(api.queryByTestId("lesson-root-completed")).toBeNull();
 });

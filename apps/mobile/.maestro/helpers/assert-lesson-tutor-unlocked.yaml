@@ -23,6 +23,24 @@
 # the iOS lanes rewrite the appId line to the iOS bundle id in CI.
 appId: com.aivo.mobile
 ---
+# iOS can report an offscreen card as visible beneath the fixed header.
+# Match the existing learner-chip guard before asserting or tapping the card.
+- repeat:
+    while:
+      notVisible:
+        id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
+        below:
+          id: "shell-body-learner"
+    times: 4
+    commands:
+      - swipe:
+          start: "50%, 40%"
+          end: "50%, 70%"
+          duration: 1500
+- assertVisible:
+    id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
+    below:
+      id: "shell-body-learner"
 - runFlow:
     when:
       platform: Android
