@@ -133,8 +133,10 @@ function InkSurface({ onDone }: { onDone: (strokes: number) => void }) {
           <button type="button" onClick={() => setStrokes((s) => s.slice(0, -1))} className="ml-auto inline-flex items-center gap-1.5 rounded-md bg-primary/5 px-3 py-2 text-sm font-bold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Undo2 className="size-4" aria-hidden /> {t("ink.undo")}</button>
         </div>
         <svg viewBox="0 0 600 300" role="img" aria-label={t("ink.canvasLabel", { count: strokes.length })}
-          className="h-[300px] w-full touch-none [background:repeating-linear-gradient(transparent,transparent_39px,#EEF1F6_39px,#EEF1F6_40px)]"
+          className="h-[300px] w-full touch-none select-none [background:repeating-linear-gradient(transparent,transparent_39px,#EEF1F6_39px,#EEF1F6_40px)]"
+          onDragStart={(e) => e.preventDefault()}
           onPointerDown={(e) => {
+            e.preventDefault();
             e.currentTarget.setPointerCapture(e.pointerId);
             if (tool === "ruler") { drawing.current = null; rulerStart.current = xy(e); return; }
             rulerStart.current = null;
@@ -162,7 +164,7 @@ function InkSurface({ onDone }: { onDone: (strokes: number) => void }) {
           {rulerLive ? (
             <g data-testid="ink-ruler-live">
               <path d={rulerLive.d} stroke="var(--brand-600)" strokeWidth={3} strokeDasharray="6 4" fill="none" />
-              <text x={rulerLive.labelAt[0]} y={rulerLive.labelAt[1]} className="fill-ink text-sm font-bold">{rulerLive.units}</text>
+              <text x={rulerLive.labelAt[0]} y={rulerLive.labelAt[1]} pointerEvents="none" className="select-none fill-ink text-sm font-bold">{rulerLive.units}</text>
             </g>
           ) : null}
         </svg>
