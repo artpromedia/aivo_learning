@@ -2,6 +2,8 @@ import * as React from "react";
 import { Pressable, Text, View } from "react-native";
 import { useTranslations } from "@mobile/i18n";
 import type { KPrekStatus, KResult, KSubjectProgress, KTryAtHomeTask } from "./kModel";
+import { C } from "@mobile/theme";
+import { TIERS } from "@mobile/tierTheme";
 import { kStyles as s } from "./kStyles";
 
 /**
@@ -31,7 +33,7 @@ const PREK_STATUS_KEY = {
   observed_independent: "prekStatus.observed_independent",
 } as const;
 
-const STATUS_BG = { not_started: "#eeeeee", emerging: "#FFF1CC", developing: "#EDE3FE", secure: "#DDF3E6" } as const;
+const STATUS_BG = { not_started: C.slateSurface, emerging: TIERS.early.surface, developing: C.primaryWash, secure: C.successWashStrong } as const;
 
 export function KParentProgressNative({ learnerName, subjects, prek, tryAtHome, onTryAtHome, onRetry }: KParentProgressNativeProps) {
   const t = useTranslations("learner.kindergarten");
@@ -58,7 +60,7 @@ export function KParentProgressNative({ learnerName, subjects, prek, tryAtHome, 
           <View key={subj.subject} style={s.card}>
             <Text style={s.h}>{subj.title}</Text>
             {subj.skills.map((k) => (
-              <View key={k.skillId} style={{ gap: 2, borderTopWidth: 1, borderTopColor: "#f0f0f0", paddingTop: 6 }}>
+              <View key={k.skillId} style={{ gap: 2, borderTopWidth: 1, borderTopColor: C.divider, paddingTop: 6 }}>
                 <Text style={s.noteText}>{k.title}</Text>
                 <View style={{ flexDirection: "row", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                   <Text style={[s.pillText, { backgroundColor: STATUS_BG[k.status], borderRadius: 99, paddingHorizontal: 8, fontSize: 12 }]}>{t(STATUS_KEY[k.status])}</Text>
