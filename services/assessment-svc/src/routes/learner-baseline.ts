@@ -1658,9 +1658,14 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
         // The hint pulls the learner's IEP / therapy / caregiver context into
         // the prompt, so the caller must be allowed to reach that learner.
         if (typeof learnerIdHint === "string" && learnerIdHint.length > 0) {
-          let [hinted] = await db.select().from(learners).where(eq(learners.id, learnerIdHint)).limit(1);
-          if (!hinted) {
-            [hinted] = await db.select().from(learners).where(eq(learners.userId, learnerIdHint)).limit(1);
+          let hinted: any;
+          try {
+            [hinted] = await db.select().from(learners).where(eq(learners.id, learnerIdHint)).limit(1);
+            if (!hinted) {
+              [hinted] = await db.select().from(learners).where(eq(learners.userId, learnerIdHint)).limit(1);
+            }
+          } catch {
+            throw new AuthorizationUnavailableError();
           }
           if (hinted && !(await canReachLearner(db, (req as any).user, hinted))) {
             return reply.status(403).send({ error: "Access denied" });
