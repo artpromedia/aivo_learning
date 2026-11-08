@@ -1,7 +1,7 @@
 import { preKGraph } from "./k12w5-prek-shared.js";
 
 /**
- * DRAFT. Provenance: ai_drafted. Reviewer: null. See k12w5-prek-shared.ts.
+ * Provenance: ai_drafted; owner-approved 2026-11-08 (see k12w5-prek-shared.ts). See k12w5-prek-shared.ts.
  * Daily-living statements respect the learner's care plan and privacy:
  * dressing and eating tasks are observed only in the ordinary routine,
  * recorded without video, and adapted to the learner's motor access.

@@ -3,9 +3,14 @@ import type { FrameworkId, Skill, SkillGraph, Subject } from "../types.js";
 /**
  * K12-5 PreK repair — shared authoring helper.
  *
- * DRAFT. Provenance: ai_drafted. Reviewer: null. Nothing here asserts an
- * early-childhood specialist review; the graphs stay `status: "draft"` (not
- * servable, see `isServableGraph`) until that review is recorded.
+ * Provenance: ai_drafted. Authored draft on 2026-11-08; promoted draft →
+ * reviewed the same day at the project owner's direction ("pre-k is
+ * approved"), the same posture the K12-2 graphs took on 2026-11-06. The
+ * promotion flips the serving gate (`isServableGraph`) and records the
+ * owner's approval in GRAPH_ATTESTATIONS (attestations.ts); it does not
+ * claim an independent early-childhood specialist review — that remains
+ * the specialist's own record to add, and the review sheet
+ * (docs/curriculum/k12-5/sme-review-prek.md) stays the place to add it.
  *
  * Why a dedicated PreK layer: the 199 PreK universe entries had NO
  * catalogue skill referencing them (the universe/layer report counted
@@ -118,9 +123,11 @@ export function preKGraph(input: {
   return {
     id: `k12w5-prek-${input.universeSubject}`,
     title: input.title,
-    version: "0.1.0",
-    status: "draft",
-    source: `K12-5 PreK repair — authored against data/k12-universe/${input.universeSubject}.json PreK entries; ai_drafted, reviewer null (early-childhood specialist review pending)`,
+    version: "1.0.0",
+    // Promoted draft → reviewed on 2026-11-08 at the project owner's
+    // direction ("pre-k is approved"); see the file header and attestations.ts.
+    status: "reviewed",
+    source: `K12-5 PreK repair — authored against data/k12-universe/${input.universeSubject}.json PreK entries; ai_drafted, owner-approved 2026-11-08`,
     framework: map.framework,
     subject: map.subject,
     gradeBand: "PRE_K",

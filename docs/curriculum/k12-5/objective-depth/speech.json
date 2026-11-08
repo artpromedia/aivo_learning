@@ -13,7 +13,7 @@
      "id": "aivo.speech.prek.choose-between-two",
      "label": "Choose with two symbols",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.speech.prek.switch-makes-it-go"
@@ -23,33 +23,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.choose-between-two#0:easier",
-     "aivo.speech.prek.choose-between-two#0:on_level",
-     "aivo.speech.prek.choose-between-two#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-fall-2026",
+      "source": "default:speech-prek-fall-2026",
+      "skillId": "aivo.speech.prek.choose-between-two",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.aac.prek.one-button-greetings",
@@ -62,7 +90,7 @@
      "id": "aivo.speech.prek.one-button-greetings",
      "label": "Press one button to say hi or take a turn",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.speech.prek.switch-makes-it-go"
@@ -72,33 +100,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.one-button-greetings#0:easier",
-     "aivo.speech.prek.one-button-greetings#0:on_level",
-     "aivo.speech.prek.one-button-greetings#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-protocols-fall-2026",
+      "source": "default:speech-prek-protocols-fall-2026",
+      "skillId": "aivo.speech.prek.one-button-greetings",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.aac.prek.switch-makes-it-go",
@@ -111,7 +167,7 @@
      "id": "aivo.speech.prek.switch-makes-it-go",
      "label": "Press to make it go",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -119,33 +175,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.switch-makes-it-go#0:easier",
-     "aivo.speech.prek.switch-makes-it-go#0:on_level",
-     "aivo.speech.prek.switch-makes-it-go#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-protocols-fall-2026",
+      "source": "default:speech-prek-protocols-fall-2026",
+      "skillId": "aivo.speech.prek.switch-makes-it-go",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.articulation-phonology.prek.hear-minimal-pairs",
@@ -158,7 +242,7 @@
      "id": "aivo.speech.prek.hear-minimal-pairs",
      "label": "Hear the different word",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.speech.prek.find-named-things"
@@ -168,33 +252,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.hear-minimal-pairs#0:easier",
-     "aivo.speech.prek.hear-minimal-pairs#0:on_level",
-     "aivo.speech.prek.hear-minimal-pairs#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-protocols-fall-2026",
+      "source": "default:speech-prek-protocols-fall-2026",
+      "skillId": "aivo.speech.prek.hear-minimal-pairs",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.articulation-phonology.prek.imitate-early-sounds",
@@ -207,7 +319,7 @@
      "id": "aivo.speech.prek.imitate-early-sounds",
      "label": "Play with early sounds",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -215,33 +327,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.imitate-early-sounds#0:easier",
-     "aivo.speech.prek.imitate-early-sounds#0:on_level",
-     "aivo.speech.prek.imitate-early-sounds#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-protocols-fall-2026",
+      "source": "default:speech-prek-protocols-fall-2026",
+      "skillId": "aivo.speech.prek.imitate-early-sounds",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.articulation-phonology.prek.keep-final-sounds",
@@ -254,7 +394,7 @@
      "id": "aivo.speech.prek.keep-final-sounds",
      "label": "Keep the last sound",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.speech.prek.imitate-early-sounds"
@@ -264,33 +404,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.keep-final-sounds#0:easier",
-     "aivo.speech.prek.keep-final-sounds#0:on_level",
-     "aivo.speech.prek.keep-final-sounds#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-protocols-fall-2026",
+      "source": "default:speech-prek-protocols-fall-2026",
+      "skillId": "aivo.speech.prek.keep-final-sounds",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.expressive-language.prek.label-people-things",
@@ -303,7 +471,7 @@
      "id": "aivo.speech.prek.label-people-things",
      "label": "Name people and things",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.speech.prek.request-with-words"
@@ -313,33 +481,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.label-people-things#0:easier",
-     "aivo.speech.prek.label-people-things#0:on_level",
-     "aivo.speech.prek.label-people-things#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-protocols-fall-2026",
+      "source": "default:speech-prek-protocols-fall-2026",
+      "skillId": "aivo.speech.prek.label-people-things",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.expressive-language.prek.request-with-words",
@@ -352,7 +548,7 @@
      "id": "aivo.speech.prek.request-with-words",
      "label": "Ask with a word",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.speech.prek.find-named-things"
@@ -362,33 +558,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.request-with-words#0:easier",
-     "aivo.speech.prek.request-with-words#0:on_level",
-     "aivo.speech.prek.request-with-words#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-fall-2026",
+      "source": "default:speech-prek-fall-2026",
+      "skillId": "aivo.speech.prek.request-with-words",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.expressive-language.prek.two-word-combos",
@@ -401,7 +625,7 @@
      "id": "aivo.speech.prek.two-word-combos",
      "label": "Put two words together",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.speech.prek.label-people-things"
@@ -411,33 +635,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.two-word-combos#0:easier",
-     "aivo.speech.prek.two-word-combos#0:on_level",
-     "aivo.speech.prek.two-word-combos#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-protocols-fall-2026",
+      "source": "default:speech-prek-protocols-fall-2026",
+      "skillId": "aivo.speech.prek.two-word-combos",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.fluency.prek.hear-smooth-bumpy",
@@ -450,7 +702,7 @@
      "id": "aivo.speech.prek.hear-smooth-bumpy",
      "label": "Hear smooth and bumpy talking",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.speech.prek.find-named-things"
@@ -460,33 +712,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.hear-smooth-bumpy#0:easier",
-     "aivo.speech.prek.hear-smooth-bumpy#0:on_level",
-     "aivo.speech.prek.hear-smooth-bumpy#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-protocols-fall-2026",
+      "source": "default:speech-prek-protocols-fall-2026",
+      "skillId": "aivo.speech.prek.hear-smooth-bumpy",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.fluency.prek.imitate-turtle-talk",
@@ -499,7 +779,7 @@
      "id": "aivo.speech.prek.imitate-turtle-talk",
      "label": "Try turtle talk",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.speech.prek.hear-smooth-bumpy",
@@ -510,33 +790,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.imitate-turtle-talk#0:easier",
-     "aivo.speech.prek.imitate-turtle-talk#0:on_level",
-     "aivo.speech.prek.imitate-turtle-talk#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-protocols-fall-2026",
+      "source": "default:speech-prek-protocols-fall-2026",
+      "skillId": "aivo.speech.prek.imitate-turtle-talk",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.fluency.prek.unhurried-turns",
@@ -549,7 +857,7 @@
      "id": "aivo.speech.prek.unhurried-turns",
      "label": "Take slow turns talking",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.speech.prek.imitate-turtle-talk"
@@ -559,33 +867,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.unhurried-turns#0:easier",
-     "aivo.speech.prek.unhurried-turns#0:on_level",
-     "aivo.speech.prek.unhurried-turns#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-protocols-fall-2026",
+      "source": "default:speech-prek-protocols-fall-2026",
+      "skillId": "aivo.speech.prek.unhurried-turns",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.pragmatics-social-communication.prek.get-attention-first",
@@ -598,7 +934,7 @@
      "id": "aivo.speech.prek.get-attention-first",
      "label": "Get attention first",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -606,33 +942,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.get-attention-first#0:easier",
-     "aivo.speech.prek.get-attention-first#0:on_level",
-     "aivo.speech.prek.get-attention-first#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-protocols-fall-2026",
+      "source": "default:speech-prek-protocols-fall-2026",
+      "skillId": "aivo.speech.prek.get-attention-first",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.pragmatics-social-communication.prek.greet-and-goodbye",
@@ -645,7 +1009,7 @@
      "id": "aivo.speech.prek.greet-and-goodbye",
      "label": "Say hello and goodbye",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -653,33 +1017,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.greet-and-goodbye#0:easier",
-     "aivo.speech.prek.greet-and-goodbye#0:on_level",
-     "aivo.speech.prek.greet-and-goodbye#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-protocols-fall-2026",
+      "source": "default:speech-prek-protocols-fall-2026",
+      "skillId": "aivo.speech.prek.greet-and-goodbye",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.pragmatics-social-communication.prek.share-interest",
@@ -692,7 +1084,7 @@
      "id": "aivo.speech.prek.share-interest",
      "label": "Show someone what I like",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.speech.prek.get-attention-first"
@@ -702,33 +1094,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.share-interest#0:easier",
-     "aivo.speech.prek.share-interest#0:on_level",
-     "aivo.speech.prek.share-interest#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-protocols-fall-2026",
+      "source": "default:speech-prek-protocols-fall-2026",
+      "skillId": "aivo.speech.prek.share-interest",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.receptive-language.prek.find-named-things",
@@ -741,7 +1161,7 @@
      "id": "aivo.speech.prek.find-named-things",
      "label": "Find what I hear",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -749,33 +1169,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.find-named-things#0:easier",
-     "aivo.speech.prek.find-named-things#0:on_level",
-     "aivo.speech.prek.find-named-things#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-fall-2026",
+      "source": "default:speech-prek-fall-2026",
+      "skillId": "aivo.speech.prek.find-named-things",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.receptive-language.prek.follow-one-step",
@@ -788,7 +1236,7 @@
      "id": "aivo.speech.prek.follow-one-step",
      "label": "Follow one direction",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.speech.prek.find-named-things"
@@ -798,33 +1246,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.follow-one-step#0:easier",
-     "aivo.speech.prek.follow-one-step#0:on_level",
-     "aivo.speech.prek.follow-one-step#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-protocols-fall-2026",
+      "source": "default:speech-prek-protocols-fall-2026",
+      "skillId": "aivo.speech.prek.follow-one-step",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.receptive-language.prek.show-position-words",
@@ -837,7 +1313,7 @@
      "id": "aivo.speech.prek.show-position-words",
      "label": "Put it in, on or under",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.speech.prek.follow-one-step"
@@ -847,33 +1323,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.show-position-words#0:easier",
-     "aivo.speech.prek.show-position-words#0:on_level",
-     "aivo.speech.prek.show-position-words#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-protocols-fall-2026",
+      "source": "default:speech-prek-protocols-fall-2026",
+      "skillId": "aivo.speech.prek.show-position-words",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.voice.prek.imitate-high-low",
@@ -886,7 +1390,7 @@
      "id": "aivo.speech.prek.imitate-high-low",
      "label": "Make high and low voices",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.speech.prek.imitate-early-sounds",
@@ -897,33 +1401,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.imitate-high-low#0:easier",
-     "aivo.speech.prek.imitate-high-low#0:on_level",
-     "aivo.speech.prek.imitate-high-low#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-protocols-fall-2026",
+      "source": "default:speech-prek-protocols-fall-2026",
+      "skillId": "aivo.speech.prek.imitate-high-low",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.voice.prek.inside-voice-cue",
@@ -936,7 +1468,7 @@
      "id": "aivo.speech.prek.inside-voice-cue",
      "label": "Use my inside voice",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.speech.prek.match-loud-quiet"
@@ -946,33 +1478,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.inside-voice-cue#0:easier",
-     "aivo.speech.prek.inside-voice-cue#0:on_level",
-     "aivo.speech.prek.inside-voice-cue#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-protocols-fall-2026",
+      "source": "default:speech-prek-protocols-fall-2026",
+      "skillId": "aivo.speech.prek.inside-voice-cue",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.voice.prek.match-loud-quiet",
@@ -985,7 +1545,7 @@
      "id": "aivo.speech.prek.match-loud-quiet",
      "label": "Match loud and quiet",
      "graph": "k12w5-prek-speech",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.speech.prek.find-named-things"
@@ -995,33 +1555,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.speech.prek.match-loud-quiet#0:easier",
-     "aivo.speech.prek.match-loud-quiet#0:on_level",
-     "aivo.speech.prek.match-loud-quiet#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-prek-protocols-fall-2026",
+      "source": "default:speech-prek-protocols-fall-2026",
+      "skillId": "aivo.speech.prek.match-loud-quiet",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.aac.k.refuse-with-words",
@@ -1045,6 +1633,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1088,6 +1678,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1129,6 +1721,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1172,6 +1766,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1215,6 +1811,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1256,6 +1854,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1297,6 +1897,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1340,6 +1942,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1383,6 +1987,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1426,6 +2032,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1469,6 +2077,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1510,6 +2120,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1551,6 +2163,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1594,6 +2208,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1637,6 +2253,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1678,6 +2296,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1721,6 +2341,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1764,6 +2386,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1805,6 +2429,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1848,6 +2474,8 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -1890,6 +2518,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -1933,6 +2563,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -1976,6 +2608,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2019,6 +2653,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2062,6 +2698,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2105,6 +2743,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2148,6 +2788,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2191,6 +2833,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2235,6 +2879,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2278,6 +2924,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2321,6 +2969,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2364,6 +3014,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2407,6 +3059,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2450,6 +3104,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2493,6 +3149,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2536,6 +3194,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2579,6 +3239,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2622,6 +3284,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2665,6 +3329,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2708,6 +3374,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2751,6 +3419,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2795,6 +3465,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2838,6 +3510,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2881,6 +3555,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2924,6 +3600,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -2967,6 +3645,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -3010,6 +3690,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -3053,6 +3735,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -3097,6 +3781,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -3140,6 +3826,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -3183,6 +3871,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -3226,6 +3916,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -3269,6 +3961,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -3313,6 +4007,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -3356,6 +4052,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -3399,6 +4097,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -3442,6 +4142,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -3485,6 +4187,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -3528,6 +4232,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -3571,6 +4277,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -3614,6 +4322,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
@@ -3657,6 +4367,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "speech-prek-fall-2026",
+    "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"

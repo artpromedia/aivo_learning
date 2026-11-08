@@ -3872,7 +3872,9 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026"
      ],
      "templates": []
     },
@@ -3896,7 +3898,9 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026"
      ],
      "templates": []
     },
@@ -3920,7 +3924,9 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026"
      ],
      "templates": []
     },
@@ -3944,7 +3950,9 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026"
      ],
      "templates": []
     },
@@ -3968,7 +3976,9 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026"
      ],
      "templates": []
     },
@@ -3992,7 +4002,9 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026"
      ],
      "templates": []
     },
@@ -4016,7 +4028,9 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026"
      ],
      "templates": []
     },
@@ -4040,7 +4054,9 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026"
      ],
      "templates": []
     },
@@ -4064,7 +4080,9 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026"
      ],
      "templates": []
     },
@@ -4088,7 +4106,9 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026"
      ],
      "templates": []
     },
@@ -4112,6 +4132,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4136,6 +4158,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4160,6 +4184,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4184,6 +4210,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4208,6 +4236,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4232,6 +4262,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4256,6 +4288,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4280,6 +4314,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4304,6 +4340,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4328,6 +4366,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4352,6 +4392,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4376,6 +4418,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4400,6 +4444,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4424,6 +4470,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4448,6 +4496,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4472,6 +4522,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4496,6 +4548,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4520,6 +4574,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4544,6 +4600,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4568,6 +4626,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4592,6 +4652,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4616,6 +4678,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4640,6 +4704,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4664,6 +4730,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4688,6 +4756,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4712,6 +4782,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4736,6 +4808,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4760,6 +4834,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4784,6 +4860,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4808,6 +4886,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4832,6 +4912,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []
@@ -4856,232 +4938,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-k-fall-2026"
-     ],
-     "templates": []
-    }
-   ]
-  },
-  {
-   "shard": "world-languages/PreK",
-   "subject": "world-languages",
-   "gradeGroup": "PreK",
-   "tutor": "lingua",
-   "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
-   "rows": [
-    {
-     "subject": "world-languages",
-     "level": "PreK",
-     "subDomain": "connections-comparisons-communities",
-     "universeEntry": "u.world-languages.aivo.connections-comparisons-communities.prek.notice-two-ways-to-say",
-     "skillId": "aivo.world-languages.prek.notice-two-ways-to-say",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "The adult holds a familiar object and names it in the home or classroom language and then in the target language; the learner looks at or points to the object at both words, or repeats a sound for either. Independent: attends to the object across both words on 2 of 3 objects with no cue. Prompted: attends after the adult taps the object at each word. Recorded as exposure to the idea of two languages; no proficiency is inferred.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-k-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "PreK",
-     "subDomain": "culture",
-     "universeEntry": "u.world-languages.aivo.culture.prek.explore-culture-objects",
-     "skillId": "aivo.world-languages.prek.explore-culture-objects",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Offered 2 or 3 everyday objects, instruments or picture books from the target-language community (chosen with community input, never costumes or caricature), the learner handles or looks at them and chooses one to spend longer with. Independent: exploration and a choice with no cue. Prompted: a choice after the adult offers each item in turn. Which item is chosen is never scored; the exploration is recorded as participation.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-k-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "PreK",
-     "subDomain": "interpersonal-communication",
-     "universeEntry": "u.world-languages.aivo.interpersonal-communication.prek.hand-over-named-object",
-     "skillId": "aivo.world-languages.prek.hand-over-named-object",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "In play, with a familiar toy in view, the adult says its target-language word while looking at or gesturing toward it, and the learner hands it over or reaches for it. Independent: 3 of 4 requests answered with the word plus look or gesture, no touch. Prompted: after the adult also says the home-language word. The word is always paired with the visible object; this is exposure, not a vocabulary test.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-k-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "PreK",
-     "subDomain": "interpersonal-communication",
-     "universeEntry": "u.world-languages.aivo.interpersonal-communication.prek.respond-target-greeting",
-     "skillId": "aivo.world-languages.prek.respond-target-greeting",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "During the arrival routine, when a familiar adult greets the learner in the target language (the same greeting each day), the learner responds with a wave, look, sign, sound or an AAC greeting button. Independent: responds to the greeting alone on 2 of 3 days. Prompted: after the adult models a wave or taps the button. The response, not the language of the response, is the evidence; eye contact is not required.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-k-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "PreK",
-     "subDomain": "interpretive-listening",
-     "universeEntry": "u.world-languages.aivo.interpretive-listening.prek.orient-to-target-song",
-     "skillId": "aivo.world-languages.prek.orient-to-target-song",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "When a familiar target-language song or rhyme starts, the learner turns toward the sound, settles to listen, or moves, sways or vocalizes along, within their own time. Independent: an orienting response on 2 of 3 starts with the music alone. Prompted: after the adult begins the gestures. Recorded as exposure engagement, never as comprehension; hearing access noted.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-k-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "PreK",
-     "subDomain": "interpretive-listening",
-     "universeEntry": "u.world-languages.aivo.interpretive-listening.prek.point-two-target-words",
-     "skillId": "aivo.world-languages.prek.point-two-target-words",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After repeated play with two familiar objects and their target-language words, the adult says one word with a small gesture toward both objects, and the learner points to, looks at or touches the named one. Independent: 3 of 4 correct with the word and a neutral gesture only. Prompted: correct after the adult touches the named object. Recorded as exposure recognition; no claim about word knowledge beyond these two practised words is made.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-k-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "PreK",
-     "subDomain": "presentational-speaking",
-     "universeEntry": "u.world-languages.aivo.presentational-speaking.prek.join-target-song-gesture",
-     "skillId": "aivo.world-languages.prek.join-target-song-gesture",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "During a familiar target-language action song, the learner copies one of the gestures or produces a sound, sign or AAC press at the repeated line, on 2 of 3 repetitions. Independent: joins with the song and the group alone. Prompted: joins after the adult guides the gesture once. Any gesture or vocalization counts; pronunciation is never judged from a child this age or from a typed or symbol response.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
+      "world-languages-prek-fall-2026",
+      "world-languages-prek-protocols-fall-2026",
       "world-languages-k-fall-2026"
      ],
      "templates": []

@@ -29,12 +29,17 @@ export const creativeArtsTutor: TutorDefinition = defineTutor({
   gradeBands: ["PRE_K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
   functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   skillGraphRefs: [
+    // K12-5 PreK repair graph(s), owner-approved 2026-11-08.
+    "k12w5-prek-art",
     "prek-creative-arts-foundations",
     "ncas-creative-arts-k2",
     "ncas-creative-arts-3-12",
     "creative-arts-k12-depth",
   ],
   defaultContentPackRefs: [
+    // K12-5: PRE_K-labelled pack(s) lead for PreK learners; the K-2 packs stay as
+    // the in-group fallback and are never relabelled as PreK.
+    "creative-arts-prek-fall-2026", "creative-arts-prek-protocols-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "creative-arts-3-5-fall-2026",
@@ -50,7 +55,7 @@ export const creativeArtsTutor: TutorDefinition = defineTutor({
   // the 0.1.0-draft foundations graph. Provenance + operator-ratification
   // posture: docs/quality/tutor-k12-completion-program.md.
   coverageMatrix: {
-    PRE_K: "scaffold",
+    PRE_K: "authored",
     K: "authored",
     "1": "authored",
     "2": "authored",

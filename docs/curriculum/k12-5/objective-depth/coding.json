@@ -13,7 +13,7 @@
      "id": "aivo.coding.prek.copy-action-pattern",
      "label": "Copy two actions in order",
      "graph": "k12w5-prek-coding",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -21,35 +21,60 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.coding.prek.copy-action-pattern#0:easier",
-     "aivo.coding.prek.copy-action-pattern#0:on_level",
-     "aivo.coding.prek.copy-action-pattern#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-prek-fall-2026",
+      "source": "default:coding-prek-fall-2026",
+      "skillId": "aivo.coding.prek.copy-action-pattern",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.coding.aivo.algorithms-programming.prek.follow-two-step-cards",
@@ -62,7 +87,7 @@
      "id": "aivo.coding.prek.follow-two-step-cards",
      "label": "Follow two picture cards",
      "graph": "k12w5-prek-coding",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.coding.prek.copy-action-pattern"
@@ -72,35 +97,60 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.coding.prek.follow-two-step-cards#0:easier",
-     "aivo.coding.prek.follow-two-step-cards#0:on_level",
-     "aivo.coding.prek.follow-two-step-cards#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-prek-protocols-fall-2026",
+      "source": "default:coding-prek-protocols-fall-2026",
+      "skillId": "aivo.coding.prek.follow-two-step-cards",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.coding.aivo.algorithms-programming.prek.order-routine-cards",
@@ -113,7 +163,7 @@
      "id": "aivo.coding.prek.order-routine-cards",
      "label": "Put a routine in order",
      "graph": "k12w5-prek-coding",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.coding.prek.follow-two-step-cards"
@@ -123,35 +173,60 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.coding.prek.order-routine-cards#0:easier",
-     "aivo.coding.prek.order-routine-cards#0:on_level",
-     "aivo.coding.prek.order-routine-cards#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-prek-protocols-fall-2026",
+      "source": "default:coding-prek-protocols-fall-2026",
+      "skillId": "aivo.coding.prek.order-routine-cards",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.coding.aivo.computing-systems.prek.activate-cause-effect-toy",
@@ -164,7 +239,7 @@
      "id": "aivo.coding.prek.activate-cause-effect-toy",
      "label": "Make the toy go",
      "graph": "k12w5-prek-coding",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -172,35 +247,60 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.coding.prek.activate-cause-effect-toy#0:easier",
-     "aivo.coding.prek.activate-cause-effect-toy#0:on_level",
-     "aivo.coding.prek.activate-cause-effect-toy#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-prek-fall-2026",
+      "source": "default:coding-prek-fall-2026",
+      "skillId": "aivo.coding.prek.activate-cause-effect-toy",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.coding.aivo.computing-systems.prek.find-the-go-part",
@@ -213,7 +313,7 @@
      "id": "aivo.coding.prek.find-the-go-part",
      "label": "Find the part that makes it go",
      "graph": "k12w5-prek-coding",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.coding.prek.activate-cause-effect-toy"
@@ -223,35 +323,60 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.coding.prek.find-the-go-part#0:easier",
-     "aivo.coding.prek.find-the-go-part#0:on_level",
-     "aivo.coding.prek.find-the-go-part#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-prek-protocols-fall-2026",
+      "source": "default:coding-prek-protocols-fall-2026",
+      "skillId": "aivo.coding.prek.find-the-go-part",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.coding.aivo.computing-systems.prek.tap-screen-on-purpose",
@@ -264,7 +389,7 @@
      "id": "aivo.coding.prek.tap-screen-on-purpose",
      "label": "Tap the screen and see what changes",
      "graph": "k12w5-prek-coding",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.coding.prek.activate-cause-effect-toy"
@@ -274,35 +399,60 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.coding.prek.tap-screen-on-purpose#0:easier",
-     "aivo.coding.prek.tap-screen-on-purpose#0:on_level",
-     "aivo.coding.prek.tap-screen-on-purpose#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-prek-protocols-fall-2026",
+      "source": "default:coding-prek-protocols-fall-2026",
+      "skillId": "aivo.coding.prek.tap-screen-on-purpose",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.coding.aivo.data-analysis.prek.match-identical-pairs",
@@ -315,7 +465,7 @@
      "id": "aivo.coding.prek.match-identical-pairs",
      "label": "Match the pairs",
      "graph": "k12w5-prek-coding",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -323,35 +473,60 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.coding.prek.match-identical-pairs#0:easier",
-     "aivo.coding.prek.match-identical-pairs#0:on_level",
-     "aivo.coding.prek.match-identical-pairs#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-prek-protocols-fall-2026",
+      "source": "default:coding-prek-protocols-fall-2026",
+      "skillId": "aivo.coding.prek.match-identical-pairs",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.coding.aivo.data-analysis.prek.point-to-more",
@@ -364,7 +539,7 @@
      "id": "aivo.coding.prek.point-to-more",
      "label": "Point to the group with more",
      "graph": "k12w5-prek-coding",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.coding.prek.sort-by-one-feature"
@@ -374,35 +549,60 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.coding.prek.point-to-more#0:easier",
-     "aivo.coding.prek.point-to-more#0:on_level",
-     "aivo.coding.prek.point-to-more#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-prek-protocols-fall-2026",
+      "source": "default:coding-prek-protocols-fall-2026",
+      "skillId": "aivo.coding.prek.point-to-more",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.coding.aivo.data-analysis.prek.sort-by-one-feature",
@@ -415,7 +615,7 @@
      "id": "aivo.coding.prek.sort-by-one-feature",
      "label": "Sort into two bins",
      "graph": "k12w5-prek-coding",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.coding.prek.match-identical-pairs"
@@ -425,35 +625,60 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.coding.prek.sort-by-one-feature#0:easier",
-     "aivo.coding.prek.sort-by-one-feature#0:on_level",
-     "aivo.coding.prek.sort-by-one-feature#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-prek-fall-2026",
+      "source": "default:coding-prek-fall-2026",
+      "skillId": "aivo.coding.prek.sort-by-one-feature",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.coding.aivo.impacts-of-computing.prek.handle-device-gently",
@@ -466,7 +691,7 @@
      "id": "aivo.coding.prek.handle-device-gently",
      "label": "Carry the tablet gently",
      "graph": "k12w5-prek-coding",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -474,35 +699,60 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.coding.prek.handle-device-gently#0:easier",
-     "aivo.coding.prek.handle-device-gently#0:on_level",
-     "aivo.coding.prek.handle-device-gently#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-prek-protocols-fall-2026",
+      "source": "default:coding-prek-protocols-fall-2026",
+      "skillId": "aivo.coding.prek.handle-device-gently",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.coding.aivo.impacts-of-computing.prek.match-device-to-use",
@@ -515,7 +765,7 @@
      "id": "aivo.coding.prek.match-device-to-use",
      "label": "Match the device to what it does",
      "graph": "k12w5-prek-coding",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.coding.prek.find-the-go-part"
@@ -525,35 +775,60 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.coding.prek.match-device-to-use#0:easier",
-     "aivo.coding.prek.match-device-to-use#0:on_level",
-     "aivo.coding.prek.match-device-to-use#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-prek-protocols-fall-2026",
+      "source": "default:coding-prek-protocols-fall-2026",
+      "skillId": "aivo.coding.prek.match-device-to-use",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.coding.aivo.impacts-of-computing.prek.take-device-turns",
@@ -566,7 +841,7 @@
      "id": "aivo.coding.prek.take-device-turns",
      "label": "Give the tablet when my turn ends",
      "graph": "k12w5-prek-coding",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.coding.prek.handle-device-gently"
@@ -576,35 +851,60 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.coding.prek.take-device-turns#0:easier",
-     "aivo.coding.prek.take-device-turns#0:on_level",
-     "aivo.coding.prek.take-device-turns#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-prek-protocols-fall-2026",
+      "source": "default:coding-prek-protocols-fall-2026",
+      "skillId": "aivo.coding.prek.take-device-turns",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.coding.csta.1a-ap-08",
@@ -638,6 +938,8 @@
    ],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -765,6 +1067,8 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -811,6 +1115,8 @@
    ],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -912,6 +1218,8 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -956,6 +1264,8 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -998,6 +1308,8 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1042,6 +1354,8 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1145,6 +1459,8 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1189,6 +1505,8 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1231,6 +1549,8 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1276,6 +1596,8 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1327,6 +1649,8 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1371,6 +1695,8 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1415,6 +1741,8 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1459,6 +1787,8 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1503,6 +1833,8 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1547,6 +1879,8 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1591,6 +1925,8 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
+    "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"

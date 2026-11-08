@@ -60,7 +60,9 @@ export const COVERAGE_GRADE_BANDS: readonly CoverageGradeBand[] = [
  */
 export function gradeBandForItem(item: Pick<Item, "skillId">): CoverageGradeBand | null {
   if (!item.skillId) return null;
-  if (/^prek[.-]/i.test(item.skillId)) return "PRE_K";
+  // Legacy foundations (`prek.<subject>.<skill>`) and the K12-5 PreK repair
+  // graphs (`aivo.<subject>.prek.<slug>`) both encode PRE_K in the id.
+  if (/^prek[.-]/i.test(item.skillId) || /\.prek\./i.test(item.skillId)) return "PRE_K";
   // NGSS middle-school codes carry an explicit grade suffix:
   // "ngss.MS-LS1-1.g6" → grade 6.
   const gSuffix = item.skillId.match(/\.g(\d{1,2})$/i);

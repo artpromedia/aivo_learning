@@ -13,7 +13,7 @@
      "id": "aivo.writing.prek.imitate-basic-strokes",
      "label": "Copy a line and a circle",
      "graph": "k12w5-prek-writing",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.writing.prek.make-purposeful-marks"
@@ -23,36 +23,65 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
     "sage-ela-k-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.writing.prek.imitate-basic-strokes#0:easier",
-     "aivo.writing.prek.imitate-basic-strokes#0:on_level",
-     "aivo.writing.prek.imitate-basic-strokes#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "writing-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "writing-prek-fall-2026",
+      "source": "default:writing-prek-fall-2026",
+      "skillId": "aivo.writing.prek.imitate-basic-strokes",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.writing.aivo.handwriting-transcription.prek.make-purposeful-marks",
@@ -65,7 +94,7 @@
      "id": "aivo.writing.prek.make-purposeful-marks",
      "label": "Make marks on purpose",
      "graph": "k12w5-prek-writing",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -73,36 +102,65 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
     "sage-ela-k-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.writing.prek.make-purposeful-marks#0:easier",
-     "aivo.writing.prek.make-purposeful-marks#0:on_level",
-     "aivo.writing.prek.make-purposeful-marks#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "writing-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "writing-prek-fall-2026",
+      "source": "default:writing-prek-fall-2026",
+      "skillId": "aivo.writing.prek.make-purposeful-marks",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.writing.aivo.handwriting-transcription.prek.mark-for-name",
@@ -115,7 +173,7 @@
      "id": "aivo.writing.prek.mark-for-name",
      "label": "Make my own name mark",
      "graph": "k12w5-prek-writing",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.writing.prek.imitate-basic-strokes"
@@ -125,36 +183,65 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
     "sage-ela-k-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.writing.prek.mark-for-name#0:easier",
-     "aivo.writing.prek.mark-for-name#0:on_level",
-     "aivo.writing.prek.mark-for-name#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "writing-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "writing-prek-protocols-fall-2026",
+      "source": "default:writing-prek-protocols-fall-2026",
+      "skillId": "aivo.writing.prek.mark-for-name",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.writing.aivo.handwriting-transcription.prek.tap-large-keys",
@@ -167,7 +254,7 @@
      "id": "aivo.writing.prek.tap-large-keys",
      "label": "Tap the big keys",
      "graph": "k12w5-prek-writing",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -175,36 +262,65 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
     "sage-ela-k-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.writing.prek.tap-large-keys#0:easier",
-     "aivo.writing.prek.tap-large-keys#0:on_level",
-     "aivo.writing.prek.tap-large-keys#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "writing-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "writing-prek-protocols-fall-2026",
+      "source": "default:writing-prek-protocols-fall-2026",
+      "skillId": "aivo.writing.prek.tap-large-keys",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.writing.aivo.sentence-construction.prek.combine-two-symbols",
@@ -217,7 +333,7 @@
      "id": "aivo.writing.prek.combine-two-symbols",
      "label": "Put two words together",
      "graph": "k12w5-prek-writing",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -225,36 +341,65 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
     "sage-ela-k-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.writing.prek.combine-two-symbols#0:easier",
-     "aivo.writing.prek.combine-two-symbols#0:on_level",
-     "aivo.writing.prek.combine-two-symbols#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "writing-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "writing-prek-fall-2026",
+      "source": "default:writing-prek-fall-2026",
+      "skillId": "aivo.writing.prek.combine-two-symbols",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.writing.aivo.sentence-construction.prek.order-message-cards",
@@ -267,7 +412,7 @@
      "id": "aivo.writing.prek.order-message-cards",
      "label": "Put the message cards in order",
      "graph": "k12w5-prek-writing",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.writing.prek.combine-two-symbols"
@@ -277,36 +422,65 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
     "sage-ela-k-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.writing.prek.order-message-cards#0:easier",
-     "aivo.writing.prek.order-message-cards#0:on_level",
-     "aivo.writing.prek.order-message-cards#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "writing-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "writing-prek-protocols-fall-2026",
+      "source": "default:writing-prek-protocols-fall-2026",
+      "skillId": "aivo.writing.prek.order-message-cards",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.writing.aivo.sentence-construction.prek.three-word-message",
@@ -319,7 +493,7 @@
      "id": "aivo.writing.prek.three-word-message",
      "label": "Say a three-word message",
      "graph": "k12w5-prek-writing",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.writing.prek.order-message-cards"
@@ -329,36 +503,65 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
     "sage-ela-k-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.writing.prek.three-word-message#0:easier",
-     "aivo.writing.prek.three-word-message#0:on_level",
-     "aivo.writing.prek.three-word-message#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "writing-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "writing-prek-protocols-fall-2026",
+      "source": "default:writing-prek-protocols-fall-2026",
+      "skillId": "aivo.writing.prek.three-word-message",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.writing.aivo.handwriting-transcription.k.copy-letters-top-down",
@@ -383,6 +586,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -428,6 +635,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -471,6 +682,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -514,6 +729,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -557,6 +776,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -609,6 +832,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -695,6 +922,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -797,6 +1028,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -842,6 +1077,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -887,6 +1126,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -933,6 +1176,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -982,6 +1229,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1027,6 +1278,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1070,6 +1325,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1115,6 +1374,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1160,6 +1423,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1205,6 +1472,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1250,6 +1521,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1297,6 +1572,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1342,6 +1621,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1387,6 +1670,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1432,6 +1719,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1477,6 +1768,10 @@
    "boundPackIds": [
     "ela-k-fall-2026",
     "writing-k-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "sage-ela-k-starter"
@@ -1521,6 +1816,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1566,6 +1865,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1611,6 +1914,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1656,6 +1963,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1699,6 +2010,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1742,6 +2057,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1785,6 +2104,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1830,6 +2153,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1875,6 +2202,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1931,6 +2262,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -1977,6 +2312,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2033,6 +2372,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2096,6 +2439,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2141,6 +2488,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2187,6 +2538,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2232,6 +2587,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2277,6 +2636,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2322,6 +2685,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2367,6 +2734,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2412,6 +2783,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2457,6 +2832,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2503,6 +2882,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2551,6 +2934,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2596,6 +2983,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2641,6 +3032,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2686,6 +3081,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2731,6 +3130,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2776,6 +3179,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-1-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
@@ -2822,6 +3229,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -2867,6 +3278,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -2913,6 +3328,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -2958,6 +3377,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3003,6 +3426,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3059,6 +3486,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3104,6 +3535,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3149,6 +3584,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3194,6 +3633,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3239,6 +3682,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3287,6 +3734,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3332,6 +3783,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3377,6 +3832,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3422,6 +3881,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3467,6 +3930,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3512,6 +3979,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3557,6 +4028,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3604,6 +4079,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3649,6 +4128,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3694,6 +4177,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3739,6 +4226,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3784,6 +4275,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3829,6 +4324,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3875,6 +4374,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
@@ -3920,6 +4423,10 @@
    "templates": [],
    "boundPackIds": [
     "ela-2-fall-2026",
+    "ela-prek-fall-2026",
+    "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026",
+    "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",

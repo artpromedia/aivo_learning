@@ -13,7 +13,7 @@
      "id": "aivo.math.prek.count-three-by-touch",
      "label": "Touch and count to three",
      "graph": "k12w5-prek-math",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.math.prek.give-one-each"
@@ -24,6 +24,7 @@
    "templates": [],
    "boundPackIds": [
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
@@ -31,13 +32,9 @@
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.math.prek.count-three-by-touch#0:easier",
-     "aivo.math.prek.count-three-by-touch#0:on_level",
-     "aivo.math.prek.count-three-by-touch#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
@@ -78,12 +75,9 @@
      }
     ]
    },
-   "graphServable": false,
-   "classification": "loop_bound",
-   "missing": [
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.aivo.counting-cardinality.prek.give-one-each",
@@ -96,7 +90,7 @@
      "id": "aivo.math.prek.give-one-each",
      "label": "Give one to each",
      "graph": "k12w5-prek-math",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -105,6 +99,7 @@
    "templates": [],
    "boundPackIds": [
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
@@ -112,13 +107,9 @@
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.math.prek.give-one-each#0:easier",
-     "aivo.math.prek.give-one-each#0:on_level",
-     "aivo.math.prek.give-one-each#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
@@ -159,12 +150,9 @@
      }
     ]
    },
-   "graphServable": false,
-   "classification": "loop_bound",
-   "missing": [
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.aivo.counting-cardinality.prek.point-more-fewer",
@@ -177,7 +165,7 @@
      "id": "aivo.math.prek.point-more-fewer",
      "label": "Show more and fewer",
      "graph": "k12w5-prek-math",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.math.prek.give-one-each"
@@ -188,6 +176,7 @@
    "templates": [],
    "boundPackIds": [
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
@@ -195,27 +184,52 @@
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.math.prek.point-more-fewer#0:easier",
-     "aivo.math.prek.point-more-fewer#0:on_level",
-     "aivo.math.prek.point-more-fewer#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-prek-protocols-fall-2026",
+      "source": "default:math-prek-protocols-fall-2026",
+      "skillId": "aivo.math.prek.point-more-fewer",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.aivo.counting-cardinality.prek.subitize-to-three",
@@ -228,7 +242,7 @@
      "id": "aivo.math.prek.subitize-to-three",
      "label": "See how many without counting",
      "graph": "k12w5-prek-math",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -237,6 +251,7 @@
    "templates": [],
    "boundPackIds": [
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
@@ -244,13 +259,9 @@
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.math.prek.subitize-to-three#0:easier",
-     "aivo.math.prek.subitize-to-three#0:on_level",
-     "aivo.math.prek.subitize-to-three#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
@@ -291,12 +302,9 @@
      }
     ]
    },
-   "graphServable": false,
-   "classification": "loop_bound",
-   "missing": [
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.aivo.geometry-k5.prek.copy-block-structure",
@@ -309,7 +317,7 @@
      "id": "aivo.math.prek.copy-block-structure",
      "label": "Build what I see",
      "graph": "k12w5-prek-math",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.math.prek.follow-position-words"
@@ -320,6 +328,7 @@
    "templates": [],
    "boundPackIds": [
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
@@ -327,27 +336,52 @@
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.math.prek.copy-block-structure#0:easier",
-     "aivo.math.prek.copy-block-structure#0:on_level",
-     "aivo.math.prek.copy-block-structure#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-prek-protocols-fall-2026",
+      "source": "default:math-prek-protocols-fall-2026",
+      "skillId": "aivo.math.prek.copy-block-structure",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.aivo.geometry-k5.prek.follow-position-words",
@@ -360,7 +394,7 @@
      "id": "aivo.math.prek.follow-position-words",
      "label": "Put it in, on or under",
      "graph": "k12w5-prek-math",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -369,6 +403,7 @@
    "templates": [],
    "boundPackIds": [
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
@@ -376,27 +411,52 @@
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.math.prek.follow-position-words#0:easier",
-     "aivo.math.prek.follow-position-words#0:on_level",
-     "aivo.math.prek.follow-position-words#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-prek-protocols-fall-2026",
+      "source": "default:math-prek-protocols-fall-2026",
+      "skillId": "aivo.math.prek.follow-position-words",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.aivo.geometry-k5.prek.match-shapes-outlines",
@@ -409,7 +469,7 @@
      "id": "aivo.math.prek.match-shapes-outlines",
      "label": "Fit shapes to their outlines",
      "graph": "k12w5-prek-math",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -418,6 +478,7 @@
    "templates": [],
    "boundPackIds": [
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
@@ -425,27 +486,52 @@
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.math.prek.match-shapes-outlines#0:easier",
-     "aivo.math.prek.match-shapes-outlines#0:on_level",
-     "aivo.math.prek.match-shapes-outlines#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-prek-protocols-fall-2026",
+      "source": "default:math-prek-protocols-fall-2026",
+      "skillId": "aivo.math.prek.match-shapes-outlines",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.aivo.geometry-k5.prek.sort-shape-blocks",
@@ -458,7 +544,7 @@
      "id": "aivo.math.prek.sort-shape-blocks",
      "label": "Sort circles and triangles",
      "graph": "k12w5-prek-math",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.math.prek.match-shapes-outlines",
@@ -470,6 +556,7 @@
    "templates": [],
    "boundPackIds": [
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
@@ -477,27 +564,52 @@
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.math.prek.sort-shape-blocks#0:easier",
-     "aivo.math.prek.sort-shape-blocks#0:on_level",
-     "aivo.math.prek.sort-shape-blocks#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-prek-protocols-fall-2026",
+      "source": "default:math-prek-protocols-fall-2026",
+      "skillId": "aivo.math.prek.sort-shape-blocks",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.aivo.measurement-data.prek.compare-length-directly",
@@ -510,7 +622,7 @@
      "id": "aivo.math.prek.compare-length-directly",
      "label": "Find the longer one",
      "graph": "k12w5-prek-math",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.math.prek.sort-by-one-feature"
@@ -521,6 +633,7 @@
    "templates": [],
    "boundPackIds": [
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
@@ -528,27 +641,52 @@
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.math.prek.compare-length-directly#0:easier",
-     "aivo.math.prek.compare-length-directly#0:on_level",
-     "aivo.math.prek.compare-length-directly#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-prek-protocols-fall-2026",
+      "source": "default:math-prek-protocols-fall-2026",
+      "skillId": "aivo.math.prek.compare-length-directly",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.aivo.measurement-data.prek.full-empty-containers",
@@ -561,7 +699,7 @@
      "id": "aivo.math.prek.full-empty-containers",
      "label": "Show full and empty",
      "graph": "k12w5-prek-math",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -570,6 +708,7 @@
    "templates": [],
    "boundPackIds": [
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
@@ -577,27 +716,52 @@
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.math.prek.full-empty-containers#0:easier",
-     "aivo.math.prek.full-empty-containers#0:on_level",
-     "aivo.math.prek.full-empty-containers#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-prek-protocols-fall-2026",
+      "source": "default:math-prek-protocols-fall-2026",
+      "skillId": "aivo.math.prek.full-empty-containers",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.aivo.measurement-data.prek.pick-heavier-object",
@@ -610,7 +774,7 @@
      "id": "aivo.math.prek.pick-heavier-object",
      "label": "Find the heavier one",
      "graph": "k12w5-prek-math",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.math.prek.sort-by-one-feature"
@@ -621,6 +785,7 @@
    "templates": [],
    "boundPackIds": [
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
@@ -628,27 +793,52 @@
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.math.prek.pick-heavier-object#0:easier",
-     "aivo.math.prek.pick-heavier-object#0:on_level",
-     "aivo.math.prek.pick-heavier-object#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-prek-protocols-fall-2026",
+      "source": "default:math-prek-protocols-fall-2026",
+      "skillId": "aivo.math.prek.pick-heavier-object",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.aivo.measurement-data.prek.sort-by-one-feature",
@@ -661,7 +851,7 @@
      "id": "aivo.math.prek.sort-by-one-feature",
      "label": "Sort big and little",
      "graph": "k12w5-prek-math",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -670,6 +860,7 @@
    "templates": [],
    "boundPackIds": [
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
@@ -677,27 +868,52 @@
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.math.prek.sort-by-one-feature#0:easier",
-     "aivo.math.prek.sort-by-one-feature#0:on_level",
-     "aivo.math.prek.sort-by-one-feature#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-prek-protocols-fall-2026",
+      "source": "default:math-prek-protocols-fall-2026",
+      "skillId": "aivo.math.prek.sort-by-one-feature",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.aivo.operations-algebraic-thinking.prek.copy-two-step-pattern",
@@ -710,7 +926,7 @@
      "id": "aivo.math.prek.copy-two-step-pattern",
      "label": "Copy a two-color pattern",
      "graph": "k12w5-prek-math",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.math.prek.sort-by-one-feature"
@@ -721,6 +937,7 @@
    "templates": [],
    "boundPackIds": [
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
@@ -728,27 +945,52 @@
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.math.prek.copy-two-step-pattern#0:easier",
-     "aivo.math.prek.copy-two-step-pattern#0:on_level",
-     "aivo.math.prek.copy-two-step-pattern#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-prek-protocols-fall-2026",
+      "source": "default:math-prek-protocols-fall-2026",
+      "skillId": "aivo.math.prek.copy-two-step-pattern",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.aivo.operations-algebraic-thinking.prek.extend-pattern-next",
@@ -761,7 +1003,7 @@
      "id": "aivo.math.prek.extend-pattern-next",
      "label": "Pick what comes next",
      "graph": "k12w5-prek-math",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.math.prek.copy-two-step-pattern"
@@ -772,6 +1014,7 @@
    "templates": [],
    "boundPackIds": [
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
@@ -779,27 +1022,52 @@
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.math.prek.extend-pattern-next#0:easier",
-     "aivo.math.prek.extend-pattern-next#0:on_level",
-     "aivo.math.prek.extend-pattern-next#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-prek-protocols-fall-2026",
+      "source": "default:math-prek-protocols-fall-2026",
+      "skillId": "aivo.math.prek.extend-pattern-next",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.aivo.operations-algebraic-thinking.prek.show-one-more",
@@ -812,7 +1080,7 @@
      "id": "aivo.math.prek.show-one-more",
      "label": "Make one more",
      "graph": "k12w5-prek-math",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.math.prek.count-three-by-touch",
@@ -824,6 +1092,7 @@
    "templates": [],
    "boundPackIds": [
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
@@ -831,27 +1100,52 @@
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.math.prek.show-one-more#0:easier",
-     "aivo.math.prek.show-one-more#0:on_level",
-     "aivo.math.prek.show-one-more#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-prek-protocols-fall-2026",
+      "source": "default:math-prek-protocols-fall-2026",
+      "skillId": "aivo.math.prek.show-one-more",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.aivo.operations-algebraic-thinking.prek.take-one-away",
@@ -864,7 +1158,7 @@
      "id": "aivo.math.prek.take-one-away",
      "label": "Take one away",
      "graph": "k12w5-prek-math",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.math.prek.show-one-more"
@@ -875,6 +1169,7 @@
    "templates": [],
    "boundPackIds": [
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
@@ -882,27 +1177,52 @@
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.math.prek.take-one-away#0:easier",
-     "aivo.math.prek.take-one-away#0:on_level",
-     "aivo.math.prek.take-one-away#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-prek-protocols-fall-2026",
+      "source": "default:math-prek-protocols-fall-2026",
+      "skillId": "aivo.math.prek.take-one-away",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-cc-a-1",
@@ -925,6 +1245,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -998,6 +1319,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1073,6 +1395,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1145,6 +1468,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1221,6 +1545,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1295,6 +1620,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1340,6 +1666,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1385,6 +1712,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1470,6 +1798,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1546,6 +1875,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1618,6 +1948,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1695,6 +2026,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1740,6 +2072,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1785,6 +2118,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1846,6 +2180,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1891,6 +2226,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1962,6 +2298,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -2023,6 +2360,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -2069,6 +2407,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -2142,6 +2481,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -2215,6 +2555,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -2290,6 +2631,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -2335,6 +2677,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -2382,6 +2725,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -2444,6 +2788,7 @@
    "boundPackIds": [
     "math-k-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -2508,6 +2853,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -2551,6 +2897,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -2614,6 +2961,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -2659,6 +3007,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -2704,6 +3053,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -2747,6 +3097,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -2812,6 +3163,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -2855,6 +3207,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -2930,6 +3283,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -2975,6 +3329,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -3020,6 +3375,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -3065,6 +3421,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -3111,6 +3468,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -3156,6 +3514,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -3202,6 +3561,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -3247,6 +3607,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -3290,6 +3651,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -3357,6 +3719,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -3426,6 +3789,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -3471,6 +3835,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -3517,6 +3882,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -3573,6 +3939,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -3638,6 +4005,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -3683,6 +4051,7 @@
    "boundPackIds": [
     "math-1-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -3737,6 +4106,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -3806,6 +4176,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -3851,6 +4222,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -3905,6 +4277,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -3970,6 +4343,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4015,6 +4389,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4060,6 +4435,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4106,6 +4482,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4152,6 +4529,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4197,6 +4575,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4243,6 +4622,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4288,6 +4668,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4334,6 +4715,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4380,6 +4762,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4425,6 +4808,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4492,6 +4876,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4537,6 +4922,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4582,6 +4968,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4649,6 +5036,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4694,6 +5082,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4740,6 +5129,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4785,6 +5175,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4831,6 +5222,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4876,6 +5268,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4942,6 +5335,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -4988,6 +5382,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -5034,6 +5429,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
@@ -5079,6 +5475,7 @@
    "boundPackIds": [
     "math-2-fall-2026",
     "math-prek-fall-2026",
+    "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"

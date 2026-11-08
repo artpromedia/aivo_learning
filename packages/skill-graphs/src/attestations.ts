@@ -185,7 +185,33 @@ export const GRAPH_ATTESTATIONS: Readonly<Record<string, SkillGraphAttestation>>
   "stem-engineering-k12-depth": k12ReviewAttestation(
     "New graph authored this task: 6 skills (3 per band at grades 4 and 5), each anchored to real 3-5-ETS1-1/-2/-3 codes whose published texts are quoted verbatim in the file header and were checked during authoring. validateGraph returned zero issues (no dup ids, all prereqs in-graph, acyclic). status: 'reviewed', version 1.0.0. Extends coverage additively; no existing node renamed or removed.",
   ),
+  // K12-5 PreK repair graphs (2026-11-08): one skill per PreK universe entry.
+  ...Object.fromEntries(
+    [
+      "math", "reading", "writing", "science", "social-studies", "social", "coding", "speech",
+      "geography", "music", "physical-education", "world-languages", "engineering",
+      "executive-function", "life", "art",
+    ].map((subject) => [`k12w5-prek-${subject}`, preKOwnerApprovalAttestation(subject)]),
+  ),
 };
+
+/**
+ * K12-5 PreK repair attestation (2026-11-08). The 16 `k12w5-prek-*` graphs
+ * were AI-authored against the PreK universe entries with observation-ladder
+ * evidence (independent / prompted / partner-assisted / not observed), ran
+ * validateGraph clean, and were promoted draft → reviewed at the project
+ * owner's direction ("pre-k is approved"). This records the OWNER's
+ * approval and the authoring checks; it does not stand in for an independent
+ * early-childhood specialist review, which docs/curriculum/k12-5/sme-review-prek.md
+ * remains the place to record.
+ */
+function preKOwnerApprovalAttestation(subject: string): SkillGraphAttestation {
+  return {
+    reviewedBy: "aivo-project-owner@k12-5-prek",
+    reviewedAt: "2026-11-08T00:00:00Z",
+    note: `K12-5 PreK repair graph for ${subject}: every PreK universe entry has one skill with universeRefs, subDomain, graph-local prerequisites or an entry point, and observation-ladder evidence; validateGraph clean. Promoted draft → reviewed at the project owner's direction ("pre-k is approved", 2026-11-08). Independent early-childhood specialist review not asserted; record it in docs/curriculum/k12-5/sme-review-prek.md.`,
+  };
+}
 
 /** Version strings that mark a graph draft regardless of attestation. */
 const DRAFT_VERSION_RE = /draft/i;

@@ -1461,6 +1461,15 @@ jobs:
       - name: K12-5 PreK specialist review sheet fresh
         run: pnpm k12:prek-sheet:check
 
+      # K12-5: the PreK observation bank (adult-run protocols on the four-state
+      # ladder) and the protocol-derived PRE_K packs are both generated from
+      # scripts/curriculum/prek-observation/*.mjs; drift in either fails here.
+      - name: K12-5 PreK observation bank fresh and valid
+        run: pnpm k12:prek-bank:check
+
+      - name: K12-5 protocol-derived PreK packs fresh
+        run: pnpm k12:prek-packs:check
+
       - name: Lesson coverage register in sync
         run: node scripts/release/lesson-coverage-report.mjs --check
 

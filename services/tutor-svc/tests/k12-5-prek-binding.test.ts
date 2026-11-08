@@ -5,8 +5,8 @@
  * fallback, a K learner must never be handed the PreK pack as if it were
  * kindergarten content, the real objective-bound planner must compose a
  * full loop for every PreK skill the pack teaches at every level Nova
- * declares, and the seeded ledger must say exactly which K-2 slices are
- * still PreK-via-fallback.
+ * declares, and the seeded ledger must show every K-2 slice covered by an
+ * exact PRE_K pack now that all 14 tutors ship one.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -33,8 +33,12 @@ describe("K12-5 PreK binding", () => {
     assert.equal(candidates[0]!.pack.id, PREK_PACK);
     assert.equal(candidates[0]!.pack.gradeBand, "PRE_K");
     assert.equal(candidates[0]!.source, `default:${PREK_PACK}`);
-    // The fallback packs are still offered for access, but AFTER the exact match.
-    for (const candidate of candidates.slice(1)) assert.notEqual(candidate.pack.gradeBand, "PRE_K");
+    // Every exact PRE_K pack (hand-authored, then protocol-derived) leads; the
+    // K-2 fallback packs are still offered for access, but only AFTER them.
+    const firstFallback = candidates.findIndex((c) => c.pack.gradeBand !== "PRE_K");
+    assert.ok(firstFallback >= 2, "both PRE_K packs lead");
+    assert.equal(candidates[1]!.pack.id, "math-prek-protocols-fall-2026");
+    for (const candidate of candidates.slice(firstFallback)) assert.notEqual(candidate.pack.gradeBand, "PRE_K");
   });
 
   it("a K learner is never handed the PreK pack as kindergarten content", () => {
@@ -56,9 +60,10 @@ describe("K12-5 PreK binding", () => {
     }
     const def = getTutorDefinition("nova")!;
     assert.ok(graphsForDefinition(def).some((g) => g.id === PREK_GRAPH), "nova's skillGraphRefs include the PreK graph");
-    // Honesty: the graph is still draft (not servable) and the band stays scaffold until reviewed.
-    assert.equal(isServableGraph(graph), false);
-    assert.equal(def.coverageMatrix?.PRE_K, "scaffold");
+    // Owner-approved 2026-11-08: the graph is reviewed (servable) and the band is authored,
+    // which `pnpm curriculum:coverage` proves from the production item bank + attestation.
+    assert.equal(isServableGraph(graph), true);
+    assert.equal(def.coverageMatrix?.PRE_K, "authored");
   });
 
   it("the real planner composes a full loop for every PreK skill at every level Nova declares", () => {
@@ -129,7 +134,7 @@ describe("K12-5 PreK binding", () => {
     }
   });
 
-  it("the seeded ledger names every K-2 slice that is still PreK-via-fallback", () => {
+  it("the seeded ledger shows every K-2 slice covered by an exact PRE_K pack (no PreK-via-fallback left)", () => {
     const ledger = JSON.parse(
       readFileSync(new URL("../../../docs/curriculum/k12-4/coverage-ledger.json", import.meta.url), "utf8"),
     ) as { slices: Array<{ tutorKey: string; bandGroup: string; status: string; grades: Array<{ gradeBand: string; exactPackIds: string[] }> }> };
@@ -145,6 +150,11 @@ describe("K12-5 PreK binding", () => {
     assert.deepEqual(nova.grades.find((g) => g.gradeBand === "PRE_K")!.exactPackIds, [PREK_PACK]);
     const echo = k2.find((s) => s.tutorKey === "echo")!;
     assert.equal(echo.status, "covered");
-    assert.equal(k2.filter((s) => s.status === "covered_except_prek").length, 12);
+    assert.equal(k2.filter((s) => s.status === "covered_except_prek").length, 0);
+    for (const slice of k2) {
+      const prek = slice.grades.find((g) => g.gradeBand === "PRE_K")!;
+      assert.ok(prek.exactPackIds.length > 0, `${slice.tutorKey} has an exact PRE_K pack`);
+      assert.ok(prek.exactPackIds.some((id) => id.endsWith("-prek-fall-2026")), `${slice.tutorKey} ships a K12-5 PreK pack`);
+    }
   });
 });

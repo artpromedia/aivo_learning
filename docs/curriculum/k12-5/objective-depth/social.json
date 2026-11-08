@@ -13,7 +13,7 @@
      "id": "aivo.social.prek.back-and-forth-turns",
      "label": "Roll the ball back and forth",
      "graph": "k12w5-prek-social",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.social.prek.exchange-toy-play"
@@ -23,34 +23,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social.prek.back-and-forth-turns#0:easier",
-     "aivo.social.prek.back-and-forth-turns#0:on_level",
-     "aivo.social.prek.back-and-forth-turns#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-prek-protocols-fall-2026",
+      "source": "default:sel-prek-protocols-fall-2026",
+      "skillId": "aivo.social.prek.back-and-forth-turns",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.relationship-skills.prek.exchange-toy-play",
@@ -63,7 +90,7 @@
      "id": "aivo.social.prek.exchange-toy-play",
      "label": "Pass a toy during play",
      "graph": "k12w5-prek-social",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.social.prek.respond-to-greeting"
@@ -73,34 +100,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social.prek.exchange-toy-play#0:easier",
-     "aivo.social.prek.exchange-toy-play#0:on_level",
-     "aivo.social.prek.exchange-toy-play#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-prek-protocols-fall-2026",
+      "source": "default:sel-prek-protocols-fall-2026",
+      "skillId": "aivo.social.prek.exchange-toy-play",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.relationship-skills.prek.respond-to-greeting",
@@ -113,7 +167,7 @@
      "id": "aivo.social.prek.respond-to-greeting",
      "label": "Answer a hello",
      "graph": "k12w5-prek-social",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -121,34 +175,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social.prek.respond-to-greeting#0:easier",
-     "aivo.social.prek.respond-to-greeting#0:on_level",
-     "aivo.social.prek.respond-to-greeting#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-prek-fall-2026",
+      "source": "default:sel-prek-fall-2026",
+      "skillId": "aivo.social.prek.respond-to-greeting",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.responsible-decision-making.prek.choose-between-two",
@@ -161,7 +242,7 @@
      "id": "aivo.social.prek.choose-between-two",
      "label": "Choose between two",
      "graph": "k12w5-prek-social",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -169,34 +250,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social.prek.choose-between-two#0:easier",
-     "aivo.social.prek.choose-between-two#0:on_level",
-     "aivo.social.prek.choose-between-two#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-prek-protocols-fall-2026",
+      "source": "default:sel-prek-protocols-fall-2026",
+      "skillId": "aivo.social.prek.choose-between-two",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.responsible-decision-making.prek.cleanup-when-cued",
@@ -209,7 +317,7 @@
      "id": "aivo.social.prek.cleanup-when-cued",
      "label": "Clean up when the song starts",
      "graph": "k12w5-prek-social",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.social.prek.choose-between-two"
@@ -219,34 +327,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social.prek.cleanup-when-cued#0:easier",
-     "aivo.social.prek.cleanup-when-cued#0:on_level",
-     "aivo.social.prek.cleanup-when-cued#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-prek-protocols-fall-2026",
+      "source": "default:sel-prek-protocols-fall-2026",
+      "skillId": "aivo.social.prek.cleanup-when-cued",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.responsible-decision-making.prek.follow-safety-cue",
@@ -259,7 +394,7 @@
      "id": "aivo.social.prek.follow-safety-cue",
      "label": "Follow the safety picture",
      "graph": "k12w5-prek-social",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.social.prek.choose-between-two"
@@ -269,34 +404,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social.prek.follow-safety-cue#0:easier",
-     "aivo.social.prek.follow-safety-cue#0:on_level",
-     "aivo.social.prek.follow-safety-cue#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-prek-protocols-fall-2026",
+      "source": "default:sel-prek-protocols-fall-2026",
+      "skillId": "aivo.social.prek.follow-safety-cue",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.self-awareness.prek.favorite-activity-photo",
@@ -309,7 +471,7 @@
      "id": "aivo.social.prek.favorite-activity-photo",
      "label": "Show what I like",
      "graph": "k12w5-prek-social",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -317,34 +479,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social.prek.favorite-activity-photo#0:easier",
-     "aivo.social.prek.favorite-activity-photo#0:on_level",
-     "aivo.social.prek.favorite-activity-photo#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-prek-protocols-fall-2026",
+      "source": "default:sel-prek-protocols-fall-2026",
+      "skillId": "aivo.social.prek.favorite-activity-photo",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.self-awareness.prek.feeling-symbol-checkin",
@@ -357,7 +546,7 @@
      "id": "aivo.social.prek.feeling-symbol-checkin",
      "label": "Check in with a feeling symbol",
      "graph": "k12w5-prek-social",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.social.prek.match-feeling-faces"
@@ -367,34 +556,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social.prek.feeling-symbol-checkin#0:easier",
-     "aivo.social.prek.feeling-symbol-checkin#0:on_level",
-     "aivo.social.prek.feeling-symbol-checkin#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-prek-protocols-fall-2026",
+      "source": "default:sel-prek-protocols-fall-2026",
+      "skillId": "aivo.social.prek.feeling-symbol-checkin",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.self-awareness.prek.match-feeling-faces",
@@ -407,7 +623,7 @@
      "id": "aivo.social.prek.match-feeling-faces",
      "label": "Match feeling faces",
      "graph": "k12w5-prek-social",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -415,34 +631,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social.prek.match-feeling-faces#0:easier",
-     "aivo.social.prek.match-feeling-faces#0:on_level",
-     "aivo.social.prek.match-feeling-faces#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-prek-fall-2026",
+      "source": "default:sel-prek-fall-2026",
+      "skillId": "aivo.social.prek.match-feeling-faces",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.self-management.prek.copy-slow-breathing",
@@ -455,7 +698,7 @@
      "id": "aivo.social.prek.copy-slow-breathing",
      "label": "Copy slow breathing",
      "graph": "k12w5-prek-social",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -463,34 +706,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social.prek.copy-slow-breathing#0:easier",
-     "aivo.social.prek.copy-slow-breathing#0:on_level",
-     "aivo.social.prek.copy-slow-breathing#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-prek-fall-2026",
+      "source": "default:sel-prek-fall-2026",
+      "skillId": "aivo.social.prek.copy-slow-breathing",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.self-management.prek.use-calm-space",
@@ -503,7 +773,7 @@
      "id": "aivo.social.prek.use-calm-space",
      "label": "Go to the calm space",
      "graph": "k12w5-prek-social",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.social.prek.copy-slow-breathing"
@@ -513,34 +783,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social.prek.use-calm-space#0:easier",
-     "aivo.social.prek.use-calm-space#0:on_level",
-     "aivo.social.prek.use-calm-space#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-prek-protocols-fall-2026",
+      "source": "default:sel-prek-protocols-fall-2026",
+      "skillId": "aivo.social.prek.use-calm-space",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.self-management.prek.wait-with-sand-timer",
@@ -553,7 +850,7 @@
      "id": "aivo.social.prek.wait-with-sand-timer",
      "label": "Wait with the sand timer",
      "graph": "k12w5-prek-social",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.social.prek.copy-slow-breathing"
@@ -563,34 +860,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social.prek.wait-with-sand-timer#0:easier",
-     "aivo.social.prek.wait-with-sand-timer#0:on_level",
-     "aivo.social.prek.wait-with-sand-timer#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-prek-protocols-fall-2026",
+      "source": "default:sel-prek-protocols-fall-2026",
+      "skillId": "aivo.social.prek.wait-with-sand-timer",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.social-awareness.prek.caring-pretend-play",
@@ -603,7 +927,7 @@
      "id": "aivo.social.prek.caring-pretend-play",
      "label": "Show caring in pretend play",
      "graph": "k12w5-prek-social",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -611,34 +935,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social.prek.caring-pretend-play#0:easier",
-     "aivo.social.prek.caring-pretend-play#0:on_level",
-     "aivo.social.prek.caring-pretend-play#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-prek-protocols-fall-2026",
+      "source": "default:sel-prek-protocols-fall-2026",
+      "skillId": "aivo.social.prek.caring-pretend-play",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.social-awareness.prek.point-to-feeling-child",
@@ -651,7 +1002,7 @@
      "id": "aivo.social.prek.point-to-feeling-child",
      "label": "Find the child who feels that way",
      "graph": "k12w5-prek-social",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.social.prek.match-feeling-faces"
@@ -661,34 +1012,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social.prek.point-to-feeling-child#0:easier",
-     "aivo.social.prek.point-to-feeling-child#0:on_level",
-     "aivo.social.prek.point-to-feeling-child#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-prek-protocols-fall-2026",
+      "source": "default:sel-prek-protocols-fall-2026",
+      "skillId": "aivo.social.prek.point-to-feeling-child",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.social-awareness.prek.return-dropped-toy",
@@ -701,7 +1079,7 @@
      "id": "aivo.social.prek.return-dropped-toy",
      "label": "Give back a dropped toy",
      "graph": "k12w5-prek-social",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.social.prek.caring-pretend-play"
@@ -711,34 +1089,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social.prek.return-dropped-toy#0:easier",
-     "aivo.social.prek.return-dropped-toy#0:on_level",
-     "aivo.social.prek.return-dropped-toy#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-prek-protocols-fall-2026",
+      "source": "default:sel-prek-protocols-fall-2026",
+      "skillId": "aivo.social.prek.return-dropped-toy",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.relationship-skills.k.ask-to-join-play",
@@ -761,6 +1166,8 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -804,6 +1211,8 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -896,6 +1305,8 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -986,6 +1397,8 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1030,6 +1443,8 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1114,6 +1529,8 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1158,6 +1575,8 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1242,6 +1661,8 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1283,6 +1704,8 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1324,6 +1747,8 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1369,6 +1794,8 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1464,6 +1891,8 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1505,6 +1934,8 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1548,6 +1979,8 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1640,6 +2073,8 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1681,6 +2116,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -1722,6 +2159,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -1765,6 +2204,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -1806,6 +2247,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -1849,6 +2292,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -1892,6 +2337,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -1935,6 +2382,8 @@
     "harmony.all-tutors.v1"
    ],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -1978,6 +2427,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2019,6 +2470,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2062,6 +2515,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2106,6 +2561,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2149,6 +2606,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2190,6 +2649,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2233,6 +2694,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2276,6 +2739,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2319,6 +2784,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2363,6 +2830,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2406,6 +2875,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2449,6 +2920,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2492,6 +2965,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2535,6 +3010,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2578,6 +3055,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2621,6 +3100,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2664,6 +3145,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2707,6 +3190,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2750,6 +3235,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2793,6 +3280,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2836,6 +3325,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2879,6 +3370,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2922,6 +3415,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
+    "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"

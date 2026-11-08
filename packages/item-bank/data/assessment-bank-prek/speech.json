@@ -1,0 +1,1266 @@
+{
+ "bankId": "assessment-bank-prek",
+ "subject": "speech",
+ "items": [
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.choose-between-two.e0.easier",
+   "skillId": "aivo.speech.prek.choose-between-two",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer two real items, one a known favourite, and wait. Give the chosen item at once.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Touches, reaches, looks at or scans to one.",
+    "criteria": [
+     "Independent: a clear selection on 3 of 4 offers with no cue.",
+     "Prompted: selection after the adult presents each option in turn.",
+     "Which item is chosen is never scored."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.choose-between-two.e0.on_level",
+   "skillId": "aivo.speech.prek.choose-between-two",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer two real items or two symbols and wait. Give the chosen item at once.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A clear selection by touch, gaze, reach or two-switch scan.",
+    "criteria": [
+     "Independent: a clear selection on 3 of 4 offers with no cue.",
+     "Prompted: after each option is presented in turn.",
+     "The preference is honoured."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.choose-between-two.e0.harder",
+   "skillId": "aivo.speech.prek.choose-between-two",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer two symbols for items not in view and wait. Fetch the chosen item at once.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Selects a symbol for something not present.",
+    "criteria": [
+     "Independent: a clear selection on 3 of 4 offers with no cue.",
+     "Prompted: after each symbol is presented in turn.",
+     "Symbols for absent items are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.find-named-things.e0.easier",
+   "skillId": "aivo.speech.prek.find-named-things",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two familiar objects in view. Name one, with no gesture, and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Looks at, points to or touches the named object.",
+    "criteria": [
+     "Independent: 4 of 5 names located with no gesture from the adult.",
+     "Prompted: located after the adult narrows to the two.",
+     "Record not observed if the child is not attending."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.find-named-things.e0.on_level",
+   "skillId": "aivo.speech.prek.find-named-things",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two or three familiar objects, people or pictures in view. Name one and wait; repeat for five names.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The named one located on most trials.",
+    "criteria": [
+     "Independent: 4 of 5 located with no gesture from the adult.",
+     "Prompted: after the adult narrows to two choices.",
+     "Eye gaze counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.find-named-things.e0.harder",
+   "skillId": "aivo.speech.prek.find-named-things",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Four familiar pictures in view including two that sound similar (ball, bowl). Name one and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The named one found among four.",
+    "criteria": [
+     "Independent: 4 of 5 located with no gesture.",
+     "Prompted: after narrowing to two.",
+     "Four choices with similar names are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.follow-one-step.e0.easier",
+   "skillId": "aivo.speech.prek.follow-one-step",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Give one very familiar direction ('sit down') in a neutral voice with the chair right there, no point or model.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Does the action from the words alone.",
+    "criteria": [
+     "Independent: 3 of 4 directions followed from the words alone.",
+     "Prompted: followed after the adult adds a point or gesture.",
+     "Any gesture-supported response is always recorded as prompted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.follow-one-step.e0.on_level",
+   "skillId": "aivo.speech.prek.follow-one-step",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Give one familiar direction ('get the ball', 'give me the cup') in a neutral voice without pointing or modelling.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Does or directs the action from the words.",
+    "criteria": [
+     "Independent: 3 of 4 followed from the words alone.",
+     "Prompted: after a point or gesture is added.",
+     "The absence of a gesture defines independent here."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.follow-one-step.e0.harder",
+   "skillId": "aivo.speech.prek.follow-one-step",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Give one direction with two objects in view ('give me the cup' with cup and ball present), no gesture.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Picks the right object from the words.",
+    "criteria": [
+     "Independent: 3 of 4 followed from the words alone.",
+     "Prompted: after a point is added.",
+     "The competing object is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.get-attention-first.e0.easier",
+   "skillId": "aivo.speech.prek.get-attention-first",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "The familiar adult turns slightly away, with the attention button in reach, while the child has something to show.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Taps, vocalizes, waves or presses the button before showing.",
+    "criteria": [
+     "Independent: attention gained first on 2 of 3 occasions with no cue.",
+     "Prompted: after 'tap Ms. Lee' or a point to the button.",
+     "Eye contact is not required; the directed bid is the evidence."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.get-attention-first.e0.on_level",
+   "skillId": "aivo.speech.prek.get-attention-first",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "The partner is turned away or busy when the child has a message or object to show. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A bid for attention before the message.",
+    "criteria": [
+     "Independent: attention gained first on 2 of 3 occasions with no adult cue.",
+     "Prompted: after 'tap Ms. Lee' or a point to the button.",
+     "Any directed bid counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.get-attention-first.e0.harder",
+   "skillId": "aivo.speech.prek.get-attention-first",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A peer is busy when the child wants to show something. The adult watches only.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Gains the peer's attention before showing.",
+    "criteria": [
+     "Independent: attention gained first on 2 of 3 occasions with no cue.",
+     "Prompted: after 'tap Sam'.",
+     "A peer partner is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.greet-and-goodbye.e0.easier",
+   "skillId": "aivo.speech.prek.greet-and-goodbye",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At arrival, the favourite adult says the child's name and 'hello', close and at eye level, and waits.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A wave, sign, word, sound or AAC message.",
+    "criteria": [
+     "Independent: responds to the greeting alone on 2 of 3 occasions.",
+     "Prompted: after the adult models the wave or taps the button.",
+     "Initiating is a strength, not required."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.greet-and-goodbye.e0.on_level",
+   "skillId": "aivo.speech.prek.greet-and-goodbye",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At arrival and departure, a familiar person greets or says goodbye and waits.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A response at both arrival and departure.",
+    "criteria": [
+     "Independent: responds to the greeting alone on 2 of 3 occasions.",
+     "Prompted: after a modelled wave or a button tap.",
+     "Any modality counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.greet-and-goodbye.e0.harder",
+   "skillId": "aivo.speech.prek.greet-and-goodbye",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A less familiar person (office staff) greets the child and waits.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Responds to a less familiar greeter.",
+    "criteria": [
+     "Independent: responds to the greeting alone on 2 of 3 occasions.",
+     "Prompted: after a modelled wave.",
+     "The less familiar person is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.hear-minimal-pairs.e0.easier",
+   "skillId": "aivo.speech.prek.hear-minimal-pairs",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two pictures whose names differ by a very different first sound (bear, chair). Name one and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to or looks at the named picture.",
+    "criteria": [
+     "Independent: 4 of 5 pairs correct with no cue.",
+     "Prompted: correct after the word is said a second time, slowly.",
+     "Hearing status is noted; if uncertain, record not observed and refer."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.hear-minimal-pairs.e0.on_level",
+   "skillId": "aivo.speech.prek.hear-minimal-pairs",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two pictures whose names differ by one sound (bear/pear, cat/hat). Name one and wait; five pairs.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The named picture chosen on most pairs.",
+    "criteria": [
+     "Independent: 4 of 5 correct with no cue.",
+     "Prompted: after a slow second saying.",
+     "Hearing access uncertain means not observed."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.hear-minimal-pairs.e0.harder",
+   "skillId": "aivo.speech.prek.hear-minimal-pairs",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Three pictures where two names differ by one sound (cat, hat, cup). Name one and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The named picture chosen among three.",
+    "criteria": [
+     "Independent: 4 of 5 correct with no cue.",
+     "Prompted: after a slow second saying.",
+     "The third picture is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.hear-smooth-bumpy.e0.easier",
+   "skillId": "aivo.speech.prek.hear-smooth-bumpy",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Say a short sentence either smoothly or with very exaggerated playful bumps. Offer the smooth-road and bumpy-road pictures.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to the matching road picture.",
+    "criteria": [
+     "Independent: 3 of 4 correct with no cue.",
+     "Prompted: correct after the adult traces the road while speaking.",
+     "The child's own fluency is never scored."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.hear-smooth-bumpy.e0.on_level",
+   "skillId": "aivo.speech.prek.hear-smooth-bumpy",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Say a short sentence smoothly or with playful, deliberate bumps. Offer the two road pictures.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Smooth or bumpy identified on most trials.",
+    "criteria": [
+     "Independent: 3 of 4 correct with no cue.",
+     "Prompted: after the road is traced while speaking.",
+     "This is awareness of the adult's speech only."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.hear-smooth-bumpy.e0.harder",
+   "skillId": "aivo.speech.prek.hear-smooth-bumpy",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Say a longer sentence with subtle bumps or none. Offer the two road pictures.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Subtle bumps identified.",
+    "criteria": [
+     "Independent: 3 of 4 correct with no cue.",
+     "Prompted: after the road is traced.",
+     "Subtler bumps are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.imitate-early-sounds.e0.easier",
+   "skillId": "aivo.speech.prek.imitate-early-sounds",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "In sound play, model 'ba' with exaggerated lips and a pause; repeat four times.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A recognizable attempt at 'ba' as judged by the adult.",
+    "criteria": [
+     "Independent: attempts on 3 of 4 models with no touch or mirror cue.",
+     "Prompted: after a gentle lip tap (with consent) or a mirror.",
+     "AAC users are recorded not observed, not not yet."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.imitate-early-sounds.e0.on_level",
+   "skillId": "aivo.speech.prek.imitate-early-sounds",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "In sound play, model syllables with early sounds (ba, ma, pa, wa) one at a time and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Recognizable attempts at the modelled syllables.",
+    "criteria": [
+     "Independent: attempts on 3 of 4 models with no touch or mirror cue.",
+     "Prompted: after a lip tap or mirror.",
+     "Adult-judged approximation in play; not a clinical measure."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.imitate-early-sounds.e0.harder",
+   "skillId": "aivo.speech.prek.imitate-early-sounds",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "In sound play, model two-syllable strings (baba, mama) and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Two-syllable attempts.",
+    "criteria": [
+     "Independent: attempts on 3 of 4 models with no cue.",
+     "Prompted: after a mirror or lip tap.",
+     "Two syllables is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.imitate-high-low.e0.easier",
+   "skillId": "aivo.speech.prek.imitate-high-low",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "In puppet play, model the high bird voice twice, then the low bear voice twice, and wait after each.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A higher and a lower vocalization as judged by the adult.",
+    "criteria": [
+     "Independent: both contrasts attempted after the models.",
+     "Prompted: after the puppet is raised or lowered with the voice.",
+     "AAC users may select the bird or bear sound button, recorded as such."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.imitate-high-low.e0.on_level",
+   "skillId": "aivo.speech.prek.imitate-high-low",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "In puppet play, model a high bird voice and a low bear voice once each and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A noticeably higher and lower vocalization.",
+    "criteria": [
+     "Independent: both contrasts attempted after one model each.",
+     "Prompted: after the puppet moves with the voice.",
+     "Adult-judged in play; no acoustic claim."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.imitate-high-low.e0.harder",
+   "skillId": "aivo.speech.prek.imitate-high-low",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Show the bird or bear puppet without a voice model and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Produces the matching high or low voice from the puppet alone.",
+    "criteria": [
+     "Independent: both contrasts produced from the puppet alone.",
+     "Prompted: after one voice model.",
+     "No voice model is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.imitate-turtle-talk.e0.easier",
+   "skillId": "aivo.speech.prek.imitate-turtle-talk",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "In turtle play, model a stretched slow word ('baaall') while moving the turtle slowly, twice, and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A slowed version of the word as judged by the adult.",
+    "criteria": [
+     "Independent: slowed attempt after the model only.",
+     "Prompted: after the turtle is moved again alongside the word.",
+     "No judgement about stuttering is made or recorded."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.imitate-turtle-talk.e0.on_level",
+   "skillId": "aivo.speech.prek.imitate-turtle-talk",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "In turtle-and-rabbit play, model a stretched single word ('baaall') and wait; three models.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Slowed attempts on most models.",
+    "criteria": [
+     "Independent: slowed attempt after the model only on 2 of 3.",
+     "Prompted: after the toy turtle moves slowly with the word.",
+     "Recorded as a strategy tried in play."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.imitate-turtle-talk.e0.harder",
+   "skillId": "aivo.speech.prek.imitate-turtle-talk",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Model a stretched two-word phrase ('biiig baaall') and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A slowed two-word attempt.",
+    "criteria": [
+     "Independent: slowed attempt on 2 of 3 models with no cue.",
+     "Prompted: after the turtle moves with the words.",
+     "Two words is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.inside-voice-cue.e0.easier",
+   "skillId": "aivo.speech.prek.inside-voice-cue",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "During indoor play, show the inside-voice picture and whisper 'inside voice' once.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Lowers voice or sound level for the next turn.",
+    "criteria": [
+     "Independent: lowers after the picture alone on 2 of 3 occasions.",
+     "Prompted: lowers after the adult whispers a model.",
+     "A loud voice is never described as misbehaviour."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.inside-voice-cue.e0.on_level",
+   "skillId": "aivo.speech.prek.inside-voice-cue",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "During indoor play, show the inside-voice picture silently and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Lowers for the next turn of play.",
+    "criteria": [
+     "Independent: lowers after the picture alone on 2 of 3 occasions.",
+     "Prompted: after a whispered model.",
+     "Recorded as a strategy used in response to a cue."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.inside-voice-cue.e0.harder",
+   "skillId": "aivo.speech.prek.inside-voice-cue",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "In a new indoor space (the library) show the inside-voice picture silently.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Lowers in the new space.",
+    "criteria": [
+     "Independent: lowers after the picture alone on 2 of 3 occasions.",
+     "Prompted: after a whispered model.",
+     "The new space is the difficulty (transfer)."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.keep-final-sounds.e0.easier",
+   "skillId": "aivo.speech.prek.keep-final-sounds",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Model simple words with a strong final consonant ('cup', 'hat') slowly, one at a time, and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "An audible ending sound as judged by the adult.",
+    "criteria": [
+     "Independent: ending present after the model word only on 3 of 4.",
+     "Prompted: after the adult stretches the ending ('cu-p') or taps once for the last sound.",
+     "Recorded as an approximation, never a clinical finding."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.keep-final-sounds.e0.on_level",
+   "skillId": "aivo.speech.prek.keep-final-sounds",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Name or repeat simple words with a clear final consonant (cup, hat, bus) in play; four words.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Ending sounds audible on most words.",
+    "criteria": [
+     "Independent: ending present after the model word only on 3 of 4.",
+     "Prompted: after the ending is stretched or tapped.",
+     "Adult-judged in play."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.keep-final-sounds.e0.harder",
+   "skillId": "aivo.speech.prek.keep-final-sounds",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Name pictured words with a clear final consonant without a model, four words.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Ending sounds present with no model.",
+    "criteria": [
+     "Independent: ending present with no model on 3 of 4.",
+     "Prompted: after a model word.",
+     "No model is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.label-people-things.e0.easier",
+   "skillId": "aivo.speech.prek.label-people-things",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Point to a very familiar person or object (the child's cup) and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Labels it by speech, sign or AAC.",
+    "criteria": [
+     "Independent: 4 of 5 labels given with no model.",
+     "Prompted: given after the first sound or two choices are offered.",
+     "Approximations and signs count; articulation is not the evidence."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.label-people-things.e0.on_level",
+   "skillId": "aivo.speech.prek.label-people-things",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Point to familiar people, objects and action pictures one at a time and wait; five items.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Labels on most items.",
+    "criteria": [
+     "Independent: 4 of 5 labels with no model.",
+     "Prompted: after a first sound or two choices.",
+     "Any modality counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.label-people-things.e0.harder",
+   "skillId": "aivo.speech.prek.label-people-things",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Point to action pictures only (eating, running, sleeping) and wait; five items.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Action words labelled.",
+    "criteria": [
+     "Independent: 4 of 5 labels with no model.",
+     "Prompted: after a first sound.",
+     "Actions rather than things are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.match-loud-quiet.e0.easier",
+   "skillId": "aivo.speech.prek.match-loud-quiet",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Make a very loud or very quiet sound with a toy drum; offer the big and small pictures.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to the big picture for loud, small for quiet.",
+    "criteria": [
+     "Independent: 3 of 4 correct with no cue.",
+     "Prompted: correct after the sound is made again next to the picture.",
+     "Limited hearing access is recorded not observed with a vibration alternative."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.match-loud-quiet.e0.on_level",
+   "skillId": "aivo.speech.prek.match-loud-quiet",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Make a clearly loud or clearly quiet sound with a toy; offer the big (loud) and small (quiet) pictures.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Correct picture on most sounds.",
+    "criteria": [
+     "Independent: 3 of 4 correct with no cue.",
+     "Prompted: after the sound is repeated beside the picture.",
+     "Hearing status is noted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.match-loud-quiet.e0.harder",
+   "skillId": "aivo.speech.prek.match-loud-quiet",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Make loud and quiet sounds with different toys each time; offer the two pictures.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Loud or quiet judged across different sound sources.",
+    "criteria": [
+     "Independent: 3 of 4 correct with no cue.",
+     "Prompted: after the sound is repeated beside the picture.",
+     "Varied sources are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.one-button-greetings.e0.easier",
+   "skillId": "aivo.speech.prek.one-button-greetings",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A single-message greeting button in reach. Greet the child and look at the button.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Presses the button after the greeting.",
+    "criteria": [
+     "Independent: pressed at the moment after the social cue alone.",
+     "Prompted: after the adult points to the button.",
+     "The timing within the routine is the evidence."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.one-button-greetings.e0.on_level",
+   "skillId": "aivo.speech.prek.one-button-greetings",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A single-message button with a greeting or a group song's repeated line. Greet, or pause the song for the child's turn.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Presses at the right moment on most opportunities.",
+    "criteria": [
+     "Independent: pressed at the moment after the social cue alone on 2 of 3.",
+     "Prompted: after a point to the button.",
+     "Pressing at other moments is exploration, not error."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.one-button-greetings.e0.harder",
+   "skillId": "aivo.speech.prek.one-button-greetings",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "The button in a new routine (snack 'thank you') after being shown once.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Presses at the right moment in the new routine.",
+    "criteria": [
+     "Independent: pressed at the moment after the cue alone on 2 of 3.",
+     "Prompted: after a point to the button.",
+     "The new routine is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.request-with-words.e0.easier",
+   "skillId": "aivo.speech.prek.request-with-words",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At snack, the favourite food in sight but out of reach, its symbol on the table. Pause expectantly.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A word, approximation, sign or symbol for the item.",
+    "criteria": [
+     "Independent: a word-level request on 3 of 4 opportunities after the pause only.",
+     "Prompted: after the adult models the word or touches the symbol.",
+     "Reaching alone is not yet, and is always honoured."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.request-with-words.e0.on_level",
+   "skillId": "aivo.speech.prek.request-with-words",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "During snack or play, a wanted item in sight but out of reach. Pause expectantly.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A single word, sign or one AAC symbol (item name, 'more', 'help', 'open').",
+    "criteria": [
+     "Independent: a word-level request on 3 of 4 opportunities after the pause only.",
+     "Prompted: after a modelled word or a touched symbol.",
+     "Every request is honoured."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.request-with-words.e0.harder",
+   "skillId": "aivo.speech.prek.request-with-words",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "During outdoor play, a wanted item out of reach with the symbol board available. Pause expectantly.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A word-level request in the new setting.",
+    "criteria": [
+     "Independent: a word-level request on 3 of 4 opportunities after the pause only.",
+     "Prompted: after a model.",
+     "The new setting is the difficulty (transfer)."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.share-interest.e0.easier",
+   "skillId": "aivo.speech.prek.share-interest",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Play beside the child with a new exciting toy in reach and say 'wow' once when something happens.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Holds up or points to the toy and glances toward the adult.",
+    "criteria": [
+     "Independent: a show-and-glance with no adult cue beyond the 'wow'.",
+     "Prompted: after 'show me' or an open hand.",
+     "A glance, not sustained eye contact, is the criterion."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.share-interest.e0.on_level",
+   "skillId": "aivo.speech.prek.share-interest",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "During play, watch for the child showing a toy to a partner; two occasions in a session.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to or holds up a toy and glances toward the partner.",
+    "criteria": [
+     "Independent: a show-and-glance with no adult cue.",
+     "Prompted: after 'show Dad' or an open hand.",
+     "Joint attention is the evidence."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.share-interest.e0.harder",
+   "skillId": "aivo.speech.prek.share-interest",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "During play with a peer, watch for the child showing a toy to the peer.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Shows to a peer and glances at them.",
+    "criteria": [
+     "Independent: a show-and-glance toward a peer with no adult cue.",
+     "Prompted: after 'show Sam'.",
+     "A peer partner is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.show-position-words.e0.easier",
+   "skillId": "aivo.speech.prek.show-position-words",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A toy and an open box. Say 'put it in' and then 'put it on' with no gesture.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Toy placed in, then on.",
+    "criteria": [
+     "Independent: both positions correct from the spoken word alone.",
+     "Prompted: correct after a picture card or point is added.",
+     "Hand-under-hand is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.show-position-words.e0.on_level",
+   "skillId": "aivo.speech.prek.show-position-words",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A toy and an open box. Say 'put it in / on / under' one at a time with no gesture.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All three positions correct.",
+    "criteria": [
+     "Independent: all three correct from the spoken word alone.",
+     "Prompted: after a picture or point is added.",
+     "Directing a partner to place counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.show-position-words.e0.harder",
+   "skillId": "aivo.speech.prek.show-position-words",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A toy, a box and a chair. Say 'put it under the chair' and similar, four directions.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Position and object both correct.",
+    "criteria": [
+     "Independent: 3 of 4 correct from the words alone.",
+     "Prompted: after a point is added.",
+     "Two objects to choose between is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.switch-makes-it-go.e0.easier",
+   "skillId": "aivo.speech.prek.switch-makes-it-go",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A switch connected to the child's favourite song, placed at their best access point. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Presses to start and looks toward the effect.",
+    "criteria": [
+     "Independent: purposeful presses with attention to the effect, no cue, on 3 presses.",
+     "Prompted: after the adult taps the switch.",
+     "Hand guided to the switch is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.switch-makes-it-go.e0.on_level",
+   "skillId": "aivo.speech.prek.switch-makes-it-go",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A switch connected to a favourite toy, song or game. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "At least three purposeful presses with attention to the effect.",
+    "criteria": [
+     "Independent: purposeful presses with attention, no cue.",
+     "Prompted: after a tap on the switch.",
+     "Hand, head, foot or eye-gaze dwell are the child's own method."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.switch-makes-it-go.e0.harder",
+   "skillId": "aivo.speech.prek.switch-makes-it-go",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "The switch now set so each press continues the song only briefly, so it must be pressed again. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Repeated presses to continue the effect.",
+    "criteria": [
+     "Independent: 3 purposeful presses with attention, no cue.",
+     "Prompted: after a tap on the switch.",
+     "Needing repeated presses is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.two-word-combos.e0.easier",
+   "skillId": "aivo.speech.prek.two-word-combos",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At snack with 'more' and 'juice' symbols side by side. Pause expectantly.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "'more juice' by speech, sign or two symbols in sequence.",
+    "criteria": [
+     "Independent: produced after the pause only on 2 of 3 opportunities.",
+     "Prompted: after the adult models the combination or supplies the first word.",
+     "Single words are not yet, never wrong."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.two-word-combos.e0.on_level",
+   "skillId": "aivo.speech.prek.two-word-combos",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "In play or snack routines with symbols in reach. Pause expectantly; three opportunities.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A two-word combination (more juice, daddy go, big ball).",
+    "criteria": [
+     "Independent: produced after the pause only on 2 of 3.",
+     "Prompted: after a model or the first word.",
+     "Any modality counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.two-word-combos.e0.harder",
+   "skillId": "aivo.speech.prek.two-word-combos",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "In a new routine (outdoors) with the symbol board. Pause expectantly.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A two-word combination in the new setting.",
+    "criteria": [
+     "Independent: produced after the pause only on 2 of 3.",
+     "Prompted: after a model.",
+     "The new setting is the difficulty (transfer)."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.unhurried-turns.e0.easier",
+   "skillId": "aivo.speech.prek.unhurried-turns",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "One-to-one play where the adult speaks slowly with very clear long pauses and a 'my turn' card in view.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Waits for the adult's turn to end, then takes a turn.",
+    "criteria": [
+     "Independent: waits and takes turns with the pacing model only on 3 of 4 exchanges.",
+     "Prompted: after the adult holds up the 'my turn' card.",
+     "The child's rate of speech is never scored."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.unhurried-turns.e0.on_level",
+   "skillId": "aivo.speech.prek.unhurried-turns",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Play where the adult models slow speech and clear pauses; four exchanges.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Waits for the adult's turn to end on most exchanges.",
+    "criteria": [
+     "Independent: waits and takes turns with the pacing model only on 3 of 4.",
+     "Prompted: after the 'my turn' card is shown.",
+     "Turn-taking is the evidence."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.speech.prek.unhurried-turns.e0.harder",
+   "skillId": "aivo.speech.prek.unhurried-turns",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "speech",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Play with a peer where the adult models slow pacing but the peer speaks at their own pace.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Waits for the peer's turn to end.",
+    "criteria": [
+     "Independent: waits and takes turns on 3 of 4 exchanges with no card.",
+     "Prompted: after the 'my turn' card.",
+     "A peer partner is the difficulty."
+    ]
+   }
+  }
+ ]
+}

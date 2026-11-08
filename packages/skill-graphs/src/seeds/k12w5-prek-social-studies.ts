@@ -1,7 +1,7 @@
 import { preKGraph } from "./k12w5-prek-shared.js";
 
 /**
- * DRAFT. Provenance: ai_drafted. Reviewer: null. See k12w5-prek-shared.ts.
+ * Provenance: ai_drafted; owner-approved 2026-11-08 (see k12w5-prek-shared.ts). See k12w5-prek-shared.ts.
  * Family photos and personal history materials are used only with family
  * consent and stay with the family; no claim about a learner's home life
  * is inferred from them.

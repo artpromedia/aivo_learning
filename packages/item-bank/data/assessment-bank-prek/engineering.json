@@ -1,0 +1,546 @@
+{
+ "bankId": "assessment-bank-prek",
+ "subject": "engineering",
+ "items": [
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.choose-material-fix.e0.easier",
+   "skillId": "aivo.engineering.prek.choose-material-fix",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A gap in a block road and two pieces (one fits, one too short). Say 'fix the road' and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Tries a piece in the gap and watches the car.",
+    "criteria": [
+     "Independent: a piece tried in the gap with no cue.",
+     "Prompted: after the adult holds each piece over the gap.",
+     "Choosing the fitting piece first is noted, not required."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.choose-material-fix.e0.on_level",
+   "skillId": "aivo.engineering.prek.choose-material-fix",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A gap in a block road and three pieces (fits, too short, too tall). Say 'fix the road'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A piece placed or directed into the gap; the car is tried.",
+    "criteria": [
+     "Independent: a piece tried in the gap with no cue.",
+     "Prompted: after each piece is held over the gap.",
+     "Hand guided to place is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.choose-material-fix.e0.harder",
+   "skillId": "aivo.engineering.prek.choose-material-fix",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two gaps of different sizes and four pieces. Say 'fix the road'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Pieces tried in both gaps.",
+    "criteria": [
+     "Independent: pieces tried in both gaps with no cue.",
+     "Prompted: after a piece is held over a gap.",
+     "Two gaps is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.imitate-modeled-fix.e0.easier",
+   "skillId": "aivo.engineering.prek.imitate-modeled-fix",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Push a wheel back onto a toy while the child watches, then hand over a matching toy with the wheel half off.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Pushes the wheel back on.",
+    "criteria": [
+     "Independent: fix repeated with no further cue on 2 of 3 problems.",
+     "Prompted: after the adult points to the part to move.",
+     "Hand-under-hand is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.imitate-modeled-fix.e0.on_level",
+   "skillId": "aivo.engineering.prek.imitate-modeled-fix",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Fix a problem on one toy (wheel, block turned flat) while the child watches; hand over a matching toy with the same problem.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The fix repeated.",
+    "criteria": [
+     "Independent: repeated with no further cue on 2 of 3.",
+     "Prompted: after a point to the part.",
+     "Falls and retries are allowed."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.imitate-modeled-fix.e0.harder",
+   "skillId": "aivo.engineering.prek.imitate-modeled-fix",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Model the fix, then hand over a different toy with the same kind of problem.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The fix carried to a different toy.",
+    "criteria": [
+     "Independent: repeated on the new toy with no cue on 2 of 3.",
+     "Prompted: after a point to the part.",
+     "The different toy is the difficulty (transfer)."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.make-block-bridge.e0.easier",
+   "skillId": "aivo.engineering.prek.make-block-bridge",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two support blocks already set the right distance apart and a flat plank. Say 'make a bridge for the car'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Lays the plank across; the car passes under.",
+    "criteria": [
+     "Independent: a standing bridge with no cue.",
+     "Prompted: after the adult taps the top of each support.",
+     "Hand-under-hand plank placement is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.make-block-bridge.e0.on_level",
+   "skillId": "aivo.engineering.prek.make-block-bridge",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two support blocks and a flat plank in a pile. Say 'make a bridge for the car'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Supports set apart, plank laid across, car passes under.",
+    "criteria": [
+     "Independent: a standing bridge with no cue; adjustments allowed.",
+     "Prompted: after the adult moves the supports to the right distance.",
+     "Falls and rebuilds are allowed."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.make-block-bridge.e0.harder",
+   "skillId": "aivo.engineering.prek.make-block-bridge",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Four blocks of mixed sizes and a plank. Say 'make a bridge for the car'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Picks two matching supports and builds.",
+    "criteria": [
+     "Independent: a standing bridge with no cue.",
+     "Prompted: after the supports are moved.",
+     "Choosing matching supports is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.point-to-problem.e0.easier",
+   "skillId": "aivo.engineering.prek.point-to-problem",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A toy with a very loose wheel. Wiggle it once, then ask 'what needs fixing?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to or touches the loose wheel.",
+    "criteria": [
+     "Independent: 3 of 4 problems located with no cue beyond the single wiggle.",
+     "Prompted: located after the adult wiggles it again.",
+     "Pointing is the evidence; fixing is separate."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.point-to-problem.e0.on_level",
+   "skillId": "aivo.engineering.prek.point-to-problem",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A toy with a visibly loose wheel or a build with a leaning part. Ask 'what needs fixing?'; four problems.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The faulty part indicated.",
+    "criteria": [
+     "Independent: 3 of 4 located with no cue.",
+     "Prompted: after the toy is wiggled to show the fault.",
+     "Eye gaze counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.point-to-problem.e0.harder",
+   "skillId": "aivo.engineering.prek.point-to-problem",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A build with one leaning part among several similar parts. Ask 'what needs fixing?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The faulty part found among similar parts.",
+    "criteria": [
+     "Independent: 3 of 4 located with no cue.",
+     "Prompted: after a wiggle.",
+     "Similar parts are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.rebuild-wider-base.e0.easier",
+   "skillId": "aivo.engineering.prek.rebuild-wider-base",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "After a narrow tower falls, place two blocks side by side and say 'build on these'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Builds up from the wide base.",
+    "criteria": [
+     "Independent: builds on the wider base with no further cue on 2 of 3 rebuilds.",
+     "Prompted: after the adult adds a third base block.",
+     "Tower height is not the evidence."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.rebuild-wider-base.e0.on_level",
+   "skillId": "aivo.engineering.prek.rebuild-wider-base",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "After a narrow tower falls, say 'build it again' and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Two or more blocks side by side at the bottom, fewer on top.",
+    "criteria": [
+     "Independent: wider base chosen with no cue on 2 of 3 rebuilds.",
+     "Prompted: after one extra block is placed beside the base.",
+     "The idea of 'wide bottom' is the evidence."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.rebuild-wider-base.e0.harder",
+   "skillId": "aivo.engineering.prek.rebuild-wider-base",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "With a new set of blocks (different shapes), say 'build a tower that will not fall'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Starts wide without a fall first.",
+    "criteria": [
+     "Independent: wider base chosen with no cue and no prior fall.",
+     "Prompted: after an extra block is placed beside the base.",
+     "No prior fall is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.signal-a-need.e0.easier",
+   "skillId": "aivo.engineering.prek.signal-a-need",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "During building, let the blocks run out with the 'more' card right beside the child's hand. Pause expectantly.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Signals 'more' by card, sign, gesture or button.",
+    "criteria": [
+     "Independent: a clear signal on 2 of 3 opportunities after the pause only.",
+     "Prompted: after the adult holds up the 'more' card.",
+     "The request is honoured right away."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.signal-a-need.e0.on_level",
+   "skillId": "aivo.engineering.prek.signal-a-need",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "During building, blocks run out or a piece will not fit; 'more' and 'help' cards are in reach. Pause expectantly.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Signals 'more' or 'help' before or instead of giving up.",
+    "criteria": [
+     "Independent: a clear signal on 2 of 3 opportunities after the pause only.",
+     "Prompted: after the 'more' and 'help' cards are held up.",
+     "Any modality counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.signal-a-need.e0.harder",
+   "skillId": "aivo.engineering.prek.signal-a-need",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "During outdoor sand building, the cards on the child's board; the spade is missing. Pause expectantly.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Signals a need in the new setting.",
+    "criteria": [
+     "Independent: a clear signal on 2 of 3 opportunities after the pause only.",
+     "Prompted: after the cards are held up.",
+     "The new setting is the difficulty (transfer)."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.spot-the-gap.e0.easier",
+   "skillId": "aivo.engineering.prek.spot-the-gap",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A short toy track with one large piece missing. Ask 'what is wrong?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to, looks at or touches the gap.",
+    "criteria": [
+     "Independent: gap found on 3 of 4 layouts with no cue.",
+     "Prompted: found after the adult rolls a car that stops at the gap.",
+     "Eye gaze counts as pointing."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.spot-the-gap.e0.on_level",
+   "skillId": "aivo.engineering.prek.spot-the-gap",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A toy road or train track with one piece removed. Ask 'what is wrong?'; four layouts.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The gap indicated on most layouts.",
+    "criteria": [
+     "Independent: found on 3 of 4 with no cue.",
+     "Prompted: after a car stops at the gap.",
+     "Fixing is not required."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.spot-the-gap.e0.harder",
+   "skillId": "aivo.engineering.prek.spot-the-gap",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A longer track with a small gap partly hidden by a toy tree. Ask 'what is wrong?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A less obvious gap found.",
+    "criteria": [
+     "Independent: found on 3 of 4 layouts with no cue.",
+     "Prompted: after a car stops at the gap.",
+     "The partly hidden gap is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.stack-five-tower.e0.easier",
+   "skillId": "aivo.engineering.prek.stack-five-tower",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Large blocks with the first one placed on a flat tray. Say 'build a tall tower'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A standing tower of at least three.",
+    "criteria": [
+     "Independent: a standing tower of 3 or more with no cue.",
+     "Prompted: after the adult steadies the base block.",
+     "Directing each placement by pointing counts as independent direction."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.stack-five-tower.e0.on_level",
+   "skillId": "aivo.engineering.prek.stack-five-tower",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Large blocks on the floor. Say 'build a tall tower'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "At least five blocks standing when hands are removed.",
+    "criteria": [
+     "Independent: a standing tower of 5 with no cue; falls and rebuilds allowed.",
+     "Prompted: after the base block is steadied.",
+     "Hand-under-hand placement is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.stack-five-tower.e0.harder",
+   "skillId": "aivo.engineering.prek.stack-five-tower",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Medium blocks on the floor. Say 'build a tall tower'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Five smaller blocks standing.",
+    "criteria": [
+     "Independent: a standing tower of 5 with no cue.",
+     "Prompted: after the base is steadied.",
+     "Smaller blocks are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.try-another-way.e0.easier",
+   "skillId": "aivo.engineering.prek.try-another-way",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A shape sorter with one piece handed over upside down. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Turns the piece and tries again.",
+    "criteria": [
+     "Independent: a changed second attempt on 2 of 3 failed fits with no cue.",
+     "Prompted: after 'try another way' or a tap on the piece.",
+     "Frustration is a regulation note, never a score."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.try-another-way.e0.on_level",
+   "skillId": "aivo.engineering.prek.try-another-way",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A puzzle or sorter where a first attempt fails. Wait; three failed fits.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Turns, flips or swaps the piece and tries again.",
+    "criteria": [
+     "Independent: a changed second attempt on 2 of 3 failed fits with no cue.",
+     "Prompted: after 'try another way' or a tap.",
+     "Hand guided to turn the piece is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.engineering.prek.try-another-way.e0.harder",
+   "skillId": "aivo.engineering.prek.try-another-way",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "engineering",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A new puzzle the child has not seen, with a piece that needs two changes (flip and turn).",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Makes more than one change before success.",
+    "criteria": [
+     "Independent: changed attempts on 2 of 3 failed fits with no cue.",
+     "Prompted: after 'try another way'.",
+     "The unfamiliar puzzle and two changes are the difficulty."
+    ]
+   }
+  }
+ ]
+}

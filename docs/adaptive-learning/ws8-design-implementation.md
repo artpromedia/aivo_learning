@@ -42,7 +42,7 @@ The learner lesson goal (design E) rides the existing prepare response:
 Policy inputs used by the estimate confidence tiers were added to
 `PROGRESSION_POLICY` (`estimateModerateMinIndependentItems`,
 `estimateConfidentMinIndependentItems`) and remain pending owner approval like
-the rest of `progression-policy/1`.
+the rest of the K-12 thresholds (now carried in `progression-policy/2`, whose only addition is the owner-approved PreK observation rule).
 
 Shared API clients (web and mobile both import them):
 `apps/web/src/lib/api/adaptive-learning.ts` →

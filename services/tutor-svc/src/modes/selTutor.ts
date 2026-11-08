@@ -28,6 +28,8 @@ export const selTutor: TutorDefinition = defineTutor({
   gradeBands: ["PRE_K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
   functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   skillGraphRefs: [
+    // K12-5 PreK repair graph(s), owner-approved 2026-11-08.
+    "k12w5-prek-social",
     "prek-sel-foundations",
     "casel-sel-k2",
     "casel-sel-3-12",
@@ -35,6 +37,9 @@ export const selTutor: TutorDefinition = defineTutor({
     "k12w1-sel-k-8",
   ],
   defaultContentPackRefs: [
+    // K12-5: PRE_K-labelled pack(s) lead for PreK learners; the K-2 packs stay as
+    // the in-group fallback and are never relabelled as PreK.
+    "sel-prek-fall-2026", "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "sel-3-5-fall-2026",
@@ -50,7 +55,7 @@ export const selTutor: TutorDefinition = defineTutor({
   // 0.1.0-draft foundations graph. Provenance + ratification posture:
   // docs/quality/tutor-k12-completion-program.md.
   coverageMatrix: {
-    PRE_K: "scaffold",
+    PRE_K: "authored",
     K: "authored",
     "1": "authored",
     "2": "authored",

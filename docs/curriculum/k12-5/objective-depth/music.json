@@ -13,7 +13,7 @@
      "id": "aivo.music.prek.copy-loud-quiet",
      "label": "Play loud and quiet",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.music.prek.copy-one-move"
@@ -23,34 +23,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.copy-loud-quiet#0:easier",
-     "aivo.music.prek.copy-loud-quiet#0:on_level",
-     "aivo.music.prek.copy-loud-quiet#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-protocols-fall-2026",
+      "source": "default:music-prek-protocols-fall-2026",
+      "skillId": "aivo.music.prek.copy-loud-quiet",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.dynamics-expression.prek.move-to-volume",
@@ -63,7 +90,7 @@
      "id": "aivo.music.prek.move-to-volume",
      "label": "Big moves for loud, small moves for quiet",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.music.prek.copy-loud-quiet",
@@ -74,34 +101,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.move-to-volume#0:easier",
-     "aivo.music.prek.move-to-volume#0:on_level",
-     "aivo.music.prek.move-to-volume#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-protocols-fall-2026",
+      "source": "default:music-prek-protocols-fall-2026",
+      "skillId": "aivo.music.prek.move-to-volume",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.dynamics-expression.prek.stop-start-play",
@@ -114,7 +168,7 @@
      "id": "aivo.music.prek.stop-start-play",
      "label": "Start and stop with the music",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.music.prek.move-and-freeze"
@@ -124,34 +178,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.stop-start-play#0:easier",
-     "aivo.music.prek.stop-start-play#0:on_level",
-     "aivo.music.prek.stop-start-play#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-protocols-fall-2026",
+      "source": "default:music-prek-protocols-fall-2026",
+      "skillId": "aivo.music.prek.stop-start-play",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.listening.prek.find-the-sound",
@@ -164,7 +245,7 @@
      "id": "aivo.music.prek.find-the-sound",
      "label": "Find where the sound is",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -172,34 +253,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.find-the-sound#0:easier",
-     "aivo.music.prek.find-the-sound#0:on_level",
-     "aivo.music.prek.find-the-sound#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-protocols-fall-2026",
+      "source": "default:music-prek-protocols-fall-2026",
+      "skillId": "aivo.music.prek.find-the-sound",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.listening.prek.match-sound-instrument",
@@ -212,7 +320,7 @@
      "id": "aivo.music.prek.match-sound-instrument",
      "label": "Which one made the sound?",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.music.prek.find-the-sound"
@@ -222,34 +330,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.match-sound-instrument#0:easier",
-     "aivo.music.prek.match-sound-instrument#0:on_level",
-     "aivo.music.prek.match-sound-instrument#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-protocols-fall-2026",
+      "source": "default:music-prek-protocols-fall-2026",
+      "skillId": "aivo.music.prek.match-sound-instrument",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.listening.prek.move-and-freeze",
@@ -262,7 +397,7 @@
      "id": "aivo.music.prek.move-and-freeze",
      "label": "Move and freeze",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.music.prek.find-the-sound"
@@ -272,34 +407,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.move-and-freeze#0:easier",
-     "aivo.music.prek.move-and-freeze#0:on_level",
-     "aivo.music.prek.move-and-freeze#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-fall-2026",
+      "source": "default:music-prek-fall-2026",
+      "skillId": "aivo.music.prek.move-and-freeze",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.pitch-melody.prek.match-high-low-picture",
@@ -312,7 +474,7 @@
      "id": "aivo.music.prek.match-high-low-picture",
      "label": "Point to the bird or the bear",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.music.prek.show-high-low"
@@ -322,34 +484,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.match-high-low-picture#0:easier",
-     "aivo.music.prek.match-high-low-picture#0:on_level",
-     "aivo.music.prek.match-high-low-picture#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-protocols-fall-2026",
+      "source": "default:music-prek-protocols-fall-2026",
+      "skillId": "aivo.music.prek.match-high-low-picture",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.pitch-melody.prek.show-high-low",
@@ -362,7 +551,7 @@
      "id": "aivo.music.prek.show-high-low",
      "label": "Reach high and crouch low",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -370,34 +559,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.show-high-low#0:easier",
-     "aivo.music.prek.show-high-low#0:on_level",
-     "aivo.music.prek.show-high-low#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-protocols-fall-2026",
+      "source": "default:music-prek-protocols-fall-2026",
+      "skillId": "aivo.music.prek.show-high-low",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.pitch-melody.prek.trace-sound-direction",
@@ -410,7 +626,7 @@
      "id": "aivo.music.prek.trace-sound-direction",
      "label": "Trace the siren in the air",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.music.prek.show-high-low"
@@ -420,34 +636,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.trace-sound-direction#0:easier",
-     "aivo.music.prek.trace-sound-direction#0:on_level",
-     "aivo.music.prek.trace-sound-direction#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-protocols-fall-2026",
+      "source": "default:music-prek-protocols-fall-2026",
+      "skillId": "aivo.music.prek.trace-sound-direction",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.rhythm-meter.prek.copy-one-move",
@@ -460,7 +703,7 @@
      "id": "aivo.music.prek.copy-one-move",
      "label": "Copy one clap",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -468,34 +711,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.copy-one-move#0:easier",
-     "aivo.music.prek.copy-one-move#0:on_level",
-     "aivo.music.prek.copy-one-move#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-fall-2026",
+      "source": "default:music-prek-fall-2026",
+      "skillId": "aivo.music.prek.copy-one-move",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.rhythm-meter.prek.move-fast-slow",
@@ -508,7 +778,7 @@
      "id": "aivo.music.prek.move-fast-slow",
      "label": "Move fast and slow with the music",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.music.prek.pat-steady-beat"
@@ -518,34 +788,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.move-fast-slow#0:easier",
-     "aivo.music.prek.move-fast-slow#0:on_level",
-     "aivo.music.prek.move-fast-slow#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-protocols-fall-2026",
+      "source": "default:music-prek-protocols-fall-2026",
+      "skillId": "aivo.music.prek.move-fast-slow",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.rhythm-meter.prek.pat-steady-beat",
@@ -558,7 +855,7 @@
      "id": "aivo.music.prek.pat-steady-beat",
      "label": "Pat the beat",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.music.prek.copy-one-move"
@@ -568,34 +865,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.pat-steady-beat#0:easier",
-     "aivo.music.prek.pat-steady-beat#0:on_level",
-     "aivo.music.prek.pat-steady-beat#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-fall-2026",
+      "source": "default:music-prek-fall-2026",
+      "skillId": "aivo.music.prek.pat-steady-beat",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.composition.k.create-sound-pattern",
@@ -620,6 +944,8 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -663,6 +989,8 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -704,6 +1032,8 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -747,6 +1077,8 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -790,6 +1122,8 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -833,6 +1167,8 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -874,6 +1210,8 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -915,6 +1253,8 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -959,6 +1299,8 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1002,6 +1344,8 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1043,6 +1387,8 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1086,6 +1432,8 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1129,6 +1477,8 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1173,6 +1523,8 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1214,6 +1566,8 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1255,6 +1609,8 @@
    "boundPackIds": [
     "music-k-fall-2026",
     "music-k2-fall-2026",
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1297,6 +1653,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1340,6 +1698,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1383,6 +1743,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1427,6 +1789,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1470,6 +1834,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1514,6 +1880,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1558,6 +1926,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1601,6 +1971,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1645,6 +2017,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1689,6 +2063,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1732,6 +2108,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1775,6 +2153,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1818,6 +2198,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1861,6 +2243,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1905,6 +2289,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1948,6 +2334,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1992,6 +2380,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2036,6 +2426,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2080,6 +2472,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2124,6 +2518,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2167,6 +2563,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2211,6 +2609,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2255,6 +2655,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2299,6 +2701,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2342,6 +2746,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2386,6 +2792,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2429,6 +2837,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2474,6 +2884,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2518,6 +2930,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2561,6 +2975,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2605,6 +3021,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2648,6 +3066,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2691,6 +3111,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2734,6 +3156,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2778,6 +3202,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"

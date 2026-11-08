@@ -6,6 +6,7 @@ import {
   getProductionItemsForSubject,
   type RequiredSubjectSlug,
 } from "../production.js";
+import { gradeBandForItem } from "../coverage-query.js";
 
 describe("production item manifest", () => {
   it("matches the live production bank counts", () => {
@@ -22,8 +23,8 @@ describe("production item manifest", () => {
     const live = Object.fromEntries(
       Object.keys(manifest).map((subject) => [
         subject,
-        getProductionItemsForSubject(subject as RequiredSubjectSlug).filter((item) =>
-          item.skillId.startsWith("prek."),
+        getProductionItemsForSubject(subject as RequiredSubjectSlug).filter(
+          (item) => gradeBandForItem(item) === "PRE_K",
         ).length,
       ]),
     );

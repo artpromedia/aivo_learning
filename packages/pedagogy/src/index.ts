@@ -118,6 +118,11 @@ export {
 export {
   PROGRESSION_POLICY,
   PROGRESSION_POLICY_VERSION,
+  PREK_OBSERVATION_LEVELS,
+  classifyPreKEvidence,
+  type PreKObservation,
+  type PreKObservationLevel,
+  type PreKEvidenceState,
   type ProgressionPolicy,
 } from "./adaptive/progression-policy.js";
 

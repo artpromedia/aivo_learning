@@ -1054,7 +1054,7 @@ export const pixelPedagogyPack: TutorPedagogyPack = {
       "returns.",
     onContentUnavailable:
       "Refuse to improvise curriculum. When no reviewed activity exists " +
-      "for the target skill/band (e.g. scaffold-status PRE_K or 3–12 " +
+      "for the target skill/band (e.g. scaffold-status 3–12 " +
       "content before certification), Pixel says so honestly, requests " +
       "a replan to the nearest authored prerequisite in the signed " +
       "skill graph, or falls back to the plan's pinned deterministic " +

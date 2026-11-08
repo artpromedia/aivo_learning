@@ -1,0 +1,786 @@
+{
+ "bankId": "assessment-bank-prek",
+ "subject": "science",
+ "items": [
+  {
+   "itemKey": "prek.obs.aivo.science.prek.compare-side-by-side.e0.easier",
+   "skillId": "aivo.science.prek.compare-side-by-side",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two identical objects differing greatly in size, placed side by side by the adult. Ask 'bigger?'",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to the bigger one.",
+    "criteria": [
+     "Independent: correct on 2 of 3 pairs with no cue.",
+     "Prompted: after the adult aligns the bases.",
+     "Gaze counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.compare-side-by-side.e0.on_level",
+   "skillId": "aivo.science.prek.compare-side-by-side",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two familiar objects of clearly different size or length, unaligned. Ask 'bigger?' or 'longer?'",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Stands them side by side (or watches) and points to the bigger or longer one.",
+    "criteria": [
+     "Independent: aligns and chooses correctly on 2 of 3 pairs, no cue.",
+     "Prompted: after the adult aligns the bases.",
+     "Choosing without aligning when the offset misleads is not yet."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.compare-side-by-side.e0.harder",
+   "skillId": "aivo.science.prek.compare-side-by-side",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two different kinds of object (a tall bottle, a wide box). Ask 'taller?'",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Stands them together and points to the taller.",
+    "criteria": [
+     "Independent: correct on 2 of 3 pairs with no cue.",
+     "Prompted: after the adult aligns the bases.",
+     "Comparing one dimension across kinds is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.explore-earth-materials.e0.easier",
+   "skillId": "aivo.science.prek.explore-earth-materials",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A sensory table with sand and water only, two picture bins. At clean-up, 'where does this go?'",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Returns sand to the sand bin and water items to the water bin.",
+    "criteria": [
+     "Independent: both materials returned correctly with no cue.",
+     "Prompted: after the adult holds the bin picture beside the material.",
+     "Exploration is participation; matching is the skill."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.explore-earth-materials.e0.on_level",
+   "skillId": "aivo.science.prek.explore-earth-materials",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Water, sand and large rocks; three picture bins at clean-up.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Each material in its matching bin.",
+    "criteria": [
+     "Independent: all materials returned correctly, no cue.",
+     "Prompted: after the bin picture is held beside the material.",
+     "Explores at least two materials first."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.explore-earth-materials.e0.harder",
+   "skillId": "aivo.science.prek.explore-earth-materials",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Water, sand, rocks and soil with four bins, where sand and soil look similar.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Sand and soil placed in their separate bins.",
+    "criteria": [
+     "Independent: all four returned correctly with no cue.",
+     "Prompted: after the picture is held beside.",
+     "Similar materials are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.explore-light-and-dark.e0.easier",
+   "skillId": "aivo.science.prek.explore-light-and-dark",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "In a dimmed room, a switch-adapted or easy-press flashlight. Say 'make the light' then 'where is the light?'",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Turns the light on and points to the light spot.",
+    "criteria": [
+     "Independent: beam controlled and the spot indicated on 2 of 3 turns, no cue.",
+     "Prompted: after the adult moves the light slowly across the wall.",
+     "Any access method counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.explore-light-and-dark.e0.on_level",
+   "skillId": "aivo.science.prek.explore-light-and-dark",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A flashlight to cover and uncover with a hand or card. Ask 'where does the light land? where is the shadow?'",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Covers and uncovers the beam and points to the spot or shadow.",
+    "criteria": [
+     "Independent: beam controlled and the spot or shadow indicated on 2 of 3 turns, no cue.",
+     "Prompted: after the light is moved slowly.",
+     "Gaze counts as pointing."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.explore-light-and-dark.e0.harder",
+   "skillId": "aivo.science.prek.explore-light-and-dark",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A flashlight and a toy; ask 'make the toy's shadow bigger' (closer to the light).",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Moves the toy toward the light and points to the bigger shadow.",
+    "criteria": [
+     "Independent: shadow changed and indicated on 2 of 3 turns, no cue.",
+     "Prompted: after the adult demonstrates once.",
+     "Changing shadow size is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.explore-with-senses.e0.easier",
+   "skillId": "aivo.science.prek.explore-with-senses",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two materials with a very strong contrast (sandpaper, silk) and the rough/smooth trays. Say 'which tray?'",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Handles each and places it in the matching tray.",
+    "criteria": [
+     "Independent: both explored with two senses and placed correctly, no cue.",
+     "Prompted: after the adult rubs the material on the child's hand and names the feel.",
+     "Not observed if the child declines to touch."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.explore-with-senses.e0.on_level",
+   "skillId": "aivo.science.prek.explore-with-senses",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Four safe materials and the rough/smooth trays, one at a time: 'which tray?'",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Explores with two senses and places 3 of 4 correctly.",
+    "criteria": [
+     "Independent: 3 of 4 correct with no cue.",
+     "Prompted: after the feel is named on the hand.",
+     "Exploring is recorded as participation; the sorting is the skill."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.explore-with-senses.e0.harder",
+   "skillId": "aivo.science.prek.explore-with-senses",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Six materials including two with a moderate texture (corduroy, bark). Say 'which tray?' one at a time.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Places 5 of 6 correctly including the moderate textures.",
+    "criteria": [
+     "Independent: 5 of 6 correct with no cue.",
+     "Prompted: after the feel is named.",
+     "Moderate textures are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.find-sun-and-moon.e0.easier",
+   "skillId": "aivo.science.prek.find-sun-and-moon",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A day-sky picture and a night-sky picture. Name 'sun' and wait; then 'moon'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to the sun, then the moon.",
+    "criteria": [
+     "Independent: both found with no cue on 2 of 3 trials.",
+     "Prompted: after the adult says 'daytime' or 'nighttime' first.",
+     "Gaze counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.find-sun-and-moon.e0.on_level",
+   "skillId": "aivo.science.prek.find-sun-and-moon",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Day and night pictures together; name sun and moon. Outdoors, point toward the moon when visible (never looking at the sun).",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Finds both in pictures and indicates the real moon when visible.",
+    "criteria": [
+     "Independent: both found in pictures with no cue on 2 of 3 trials.",
+     "Prompted: after 'daytime/nighttime' is said.",
+     "Safety: never asks the child to look at the sun."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.find-sun-and-moon.e0.harder",
+   "skillId": "aivo.science.prek.find-sun-and-moon",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A single dusk picture with a faint moon and setting sun; name each.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Finds both in the same picture.",
+    "criteria": [
+     "Independent: both found with no cue on 2 of 3 trials.",
+     "Prompted: after 'look higher' or 'look lower'.",
+     "One picture with both is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.match-animal-families.e0.easier",
+   "skillId": "aivo.science.prek.match-animal-families",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two adult animals laid out and two babies mixed (dog/puppy, cat/kitten). Say 'match them'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Each baby on its parent.",
+    "criteria": [
+     "Independent: both matched with no cue.",
+     "Prompted: after the adult names each adult animal.",
+     "Hand guided is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.match-animal-families.e0.on_level",
+   "skillId": "aivo.science.prek.match-animal-families",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Three adults laid out and three babies mixed. Say 'match them'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All three babies on their parents.",
+    "criteria": [
+     "Independent: all 3 matched with no cue.",
+     "Prompted: after the adults are named aloud.",
+     "Directing a partner counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.match-animal-families.e0.harder",
+   "skillId": "aivo.science.prek.match-animal-families",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Four pairs where babies look different from adults (frog/tadpole, butterfly/caterpillar, hen/chick, cow/calf). Say 'match them'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Three or more matched including a transformed pair.",
+    "criteria": [
+     "Independent: 3 of 4 matched with no cue.",
+     "Prompted: after the adult names each adult.",
+     "Dissimilar pairs are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.match-weather-card.e0.easier",
+   "skillId": "aivo.science.prek.match-weather-card",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "On an unmistakably sunny day, look out together and offer two cards (sunny, rainy). 'Which card is today?'",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Picks the sunny card.",
+    "criteria": [
+     "Independent: correct on 3 of 4 days with no cue.",
+     "Prompted: after the adult names one thing they see.",
+     "Recorded only on unambiguous days."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.match-weather-card.e0.on_level",
+   "skillId": "aivo.science.prek.match-weather-card",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "After looking outside, offer three weather cards. 'Which card is today?'",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Picks the matching card by pointing, gaze or AAC.",
+    "criteria": [
+     "Independent: correct on 3 of 4 days with no cue.",
+     "Prompted: after one feature is described.",
+     "Never recorded on an ambiguous day."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.match-weather-card.e0.harder",
+   "skillId": "aivo.science.prek.match-weather-card",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer four cards (sunny, rainy, cloudy, snowy or windy) after looking outside.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Picks the matching card from four.",
+    "criteria": [
+     "Independent: correct on 3 of 4 clear days with no cue.",
+     "Prompted: after a feature is named.",
+     "Four options are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.pick-what-to-explore.e0.easier",
+   "skillId": "aivo.science.prek.pick-what-to-explore",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two very different safe objects (a pine cone, a shiny spoon). Say 'which one?' and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Reaches for or looks at one object.",
+    "criteria": [
+     "Independent: a clear choice within the child's own time, no cue.",
+     "Prompted: after the adult brings each object closer in turn.",
+     "Which object is chosen is never scored."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.pick-what-to-explore.e0.on_level",
+   "skillId": "aivo.science.prek.pick-what-to-explore",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two safe objects to investigate. Say 'which one?' and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Reaches for, points to or picks up one to explore.",
+    "criteria": [
+     "Independent: a clear choice with no cue.",
+     "Prompted: after each object is brought closer.",
+     "The choice itself is the evidence."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.pick-what-to-explore.e0.harder",
+   "skillId": "aivo.science.prek.pick-what-to-explore",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Three safe objects. Say 'which one?' and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Chooses one of three to explore.",
+    "criteria": [
+     "Independent: a clear choice from three with no cue.",
+     "Prompted: after objects are offered in turn.",
+     "Three options are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.push-pull-and-watch.e0.easier",
+   "skillId": "aivo.science.prek.push-pull-and-watch",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A ball only. Say 'push it' then 'what did it do?' with two cards (rolled, stopped).",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Pushes the ball and points to 'rolled'.",
+    "criteria": [
+     "Independent: action performed and the matching card chosen, no cue.",
+     "Prompted: after the adult redoes the action slowly.",
+     "Hand-under-hand push is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.push-pull-and-watch.e0.on_level",
+   "skillId": "aivo.science.prek.push-pull-and-watch",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A ball, a car and a soft block with three outcome cards. Say 'make one move, then show what it did'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Acts on each and picks the matching card on 2 of 3.",
+    "criteria": [
+     "Independent: action and matching card on 2 of 3 objects, no cue.",
+     "Prompted: after a slow repeat.",
+     "Dropping and rolling are both valid actions."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.push-pull-and-watch.e0.harder",
+   "skillId": "aivo.science.prek.push-pull-and-watch",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Objects on a ramp and a flat surface; the same push gives different results. 'Push it here... and here. What did it do each time?'",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Picks 'rolled far' for the ramp and 'stopped' for the carpet.",
+    "criteria": [
+     "Independent: both outcomes indicated correctly with no cue.",
+     "Prompted: after a slow repeat.",
+     "Two surfaces are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.show-what-happened.e0.easier",
+   "skillId": "aivo.science.prek.show-what-happened",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "The child rolls a ball; it stops at a wall. Ask 'what happened?' with two outcome cards (rolled, stopped).",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to the ball or the matching card.",
+    "criteria": [
+     "Independent: result indicated on 2 of 3 events, no cue.",
+     "Prompted: after the adult repeats the action.",
+     "The adult never records a result the child did not indicate."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.show-what-happened.e0.on_level",
+   "skillId": "aivo.science.prek.show-what-happened",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "After an action with a visible result (tipping a cup, dropping a block in water), ask 'what happened?' with two outcome cards.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to the result or selects the matching card.",
+    "criteria": [
+     "Independent: indicated on 2 of 3 events, no cue.",
+     "Prompted: after the action is repeated.",
+     "Bringing a partner to look counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.show-what-happened.e0.harder",
+   "skillId": "aivo.science.prek.show-what-happened",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "After an action with a delayed result (an ice cube left on a warm plate for a minute), ask 'what happened?' with two cards.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to the puddle or the 'melted' card.",
+    "criteria": [
+     "Independent: indicated on 2 of 3 events with no cue.",
+     "Prompted: after the adult points to where the cube was.",
+     "The delay is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.sort-by-feel.e0.easier",
+   "skillId": "aivo.science.prek.sort-by-feel",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Four objects (two clearly hard, two clearly soft) and two picture-labelled bins. Say 'sort them'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Each in the matching bin.",
+    "criteria": [
+     "Independent: all 4 correct, no cue.",
+     "Prompted: after the adult presses the object to the child's hand and names it.",
+     "Not observed for objects the child will not touch."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.sort-by-feel.e0.on_level",
+   "skillId": "aivo.science.prek.sort-by-feel",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Six safe objects clearly hard or soft and two bins. Say 'sort them'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All six sorted by feel.",
+    "criteria": [
+     "Independent: all 6 correct with no cue.",
+     "Prompted: after the feel is named on the hand.",
+     "Items left unsorted are recorded as not yet."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.sort-by-feel.e0.harder",
+   "skillId": "aivo.science.prek.sort-by-feel",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Eight objects including two with a moderate feel (a firm sponge, a soft plastic ball). Say 'sort them'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Six or more correct including the moderate ones.",
+    "criteria": [
+     "Independent: 7 of 8 correct with no cue.",
+     "Prompted: after the feel is named.",
+     "Moderate feel is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.sort-living-not-living.e0.easier",
+   "skillId": "aivo.science.prek.sort-living-not-living",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Four cards (two animals, a rock, a cup) and two labelled mats. Say 'which mat?' one at a time.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All four placed correctly.",
+    "criteria": [
+     "Independent: 4 of 4 correct with no cue.",
+     "Prompted: after 'does it grow or eat?'",
+     "A plant with not-living is recorded as not yet."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.sort-living-not-living.e0.on_level",
+   "skillId": "aivo.science.prek.sort-living-not-living",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Six cards (animals, a plant, rock, cup, car) and two mats. Say 'which mat?'",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All six placed correctly.",
+    "criteria": [
+     "Independent: all 6 correct with no cue.",
+     "Prompted: after 'does it grow or eat?' about one card.",
+     "Never recorded as wrong."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.sort-living-not-living.e0.harder",
+   "skillId": "aivo.science.prek.sort-living-not-living",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Eight cards including a tree, a seed and a toy dog. Say 'which mat?'",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Tree and seed on Living, toy dog on Not living.",
+    "criteria": [
+     "Independent: 7 of 8 correct with no cue.",
+     "Prompted: after the growing question.",
+     "The toy animal and the seed are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.tend-a-plant.e0.easier",
+   "skillId": "aivo.science.prek.tend-a-plant",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At the class plant with a small watering can; point to the soil once. Then name 'leaf' and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Pours at the soil and touches a leaf.",
+    "criteria": [
+     "Independent: pours at the soil after the point and finds the leaf with no gesture.",
+     "Prompted: after the adult traces the plant from pot to top.",
+     "Hand-under-hand pouring is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.tend-a-plant.e0.on_level",
+   "skillId": "aivo.science.prek.tend-a-plant",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At the class plant: 'water it', then name leaf, stem and flower one at a time.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Water aimed at the soil and three parts found.",
+    "criteria": [
+     "Independent: water at the soil and 3 parts found with no gesture cue.",
+     "Prompted: after the adult traces the plant.",
+     "Watering is participation; part-pointing is the skill."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.science.prek.tend-a-plant.e0.harder",
+   "skillId": "aivo.science.prek.tend-a-plant",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "science",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At a different plant (a flowering pot outdoors): 'water it', then name root (visible in a clear pot), leaf, stem, flower.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Finds four parts including the root on a new plant.",
+    "criteria": [
+     "Independent: water at the soil and 4 parts found with no cue.",
+     "Prompted: after tracing.",
+     "A new plant and the root are the difficulty."
+    ]
+   }
+  }
+ ]
+}

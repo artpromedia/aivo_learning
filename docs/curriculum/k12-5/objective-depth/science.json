@@ -13,7 +13,7 @@
      "id": "aivo.science.prek.explore-earth-materials",
      "label": "Explore water, sand and rocks",
      "graph": "k12w5-prek-science",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.science.prek.explore-with-senses"
@@ -23,34 +23,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.science.prek.explore-earth-materials#0:easier",
-     "aivo.science.prek.explore-earth-materials#0:on_level",
-     "aivo.science.prek.explore-earth-materials#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "science-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "science-prek-protocols-fall-2026",
+      "source": "default:science-prek-protocols-fall-2026",
+      "skillId": "aivo.science.prek.explore-earth-materials",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.science.aivo.earth-space-science.prek.find-sun-and-moon",
@@ -63,7 +90,7 @@
      "id": "aivo.science.prek.find-sun-and-moon",
      "label": "Find the sun and the moon",
      "graph": "k12w5-prek-science",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.science.prek.match-weather-card"
@@ -73,34 +100,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.science.prek.find-sun-and-moon#0:easier",
-     "aivo.science.prek.find-sun-and-moon#0:on_level",
-     "aivo.science.prek.find-sun-and-moon#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "science-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "science-prek-protocols-fall-2026",
+      "source": "default:science-prek-protocols-fall-2026",
+      "skillId": "aivo.science.prek.find-sun-and-moon",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.science.aivo.earth-space-science.prek.match-weather-card",
@@ -113,7 +167,7 @@
      "id": "aivo.science.prek.match-weather-card",
      "label": "Match today's weather",
      "graph": "k12w5-prek-science",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -121,34 +175,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.science.prek.match-weather-card#0:easier",
-     "aivo.science.prek.match-weather-card#0:on_level",
-     "aivo.science.prek.match-weather-card#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "science-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "science-prek-protocols-fall-2026",
+      "source": "default:science-prek-protocols-fall-2026",
+      "skillId": "aivo.science.prek.match-weather-card",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.science.aivo.life-science.prek.match-animal-families",
@@ -161,7 +242,7 @@
      "id": "aivo.science.prek.match-animal-families",
      "label": "Match animal parents and babies",
      "graph": "k12w5-prek-science",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.science.prek.sort-living-not-living"
@@ -171,34 +252,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.science.prek.match-animal-families#0:easier",
-     "aivo.science.prek.match-animal-families#0:on_level",
-     "aivo.science.prek.match-animal-families#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "science-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "science-prek-protocols-fall-2026",
+      "source": "default:science-prek-protocols-fall-2026",
+      "skillId": "aivo.science.prek.match-animal-families",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.science.aivo.life-science.prek.sort-living-not-living",
@@ -211,7 +319,7 @@
      "id": "aivo.science.prek.sort-living-not-living",
      "label": "Sort living and not living",
      "graph": "k12w5-prek-science",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.science.prek.explore-with-senses"
@@ -221,34 +329,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.science.prek.sort-living-not-living#0:easier",
-     "aivo.science.prek.sort-living-not-living#0:on_level",
-     "aivo.science.prek.sort-living-not-living#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "science-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "science-prek-fall-2026",
+      "source": "default:science-prek-fall-2026",
+      "skillId": "aivo.science.prek.sort-living-not-living",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.science.aivo.life-science.prek.tend-a-plant",
@@ -261,7 +396,7 @@
      "id": "aivo.science.prek.tend-a-plant",
      "label": "Help care for a plant",
      "graph": "k12w5-prek-science",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.science.prek.sort-living-not-living"
@@ -271,34 +406,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.science.prek.tend-a-plant#0:easier",
-     "aivo.science.prek.tend-a-plant#0:on_level",
-     "aivo.science.prek.tend-a-plant#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "science-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "science-prek-protocols-fall-2026",
+      "source": "default:science-prek-protocols-fall-2026",
+      "skillId": "aivo.science.prek.tend-a-plant",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.science.aivo.physical-science.prek.explore-light-and-dark",
@@ -311,7 +473,7 @@
      "id": "aivo.science.prek.explore-light-and-dark",
      "label": "Find where the light lands",
      "graph": "k12w5-prek-science",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.science.prek.push-pull-and-watch"
@@ -321,34 +483,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.science.prek.explore-light-and-dark#0:easier",
-     "aivo.science.prek.explore-light-and-dark#0:on_level",
-     "aivo.science.prek.explore-light-and-dark#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "science-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "science-prek-protocols-fall-2026",
+      "source": "default:science-prek-protocols-fall-2026",
+      "skillId": "aivo.science.prek.explore-light-and-dark",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.science.aivo.physical-science.prek.push-pull-and-watch",
@@ -361,7 +550,7 @@
      "id": "aivo.science.prek.push-pull-and-watch",
      "label": "Push, pull and watch",
      "graph": "k12w5-prek-science",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -369,34 +558,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.science.prek.push-pull-and-watch#0:easier",
-     "aivo.science.prek.push-pull-and-watch#0:on_level",
-     "aivo.science.prek.push-pull-and-watch#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "science-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "science-prek-fall-2026",
+      "source": "default:science-prek-fall-2026",
+      "skillId": "aivo.science.prek.push-pull-and-watch",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.science.aivo.physical-science.prek.sort-by-feel",
@@ -409,7 +625,7 @@
      "id": "aivo.science.prek.sort-by-feel",
      "label": "Sort hard and soft",
      "graph": "k12w5-prek-science",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.science.prek.explore-with-senses"
@@ -419,34 +635,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.science.prek.sort-by-feel#0:easier",
-     "aivo.science.prek.sort-by-feel#0:on_level",
-     "aivo.science.prek.sort-by-feel#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "science-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "science-prek-protocols-fall-2026",
+      "source": "default:science-prek-protocols-fall-2026",
+      "skillId": "aivo.science.prek.sort-by-feel",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.science.aivo.science-practices.prek.compare-side-by-side",
@@ -459,7 +702,7 @@
      "id": "aivo.science.prek.compare-side-by-side",
      "label": "Compare two things",
      "graph": "k12w5-prek-science",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.science.prek.explore-with-senses"
@@ -469,34 +712,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.science.prek.compare-side-by-side#0:easier",
-     "aivo.science.prek.compare-side-by-side#0:on_level",
-     "aivo.science.prek.compare-side-by-side#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "science-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "science-prek-protocols-fall-2026",
+      "source": "default:science-prek-protocols-fall-2026",
+      "skillId": "aivo.science.prek.compare-side-by-side",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.science.aivo.science-practices.prek.explore-with-senses",
@@ -509,7 +779,7 @@
      "id": "aivo.science.prek.explore-with-senses",
      "label": "Explore with my senses",
      "graph": "k12w5-prek-science",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -517,34 +787,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.science.prek.explore-with-senses#0:easier",
-     "aivo.science.prek.explore-with-senses#0:on_level",
-     "aivo.science.prek.explore-with-senses#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "science-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "science-prek-fall-2026",
+      "source": "default:science-prek-fall-2026",
+      "skillId": "aivo.science.prek.explore-with-senses",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.science.aivo.science-practices.prek.pick-what-to-explore",
@@ -557,7 +854,7 @@
      "id": "aivo.science.prek.pick-what-to-explore",
      "label": "Choose what to find out about",
      "graph": "k12w5-prek-science",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -565,34 +862,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.science.prek.pick-what-to-explore#0:easier",
-     "aivo.science.prek.pick-what-to-explore#0:on_level",
-     "aivo.science.prek.pick-what-to-explore#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "science-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "science-prek-protocols-fall-2026",
+      "source": "default:science-prek-protocols-fall-2026",
+      "skillId": "aivo.science.prek.pick-what-to-explore",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.science.aivo.science-practices.prek.show-what-happened",
@@ -605,7 +929,7 @@
      "id": "aivo.science.prek.show-what-happened",
      "label": "Show what happened",
      "graph": "k12w5-prek-science",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.science.prek.push-pull-and-watch"
@@ -615,34 +939,61 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.science.prek.show-what-happened#0:easier",
-     "aivo.science.prek.show-what-happened#0:on_level",
-     "aivo.science.prek.show-what-happened#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "science-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "science-prek-protocols-fall-2026",
+      "source": "default:science-prek-protocols-fall-2026",
+      "skillId": "aivo.science.prek.show-what-happened",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.science.ngss.k-ess2-1",
@@ -665,6 +1016,8 @@
    "boundPackIds": [
     "science-k-fall-2026",
     "science-k2-fall-2026",
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "spark-science-k2-starter"
    ],
    "boundExactGrade": true,
@@ -708,6 +1061,8 @@
    "boundPackIds": [
     "science-k-fall-2026",
     "science-k2-fall-2026",
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "spark-science-k2-starter"
    ],
    "boundExactGrade": true,
@@ -751,6 +1106,8 @@
    "boundPackIds": [
     "science-k-fall-2026",
     "science-k2-fall-2026",
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "spark-science-k2-starter"
    ],
    "boundExactGrade": true,
@@ -794,6 +1151,8 @@
    "boundPackIds": [
     "science-k-fall-2026",
     "science-k2-fall-2026",
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "spark-science-k2-starter"
    ],
    "boundExactGrade": true,
@@ -837,6 +1196,8 @@
    "boundPackIds": [
     "science-k-fall-2026",
     "science-k2-fall-2026",
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "spark-science-k2-starter"
    ],
    "boundExactGrade": true,
@@ -878,6 +1239,8 @@
    "boundPackIds": [
     "science-k-fall-2026",
     "science-k2-fall-2026",
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "spark-science-k2-starter"
    ],
    "boundExactGrade": true,
@@ -921,6 +1284,8 @@
    "boundPackIds": [
     "science-k-fall-2026",
     "science-k2-fall-2026",
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "spark-science-k2-starter"
    ],
    "boundExactGrade": true,
@@ -964,6 +1329,8 @@
    "boundPackIds": [
     "science-k-fall-2026",
     "science-k2-fall-2026",
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "spark-science-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1005,6 +1372,8 @@
    "boundPackIds": [
     "science-k-fall-2026",
     "science-k2-fall-2026",
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "spark-science-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1048,6 +1417,8 @@
    "boundPackIds": [
     "science-k-fall-2026",
     "science-k2-fall-2026",
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "spark-science-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1150,6 +1521,8 @@
    "boundPackIds": [
     "science-k-fall-2026",
     "science-k2-fall-2026",
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "spark-science-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1236,6 +1609,8 @@
    "boundPackIds": [
     "science-k-fall-2026",
     "science-k2-fall-2026",
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "spark-science-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1326,6 +1701,8 @@
    "boundPackIds": [
     "science-k-fall-2026",
     "science-k2-fall-2026",
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "spark-science-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1400,6 +1777,8 @@
    "boundPackIds": [
     "science-k-fall-2026",
     "science-k2-fall-2026",
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "spark-science-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1441,6 +1820,8 @@
    "boundPackIds": [
     "science-k-fall-2026",
     "science-k2-fall-2026",
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "spark-science-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1484,6 +1865,8 @@
    "boundPackIds": [
     "science-k-fall-2026",
     "science-k2-fall-2026",
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "spark-science-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1525,6 +1908,8 @@
    "boundPackIds": [
     "science-k-fall-2026",
     "science-k2-fall-2026",
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "spark-science-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1566,6 +1951,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -1609,6 +1996,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -1653,6 +2042,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -1696,6 +2087,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -1739,6 +2132,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -1780,6 +2175,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -1858,6 +2255,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -1921,6 +2320,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -1983,6 +2384,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2042,6 +2445,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2085,6 +2490,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2128,6 +2535,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2171,6 +2580,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2214,6 +2625,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2258,6 +2671,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2301,6 +2716,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2344,6 +2761,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2387,6 +2806,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2431,6 +2852,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2474,6 +2897,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2517,6 +2942,8 @@
     "spark.sink-or-float-lab.v1"
    ],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2592,6 +3019,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2653,6 +3082,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2714,6 +3145,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2775,6 +3208,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2818,6 +3253,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2861,6 +3298,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"
@@ -2904,6 +3343,8 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "science-prek-fall-2026",
+    "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "spark-science-k2-starter"

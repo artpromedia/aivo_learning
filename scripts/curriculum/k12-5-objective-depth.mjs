@@ -16,6 +16,8 @@
  *   catalogue     packages/skill-graphs/data/catalogue.generated.json
  *                 (+ SEED_GRAPHS for graph status: draft vs reviewed/signed)
  *   bank          packages/item-bank/data/assessment-bank-v3/ (readBankV3)
+ *                 + packages/item-bank/data/assessment-bank-prek/ for PRE_K
+ *                 evidence slots (readPreKBank; observation protocols)
  *   seeded packs  @aivo/content-pack SEEDED_PACKS (reviewed, sealed)
  *   starter packs services/tutor-svc/src/content-packs (reviewed, sealed)
  *   drafts        services/tutor-svc draft supplements — reported
@@ -54,6 +56,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readBankV3 } from "./item-bank-v3.mjs";
+import { readPreKBank } from "./k12-5-validate-prek-bank.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const UNIVERSE_DIR = join(REPO_ROOT, "packages/skill-graphs/data/k12-universe");
@@ -147,9 +150,13 @@ async function main() {
       }
     }
   }
+  // The v3 bank is K-12 only by contract; PRE_K evidence slots are filled by
+  // the PreK observation bank (adult-run protocols on the four-state ladder),
+  // which carries the same skillId / evidenceStatement / difficulty keys.
   const bank = readBankV3(REPO_ROOT);
+  const prekBank = readPreKBank(REPO_ROOT);
   const itemsBySkill = new Map();
-  for (const item of bank?.items ?? []) {
+  for (const item of [...(bank?.items ?? []), ...(prekBank?.items ?? [])]) {
     const id = norm(item.skillId);
     if (!itemsBySkill.has(id)) itemsBySkill.set(id, []);
     itemsBySkill.get(id).push(item);

@@ -1,7 +1,7 @@
 import { preKGraph } from "./k12w5-prek-shared.js";
 
 /**
- * DRAFT. Provenance: ai_drafted. Reviewer: null (speech-language specialist
+ * Provenance: ai_drafted; owner-approved 2026-11-08 (see k12w5-prek-shared.ts) (speech-language specialist
  * review pending). See k12w5-prek-shared.ts.
  *
  * Educational communication evidence only: nothing here supports a clinical

@@ -2953,6 +2953,8 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-prek-fall-2026",
+      "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
       "coding-2-fall-2026",
       "pixel-coding-k2-starter"
@@ -2985,6 +2987,8 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-prek-fall-2026",
+      "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
       "coding-2-fall-2026",
       "pixel-coding-k2-starter"
@@ -3017,6 +3021,8 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-prek-fall-2026",
+      "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
       "coding-2-fall-2026",
       "pixel-coding-k2-starter"
@@ -3049,6 +3055,8 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-prek-fall-2026",
+      "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
       "coding-2-fall-2026",
       "pixel-coding-k2-starter"
@@ -3081,6 +3089,8 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-prek-fall-2026",
+      "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
       "coding-2-fall-2026",
       "pixel-coding-k2-starter"
@@ -3113,6 +3123,8 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-prek-fall-2026",
+      "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
       "coding-2-fall-2026",
       "pixel-coding-k2-starter"
@@ -3145,6 +3157,8 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-prek-fall-2026",
+      "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
       "coding-2-fall-2026",
       "pixel-coding-k2-starter"
@@ -3177,6 +3191,8 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-prek-fall-2026",
+      "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
       "coding-2-fall-2026",
       "pixel-coding-k2-starter"
@@ -3209,6 +3225,8 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-prek-fall-2026",
+      "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
       "coding-2-fall-2026",
       "pixel-coding-k2-starter"
@@ -3241,6 +3259,8 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-prek-fall-2026",
+      "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
       "coding-2-fall-2026",
       "pixel-coding-k2-starter"
@@ -3273,6 +3293,8 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-prek-fall-2026",
+      "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
       "coding-2-fall-2026",
       "pixel-coding-k2-starter"
@@ -3305,6 +3327,8 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-prek-fall-2026",
+      "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
       "coding-2-fall-2026",
       "pixel-coding-k2-starter"
@@ -3337,6 +3361,8 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-prek-fall-2026",
+      "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
       "coding-2-fall-2026",
       "pixel-coding-k2-starter"
@@ -3369,6 +3395,8 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-prek-fall-2026",
+      "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
       "coding-2-fall-2026",
       "pixel-coding-k2-starter"
@@ -3401,6 +3429,8 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-prek-fall-2026",
+      "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
       "coding-2-fall-2026",
       "pixel-coding-k2-starter"
@@ -3433,423 +3463,8 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    }
-   ]
-  },
-  {
-   "shard": "coding/PreK",
-   "subject": "coding",
-   "gradeGroup": "PreK",
-   "tutor": "pixel",
-   "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
-   "rows": [
-    {
-     "subject": "coding",
-     "level": "PreK",
-     "subDomain": "algorithms-programming",
-     "universeEntry": "u.coding.aivo.algorithms-programming.prek.copy-action-pattern",
-     "skillId": "aivo.coding.prek.copy-action-pattern",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After the adult models a two-action sequence (tap drum, shake bell) once, the learner performs or directs both actions in the same order, and repeats it once more when asked to do it again. Independent: correct order on both performances after a single model. Prompted: correct after the adult points to the first instrument. Partner-assisted: hand-under-hand. Any two distinct actions the learner can make are acceptable substitutes.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "PreK",
-     "subDomain": "algorithms-programming",
-     "universeEntry": "u.coding.aivo.algorithms-programming.prek.follow-two-step-cards",
-     "skillId": "aivo.coding.prek.follow-two-step-cards",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Shown two picture cards left to right (get cup, pour water) for a familiar routine, the learner does or directs each action in order, touching the card for the step being done if that is their routine. Independent: both steps done in order with the cards alone. Prompted: done after the adult points to the next card. Partner-assisted: hand-under-hand. Water play uses a small amount of water and a tray.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "PreK",
-     "subDomain": "algorithms-programming",
-     "universeEntry": "u.coding.aivo.algorithms-programming.prek.order-routine-cards",
-     "skillId": "aivo.coding.prek.order-routine-cards",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Given 3 picture cards of a familiar routine (wet hands, rub with soap, dry) and a first-next-last strip, the learner places or directs the cards in the order the routine happens. Independent: all 3 in order with no cue. Prompted: ordered after the adult places the first card or mimes the routine. Pointing in order for a partner to place counts.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "PreK",
-     "subDomain": "computing-systems",
-     "universeEntry": "u.coding.aivo.computing-systems.prek.activate-cause-effect-toy",
-     "skillId": "aivo.coding.prek.activate-cause-effect-toy",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With a cause-and-effect toy or a switch-adapted toy within reach, the learner presses the button or switch and looks toward or reacts to the effect, then presses again to repeat it. Independent: 2 purposeful presses each followed by attention to the effect, no cue. Prompted: presses after the adult taps the button. Partner-assisted: hand guided to the switch. The access method (hand, head switch, foot) is the learner's own.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "PreK",
-     "subDomain": "computing-systems",
-     "universeEntry": "u.coding.aivo.computing-systems.prek.find-the-go-part",
-     "skillId": "aivo.coding.prek.find-the-go-part",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Shown a toy or device the learner has used, the adult asks 'what makes it go?' and the learner points to, looks at or touches the button, switch or screen. Independent: the control found on 3 of 4 different devices with no cue. Prompted: found after the adult moves a hand near the control. Eye gaze counts as pointing.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "PreK",
-     "subDomain": "computing-systems",
-     "universeEntry": "u.coding.aivo.computing-systems.prek.tap-screen-on-purpose",
-     "skillId": "aivo.coding.prek.tap-screen-on-purpose",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "In a simple touch app with large targets (a balloon pops, a shape changes colour), the learner taps or swipes a target and looks at the change, repeating on at least 3 targets. Independent: 3 purposeful taps each followed by looking at the result, no cue. Prompted: taps after the adult points to the target. A stylus, switch-scanning or eye-gaze selection is an equivalent form.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "PreK",
-     "subDomain": "data-analysis",
-     "universeEntry": "u.coding.aivo.data-analysis.prek.match-identical-pairs",
-     "skillId": "aivo.coding.prek.match-identical-pairs",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "From a mixed set of up to 6 objects or picture cards forming 3 identical pairs, the learner places or directs each item next to its match. Independent: all 3 pairs matched with no cue. Prompted: matched after the adult holds up one item and asks 'where is the other one?'. Partner-assisted: hand guided to the match.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "PreK",
-     "subDomain": "data-analysis",
-     "universeEntry": "u.coding.aivo.data-analysis.prek.point-to-more",
-     "skillId": "aivo.coding.prek.point-to-more",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Shown two groups of the same object with a clear difference (1 and 4, or 2 and 5), the learner points to, looks at or taps the group with more when asked. Independent: correct on 3 of 4 pairs with no cue. Prompted: correct after the adult spreads each group into a line.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "PreK",
-     "subDomain": "data-analysis",
-     "universeEntry": "u.coding.aivo.data-analysis.prek.sort-by-one-feature",
-     "skillId": "aivo.coding.prek.sort-by-one-feature",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Given 6 objects that differ in one clear feature (two colours, or big and small) and two bins each marked with an example, the learner sorts or directs every object into a bin. Independent: all 6 correct with no cue. Prompted: correct after the adult holds one object beside each bin. Items left unsorted are recorded as not yet, not as wrong.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "PreK",
-     "subDomain": "impacts-of-computing",
-     "universeEntry": "u.coding.aivo.impacts-of-computing.prek.handle-device-gently",
-     "skillId": "aivo.coding.prek.handle-device-gently",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "At the end of a tablet turn, the learner carries the tablet with two hands (or on a lap tray, or directs a partner) to its storage spot and places it there. Independent: carried securely and placed in the spot with no cue. Prompted: placed after the adult points to the spot. Partner-assisted: adult's hands under the learner's. A learner who cannot carry directs the return and this is recorded as independent direction.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "PreK",
-     "subDomain": "impacts-of-computing",
-     "universeEntry": "u.coding.aivo.impacts-of-computing.prek.match-device-to-use",
-     "skillId": "aivo.coding.prek.match-device-to-use",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Given 3 device pictures (phone, camera, music player) and 3 use pictures (someone talking, a photo, someone dancing to music), the learner places or directs each use next to its device. Independent: all 3 matched with no cue. Prompted: matched after the adult mimes each use. Partner-assisted: hand guided to the match.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "PreK",
-     "subDomain": "impacts-of-computing",
-     "universeEntry": "u.coding.aivo.impacts-of-computing.prek.take-device-turns",
-     "skillId": "aivo.coding.prek.take-device-turns",
-     "graphStatus": "draft",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With a visual timer or turn card in view during a shared tablet or toy turn, the learner hands over or sets down the device when the signal comes. Independent: hands over at the signal on 2 of 3 turns with no additional adult word. Prompted: hands over after the adult says 'turn is done' and holds out a hand. Distress at the hand-over is a regulation note, never a score.",
-       "slotsMissing": [
-        "easier",
-        "on_level",
-        "harder"
-       ]
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)",
-      "3 assessment slot(s) without a reviewed item",
-      "covering skill lives only in a draft graph (not servable)",
-      "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
+      "coding-prek-fall-2026",
+      "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
       "coding-2-fall-2026",
       "pixel-coding-k2-starter"

@@ -1,7 +1,7 @@
 import { preKGraph } from "./k12w5-prek-shared.js";
 
 /**
- * DRAFT. Provenance: ai_drafted. Reviewer: null (early-childhood AND
+ * Provenance: ai_drafted; owner-approved 2026-11-08 (see k12w5-prek-shared.ts) (early-childhood AND
  * world-languages specialist review pending). See k12w5-prek-shared.ts.
  *
  * Pre-novice EXPOSURE only. These skills describe how a three- or four-

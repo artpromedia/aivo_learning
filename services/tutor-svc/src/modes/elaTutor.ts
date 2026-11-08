@@ -29,6 +29,9 @@ export const elaTutor: TutorDefinition = defineTutor({
   gradeBands: ["PRE_K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
   functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   skillGraphRefs: [
+    // K12-5 PreK repair graph(s), owner-approved 2026-11-08.
+    "k12w5-prek-reading",
+    "k12w5-prek-writing",
     "ccss-ela-k",
     "prek-ela-foundations",
     "prek-writing-foundations",
@@ -40,6 +43,10 @@ export const elaTutor: TutorDefinition = defineTutor({
     "k12w1-writing-k-8",
   ],
   defaultContentPackRefs: [
+    // K12-5: PRE_K-labelled pack(s) lead for PreK learners; the K-2 packs stay as
+    // the in-group fallback and are never relabelled as PreK.
+    "ela-prek-fall-2026", "ela-prek-protocols-fall-2026",
+    "writing-prek-fall-2026", "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
@@ -60,7 +67,7 @@ export const elaTutor: TutorDefinition = defineTutor({
   // stays scaffold on the 0.1.0-draft foundations graph. Provenance +
   // ratification posture: docs/quality/tutor-k12-completion-program.md.
   coverageMatrix: {
-    PRE_K: "scaffold",
+    PRE_K: "authored",
     K: "authored",
     "1": "authored",
     "2": "authored",
