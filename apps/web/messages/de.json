@@ -4553,6 +4553,102 @@
       "start": "Starten",
       "withdrawn": "Nichts fällig — deine Lehrkraft hat dies zurückgezogen",
       "nothingDue": "Nichts fällig"
+    },
+    "kindergarten": {
+      "roadmapLabel": "Lektionsschritte",
+      "stages": {
+        "learn": "Lernen",
+        "together": "Zusammen",
+        "check": "Prüfen",
+        "yourTurn": "Du bist dran",
+        "newPlace": "Woanders",
+        "showMe": "Zeig es mir"
+      },
+      "hearAgain": "Nochmal hören",
+      "readAloudHeld": "Hier liest du die Buchstaben selbst, darum lese ich es nicht vor.",
+      "helpMe": "Hilf mir",
+      "check": "Überprüfen",
+      "done": "Fertig",
+      "next": "Weiter",
+      "ready": "Ich bin bereit",
+      "finish": "Abschließen",
+      "undo": "Rückgängig",
+      "startOver": "Neu anfangen",
+      "touched": "{count} von {total} berührt",
+      "taskChanged": "Diese Frage hat sich geändert. Hier ist die neue.",
+      "submitFailed": "Das wurde nicht gesendet. Versuchen wir es nochmal.",
+      "retry": "Erneut versuchen",
+      "feedback": {
+        "celebrate": "Geschafft!",
+        "tryTogether": "Versuchen wir es nochmal zusammen.",
+        "keepGoing": "Gut versucht. Machen wir weiter.",
+        "teacherWillCheck": "Gut gemacht. Deine Lehrkraft schaut sich das an."
+      },
+      "voice": {
+        "tapInstead": "Gesprochene Antworten können auf diesem Gerät noch nicht gehört werden. Tippe deine Antwort an."
+      },
+      "complete": {
+        "title": "Du bist fertig!",
+        "onYourOwn": "Du hast {count} allein geschafft.",
+        "saving": "Deine Sterne werden gespeichert…",
+        "retrying": "Wird noch gespeichert. Wir versuchen es weiter.",
+        "saved": "Deine Sterne sind gespeichert.",
+        "next": "Nächstes Mal",
+        "home": "Zurück zu Heute",
+        "again": "Nochmal spielen"
+      },
+      "facilitator": {
+        "title": "Erwachsene Hilfe",
+        "question": "Was hat {name} gemacht?",
+        "save": "Speichern, was ich gesehen habe",
+        "saved": "Gespeichert.",
+        "unavailable": "Das kann hier noch nicht erfasst werden. Bitten Sie die Lehrkraft, es zu erfassen."
+      },
+      "ladder": {
+        "independent": "Allein geschafft",
+        "prompted": "Nach einem Hinweis geschafft",
+        "partner_assisted": "Zusammen gemacht, Hand über Hand",
+        "not_observed": "Keine Gelegenheit oder nicht mitgemacht"
+      },
+      "progress": {
+        "title": "Fortschritt im Kindergarten",
+        "skill": "Fähigkeit",
+        "status": "Stand",
+        "basis": "Grundlage",
+        "basisCounts": "{independent} allein, {supported} mit Hilfe",
+        "teacherChecked": "von der Lehrkraft geprüft",
+        "withHelpNote": "„Mit Hilfe“ heißt Hinweise oder gemeinsam. Es zeigt, was geübt werden kann, und zählt nicht als Bewertung.",
+        "empty": "Noch keine Kindergartenarbeit.",
+        "prekTitle": "Aus der Vorschule (was Erwachsene gesehen haben)",
+        "prekNote": "Beobachtungen von Erwachsenen, getrennt von der Kindergartenarbeit.",
+        "loadFailed": "Dieser Teil wurde nicht geladen."
+      },
+      "status": {
+        "not_started": "Nicht begonnen",
+        "emerging": "Beginnend",
+        "developing": "Im Aufbau",
+        "secure": "Sicher"
+      },
+      "tryAtHome": {
+        "title": "Zu Hause ausprobieren",
+        "tried": "Ausprobiert",
+        "notYet": "Noch nicht"
+      },
+      "review": {
+        "title": "Arbeit prüfen",
+        "answer": "Antwort: {answer}",
+        "trace": "Berührungen: {touches} bei {objects} Objekten",
+        "confirm": "Bestätigen",
+        "anotherLook": "Nochmal ansehen",
+        "alreadyChecked": "Bereits von {name} geprüft. Nichts wurde doppelt gespeichert.",
+        "waiting": "{count} offen"
+      },
+      "drawUnavailable": "Zeichnen ist auf diesem Bildschirm noch nicht bereit.",
+      "prekStatus": {
+        "not_measured": "Noch nicht erfasst",
+        "emerging": "Beginnend",
+        "observed_independent": "Allein beobachtet"
+      }
     }
   },
   "parent": {

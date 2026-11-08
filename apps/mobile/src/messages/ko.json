@@ -1175,6 +1175,102 @@
           }
         }
       }
+    },
+    "kindergarten": {
+      "roadmapLabel": "수업 단계",
+      "stages": {
+        "learn": "배우기",
+        "together": "같이 해 보기",
+        "check": "확인하기",
+        "yourTurn": "네 차례",
+        "newPlace": "새로운 곳에서",
+        "showMe": "보여 줘"
+      },
+      "hearAgain": "다시 듣기",
+      "readAloudHeld": "이건 글자를 직접 읽는 문제라서 소리 내어 읽어 주지 않을게.",
+      "helpMe": "도와줘",
+      "check": "확인",
+      "done": "다 했어",
+      "next": "다음",
+      "ready": "준비됐어",
+      "finish": "끝내기",
+      "undo": "되돌리기",
+      "startOver": "처음부터",
+      "touched": "{total}개 중 {count}개 터치",
+      "taskChanged": "이 문제가 바뀌었어. 새 문제야.",
+      "submitFailed": "보내지 못했어. 다시 해 보자.",
+      "retry": "다시 시도",
+      "feedback": {
+        "celebrate": "해냈어!",
+        "tryTogether": "같이 다시 해 보자.",
+        "keepGoing": "잘했어. 계속하자.",
+        "teacherWillCheck": "잘했어. 선생님이 봐 주실 거야."
+      },
+      "voice": {
+        "tapInstead": "이 기기에서는 아직 말로 한 대답을 들을 수 없어. 대답을 눌러 줘."
+      },
+      "complete": {
+        "title": "다 했어!",
+        "onYourOwn": "혼자서 {count}개 했어.",
+        "saving": "별을 저장하는 중…",
+        "retrying": "아직 저장 중이야. 계속 시도할게.",
+        "saved": "별이 저장됐어.",
+        "next": "다음 시간",
+        "home": "오늘로 돌아가기",
+        "again": "다시 하기"
+      },
+      "facilitator": {
+        "title": "어른 도우미",
+        "question": "{name}이(가) 무엇을 했나요?",
+        "save": "본 것 저장",
+        "saved": "저장했습니다.",
+        "unavailable": "아직 여기서 기록할 수 없습니다. 선생님께 기록을 부탁하세요."
+      },
+      "ladder": {
+        "independent": "혼자서 했어요",
+        "prompted": "한 번 힌트 후에 했어요",
+        "partner_assisted": "손을 잡고 같이 했어요",
+        "not_observed": "기회가 없었거나 참여하지 않았어요"
+      },
+      "progress": {
+        "title": "유치원 진행 상황",
+        "skill": "기술",
+        "status": "현재 위치",
+        "basis": "근거",
+        "basisCounts": "혼자 {independent}번, 도움 받아 {supported}번",
+        "teacherChecked": "선생님 확인",
+        "withHelpNote": "\"도움 받아\"는 힌트를 받거나 함께 한 것을 뜻합니다. 연습할 부분을 보여 주며 점수로 계산되지 않습니다.",
+        "empty": "아직 유치원 활동이 없습니다.",
+        "prekTitle": "프리K에서 (어른이 본 것)",
+        "prekNote": "어른이 보고한 관찰로, 유치원 활동과 따로 보관합니다.",
+        "loadFailed": "이 부분을 불러오지 못했습니다."
+      },
+      "status": {
+        "not_started": "시작 전",
+        "emerging": "싹트는 중",
+        "developing": "발달 중",
+        "secure": "안정됨"
+      },
+      "tryAtHome": {
+        "title": "집에서 해 보기",
+        "tried": "해 봤어요",
+        "notYet": "아직이요"
+      },
+      "review": {
+        "title": "활동 확인",
+        "answer": "답: {answer}",
+        "trace": "터치: 물체 {objects}개에 {touches}번",
+        "confirm": "확정",
+        "anotherLook": "다시 볼 필요 있음",
+        "alreadyChecked": "{name}님이 이미 확인했습니다. 두 번 저장되지 않았습니다.",
+        "waiting": "{count}개 대기 중"
+      },
+      "drawUnavailable": "이 화면에서는 아직 그리기를 사용할 수 없어.",
+      "prekStatus": {
+        "not_measured": "아직 측정 안 됨",
+        "emerging": "싹트는 중",
+        "observed_independent": "혼자 하는 모습 확인"
+      }
     }
   },
   "domain": {

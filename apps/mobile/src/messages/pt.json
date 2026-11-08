@@ -1175,6 +1175,102 @@
           }
         }
       }
+    },
+    "kindergarten": {
+      "roadmapLabel": "Etapas da lição",
+      "stages": {
+        "learn": "Aprender",
+        "together": "Juntos",
+        "check": "Conferir",
+        "yourTurn": "Sua vez",
+        "newPlace": "Em outro lugar",
+        "showMe": "Mostre"
+      },
+      "hearAgain": "Ouvir de novo",
+      "readAloudHeld": "Esta é para você ler as letras sozinho, então não vou ler em voz alta.",
+      "helpMe": "Me ajude",
+      "check": "Verificar",
+      "done": "Pronto",
+      "next": "Próximo",
+      "ready": "Estou pronto",
+      "finish": "Terminar",
+      "undo": "Desfazer",
+      "startOver": "Recomeçar",
+      "touched": "Tocou {count} de {total}",
+      "taskChanged": "Esta pergunta mudou. Aqui está a nova.",
+      "submitFailed": "Não foi enviado. Vamos tentar de novo.",
+      "retry": "Tentar de novo",
+      "feedback": {
+        "celebrate": "Você conseguiu!",
+        "tryTogether": "Vamos tentar de novo juntos.",
+        "keepGoing": "Boa tentativa. Vamos continuar.",
+        "teacherWillCheck": "Bom trabalho. Sua professora vai olhar isto."
+      },
+      "voice": {
+        "tapInstead": "Respostas faladas ainda não podem ser ouvidas neste aparelho. Toque na sua resposta."
+      },
+      "complete": {
+        "title": "Você terminou!",
+        "onYourOwn": "Você fez {count} sozinho.",
+        "saving": "Salvando suas estrelas…",
+        "retrying": "Ainda salvando. Vamos continuar tentando.",
+        "saved": "Suas estrelas estão salvas.",
+        "next": "Da próxima vez",
+        "home": "Voltar para Hoje",
+        "again": "Jogar de novo"
+      },
+      "facilitator": {
+        "title": "Ajudante adulto",
+        "question": "O que {name} fez?",
+        "save": "Salvar o que vi",
+        "saved": "Salvo.",
+        "unavailable": "Isto ainda não pode ser registrado aqui. Peça à professora para registrar."
+      },
+      "ladder": {
+        "independent": "Fez sozinho",
+        "prompted": "Fez depois de uma dica",
+        "partner_assisted": "Fizemos juntos, mão sobre mão",
+        "not_observed": "Não houve chance ou não participou"
+      },
+      "progress": {
+        "title": "Progresso no jardim de infância",
+        "skill": "Habilidade",
+        "status": "Onde está",
+        "basis": "Com base em",
+        "basisCounts": "{independent} sozinho, {supported} com ajuda",
+        "teacherChecked": "conferido pela professora",
+        "withHelpNote": "\"Com ajuda\" significa dicas ou fazer juntos. Mostra o que praticar e não conta como nota.",
+        "empty": "Ainda não há atividades do jardim de infância.",
+        "prekTitle": "Da pré-escola (o que os adultos viram)",
+        "prekNote": "Observações relatadas por adultos, separadas das atividades do jardim de infância.",
+        "loadFailed": "Esta parte não carregou."
+      },
+      "status": {
+        "not_started": "Não iniciado",
+        "emerging": "Emergente",
+        "developing": "Em desenvolvimento",
+        "secure": "Seguro"
+      },
+      "tryAtHome": {
+        "title": "Experimente em casa",
+        "tried": "Experimentamos",
+        "notYet": "Ainda não"
+      },
+      "review": {
+        "title": "Conferir atividades",
+        "answer": "Resposta: {answer}",
+        "trace": "Toques: {touches} em {objects} objetos",
+        "confirm": "Confirmar",
+        "anotherLook": "Precisa de outra olhada",
+        "alreadyChecked": "Já conferido por {name}. Nada foi salvo duas vezes.",
+        "waiting": "{count} aguardando"
+      },
+      "drawUnavailable": "Desenhar ainda não está pronto nesta tela.",
+      "prekStatus": {
+        "not_measured": "Ainda não medido",
+        "emerging": "Emergente",
+        "observed_independent": "Visto fazendo sozinho"
+      }
     }
   },
   "domain": {

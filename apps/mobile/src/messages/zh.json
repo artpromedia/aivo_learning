@@ -1175,6 +1175,102 @@
           }
         }
       }
+    },
+    "kindergarten": {
+      "roadmapLabel": "课程阶段",
+      "stages": {
+        "learn": "学一学",
+        "together": "一起试",
+        "check": "检查",
+        "yourTurn": "轮到你",
+        "newPlace": "换个地方",
+        "showMe": "展示给我"
+      },
+      "hearAgain": "再听一遍",
+      "readAloudHeld": "这一题要你自己读字母,所以我不会大声读出来。",
+      "helpMe": "帮帮我",
+      "check": "核对",
+      "done": "完成了",
+      "next": "下一个",
+      "ready": "我准备好了",
+      "finish": "结束",
+      "undo": "撤销",
+      "startOver": "重新开始",
+      "touched": "已点 {count} 个,共 {total} 个",
+      "taskChanged": "这道题变了。这是新的题目。",
+      "submitFailed": "没有发送成功。我们再试一次。",
+      "retry": "重试",
+      "feedback": {
+        "celebrate": "你做到了!",
+        "tryTogether": "我们一起再试一次。",
+        "keepGoing": "试得很好。我们继续。",
+        "teacherWillCheck": "做得好。老师会来看看。"
+      },
+      "voice": {
+        "tapInstead": "这台设备暂时还听不到说出来的答案。请点一下你的答案。"
+      },
+      "complete": {
+        "title": "你完成了!",
+        "onYourOwn": "你自己做对了 {count} 个。",
+        "saving": "正在保存你的星星…",
+        "retrying": "还在保存,我们会继续尝试。",
+        "saved": "你的星星已保存。",
+        "next": "下一次",
+        "home": "回到今天",
+        "again": "再玩一次"
+      },
+      "facilitator": {
+        "title": "大人帮手",
+        "question": "{name} 做了什么?",
+        "save": "保存我看到的",
+        "saved": "已保存。",
+        "unavailable": "这里暂时还不能记录。请老师来记录。"
+      },
+      "ladder": {
+        "independent": "自己完成",
+        "prompted": "提示一次后完成",
+        "partner_assisted": "手把手一起完成",
+        "not_observed": "没有机会或没有参与"
+      },
+      "progress": {
+        "title": "幼儿园学习进展",
+        "skill": "技能",
+        "status": "目前情况",
+        "basis": "依据",
+        "basisCounts": "自己完成 {independent} 次,有帮助 {supported} 次",
+        "teacherChecked": "老师已核对",
+        "withHelpNote": "\"有帮助\"指得到提示或一起完成。它说明需要练习的内容,不算作分数。",
+        "empty": "还没有幼儿园的学习记录。",
+        "prekTitle": "来自学前班(大人观察到的)",
+        "prekNote": "由大人报告的观察,与幼儿园学习分开保存。",
+        "loadFailed": "这部分没有加载出来。"
+      },
+      "status": {
+        "not_started": "未开始",
+        "emerging": "萌芽",
+        "developing": "发展中",
+        "secure": "掌握"
+      },
+      "tryAtHome": {
+        "title": "在家试一试",
+        "tried": "试过了",
+        "notYet": "还没有"
+      },
+      "review": {
+        "title": "核对作业",
+        "answer": "答案:{answer}",
+        "trace": "点击:{objects} 个物体共 {touches} 次",
+        "confirm": "确认",
+        "anotherLook": "需要再看一下",
+        "alreadyChecked": "{name} 已经核对过,没有重复保存。",
+        "waiting": "{count} 个待核对"
+      },
+      "drawUnavailable": "这个页面还不能画画。",
+      "prekStatus": {
+        "not_measured": "尚未测量",
+        "emerging": "萌芽",
+        "observed_independent": "看到能独立完成"
+      }
     }
   },
   "domain": {
