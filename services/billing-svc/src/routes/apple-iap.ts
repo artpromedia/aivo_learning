@@ -37,6 +37,7 @@ import {
   ACTIVE_ROLE_SPOOFING_EVENT,
 } from "@aivo/security";
 import { subscriptions, appleTransactions, appleNotificationEvents } from "@aivo/db";
+import { adminScopeAllows } from "../lib/tenant-scope.js";
 import { authorizeEnrollment, hasEnrollmentPolicy, certificationRequestContext, withEnrollmentAuthorization, UnsupportedEnrollmentError } from "../lib/enrollment-qualification.js";
 import {
   isAddOnId,
@@ -81,7 +82,6 @@ import {
 
 const log = createLogger("billing-svc.apple-iap");
 
-const PRIVILEGED_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN"]);
 const BILLING_MANAGER_ROLES = new Set([
   "PARENT",
   "PLATFORM_ADMIN",
@@ -128,7 +128,7 @@ export function ensureBillingAccess(
   tenantId: string,
   reply: FastifyReply,
 ): boolean {
-  if (user.tenantId !== tenantId && !PRIVILEGED_ROLES.has(user.role)) {
+  if (user.tenantId !== tenantId && !adminScopeAllows(user, tenantId)) {
     reply.status(403).send({ error: "Access denied" });
     return false;
   }
