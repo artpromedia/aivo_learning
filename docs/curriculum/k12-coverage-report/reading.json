@@ -1179,8 +1179,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -1198,26 +1198,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rf.4",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -1235,8 +1257,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -1254,26 +1276,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.ri.1",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -1291,8 +1335,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -1310,26 +1354,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.ri.10",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -1347,8 +1413,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -1366,26 +1432,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.ri.2",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -1403,8 +1491,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -1422,26 +1510,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.ri.3",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -1459,8 +1569,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -1478,26 +1588,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.ri.4",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -1515,8 +1647,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -1534,26 +1666,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.ri.5",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -1571,8 +1725,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -1590,26 +1744,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.ri.6",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -1627,8 +1803,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -1646,26 +1822,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.ri.7",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -1683,8 +1881,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -1702,26 +1900,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.ri.8",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -1739,8 +1959,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -1758,26 +1978,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.ri.9",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -1795,8 +2037,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "partial_loop",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -1814,26 +2056,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "bound pack lacks a full planner loop: ela-k-fall-2026:no_usable_content; sage-ela-k-starter:no_usable_content"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rl.1",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -1851,8 +2115,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -1870,26 +2134,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rl.10",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -1907,8 +2193,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -1926,26 +2212,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rl.2",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -1963,8 +2271,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -1982,26 +2290,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rl.3",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -2019,8 +2349,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -2038,26 +2368,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rl.4",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -2075,8 +2427,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -2094,26 +2446,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rl.5",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -2131,8 +2505,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -2150,26 +2524,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rl.6",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -2187,8 +2583,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -2206,26 +2602,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rl.7",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -2243,8 +2661,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -2262,26 +2680,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rl.9",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -2299,8 +2739,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "partial_loop",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -2318,26 +2758,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "bound pack lacks a full planner loop: ela-k-fall-2026:no_usable_content; sage-ela-k-starter:no_usable_content"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rf.3",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -2355,8 +2817,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -2374,26 +2836,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rf.3a",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -2411,8 +2895,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -2430,26 +2914,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rf.3b",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -2467,8 +2973,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -2486,26 +2992,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rf.3c",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -2523,8 +3051,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -2542,26 +3070,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rf.3d",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -2665,8 +3215,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -2684,26 +3234,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rf.2a",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -2721,8 +3293,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -2740,26 +3312,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rf.2b",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -2777,8 +3371,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -2796,26 +3390,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rf.2c",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -2833,8 +3449,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -2852,26 +3468,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rf.2d",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -2889,8 +3527,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -2908,26 +3546,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rf.2e",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -2945,8 +3605,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "partial_loop",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -2964,26 +3624,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "bound pack lacks a full planner loop: ela-k-fall-2026:no_usable_content; sage-ela-k-starter:no_usable_content"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rf.1",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -3001,8 +3683,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "partial_loop",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -3020,26 +3702,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "bound pack lacks a full planner loop: ela-k-fall-2026:no_usable_content; sage-ela-k-starter:no_usable_content"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rf.1",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -3057,8 +3761,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -3076,26 +3780,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rf.1b",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -3113,8 +3839,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -3132,26 +3858,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rf.1c",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -3169,8 +3917,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -3188,26 +3936,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.rf.1d",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -3225,8 +3995,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -3244,26 +4014,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.l.4",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -3281,8 +4073,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -3300,26 +4092,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.l.4a",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -3337,8 +4151,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -3356,26 +4170,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.l.4b",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -3393,8 +4229,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -3412,26 +4248,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.l.5",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -3449,8 +4307,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -3468,26 +4326,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.l.5a",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -3505,8 +4385,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -3524,26 +4404,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.l.5b",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -3561,8 +4463,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -3580,26 +4482,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.l.5c",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -3617,8 +4541,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -3636,26 +4560,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.l.5d",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -3673,8 +4619,8 @@
    "grade": "K",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -3692,26 +4638,48 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "ela-k-lessons-fall-2026",
+       "skillId": "ccss.ela.k.l.6",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-k-lessons-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,

@@ -27,6 +27,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": true,
@@ -131,6 +132,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": true,
@@ -235,6 +237,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": true,
@@ -339,6 +342,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": true,
@@ -445,6 +449,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": true,
@@ -551,6 +556,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": true,
@@ -655,6 +661,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": true,
@@ -759,6 +766,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": true,
@@ -865,6 +873,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": true,
@@ -971,6 +980,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1077,6 +1087,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1181,6 +1192,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1288,6 +1300,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1394,6 +1407,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1500,6 +1514,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1604,6 +1619,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1710,6 +1726,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1814,6 +1831,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1916,6 +1934,7 @@
    "boundPackIds": [
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "geography-prek-fall-2026",
     "geography-prek-protocols-fall-2026",
     "atlas-geography-k2-starter"
@@ -1927,16 +1946,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "geography-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "geography-k-lessons-fall-2026",
+      "source": "default:geography-k-lessons-fall-2026",
+      "skillId": "aivo.geography.k.show-water-uses",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.geography.aivo.environment-society.k.sort-reuse-throw",
@@ -1959,6 +2039,7 @@
    "boundPackIds": [
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "geography-prek-fall-2026",
     "geography-prek-protocols-fall-2026",
     "atlas-geography-k2-starter"
@@ -1970,16 +2051,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "geography-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "geography-k-lessons-fall-2026",
+      "source": "default:geography-k-lessons-fall-2026",
+      "skillId": "aivo.geography.k.sort-reuse-throw",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.geography.aivo.environment-society.k.tend-class-garden",
@@ -2004,6 +2146,7 @@
    "boundPackIds": [
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "geography-prek-fall-2026",
     "geography-prek-protocols-fall-2026",
     "atlas-geography-k2-starter"
@@ -2015,16 +2158,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "geography-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "geography-k-lessons-fall-2026",
+      "source": "default:geography-k-lessons-fall-2026",
+      "skillId": "aivo.geography.k.tend-class-garden",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.geography.aivo.human-systems.k.match-food-source",
@@ -2047,6 +2251,7 @@
    "boundPackIds": [
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "geography-prek-fall-2026",
     "geography-prek-protocols-fall-2026",
     "atlas-geography-k2-starter"
@@ -2058,16 +2263,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "geography-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "geography-k-lessons-fall-2026",
+      "source": "default:geography-k-lessons-fall-2026",
+      "skillId": "aivo.geography.k.match-food-source",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.geography.aivo.human-systems.k.sort-home-types",
@@ -2090,6 +2356,7 @@
    "boundPackIds": [
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "geography-prek-fall-2026",
     "geography-prek-protocols-fall-2026",
     "atlas-geography-k2-starter"
@@ -2101,16 +2368,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "geography-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "geography-k-lessons-fall-2026",
+      "source": "default:geography-k-lessons-fall-2026",
+      "skillId": "aivo.geography.k.sort-home-types",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.geography.aivo.human-systems.k.sort-transport-modes",
@@ -2133,6 +2461,7 @@
    "boundPackIds": [
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "geography-prek-fall-2026",
     "geography-prek-protocols-fall-2026",
     "atlas-geography-k2-starter"
@@ -2144,16 +2473,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "geography-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "geography-k-lessons-fall-2026",
+      "source": "default:geography-k-lessons-fall-2026",
+      "skillId": "aivo.geography.k.sort-transport-modes",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.geography.aivo.physical-systems.k.chart-daily-weather",
@@ -2176,6 +2566,7 @@
    "boundPackIds": [
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "geography-prek-fall-2026",
     "geography-prek-protocols-fall-2026",
     "atlas-geography-k2-starter"
@@ -2187,16 +2578,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "geography-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "geography-k-lessons-fall-2026",
+      "source": "default:geography-k-lessons-fall-2026",
+      "skillId": "aivo.geography.k.chart-daily-weather",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.geography.aivo.physical-systems.k.sort-hot-cold-places",
@@ -2219,6 +2671,7 @@
    "boundPackIds": [
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "geography-prek-fall-2026",
     "geography-prek-protocols-fall-2026",
     "atlas-geography-k2-starter"
@@ -2230,16 +2683,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "geography-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "geography-k-lessons-fall-2026",
+      "source": "default:geography-k-lessons-fall-2026",
+      "skillId": "aivo.geography.k.sort-hot-cold-places",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.geography.aivo.physical-systems.k.sort-landform-water",
@@ -2262,6 +2776,7 @@
    "boundPackIds": [
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "geography-prek-fall-2026",
     "geography-prek-protocols-fall-2026",
     "atlas-geography-k2-starter"
@@ -2273,16 +2788,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "geography-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "geography-k-lessons-fall-2026",
+      "source": "default:geography-k-lessons-fall-2026",
+      "skillId": "aivo.geography.k.sort-landform-water",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.geography.aivo.places-regions.k.sort-land-water",
@@ -2305,6 +2881,7 @@
    "boundPackIds": [
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "geography-prek-fall-2026",
     "geography-prek-protocols-fall-2026",
     "atlas-geography-k2-starter"
@@ -2316,16 +2893,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "geography-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "geography-k-lessons-fall-2026",
+      "source": "default:geography-k-lessons-fall-2026",
+      "skillId": "aivo.geography.k.sort-land-water",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.geography.aivo.places-regions.k.spot-neighborhood-places",
@@ -2348,6 +2986,7 @@
    "boundPackIds": [
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "geography-prek-fall-2026",
     "geography-prek-protocols-fall-2026",
     "atlas-geography-k2-starter"
@@ -2359,16 +2998,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "geography-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "geography-k-lessons-fall-2026",
+      "source": "default:geography-k-lessons-fall-2026",
+      "skillId": "aivo.geography.k.spot-neighborhood-places",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.geography.aivo.places-regions.k.touch-globe-land-water",
@@ -2393,6 +3093,7 @@
    "boundPackIds": [
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "geography-prek-fall-2026",
     "geography-prek-protocols-fall-2026",
     "atlas-geography-k2-starter"
@@ -2404,16 +3105,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "geography-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "geography-k-lessons-fall-2026",
+      "source": "default:geography-k-lessons-fall-2026",
+      "skillId": "aivo.geography.k.touch-globe-land-water",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.geography.aivo.uses-of-geography.k.find-with-class-map",
@@ -2436,6 +3198,7 @@
    "boundPackIds": [
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "geography-prek-fall-2026",
     "geography-prek-protocols-fall-2026",
     "atlas-geography-k2-starter"
@@ -2447,16 +3210,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "geography-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "geography-k-lessons-fall-2026",
+      "source": "default:geography-k-lessons-fall-2026",
+      "skillId": "aivo.geography.k.find-with-class-map",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.geography.aivo.uses-of-geography.k.move-story-route",
@@ -2479,6 +3303,7 @@
    "boundPackIds": [
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "geography-prek-fall-2026",
     "geography-prek-protocols-fall-2026",
     "atlas-geography-k2-starter"
@@ -2490,16 +3315,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "geography-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "geography-k-lessons-fall-2026",
+      "source": "default:geography-k-lessons-fall-2026",
+      "skillId": "aivo.geography.k.move-story-route",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.geography.aivo.uses-of-geography.k.sequence-daily-places",
@@ -2522,6 +3408,7 @@
    "boundPackIds": [
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "geography-prek-fall-2026",
     "geography-prek-protocols-fall-2026",
     "atlas-geography-k2-starter"
@@ -2533,16 +3420,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "geography-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "geography-k-lessons-fall-2026",
+      "source": "default:geography-k-lessons-fall-2026",
+      "skillId": "aivo.geography.k.sequence-daily-places",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.geography.aivo.world-in-spatial-terms.k.build-room-model",
@@ -2565,6 +3513,7 @@
    "boundPackIds": [
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "geography-prek-fall-2026",
     "geography-prek-protocols-fall-2026",
     "atlas-geography-k2-starter"
@@ -2576,16 +3525,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "geography-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "geography-k-lessons-fall-2026",
+      "source": "default:geography-k-lessons-fall-2026",
+      "skillId": "aivo.geography.k.build-room-model",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.geography.aivo.world-in-spatial-terms.k.follow-two-step-route",
@@ -2608,6 +3618,7 @@
    "boundPackIds": [
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "geography-prek-fall-2026",
     "geography-prek-protocols-fall-2026",
     "atlas-geography-k2-starter"
@@ -2619,16 +3630,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "geography-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "geography-k-lessons-fall-2026",
+      "source": "default:geography-k-lessons-fall-2026",
+      "skillId": "aivo.geography.k.follow-two-step-route",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.geography.aivo.world-in-spatial-terms.k.place-beside-between",
@@ -2651,6 +3723,7 @@
    "boundPackIds": [
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "geography-prek-fall-2026",
     "geography-prek-protocols-fall-2026",
     "atlas-geography-k2-starter"
@@ -2662,16 +3735,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "geography-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "geography-k-lessons-fall-2026",
+      "source": "default:geography-k-lessons-fall-2026",
+      "skillId": "aivo.geography.k.place-beside-between",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.geography.aivo.environment-society.1.do-conservation-action",
@@ -2698,6 +3832,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2743,6 +3878,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2788,6 +3924,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2833,6 +3970,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2878,6 +4016,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2923,6 +4062,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2969,6 +4109,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3014,6 +4155,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3059,6 +4201,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3104,6 +4247,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3149,6 +4293,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3195,6 +4340,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3240,6 +4386,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3286,6 +4433,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3331,6 +4479,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3376,6 +4525,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3422,6 +4572,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3468,6 +4619,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3513,6 +4665,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3558,6 +4711,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3603,6 +4757,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3649,6 +4804,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3695,6 +4851,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3741,6 +4898,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3786,6 +4944,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3831,6 +4990,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3877,6 +5037,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3923,6 +5084,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3969,6 +5131,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -4015,6 +5178,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -4060,6 +5224,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -4106,6 +5271,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -4151,6 +5317,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -4197,6 +5364,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -4243,6 +5411,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,
@@ -4289,6 +5458,7 @@
     "geography-prek-protocols-fall-2026",
     "geography-k-fall-2026",
     "geography-k2-fall-2026",
+    "geography-k-lessons-fall-2026",
     "atlas-geography-k2-starter"
    ],
    "boundExactGrade": false,

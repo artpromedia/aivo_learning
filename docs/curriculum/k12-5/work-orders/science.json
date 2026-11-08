@@ -5349,512 +5349,6 @@
    "rows": [
     {
      "subject": "science",
-     "level": "K",
-     "subDomain": "earth-space-science",
-     "universeEntry": "u.science.ngss.k-ess2-1",
-     "skillId": "ngss.k-ess2-1",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Adds the day's weather to a class chart by placing a sun, cloud, rain, or snow symbol",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Looking back over the chart, points to or names the kind of weather that happened most",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "science-k-fall-2026",
-      "science-k2-fall-2026",
-      "science-prek-fall-2026",
-      "science-prek-protocols-fall-2026",
-      "spark-science-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "science",
-     "level": "K",
-     "subDomain": "earth-space-science",
-     "universeEntry": "u.science.ngss.k-ess2-2",
-     "skillId": "ngss.k-ess2-2",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Matches a plant or animal to the change it makes, such as a squirrel digging holes to bury nuts or roots cracking a sidewalk",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Uses one observed or pictured example to argue, with words, signs, or cards, that the living thing changed its surroundings to meet a need",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "science-k-fall-2026",
-      "science-k2-fall-2026",
-      "science-prek-fall-2026",
-      "science-prek-protocols-fall-2026",
-      "spark-science-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "science",
-     "level": "K",
-     "subDomain": "earth-space-science",
-     "universeEntry": "u.science.ngss.k-ess3-1",
-     "skillId": "ngss.k-ess3-1",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Places animal and plant cards onto a habitat mat or diorama where their needs are met, such as a frog by the pond",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Shows why a living thing fits its place by pointing to the need the place meets",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "science-k-fall-2026",
-      "science-k2-fall-2026",
-      "science-prek-fall-2026",
-      "science-prek-protocols-fall-2026",
-      "spark-science-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "science",
-     "level": "K",
-     "subDomain": "earth-space-science",
-     "universeEntry": "u.science.ngss.k-ess3-2",
-     "skillId": "ngss.k-ess3-2",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Asks a question about a pictured forecast or storm warning by pointing to a question card, signing, or saying it",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Matches a forecast picture, such as a storm warning, to a way people get ready, such as going inside or closing windows",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "science-k-fall-2026",
-      "science-k2-fall-2026",
-      "science-prek-fall-2026",
-      "science-prek-protocols-fall-2026",
-      "spark-science-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "science",
-     "level": "K",
-     "subDomain": "earth-space-science",
-     "universeEntry": "u.science.ngss.k-ess3-3",
-     "skillId": "ngss.k-ess3-3",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Picks or shows one way to lessen harm, such as recycling paper or turning off the tap, and shares it with words, signs, or pictures",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Sorts picture cards into actions that help nature and actions that harm it",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "science-k-fall-2026",
-      "science-k2-fall-2026",
-      "science-prek-fall-2026",
-      "science-prek-protocols-fall-2026",
-      "spark-science-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "science",
-     "level": "K",
-     "subDomain": "engineering-in-science",
-     "universeEntry": "u.science.ngss.k-2-ets1-1",
-     "skillId": "ngss.k-2-ets1-1",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After observing a situation, points to, draws, or tells the problem that needs solving",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Asks a question or gathers one fact about the situation before settling on the problem",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "science-k-fall-2026",
-      "science-k2-fall-2026",
-      "science-prek-fall-2026",
-      "science-prek-protocols-fall-2026",
-      "spark-science-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "science",
-     "level": "K",
-     "subDomain": "engineering-in-science",
-     "universeEntry": "u.science.ngss.k-2-ets1-2",
-     "skillId": "ngss.k-2-ets1-2",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Sketches or builds a model of an object that could solve the given problem",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Points to the part of the model whose shape does the job, such as a wide base that stops tipping",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "science-k-fall-2026",
-      "science-k2-fall-2026",
-      "science-prek-fall-2026",
-      "science-prek-protocols-fall-2026",
-      "spark-science-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "science",
-     "level": "K",
-     "subDomain": "engineering-in-science",
-     "universeEntry": "u.science.ngss.k-2-ets1-3",
-     "skillId": "ngss.k-2-ets1-3",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After testing two built objects on the same task, uses a simple chart to show which did better on each part of the test",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Points to or tells one strength and one weakness of each tested object",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "science-k-fall-2026",
-      "science-k2-fall-2026",
-      "science-prek-fall-2026",
-      "science-prek-protocols-fall-2026",
-      "spark-science-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "science",
-     "level": "K",
-     "subDomain": "life-science",
-     "universeEntry": "u.science.ngss.k-ls1-1",
-     "skillId": "ngss.k-ls1-1",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Matches picture cards of plants and animals to the things they need, such as food, water, and light",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "After watching a class plant or pet over time, points to or tells one thing it needed again and again",
-       "slotsMissing": []
-      },
-      {
-       "index": 2,
-       "text": "Sorts need cards into what plants need and what animals need, showing what both groups share",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "science-k-fall-2026",
-      "science-k2-fall-2026",
-      "science-prek-fall-2026",
-      "science-prek-protocols-fall-2026",
-      "spark-science-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "science",
-     "level": "K",
-     "subDomain": "physical-science",
-     "universeEntry": "u.science.ngss.k-ps3-1",
-     "skillId": "ngss.k-ps3-1",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Touches or measures matched spots in sun and shade and points to, signs, or says which one is warmer",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Sorts picture cards of sunny and shady places by which would feel warmer",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: science-k-fall-2026:no_usable_content; spark-science-k2-starter:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "science-k-fall-2026",
-      "spark-science-k2-starter"
-     ],
-     "boundPackIds": [
-      "science-k-fall-2026",
-      "science-k2-fall-2026",
-      "science-prek-fall-2026",
-      "science-prek-protocols-fall-2026",
-      "spark-science-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "science",
-     "level": "K",
-     "subDomain": "physical-science",
-     "universeEntry": "u.science.ngss.k-ps3-2",
-     "skillId": "ngss.k-ps3-2",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Builds a cover or shade from the given materials that keeps a toy or marked spot cooler than an uncovered one",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Shows by touch, pictures, or a thermometer that the covered spot stayed cooler than the open spot",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: science-k-fall-2026:no_usable_content; spark-science-k2-starter:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "science-k-fall-2026",
-      "spark-science-k2-starter"
-     ],
-     "boundPackIds": [
-      "science-k-fall-2026",
-      "science-k2-fall-2026",
-      "science-prek-fall-2026",
-      "science-prek-protocols-fall-2026",
-      "spark-science-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "science",
-     "level": "K",
-     "subDomain": "science-practices",
-     "universeEntry": "u.science.aivo.science-practices.k.ask-with-question-card",
-     "skillId": "aivo.science.k.ask-with-question-card",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "During exploration of an object or event, asks a question by pointing to a question picture card, signing, or saying it",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Chooses between two question cards, such as 'what is it?' and 'what does it do?', to ask about a new object",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "science-k-fall-2026",
-      "science-k2-fall-2026",
-      "science-prek-fall-2026",
-      "science-prek-protocols-fall-2026",
-      "spark-science-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "science",
-     "level": "K",
-     "subDomain": "science-practices",
-     "universeEntry": "u.science.aivo.science-practices.k.measure-with-cubes",
-     "skillId": "aivo.science.k.measure-with-cubes",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Lines up snap cubes end to end along an object with no big gaps and shows the count with cubes or a number card",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Uses the cube counts to show which of two objects is longer",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "science-k-fall-2026",
-      "science-k2-fall-2026",
-      "science-prek-fall-2026",
-      "science-prek-protocols-fall-2026",
-      "spark-science-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "science",
-     "level": "K",
-     "subDomain": "science-practices",
-     "universeEntry": "u.science.aivo.science-practices.k.point-to-evidence",
-     "skillId": "aivo.science.k.point-to-evidence",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "When asked 'how do you know?', points to the object, picture, or drawing that shows what was observed",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Picks, from two or three choices, the drawing or photo that matches what the group observed",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "science-k-fall-2026",
-      "science-k2-fall-2026",
-      "science-prek-fall-2026",
-      "science-prek-protocols-fall-2026",
-      "spark-science-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "science",
-     "level": "K",
-     "subDomain": "science-practices",
-     "universeEntry": "u.science.aivo.science-practices.k.record-two-features",
-     "skillId": "aivo.science.k.record-two-features",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After looking at an object with a hand lens, draws or places picture labels for two features the object really has",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Points to each recorded feature on the real object when asked to show where it is",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "science-k-fall-2026",
-      "science-k2-fall-2026",
-      "science-prek-fall-2026",
-      "science-prek-protocols-fall-2026",
-      "spark-science-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "science",
      "level": "1",
      "subDomain": "earth-space-science",
      "universeEntry": "u.science.ngss.1-ess1-1",
@@ -5882,6 +5376,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -5915,6 +5410,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -5948,6 +5444,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -5981,6 +5478,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6014,6 +5512,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6050,6 +5549,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6085,6 +5585,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6120,6 +5621,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6155,6 +5657,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6188,6 +5691,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6221,6 +5725,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6254,6 +5759,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6287,6 +5793,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6320,6 +5827,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6353,6 +5861,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6386,6 +5895,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6419,6 +5929,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6452,6 +5963,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6485,6 +5997,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6518,6 +6031,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6554,6 +6068,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": [
@@ -6591,6 +6106,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6626,6 +6142,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6661,6 +6178,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6694,6 +6212,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6727,6 +6246,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6760,6 +6280,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []
@@ -6793,6 +6314,7 @@
       "science-prek-protocols-fall-2026",
       "science-k-fall-2026",
       "science-k2-fall-2026",
+      "science-k-lessons-fall-2026",
       "spark-science-k2-starter"
      ],
      "templates": []

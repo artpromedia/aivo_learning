@@ -26,6 +26,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -129,6 +130,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -236,6 +238,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -340,6 +343,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -445,6 +449,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -549,6 +554,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -653,6 +659,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -760,6 +767,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -866,6 +874,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -970,6 +979,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1076,6 +1086,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1180,6 +1191,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1286,6 +1298,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1392,6 +1405,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1499,6 +1513,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1605,6 +1620,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
@@ -1707,6 +1723,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -1721,10 +1738,17 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
-     "independent_practice"
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
      "math-k-fall-2026",
+     "math-k-lessons-fall-2026",
      "nova-math-k-starter"
     ],
     "draftPhases": [],
@@ -1764,6 +1788,57 @@
       }
      },
      {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.cc.a.1",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     },
+     {
       "packId": "nova-math-k-starter",
       "source": "starter",
       "skillId": "ccss.math.k.cc.a.1",
@@ -1800,10 +1875,8 @@
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-cc-a-2",
@@ -1827,6 +1900,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -1841,11 +1915,17 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
      "guided_practice",
-     "formative_check"
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
      "math-k-fall-2026",
+     "math-k-lessons-fall-2026",
      "nova-math-k-starter"
     ],
     "draftPhases": [],
@@ -1883,6 +1963,57 @@
        "rubric": 0,
        "freeForm": 0,
        "activities": 1
+      }
+     },
+     {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.cc.a.2",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
       }
      },
      {
@@ -1925,10 +2056,8 @@
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-cc-a-3",
@@ -1952,6 +2081,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -1966,11 +2096,17 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
      "guided_practice",
-     "reteach"
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
-     "math-k-fall-2026"
+     "math-k-fall-2026",
+     "math-k-lessons-fall-2026"
     ],
     "draftPhases": [],
     "boundPackLoops": [
@@ -2008,14 +2144,63 @@
        "freeForm": 0,
        "activities": 2
       }
+     },
+     {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.cc.a.3",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-cc-b-4",
@@ -2048,6 +2233,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -2063,10 +2249,16 @@
    "teaching": {
     "reviewedPhasesAnywhere": [
      "instruction",
-     "reteach"
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
      "math-k-fall-2026",
+     "math-k-lessons-fall-2026",
      "nova-math-k-starter"
     ],
     "draftPhases": [],
@@ -2109,6 +2301,57 @@
       }
      },
      {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.cc.b.4",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     },
+     {
       "packId": "nova-math-k-starter",
       "source": "starter",
       "skillId": "ccss.math.k.cc.b.4",
@@ -2144,14 +2387,63 @@
        "freeForm": 0,
        "activities": 2
       }
+     },
+     {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.cc.b.4b",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-cc-b-4a",
@@ -2175,6 +2467,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -2190,10 +2483,16 @@
    "teaching": {
     "reviewedPhasesAnywhere": [
      "instruction",
-     "reteach"
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
      "math-k-fall-2026",
+     "math-k-lessons-fall-2026",
      "nova-math-k-starter"
     ],
     "draftPhases": [],
@@ -2236,6 +2535,57 @@
       }
      },
      {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.cc.b.4",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     },
+     {
       "packId": "nova-math-k-starter",
       "source": "starter",
       "skillId": "ccss.math.k.cc.b.4",
@@ -2275,10 +2625,8 @@
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-cc-b-4b",
@@ -2300,6 +2648,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -2313,16 +2662,76 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.cc.b.4b",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-cc-b-4c",
@@ -2346,6 +2755,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -2359,16 +2769,76 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.cc.b.4c",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-cc-b-5",
@@ -2392,6 +2862,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -2406,13 +2877,17 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
      "guided_practice",
      "independent_practice",
      "formative_check",
+     "reteach",
+     "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
      "math-k-fall-2026",
+     "math-k-lessons-fall-2026",
      "nova-math-k-starter"
     ],
     "draftPhases": [
@@ -2460,6 +2935,57 @@
       }
      },
      {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.cc.b.5",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     },
+     {
       "packId": "nova-math-k-starter",
       "source": "starter",
       "skillId": "ccss.math.k.cc.b.5",
@@ -2499,10 +3025,8 @@
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-cc-c-6",
@@ -2526,6 +3050,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -2540,11 +3065,17 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
      "guided_practice",
-     "independent_practice"
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
      "math-k-fall-2026",
+     "math-k-lessons-fall-2026",
      "nova-math-k-starter"
     ],
     "draftPhases": [],
@@ -2587,6 +3118,57 @@
       }
      },
      {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.cc.c.6",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     },
+     {
       "packId": "nova-math-k-starter",
       "source": "starter",
       "skillId": "ccss.math.k.cc.c.6",
@@ -2625,10 +3207,8 @@
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-cc-c-7",
@@ -2653,6 +3233,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -2667,11 +3248,17 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
      "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
      "math-k-fall-2026",
+     "math-k-lessons-fall-2026",
      "nova-math-k-starter"
     ],
     "draftPhases": [],
@@ -2711,6 +3298,57 @@
       }
      },
      {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.cc.c.7",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     },
+     {
       "packId": "nova-math-k-starter",
       "source": "starter",
       "skillId": "ccss.math.k.cc.c.7",
@@ -2747,10 +3385,8 @@
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-g-a-1",
@@ -2772,6 +3408,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -2786,11 +3423,17 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
      "formative_check",
-     "transfer"
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
      "math-k-fall-2026",
+     "math-k-lessons-fall-2026",
      "nova-math-k-starter"
     ],
     "draftPhases": [
@@ -2838,6 +3481,57 @@
       }
      },
      {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.g.a.1",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     },
+     {
       "packId": "nova-math-k-starter",
       "source": "starter",
       "skillId": "ccss.math.k.g.a.1",
@@ -2875,10 +3569,8 @@
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-g-a-2",
@@ -2900,6 +3592,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -2913,16 +3606,76 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.g.a.2",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-g-a-3",
@@ -2946,6 +3699,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -2959,16 +3713,76 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.g.a.3",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-g-b-4",
@@ -2992,6 +3806,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -3006,10 +3821,17 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
-     "instruction"
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
-     "math-k-fall-2026"
+     "math-k-fall-2026",
+     "math-k-lessons-fall-2026"
     ],
     "draftPhases": [],
     "boundPackLoops": [
@@ -3048,14 +3870,63 @@
        "freeForm": 0,
        "activities": 1
       }
+     },
+     {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.g.b.4",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-g-b-5",
@@ -3079,6 +3950,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -3092,16 +3964,76 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.g.b.5",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-g-b-6",
@@ -3125,6 +4057,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -3139,10 +4072,17 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
      "math-k-fall-2026",
+     "math-k-lessons-fall-2026",
      "nova-math-k-starter"
     ],
     "draftPhases": [],
@@ -3183,6 +4123,57 @@
       }
      },
      {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.g.b.6",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     },
+     {
       "packId": "nova-math-k-starter",
       "source": "starter",
       "skillId": "ccss.math.k.g.b.6",
@@ -3220,10 +4211,8 @@
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-md-a-1",
@@ -3245,6 +4234,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -3259,14 +4249,71 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
      "guided_practice",
-     "transfer"
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
+     "math-k-lessons-fall-2026",
      "nova-math-k-starter"
     ],
     "draftPhases": [],
     "boundPackLoops": [
+     {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.md.a.1",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     },
      {
       "packId": "nova-math-k-starter",
       "source": "starter",
@@ -3308,10 +4355,8 @@
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: nova-math-k-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-md-a-2",
@@ -3333,6 +4378,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -3346,16 +4392,76 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.md.a.2",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-md-b-3",
@@ -3380,6 +4486,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -3394,10 +4501,17 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
-     "independent_practice"
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
      "math-k-fall-2026",
+     "math-k-lessons-fall-2026",
      "nova-math-k-starter"
     ],
     "draftPhases": [],
@@ -3439,6 +4553,57 @@
       }
      },
      {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.md.b.3",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     },
+     {
       "packId": "nova-math-k-starter",
       "source": "starter",
       "skillId": "ccss.math.k.md.b.3",
@@ -3476,10 +4641,8 @@
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-oa-a-1",
@@ -3503,6 +4666,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -3517,10 +4681,17 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
-     "independent_practice"
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
      "math-k-fall-2026",
+     "math-k-lessons-fall-2026",
      "nova-math-k-starter"
     ],
     "draftPhases": [],
@@ -3560,6 +4731,57 @@
       }
      },
      {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.oa.a.1",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     },
+     {
       "packId": "nova-math-k-starter",
       "source": "starter",
       "skillId": "ccss.math.k.oa.a.1",
@@ -3596,10 +4818,8 @@
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-oa-a-2",
@@ -3623,6 +4843,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -3637,11 +4858,17 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
      "independent_practice",
-     "transfer"
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
      "math-k-fall-2026",
+     "math-k-lessons-fall-2026",
      "nova-math-k-starter"
     ],
     "draftPhases": [],
@@ -3679,6 +4906,57 @@
        "rubric": 0,
        "freeForm": 0,
        "activities": 1
+      }
+     },
+     {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.oa.a.2",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
       }
      },
      {
@@ -3720,10 +4998,8 @@
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-oa-a-3",
@@ -3747,6 +5023,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -3760,16 +5037,76 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.oa.a.3",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-oa-a-4",
@@ -3793,6 +5130,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -3806,16 +5144,76 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "math-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.oa.a.4",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.k-oa-a-5",
@@ -3841,6 +5239,7 @@
    ],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -3927,6 +5326,7 @@
    "templates": [],
    "boundPackIds": [
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-1-fall-2026",
@@ -3942,13 +5342,70 @@
    "teaching": {
     "reviewedPhasesAnywhere": [
      "instruction",
-     "reteach"
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
+     "math-k-lessons-fall-2026",
      "nova-math-k-starter"
     ],
     "draftPhases": [],
     "boundPackLoops": [
+     {
+      "packId": "math-k-lessons-fall-2026",
+      "source": "default:math-k-lessons-fall-2026",
+      "skillId": "ccss.math.k.nbt.a.1",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     },
      {
       "packId": "nova-math-k-starter",
       "source": "starter",
@@ -3988,10 +5445,8 @@
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: nova-math-k-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.1-g-a-1",
@@ -4019,6 +5474,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -4063,6 +5519,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -4152,6 +5609,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -4198,6 +5656,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -4244,6 +5703,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -4288,6 +5748,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -4379,6 +5840,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -4423,6 +5885,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -4526,6 +5989,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -4572,6 +6036,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -4618,6 +6083,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -4664,6 +6130,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -4711,6 +6178,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -4757,6 +6225,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -4804,6 +6273,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -4850,6 +6320,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -4894,6 +6365,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -4989,6 +6461,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -5086,6 +6559,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -5132,6 +6606,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -5179,6 +6654,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -5236,6 +6712,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -5327,6 +6804,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -5373,6 +6851,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-2-fall-2026",
     "nova-math-k-starter"
    ],
@@ -5428,6 +6907,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -5526,6 +7006,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -5572,6 +7053,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -5627,6 +7109,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -5718,6 +7201,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -5764,6 +7248,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -5810,6 +7295,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -5857,6 +7343,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -5904,6 +7391,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -5950,6 +7438,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -5997,6 +7486,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -6043,6 +7533,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -6090,6 +7581,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -6137,6 +7629,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -6183,6 +7676,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -6278,6 +7772,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -6324,6 +7819,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -6370,6 +7866,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -6465,6 +7962,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -6511,6 +8009,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -6558,6 +8057,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -6604,6 +8104,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -6651,6 +8152,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -6697,6 +8199,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -6790,6 +8293,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -6837,6 +8341,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -6884,6 +8389,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],
@@ -6930,6 +8436,7 @@
     "math-prek-fall-2026",
     "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
+    "math-k-lessons-fall-2026",
     "math-1-fall-2026",
     "nova-math-k-starter"
    ],

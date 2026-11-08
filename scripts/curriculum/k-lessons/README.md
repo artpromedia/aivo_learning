@@ -64,6 +64,13 @@ export const lessons = {
   (`correct` is its index). Distractors are plausible, not silly. `sort.pairs` has 3–4 pairs
   with distinct lefts; two lefts may share a right-hand answer (a category), but the rights must
   name at least two different answers.
+- **Distractors belong to their prompt.** No two keyed tasks anywhere in the subject may share the
+  same set of wrong answers (the content-pack validator rejects identical distractor sets as
+  template clones); write wrong answers that fit each task's own scenario.
+- **Independent tasks elicit the answer.** The prompt of `practice`, `transfer` and `show` must not
+  print a sentence-length correct choice (three words or more) word for word.
+- **Every prompt is its own.** Within a lesson no two activities may share a prompt (the guided task
+  and the practice task must be different scenarios, not the same sentence).
 - **No speed.** Never "as fast as you can", "beat the timer", "within N seconds". Difficulty
   comes from set size, contrast, a new setting or less support — never from time.
 - **No placeholders.** No TODO, TBD, lorem, "[insert", "sample item", "example item".

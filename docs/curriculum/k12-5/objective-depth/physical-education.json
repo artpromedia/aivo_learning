@@ -27,6 +27,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -133,6 +134,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -237,6 +239,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -342,6 +345,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -448,6 +452,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -554,6 +559,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -660,6 +666,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -766,6 +773,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -872,6 +880,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -974,6 +983,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "pe-health-prek-fall-2026",
     "pe-health-prek-protocols-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -985,16 +995,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-k-lessons-fall-2026",
+      "source": "default:pe-health-k-lessons-fall-2026",
+      "skillId": "aivo.physical-education.k.feel-fast-heartbeat",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.fitness.k.stay-active-song",
@@ -1019,6 +1090,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "pe-health-prek-fall-2026",
     "pe-health-prek-protocols-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1030,16 +1102,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-k-lessons-fall-2026",
+      "source": "default:pe-health-k-lessons-fall-2026",
+      "skillId": "aivo.physical-education.k.stay-active-song",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.mental-emotional-health.k.belly-breaths-cue",
@@ -1062,6 +1195,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "pe-health-prek-fall-2026",
     "pe-health-prek-protocols-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1073,16 +1207,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-k-lessons-fall-2026",
+      "source": "default:pe-health-k-lessons-fall-2026",
+      "skillId": "aivo.physical-education.k.belly-breaths-cue",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.mental-emotional-health.k.point-feeling-body",
@@ -1105,6 +1300,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "pe-health-prek-fall-2026",
     "pe-health-prek-protocols-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1116,16 +1312,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-k-lessons-fall-2026",
+      "source": "default:pe-health-k-lessons-fall-2026",
+      "skillId": "aivo.physical-education.k.point-feeling-body",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.motor-skills.k.stop-start-signal",
@@ -1148,6 +1405,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "pe-health-prek-fall-2026",
     "pe-health-prek-protocols-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1159,16 +1417,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-k-lessons-fall-2026",
+      "source": "default:pe-health-k-lessons-fall-2026",
+      "skillId": "aivo.physical-education.k.stop-start-signal",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.motor-skills.k.toss-beanbag-underhand",
@@ -1193,6 +1512,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "pe-health-prek-fall-2026",
     "pe-health-prek-protocols-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1204,16 +1524,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-k-lessons-fall-2026",
+      "source": "default:pe-health-k-lessons-fall-2026",
+      "skillId": "aivo.physical-education.k.toss-beanbag-underhand",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.motor-skills.k.trap-large-ball",
@@ -1238,6 +1619,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "pe-health-prek-fall-2026",
     "pe-health-prek-protocols-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1249,16 +1631,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-k-lessons-fall-2026",
+      "source": "default:pe-health-k-lessons-fall-2026",
+      "skillId": "aivo.physical-education.k.trap-large-ball",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.movement-concepts.k.high-middle-low",
@@ -1281,6 +1724,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "pe-health-prek-fall-2026",
     "pe-health-prek-protocols-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1292,16 +1736,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-k-lessons-fall-2026",
+      "source": "default:pe-health-k-lessons-fall-2026",
+      "skillId": "aivo.physical-education.k.high-middle-low",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.movement-concepts.k.travel-three-directions",
@@ -1326,6 +1831,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "pe-health-prek-fall-2026",
     "pe-health-prek-protocols-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1337,16 +1843,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-k-lessons-fall-2026",
+      "source": "default:pe-health-k-lessons-fall-2026",
+      "skillId": "aivo.physical-education.k.travel-three-directions",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.nutrition.k.choose-water-play",
@@ -1369,6 +1936,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "pe-health-prek-fall-2026",
     "pe-health-prek-protocols-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1380,16 +1948,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-k-lessons-fall-2026",
+      "source": "default:pe-health-k-lessons-fall-2026",
+      "skillId": "aivo.physical-education.k.choose-water-play",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.nutrition.k.sort-food-groups",
@@ -1412,6 +2041,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "pe-health-prek-fall-2026",
     "pe-health-prek-protocols-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1423,16 +2053,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-k-lessons-fall-2026",
+      "source": "default:pe-health-k-lessons-fall-2026",
+      "skillId": "aivo.physical-education.k.sort-food-groups",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.personal-social-responsibility.k.follow-picture-rules",
@@ -1455,6 +2146,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "pe-health-prek-fall-2026",
     "pe-health-prek-protocols-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1466,16 +2158,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-k-lessons-fall-2026",
+      "source": "default:pe-health-k-lessons-fall-2026",
+      "skillId": "aivo.physical-education.k.follow-picture-rules",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.personal-social-responsibility.k.return-equipment-spot",
@@ -1500,6 +2253,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "pe-health-prek-fall-2026",
     "pe-health-prek-protocols-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1511,16 +2265,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-k-lessons-fall-2026",
+      "source": "default:pe-health-k-lessons-fall-2026",
+      "skillId": "aivo.physical-education.k.return-equipment-spot",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.personal-social-responsibility.k.wait-for-turn",
@@ -1545,6 +2360,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "pe-health-prek-fall-2026",
     "pe-health-prek-protocols-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1556,16 +2372,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-k-lessons-fall-2026",
+      "source": "default:pe-health-k-lessons-fall-2026",
+      "skillId": "aivo.physical-education.k.wait-for-turn",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.safety.k.buckle-helmet-first",
@@ -1588,6 +2465,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "pe-health-prek-fall-2026",
     "pe-health-prek-protocols-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1599,16 +2477,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-k-lessons-fall-2026",
+      "source": "default:pe-health-k-lessons-fall-2026",
+      "skillId": "aivo.physical-education.k.buckle-helmet-first",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.safety.k.follow-playground-pictures",
@@ -1631,6 +2570,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "pe-health-prek-fall-2026",
     "pe-health-prek-protocols-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1642,16 +2582,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-k-lessons-fall-2026",
+      "source": "default:pe-health-k-lessons-fall-2026",
+      "skillId": "aivo.physical-education.k.follow-playground-pictures",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.fitness.1.mark-body-signals",
@@ -1678,6 +2679,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -1723,6 +2725,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -1768,6 +2771,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -1813,6 +2817,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -1858,6 +2863,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -1903,6 +2909,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -1948,6 +2955,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -1993,6 +3001,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2038,6 +3047,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2083,6 +3093,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2128,6 +3139,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2173,6 +3185,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2218,6 +3231,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2263,6 +3277,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2308,6 +3323,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2353,6 +3369,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2398,6 +3415,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2443,6 +3461,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2488,6 +3507,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2533,6 +3553,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2578,6 +3599,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2623,6 +3645,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2668,6 +3691,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2714,6 +3738,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2759,6 +3784,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2804,6 +3830,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2849,6 +3876,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2894,6 +3922,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2939,6 +3968,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2984,6 +4014,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3029,6 +4060,7 @@
     "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-k-lessons-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": false,

@@ -42,6 +42,8 @@ export const worldLanguagesTutor: TutorDefinition = defineTutor({
     // the in-group fallback and are never relabelled as PreK.
     "world-languages-prek-fall-2026", "world-languages-prek-protocols-fall-2026",
     "world-languages-k-fall-2026",
+    // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
+    "world-languages-k-lessons-fall-2026",
     "world-languages-novice-low-fall-2026",
     "world-languages-3-5-fall-2026",
     "world-languages-9-12-fall-2026",

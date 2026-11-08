@@ -29,6 +29,8 @@ export const creativeArtsTutor: TutorDefinition = defineTutor({
   gradeBands: ["PRE_K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
   functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   skillGraphRefs: [
+    // K12-6: the reviewed K-8 graph the kindergarten skill lessons teach.
+    "k12w2-art-k-8",
     // K12-5 PreK repair graph(s), owner-approved 2026-11-08.
     "k12w5-prek-art",
     "prek-creative-arts-foundations",
@@ -42,6 +44,8 @@ export const creativeArtsTutor: TutorDefinition = defineTutor({
     "creative-arts-prek-fall-2026", "creative-arts-prek-protocols-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
+    // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
+    "creative-arts-k-lessons-fall-2026",
     "creative-arts-3-5-fall-2026",
     "creative-arts-6-8-fall-2026",
     "creative-arts-9-12-fall-2026",

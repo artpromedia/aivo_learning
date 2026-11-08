@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-08T13:01:21.284Z",
+  "generatedAt": "2026-11-08T13:54:27.130Z",
   "baseline": "0d6c415fefcb36e942820a3bead9b417a45dda72",
   "layer": "tutor-svc runtime content binding only: coverageMatrix status + the seeded/starter pack the band-tier resolver (exact -> band group -> starter) serves. Not item-bank, scoring, renderer or qualification coverage.",
   "rows": [
@@ -274,7 +274,7 @@
       "servingPackId": "ela-2-fall-2026@2.0.0",
       "servingPackBand": "2",
       "servingPackSubject": "ela",
-      "activities": 21,
+      "activities": 23,
       "agentPedagogyPack": true
     },
     {

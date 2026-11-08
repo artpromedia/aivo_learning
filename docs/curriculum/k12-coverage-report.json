@@ -4,7 +4,7 @@
   "itemCoverageSource": "v3 reviewed bank (reviewer owner-attested:2026-11-06), using exact skill IDs, evidence indices, and difficulty slots; PRE_K skills from the reviewed PreK observation bank (reviewer owner-approved:2026-11-08, 618 protocols). Bank coverage does not qualify items for serving: import, calibration and runtime delivery are separate decisions.",
   "totals": {
     "entries": 4452,
-    "complete": 337,
+    "complete": 663,
     "approvedExclusions": 0,
     "proposedExclusions": 0,
     "descriptorPending": 0,
@@ -12,74 +12,74 @@
       "catalogue": 4452,
       "skill": 4428,
       "prerequisites": 4428,
-      "instruction": 337,
+      "instruction": 663,
       "items": 4428,
-      "renderer": 337,
-      "scoring": 337,
+      "renderer": 663,
+      "scoring": 663,
       "reviewed": 4428,
-      "runtime": 337,
+      "runtime": 663,
       "quality": 4452
     },
     "instruction": {
       "template": 14,
-      "pack_bound": 315,
+      "pack_bound": 641,
       "template_and_pack": 8,
-      "none": 4115,
+      "none": 3789,
       "prekFallbackOnly": 0
     },
     "objectiveDepth": {
-      "complete": 323,
+      "complete": 649,
       "loop_bound": 0,
-      "partial_loop": 168,
-      "mapping_only": 3937,
+      "partial_loop": 142,
+      "mapping_only": 3637,
       "full_gap": 0
     }
   },
   "bySubject": {
     "art": {
-      "complete": 12,
+      "complete": 26,
       "total": 235,
       "excluded": 0,
       "layers": {
         "catalogue": 235,
         "skill": 235,
         "prerequisites": 235,
-        "instruction": 12,
+        "instruction": 26,
         "items": 235,
-        "renderer": 12,
-        "scoring": 12,
+        "renderer": 26,
+        "scoring": 26,
         "reviewed": 235,
-        "runtime": 12,
+        "runtime": 26,
         "quality": 235
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 12,
+        "pack_bound": 26,
         "template_and_pack": 0,
-        "none": 223
+        "none": 209
       }
     },
     "coding": {
-      "complete": 21,
+      "complete": 31,
       "total": 132,
       "excluded": 0,
       "layers": {
         "catalogue": 132,
         "skill": 132,
         "prerequisites": 132,
-        "instruction": 21,
+        "instruction": 31,
         "items": 132,
-        "renderer": 21,
-        "scoring": 21,
+        "renderer": 31,
+        "scoring": 31,
         "reviewed": 132,
-        "runtime": 21,
+        "runtime": 31,
         "quality": 132
       },
       "instruction": {
         "template": 1,
-        "pack_bound": 18,
+        "pack_bound": 28,
         "template_and_pack": 2,
-        "none": 111
+        "none": 101
       }
     },
     "engineering": {
@@ -106,302 +106,302 @@
       }
     },
     "executive-function": {
-      "complete": 25,
+      "complete": 39,
       "total": 196,
       "excluded": 0,
       "layers": {
         "catalogue": 196,
         "skill": 196,
         "prerequisites": 196,
-        "instruction": 25,
+        "instruction": 39,
         "items": 196,
-        "renderer": 25,
-        "scoring": 25,
+        "renderer": 39,
+        "scoring": 39,
         "reviewed": 196,
-        "runtime": 25,
+        "runtime": 39,
         "quality": 196
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 25,
+        "pack_bound": 39,
         "template_and_pack": 0,
-        "none": 171
+        "none": 157
       }
     },
     "geography": {
-      "complete": 23,
+      "complete": 41,
       "total": 252,
       "excluded": 0,
       "layers": {
         "catalogue": 252,
         "skill": 252,
         "prerequisites": 252,
-        "instruction": 23,
+        "instruction": 41,
         "items": 252,
-        "renderer": 23,
-        "scoring": 23,
+        "renderer": 41,
+        "scoring": 41,
         "reviewed": 252,
-        "runtime": 23,
+        "runtime": 41,
         "quality": 252
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 23,
+        "pack_bound": 41,
         "template_and_pack": 0,
-        "none": 229
+        "none": 211
       }
     },
     "life": {
-      "complete": 16,
+      "complete": 35,
       "total": 316,
       "excluded": 0,
       "layers": {
         "catalogue": 316,
         "skill": 292,
         "prerequisites": 292,
-        "instruction": 16,
+        "instruction": 35,
         "items": 292,
-        "renderer": 16,
-        "scoring": 16,
+        "renderer": 35,
+        "scoring": 35,
         "reviewed": 292,
-        "runtime": 16,
+        "runtime": 35,
         "quality": 316
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 16,
+        "pack_bound": 35,
         "template_and_pack": 0,
-        "none": 300
+        "none": 281
       }
     },
     "math": {
-      "complete": 43,
+      "complete": 67,
       "total": 549,
       "excluded": 0,
       "layers": {
         "catalogue": 549,
         "skill": 549,
         "prerequisites": 549,
-        "instruction": 43,
+        "instruction": 67,
         "items": 549,
-        "renderer": 43,
-        "scoring": 43,
+        "renderer": 67,
+        "scoring": 67,
         "reviewed": 549,
-        "runtime": 43,
+        "runtime": 67,
         "quality": 549
       },
       "instruction": {
         "template": 6,
-        "pack_bound": 37,
+        "pack_bound": 61,
         "template_and_pack": 0,
-        "none": 506
+        "none": 482
       }
     },
     "music": {
-      "complete": 19,
+      "complete": 35,
       "total": 234,
       "excluded": 0,
       "layers": {
         "catalogue": 234,
         "skill": 234,
         "prerequisites": 234,
-        "instruction": 19,
+        "instruction": 35,
         "items": 234,
-        "renderer": 19,
-        "scoring": 19,
+        "renderer": 35,
+        "scoring": 35,
         "reviewed": 234,
-        "runtime": 19,
+        "runtime": 35,
         "quality": 234
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 19,
+        "pack_bound": 35,
         "template_and_pack": 0,
-        "none": 215
+        "none": 199
       }
     },
     "physical-education": {
-      "complete": 14,
+      "complete": 30,
       "total": 208,
       "excluded": 0,
       "layers": {
         "catalogue": 208,
         "skill": 208,
         "prerequisites": 208,
-        "instruction": 14,
+        "instruction": 30,
         "items": 208,
-        "renderer": 14,
-        "scoring": 14,
+        "renderer": 30,
+        "scoring": 30,
         "reviewed": 208,
-        "runtime": 14,
+        "runtime": 30,
         "quality": 208
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 14,
+        "pack_bound": 30,
         "template_and_pack": 0,
-        "none": 194
+        "none": 178
       }
     },
     "reading": {
-      "complete": 32,
+      "complete": 76,
       "total": 397,
       "excluded": 0,
       "layers": {
         "catalogue": 397,
         "skill": 397,
         "prerequisites": 397,
-        "instruction": 32,
+        "instruction": 76,
         "items": 397,
-        "renderer": 32,
-        "scoring": 32,
+        "renderer": 76,
+        "scoring": 76,
         "reviewed": 397,
-        "runtime": 32,
+        "runtime": 76,
         "quality": 397
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 31,
+        "pack_bound": 75,
         "template_and_pack": 1,
-        "none": 365
+        "none": 321
       }
     },
     "science": {
-      "complete": 25,
+      "complete": 40,
       "total": 257,
       "excluded": 0,
       "layers": {
         "catalogue": 257,
         "skill": 257,
         "prerequisites": 257,
-        "instruction": 25,
+        "instruction": 40,
         "items": 257,
-        "renderer": 25,
-        "scoring": 25,
+        "renderer": 40,
+        "scoring": 40,
         "reviewed": 257,
-        "runtime": 25,
+        "runtime": 40,
         "quality": 257
       },
       "instruction": {
         "template": 1,
-        "pack_bound": 21,
+        "pack_bound": 36,
         "template_and_pack": 3,
-        "none": 232
+        "none": 217
       }
     },
     "social": {
-      "complete": 21,
+      "complete": 31,
       "total": 210,
       "excluded": 0,
       "layers": {
         "catalogue": 210,
         "skill": 210,
         "prerequisites": 210,
-        "instruction": 21,
+        "instruction": 31,
         "items": 210,
-        "renderer": 21,
-        "scoring": 21,
+        "renderer": 31,
+        "scoring": 31,
         "reviewed": 210,
-        "runtime": 21,
+        "runtime": 31,
         "quality": 210
       },
       "instruction": {
         "template": 2,
-        "pack_bound": 18,
+        "pack_bound": 28,
         "template_and_pack": 1,
-        "none": 189
+        "none": 179
       }
     },
     "social-studies": {
-      "complete": 16,
+      "complete": 91,
       "total": 483,
       "excluded": 0,
       "layers": {
         "catalogue": 483,
         "skill": 483,
         "prerequisites": 483,
-        "instruction": 16,
+        "instruction": 91,
         "items": 483,
-        "renderer": 16,
-        "scoring": 16,
+        "renderer": 91,
+        "scoring": 91,
         "reviewed": 483,
-        "runtime": 16,
+        "runtime": 91,
         "quality": 483
       },
       "instruction": {
         "template": 1,
-        "pack_bound": 15,
+        "pack_bound": 90,
         "template_and_pack": 0,
-        "none": 467
+        "none": 392
       }
     },
     "speech": {
-      "complete": 21,
+      "complete": 41,
       "total": 250,
       "excluded": 0,
       "layers": {
         "catalogue": 250,
         "skill": 250,
         "prerequisites": 250,
-        "instruction": 21,
+        "instruction": 41,
         "items": 250,
-        "renderer": 21,
-        "scoring": 21,
+        "renderer": 41,
+        "scoring": 41,
         "reviewed": 250,
-        "runtime": 21,
+        "runtime": 41,
         "quality": 250
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 21,
+        "pack_bound": 41,
         "template_and_pack": 0,
-        "none": 229
+        "none": 209
       }
     },
     "world-languages": {
-      "complete": 10,
+      "complete": 20,
       "total": 209,
       "excluded": 0,
       "layers": {
         "catalogue": 209,
         "skill": 209,
         "prerequisites": 209,
-        "instruction": 10,
+        "instruction": 20,
         "items": 209,
-        "renderer": 10,
-        "scoring": 10,
+        "renderer": 20,
+        "scoring": 20,
         "reviewed": 209,
-        "runtime": 10,
+        "runtime": 20,
         "quality": 209
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 10,
+        "pack_bound": 20,
         "template_and_pack": 0,
-        "none": 199
+        "none": 189
       }
     },
     "writing": {
-      "complete": 18,
+      "complete": 39,
       "total": 408,
       "excluded": 0,
       "layers": {
         "catalogue": 408,
         "skill": 408,
         "prerequisites": 408,
-        "instruction": 18,
+        "instruction": 39,
         "items": 408,
-        "renderer": 18,
-        "scoring": 18,
+        "renderer": 39,
+        "scoring": 39,
         "reviewed": 408,
-        "runtime": 18,
+        "runtime": 39,
         "quality": 408
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 18,
+        "pack_bound": 39,
         "template_and_pack": 0,
-        "none": 390
+        "none": 369
       }
     }
   },
@@ -683,26 +683,26 @@
       }
     },
     "art|K": {
-      "complete": 0,
+      "complete": 14,
       "total": 14,
       "excluded": 0,
       "layers": {
         "catalogue": 14,
         "skill": 14,
         "prerequisites": 14,
-        "instruction": 0,
+        "instruction": 14,
         "items": 14,
-        "renderer": 0,
-        "scoring": 0,
+        "renderer": 14,
+        "scoring": 14,
         "reviewed": 14,
-        "runtime": 0,
+        "runtime": 14,
         "quality": 14
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 0,
+        "pack_bound": 14,
         "template_and_pack": 0,
-        "none": 14
+        "none": 0
       }
     },
     "art|PreK": {
@@ -821,26 +821,26 @@
       }
     },
     "coding|K": {
-      "complete": 3,
+      "complete": 13,
       "total": 18,
       "excluded": 0,
       "layers": {
         "catalogue": 18,
         "skill": 18,
         "prerequisites": 18,
-        "instruction": 3,
+        "instruction": 13,
         "items": 18,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 13,
+        "scoring": 13,
         "reviewed": 18,
-        "runtime": 3,
+        "runtime": 13,
         "quality": 18
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 1,
+        "pack_bound": 11,
         "template_and_pack": 2,
-        "none": 15
+        "none": 5
       }
     },
     "coding|PreK": {
@@ -1465,26 +1465,26 @@
       }
     },
     "executive-function|K": {
-      "complete": 0,
+      "complete": 14,
       "total": 14,
       "excluded": 0,
       "layers": {
         "catalogue": 14,
         "skill": 14,
         "prerequisites": 14,
-        "instruction": 0,
+        "instruction": 14,
         "items": 14,
-        "renderer": 0,
-        "scoring": 0,
+        "renderer": 14,
+        "scoring": 14,
         "reviewed": 14,
-        "runtime": 0,
+        "runtime": 14,
         "quality": 14
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 0,
+        "pack_bound": 14,
         "template_and_pack": 0,
-        "none": 14
+        "none": 0
       }
     },
     "executive-function|PreK": {
@@ -1787,26 +1787,26 @@
       }
     },
     "geography|K": {
-      "complete": 0,
+      "complete": 18,
       "total": 18,
       "excluded": 0,
       "layers": {
         "catalogue": 18,
         "skill": 18,
         "prerequisites": 18,
-        "instruction": 0,
+        "instruction": 18,
         "items": 18,
-        "renderer": 0,
-        "scoring": 0,
+        "renderer": 18,
+        "scoring": 18,
         "reviewed": 18,
-        "runtime": 0,
+        "runtime": 18,
         "quality": 18
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 0,
+        "pack_bound": 18,
         "template_and_pack": 0,
-        "none": 18
+        "none": 0
       }
     },
     "geography|PreK": {
@@ -2132,26 +2132,26 @@
       }
     },
     "life|K": {
-      "complete": 0,
+      "complete": 19,
       "total": 19,
       "excluded": 0,
       "layers": {
         "catalogue": 19,
         "skill": 19,
         "prerequisites": 19,
-        "instruction": 0,
+        "instruction": 19,
         "items": 19,
-        "renderer": 0,
-        "scoring": 0,
+        "renderer": 19,
+        "scoring": 19,
         "reviewed": 19,
-        "runtime": 0,
+        "runtime": 19,
         "quality": 19
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 0,
+        "pack_bound": 19,
         "template_and_pack": 0,
-        "none": 19
+        "none": 0
       }
     },
     "life|PreK": {
@@ -2431,26 +2431,26 @@
       }
     },
     "math|K": {
-      "complete": 1,
+      "complete": 25,
       "total": 25,
       "excluded": 0,
       "layers": {
         "catalogue": 25,
         "skill": 25,
         "prerequisites": 25,
-        "instruction": 1,
+        "instruction": 25,
         "items": 25,
-        "renderer": 1,
-        "scoring": 1,
+        "renderer": 25,
+        "scoring": 25,
         "reviewed": 25,
-        "runtime": 1,
+        "runtime": 25,
         "quality": 25
       },
       "instruction": {
         "template": 1,
-        "pack_bound": 0,
+        "pack_bound": 24,
         "template_and_pack": 0,
-        "none": 24
+        "none": 0
       }
     },
     "math|PreK": {
@@ -2753,26 +2753,26 @@
       }
     },
     "music|K": {
-      "complete": 0,
+      "complete": 16,
       "total": 16,
       "excluded": 0,
       "layers": {
         "catalogue": 16,
         "skill": 16,
         "prerequisites": 16,
-        "instruction": 0,
+        "instruction": 16,
         "items": 16,
-        "renderer": 0,
-        "scoring": 0,
+        "renderer": 16,
+        "scoring": 16,
         "reviewed": 16,
-        "runtime": 0,
+        "runtime": 16,
         "quality": 16
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 0,
+        "pack_bound": 16,
         "template_and_pack": 0,
-        "none": 16
+        "none": 0
       }
     },
     "music|PreK": {
@@ -3075,26 +3075,26 @@
       }
     },
     "physical-education|K": {
-      "complete": 0,
+      "complete": 16,
       "total": 16,
       "excluded": 0,
       "layers": {
         "catalogue": 16,
         "skill": 16,
         "prerequisites": 16,
-        "instruction": 0,
+        "instruction": 16,
         "items": 16,
-        "renderer": 0,
-        "scoring": 0,
+        "renderer": 16,
+        "scoring": 16,
         "reviewed": 16,
-        "runtime": 0,
+        "runtime": 16,
         "quality": 16
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 0,
+        "pack_bound": 16,
         "template_and_pack": 0,
-        "none": 16
+        "none": 0
       }
     },
     "physical-education|PreK": {
@@ -3351,26 +3351,26 @@
       }
     },
     "reading|K": {
-      "complete": 1,
+      "complete": 45,
       "total": 45,
       "excluded": 0,
       "layers": {
         "catalogue": 45,
         "skill": 45,
         "prerequisites": 45,
-        "instruction": 1,
+        "instruction": 45,
         "items": 45,
-        "renderer": 1,
-        "scoring": 1,
+        "renderer": 45,
+        "scoring": 45,
         "reviewed": 45,
-        "runtime": 1,
+        "runtime": 45,
         "quality": 45
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 0,
+        "pack_bound": 44,
         "template_and_pack": 1,
-        "none": 44
+        "none": 0
       }
     },
     "reading|PreK": {
@@ -3604,26 +3604,26 @@
       }
     },
     "science|K": {
-      "complete": 2,
+      "complete": 17,
       "total": 17,
       "excluded": 0,
       "layers": {
         "catalogue": 17,
         "skill": 17,
         "prerequisites": 17,
-        "instruction": 2,
+        "instruction": 17,
         "items": 17,
-        "renderer": 2,
-        "scoring": 2,
+        "renderer": 17,
+        "scoring": 17,
         "reviewed": 17,
-        "runtime": 2,
+        "runtime": 17,
         "quality": 17
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 0,
+        "pack_bound": 15,
         "template_and_pack": 2,
-        "none": 15
+        "none": 0
       }
     },
     "science|PreK": {
@@ -3926,26 +3926,26 @@
       }
     },
     "social-studies|K": {
-      "complete": 0,
+      "complete": 75,
       "total": 80,
       "excluded": 0,
       "layers": {
         "catalogue": 80,
         "skill": 80,
         "prerequisites": 80,
-        "instruction": 0,
+        "instruction": 75,
         "items": 80,
-        "renderer": 0,
-        "scoring": 0,
+        "renderer": 75,
+        "scoring": 75,
         "reviewed": 80,
-        "runtime": 0,
+        "runtime": 75,
         "quality": 80
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 0,
+        "pack_bound": 75,
         "template_and_pack": 0,
-        "none": 80
+        "none": 5
       }
     },
     "social-studies|PreK": {
@@ -4248,26 +4248,26 @@
       }
     },
     "social|K": {
-      "complete": 5,
+      "complete": 15,
       "total": 15,
       "excluded": 0,
       "layers": {
         "catalogue": 15,
         "skill": 15,
         "prerequisites": 15,
-        "instruction": 5,
+        "instruction": 15,
         "items": 15,
-        "renderer": 5,
-        "scoring": 5,
+        "renderer": 15,
+        "scoring": 15,
         "reviewed": 15,
-        "runtime": 5,
+        "runtime": 15,
         "quality": 15
       },
       "instruction": {
         "template": 1,
-        "pack_bound": 3,
+        "pack_bound": 13,
         "template_and_pack": 1,
-        "none": 10
+        "none": 0
       }
     },
     "social|PreK": {
@@ -4570,26 +4570,26 @@
       }
     },
     "speech|K": {
-      "complete": 0,
+      "complete": 20,
       "total": 20,
       "excluded": 0,
       "layers": {
         "catalogue": 20,
         "skill": 20,
         "prerequisites": 20,
-        "instruction": 0,
+        "instruction": 20,
         "items": 20,
-        "renderer": 0,
-        "scoring": 0,
+        "renderer": 20,
+        "scoring": 20,
         "reviewed": 20,
-        "runtime": 0,
+        "runtime": 20,
         "quality": 20
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 0,
+        "pack_bound": 20,
         "template_and_pack": 0,
-        "none": 20
+        "none": 0
       }
     },
     "speech|PreK": {
@@ -4892,26 +4892,26 @@
       }
     },
     "world-languages|K": {
-      "complete": 0,
+      "complete": 10,
       "total": 10,
       "excluded": 0,
       "layers": {
         "catalogue": 10,
         "skill": 10,
         "prerequisites": 10,
-        "instruction": 0,
+        "instruction": 10,
         "items": 10,
-        "renderer": 0,
-        "scoring": 0,
+        "renderer": 10,
+        "scoring": 10,
         "reviewed": 10,
-        "runtime": 0,
+        "runtime": 10,
         "quality": 10
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 0,
+        "pack_bound": 10,
         "template_and_pack": 0,
-        "none": 10
+        "none": 0
       }
     },
     "world-languages|PreK": {
@@ -5168,26 +5168,26 @@
       }
     },
     "writing|K": {
-      "complete": 2,
+      "complete": 23,
       "total": 23,
       "excluded": 0,
       "layers": {
         "catalogue": 23,
         "skill": 23,
         "prerequisites": 23,
-        "instruction": 2,
+        "instruction": 23,
         "items": 23,
-        "renderer": 2,
-        "scoring": 2,
+        "renderer": 23,
+        "scoring": 23,
         "reviewed": 23,
-        "runtime": 2,
+        "runtime": 23,
         "quality": 23
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 2,
+        "pack_bound": 23,
         "template_and_pack": 0,
-        "none": 21
+        "none": 0
       }
     },
     "writing|PreK": {
@@ -5239,72 +5239,72 @@
       }
     },
     "art|color": {
-      "complete": 3,
+      "complete": 6,
       "total": 34,
       "excluded": 0,
       "layers": {
         "catalogue": 34,
         "skill": 34,
         "prerequisites": 34,
-        "instruction": 3,
+        "instruction": 6,
         "items": 34,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 34,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 34
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 31
+        "none": 28
       }
     },
     "art|composition": {
-      "complete": 0,
+      "complete": 2,
       "total": 26,
       "excluded": 0,
       "layers": {
         "catalogue": 26,
         "skill": 26,
         "prerequisites": 26,
-        "instruction": 0,
+        "instruction": 2,
         "items": 26,
-        "renderer": 0,
-        "scoring": 0,
+        "renderer": 2,
+        "scoring": 2,
         "reviewed": 26,
-        "runtime": 0,
+        "runtime": 2,
         "quality": 26
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 0,
+        "pack_bound": 2,
         "template_and_pack": 0,
-        "none": 26
+        "none": 24
       }
     },
     "art|creative-process": {
-      "complete": 3,
+      "complete": 6,
       "total": 32,
       "excluded": 0,
       "layers": {
         "catalogue": 32,
         "skill": 32,
         "prerequisites": 32,
-        "instruction": 3,
+        "instruction": 6,
         "items": 32,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 32,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 32
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 29
+        "none": 26
       }
     },
     "art|critique": {
@@ -5331,49 +5331,49 @@
       }
     },
     "art|elements-principles": {
-      "complete": 3,
+      "complete": 6,
       "total": 41,
       "excluded": 0,
       "layers": {
         "catalogue": 41,
         "skill": 41,
         "prerequisites": 41,
-        "instruction": 3,
+        "instruction": 6,
         "items": 41,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 41,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 41
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 38
+        "none": 35
       }
     },
     "art|media-making": {
-      "complete": 3,
+      "complete": 6,
       "total": 40,
       "excluded": 0,
       "layers": {
         "catalogue": 40,
         "skill": 40,
         "prerequisites": 40,
-        "instruction": 3,
+        "instruction": 6,
         "items": 40,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 40,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 40
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 37
+        "none": 34
       }
     },
     "art|portfolio": {
@@ -5400,95 +5400,95 @@
       }
     },
     "coding|algorithms-programming": {
-      "complete": 12,
+      "complete": 13,
       "total": 59,
       "excluded": 0,
       "layers": {
         "catalogue": 59,
         "skill": 59,
         "prerequisites": 59,
-        "instruction": 12,
+        "instruction": 13,
         "items": 59,
-        "renderer": 12,
-        "scoring": 12,
+        "renderer": 13,
+        "scoring": 13,
         "reviewed": 59,
-        "runtime": 12,
+        "runtime": 13,
         "quality": 59
       },
       "instruction": {
         "template": 1,
-        "pack_bound": 9,
+        "pack_bound": 10,
         "template_and_pack": 2,
-        "none": 47
+        "none": 46
       }
     },
     "coding|computing-systems": {
-      "complete": 3,
+      "complete": 6,
       "total": 17,
       "excluded": 0,
       "layers": {
         "catalogue": 17,
         "skill": 17,
         "prerequisites": 17,
-        "instruction": 3,
+        "instruction": 6,
         "items": 17,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 17,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 17
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 14
+        "none": 11
       }
     },
     "coding|data-analysis": {
-      "complete": 3,
+      "complete": 6,
       "total": 18,
       "excluded": 0,
       "layers": {
         "catalogue": 18,
         "skill": 18,
         "prerequisites": 18,
-        "instruction": 3,
+        "instruction": 6,
         "items": 18,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 18,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 18
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 15
+        "none": 12
       }
     },
     "coding|impacts-of-computing": {
-      "complete": 3,
+      "complete": 6,
       "total": 25,
       "excluded": 0,
       "layers": {
         "catalogue": 25,
         "skill": 25,
         "prerequisites": 25,
-        "instruction": 3,
+        "instruction": 6,
         "items": 25,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 25,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 25
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 22
+        "none": 19
       }
     },
     "coding|networks-internet": {
@@ -5653,144 +5653,98 @@
       }
     },
     "executive-function|flexible-thinking": {
-      "complete": 3,
+      "complete": 5,
       "total": 28,
       "excluded": 0,
       "layers": {
         "catalogue": 28,
         "skill": 28,
         "prerequisites": 28,
-        "instruction": 3,
+        "instruction": 5,
         "items": 28,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 5,
+        "scoring": 5,
         "reviewed": 28,
-        "runtime": 3,
+        "runtime": 5,
         "quality": 28
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 5,
         "template_and_pack": 0,
-        "none": 25
+        "none": 23
       }
     },
     "executive-function|organization": {
-      "complete": 3,
+      "complete": 5,
       "total": 28,
       "excluded": 0,
       "layers": {
         "catalogue": 28,
         "skill": 28,
         "prerequisites": 28,
-        "instruction": 3,
+        "instruction": 5,
         "items": 28,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 5,
+        "scoring": 5,
         "reviewed": 28,
-        "runtime": 3,
+        "runtime": 5,
         "quality": 28
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 5,
         "template_and_pack": 0,
-        "none": 25
+        "none": 23
       }
     },
     "executive-function|planning": {
-      "complete": 8,
+      "complete": 10,
       "total": 28,
       "excluded": 0,
       "layers": {
         "catalogue": 28,
         "skill": 28,
         "prerequisites": 28,
-        "instruction": 8,
+        "instruction": 10,
         "items": 28,
-        "renderer": 8,
-        "scoring": 8,
+        "renderer": 10,
+        "scoring": 10,
         "reviewed": 28,
-        "runtime": 8,
+        "runtime": 10,
         "quality": 28
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 8,
+        "pack_bound": 10,
         "template_and_pack": 0,
-        "none": 20
+        "none": 18
       }
     },
     "executive-function|self-monitoring": {
-      "complete": 3,
+      "complete": 5,
       "total": 28,
       "excluded": 0,
       "layers": {
         "catalogue": 28,
         "skill": 28,
         "prerequisites": 28,
-        "instruction": 3,
+        "instruction": 5,
         "items": 28,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 5,
+        "scoring": 5,
         "reviewed": 28,
-        "runtime": 3,
+        "runtime": 5,
         "quality": 28
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 5,
         "template_and_pack": 0,
-        "none": 25
+        "none": 23
       }
     },
     "executive-function|task-initiation": {
-      "complete": 2,
-      "total": 28,
-      "excluded": 0,
-      "layers": {
-        "catalogue": 28,
-        "skill": 28,
-        "prerequisites": 28,
-        "instruction": 2,
-        "items": 28,
-        "renderer": 2,
-        "scoring": 2,
-        "reviewed": 28,
-        "runtime": 2,
-        "quality": 28
-      },
-      "instruction": {
-        "template": 0,
-        "pack_bound": 2,
-        "template_and_pack": 0,
-        "none": 26
-      }
-    },
-    "executive-function|time-awareness": {
-      "complete": 2,
-      "total": 28,
-      "excluded": 0,
-      "layers": {
-        "catalogue": 28,
-        "skill": 28,
-        "prerequisites": 28,
-        "instruction": 2,
-        "items": 28,
-        "renderer": 2,
-        "scoring": 2,
-        "reviewed": 28,
-        "runtime": 2,
-        "quality": 28
-      },
-      "instruction": {
-        "template": 0,
-        "pack_bound": 2,
-        "template_and_pack": 0,
-        "none": 26
-      }
-    },
-    "executive-function|working-memory": {
       "complete": 4,
       "total": 28,
       "excluded": 0,
@@ -5813,122 +5767,53 @@
         "none": 24
       }
     },
+    "executive-function|time-awareness": {
+      "complete": 4,
+      "total": 28,
+      "excluded": 0,
+      "layers": {
+        "catalogue": 28,
+        "skill": 28,
+        "prerequisites": 28,
+        "instruction": 4,
+        "items": 28,
+        "renderer": 4,
+        "scoring": 4,
+        "reviewed": 28,
+        "runtime": 4,
+        "quality": 28
+      },
+      "instruction": {
+        "template": 0,
+        "pack_bound": 4,
+        "template_and_pack": 0,
+        "none": 24
+      }
+    },
+    "executive-function|working-memory": {
+      "complete": 6,
+      "total": 28,
+      "excluded": 0,
+      "layers": {
+        "catalogue": 28,
+        "skill": 28,
+        "prerequisites": 28,
+        "instruction": 6,
+        "items": 28,
+        "renderer": 6,
+        "scoring": 6,
+        "reviewed": 28,
+        "runtime": 6,
+        "quality": 28
+      },
+      "instruction": {
+        "template": 0,
+        "pack_bound": 6,
+        "template_and_pack": 0,
+        "none": 22
+      }
+    },
     "geography|environment-society": {
-      "complete": 3,
-      "total": 42,
-      "excluded": 0,
-      "layers": {
-        "catalogue": 42,
-        "skill": 42,
-        "prerequisites": 42,
-        "instruction": 3,
-        "items": 42,
-        "renderer": 3,
-        "scoring": 3,
-        "reviewed": 42,
-        "runtime": 3,
-        "quality": 42
-      },
-      "instruction": {
-        "template": 0,
-        "pack_bound": 3,
-        "template_and_pack": 0,
-        "none": 39
-      }
-    },
-    "geography|human-systems": {
-      "complete": 4,
-      "total": 42,
-      "excluded": 0,
-      "layers": {
-        "catalogue": 42,
-        "skill": 42,
-        "prerequisites": 42,
-        "instruction": 4,
-        "items": 42,
-        "renderer": 4,
-        "scoring": 4,
-        "reviewed": 42,
-        "runtime": 4,
-        "quality": 42
-      },
-      "instruction": {
-        "template": 0,
-        "pack_bound": 4,
-        "template_and_pack": 0,
-        "none": 38
-      }
-    },
-    "geography|physical-systems": {
-      "complete": 3,
-      "total": 42,
-      "excluded": 0,
-      "layers": {
-        "catalogue": 42,
-        "skill": 42,
-        "prerequisites": 42,
-        "instruction": 3,
-        "items": 42,
-        "renderer": 3,
-        "scoring": 3,
-        "reviewed": 42,
-        "runtime": 3,
-        "quality": 42
-      },
-      "instruction": {
-        "template": 0,
-        "pack_bound": 3,
-        "template_and_pack": 0,
-        "none": 39
-      }
-    },
-    "geography|places-regions": {
-      "complete": 3,
-      "total": 42,
-      "excluded": 0,
-      "layers": {
-        "catalogue": 42,
-        "skill": 42,
-        "prerequisites": 42,
-        "instruction": 3,
-        "items": 42,
-        "renderer": 3,
-        "scoring": 3,
-        "reviewed": 42,
-        "runtime": 3,
-        "quality": 42
-      },
-      "instruction": {
-        "template": 0,
-        "pack_bound": 3,
-        "template_and_pack": 0,
-        "none": 39
-      }
-    },
-    "geography|uses-of-geography": {
-      "complete": 4,
-      "total": 42,
-      "excluded": 0,
-      "layers": {
-        "catalogue": 42,
-        "skill": 42,
-        "prerequisites": 42,
-        "instruction": 4,
-        "items": 42,
-        "renderer": 4,
-        "scoring": 4,
-        "reviewed": 42,
-        "runtime": 4,
-        "quality": 42
-      },
-      "instruction": {
-        "template": 0,
-        "pack_bound": 4,
-        "template_and_pack": 0,
-        "none": 38
-      }
-    },
-    "geography|world-in-spatial-terms": {
       "complete": 6,
       "total": 42,
       "excluded": 0,
@@ -5951,50 +5836,165 @@
         "none": 36
       }
     },
+    "geography|human-systems": {
+      "complete": 7,
+      "total": 42,
+      "excluded": 0,
+      "layers": {
+        "catalogue": 42,
+        "skill": 42,
+        "prerequisites": 42,
+        "instruction": 7,
+        "items": 42,
+        "renderer": 7,
+        "scoring": 7,
+        "reviewed": 42,
+        "runtime": 7,
+        "quality": 42
+      },
+      "instruction": {
+        "template": 0,
+        "pack_bound": 7,
+        "template_and_pack": 0,
+        "none": 35
+      }
+    },
+    "geography|physical-systems": {
+      "complete": 6,
+      "total": 42,
+      "excluded": 0,
+      "layers": {
+        "catalogue": 42,
+        "skill": 42,
+        "prerequisites": 42,
+        "instruction": 6,
+        "items": 42,
+        "renderer": 6,
+        "scoring": 6,
+        "reviewed": 42,
+        "runtime": 6,
+        "quality": 42
+      },
+      "instruction": {
+        "template": 0,
+        "pack_bound": 6,
+        "template_and_pack": 0,
+        "none": 36
+      }
+    },
+    "geography|places-regions": {
+      "complete": 6,
+      "total": 42,
+      "excluded": 0,
+      "layers": {
+        "catalogue": 42,
+        "skill": 42,
+        "prerequisites": 42,
+        "instruction": 6,
+        "items": 42,
+        "renderer": 6,
+        "scoring": 6,
+        "reviewed": 42,
+        "runtime": 6,
+        "quality": 42
+      },
+      "instruction": {
+        "template": 0,
+        "pack_bound": 6,
+        "template_and_pack": 0,
+        "none": 36
+      }
+    },
+    "geography|uses-of-geography": {
+      "complete": 7,
+      "total": 42,
+      "excluded": 0,
+      "layers": {
+        "catalogue": 42,
+        "skill": 42,
+        "prerequisites": 42,
+        "instruction": 7,
+        "items": 42,
+        "renderer": 7,
+        "scoring": 7,
+        "reviewed": 42,
+        "runtime": 7,
+        "quality": 42
+      },
+      "instruction": {
+        "template": 0,
+        "pack_bound": 7,
+        "template_and_pack": 0,
+        "none": 35
+      }
+    },
+    "geography|world-in-spatial-terms": {
+      "complete": 9,
+      "total": 42,
+      "excluded": 0,
+      "layers": {
+        "catalogue": 42,
+        "skill": 42,
+        "prerequisites": 42,
+        "instruction": 9,
+        "items": 42,
+        "renderer": 9,
+        "scoring": 9,
+        "reviewed": 42,
+        "runtime": 9,
+        "quality": 42
+      },
+      "instruction": {
+        "template": 0,
+        "pack_bound": 9,
+        "template_and_pack": 0,
+        "none": 33
+      }
+    },
     "life|community-access": {
-      "complete": 1,
+      "complete": 4,
       "total": 42,
       "excluded": 0,
       "layers": {
         "catalogue": 42,
         "skill": 39,
         "prerequisites": 39,
-        "instruction": 1,
+        "instruction": 4,
         "items": 39,
-        "renderer": 1,
-        "scoring": 1,
+        "renderer": 4,
+        "scoring": 4,
         "reviewed": 39,
-        "runtime": 1,
+        "runtime": 4,
         "quality": 42
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 1,
+        "pack_bound": 4,
         "template_and_pack": 0,
-        "none": 41
+        "none": 38
       }
     },
     "life|daily-living": {
-      "complete": 4,
+      "complete": 8,
       "total": 47,
       "excluded": 0,
       "layers": {
         "catalogue": 47,
         "skill": 44,
         "prerequisites": 44,
-        "instruction": 4,
+        "instruction": 8,
         "items": 44,
-        "renderer": 4,
-        "scoring": 4,
+        "renderer": 8,
+        "scoring": 8,
         "reviewed": 44,
-        "runtime": 4,
+        "runtime": 8,
         "quality": 47
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 4,
+        "pack_bound": 8,
         "template_and_pack": 0,
-        "none": 43
+        "none": 39
       }
     },
     "life|digital-life": {
@@ -6021,95 +6021,95 @@
       }
     },
     "life|everyday-sequencing": {
-      "complete": 3,
+      "complete": 6,
       "total": 21,
       "excluded": 0,
       "layers": {
         "catalogue": 21,
         "skill": 21,
         "prerequisites": 21,
-        "instruction": 3,
+        "instruction": 6,
         "items": 21,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 21,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 21
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 18
+        "none": 15
       }
     },
     "life|money": {
-      "complete": 2,
+      "complete": 5,
       "total": 42,
       "excluded": 0,
       "layers": {
         "catalogue": 42,
         "skill": 39,
         "prerequisites": 39,
-        "instruction": 2,
+        "instruction": 5,
         "items": 39,
-        "renderer": 2,
-        "scoring": 2,
+        "renderer": 5,
+        "scoring": 5,
         "reviewed": 39,
-        "runtime": 2,
+        "runtime": 5,
         "quality": 42
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 2,
+        "pack_bound": 5,
         "template_and_pack": 0,
-        "none": 40
+        "none": 37
       }
     },
     "life|safety": {
-      "complete": 3,
+      "complete": 6,
       "total": 45,
       "excluded": 0,
       "layers": {
         "catalogue": 45,
         "skill": 42,
         "prerequisites": 42,
-        "instruction": 3,
+        "instruction": 6,
         "items": 42,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 42,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 45
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 42
+        "none": 39
       }
     },
     "life|self-advocacy": {
-      "complete": 3,
+      "complete": 6,
       "total": 45,
       "excluded": 0,
       "layers": {
         "catalogue": 45,
         "skill": 42,
         "prerequisites": 42,
-        "instruction": 3,
+        "instruction": 6,
         "items": 42,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 42,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 45
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 42
+        "none": 39
       }
     },
     "life|transition": {
@@ -6228,26 +6228,26 @@
       }
     },
     "math|counting-cardinality": {
-      "complete": 4,
+      "complete": 14,
       "total": 14,
       "excluded": 0,
       "layers": {
         "catalogue": 14,
         "skill": 14,
         "prerequisites": 14,
-        "instruction": 4,
+        "instruction": 14,
         "items": 14,
-        "renderer": 4,
-        "scoring": 4,
+        "renderer": 14,
+        "scoring": 14,
         "reviewed": 14,
-        "runtime": 4,
+        "runtime": 14,
         "quality": 14
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 4,
+        "pack_bound": 14,
         "template_and_pack": 0,
-        "none": 10
+        "none": 0
       }
     },
     "math|expressions-equations": {
@@ -6389,49 +6389,49 @@
       }
     },
     "math|geometry-k5": {
-      "complete": 5,
+      "complete": 11,
       "total": 25,
       "excluded": 0,
       "layers": {
         "catalogue": 25,
         "skill": 25,
         "prerequisites": 25,
-        "instruction": 5,
+        "instruction": 11,
         "items": 25,
-        "renderer": 5,
-        "scoring": 5,
+        "renderer": 11,
+        "scoring": 11,
         "reviewed": 25,
-        "runtime": 5,
+        "runtime": 11,
         "quality": 25
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 5,
+        "pack_bound": 11,
         "template_and_pack": 0,
-        "none": 20
+        "none": 14
       }
     },
     "math|measurement-data": {
-      "complete": 11,
+      "complete": 14,
       "total": 54,
       "excluded": 0,
       "layers": {
         "catalogue": 54,
         "skill": 54,
         "prerequisites": 54,
-        "instruction": 11,
+        "instruction": 14,
         "items": 54,
-        "renderer": 11,
-        "scoring": 11,
+        "renderer": 14,
+        "scoring": 14,
         "reviewed": 54,
-        "runtime": 11,
+        "runtime": 14,
         "quality": 54
       },
       "instruction": {
         "template": 3,
-        "pack_bound": 8,
+        "pack_bound": 11,
         "template_and_pack": 0,
-        "none": 43
+        "none": 40
       }
     },
     "math|number-quantity-hs": {
@@ -6458,49 +6458,49 @@
       }
     },
     "math|operations-algebraic-thinking": {
-      "complete": 7,
+      "complete": 11,
       "total": 38,
       "excluded": 0,
       "layers": {
         "catalogue": 38,
         "skill": 38,
         "prerequisites": 38,
-        "instruction": 7,
+        "instruction": 11,
         "items": 38,
-        "renderer": 7,
-        "scoring": 7,
+        "renderer": 11,
+        "scoring": 11,
         "reviewed": 38,
-        "runtime": 7,
+        "runtime": 11,
         "quality": 38
       },
       "instruction": {
         "template": 1,
-        "pack_bound": 6,
+        "pack_bound": 10,
         "template_and_pack": 0,
-        "none": 31
+        "none": 27
       }
     },
     "math|place-value-base-ten": {
-      "complete": 3,
+      "complete": 4,
       "total": 39,
       "excluded": 0,
       "layers": {
         "catalogue": 39,
         "skill": 39,
         "prerequisites": 39,
-        "instruction": 3,
+        "instruction": 4,
         "items": 39,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 4,
+        "scoring": 4,
         "reviewed": 39,
-        "runtime": 3,
+        "runtime": 4,
         "quality": 39
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 4,
         "template_and_pack": 0,
-        "none": 36
+        "none": 35
       }
     },
     "math|ratios-proportional-relationships": {
@@ -6596,49 +6596,49 @@
       }
     },
     "music|composition": {
-      "complete": 1,
+      "complete": 3,
       "total": 31,
       "excluded": 0,
       "layers": {
         "catalogue": 31,
         "skill": 31,
         "prerequisites": 31,
-        "instruction": 1,
+        "instruction": 3,
         "items": 31,
-        "renderer": 1,
-        "scoring": 1,
+        "renderer": 3,
+        "scoring": 3,
         "reviewed": 31,
-        "runtime": 1,
+        "runtime": 3,
         "quality": 31
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 1,
+        "pack_bound": 3,
         "template_and_pack": 0,
-        "none": 30
+        "none": 28
       }
     },
     "music|dynamics-expression": {
-      "complete": 4,
+      "complete": 7,
       "total": 35,
       "excluded": 0,
       "layers": {
         "catalogue": 35,
         "skill": 35,
         "prerequisites": 35,
-        "instruction": 4,
+        "instruction": 7,
         "items": 35,
-        "renderer": 4,
-        "scoring": 4,
+        "renderer": 7,
+        "scoring": 7,
         "reviewed": 35,
-        "runtime": 4,
+        "runtime": 7,
         "quality": 35
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 4,
+        "pack_bound": 7,
         "template_and_pack": 0,
-        "none": 31
+        "none": 28
       }
     },
     "music|harmony": {
@@ -6665,98 +6665,121 @@
       }
     },
     "music|listening": {
-      "complete": 3,
+      "complete": 6,
       "total": 35,
       "excluded": 0,
       "layers": {
         "catalogue": 35,
         "skill": 35,
         "prerequisites": 35,
-        "instruction": 3,
+        "instruction": 6,
         "items": 35,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 35,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 35
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 32
+        "none": 29
       }
     },
     "music|notation": {
-      "complete": 2,
+      "complete": 4,
       "total": 33,
       "excluded": 0,
       "layers": {
         "catalogue": 33,
         "skill": 33,
         "prerequisites": 33,
-        "instruction": 2,
+        "instruction": 4,
         "items": 33,
-        "renderer": 2,
-        "scoring": 2,
+        "renderer": 4,
+        "scoring": 4,
         "reviewed": 33,
-        "runtime": 2,
+        "runtime": 4,
         "quality": 33
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 2,
+        "pack_bound": 4,
         "template_and_pack": 0,
-        "none": 31
+        "none": 29
       }
     },
     "music|pitch-melody": {
-      "complete": 4,
+      "complete": 7,
       "total": 37,
       "excluded": 0,
       "layers": {
         "catalogue": 37,
         "skill": 37,
         "prerequisites": 37,
-        "instruction": 4,
+        "instruction": 7,
         "items": 37,
-        "renderer": 4,
-        "scoring": 4,
+        "renderer": 7,
+        "scoring": 7,
         "reviewed": 37,
-        "runtime": 4,
+        "runtime": 7,
         "quality": 37
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 4,
+        "pack_bound": 7,
         "template_and_pack": 0,
-        "none": 33
+        "none": 30
       }
     },
     "music|rhythm-meter": {
-      "complete": 4,
+      "complete": 7,
       "total": 38,
       "excluded": 0,
       "layers": {
         "catalogue": 38,
         "skill": 38,
         "prerequisites": 38,
-        "instruction": 4,
+        "instruction": 7,
         "items": 38,
+        "renderer": 7,
+        "scoring": 7,
+        "reviewed": 38,
+        "runtime": 7,
+        "quality": 38
+      },
+      "instruction": {
+        "template": 0,
+        "pack_bound": 7,
+        "template_and_pack": 0,
+        "none": 31
+      }
+    },
+    "physical-education|fitness": {
+      "complete": 4,
+      "total": 26,
+      "excluded": 0,
+      "layers": {
+        "catalogue": 26,
+        "skill": 26,
+        "prerequisites": 26,
+        "instruction": 4,
+        "items": 26,
         "renderer": 4,
         "scoring": 4,
-        "reviewed": 38,
+        "reviewed": 26,
         "runtime": 4,
-        "quality": 38
+        "quality": 26
       },
       "instruction": {
         "template": 0,
         "pack_bound": 4,
         "template_and_pack": 0,
-        "none": 34
+        "none": 22
       }
     },
-    "physical-education|fitness": {
+    "physical-education|mental-emotional-health": {
       "complete": 2,
       "total": 26,
       "excluded": 0,
@@ -6779,142 +6802,119 @@
         "none": 24
       }
     },
-    "physical-education|mental-emotional-health": {
-      "complete": 0,
-      "total": 26,
-      "excluded": 0,
-      "layers": {
-        "catalogue": 26,
-        "skill": 26,
-        "prerequisites": 26,
-        "instruction": 0,
-        "items": 26,
-        "renderer": 0,
-        "scoring": 0,
-        "reviewed": 26,
-        "runtime": 0,
-        "quality": 26
-      },
-      "instruction": {
-        "template": 0,
-        "pack_bound": 0,
-        "template_and_pack": 0,
-        "none": 26
-      }
-    },
     "physical-education|motor-skills": {
-      "complete": 3,
+      "complete": 6,
       "total": 38,
       "excluded": 0,
       "layers": {
         "catalogue": 38,
         "skill": 38,
         "prerequisites": 38,
-        "instruction": 3,
+        "instruction": 6,
         "items": 38,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 38,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 38
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 35
+        "none": 32
       }
     },
     "physical-education|movement-concepts": {
-      "complete": 3,
+      "complete": 5,
       "total": 34,
       "excluded": 0,
       "layers": {
         "catalogue": 34,
         "skill": 34,
         "prerequisites": 34,
-        "instruction": 3,
+        "instruction": 5,
         "items": 34,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 5,
+        "scoring": 5,
         "reviewed": 34,
-        "runtime": 3,
+        "runtime": 5,
         "quality": 34
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 5,
         "template_and_pack": 0,
-        "none": 31
+        "none": 29
       }
     },
     "physical-education|nutrition": {
-      "complete": 0,
+      "complete": 2,
       "total": 26,
       "excluded": 0,
       "layers": {
         "catalogue": 26,
         "skill": 26,
         "prerequisites": 26,
-        "instruction": 0,
+        "instruction": 2,
         "items": 26,
-        "renderer": 0,
-        "scoring": 0,
+        "renderer": 2,
+        "scoring": 2,
         "reviewed": 26,
-        "runtime": 0,
+        "runtime": 2,
         "quality": 26
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 0,
+        "pack_bound": 2,
         "template_and_pack": 0,
-        "none": 26
+        "none": 24
       }
     },
     "physical-education|personal-social-responsibility": {
-      "complete": 3,
+      "complete": 6,
       "total": 30,
       "excluded": 0,
       "layers": {
         "catalogue": 30,
         "skill": 30,
         "prerequisites": 30,
-        "instruction": 3,
+        "instruction": 6,
         "items": 30,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 30,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 30
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 27
+        "none": 24
       }
     },
     "physical-education|safety": {
-      "complete": 3,
+      "complete": 5,
       "total": 28,
       "excluded": 0,
       "layers": {
         "catalogue": 28,
         "skill": 28,
         "prerequisites": 28,
-        "instruction": 3,
+        "instruction": 5,
         "items": 28,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 5,
+        "scoring": 5,
         "reviewed": 28,
-        "runtime": 3,
+        "runtime": 5,
         "quality": 28
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 5,
         "template_and_pack": 0,
-        "none": 25
+        "none": 23
       }
     },
     "reading|argument-rhetoric": {
@@ -6941,164 +6941,164 @@
       }
     },
     "reading|fluency": {
-      "complete": 2,
+      "complete": 3,
       "total": 21,
       "excluded": 0,
       "layers": {
         "catalogue": 21,
         "skill": 21,
         "prerequisites": 21,
-        "instruction": 2,
+        "instruction": 3,
         "items": 21,
-        "renderer": 2,
-        "scoring": 2,
+        "renderer": 3,
+        "scoring": 3,
         "reviewed": 21,
-        "runtime": 2,
+        "runtime": 3,
         "quality": 21
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 2,
+        "pack_bound": 3,
         "template_and_pack": 0,
-        "none": 19
+        "none": 18
       }
     },
     "reading|informational-text": {
-      "complete": 8,
+      "complete": 18,
       "total": 109,
       "excluded": 0,
       "layers": {
         "catalogue": 109,
         "skill": 109,
         "prerequisites": 109,
-        "instruction": 8,
+        "instruction": 18,
         "items": 109,
-        "renderer": 8,
-        "scoring": 8,
+        "renderer": 18,
+        "scoring": 18,
         "reviewed": 109,
-        "runtime": 8,
+        "runtime": 18,
         "quality": 109
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 8,
+        "pack_bound": 18,
         "template_and_pack": 0,
-        "none": 101
+        "none": 91
       }
     },
     "reading|literature": {
-      "complete": 9,
+      "complete": 18,
       "total": 102,
       "excluded": 0,
       "layers": {
         "catalogue": 102,
         "skill": 102,
         "prerequisites": 102,
-        "instruction": 9,
+        "instruction": 18,
         "items": 102,
-        "renderer": 9,
-        "scoring": 9,
+        "renderer": 18,
+        "scoring": 18,
         "reviewed": 102,
-        "runtime": 9,
+        "runtime": 18,
         "quality": 102
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 9,
+        "pack_bound": 18,
         "template_and_pack": 0,
-        "none": 93
+        "none": 84
       }
     },
     "reading|phonics-word-recognition": {
-      "complete": 1,
+      "complete": 6,
       "total": 29,
       "excluded": 0,
       "layers": {
         "catalogue": 29,
         "skill": 29,
         "prerequisites": 29,
-        "instruction": 1,
+        "instruction": 6,
         "items": 29,
-        "renderer": 1,
-        "scoring": 1,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 29,
-        "runtime": 1,
+        "runtime": 6,
         "quality": 29
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 1,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 28
+        "none": 23
       }
     },
     "reading|phonological-awareness": {
-      "complete": 4,
+      "complete": 9,
       "total": 14,
       "excluded": 0,
       "layers": {
         "catalogue": 14,
         "skill": 14,
         "prerequisites": 14,
-        "instruction": 4,
+        "instruction": 9,
         "items": 14,
-        "renderer": 4,
-        "scoring": 4,
+        "renderer": 9,
+        "scoring": 9,
         "reviewed": 14,
-        "runtime": 4,
+        "runtime": 9,
         "quality": 14
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 8,
         "template_and_pack": 1,
-        "none": 10
+        "none": 5
       }
     },
     "reading|print-concepts": {
-      "complete": 3,
+      "complete": 8,
       "total": 10,
       "excluded": 0,
       "layers": {
         "catalogue": 10,
         "skill": 10,
         "prerequisites": 10,
-        "instruction": 3,
+        "instruction": 8,
         "items": 10,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 8,
+        "scoring": 8,
         "reviewed": 10,
-        "runtime": 3,
+        "runtime": 8,
         "quality": 10
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 8,
         "template_and_pack": 0,
-        "none": 7
+        "none": 2
       }
     },
     "reading|vocabulary": {
-      "complete": 5,
+      "complete": 14,
       "total": 108,
       "excluded": 0,
       "layers": {
         "catalogue": 108,
         "skill": 108,
         "prerequisites": 108,
-        "instruction": 5,
+        "instruction": 14,
         "items": 108,
-        "renderer": 5,
-        "scoring": 5,
+        "renderer": 14,
+        "scoring": 14,
         "reviewed": 108,
-        "runtime": 5,
+        "runtime": 14,
         "quality": 108
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 5,
+        "pack_bound": 14,
         "template_and_pack": 0,
-        "none": 103
+        "none": 94
       }
     },
     "science|biology": {
@@ -7171,49 +7171,49 @@
       }
     },
     "science|earth-space-science": {
-      "complete": 6,
+      "complete": 11,
       "total": 42,
       "excluded": 0,
       "layers": {
         "catalogue": 42,
         "skill": 42,
         "prerequisites": 42,
-        "instruction": 6,
+        "instruction": 11,
         "items": 42,
-        "renderer": 6,
-        "scoring": 6,
+        "renderer": 11,
+        "scoring": 11,
         "reviewed": 42,
-        "runtime": 6,
+        "runtime": 11,
         "quality": 42
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 6,
+        "pack_bound": 11,
         "template_and_pack": 0,
-        "none": 36
+        "none": 31
       }
     },
     "science|engineering-in-science": {
-      "complete": 0,
+      "complete": 3,
       "total": 14,
       "excluded": 0,
       "layers": {
         "catalogue": 14,
         "skill": 14,
         "prerequisites": 14,
-        "instruction": 0,
+        "instruction": 3,
         "items": 14,
-        "renderer": 0,
-        "scoring": 0,
+        "renderer": 3,
+        "scoring": 3,
         "reviewed": 14,
-        "runtime": 0,
+        "runtime": 3,
         "quality": 14
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 0,
+        "pack_bound": 3,
         "template_and_pack": 0,
-        "none": 14
+        "none": 11
       }
     },
     "science|environmental-science": {
@@ -7240,49 +7240,49 @@
       }
     },
     "science|life-science": {
-      "complete": 4,
+      "complete": 5,
       "total": 43,
       "excluded": 0,
       "layers": {
         "catalogue": 43,
         "skill": 43,
         "prerequisites": 43,
-        "instruction": 4,
+        "instruction": 5,
         "items": 43,
-        "renderer": 4,
-        "scoring": 4,
+        "renderer": 5,
+        "scoring": 5,
         "reviewed": 43,
-        "runtime": 4,
+        "runtime": 5,
         "quality": 43
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 4,
         "template_and_pack": 1,
-        "none": 39
+        "none": 38
       }
     },
     "science|physical-science": {
-      "complete": 7,
+      "complete": 9,
       "total": 51,
       "excluded": 0,
       "layers": {
         "catalogue": 51,
         "skill": 51,
         "prerequisites": 51,
-        "instruction": 7,
+        "instruction": 9,
         "items": 51,
-        "renderer": 7,
-        "scoring": 7,
+        "renderer": 9,
+        "scoring": 9,
         "reviewed": 51,
-        "runtime": 7,
+        "runtime": 9,
         "quality": 51
       },
       "instruction": {
         "template": 1,
-        "pack_bound": 4,
+        "pack_bound": 6,
         "template_and_pack": 2,
-        "none": 44
+        "none": 42
       }
     },
     "science|physics": {
@@ -7309,512 +7309,489 @@
       }
     },
     "science|science-practices": {
-      "complete": 4,
+      "complete": 8,
       "total": 40,
       "excluded": 0,
       "layers": {
         "catalogue": 40,
         "skill": 40,
         "prerequisites": 40,
-        "instruction": 4,
+        "instruction": 8,
         "items": 40,
-        "renderer": 4,
-        "scoring": 4,
+        "renderer": 8,
+        "scoring": 8,
         "reviewed": 40,
-        "runtime": 4,
+        "runtime": 8,
         "quality": 40
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 4,
+        "pack_bound": 8,
         "template_and_pack": 0,
-        "none": 36
+        "none": 32
       }
     },
     "social-studies|civics": {
-      "complete": 4,
+      "complete": 18,
       "total": 96,
       "excluded": 0,
       "layers": {
         "catalogue": 96,
         "skill": 96,
         "prerequisites": 96,
-        "instruction": 4,
+        "instruction": 18,
         "items": 96,
-        "renderer": 4,
-        "scoring": 4,
+        "renderer": 18,
+        "scoring": 18,
         "reviewed": 96,
-        "runtime": 4,
+        "runtime": 18,
         "quality": 96
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 4,
+        "pack_bound": 18,
         "template_and_pack": 0,
-        "none": 92
+        "none": 78
       }
     },
     "social-studies|economics": {
-      "complete": 3,
+      "complete": 18,
       "total": 100,
       "excluded": 0,
       "layers": {
         "catalogue": 100,
         "skill": 100,
         "prerequisites": 100,
-        "instruction": 3,
+        "instruction": 18,
         "items": 100,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 18,
+        "scoring": 18,
         "reviewed": 100,
-        "runtime": 3,
+        "runtime": 18,
         "quality": 100
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 18,
         "template_and_pack": 0,
-        "none": 97
+        "none": 82
       }
     },
     "social-studies|geography-in-social-studies": {
-      "complete": 2,
+      "complete": 16,
       "total": 81,
       "excluded": 0,
       "layers": {
         "catalogue": 81,
         "skill": 81,
         "prerequisites": 81,
-        "instruction": 2,
+        "instruction": 16,
         "items": 81,
-        "renderer": 2,
-        "scoring": 2,
+        "renderer": 16,
+        "scoring": 16,
         "reviewed": 81,
-        "runtime": 2,
+        "runtime": 16,
         "quality": 81
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 2,
+        "pack_bound": 16,
         "template_and_pack": 0,
-        "none": 79
+        "none": 65
       }
     },
     "social-studies|history": {
-      "complete": 4,
+      "complete": 16,
       "total": 99,
       "excluded": 0,
       "layers": {
         "catalogue": 99,
         "skill": 99,
         "prerequisites": 99,
-        "instruction": 4,
+        "instruction": 16,
         "items": 99,
-        "renderer": 4,
-        "scoring": 4,
+        "renderer": 16,
+        "scoring": 16,
         "reviewed": 99,
-        "runtime": 4,
+        "runtime": 16,
         "quality": 99
       },
       "instruction": {
         "template": 1,
-        "pack_bound": 3,
+        "pack_bound": 15,
         "template_and_pack": 0,
-        "none": 95
+        "none": 83
       }
     },
     "social-studies|inquiry-and-sources": {
-      "complete": 3,
+      "complete": 21,
       "total": 71,
       "excluded": 0,
       "layers": {
         "catalogue": 71,
         "skill": 71,
         "prerequisites": 71,
-        "instruction": 3,
+        "instruction": 21,
         "items": 71,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 21,
+        "scoring": 21,
         "reviewed": 71,
-        "runtime": 3,
+        "runtime": 21,
         "quality": 71
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 21,
         "template_and_pack": 0,
-        "none": 68
+        "none": 50
       }
     },
     "social-studies|personal-finance": {
-      "complete": 0,
+      "complete": 2,
       "total": 36,
       "excluded": 0,
       "layers": {
         "catalogue": 36,
         "skill": 36,
         "prerequisites": 36,
-        "instruction": 0,
+        "instruction": 2,
         "items": 36,
-        "renderer": 0,
-        "scoring": 0,
+        "renderer": 2,
+        "scoring": 2,
         "reviewed": 36,
-        "runtime": 0,
+        "runtime": 2,
         "quality": 36
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 0,
+        "pack_bound": 2,
         "template_and_pack": 0,
-        "none": 36
+        "none": 34
       }
     },
     "social|relationship-skills": {
-      "complete": 5,
+      "complete": 6,
       "total": 42,
       "excluded": 0,
       "layers": {
         "catalogue": 42,
         "skill": 42,
         "prerequisites": 42,
-        "instruction": 5,
+        "instruction": 6,
         "items": 42,
-        "renderer": 5,
-        "scoring": 5,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 42,
-        "runtime": 5,
+        "runtime": 6,
+        "quality": 42
+      },
+      "instruction": {
+        "template": 0,
+        "pack_bound": 6,
+        "template_and_pack": 0,
+        "none": 36
+      }
+    },
+    "social|responsible-decision-making": {
+      "complete": 6,
+      "total": 42,
+      "excluded": 0,
+      "layers": {
+        "catalogue": 42,
+        "skill": 42,
+        "prerequisites": 42,
+        "instruction": 6,
+        "items": 42,
+        "renderer": 6,
+        "scoring": 6,
+        "reviewed": 42,
+        "runtime": 6,
+        "quality": 42
+      },
+      "instruction": {
+        "template": 0,
+        "pack_bound": 6,
+        "template_and_pack": 0,
+        "none": 36
+      }
+    },
+    "social|self-awareness": {
+      "complete": 7,
+      "total": 42,
+      "excluded": 0,
+      "layers": {
+        "catalogue": 42,
+        "skill": 42,
+        "prerequisites": 42,
+        "instruction": 7,
+        "items": 42,
+        "renderer": 7,
+        "scoring": 7,
+        "reviewed": 42,
+        "runtime": 7,
+        "quality": 42
+      },
+      "instruction": {
+        "template": 2,
+        "pack_bound": 5,
+        "template_and_pack": 0,
+        "none": 35
+      }
+    },
+    "social|self-management": {
+      "complete": 6,
+      "total": 42,
+      "excluded": 0,
+      "layers": {
+        "catalogue": 42,
+        "skill": 42,
+        "prerequisites": 42,
+        "instruction": 6,
+        "items": 42,
+        "renderer": 6,
+        "scoring": 6,
+        "reviewed": 42,
+        "runtime": 6,
         "quality": 42
       },
       "instruction": {
         "template": 0,
         "pack_bound": 5,
-        "template_and_pack": 0,
-        "none": 37
-      }
-    },
-    "social|responsible-decision-making": {
-      "complete": 4,
-      "total": 42,
-      "excluded": 0,
-      "layers": {
-        "catalogue": 42,
-        "skill": 42,
-        "prerequisites": 42,
-        "instruction": 4,
-        "items": 42,
-        "renderer": 4,
-        "scoring": 4,
-        "reviewed": 42,
-        "runtime": 4,
-        "quality": 42
-      },
-      "instruction": {
-        "template": 0,
-        "pack_bound": 4,
-        "template_and_pack": 0,
-        "none": 38
-      }
-    },
-    "social|self-awareness": {
-      "complete": 5,
-      "total": 42,
-      "excluded": 0,
-      "layers": {
-        "catalogue": 42,
-        "skill": 42,
-        "prerequisites": 42,
-        "instruction": 5,
-        "items": 42,
-        "renderer": 5,
-        "scoring": 5,
-        "reviewed": 42,
-        "runtime": 5,
-        "quality": 42
-      },
-      "instruction": {
-        "template": 2,
-        "pack_bound": 3,
-        "template_and_pack": 0,
-        "none": 37
-      }
-    },
-    "social|self-management": {
-      "complete": 4,
-      "total": 42,
-      "excluded": 0,
-      "layers": {
-        "catalogue": 42,
-        "skill": 42,
-        "prerequisites": 42,
-        "instruction": 4,
-        "items": 42,
-        "renderer": 4,
-        "scoring": 4,
-        "reviewed": 42,
-        "runtime": 4,
-        "quality": 42
-      },
-      "instruction": {
-        "template": 0,
-        "pack_bound": 3,
         "template_and_pack": 1,
-        "none": 38
+        "none": 36
       }
     },
     "social|social-awareness": {
-      "complete": 3,
+      "complete": 6,
       "total": 42,
       "excluded": 0,
       "layers": {
         "catalogue": 42,
         "skill": 42,
         "prerequisites": 42,
-        "instruction": 3,
+        "instruction": 6,
         "items": 42,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 42,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 42
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 39
+        "none": 36
       }
     },
     "speech|aac": {
-      "complete": 3,
+      "complete": 6,
       "total": 37,
       "excluded": 0,
       "layers": {
         "catalogue": 37,
         "skill": 37,
         "prerequisites": 37,
-        "instruction": 3,
+        "instruction": 6,
         "items": 37,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 37,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 37
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 34
+        "none": 31
       }
     },
     "speech|articulation-phonology": {
-      "complete": 3,
+      "complete": 6,
       "total": 33,
       "excluded": 0,
       "layers": {
         "catalogue": 33,
         "skill": 33,
         "prerequisites": 33,
-        "instruction": 3,
+        "instruction": 6,
         "items": 33,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 33,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 33
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 30
+        "none": 27
       }
     },
     "speech|expressive-language": {
-      "complete": 3,
+      "complete": 6,
       "total": 36,
       "excluded": 0,
       "layers": {
         "catalogue": 36,
         "skill": 36,
         "prerequisites": 36,
-        "instruction": 3,
+        "instruction": 6,
         "items": 36,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 36,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 36
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 33
+        "none": 30
       }
     },
     "speech|fluency": {
-      "complete": 3,
+      "complete": 6,
       "total": 33,
       "excluded": 0,
       "layers": {
         "catalogue": 33,
         "skill": 33,
         "prerequisites": 33,
-        "instruction": 3,
+        "instruction": 6,
         "items": 33,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 33,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 33
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 30
+        "none": 27
       }
     },
     "speech|pragmatics-social-communication": {
-      "complete": 3,
+      "complete": 6,
       "total": 54,
       "excluded": 0,
       "layers": {
         "catalogue": 54,
         "skill": 54,
         "prerequisites": 54,
-        "instruction": 3,
+        "instruction": 6,
         "items": 54,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 54,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 54
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 51
+        "none": 48
       }
     },
     "speech|receptive-language": {
-      "complete": 3,
+      "complete": 5,
       "total": 25,
       "excluded": 0,
       "layers": {
         "catalogue": 25,
         "skill": 25,
         "prerequisites": 25,
-        "instruction": 3,
+        "instruction": 5,
         "items": 25,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 5,
+        "scoring": 5,
         "reviewed": 25,
-        "runtime": 3,
+        "runtime": 5,
         "quality": 25
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 5,
         "template_and_pack": 0,
-        "none": 22
+        "none": 20
       }
     },
     "speech|voice": {
-      "complete": 3,
+      "complete": 6,
       "total": 32,
       "excluded": 0,
       "layers": {
         "catalogue": 32,
         "skill": 32,
         "prerequisites": 32,
-        "instruction": 3,
+        "instruction": 6,
         "items": 32,
+        "renderer": 6,
+        "scoring": 6,
+        "reviewed": 32,
+        "runtime": 6,
+        "quality": 32
+      },
+      "instruction": {
+        "template": 0,
+        "pack_bound": 6,
+        "template_and_pack": 0,
+        "none": 26
+      }
+    },
+    "world-languages|connections-comparisons-communities": {
+      "complete": 3,
+      "total": 27,
+      "excluded": 0,
+      "layers": {
+        "catalogue": 27,
+        "skill": 27,
+        "prerequisites": 27,
+        "instruction": 3,
+        "items": 27,
         "renderer": 3,
         "scoring": 3,
-        "reviewed": 32,
+        "reviewed": 27,
         "runtime": 3,
-        "quality": 32
+        "quality": 27
       },
       "instruction": {
         "template": 0,
         "pack_bound": 3,
         "template_and_pack": 0,
-        "none": 29
-      }
-    },
-    "world-languages|connections-comparisons-communities": {
-      "complete": 1,
-      "total": 27,
-      "excluded": 0,
-      "layers": {
-        "catalogue": 27,
-        "skill": 27,
-        "prerequisites": 27,
-        "instruction": 1,
-        "items": 27,
-        "renderer": 1,
-        "scoring": 1,
-        "reviewed": 27,
-        "runtime": 1,
-        "quality": 27
-      },
-      "instruction": {
-        "template": 0,
-        "pack_bound": 1,
-        "template_and_pack": 0,
-        "none": 26
+        "none": 24
       }
     },
     "world-languages|culture": {
-      "complete": 1,
+      "complete": 3,
       "total": 27,
       "excluded": 0,
       "layers": {
         "catalogue": 27,
         "skill": 27,
         "prerequisites": 27,
-        "instruction": 1,
+        "instruction": 3,
         "items": 27,
-        "renderer": 1,
-        "scoring": 1,
+        "renderer": 3,
+        "scoring": 3,
         "reviewed": 27,
-        "runtime": 1,
+        "runtime": 3,
         "quality": 27
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 1,
+        "pack_bound": 3,
         "template_and_pack": 0,
-        "none": 26
+        "none": 24
       }
     },
     "world-languages|interpersonal-communication": {
-      "complete": 2,
-      "total": 28,
-      "excluded": 0,
-      "layers": {
-        "catalogue": 28,
-        "skill": 28,
-        "prerequisites": 28,
-        "instruction": 2,
-        "items": 28,
-        "renderer": 2,
-        "scoring": 2,
-        "reviewed": 28,
-        "runtime": 2,
-        "quality": 28
-      },
-      "instruction": {
-        "template": 0,
-        "pack_bound": 2,
-        "template_and_pack": 0,
-        "none": 26
-      }
-    },
-    "world-languages|interpretive-listening": {
       "complete": 4,
       "total": 28,
       "excluded": 0,
@@ -7835,6 +7812,29 @@
         "pack_bound": 4,
         "template_and_pack": 0,
         "none": 24
+      }
+    },
+    "world-languages|interpretive-listening": {
+      "complete": 6,
+      "total": 28,
+      "excluded": 0,
+      "layers": {
+        "catalogue": 28,
+        "skill": 28,
+        "prerequisites": 28,
+        "instruction": 6,
+        "items": 28,
+        "renderer": 6,
+        "scoring": 6,
+        "reviewed": 28,
+        "runtime": 6,
+        "quality": 28
+      },
+      "instruction": {
+        "template": 0,
+        "pack_bound": 6,
+        "template_and_pack": 0,
+        "none": 22
       }
     },
     "world-languages|interpretive-reading": {
@@ -7861,26 +7861,26 @@
       }
     },
     "world-languages|presentational-speaking": {
-      "complete": 1,
+      "complete": 3,
       "total": 27,
       "excluded": 0,
       "layers": {
         "catalogue": 27,
         "skill": 27,
         "prerequisites": 27,
-        "instruction": 1,
+        "instruction": 3,
         "items": 27,
-        "renderer": 1,
-        "scoring": 1,
+        "renderer": 3,
+        "scoring": 3,
         "reviewed": 27,
-        "runtime": 1,
+        "runtime": 3,
         "quality": 27
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 1,
+        "pack_bound": 3,
         "template_and_pack": 0,
-        "none": 26
+        "none": 24
       }
     },
     "world-languages|presentational-writing": {
@@ -7930,49 +7930,49 @@
       }
     },
     "writing|handwriting-transcription": {
-      "complete": 4,
+      "complete": 8,
       "total": 25,
       "excluded": 0,
       "layers": {
         "catalogue": 25,
         "skill": 25,
         "prerequisites": 25,
-        "instruction": 4,
+        "instruction": 8,
         "items": 25,
-        "renderer": 4,
-        "scoring": 4,
+        "renderer": 8,
+        "scoring": 8,
         "reviewed": 25,
-        "runtime": 4,
+        "runtime": 8,
         "quality": 25
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 4,
+        "pack_bound": 8,
         "template_and_pack": 0,
-        "none": 21
+        "none": 17
       }
     },
     "writing|informative": {
-      "complete": 3,
+      "complete": 4,
       "total": 55,
       "excluded": 0,
       "layers": {
         "catalogue": 55,
         "skill": 55,
         "prerequisites": 55,
-        "instruction": 3,
+        "instruction": 4,
         "items": 55,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 4,
+        "scoring": 4,
         "reviewed": 55,
-        "runtime": 3,
+        "runtime": 4,
         "quality": 55
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 4,
         "template_and_pack": 0,
-        "none": 52
+        "none": 51
       }
     },
     "writing|narrative": {
@@ -8022,100 +8022,76 @@
       }
     },
     "writing|research": {
-      "complete": 2,
+      "complete": 4,
       "total": 43,
       "excluded": 0,
       "layers": {
         "catalogue": 43,
         "skill": 43,
         "prerequisites": 43,
-        "instruction": 2,
+        "instruction": 4,
         "items": 43,
-        "renderer": 2,
-        "scoring": 2,
+        "renderer": 4,
+        "scoring": 4,
         "reviewed": 43,
-        "runtime": 2,
+        "runtime": 4,
         "quality": 43
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 2,
+        "pack_bound": 4,
         "template_and_pack": 0,
-        "none": 41
+        "none": 39
       }
     },
     "writing|revision": {
-      "complete": 1,
+      "complete": 3,
       "total": 38,
       "excluded": 0,
       "layers": {
         "catalogue": 38,
         "skill": 38,
         "prerequisites": 38,
-        "instruction": 1,
+        "instruction": 3,
         "items": 38,
-        "renderer": 1,
-        "scoring": 1,
+        "renderer": 3,
+        "scoring": 3,
         "reviewed": 38,
-        "runtime": 1,
+        "runtime": 3,
         "quality": 38
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 1,
+        "pack_bound": 3,
         "template_and_pack": 0,
-        "none": 37
+        "none": 35
       }
     },
     "writing|sentence-construction": {
-      "complete": 3,
+      "complete": 15,
       "total": 149,
       "excluded": 0,
       "layers": {
         "catalogue": 149,
         "skill": 149,
         "prerequisites": 149,
-        "instruction": 3,
+        "instruction": 15,
         "items": 149,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 15,
+        "scoring": 15,
         "reviewed": 149,
-        "runtime": 3,
+        "runtime": 15,
         "quality": 149
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 15,
         "template_and_pack": 0,
-        "none": 146
+        "none": 134
       }
     }
   },
   "incompleteEntryIds": [
-    "u.math.ccss.k-cc-a-1",
-    "u.math.ccss.k-cc-a-2",
-    "u.math.ccss.k-cc-a-3",
-    "u.math.ccss.k-cc-b-4",
-    "u.math.ccss.k-cc-b-4a",
-    "u.math.ccss.k-cc-b-4b",
-    "u.math.ccss.k-cc-b-4c",
-    "u.math.ccss.k-cc-b-5",
-    "u.math.ccss.k-cc-c-6",
-    "u.math.ccss.k-cc-c-7",
-    "u.math.ccss.k-g-a-1",
-    "u.math.ccss.k-g-a-2",
-    "u.math.ccss.k-g-a-3",
-    "u.math.ccss.k-g-b-4",
-    "u.math.ccss.k-g-b-5",
-    "u.math.ccss.k-g-b-6",
-    "u.math.ccss.k-md-a-1",
-    "u.math.ccss.k-md-a-2",
-    "u.math.ccss.k-md-b-3",
-    "u.math.ccss.k-oa-a-1",
-    "u.math.ccss.k-oa-a-2",
-    "u.math.ccss.k-oa-a-3",
-    "u.math.ccss.k-oa-a-4",
-    "u.math.ccss.k-nbt-a-1",
     "u.math.ccss.1-g-a-1",
     "u.math.ccss.1-g-a-2",
     "u.math.ccss.1-g-a-3",
@@ -8598,50 +8574,6 @@
     "u.math.aivo.calculus.12.riemann-sum-estimates",
     "u.math.aivo.calculus.12.solve-optimization",
     "u.math.aivo.calculus.12.write-antiderivatives",
-    "u.reading.ccss.rf-k-4",
-    "u.reading.ccss.ri-k-1",
-    "u.reading.ccss.ri-k-10",
-    "u.reading.ccss.ri-k-2",
-    "u.reading.ccss.ri-k-3",
-    "u.reading.ccss.ri-k-4",
-    "u.reading.ccss.ri-k-5",
-    "u.reading.ccss.ri-k-6",
-    "u.reading.ccss.ri-k-7",
-    "u.reading.ccss.ri-k-8",
-    "u.reading.ccss.ri-k-9",
-    "u.reading.ccss.rl-k-1",
-    "u.reading.ccss.rl-k-10",
-    "u.reading.ccss.rl-k-2",
-    "u.reading.ccss.rl-k-3",
-    "u.reading.ccss.rl-k-4",
-    "u.reading.ccss.rl-k-5",
-    "u.reading.ccss.rl-k-6",
-    "u.reading.ccss.rl-k-7",
-    "u.reading.ccss.rl-k-9",
-    "u.reading.ccss.rf-k-3",
-    "u.reading.ccss.rf-k-3a",
-    "u.reading.ccss.rf-k-3b",
-    "u.reading.ccss.rf-k-3c",
-    "u.reading.ccss.rf-k-3d",
-    "u.reading.ccss.rf-k-2a",
-    "u.reading.ccss.rf-k-2b",
-    "u.reading.ccss.rf-k-2c",
-    "u.reading.ccss.rf-k-2d",
-    "u.reading.ccss.rf-k-2e",
-    "u.reading.ccss.rf-k-1",
-    "u.reading.ccss.rf-k-1a",
-    "u.reading.ccss.rf-k-1b",
-    "u.reading.ccss.rf-k-1c",
-    "u.reading.ccss.rf-k-1d",
-    "u.reading.ccss.l-k-4",
-    "u.reading.ccss.l-k-4a",
-    "u.reading.ccss.l-k-4b",
-    "u.reading.ccss.l-k-5",
-    "u.reading.ccss.l-k-5a",
-    "u.reading.ccss.l-k-5b",
-    "u.reading.ccss.l-k-5c",
-    "u.reading.ccss.l-k-5d",
-    "u.reading.ccss.l-k-6",
     "u.reading.ccss.rf-1-4",
     "u.reading.ccss.rf-1-4a",
     "u.reading.ccss.rf-1-4b",
@@ -8963,27 +8895,6 @@
     "u.reading.ccss-ela.l-11-12-5a",
     "u.reading.ccss-ela.l-11-12-5b",
     "u.reading.ccss-ela.l-11-12-6",
-    "u.writing.aivo.handwriting-transcription.k.copy-letters-top-down",
-    "u.writing.aivo.handwriting-transcription.k.print-first-name",
-    "u.writing.aivo.handwriting-transcription.k.three-finger-grip",
-    "u.writing.aivo.handwriting-transcription.k.type-own-name",
-    "u.writing.ccss.w-k-2",
-    "u.writing.ccss.w-k-7",
-    "u.writing.ccss.w-k-8",
-    "u.writing.ccss.w-k-5",
-    "u.writing.ccss.w-k-6",
-    "u.writing.ccss.l-k-1",
-    "u.writing.ccss.l-k-1a",
-    "u.writing.ccss.l-k-1b",
-    "u.writing.ccss.l-k-1c",
-    "u.writing.ccss.l-k-1d",
-    "u.writing.ccss.l-k-1e",
-    "u.writing.ccss.l-k-1f",
-    "u.writing.ccss.l-k-2",
-    "u.writing.ccss.l-k-2a",
-    "u.writing.ccss.l-k-2b",
-    "u.writing.ccss.l-k-2c",
-    "u.writing.ccss.l-k-2d",
     "u.writing.aivo.handwriting-transcription.1.fix-wrong-letter",
     "u.writing.aivo.handwriting-transcription.1.print-letters-memory",
     "u.writing.aivo.handwriting-transcription.1.space-between-words",
@@ -9353,21 +9264,6 @@
     "u.writing.ccss-ela.l-11-12-2b",
     "u.writing.ccss-ela.l-11-12-3",
     "u.writing.ccss-ela.l-11-12-3a",
-    "u.science.ngss.k-ess2-1",
-    "u.science.ngss.k-ess2-2",
-    "u.science.ngss.k-ess3-1",
-    "u.science.ngss.k-ess3-2",
-    "u.science.ngss.k-ess3-3",
-    "u.science.ngss.k-2-ets1-1",
-    "u.science.ngss.k-2-ets1-2",
-    "u.science.ngss.k-2-ets1-3",
-    "u.science.ngss.k-ls1-1",
-    "u.science.ngss.k-ps3-1",
-    "u.science.ngss.k-ps3-2",
-    "u.science.aivo.science-practices.k.ask-with-question-card",
-    "u.science.aivo.science-practices.k.measure-with-cubes",
-    "u.science.aivo.science-practices.k.point-to-evidence",
-    "u.science.aivo.science-practices.k.record-two-features",
     "u.science.ngss.1-ess1-1",
     "u.science.ngss.1-ess1-2",
     "u.science.ngss.1-ls1-1",
@@ -9585,86 +9481,11 @@
     "u.science.ngss.hs-ps4-3",
     "u.science.ngss.hs-ps4-4",
     "u.science.ngss.hs-ps4-5",
-    "u.social-studies.aivo.civics.k.match-school-helpers",
-    "u.social-studies.aivo.civics.k.sort-rule-cards",
-    "u.social-studies.aivo.civics.k.token-class-vote",
     "u.social-studies.c3.d2-civ-1-k-2",
-    "u.social-studies.c3.d2-civ-10-k-2",
-    "u.social-studies.c3.d2-civ-11-k-2",
-    "u.social-studies.c3.d2-civ-12-k-2",
-    "u.social-studies.c3.d2-civ-14-k-2",
-    "u.social-studies.c3.d2-civ-2-k-2",
-    "u.social-studies.c3.d2-civ-3-k-2",
-    "u.social-studies.c3.d2-civ-5-k-2",
-    "u.social-studies.c3.d2-civ-6-k-2",
-    "u.social-studies.c3.d2-civ-7-k-2",
-    "u.social-studies.c3.d2-civ-8-k-2",
-    "u.social-studies.c3.d2-civ-9-k-2",
-    "u.social-studies.aivo.economics.k.count-tokens-to-buy",
-    "u.social-studies.aivo.economics.k.one-choice-at-a-time",
-    "u.social-studies.aivo.economics.k.sort-needs-wants",
     "u.social-studies.c3.d2-eco-1-k-2",
-    "u.social-studies.c3.d2-eco-10-k-2",
-    "u.social-studies.c3.d2-eco-12-k-2",
-    "u.social-studies.c3.d2-eco-13-k-2",
-    "u.social-studies.c3.d2-eco-14-k-2",
-    "u.social-studies.c3.d2-eco-15-k-2",
-    "u.social-studies.c3.d2-eco-2-k-2",
-    "u.social-studies.c3.d2-eco-3-k-2",
-    "u.social-studies.c3.d2-eco-4-k-2",
-    "u.social-studies.c3.d2-eco-5-k-2",
-    "u.social-studies.c3.d2-eco-6-k-2",
-    "u.social-studies.c3.d2-eco-7-k-2",
-    "u.social-studies.c3.d2-eco-9-k-2",
-    "u.social-studies.aivo.geography-in-social-studies.k.classroom-map-cards",
-    "u.social-studies.aivo.geography-in-social-studies.k.land-water-sort",
-    "u.social-studies.aivo.geography-in-social-studies.k.walk-the-route",
     "u.social-studies.c3.d2-geo-1-k-2",
-    "u.social-studies.c3.d2-geo-10-k-2",
-    "u.social-studies.c3.d2-geo-11-k-2",
-    "u.social-studies.c3.d2-geo-12-k-2",
-    "u.social-studies.c3.d2-geo-2-k-2",
-    "u.social-studies.c3.d2-geo-3-k-2",
-    "u.social-studies.c3.d2-geo-4-k-2",
-    "u.social-studies.c3.d2-geo-5-k-2",
-    "u.social-studies.c3.d2-geo-6-k-2",
-    "u.social-studies.c3.d2-geo-7-k-2",
-    "u.social-studies.c3.d2-geo-8-k-2",
-    "u.social-studies.c3.d2-geo-9-k-2",
-    "u.social-studies.aivo.history.k.celebration-match",
-    "u.social-studies.aivo.history.k.first-next-last-year",
-    "u.social-studies.aivo.history.k.long-ago-today-objects",
     "u.social-studies.c3.d2-his-1-k-2",
-    "u.social-studies.c3.d2-his-10-k-2",
-    "u.social-studies.c3.d2-his-11-k-2",
-    "u.social-studies.c3.d2-his-12-k-2",
-    "u.social-studies.c3.d2-his-14-k-2",
-    "u.social-studies.c3.d2-his-16-k-2",
     "u.social-studies.c3.d2-his-2-k-2",
-    "u.social-studies.c3.d2-his-3-k-2",
-    "u.social-studies.c3.d2-his-4-k-2",
-    "u.social-studies.c3.d2-his-6-k-2",
-    "u.social-studies.c3.d2-his-9-k-2",
-    "u.social-studies.aivo.inquiry-and-sources.k.look-and-tally",
-    "u.social-studies.aivo.inquiry-and-sources.k.photo-drawing-sort",
-    "u.social-studies.aivo.inquiry-and-sources.k.question-card-pick",
-    "u.social-studies.c3.d1-1-k-2",
-    "u.social-studies.c3.d1-2-k-2",
-    "u.social-studies.c3.d1-3-k-2",
-    "u.social-studies.c3.d1-4-k-2",
-    "u.social-studies.c3.d1-5-k-2",
-    "u.social-studies.c3.d3-1-k-2",
-    "u.social-studies.c3.d3-2-k-2",
-    "u.social-studies.c3.d4-1-k-2",
-    "u.social-studies.c3.d4-2-k-2",
-    "u.social-studies.c3.d4-3-k-2",
-    "u.social-studies.c3.d4-4-k-2",
-    "u.social-studies.c3.d4-5-k-2",
-    "u.social-studies.c3.d4-6-k-2",
-    "u.social-studies.c3.d4-7-k-2",
-    "u.social-studies.c3.d4-8-k-2",
-    "u.social-studies.aivo.personal-finance.k.spend-save-jars",
-    "u.social-studies.aivo.personal-finance.k.where-money-comes-from",
     "u.social-studies.aivo.civics.1.helpers-solve-problems",
     "u.social-studies.aivo.civics.1.match-rule-reasons",
     "u.social-studies.aivo.civics.1.sort-setting-rules",
@@ -10052,16 +9873,6 @@
     "u.social-studies.aivo.personal-finance.12.benefits-total-comp",
     "u.social-studies.aivo.personal-finance.12.post-grad-plan",
     "u.social-studies.aivo.personal-finance.12.sample-1040",
-    "u.social.aivo.relationship-skills.k.ask-to-join-play",
-    "u.social.aivo.responsible-decision-making.k.pick-a-pictured-fix",
-    "u.social.aivo.responsible-decision-making.k.stay-with-choice",
-    "u.social.aivo.self-awareness.k.show-likes-dislikes",
-    "u.social.aivo.self-awareness.k.sort-situation-feelings",
-    "u.social.aivo.self-management.k.ask-break-with-card",
-    "u.social.aivo.self-management.k.switch-on-signal",
-    "u.social.aivo.social-awareness.k.choose-helping-action",
-    "u.social.aivo.social-awareness.k.match-classmate-feeling",
-    "u.social.aivo.social-awareness.k.same-different-sort",
     "u.social.aivo.relationship-skills.1.invite-lone-peer",
     "u.social.aivo.relationship-skills.1.split-partner-task",
     "u.social.aivo.relationship-skills.1.words-not-grabbing",
@@ -10241,20 +10052,10 @@
     "u.social.aivo.social-awareness.12.assess-community-need",
     "u.social.aivo.social-awareness.12.negotiate-with-restating",
     "u.social.aivo.social-awareness.12.plan-culture-learning",
-    "u.coding.csta.1a-ap-09",
     "u.coding.csta.1a-ap-11",
     "u.coding.csta.1a-ap-12",
     "u.coding.csta.1a-ap-13",
     "u.coding.csta.1a-ap-15",
-    "u.coding.csta.1a-cs-01",
-    "u.coding.csta.1a-cs-02",
-    "u.coding.csta.1a-cs-03",
-    "u.coding.csta.1a-da-05",
-    "u.coding.csta.1a-da-06",
-    "u.coding.csta.1a-da-07",
-    "u.coding.csta.1a-ic-16",
-    "u.coding.csta.1a-ic-17",
-    "u.coding.csta.1a-ic-18",
     "u.coding.csta.1a-ni-04",
     "u.coding.csta.1b-ap-09",
     "u.coding.csta.1b-ap-12",
@@ -10352,26 +10153,6 @@
     "u.coding.csta.3b-ic-28",
     "u.coding.csta.3b-ni-03",
     "u.coding.csta.3b-ni-04",
-    "u.speech.aivo.aac.k.refuse-with-words",
-    "u.speech.aivo.aac.k.two-symbol-messages",
-    "u.speech.aivo.aac.k.use-core-words",
-    "u.speech.aivo.articulation-phonology.k.keep-both-syllables",
-    "u.speech.aivo.articulation-phonology.k.produce-k-g-f",
-    "u.speech.aivo.articulation-phonology.k.sort-beginning-sounds",
-    "u.speech.ccss.sl-k-4",
-    "u.speech.ccss.sl-k-5",
-    "u.speech.ccss.sl-k-6",
-    "u.speech.aivo.fluency.k.easy-first-sounds",
-    "u.speech.aivo.fluency.k.pacing-board-phrases",
-    "u.speech.aivo.fluency.k.spot-own-bumps",
-    "u.speech.ccss.sl-k-1",
-    "u.speech.ccss.sl-k-1a",
-    "u.speech.ccss.sl-k-1b",
-    "u.speech.ccss.sl-k-2",
-    "u.speech.ccss.sl-k-3",
-    "u.speech.aivo.voice.k.gentle-voice-start",
-    "u.speech.aivo.voice.k.sort-voice-habits",
-    "u.speech.aivo.voice.k.voice-level-chart",
     "u.speech.aivo.aac.1.answer-with-device",
     "u.speech.aivo.aac.1.comment-not-just-request",
     "u.speech.aivo.aac.1.navigate-to-folders",
@@ -10581,24 +10362,6 @@
     "u.speech.aivo.fluency.12.real-world-calls",
     "u.speech.aivo.voice.12.independent-voice-routine",
     "u.speech.aivo.voice.12.plan-career-voice-care",
-    "u.geography.aivo.environment-society.k.show-water-uses",
-    "u.geography.aivo.environment-society.k.sort-reuse-throw",
-    "u.geography.aivo.environment-society.k.tend-class-garden",
-    "u.geography.aivo.human-systems.k.match-food-source",
-    "u.geography.aivo.human-systems.k.sort-home-types",
-    "u.geography.aivo.human-systems.k.sort-transport-modes",
-    "u.geography.aivo.physical-systems.k.chart-daily-weather",
-    "u.geography.aivo.physical-systems.k.sort-hot-cold-places",
-    "u.geography.aivo.physical-systems.k.sort-landform-water",
-    "u.geography.aivo.places-regions.k.sort-land-water",
-    "u.geography.aivo.places-regions.k.spot-neighborhood-places",
-    "u.geography.aivo.places-regions.k.touch-globe-land-water",
-    "u.geography.aivo.uses-of-geography.k.find-with-class-map",
-    "u.geography.aivo.uses-of-geography.k.move-story-route",
-    "u.geography.aivo.uses-of-geography.k.sequence-daily-places",
-    "u.geography.aivo.world-in-spatial-terms.k.build-room-model",
-    "u.geography.aivo.world-in-spatial-terms.k.follow-two-step-route",
-    "u.geography.aivo.world-in-spatial-terms.k.place-beside-between",
     "u.geography.aivo.environment-society.1.do-conservation-action",
     "u.geography.aivo.environment-society.1.match-nature-materials",
     "u.geography.aivo.environment-society.1.show-weather-choices",
@@ -10810,22 +10573,6 @@
     "u.geography.aivo.uses-of-geography.12.weigh-geospatial-ethics",
     "u.geography.aivo.world-in-spatial-terms.12.design-gis-workflow",
     "u.geography.aivo.world-in-spatial-terms.12.present-spatial-findings",
-    "u.music.aivo.composition.k.create-sound-pattern",
-    "u.music.aivo.composition.k.sounds-for-story",
-    "u.music.aivo.dynamics-expression.k.match-dynamic-cards",
-    "u.music.aivo.dynamics-expression.k.play-to-dynamic-cues",
-    "u.music.aivo.dynamics-expression.k.show-dynamic-changes",
-    "u.music.aivo.listening.k.move-to-changes",
-    "u.music.aivo.listening.k.point-to-instrument",
-    "u.music.aivo.listening.k.same-or-different",
-    "u.music.aivo.notation.k.read-icon-rhythms",
-    "u.music.aivo.notation.k.sequence-sound-cards",
-    "u.music.aivo.pitch-melody.k.compare-two-pitches",
-    "u.music.aivo.pitch-melody.k.echo-sol-mi",
-    "u.music.aivo.pitch-melody.k.trace-melodic-contour",
-    "u.music.aivo.rhythm-meter.k.echo-short-patterns",
-    "u.music.aivo.rhythm-meter.k.keep-beat-sticks",
-    "u.music.aivo.rhythm-meter.k.show-long-short",
     "u.music.aivo.composition.1.answer-pattern-improv",
     "u.music.aivo.composition.1.compose-rhythm-cards",
     "u.music.aivo.dynamics-expression.1.legato-staccato-movement",
@@ -11025,22 +10772,6 @@
     "u.music.aivo.pitch-melody.12.advanced-melodic-performance",
     "u.music.aivo.pitch-melody.12.evaluate-own-intonation",
     "u.music.aivo.rhythm-meter.12.master-complex-rhythms",
-    "u.physical-education.aivo.fitness.k.feel-fast-heartbeat",
-    "u.physical-education.aivo.fitness.k.stay-active-song",
-    "u.physical-education.aivo.mental-emotional-health.k.belly-breaths-cue",
-    "u.physical-education.aivo.mental-emotional-health.k.point-feeling-body",
-    "u.physical-education.aivo.motor-skills.k.stop-start-signal",
-    "u.physical-education.aivo.motor-skills.k.toss-beanbag-underhand",
-    "u.physical-education.aivo.motor-skills.k.trap-large-ball",
-    "u.physical-education.aivo.movement-concepts.k.high-middle-low",
-    "u.physical-education.aivo.movement-concepts.k.travel-three-directions",
-    "u.physical-education.aivo.nutrition.k.choose-water-play",
-    "u.physical-education.aivo.nutrition.k.sort-food-groups",
-    "u.physical-education.aivo.personal-social-responsibility.k.follow-picture-rules",
-    "u.physical-education.aivo.personal-social-responsibility.k.return-equipment-spot",
-    "u.physical-education.aivo.personal-social-responsibility.k.wait-for-turn",
-    "u.physical-education.aivo.safety.k.buckle-helmet-first",
-    "u.physical-education.aivo.safety.k.follow-playground-pictures",
     "u.physical-education.aivo.fitness.1.mark-body-signals",
     "u.physical-education.aivo.fitness.1.pick-muscle-work",
     "u.physical-education.aivo.mental-emotional-health.1.chart-feelings-movement",
@@ -11219,16 +10950,6 @@
     "u.physical-education.aivo.personal-social-responsibility.12.plan-activity-event",
     "u.physical-education.aivo.safety.12.build-adult-safety-habits",
     "u.physical-education.aivo.safety.12.coordinate-bystander-response",
-    "u.world-languages.aivo.connections-comparisons-communities.k.count-colors-crossover",
-    "u.world-languages.aivo.connections-comparisons-communities.k.spot-language-around",
-    "u.world-languages.aivo.culture.k.join-song-dance",
-    "u.world-languages.aivo.culture.k.match-culture-pictures",
-    "u.world-languages.aivo.interpersonal-communication.k.answer-by-showing",
-    "u.world-languages.aivo.interpersonal-communication.k.exchange-greetings-goodbyes",
-    "u.world-languages.aivo.interpretive-listening.k.follow-one-step-commands",
-    "u.world-languages.aivo.interpretive-listening.k.point-named-pictures",
-    "u.world-languages.aivo.presentational-speaking.k.perform-song-gestures",
-    "u.world-languages.aivo.presentational-speaking.k.show-name-favorite",
     "u.world-languages.aivo.connections-comparisons-communities.1.number-words-math",
     "u.world-languages.aivo.connections-comparisons-communities.1.sort-cognate-pairs",
     "u.world-languages.aivo.culture.1.act-greeting-custom",
@@ -11513,20 +11234,6 @@
     "u.engineering.aivo.structures.12.capstone-structure-build",
     "u.engineering.aivo.structures.12.defend-design-review",
     "u.engineering.aivo.structures.12.optimize-weight-strength",
-    "u.executive-function.aivo.flexible-thinking.k.switch-sort-rule",
-    "u.executive-function.aivo.flexible-thinking.k.take-backup-choice",
-    "u.executive-function.aivo.organization.k.match-the-photo",
-    "u.executive-function.aivo.organization.k.pack-by-picture-list",
-    "u.executive-function.aivo.planning.k.first-next-last-cards",
-    "u.executive-function.aivo.planning.k.gather-pictured-materials",
-    "u.executive-function.aivo.self-monitoring.k.check-off-each-step",
-    "u.executive-function.aivo.self-monitoring.k.two-item-work-check",
-    "u.executive-function.aivo.task-initiation.k.first-then-nonpreferred",
-    "u.executive-function.aivo.task-initiation.k.start-on-signal",
-    "u.executive-function.aivo.time-awareness.k.check-whats-next",
-    "u.executive-function.aivo.time-awareness.k.work-until-timer-ends",
-    "u.executive-function.aivo.working-memory.k.copy-short-pattern",
-    "u.executive-function.aivo.working-memory.k.two-step-direction",
     "u.executive-function.aivo.flexible-thinking.1.follow-changed-rule",
     "u.executive-function.aivo.flexible-thinking.1.try-second-way",
     "u.executive-function.aivo.organization.1.two-folder-sort",
@@ -11684,25 +11391,6 @@
     "u.executive-function.aivo.time-awareness.12.own-the-calendar",
     "u.executive-function.aivo.time-awareness.12.plan-around-time-traps",
     "u.executive-function.aivo.working-memory.12.explain-memory-profile",
-    "u.life.aivo.community-access.k.match-helper-place",
-    "u.life.aivo.community-access.k.stay-with-group",
-    "u.life.aivo.community-access.k.stop-at-signal",
-    "u.life.aivo.daily-living.k.eat-with-utensils",
-    "u.life.aivo.daily-living.k.fasten-buttons-zippers",
-    "u.life.aivo.daily-living.k.pack-unpack-backpack",
-    "u.life.aivo.daily-living.k.wash-dry-hands-routine",
-    "u.life.aivo.everyday-sequencing.k.act-out-routine",
-    "u.life.aivo.everyday-sequencing.k.follow-picture-schedule",
-    "u.life.aivo.everyday-sequencing.k.order-three-cards",
-    "u.life.aivo.money.k.exchange-coin-item",
-    "u.life.aivo.money.k.money-not-money",
-    "u.life.aivo.money.k.sort-coins-tray",
-    "u.life.aivo.safety.k.avoid-danger-labels",
-    "u.life.aivo.safety.k.come-when-called",
-    "u.life.aivo.safety.k.fire-drill-routine",
-    "u.life.aivo.self-advocacy.k.choice-board-selection",
-    "u.life.aivo.self-advocacy.k.request-break-card",
-    "u.life.aivo.self-advocacy.k.use-help-card",
     "u.life.aivo.community-access.1.find-places-map",
     "u.life.aivo.community-access.1.read-community-symbols",
     "u.life.aivo.community-access.1.walk-school-route",
@@ -11984,20 +11672,6 @@
     "u.life.aivo.vocational-skills.adult.learn-new-task",
     "u.life.aivo.vocational-skills.adult.meet-job-expectations",
     "u.life.aivo.vocational-skills.adult.quarterly-work-goal",
-    "u.art.aivo.color.k.mix-two-primaries",
-    "u.art.aivo.color.k.pick-colors-purpose",
-    "u.art.aivo.color.k.sort-light-dark",
-    "u.art.aivo.composition.k.arrange-before-gluing",
-    "u.art.aivo.composition.k.place-main-subject",
-    "u.art.aivo.creative-process.k.add-second-sitting",
-    "u.art.aivo.creative-process.k.pick-subject-first",
-    "u.art.aivo.creative-process.k.signal-work-done",
-    "u.art.aivo.elements-principles.k.build-shape-picture",
-    "u.art.aivo.elements-principles.k.draw-named-lines",
-    "u.art.aivo.elements-principles.k.rub-paired-textures",
-    "u.art.aivo.media-making.k.control-paint-brush",
-    "u.art.aivo.media-making.k.glue-collage-flat",
-    "u.art.aivo.media-making.k.join-clay-pieces",
     "u.art.aivo.art-history-culture.1.match-art-purpose",
     "u.art.aivo.art-history-culture.1.spot-same-different",
     "u.art.aivo.color.1.mix-all-secondaries",
@@ -12239,6 +11913,11 @@
             "exact": false
           },
           {
+            "id": "math-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "math-2-fall-2026",
             "gradeBand": "2",
             "exact": false
@@ -12275,6 +11954,11 @@
           },
           {
             "id": "math-k-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "math-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           },
@@ -12493,6 +12177,11 @@
             "exact": false
           },
           {
+            "id": "math-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "math-1-fall-2026",
             "gradeBand": "1",
             "exact": false
@@ -12520,6 +12209,11 @@
         "resolverPacks": [
           {
             "id": "math-k-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
+            "id": "math-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": true
           },
@@ -12591,12 +12285,22 @@
             "exact": false
           },
           {
+            "id": "ela-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "ela-2-fall-2026",
             "gradeBand": "2",
             "exact": false
           },
           {
             "id": "writing-k-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "writing-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           },
@@ -12646,12 +12350,22 @@
             "exact": false
           },
           {
+            "id": "ela-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "ela-1-fall-2026",
             "gradeBand": "1",
             "exact": false
           },
           {
             "id": "writing-k-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "writing-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           },
@@ -12875,6 +12589,11 @@
             "exact": false
           },
           {
+            "id": "ela-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "ela-1-fall-2026",
             "gradeBand": "1",
             "exact": false
@@ -12886,6 +12605,11 @@
           },
           {
             "id": "writing-k-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "writing-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           },
@@ -12911,7 +12635,17 @@
             "exact": true
           },
           {
+            "id": "ela-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
             "id": "writing-k-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
+            "id": "writing-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": true
           },
@@ -12993,12 +12727,22 @@
             "exact": false
           },
           {
+            "id": "ela-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "ela-2-fall-2026",
             "gradeBand": "2",
             "exact": false
           },
           {
             "id": "writing-k-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "writing-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           },
@@ -13048,12 +12792,22 @@
             "exact": false
           },
           {
+            "id": "ela-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "ela-1-fall-2026",
             "gradeBand": "1",
             "exact": false
           },
           {
             "id": "writing-k-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "writing-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           },
@@ -13277,6 +13031,11 @@
             "exact": false
           },
           {
+            "id": "ela-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "ela-1-fall-2026",
             "gradeBand": "1",
             "exact": false
@@ -13288,6 +13047,11 @@
           },
           {
             "id": "writing-k-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "writing-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           },
@@ -13313,7 +13077,17 @@
             "exact": true
           },
           {
+            "id": "ela-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
             "id": "writing-k-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
+            "id": "writing-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": true
           },
@@ -13386,6 +13160,11 @@
             "exact": false
           },
           {
+            "id": "science-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "spark-science-k2-starter",
             "gradeBand": "K",
             "exact": false
@@ -13418,6 +13197,11 @@
           },
           {
             "id": "science-k2-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "science-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           },
@@ -13584,6 +13368,11 @@
             "exact": false
           },
           {
+            "id": "science-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "spark-science-k2-starter",
             "gradeBand": "K",
             "exact": false
@@ -13607,6 +13396,11 @@
           },
           {
             "id": "science-k2-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
+            "id": "science-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": true
           },
@@ -13653,6 +13447,11 @@
             "exact": false
           },
           {
+            "id": "social-studies-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "chrono-history-k2-starter",
             "gradeBand": "K",
             "exact": false
@@ -13679,6 +13478,11 @@
           },
           {
             "id": "social-studies-k-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "social-studies-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           },
@@ -13842,6 +13646,11 @@
             "exact": false
           },
           {
+            "id": "social-studies-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "chrono-history-k2-starter",
             "gradeBand": "K",
             "exact": false
@@ -13859,6 +13668,11 @@
         "resolverPacks": [
           {
             "id": "social-studies-k-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
+            "id": "social-studies-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": true
           },
@@ -13911,6 +13725,11 @@
             "exact": false
           },
           {
+            "id": "sel-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "harmony-sel-k2-starter",
             "gradeBand": "K",
             "exact": false
@@ -13943,6 +13762,11 @@
           },
           {
             "id": "sel-k2-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "sel-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           },
@@ -14109,6 +13933,11 @@
             "exact": false
           },
           {
+            "id": "sel-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "harmony-sel-k2-starter",
             "gradeBand": "K",
             "exact": false
@@ -14132,6 +13961,11 @@
           },
           {
             "id": "sel-k2-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
+            "id": "sel-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": true
           },
@@ -14184,6 +14018,11 @@
             "exact": false
           },
           {
+            "id": "coding-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "coding-2-fall-2026",
             "gradeBand": "2",
             "exact": false
@@ -14221,6 +14060,11 @@
           },
           {
             "id": "coding-k2-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "coding-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           },
@@ -14387,6 +14231,11 @@
             "exact": false
           },
           {
+            "id": "coding-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "coding-1-fall-2026",
             "gradeBand": "1",
             "exact": false
@@ -14415,6 +14264,11 @@
         "resolverPacks": [
           {
             "id": "coding-k2-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
+            "id": "coding-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": true
           },
@@ -14472,6 +14326,11 @@
             "exact": false
           },
           {
+            "id": "speech-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "speech-early-fall-2026",
             "gradeBand": "PRE_K",
             "exact": false
@@ -14504,6 +14363,11 @@
           },
           {
             "id": "speech-k-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "speech-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           },
@@ -14669,6 +14533,11 @@
             "exact": false
           },
           {
+            "id": "speech-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "echo-speech-early-starter",
             "gradeBand": "PRE_K",
             "exact": true
@@ -14687,6 +14556,11 @@
         "resolverPacks": [
           {
             "id": "speech-k-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
+            "id": "speech-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": true
           },
@@ -14743,6 +14617,11 @@
             "exact": false
           },
           {
+            "id": "geography-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "atlas-geography-k2-starter",
             "gradeBand": "K",
             "exact": false
@@ -14774,6 +14653,11 @@
           },
           {
             "id": "geography-k2-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "geography-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           },
@@ -14942,6 +14826,11 @@
             "exact": false
           },
           {
+            "id": "geography-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "atlas-geography-k2-starter",
             "gradeBand": "K",
             "exact": false
@@ -14964,6 +14853,11 @@
           },
           {
             "id": "geography-k2-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
+            "id": "geography-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": true
           },
@@ -15017,6 +14911,11 @@
             "exact": false
           },
           {
+            "id": "music-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "cadence-music-k2-starter",
             "gradeBand": "K",
             "exact": false
@@ -15050,6 +14949,11 @@
           },
           {
             "id": "music-k2-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "music-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           },
@@ -15211,6 +15115,11 @@
             "exact": false
           },
           {
+            "id": "music-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "cadence-music-k2-starter",
             "gradeBand": "K",
             "exact": false
@@ -15235,6 +15144,11 @@
           },
           {
             "id": "music-k2-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
+            "id": "music-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": true
           },
@@ -15287,6 +15201,11 @@
             "exact": false
           },
           {
+            "id": "pe-health-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "vigor-pe-health-k2-starter",
             "gradeBand": "K",
             "exact": false
@@ -15319,6 +15238,11 @@
           },
           {
             "id": "pe-health-k2-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "pe-health-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           },
@@ -15485,6 +15409,11 @@
             "exact": false
           },
           {
+            "id": "pe-health-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "vigor-pe-health-k2-starter",
             "gradeBand": "K",
             "exact": false
@@ -15508,6 +15437,11 @@
           },
           {
             "id": "pe-health-k2-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
+            "id": "pe-health-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": true
           },
@@ -15554,6 +15488,11 @@
             "id": "world-languages-k-fall-2026",
             "gradeBand": "K",
             "exact": false
+          },
+          {
+            "id": "world-languages-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
           }
         ]
       },
@@ -15579,6 +15518,11 @@
           },
           {
             "id": "world-languages-k-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "world-languages-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           }
@@ -15761,6 +15705,11 @@
             "id": "world-languages-k-fall-2026",
             "gradeBand": "K",
             "exact": false
+          },
+          {
+            "id": "world-languages-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
           }
         ],
         "note": "grade guard has no PreK notion; template pool evaluated at K and NOT credited for PreK (parseGrade treats PreK as null in production)"
@@ -15777,6 +15726,11 @@
         "resolverPacks": [
           {
             "id": "world-languages-k-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
+            "id": "world-languages-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": true
           },
@@ -16095,7 +16049,17 @@
             "exact": false
           },
           {
+            "id": "life-skills-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "executive-function-k-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "executive-function-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           }
@@ -16135,7 +16099,17 @@
             "exact": false
           },
           {
+            "id": "life-skills-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "executive-function-k-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "executive-function-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           }
@@ -16369,7 +16343,17 @@
             "exact": false
           },
           {
+            "id": "life-skills-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "executive-function-k-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "executive-function-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           }
@@ -16390,7 +16374,17 @@
             "exact": true
           },
           {
+            "id": "life-skills-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
             "id": "executive-function-k-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
+            "id": "executive-function-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": true
           },
@@ -16452,7 +16446,17 @@
             "exact": false
           },
           {
+            "id": "life-skills-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "executive-function-k-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "executive-function-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           }
@@ -16492,7 +16496,17 @@
             "exact": false
           },
           {
+            "id": "life-skills-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "executive-function-k-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "executive-function-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           }
@@ -16726,7 +16740,17 @@
             "exact": false
           },
           {
+            "id": "life-skills-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "executive-function-k-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "executive-function-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           }
@@ -16747,7 +16771,17 @@
             "exact": true
           },
           {
+            "id": "life-skills-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
             "id": "executive-function-k-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
+            "id": "executive-function-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": true
           },
@@ -16823,6 +16857,11 @@
             "exact": false
           },
           {
+            "id": "creative-arts-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "muse-creative-arts-k2-starter",
             "gradeBand": "K",
             "exact": false
@@ -16856,6 +16895,11 @@
           },
           {
             "id": "creative-arts-k2-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "creative-arts-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           },
@@ -17017,6 +17061,11 @@
             "exact": false
           },
           {
+            "id": "creative-arts-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
             "id": "muse-creative-arts-k2-starter",
             "gradeBand": "K",
             "exact": false
@@ -17041,6 +17090,11 @@
           },
           {
             "id": "creative-arts-k2-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
+            "id": "creative-arts-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": true
           },

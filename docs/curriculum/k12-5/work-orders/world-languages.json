@@ -3854,266 +3854,6 @@
    "rows": [
     {
      "subject": "world-languages",
-     "level": "K",
-     "subDomain": "connections-comparisons-communities",
-     "universeEntry": "u.world-languages.aivo.connections-comparisons-communities.k.count-colors-crossover",
-     "skillId": "aivo.world-languages.k.count-colors-crossover",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "In an art or counting game, point to the named color or select the set with the called number of blocks from three choices.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-k-fall-2026",
-      "world-languages-prek-fall-2026",
-      "world-languages-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "K",
-     "subDomain": "connections-comparisons-communities",
-     "universeEntry": "u.world-languages.aivo.connections-comparisons-communities.k.spot-language-around",
-     "skillId": "aivo.world-languages.k.spot-language-around",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "From a walk, recording, or photo collection, point to or tag one real example of the target language and match it to its location card.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-k-fall-2026",
-      "world-languages-prek-fall-2026",
-      "world-languages-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "K",
-     "subDomain": "culture",
-     "universeEntry": "u.world-languages.aivo.culture.k.join-song-dance",
-     "skillId": "aivo.world-languages.k.join-song-dance",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After a documented demonstration, show or select the actions at two points in a class performance, using seated gestures or switches as needed.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-k-fall-2026",
-      "world-languages-prek-fall-2026",
-      "world-languages-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "K",
-     "subDomain": "culture",
-     "universeEntry": "u.world-languages.aivo.culture.k.match-culture-pictures",
-     "skillId": "aivo.world-languages.k.match-culture-pictures",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "From source-labeled photos, pair two items by shared use, such as two things used to serve food, and point to the detail that helped you.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-k-fall-2026",
-      "world-languages-prek-fall-2026",
-      "world-languages-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "K",
-     "subDomain": "interpersonal-communication",
-     "universeEntry": "u.world-languages.aivo.interpersonal-communication.k.answer-by-showing",
-     "skillId": "aivo.world-languages.k.answer-by-showing",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Use the named color, size, or object word in a partner’s target-language question to choose from three objects, then indicate a different object when the partner changes that clue.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-k-fall-2026",
-      "world-languages-prek-fall-2026",
-      "world-languages-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "K",
-     "subDomain": "interpersonal-communication",
-     "universeEntry": "u.world-languages.aivo.interpersonal-communication.k.exchange-greetings-goodbyes",
-     "skillId": "aivo.world-languages.k.exchange-greetings-goodbyes",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "In a two-part target-language exchange, return the partner's greeting and signal a fitting goodbye when they leave, using a matching gesture, sign, symbol, or AAC phrase.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-k-fall-2026",
-      "world-languages-prek-fall-2026",
-      "world-languages-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "K",
-     "subDomain": "interpretive-listening",
-     "universeEntry": "u.world-languages.aivo.interpretive-listening.k.follow-one-step-commands",
-     "skillId": "aivo.world-languages.k.follow-one-step-commands",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With a visual gesture cue, hear a target-language command and carry out or select the named action on three trials.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-k-fall-2026",
-      "world-languages-prek-fall-2026",
-      "world-languages-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "K",
-     "subDomain": "interpretive-listening",
-     "universeEntry": "u.world-languages.aivo.interpretive-listening.k.point-named-pictures",
-     "skillId": "aivo.world-languages.k.point-named-pictures",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Hear a familiar target-language word and point to its image from a set that includes two related choices.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-k-fall-2026",
-      "world-languages-prek-fall-2026",
-      "world-languages-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "K",
-     "subDomain": "presentational-speaking",
-     "universeEntry": "u.world-languages.aivo.presentational-speaking.k.perform-song-gestures",
-     "skillId": "aivo.world-languages.k.perform-song-gestures",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "In a familiar target-language rhyme, deliver or select the corresponding gesture, sign, or line at two modeled cue points.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-k-fall-2026",
-      "world-languages-prek-fall-2026",
-      "world-languages-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "K",
-     "subDomain": "presentational-speaking",
-     "universeEntry": "u.world-languages.aivo.presentational-speaking.k.show-name-favorite",
-     "skillId": "aivo.world-languages.k.show-name-favorite",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Choose a favorite animal or color picture and pair it with its target-language name by voice, sign, or AAC while showing the matching image.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-k-fall-2026",
-      "world-languages-prek-fall-2026",
-      "world-languages-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
      "level": "1",
      "subDomain": "connections-comparisons-communities",
      "universeEntry": "u.world-languages.aivo.connections-comparisons-communities.1.number-words-math",
@@ -4134,7 +3874,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4160,7 +3901,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4186,7 +3928,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4212,7 +3955,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4238,7 +3982,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4264,7 +4009,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4290,7 +4036,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4316,7 +4063,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4342,7 +4090,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4368,7 +4117,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4394,7 +4144,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4420,7 +4171,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4446,7 +4198,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4472,7 +4225,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4498,7 +4252,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4524,7 +4279,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4550,7 +4306,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4576,7 +4333,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4602,7 +4360,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4628,7 +4387,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4654,7 +4414,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4680,7 +4441,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4706,7 +4468,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4732,7 +4495,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4758,7 +4522,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4784,7 +4549,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4810,7 +4576,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4836,7 +4603,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4862,7 +4630,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4888,7 +4657,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4914,7 +4684,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4940,7 +4711,8 @@
      "boundPackIds": [
       "world-languages-prek-fall-2026",
       "world-languages-prek-protocols-fall-2026",
-      "world-languages-k-fall-2026"
+      "world-languages-k-fall-2026",
+      "world-languages-k-lessons-fall-2026"
      ],
      "templates": []
     }

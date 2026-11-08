@@ -55,7 +55,7 @@ export const SUBJECTS = {
   geography: { slug: "geography", subject: "geography", title: "Geography", tutor: "Atlas" },
   music: { slug: "music", subject: "music", title: "Music", tutor: "Cadence" },
   "physical-education": { slug: "pe-health", subject: "pe_health", title: "PE and Health", tutor: "Vigor" },
-  "world-languages": { slug: "world-languages", subject: "world_languages", title: "World Languages", tutor: "Lingua" },
+  "world-languages": { slug: "world-languages", subject: "world_languages", title: "World Languages", packTitle: "World Languages (Spanish)", tutor: "Lingua" },
   engineering: { slug: "stem-engineering", subject: "stem_engineering", title: "STEM and Engineering", tutor: "Forge" },
   "executive-function": { slug: "executive-function", subject: "executive_function", title: "Executive Function", tutor: "Compass" },
   life: { slug: "life-skills", subject: "life_skills", title: "Life Skills", tutor: "Compass" },
@@ -63,7 +63,7 @@ export const SUBJECTS = {
 };
 
 export const PLACEHOLDER_RE = /\bTODO\b|\bTBD\b|lorem|\[insert|example item|sample (item|question|answer|stem|content|lesson|entry)/i;
-export const SPEED_RE = /as fast as|how fast|beat the (timer|clock)|within \d+ seconds|race the|hurry/i;
+export const SPEED_RE = /as fast as|how fast|beat the (timer|clock)|within \d+ seconds|\brace (the|to)\b|\bhurry\b/i;
 
 const camel = (slug) => slug.replace(/[^a-zA-Z0-9]+([a-zA-Z0-9])/g, (_, c) => c.toUpperCase()).replace(/^[^a-zA-Z]+/, "");
 const q = (s) => JSON.stringify(s);
@@ -103,7 +103,12 @@ async function loadSource(universeSubject) {
   if (files.length === 0) return null;
   const lessons = {};
   for (const file of files) {
-    const mod = await import(pathToFileURL(file).href);
+    let mod;
+    try {
+      mod = await import(pathToFileURL(file).href);
+    } catch (err) {
+      throw new Error(`${file.replace(REPO_ROOT + "/", "")}: cannot load (${err?.message ?? err})`);
+    }
     if (!mod.lessons || typeof mod.lessons !== "object") throw new Error(`${file}: must export \`lessons\``);
     for (const [id, lesson] of Object.entries(mod.lessons)) {
       if (lessons[id]) throw new Error(`${file}: skill ${id} is authored twice`);
@@ -166,17 +171,42 @@ export function validateLesson(id, lesson, skill) {
   return problems.map((p) => `${id}: ${p}`);
 }
 
+const normText = (t) => String(t ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+/** The keyed tasks of a lesson, in the order the generator emits them. */
+const KEYED_TASKS = ["guided", "practice", "check", "transfer", "show"];
+/** The phases the content-pack validator treats as independent: the prompt may not print the answer. */
+const INDEPENDENT_TASKS = new Set(["practice", "transfer", "show"]);
+
 export function validateSource(universeSubject, lessons, skills) {
   const problems = [];
   const seenTexts = new Map();
+  const distractorSets = new Map(); // sorted distractor labels -> "skill.task" (content-pack `template_distractors`)
   for (const [id, lesson] of Object.entries(lessons)) {
     problems.push(...validateLesson(id, lesson, skills.get(id)));
-    for (const [field, text] of [["teach", lesson.teach], ["reteach", lesson.reteach], ["guided", lesson.guided?.prompt], ["practice", lesson.practice?.prompt], ["check", lesson.check?.prompt], ["transfer", lesson.transfer?.prompt], ["show", lesson.show?.prompt]]) {
+    for (const [field, text] of [["teach", lesson.teach], ["reteach", lesson.reteach], ["sort", lesson.sort?.prompt], ...KEYED_TASKS.map((t) => [t, lesson[t]?.prompt])]) {
       if (typeof text !== "string") continue;
-      const key = text.trim().toLowerCase().replace(/\s+/g, " ");
+      const key = normText(text);
       const prior = seenTexts.get(key);
       if (prior && prior.id !== id) problems.push(`${id}: ${field} repeats ${prior.id}.${prior.field} word for word (template clone)`);
+      else if (prior) problems.push(`${id}: ${field} repeats ${prior.field} word for word (every activity needs its own prompt)`);
       seenTexts.set(key, { id, field });
+    }
+    for (const task of KEYED_TASKS) {
+      const t = lesson[task];
+      if (!t || !Array.isArray(t.choices) || !Number.isInteger(t.correct)) continue;
+      const distractors = t.choices.filter((_, i) => i !== t.correct).map(normText).filter(Boolean).sort();
+      if (distractors.length >= 2) {
+        const key = distractors.join("\u0000");
+        const prior = distractorSets.get(key);
+        if (prior) problems.push(`${id}: ${task} shares an identical distractor set with ${prior} (${distractors.join(", ")}); distractors must be plausible wrong answers for their own prompt`);
+        else distractorSets.set(key, `${id}.${task}`);
+      }
+      // Mirrors the content-pack `answer_supplied_in_prompt` rule, which only
+      // fires for sentence-length answers (three words or more) printed verbatim.
+      const answer = normText(t.choices[t.correct]);
+      if (INDEPENDENT_TASKS.has(task) && answer.split(" ").length >= 3 && ` ${normText(t.prompt)} `.includes(` ${answer} `)) {
+        problems.push(`${id}: ${task} prompt prints its own answer ("${t.choices[t.correct]}"); an independent task must elicit it`);
+      }
     }
   }
   return problems;
@@ -340,7 +370,7 @@ ${acts.join("\n")}
 
 const draft: Omit<ContentPack, "review"> = {
   id: ${q(packId)},
-  title: ${q(`${meta.title} · Kindergarten · Skill Lessons · Fall 2026`)},
+  title: ${q(`${meta.packTitle ?? meta.title} · Kindergarten · Skill Lessons · Fall 2026`)},
   version: "1.0.0",
   schemaVersion: 1,
   subject: ${q(meta.subject)},
@@ -366,7 +396,13 @@ export async function generate({ strict = true } = {}) {
   const outputs = [];
   const problems = [];
   for (const universeSubject of Object.keys(SUBJECTS)) {
-    const lessons = await loadSource(universeSubject);
+    let lessons;
+    try {
+      lessons = await loadSource(universeSubject);
+    } catch (err) {
+      problems.push(`${universeSubject}: ${err.message}`);
+      continue;
+    }
     if (!lessons) continue;
     const skills = catalogue.get(universeSubject) ?? new Map();
     const issues = validateSource(universeSubject, lessons, skills);
@@ -412,7 +448,12 @@ async function main() {
     let bad = 0;
     for (const s of subjects) {
       if (!SUBJECTS[s]) { console.error(`unknown subject ${s}; one of ${Object.keys(SUBJECTS).join(", ")}`); process.exit(2); }
-      const lessons = await loadSource(s);
+      let lessons;
+      try {
+        lessons = await loadSource(s);
+      } catch (err) {
+        bad += 1; console.error(`✗ ${s}: ${err.message}`); continue;
+      }
       if (!lessons) { console.log(`${s}: no source yet`); continue; }
       const issues = validateSource(s, lessons, catalogue.get(s) ?? new Map());
       if (issues.length) { bad += issues.length; console.error(`✗ ${s}: ${issues.length} problem(s)`); for (const i of issues) console.error(`  - ${i}`); }
@@ -423,9 +464,9 @@ async function main() {
   const check = args.includes("--check");
   const { outputs, problems } = await generate();
   if (problems.length) {
-    console.error(`✗ invalid K lesson sources (${problems.length}):`);
+    console.error(`✗ invalid K lesson sources (${problems.length}) — ${check ? "nothing checked" : "their packs are not written; valid subjects still are"}:`);
     for (const p of problems) console.error(`  - ${p}`);
-    process.exit(1);
+    if (check) process.exit(1);
   }
   const stale = [];
   for (const out of outputs) {
@@ -444,6 +485,7 @@ async function main() {
   const activities = outputs.reduce((a, o) => a + o.activities, 0);
   console.log(`${check ? "✓ K lesson packs fresh" : "wrote K lesson packs"}: ${outputs.length} packs, ${skills} skills, ${activities} activities`);
   for (const o of outputs) console.log(`  ${o.packId}: ${o.skills} skills, ${o.activities} activities (${o.graphIds.join(", ")})`);
+  if (problems.length) process.exit(1);
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

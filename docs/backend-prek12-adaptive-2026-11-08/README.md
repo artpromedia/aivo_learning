@@ -190,6 +190,17 @@ separate gates. Nothing in this PR relabels a deterministic test, an API payload
 count as any of them. The `AIVO_MASTERY_MODEL_ENABLED` flag is set only inside the learning-svc test
 process; no live learner's level or mastery was imported, calibrated or changed.
 
+## 6. K12-6 — kindergarten skill lessons (follow-up to the PreK program)
+
+Measured first: K read **17 of 356** universe entries complete because 328 K skills on the reviewed K-8 graphs
+had no pack composing a planner loop. The PreK pattern was applied: authored lesson sources per skill
+(`scripts/curriculum/k-lessons/`), a generator with an authoring-time validator mirroring the content-pack
+floor, 16 generated `<subject>-k-lessons-fall-2026` packs (328 skills, 2,624 activities, five functioning
+levels, keyed and rubric-scored, nothing timed), registered behind each tutor's hand-authored K pack. The real
+planner binds every skill; K now reads **346 of 356** complete (the 10 left map only to grade-1/2 depth skills)
+and layered universe coverage **663 of 4,452**. **Human read-through of the generated content is pending** and
+stated in every pack. Details, evidence and open gates: [k-lessons-k12-6.md](./k-lessons-k12-6.md).
+
 ## 7. Branch layout
 
 `claude/new-session-twf6vb` (designated) is fast-forwarded to the integrated head; `twf6vb-integration`
@@ -201,5 +212,6 @@ Phase 1 commits: `428f9496` (B01–B04), `7a11fa7b` (B05/B06), `bb65c903` (B12 s
 tutor-svc PreK probe producer (`c94dd6cb`), two test isolation fixes and the regenerated ledgers. Then
 the merge of the owner-approved PreK program from `claude/new-session-ftvl6b` (`0812fdb9`, upstream
 `7a0775b7` + `dca343ea`) followed by one reconciliation commit (inventory/test updates, regenerated
-ledgers and band matrix, these docs).
+ledgers and band matrix, these docs); then K12-6 (`e02d748c` pilot + the full kindergarten skill-lesson
+commit).
 No pull request was opened and nothing was deployed or pushed to main.

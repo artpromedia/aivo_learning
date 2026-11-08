@@ -14185,857 +14185,6 @@
     {
      "subject": "math",
      "level": "K",
-     "subDomain": "counting-cardinality",
-     "universeEntry": "u.math.ccss.k-cc-a-1",
-     "skillId": "ccss.math.k.cc.a.1",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Counts forward to 100 by ones aloud, by sign, or on an AAC device, keeping the standard order with no numbers skipped",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Counts to 100 by tens, landing on each decade number (10, 20, 30, ...) in order",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-k-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "counting-cardinality",
-     "universeEntry": "u.math.ccss.k-cc-a-2",
-     "skillId": "ccss.math.k.cc.a.2",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Given a starting number under 100 spoken or shown, continues counting forward by ones for at least the next five numbers without restarting at 1",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-k-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "counting-cardinality",
-     "universeEntry": "u.math.ccss.k-cc-a-3",
-     "skillId": "ccss.math.k.cc.a.3",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Writes or selects the numeral for any quantity from 0 to 20 shown as a group of objects, using 0 for an empty group",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Builds or points to a group of objects that matches a written numeral from 0 to 20",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-k-fall-2026"
-     ],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "counting-cardinality",
-     "universeEntry": "u.math.ccss.k-cc-b-4",
-     "skillId": "ccss.math.k.cc.b.4",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "While counting up to 10 objects laid in a row, touches or moves exactly one object for each number name, skipping none and repeating none",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Says, signs, or selects the number names in standard order while pairing each name with one object",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-k-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "counting-cardinality",
-     "universeEntry": "u.math.ccss.k-cc-b-4",
-     "skillId": "ccss.math.k.cc.b.4b",
-     "graphStatus": "reviewed",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After counting a group of up to 10 objects, answers 'how many?' with the last number name used, without recounting",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Shows that the count stays the same when the same objects are spread out or rearranged and counted again",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-k-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "counting-cardinality",
-     "universeEntry": "u.math.ccss.k-cc-b-4a",
-     "skillId": "ccss.math.k.cc.b.4",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "While counting up to 10 objects laid in a row, touches or moves exactly one object for each number name, skipping none and repeating none",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Says, signs, or selects the number names in standard order while pairing each name with one object",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-k-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "counting-cardinality",
-     "universeEntry": "u.math.ccss.k-cc-b-4b",
-     "skillId": "ccss.math.k.cc.b.4b",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After counting a group of up to 10 objects, answers 'how many?' with the last number name used, without recounting",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Shows that the count stays the same when the same objects are spread out or rearranged and counted again",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "counting-cardinality",
-     "universeEntry": "u.math.ccss.k-cc-b-4c",
-     "skillId": "ccss.math.k.cc.b.4c",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Given a counted group, adds one object and names or selects the new total without recounting from 1",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Builds a row or tower for a number, then shows the number that is one larger by adding exactly one more piece",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "counting-cardinality",
-     "universeEntry": "u.math.ccss.k-cc-b-5",
-     "skillId": "ccss.math.k.cc.b.5",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Counts a group of up to 20 objects arranged in a line, array, or circle, or up to 10 scattered objects, and shows how many",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "When asked for a number from 1 to 20, counts out exactly that many objects from a larger collection",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-k-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "counting-cardinality",
-     "universeEntry": "u.math.ccss.k-cc-c-6",
-     "skillId": "ccss.math.k.cc.c.6",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Given two groups of up to 10 objects, points to or names the group with more and the group with fewer, or shows the groups are equal",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Checks a more/fewer answer by matching objects one-to-one or by counting both groups",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-k-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "counting-cardinality",
-     "universeEntry": "u.math.ccss.k-cc-c-7",
-     "skillId": "ccss.math.k.cc.c.7",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Given two written numerals between 1 and 10, points to or names which is greater and which is less",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-k-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "geometry-k5",
-     "universeEntry": "u.math.ccss.k-g-a-1",
-     "skillId": "ccss.math.k.g.a.1",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Points to or names squares, circles, triangles, rectangles, hexagons, cubes, cones, cylinders, and spheres found in the room or in pictures",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Shows or tells where a named object is using a position word such as above, below, beside, in front of, behind, or next to",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-k-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "geometry-k5",
-     "universeEntry": "u.math.ccss.k-g-a-2",
-     "skillId": "ccss.math.k.g.a.2",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Points to or names a shape shown rotated or in an unusual size, such as a triangle balancing on its tip",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Finds every example of a named shape in a mixed set where sizes and orientations vary",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "geometry-k5",
-     "universeEntry": "u.math.ccss.k-g-a-3",
-     "skillId": "ccss.math.k.g.a.3",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Sorts a mixed set of shape cards and blocks into a flat (two-dimensional) group and a solid (three-dimensional) group",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Points to a flat shape and to a solid shape when each kind is asked for",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "geometry-k5",
-     "universeEntry": "u.math.ccss.k-g-b-4",
-     "skillId": "ccss.math.k.g.b.4",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Given two flat or solid shapes in different sizes or orientations, shows or tells one way they are alike and one way they differ, using informal words for sides, corners, and faces",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Points to the sides, the corners, or the equal-length parts of a shape when asked",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-k-fall-2026"
-     ],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "geometry-k5",
-     "universeEntry": "u.math.ccss.k-g-b-5",
-     "skillId": "ccss.math.k.g.b.5",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Builds a named shape from materials such as sticks, straws, or clay balls, with the right number of sides or faces",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Draws a recognizable named shape, such as a triangle with three straight sides that meet",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "geometry-k5",
-     "universeEntry": "u.math.ccss.k-g-b-6",
-     "skillId": "ccss.math.k.g.b.6",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Joins pattern blocks or cut-out shapes to fill the outline of a larger target shape with no gaps",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Combines two simple shapes, such as two triangles, to make a named new shape and shows the result",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-k-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "measurement-data",
-     "universeEntry": "u.math.ccss.k-md-a-1",
-     "skillId": "ccss.math.k.md.a.1",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Points to or names something about a shown object that can be measured, such as how long or how heavy it is",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Names or selects two different measurable attributes of a single object",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: nova-math-k-starter:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "nova-math-k-starter"
-     ],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "measurement-data",
-     "universeEntry": "u.math.ccss.k-md-a-2",
-     "skillId": "ccss.math.k.md.a.2",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Places two objects side by side with their ends lined up and points to the longer one and the shorter one",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Compares two objects on another shared attribute, such as heavier and lighter with hands or a balance, and shows which has more of it",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "measurement-data",
-     "universeEntry": "u.math.ccss.k-md-b-3",
-     "skillId": "ccss.math.k.md.b.3",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Sorts a mixed collection into given categories and counts how many objects are in each category, with up to 10 per category",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Points to or names the category with the most objects and the one with the fewest after sorting",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-k-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "operations-algebraic-thinking",
-     "universeEntry": "u.math.ccss.k-oa-a-1",
-     "skillId": "ccss.math.k.oa.a.1",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Acts out or builds an addition or subtraction situation within 10 using objects, fingers, drawings, or sounds",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Matches an expression such as 3 + 2 or 5 - 1 to the objects or picture that shows it",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-k-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "operations-algebraic-thinking",
-     "universeEntry": "u.math.ccss.k-oa-a-2",
-     "skillId": "ccss.math.k.oa.a.2",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Solves an add-to or take-from story problem within 10 by building or drawing it and showing the answer",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Solves a put-together or take-apart story problem within 10 with objects or a drawing, and writes or selects a matching equation",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-k-fall-2026:no_usable_content; nova-math-k-starter:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-k-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "operations-algebraic-thinking",
-     "universeEntry": "u.math.ccss.k-oa-a-3",
-     "skillId": "ccss.math.k.oa.a.3",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Splits a set of up to 10 objects into two parts in at least two different ways, such as 7 as 5 and 2 and as 4 and 3",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Records a chosen split with a drawing or an equation such as 7 = 5 + 2",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "operations-algebraic-thinking",
-     "universeEntry": "u.math.ccss.k-oa-a-4",
-     "skillId": "ccss.math.k.oa.a.4",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Given 1 to 9 counters on a ten frame, fills the empty spaces and names or selects how many more were needed to make 10",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Records a make-ten pair with objects, a drawing, or an equation such as 6 + 4 = 10",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "K",
      "subDomain": "operations-algebraic-thinking",
      "universeEntry": "u.math.ccss.k-oa-a-5",
      "skillId": "ccss.math.k.oa.a.5",
@@ -15056,6 +14205,7 @@
      ],
      "boundPackIds": [
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-1-fall-2026",
@@ -15065,47 +14215,6 @@
      "templates": [
       "nova.stage-handoff.v1"
      ]
-    },
-    {
-     "subject": "math",
-     "level": "K",
-     "subDomain": "place-value-base-ten",
-     "universeEntry": "u.math.ccss.k-nbt-a-1",
-     "skillId": "ccss.math.k.nbt.a.1",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Builds any number from 11 to 19 with a group of ten ones and some extra ones, using counters or a ten frame",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Records a teen-number decomposition with a drawing or an equation such as 16 = 10 + 6",
-       "slotsMissing": []
-      },
-      {
-       "index": 2,
-       "text": "Points to which part of a built teen number is the ten and which part is the extra ones",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: nova-math-k-starter:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "nova-math-k-starter"
-     ],
-     "boundPackIds": [
-      "math-k-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-1-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
     },
     {
      "subject": "math",
@@ -15136,6 +14245,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15172,6 +14282,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15206,6 +14317,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15240,6 +14352,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15274,6 +14387,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15310,6 +14424,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15344,6 +14459,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15380,6 +14496,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15414,6 +14531,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15448,6 +14566,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15477,6 +14596,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15511,6 +14631,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15550,6 +14671,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15579,6 +14701,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15608,6 +14731,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15642,6 +14766,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15683,6 +14808,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15724,6 +14850,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15758,6 +14885,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15792,6 +14920,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15826,6 +14955,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15862,6 +14992,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15898,6 +15029,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15932,6 +15064,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -15966,6 +15099,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-2-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16002,6 +15136,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16038,6 +15173,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16072,6 +15208,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16106,6 +15243,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16142,6 +15280,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16178,6 +15317,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16212,6 +15352,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16246,6 +15387,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16280,6 +15422,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16314,6 +15457,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16348,6 +15492,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16382,6 +15527,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16416,6 +15562,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16450,6 +15597,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16484,6 +15632,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16518,6 +15667,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16554,6 +15704,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16588,6 +15739,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16622,6 +15774,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16658,6 +15811,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16692,6 +15846,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16726,6 +15881,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16760,6 +15916,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16794,6 +15951,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16828,6 +15986,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16864,6 +16023,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16898,6 +16058,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16932,6 +16093,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -16966,6 +16128,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
@@ -17000,6 +16163,7 @@
       "math-prek-fall-2026",
       "math-prek-protocols-fall-2026",
       "math-k-fall-2026",
+      "math-k-lessons-fall-2026",
       "math-1-fall-2026",
       "nova-math-k-starter"
      ],
