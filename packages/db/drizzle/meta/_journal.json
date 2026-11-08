@@ -2724,6 +2724,13 @@
       "when": 1792526404499,
       "tag": "0388_quiz_submission_integrity",
       "breakpoints": true
+    },
+    {
+      "idx": 391,
+      "version": "7",
+      "when": 1792526404502,
+      "tag": "0391_speech_educational_probes",
+      "breakpoints": true
     }
   ]
 }
