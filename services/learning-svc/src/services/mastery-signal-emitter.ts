@@ -25,6 +25,17 @@ const MASTERY_SVC_URL = process.env.MASTERY_SVC_URL ?? "http://localhost:3067";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
 // BX04: engagement-svc consumes lesson.completed and owns the XP award.
 const ENGAGEMENT_SVC_URL = process.env.ENGAGEMENT_SVC_URL ?? "http://localhost:3008";
+/**
+ * B07: assessment-svc owns PreK observation evidence; the first-lesson probe
+ * rows (prek-observation-probe.ts) post to its internal intake. Read per
+ * delivery so a reconfigured pod routes without a restart; the dev default
+ * is assessment-svc's local port.
+ */
+export function assessmentSvcBaseUrl(): string | null {
+  const configured = process.env.ASSESSMENT_SVC_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  return process.env.NODE_ENV === "production" ? null : "http://localhost:3012";
+}
 const SERVICE_NAME = "learning-svc";
 
 /**
@@ -399,7 +410,9 @@ export async function deliverLearningOutboxRow(
             ? ENGAGEMENT_SVC_URL
             : row.audience === "integration-svc"
               ? integrationSvcBaseUrl()
-              : null;
+              : row.audience === "assessment-svc"
+                ? assessmentSvcBaseUrl()
+                : null;
   if (!baseUrl || !row.targetPath) {
     return { ok: false, error: `unroutable_audience:${row.audience}`, retryable: false };
   }
