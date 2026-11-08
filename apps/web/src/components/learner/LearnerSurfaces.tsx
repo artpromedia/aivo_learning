@@ -104,16 +104,43 @@ const INK_TOOLS = [
   { id: "ruler", icon: Ruler, label: "Ruler" },
 ] as const;
 
+/** Ruler geometry: a straight segment snapped to whole grid units (40px rows), horizontal/vertical within 8°. */
+export type RulerSegment = { d: string; units: number; labelAt: [number, number] };
+export function rulerSegment(a: [number, number], b: [number, number]): RulerSegment {
+  let [x2, y2] = b;
+  const dx = x2 - a[0], dy = y2 - a[1];
+  const deg = Math.abs((Math.atan2(dy, dx) * 180) / Math.PI);
+  if (deg < 8 || deg > 172) y2 = a[1];
+  else if (Math.abs(deg - 90) < 8) x2 = a[0];
+  const len = Math.hypot(x2 - a[0], y2 - a[1]);
+  const units = Math.round(len / 40);
+  const k = len > 0 ? (units * 40) / len : 0;
+  const ex = a[0] + (x2 - a[0]) * k, ey = a[1] + (y2 - a[1]) * k;
+  return { d: `M ${a[0]} ${a[1]} L ${ex} ${ey}`, units, labelAt: [(a[0] + ex) / 2, (a[1] + ey) / 2 - 8] };
+}
+
 function InkSurface({ onDone }: { onDone: (strokes: number) => void }) {
   const t = useTranslations("learner.surfaces");
   const [tool, setTool] = React.useState<string>("pen");
   const [strokes, setStrokes] = React.useState<{ d: string; tool: string }[]>([]);
   const drawing = React.useRef<string | null>(null);
+  const rulerStart = React.useRef<[number, number] | null>(null);
+  const [rulerLive, setRulerLive] = React.useState<RulerSegment | null>(null);
+  const inkStrokes = strokes.filter((s) => s.tool !== "erase").length;
   const style = (tk: string) => (tk === "hi" ? { stroke: "#FCD34D", width: 14, opacity: 0.5 } : tk === "erase" ? { stroke: "#F7F8FB", width: 18, opacity: 1 } : { stroke: "var(--brand-600)", width: 5, opacity: 1 });
 
-  function pt(e: React.PointerEvent<SVGSVGElement>) {
+  function cancelGesture() {
+    rulerStart.current = null;
+    drawing.current = null;
+    setRulerLive(null);
+  }
+  function xy(e: React.PointerEvent<SVGSVGElement>): [number, number] {
     const r = e.currentTarget.getBoundingClientRect();
-    return `${((e.clientX - r.left) / r.width) * 600} ${((e.clientY - r.top) / r.height) * 300}`;
+    return [((e.clientX - r.left) / r.width) * 600, ((e.clientY - r.top) / r.height) * 300];
+  }
+  function pt(e: React.PointerEvent<SVGSVGElement>) {
+    const [x, y] = xy(e);
+    return `${x} ${y}`;
   }
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_240px]">
@@ -128,15 +155,44 @@ function InkSurface({ onDone }: { onDone: (strokes: number) => void }) {
           <button type="button" onClick={() => setStrokes((s) => s.slice(0, -1))} className="ml-auto inline-flex items-center gap-1.5 rounded-md bg-primary/5 px-3 py-2 text-sm font-bold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Undo2 className="size-4" aria-hidden /> {t("ink.undo")}</button>
         </div>
         <svg viewBox="0 0 600 300" role="img" aria-label={t("ink.canvasLabel", { count: strokes.length })}
-          className="h-[300px] w-full touch-none [background:repeating-linear-gradient(transparent,transparent_39px,#EEF1F6_39px,#EEF1F6_40px)]"
-          onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drawing.current = `M ${pt(e)}`; }}
-          onPointerMove={(e) => { if (drawing.current) drawing.current += ` L ${pt(e)}`; }}
-          onPointerUp={() => { if (drawing.current && drawing.current.includes("L")) setStrokes((s) => [...s, { d: drawing.current!, tool }]); drawing.current = null; }}>
+          className="h-[300px] w-full touch-none select-none [background:repeating-linear-gradient(transparent,transparent_39px,#EEF1F6_39px,#EEF1F6_40px)]"
+          onDragStart={(e) => e.preventDefault()}
+          onPointerDown={(e) => {
+            e.preventDefault();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            if (tool === "ruler") { drawing.current = null; rulerStart.current = xy(e); return; }
+            rulerStart.current = null;
+            setRulerLive(null);
+            drawing.current = `M ${pt(e)}`;
+          }}
+          onPointerMove={(e) => {
+            if (rulerStart.current) { setRulerLive(rulerSegment(rulerStart.current, xy(e))); return; }
+            if (drawing.current) drawing.current += ` L ${pt(e)}`;
+          }}
+          onPointerUp={(e) => {
+            if (rulerStart.current) {
+              const seg = rulerSegment(rulerStart.current, xy(e));
+              rulerStart.current = null;
+              setRulerLive(null);
+              if (seg.units > 0) setStrokes((s) => [...s, { d: seg.d, tool: "ruler" }]);
+              return;
+            }
+            if (drawing.current && drawing.current.includes("L")) setStrokes((s) => [...s, { d: drawing.current!, tool }]);
+            drawing.current = null;
+          }}
+          onPointerCancel={cancelGesture}
+          onLostPointerCapture={() => { if (rulerStart.current || drawing.current) cancelGesture(); }}>
           {strokes.map((s, i) => { const st = style(s.tool); return <path key={i} d={s.d} fill="none" stroke={st.stroke} strokeWidth={st.width} strokeOpacity={st.opacity} strokeLinecap="round" strokeLinejoin="round" />; })}
+          {rulerLive ? (
+            <g data-testid="ink-ruler-live">
+              <path d={rulerLive.d} stroke="var(--brand-600)" strokeWidth={3} strokeDasharray="6 4" fill="none" />
+              <text x={rulerLive.labelAt[0]} y={rulerLive.labelAt[1]} pointerEvents="none" className="select-none fill-ink text-sm font-bold">{rulerLive.units}</text>
+            </g>
+          ) : null}
         </svg>
         <div className="flex items-center justify-between px-4 py-2.5">
           <span className="text-xs text-muted">{t("ink.hint")}</span>
-          <button type="button" onClick={() => onDone(strokes.length)} className="rounded-md bg-primary px-4 py-2 text-sm font-extrabold text-white shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("done")}</button>
+          <button type="button" disabled={inkStrokes === 0} onClick={() => onDone(inkStrokes)} className="disabled:opacity-50 rounded-md bg-primary px-4 py-2 text-sm font-extrabold text-white shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("done")}</button>
         </div>
       </div>
       <ParityNote text={t("ink.parity")} />

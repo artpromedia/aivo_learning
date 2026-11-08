@@ -4554,6 +4554,104 @@
       "start": "Commencer",
       "withdrawn": "Rien à rendre — ton enseignant l’a retiré",
       "nothingDue": "Rien à rendre"
+    },
+    "kindergarten": {
+      "roadmapLabel": "Étapes de la leçon",
+      "stages": {
+        "learn": "Apprendre",
+        "together": "Ensemble",
+        "check": "Vérifier",
+        "yourTurn": "À toi",
+        "newPlace": "Ailleurs",
+        "showMe": "Montre-moi"
+      },
+      "hearAgain": "Réécouter",
+      "readAloudHeld": "Ici, tu lis les lettres tout seul, alors je ne le lis pas à voix haute.",
+      "helpMe": "Aide-moi",
+      "check": "Valider",
+      "done": "Terminé",
+      "next": "Suivant",
+      "ready": "Je suis prêt",
+      "finish": "Finir",
+      "undo": "Annuler",
+      "startOver": "Recommencer",
+      "touched": "{count} touchés sur {total}",
+      "taskChanged": "Cette question a changé. Voici la nouvelle.",
+      "submitFailed": "L'envoi n'a pas marché. Réessayons.",
+      "retry": "Réessayer",
+      "feedback": {
+        "celebrate": "Tu as réussi !",
+        "tryTogether": "Réessayons ensemble.",
+        "keepGoing": "Bel essai. Continuons.",
+        "teacherWillCheck": "Beau travail. Ta maîtresse va regarder."
+      },
+      "voice": {
+        "tapInstead": "Les réponses parlées ne sont pas encore entendues sur cet appareil. Touche ta réponse.",
+        "noTap": "Celle-ci demande une réponse parlée, et cet appareil ne peut pas encore entendre. Passons-la pour l'instant."
+      },
+      "complete": {
+        "title": "Tu as fini !",
+        "onYourOwn": "Tu en as fait {count} tout seul.",
+        "saving": "Enregistrement de tes étoiles…",
+        "retrying": "Enregistrement en cours. On continue d'essayer.",
+        "saved": "Tes étoiles sont enregistrées.",
+        "next": "La prochaine fois",
+        "home": "Retour à Aujourd'hui",
+        "again": "Rejouer"
+      },
+      "facilitator": {
+        "title": "Aide adulte",
+        "question": "Qu'a fait {name} ?",
+        "save": "Enregistrer ce que j'ai vu",
+        "saved": "Enregistré.",
+        "unavailable": "Cela ne peut pas encore être noté ici. Demandez à l'enseignant de le noter."
+      },
+      "ladder": {
+        "independent": "L'a fait tout seul",
+        "prompted": "L'a fait après un indice",
+        "partner_assisted": "Fait ensemble, main sur main",
+        "not_observed": "Pas d'occasion ou n'a pas participé"
+      },
+      "progress": {
+        "title": "Progrès en maternelle",
+        "skill": "Compétence",
+        "status": "Où en est l'enfant",
+        "basis": "D'après",
+        "basisCounts": "{independent} seul, {supported} avec aide",
+        "teacherChecked": "vérifié par l'enseignant",
+        "withHelpNote": "« Avec aide » veut dire des indices ou le faire ensemble. Cela montre quoi pratiquer et ne compte pas comme une note.",
+        "empty": "Pas encore de travail de maternelle.",
+        "prekTitle": "De la petite section (ce que les adultes ont vu)",
+        "prekNote": "Observations rapportées par des adultes, séparées du travail de maternelle.",
+        "loadFailed": "Cette partie n'a pas chargé."
+      },
+      "status": {
+        "not_started": "Pas commencé",
+        "emerging": "Émergent",
+        "developing": "En progrès",
+        "secure": "Acquis"
+      },
+      "tryAtHome": {
+        "title": "À essayer à la maison",
+        "tried": "On a essayé",
+        "notYet": "Pas encore"
+      },
+      "review": {
+        "title": "Vérifier le travail",
+        "answer": "Réponse : {answer}",
+        "trace": "Touches : {touches} sur {objects} objets",
+        "confirm": "Confirmer",
+        "anotherLook": "À revoir",
+        "alreadyChecked": "Déjà vérifié par {name}. Rien n'a été enregistré deux fois.",
+        "waiting": "{count} en attente"
+      },
+      "drawUnavailable": "Le dessin n'est pas encore prêt sur cet écran.",
+      "prekStatus": {
+        "not_measured": "Pas encore mesuré",
+        "emerging": "Émergent",
+        "observed_independent": "Vu en autonomie"
+      },
+      "skip": "Passer pour l'instant"
     }
   },
   "parent": {
@@ -20833,7 +20931,9 @@
             "active": "Maintenant",
             "upcoming": "À suivre"
           }
-        }
+        },
+        "readAloudConstruct": "Cette question vérifie que tu lis les lettres toi-même, elle n'est donc pas lue à voix haute. Un adulte peut montrer où regarder, mais pas dire les sons.",
+        "speechCaptureUnavailable": "Les réponses dites à voix haute ne sont pas encore enregistrées dans ce test. Touche ton choix ou demande à un adulte de toucher celui que tu choisis : cela compte pareil."
       },
       "accessScope": {
         "title": "Votre accès",
@@ -26262,7 +26362,33 @@
         "saving": "Enregistrement…",
         "notNow": "Pas maintenant — retour à l'accueil",
         "error": "Votre autorisation n'a pas été enregistrée. Rien n'a été collecté — veuillez réessayer."
-      }
+      },
+      "accessStates": {
+        "loading": "Nous vérifions quelles façons de répondre fonctionnent ici…",
+        "unavailableTitle": "Nous n’avons pas pu vérifier les façons de répondre",
+        "unavailableBody": "Tu peux quand même commencer en touchant ou en tapant. Relance la vérification pour voir les autres façons.",
+        "retryCheck": "Vérifier à nouveau",
+        "available": "Prêt",
+        "required": "Tes adultes l’ont préparé pour toi",
+        "requiresPermission": "A besoin du micro",
+        "requiresPermissionBody": "Pour répondre en parlant, cet appareil doit laisser AIVO utiliser le micro.",
+        "grantPermission": "Autoriser le micro",
+        "permissionDenied": "Le micro est désactivé pour AIVO sur cet appareil. Choisis une autre façon de répondre, ou active-le dans les Réglages.",
+        "permissionGranted": "Micro prêt",
+        "pendingReview": "Un adulte doit confirmer",
+        "pendingReviewBody": "Cette façon de répondre se prépare d’abord avec un adulte, donc elle n’est pas encore choisie ici.",
+        "awaitingReview": "Un adulte est déjà en train de vérifier pour toi.",
+        "unavailable": "Pas disponible pour le moment",
+        "unavailableRetry": "Cette façon ne marche pas pour le moment. Tu peux réessayer dans un instant.",
+        "unavailableFixed": "Cette façon n’est pas encore prête ici.",
+        "speechConsent": "Un adulte doit d’abord dire oui pour utiliser ta voix.",
+        "saveFailed": "Nous n’avons pas pu enregistrer comment tu veux répondre. Tu peux quand même commencer.",
+        "staleVersion": "Ta façon de répondre a été changée sur un autre appareil. Nous avons chargé le choix le plus récent : vérifie-le et choisis à nouveau.",
+        "modeNotAvailable": "Cette façon de répondre n’est pas encore prête, donc nous n’avons pas commencé. Choisis une autre façon.",
+        "readAloudSuppressed": "Celle-ci ne peut pas être lue à voix haute : il s’agit de lire les lettres toi-même.",
+        "constructNote": "Certaines activités de lecture ne peuvent pas être lues à voix haute, pour que tu découvres toi-même le son des lettres."
+      },
+      "modeAac": "Avec ma CAA"
     },
     "roleRunner": {
       "loading": "Chargement de votre évaluation…",
@@ -29929,7 +30055,8 @@
       "mastery_estimates": "Estimations de maîtrise",
       "accommodations_active": "Aménagements actifs",
       "assessment_history": "Historique des évaluations",
-      "iep_documents": "Documents d'accompagnement scolaire"
+      "iep_documents": "Documents d'accompagnement scolaire",
+      "conversations": "Discussions"
     },
     "previewSections": {
       "shared": "Partagé",
@@ -30000,7 +30127,7 @@
       "error": "La recherche d'établissement n'a pas pu aboutir. Réessayez.",
       "unavailable": "La recherche d'établissement est indisponible pour le moment ; cette demande ne peut donc pas être lancée ici. Rien n'a été demandé.",
       "forbidden": "Vous ne pouvez pas rechercher de destinations pour cet apprenant.",
-      "kindDistrict": "District",
+      "kindDistrict": "District scolaire",
       "kindSchool": "Établissement",
       "current": "Système scolaire actuel",
       "selected": "Destination sélectionnée",
@@ -30693,10 +30820,22 @@
         "sent": "Partagée",
         "acknowledged": "Vue",
         "routed_for_review": "Un adulte va examiner ceci",
-        "revoked": "N’est plus partagée"
+        "revoked": "N’est plus partagée",
+        "pending_review": "En attente qu’un adulte le voie"
       },
       "revoke": "Révoquer",
-      "backToWork": "Retour à Mon travail"
+      "backToWork": "Retour à Mon travail",
+      "cardSaveConflict": "L'enregistrement de ta carte n'a pas abouti car elle a changé ailleurs. Tes mots sont toujours là : vérifie-les, puis enregistre à nouveau.",
+      "cardSavedRefreshFailed": "Ta carte est enregistrée, mais nous n'avons pas pu afficher la version la plus récente. Réessaie pour l'actualiser.",
+      "revokeFailed": "Le partage n'a pas encore pu être arrêté. Réessaie.",
+      "loadUnavailable": "Les objectifs et ta carte de soutien ne sont pas disponibles pour le moment.",
+      "loadDenied": "Tu n'as pas l'autorisation d'ouvrir ces objectifs et cette carte de soutien.",
+      "loadFailed": "Nous n'avons pas pu charger tes objectifs et ta carte de soutien. Ton travail est toujours enregistré.",
+      "cardStale": "Ta carte de soutien a changé sur un autre appareil. Nous avons chargé la version la plus récente : vérifie-la et enregistre à nouveau.",
+      "cardSavedVersion": "Ta carte de soutien est enregistrée (version {version}).",
+      "goalStale": "Cet objectif a changé sur un autre appareil. Nous avons chargé la version la plus récente : réessaie.",
+      "serviceUnavailable": "Ma voix n’est pas joignable pour le moment. Tes mots sont toujours là : réessaie dans un instant.",
+      "notAllowed": "Tu ne peux pas modifier cela d’ici."
     },
     "entryPoints": {
       "helpChildLearn": "Aider mon enfant à apprendre",

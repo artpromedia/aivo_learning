@@ -1175,6 +1175,104 @@
           }
         }
       }
+    },
+    "kindergarten": {
+      "roadmapLabel": "Lesson stages",
+      "stages": {
+        "learn": "Learn",
+        "together": "Try together",
+        "check": "Check",
+        "yourTurn": "Your turn",
+        "newPlace": "Somewhere new",
+        "showMe": "Show me"
+      },
+      "hearAgain": "Hear it again",
+      "readAloudHeld": "This one is about reading the letters yourself, so I won't read it out loud.",
+      "helpMe": "Help me",
+      "check": "Check",
+      "done": "Done",
+      "next": "Next",
+      "ready": "I'm ready",
+      "finish": "Finish",
+      "undo": "Undo",
+      "startOver": "Start over",
+      "touched": "Touched {count} of {total}",
+      "taskChanged": "This question changed. Here's the new one.",
+      "submitFailed": "That didn't send. Let's try again.",
+      "retry": "Try again",
+      "feedback": {
+        "celebrate": "You did it!",
+        "tryTogether": "Let's try it again together.",
+        "keepGoing": "Good trying. Let's keep going.",
+        "teacherWillCheck": "Nice work. Your teacher will look at this."
+      },
+      "voice": {
+        "tapInstead": "Talking answers can't be heard yet on this device. Tap your answer instead.",
+        "noTap": "This one needs a talking answer, and this device can't hear yet. Let's skip it for now."
+      },
+      "complete": {
+        "title": "You finished!",
+        "onYourOwn": "You did {count} on your own.",
+        "saving": "Saving your stars…",
+        "retrying": "Still saving. We'll keep trying.",
+        "saved": "Your stars are saved.",
+        "next": "Next time",
+        "home": "Back to Today",
+        "again": "Play again"
+      },
+      "facilitator": {
+        "title": "Grown-up helper",
+        "question": "What did {name} do?",
+        "save": "Save what I saw",
+        "saved": "Saved.",
+        "unavailable": "This one can't be recorded here yet. Ask your teacher to record it."
+      },
+      "ladder": {
+        "independent": "Did it on their own",
+        "prompted": "Did it after one cue",
+        "partner_assisted": "We did it together, hand-under-hand",
+        "not_observed": "Didn't get a chance or didn't join in"
+      },
+      "progress": {
+        "title": "Kindergarten progress",
+        "skill": "Skill",
+        "status": "Where they are",
+        "basis": "Based on",
+        "basisCounts": "{independent} on their own, {supported} with help",
+        "teacherChecked": "teacher-checked",
+        "withHelpNote": "\"With help\" means hints or doing it together. It shows what to practise and isn't counted as a score.",
+        "empty": "No kindergarten work yet.",
+        "prekTitle": "From PreK (what grown-ups saw)",
+        "prekNote": "Adult-reported observations, kept separate from kindergarten work.",
+        "loadFailed": "This part didn't load."
+      },
+      "status": {
+        "not_started": "Not started",
+        "emerging": "Emerging",
+        "developing": "Developing",
+        "secure": "Secure"
+      },
+      "tryAtHome": {
+        "title": "Try at home",
+        "tried": "We tried it",
+        "notYet": "Not yet"
+      },
+      "review": {
+        "title": "Check work",
+        "answer": "Answer: {answer}",
+        "trace": "Touches: {touches} on {objects} objects",
+        "confirm": "Confirm",
+        "anotherLook": "Needs another look",
+        "alreadyChecked": "Already checked by {name}. Nothing was saved twice.",
+        "waiting": "{count} waiting"
+      },
+      "drawUnavailable": "Drawing isn't ready on this screen yet.",
+      "prekStatus": {
+        "not_measured": "Not measured yet",
+        "emerging": "Emerging",
+        "observed_independent": "Seen on their own"
+      },
+      "skip": "Skip for now"
     }
   },
   "domain": {

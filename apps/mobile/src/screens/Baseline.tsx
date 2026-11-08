@@ -28,6 +28,7 @@ import { isBaselinePrereqIncomplete } from "@mobile/lib/assessmentSubmission";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { BaselineResult } from "@mobile/components/BaselineResult";
 import { Icon } from "@mobile/icons";
+import { speak } from "@mobile/speak";
 
 type Phase =
   | "intro" | "loading" | "item" | "finalizing" | "result" | "done" | "error" | "finalizeError" | "waiting"
@@ -242,6 +243,20 @@ export function Baseline({
     }
   }, [learnerId, finish, access, tas]);
 
+  // Construct guard: a letter-sounds (decoding) item measures reading the
+  // print itself, so read-aloud would silently turn it into a listening test.
+  // The prompt is never spoken for it; the learner is told why instead.
+  // F06 (web parity) + B14: read-aloud follows the learner's access choice and
+  // is never applied to a decoding item — the server's `readAloudSuppressed`
+  // flag on the served item, or the local construct guard.
+  const { responseMode, readAloud } = access;
+  const readAloudBlocked = item?.readAloudSuppressed === "construct_restricted" || isDecodingConstruct(item);
+  const canReadAloud = readAloud !== "off" && !readAloudBlocked && Boolean(item?.prompt);
+  // Held while a break is offered; the prompt is spoken when the learner resumes.
+  React.useEffect(() => {
+    if (item?.readAloudSuppressed === "construct_restricted") return;
+    if (readAloud === "always" && !showBreak && !isDecodingConstruct(item) && item?.prompt) speak(item.prompt);
+  }, [item, readAloud, showBreak]);
   const pick = async (choiceId: string) => {
     if (busy || !item || !sessionId) return;
     setBusy(true);
@@ -539,10 +554,19 @@ export function Baseline({
         </View>
         <MobileCard style={s.card}>
           <Text style={s.prompt}>{item?.prompt}</Text>
-          {item?.readAloudSuppressed === "construct_restricted" && access.readAloud !== "off" ? (
-            // B14: this item's construct refuses read-aloud (the server marked
-            // the serving) — say so instead of silently reading or silently not.
-            <Text style={s.sub} testID="baseline-read-aloud-suppressed">{tas("readAloudSuppressed")}</Text>
+          {canReadAloud ? (
+            <MobileButton label={tae("readToMe")} variant="outline" onPress={() => item?.prompt && speak(item.prompt)} testID="baseline-read-aloud" />
+          ) : null}
+          {readAloud !== "off" && readAloudBlocked ? (
+            // B14 / F06: this item's construct refuses read-aloud (the server
+            // marked the serving, or it decodes print) — say so instead of
+            // silently reading or silently not.
+            <Text style={s.sub} testID="baseline-read-aloud-suppressed" accessibilityLiveRegion="polite">{tas("readAloudSuppressed")}</Text>
+          ) : null}
+          {responseMode === "speech" ? (
+            // Speech capture is not available on this device yet: the chosen
+            // mode is honoured as a preference, and the learner is told to tap.
+            <Text style={s.sub} testID="baseline-speech-unavailable" accessibilityLiveRegion="polite">{t("speechCaptureUnavailable")}</Text>
           ) : null}
           <View style={s.choices}>
             {(item?.choices ?? []).map((c) => (
@@ -638,3 +662,9 @@ const s = StyleSheet.create({
   progressPillTextDone: { color: C.successInk },
   refText: { marginTop: SPACE.md, fontFamily: FONT.bodyMd, fontSize: 12, color: C.ink2 },
 });
+
+const DECODING_AREAS: ReadonlySet<string> = new Set(["letter_sounds"]);
+/** Items whose construct is decoding print: read-aloud must not be applied. */
+export function isDecodingConstruct(item: Pick<RenderItem, "area"> | null | undefined): boolean {
+  return Boolean(item?.area && DECODING_AREAS.has(item.area));
+}

@@ -214,4 +214,12 @@ the merge of the owner-approved PreK program from `claude/new-session-ftvl6b` (`
 `7a0775b7` + `dca343ea`) followed by one reconciliation commit (inventory/test updates, regenerated
 ledgers and band matrix, these docs); then K12-6 (`e02d748c` pilot + the full kindergarten skill-lesson
 commit).
+Then the merge of `devin/1794111535-classroom-screen-wiring` (20 frontend commits: F01–F10 fixes, the
+unmounted kindergarten screens with their K1–K6 backend-contract note, shop/help-center hardening).
+Resolution rules: B12's canonical math-surface API wins over the branch's web-local task bank (its
+parity test was dropped and the e2e spec aligned); the branch's shop order-status page and help-center
+confirmation helper supersede the Phase 1 versions; the mobile baseline and learner-voice screens carry
+both sides (B14 typed access states and outcomes + the branch's read-aloud, decoding guard, load
+states and revoke failure); the 25 English-only B14 access-state keys were translated into the nine
+other web locales so `i18n:audit` holds.
 No pull request was opened and nothing was deployed or pushed to main.

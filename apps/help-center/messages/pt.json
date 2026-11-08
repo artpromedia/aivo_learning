@@ -223,9 +223,10 @@
       "attachedTitle": "Anexado a esta solicitação",
       "scanClean": "Limpo",
       "scanUnscanned": "Não verificado",
-      "unconfirmedTitle": "Não foi possível confirmar esta solicitação",
-      "unconfirmedBody": "Este ID de solicitação não corresponde a uma solicitação salva neste navegador. Se você a enviou, entre para ver o status; caso contrário, envie sua solicitação novamente.",
-      "unconfirmedSignIn": "Entre para ver suas solicitações"
+      "unconfirmedTitle": "Não podemos confirmar esta solicitação aqui",
+      "unconfirmedBody": "Esta página só confirma uma solicitação enviada recentemente deste navegador. Se você acabou de enviar uma, confira seu e-mail de confirmação ou envie uma nova solicitação.",
+      "unavailableBody": "Não conseguimos verificar sua solicitação agora. Se você acabou de enviar uma, confira seu e-mail de confirmação antes de enviá-la de novo.",
+      "contactAgain": "Falar com o suporte"
     },
     "requestStatus": {
       "title": "Status da solicitação",

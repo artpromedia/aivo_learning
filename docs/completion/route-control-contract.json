@@ -6,7 +6,7 @@
       "web": {
         "routes": 371,
         "apis": 286,
-        "controls": 731
+        "controls": 735
       },
       "platform-admin": {
         "routes": 81,
@@ -21,14 +21,14 @@
       "mobile": {
         "screens": 107,
         "registered": 107,
-        "controls": 291
+        "controls": 293
       }
     },
     "repo": {
       "routes": 467,
       "apis": 311,
       "screens": 107,
-      "controls": 1747
+      "controls": 1753
     }
   },
   "apps": {
@@ -3075,6 +3075,13 @@
           "persona": "learner",
           "controls": [
             {
+              "name": "answerMathSurface",
+              "wire": "service",
+              "store": "services/learning-svc",
+              "path": "/api/learning/surfaces/math/attempts/${encodeURIComponent(attemptId)}/answer",
+              "auditWired": null
+            },
+            {
               "name": "autosaveScratchPad",
               "wire": "service",
               "store": "services/learning-svc",
@@ -3099,7 +3106,7 @@
               "name": "getLearnerSurfaces",
               "wire": "service",
               "store": "services/learning-svc",
-              "path": "/api/learning/surfaces/${encodeURIComponent(learnerId)}",
+              "path": "/api/learning/surfaces/math/task?learnerId=${encodeURIComponent(learnerId)}&subject=math",
               "auditWired": null
             },
             {
@@ -4662,6 +4669,13 @@
               "store": "services/family-svc",
               "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/preview",
               "auditWired": null
+            },
+            {
+              "name": "searchContinuityDestinations",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/continuity/destinations?${params.toString()}",
+              "auditWired": null
             }
           ]
         },
@@ -4732,6 +4746,13 @@
               "store": "services/family-svc",
               "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/preview",
               "auditWired": null
+            },
+            {
+              "name": "searchContinuityDestinations",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/continuity/destinations?${params.toString()}",
+              "auditWired": null
             }
           ]
         },
@@ -4801,6 +4822,13 @@
               "wire": "service",
               "store": "services/family-svc",
               "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/preview",
+              "auditWired": null
+            },
+            {
+              "name": "searchContinuityDestinations",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/continuity/destinations?${params.toString()}",
               "auditWired": null
             }
           ]
@@ -16747,6 +16775,12 @@
           "registered": true,
           "controls": [
             {
+              "name": "answerMathSurface",
+              "wire": "service",
+              "store": "services/learning-svc",
+              "path": "/api/learning/surfaces/math/attempts/${encodeURIComponent(attemptId)}/answer"
+            },
+            {
               "name": "autosaveScratchPad",
               "wire": "service",
               "store": "services/learning-svc",
@@ -16768,7 +16802,7 @@
               "name": "getLearnerSurfaces",
               "wire": "service",
               "store": "services/learning-svc",
-              "path": "/api/learning/surfaces/${encodeURIComponent(learnerId)}"
+              "path": "/api/learning/surfaces/math/task?learnerId=${encodeURIComponent(learnerId)}&subject=math"
             },
             {
               "name": "submitScratchPad",
@@ -17022,6 +17056,12 @@
               "wire": "service",
               "store": "services/family-svc",
               "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/preview"
+            },
+            {
+              "name": "searchContinuityDestinations",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/continuity/destinations?${params.toString()}"
             }
           ]
         },

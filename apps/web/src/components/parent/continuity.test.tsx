@@ -242,7 +242,7 @@ describe("guardian continuity", () => {
     await type("Harbor");
     expect(host!.textContent).toContain("Harbor Academy");
     expect(host!.textContent).toContain("Harbor Unified");
-    const option = [...host!.querySelectorAll("button[role=option]")].find((button) => button.textContent?.includes("Harbor Academy"))!;
+    const option = [...host!.querySelectorAll<HTMLButtonElement>("button[role=option]")].find((button) => button.textContent?.includes("Harbor Academy"))!;
     await act(async () => { option.click(); });
     expect(host!.textContent).toContain("Selected destination");
     expect(host!.textContent).toContain("receive this request in their continuity inbox");

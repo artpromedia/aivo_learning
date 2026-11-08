@@ -189,13 +189,16 @@ tutor carries the field. Instructional-locale certification is a separate contra
 
 ---
 
-## shop — GET `/api/order-status?session_id=cs_…` (B13)
-`session_id` is an identifier only. The route retrieves the Checkout Session from Stripe, binds
-it to the persisted `shop_orders` row via the session's merchandise metadata and reports the
-PERSISTED (webhook-written) status. Rate limited per trusted client IP.
-
-200 `{ status:"success", data: { orderRef:"3F2B9D4E", status:"paid|payment_received_pending_confirmation|pending|expired", paidConfirmed:boolean, totalCents?:number, currency?:"usd", updatedAt:string|null, source:"persisted_order_record" } }`
-Non-success (`{status:"error", error:{code,message,ref}}`): `400 ORDER_REFERENCE_INVALID`, `403 ORDER_STATUS_FORBIDDEN`, `404 ORDER_NOT_FOUND`, `429 RATE_LIMITED`, `503 ORDER_STATUS_UNAVAILABLE`.
+## shop — `/order-status?session_id=cs_…` (B13; superseded by the frontend branch)
+Phase 1 added a JSON lookup (`GET /api/order-status`) plus a client component. The merged
+`devin/1794111535-classroom-screen-wiring` branch replaces both with a server-rendered page
+(`apps/shop/src/app/order-status/page.tsx`, `apps/shop/src/lib/order-status.mjs`): every signed
+per-checkout order cookie is read (so a later checkout can never hide an earlier return), the
+PERSISTED `shop_orders` row and its fulfilment release are selected for the `session_id` when one
+is given, and the page renders one of `paid | confirming | expired | unavailable | unknown |
+no-cookie` with `robots: noindex`. Reaching the page never confirms payment; `unavailable` says the
+lookup failed instead of guessing. The Phase 1 route and component were removed (nothing else used
+them); `apps/shop/tests/order-status.test.mjs` pins the view selection.
 
 ## assessment-svc — PreK observation evidence (B07)
 `POST /api/assessment/prek/observations`, `GET /api/assessment/prek/observations?learnerId`,
@@ -206,7 +209,11 @@ unchanged PRE_K serving gate).
 
 ## help-center — `/contact/success?id=…` (B13)
 A confirmation renders only when the signed owner cookie matches `id` AND a persisted request
-exists; otherwise the page renders the `unconfirmed` state (no "received" claim).
+exists (`resolveRequestConfirmation` → `verified`); `unconfirmed` (no id, no matching owner token,
+no saved record) and `unavailable` (the lookup itself failed) each render their own recovery copy
+with "contact support" and "home" links, never the success copy or the URL's id. The attachment
+list renders only from the persisted record. (Merged from the frontend branch; it replaces the
+Phase 1 sign-in call-to-action.)
 
 ---
 

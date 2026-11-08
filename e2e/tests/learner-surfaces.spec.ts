@@ -7,10 +7,20 @@ import { authHeaders, expectOk, LEARNER_ID } from "../utils/session";
  */
 test("GET /api/learn/surfaces/:learner as learner → 200 surface config", async ({ request }) => {
   const res = await request.get(`/api/learn/surfaces/${LEARNER_ID}`, { headers: authHeaders("learner") });
-  const data = await expectOk<{ problem: unknown; ticks: unknown; answerLabel: unknown; inputMethods: unknown }>(res);
-  expect(data.problem).toBeTruthy();
-  expect(data.ticks).toBeTruthy();
-  expect(data.answerLabel).toBeTruthy();
+  // B12: the web BFF relays learning-svc's canonical task (identity + public
+  // render payload + an open attempt) or an explicit `unavailable` state; it
+  // never resolves a task — or holds a key — on its own.
+  const data = await expectOk<{ state: "ready" | "unavailable"; task?: { taskId: unknown; version: unknown }; attemptId?: unknown; problem?: unknown; ticks?: unknown; reason?: unknown; inputMethods: unknown }>(res);
+  expect(["ready", "unavailable"]).toContain(data.state);
+  if (data.state === "ready") {
+    expect(data.task?.taskId).toBeTruthy();
+    expect(data.attemptId).toBeTruthy();
+    expect(data.problem).toBeTruthy();
+    expect(data.ticks).toBeTruthy();
+  } else {
+    expect(data.reason).toBeTruthy();
+  }
+  expect(JSON.stringify(data)).not.toMatch(/answerLabel|"answer"/);
   expect(data.inputMethods).toBeTruthy();
 });
 

@@ -100,6 +100,24 @@ const SAMPLE_GLYPHS: Partial<Readonly<Record<ShellArchetype, readonly [string, s
 
 const SAMPLE_SLOTS = ["a", "b", "c"] as const;
 
+const ASSIGNMENT_ID = /^[A-Za-z0-9_-]{1,80}$/;
+
+/**
+ * The stage href for Start, carrying ONLY an allowlisted, well-formed teacher
+ * assignment identity. learning-svc validates tenant/learner/tutor/assignment
+ * and binds the objective at prepare (409 assignment_changed/withdrawn feed the
+ * stage's recovery banner); anything malformed is dropped, never forwarded.
+ */
+export function assignedStageHref(tutorId: string, params: { get(key: string): string | null }): { href: string; assigned: boolean } {
+  const base = `/learner/stage/${encodeURIComponent(tutorId)}`;
+  const assignmentId = params.get("assignmentId");
+  if (!assignmentId || !ASSIGNMENT_ID.test(assignmentId)) return { href: base, assigned: false };
+  const qs = new URLSearchParams({ assignmentId });
+  const version = params.get("assignmentVersion");
+  if (version && /^[1-9]\d{0,8}$/.test(version)) qs.set("assignmentVersion", version);
+  return { href: `${base}?${qs.toString()}`, assigned: true };
+}
+
 export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { learnerId: string; tutorId: string; sessionUserId?: string | null; language?: string }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -116,7 +134,8 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
   const profile = presentation.learner;
   const gradeBand = profile?.status === "success" && profile.data?.id === learnerId ? profile.data.gradeBand || null : null;
   const scope = { sessionUserId, learnerId, tutorKey: tutorId, gradeBand };
-  const assignedGoal = !!(params.get("objectiveId") || params.get("objectiveVersion") || params.get("assignmentId"));
+  const stageEntry = assignedStageHref(tutorId, params);
+  const assignedGoal = stageEntry.assigned;
   const availability = useEffectiveAvailability(scope, profile?.status !== "loading" && !(profile?.status === "success" && profile.data && profile.data.id !== learnerId));
   const currentKey = React.useRef(availabilityKey(scope));
   currentKey.current = availabilityKey(scope);
@@ -133,7 +152,7 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
     setStarting(true);
     const result = await revalidateForStart(scope);
     if (currentKey.current !== key) return;
-    if (result.allowed) router.push(`/learner/stage/${tutorId}`);
+    if (result.allowed) router.push(stageEntry.href);
     else { startingRef.current = false; setStarting(false); setDenial(result.state); availability.retry(); }
   };
   const tutors = useResult(() => api.listTutorsForLearner(learnerId), [learnerId]);

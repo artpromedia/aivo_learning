@@ -131,7 +131,7 @@ vi.mock("@/lib/api/learner-interests", async (importOriginal) => {
   return { ...actual, getLearnerInterests: () => getLearnerInterests() };
 });
 
-const { TutorPreviewClient } = await import("./TutorPreviewClient");
+const { TutorPreviewClient, assignedStageHref } = await import("./TutorPreviewClient");
 
 function learner(): Learner {
   return {
@@ -265,8 +265,23 @@ describe("effective availability start gate", () => {
     expect(revalidate).toHaveBeenCalledWith(expect.objectContaining({ learnerId: "learner-1", tutorKey: "cadence" }));
     expect(push).toHaveBeenCalledWith("/learner/stage/cadence");
   });
+  it("carries the assigned goal into the stage it starts", async () => {
+    search = new URLSearchParams({ assignmentId: "asg-42", assignmentVersion: "3" });
+    availabilityRead.mockReturnValue(ready());
+    revalidate.mockResolvedValue({ allowed: true });
+    const el = await mount();
+    expect(el.textContent).toContain("Your assigned goal stays the same");
+    await act(async () => el.querySelector<HTMLButtonElement>('[data-cta-kind]')!.click());
+    expect(push).toHaveBeenCalledWith("/learner/stage/cadence?assignmentId=asg-42&assignmentVersion=3");
+  });
+  it("never forwards malformed assignment identity from the URL", () => {
+    const p = (o: Record<string, string>) => new URLSearchParams(o);
+    expect(assignedStageHref("nova", p({ assignmentId: "../x?y=1" }))).toEqual({ href: "/learner/stage/nova", assigned: false });
+    expect(assignedStageHref("nova", p({ objectiveId: "o-1" }))).toEqual({ href: "/learner/stage/nova", assigned: false });
+    expect(assignedStageHref("nova", p({ assignmentId: "a1", assignmentVersion: "0;drop", intakeId: "x" }))).toEqual({ href: "/learner/stage/nova?assignmentId=a1", assigned: true });
+  });
   it("announces a fresh denial and keeps the assigned goal without invented alternatives", async () => {
-    search = new URLSearchParams({ objectiveId: "assigned", objectiveVersion: "v1", assignmentId: "task /1" });
+    search = new URLSearchParams({ objectiveId: "assigned", objectiveVersion: "v1", assignmentId: "task-1" });
     availabilityRead.mockReturnValue(ready());
     revalidate.mockResolvedValue({ allowed: false, state: "quota_exhausted" });
     const el = await mount();

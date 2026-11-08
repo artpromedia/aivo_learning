@@ -161,7 +161,7 @@ import { Onboarding } from "@mobile/screens/Onboarding";
 import { ProvisionLearner } from "@mobile/screens/ProvisionLearner";
 import { AcceptInvite } from "@mobile/screens/AcceptInvite";
 import { parseDeepLink } from "@mobile/linking";
-import { resolveDeepRoute, type RouteIntentSource } from "@mobile/routeParity";
+import { isRegisteredMobileScreen, resolveDeepRoute, type RouteIntentSource } from "@mobile/routeParity";
 import { topLevelScreens } from "@mobile/navigation/destinations";
 import { LinkRecovery } from "@mobile/screens/LinkRecovery";
 import { WebHandoff } from "@mobile/screens/WebHandoff";
@@ -263,13 +263,9 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     case "lx-portfolio": body = <LearnerPortfolio />; break;
     case "lx-voice": body = <LearnerVoice />; break;
     case "lx-downloads": body = <LearnerDownloads />; break;
-    case "parent-lx-portfolio": body = <ParentPortfolio />; break;
-    case "parent-support-requests": body = <ParentSupportRequests />; break;
-    case "parent-co-learning": body = <ParentCoLearningJoin />; break;
-    case "parent-co-learning-session": body = <ParentCoLearningSession />; break;
-    case "teacher-teach": body = <TeacherTeach />; break;
-    case "teacher-teach-live": body = <TeacherTeachLive />; break;
-    case "teacher-teach-review": body = <TeacherTeachReview />; break;
+    // Learner-context warm-up (web parity: /learner/baseline). The runner acts
+    // on the signed-in learner's own id; parents run it inside Onboarding.
+    case "baseline": body = <LearnerBaseline tablet={tablet} />; break;
     case "classwork": body = <Classwork tablet={tablet} />; break;
     case "classwork-item": body = <ClassworkItem tablet={tablet} />; break;
     case "quizzes": body = <Quizzes tablet={tablet} />; break;
@@ -458,10 +454,11 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     // canonical readiness projection names care-team members, which no other
     // role (and never a learner) is entitled to browse from this surface.
     role === "parent" && screen === "readiness" ? <BaselineReadiness tablet={tablet} /> :
-    // Learner-context warm-up (web parity: /learner/baseline). LEARNER-ONLY:
-    // the runner acts on the signed-in learner's own id, so no other role
-    // reaches it here · parents run the same runner inside Onboarding.
-    role === "learner" && screen === "baseline" ? <LearnerBaseline tablet={tablet} /> :
+    // Family learning-experience surfaces (routeParity parent table).
+    role === "parent" && screen === "parent-lx-portfolio" ? <ParentPortfolio /> :
+    role === "parent" && screen === "parent-support-requests" ? <ParentSupportRequests /> :
+    role === "parent" && screen === "parent-co-learning" ? <ParentCoLearningJoin /> :
+    role === "parent" && screen === "parent-co-learning-session" ? <ParentCoLearningSession /> :
     screen === "billing" ? <Billing tablet={tablet} /> :
     // Parent Focus Center (board 1c) · guardian roles only; the learner shell
     // never routes here (the Focus Guard would rightly block it mid-session).
@@ -532,6 +529,9 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "teacher" && screen === "syllabus" ? <TeacherSyllabus /> :
     role === "teacher" && screen === "calendar" ? <TeacherCalendar /> :
     role === "teacher" && screen === "reports" ? <RoleReports /> :
+    role === "teacher" && screen === "teacher-teach" ? <TeacherTeach /> :
+    role === "teacher" && screen === "teacher-teach-live" ? <TeacherTeachLive /> :
+    role === "teacher" && screen === "teacher-teach-review" ? <TeacherTeachReview /> :
     role === "therapist" && (screen === "home" || screen === "students" || screen === "clients") ? <TherapistHome /> :
     role === "therapist" && screen === "sessions" ? <TherapistSessions /> :
     role === "therapist" && (screen === "iep" || screen === "goals") ? <TherapistGoals /> :
@@ -541,9 +541,13 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     // Web has no /therapist/calendar route; the mobile calendar tab renders the
     // therapist's REAL session schedule (listTherapySessions) as an agenda.
     role === "therapist" && screen === "calendar" ? <TherapistCalendar /> :
-    // No generic fallback: an unmatched screen id lands on the signed-in role's
-    // real home dashboard, so a stale deep link or unrouted setScreen can never
-    // surface a static catalog page dressed up as data.
+    // A registered destination this role's shell does not own (another role's
+    // screen, a stale trail after a role switch) gets the honest recovery
+    // surface instead of being silently swallowed by the home dashboard.
+    isRegisteredMobileScreen(screen) && screen !== "home" ? <LinkRecovery /> :
+    // Otherwise an unmatched screen id lands on the signed-in role's real home
+    // dashboard, so a stale deep link or unrouted setScreen can never surface a
+    // static catalog page dressed up as data.
     role === "caregiver" ? <CaregiverHome tablet={tablet} /> :
     role === "teacher" ? <TeacherHome /> :
     role === "therapist" ? <TherapistHome /> :

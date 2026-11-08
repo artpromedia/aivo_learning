@@ -259,7 +259,7 @@ beforeEach(() => {
   }));
   api.revokePortfolioShare.mockResolvedValue(ok({}));
   api.getLearnerGoals.mockResolvedValue(ok({ goals: [] }));
-  api.getSupportCard.mockResolvedValue(failed("not_found"));
+  api.getSupportCard.mockResolvedValue({ ok: false, kind: "invalid", status: 404, error: "support_card_not_found", body: null });
   api.getTeacherClasses.mockResolvedValue(ok({ classes: [{ classId: "class-1", name: "Room 1" }] }));
   api.getClassObjectives.mockResolvedValue(ok({ objectives: [{ objectiveId: "objective-1", label: "Plants", subject: "science" }] }));
   api.getClassPrepare.mockResolvedValue(ok({ contract: "classroom-prepare/v1", audience: "teacher_only", classroom: { classroomId: "class-1", name: "Room 1", role: "lead" }, assignment: { assignmentId: "objective-1", version: 1, status: "active", title: "Plants", subject: "science", objectiveSnapshot: null, objectiveRef: "plants" }, learners: [{ learnerId: "learner-1", displayName: "Ari", inAssignment: true, evidence: null, accessNeeds: [], preview: { method: "GET", path: "/api/learning/projects/learner-1" }, supportCard: { service: "family-svc", path: "/api/family/support-card/learner-1" } }], representativePreview: null, evidenceNote: "teacher_only" }));

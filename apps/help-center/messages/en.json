@@ -223,9 +223,10 @@
       "attachedTitle": "Attached to this request",
       "scanClean": "Clean",
       "scanUnscanned": "Not scanned",
-      "unconfirmedTitle": "We couldn't confirm this request",
-      "unconfirmedBody": "This request ID doesn't match a saved request from this browser. If you sent it, sign in to view its status; otherwise send your request again.",
-      "unconfirmedSignIn": "Sign in to view your requests"
+      "unconfirmedTitle": "We can't confirm this request here",
+      "unconfirmedBody": "This page only confirms a request sent from this browser in the last little while. If you just sent one, check your email for the confirmation, or send a new request.",
+      "unavailableBody": "We couldn't check your request right now. If you just sent one, check your email for the confirmation before sending it again.",
+      "contactAgain": "Contact support"
     },
     "requestStatus": {
       "title": "Request status",

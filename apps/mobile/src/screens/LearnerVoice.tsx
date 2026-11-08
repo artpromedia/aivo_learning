@@ -45,19 +45,42 @@ export function LearnerVoice() {
   const [audienceId, setAudienceId] = React.useState("");
   const [message, setMessage] = React.useState("");
   const voiceAvailable = useLearningExperienceAvailability("learnerVoice");
-  const caps = { status: voiceAvailable ? "ready" : "failed" };
+  // Read state is explicit: a failed goals/card/audience read surfaces WHY
+  // (unavailable vs permission denied vs could-not-load) with a retry, instead
+  // of rendering an empty page that looks like "no goals yet".
+  const [load, setLoad] = React.useState<"loading" | "ready" | "unavailable" | "denied" | "failed">("loading");
+  const [loadTick, setLoadTick] = React.useState(0);
+  const retryLoad = () => { setMessage(""); setLoadTick((n) => n + 1); };
   React.useEffect(() => {
-    if (!learnerId) return;
+    if (!learnerId || !voiceAvailable) return;
+    let live = true;
+    setLoad("loading");
     void Promise.all([getLearnerGoals(learnerId), getSupportCard(learnerId), getSupportAudiences(learnerId)]).then(([g, c, a]) => {
+      if (!live) return;
       if (g.ok) setGoals(g.data.goals);
       if (c.ok) setCard(c.data);
       if (a.ok) setAudiences(a.data.audiences);
-    });
-  }, [learnerId]);
-  const createGoal = async (choiceId = goalChoice) => { const result = await createLearnerGoal({ learnerId, text: goalText || undefined, mode: "choice", choiceId: choiceId || undefined, objectiveId: intent?.query.objectiveId, projectId: intent?.query.projectId }); if (result.ok) setGoals((old) => [...old, result.data]); else setMessage(t("voice.goalSaveFailed")); };
-  // B14: every write renders its typed outcome. A stale version reloads the
-  // live rows (never overwrites), and the row's version advances from the
-  // server's answer so the next write echoes the right one.
+      // No card yet is the empty state, not a load failure.
+      const failed = [g, !c.ok && (c.status === 404 || c.error === "support_card_not_found") ? g : c, a].find((r) => !r.ok);
+      setLoad(!failed || failed.ok ? "ready" : failed.kind === "unavailable" ? "unavailable" : failed.kind === "forbidden" ? "denied" : "failed");
+    }, () => { if (live) setLoad("failed"); });
+    return () => { live = false; };
+  }, [learnerId, voiceAvailable, loadTick]);
+  // After a save, the persisted card (new revision/version) replaces local
+  // state so the next save/preview/share binds to what the server holds.
+  const saveCard = async () => {
+    if (!card) return;
+    const r = await saveSupportCard({ learnerId, baseVersion: card.version, ...card });
+    setPreview(null);
+    if (!r.ok) { setMessage(r.kind === "conflict" ? t("voice.cardSaveConflict") : t("voice.cardSaveFailed")); return; }
+    const fresh = await getSupportCard(learnerId);
+    if (fresh.ok) { setCard(fresh.data); setMessage(t("voice.cardSaved")); }
+    // Reload rather than keep the stale version, which would make the next save conflict.
+    else { setMessage(t("voice.cardSavedRefreshFailed")); setLoadTick((n) => n + 1); }
+  };
+  // B14 + F07: every write renders its typed outcome. A stale version reloads
+  // the live rows (never overwrites), and a saved card is replaced by the
+  // persisted copy so the next write binds to what the server holds.
   const describeFailure = (r: { kind: string; error: string | null }, fallback: string, stale: string) =>
     r.error === "stale_version" || r.kind === "conflict" ? stale : r.kind === "unavailable" || r.kind === "offline" ? t("voice.serviceUnavailable") : r.kind === "forbidden" ? t("voice.notAllowed") : fallback;
   const toggleGoal = async (goalId: string, version: number, state: "paused" | "active" | "done") => {
@@ -70,15 +93,22 @@ export function LearnerVoice() {
     if (!card) return;
     const r = await saveSupportCard({ learnerId, baseVersion: card.version, strengths: card.strengths, preferences: card.preferences, helpfulSupport: card.helpfulSupport, requests: card.requests });
     setPreview(null);
-    if (r.ok) {
-      const next = r.data.card.revision;
-      setCard((old) => old ? { ...old, version: next, revisionId: r.data.revisionId } : old);
-      setMessage(t("voice.cardSavedVersion", { version: String(next) }));
+    if (!r.ok) {
+      setMessage(describeFailure(r, t("voice.cardSaveFailed"), t("voice.cardStale")));
+      if (r.error === "stale_version" || r.kind === "conflict") { const c = await getSupportCard(learnerId); if (c.ok) setCard(c.data); }
       return;
     }
-    setMessage(describeFailure(r, t("voice.cardSaveFailed"), t("voice.cardStale")));
-    if (r.error === "stale_version" || r.kind === "conflict") { const c = await getSupportCard(learnerId); if (c.ok) setCard(c.data); }
+    // Reload rather than keep a stale copy, which would make the next save conflict.
+    const fresh = await getSupportCard(learnerId);
+    if (fresh.ok) { setCard(fresh.data); }
+    else { setMessage(t("voice.cardSavedRefreshFailed")); setLoadTick((n) => n + 1); }
+    // The server's answer names the new version and wins over a lagging read,
+    // so the next write echoes the right one.
+    const next = r.data.card.revision;
+    setCard((old) => old && old.version < next ? { ...old, version: next, revisionId: r.data.revisionId } : old);
+    if (fresh.ok) setMessage(t("voice.cardSavedVersion", { version: String(next) }));
   };
+  const createGoal = async (choiceId = goalChoice) => { const result = await createLearnerGoal({ learnerId, text: goalText || undefined, mode: "choice", choiceId: choiceId || undefined, objectiveId: intent?.query.objectiveId, projectId: intent?.query.projectId }); if (result.ok) setGoals((old) => [...old, result.data]); else setMessage(t("voice.goalSaveFailed")); };
   const submitReflection = async (skipped: boolean) => { const workKind = intent?.query.workKind; const workId = intent?.query.workId; if (!workKind || !workId) return; const result = await saveReflection({ learnerId, workRef: { kind: workKind, id: workId }, tried: reflection, helped, nextTry, helpWanted, mode: "text", skipped, assistedBy: assisted ? "adult" : undefined }); setMessage(result.ok ? (skipped ? t("reflection.skipped") : t("reflection.saved")) : t("reflection.failed")); };
   // Sharing is only possible once the learner has previewed THIS card version
   // for THIS audience (same rule as web VoiceExperience). The Share control is
@@ -90,7 +120,11 @@ export function LearnerVoice() {
     setMessage(r.ok ? t("voice.cardShared") : r.error === "stale_version" ? t("voice.staleShareVersion") : r.error === "audience_unavailable" ? t("voice.shareAudienceUnavailable") : r.kind === "conflict" ? t("voice.policyConflictFallback") : r.kind === "unavailable" || r.kind === "offline" ? t("voice.serviceUnavailable") : t("voice.cardShareFailed"));
     if (r.ok) setPreview(null);
   };
+  if (!voiceAvailable || load === "unavailable") return <Page title={t("voice.title")}><Notice>{t("voice.loadUnavailable")}</Notice>{voiceAvailable ? <Button label={t("shared.actions.tryAgain")} onPress={retryLoad} /> : null}</Page>;
+  if (load === "denied") return <Page title={t("voice.title")}><Notice>{t("voice.loadDenied")}</Notice></Page>;
+  if (load === "failed") return <Page title={t("voice.title")}><Notice>{t("voice.loadFailed")}</Notice><Button primary label={t("shared.actions.tryAgain")} onPress={retryLoad} /></Page>;
+  if (load === "loading") return <Page title={t("voice.title")}><Notice>{t("voice.opening")}</Notice></Page>;
   return <Page title={t("voice.title")}><View style={styles.card}><Heading>{t("voice.goalsTitle")}</Heading>{goals.map((goal) => <View key={goal.goalId} style={styles.card}><Text style={styles.body}>{goal.text}</Text>{goal.nextStep ? <Text style={styles.body}>{t("voice.nextStep", { step: goal.nextStep })}</Text> : null}{goal.workloadFit === "over_budget" ? <Text style={styles.body}>{t("voice.overBudget")}</Text> : null}<Button label={goal.state === "paused" ? t("voice.startAgain") : t("voice.pause")} onPress={() => void toggleGoal(goal.goalId, goal.version, goal.state === "paused" ? "active" : "paused")} /><Button label={t("voice.done")} onPress={() => void toggleGoal(goal.goalId, goal.version, "done")} /></View>)}<Heading>{t("voice.goalPrompt")}</Heading>{Object.entries(t.raw("voice.goalChoices") as Record<string, string>).map(([choice, label]) => <Button key={choice} label={label} onPress={() => { setGoalChoice(choice); void createGoal(choice); }} />)}<Field label={t("voice.optionalGoalWords")} value={goalText} onChangeText={setGoalText} /><Button label={t("voice.addGoal")} onPress={() => void createGoal()} primary /></View>
     {intent?.query.workKind && intent?.query.workId ? <View style={styles.card}><Heading>{t("reflection.title")}</Heading><Field label={t("reflection.tried")} value={reflection} onChangeText={setReflection} multiline /><Field label={t("reflection.helped")} value={helped} onChangeText={setHelped} multiline /><Field label={t("reflection.nextTry")} value={nextTry} onChangeText={setNextTry} multiline /><Field label={t("reflection.helpWanted")} value={helpWanted} onChangeText={setHelpWanted} multiline /><Button label={t("reflection.assistedByAdult")} selected={assisted} onPress={() => setAssisted((x) => !x)} /><Button label={t("reflection.save")} onPress={() => void submitReflection(false)} /><Button label={t("reflection.skip")} onPress={() => void submitReflection(true)} /></View> : null}
-    {card ? <View style={styles.card}><Heading>{t("voice.cardTitle")}</Heading><Text style={styles.body}>{t("voice.cardDescription")}</Text>{(["strengths", "preferences", "helpfulSupport", "requests"] as const).map((field) => <Field key={field} label={t(`voice.cardFields.${field}`)} value={card[field].join(", ")} onChangeText={(value) => { setCard({ ...card, [field]: value.split(",").map((v) => v.trim()).filter(Boolean) }); setPreview(null); }} />)}<Button label={t("voice.saveCard")} onPress={() => void saveCard()} /><Heading>{t("voice.chooseAudience")}</Heading>{audiences.map((audience) => <Button key={audience.relationshipId} label={audience.label} onPress={() => { setAudienceId(audience.relationshipId); setPreview(null); }} />)}<Button label={t("voice.previewBeforeSharing")} disabled={!audienceId} onPress={() => setPreview({ audienceId, cardVersion: card.version })} />{previewReady ? <Text style={styles.body}>{t("voice.previewAudience", { audience: audiences.find((a) => a.relationshipId === audienceId)?.label ?? t("voice.chosenPerson") })}</Text> : null}<Button label={t("voice.shareCard")} onPress={() => void shareCard()} disabled={!previewReady} />{card.shares.map((share) => <View key={share.shareId}><Text style={styles.body}>{t(`voice.shareStates.${share.state}`)}</Text><Button label={t("voice.revoke")} onPress={() => void revokeSupportShare(share.shareId).then((r) => r.ok && setCard((old) => old ? { ...old, shares: old.shares.filter((s) => s.shareId !== share.shareId).concat({ ...share, state: "revoked" }) } : old))} /></View>)}</View> : null}{message ? <Notice>{message}</Notice> : null}<Text style={styles.body}>{caps.status === "failed" ? "" : ""}</Text></Page>;
+    {card ? <View style={styles.card}><Heading>{t("voice.cardTitle")}</Heading><Text style={styles.body}>{t("voice.cardDescription")}</Text>{(["strengths", "preferences", "helpfulSupport", "requests"] as const).map((field) => <Field key={field} label={t(`voice.cardFields.${field}`)} value={card[field].join(", ")} onChangeText={(value) => { setCard({ ...card, [field]: value.split(",").map((v) => v.trim()).filter(Boolean) }); setPreview(null); }} />)}<Button label={t("voice.saveCard")} onPress={() => void saveCard()} /><Heading>{t("voice.chooseAudience")}</Heading>{audiences.map((audience) => <Button key={audience.relationshipId} label={audience.label} onPress={() => { setAudienceId(audience.relationshipId); setPreview(null); }} />)}<Button label={t("voice.previewBeforeSharing")} disabled={!audienceId} onPress={() => setPreview({ audienceId, cardVersion: card.version })} />{previewReady ? <Text style={styles.body}>{t("voice.previewAudience", { audience: audiences.find((a) => a.relationshipId === audienceId)?.label ?? t("voice.chosenPerson") })}</Text> : null}<Button label={t("voice.shareCard")} onPress={() => void shareCard()} disabled={!previewReady} />{card.shares.map((share) => <View key={share.shareId}><Text style={styles.body}>{t(`voice.shareStates.${share.state}`)}</Text><Button label={t("voice.revoke")} onPress={() => void revokeSupportShare(share.shareId).then((r) => { if (r.ok) setCard((old) => old ? { ...old, shares: old.shares.filter((s) => s.shareId !== share.shareId).concat({ ...share, state: "revoked" }) } : old); else setMessage(t("voice.revokeFailed")); })} /></View>)}</View> : null}{message ? <Notice>{message}</Notice> : null}</Page>;
 }

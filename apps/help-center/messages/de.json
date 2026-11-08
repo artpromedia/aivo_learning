@@ -223,9 +223,10 @@
       "attachedTitle": "An diese Anfrage angehängt",
       "scanClean": "Sauber",
       "scanUnscanned": "Nicht gescannt",
-      "unconfirmedTitle": "Diese Anfrage konnte nicht bestätigt werden",
-      "unconfirmedBody": "Diese Anfrage-ID passt zu keiner in diesem Browser gespeicherten Anfrage. Wenn Sie sie gesendet haben, melden Sie sich an, um den Status zu sehen; andernfalls senden Sie die Anfrage erneut.",
-      "unconfirmedSignIn": "Anmelden, um Ihre Anfragen zu sehen"
+      "unconfirmedTitle": "Wir können diese Anfrage hier nicht bestätigen",
+      "unconfirmedBody": "Diese Seite bestätigt nur eine Anfrage, die kürzlich von diesem Browser gesendet wurde. Wenn Sie gerade eine gesendet haben, prüfen Sie Ihre E-Mail auf die Bestätigung oder senden Sie eine neue Anfrage.",
+      "unavailableBody": "Wir konnten Ihre Anfrage gerade nicht prüfen. Wenn Sie gerade eine gesendet haben, prüfen Sie Ihre E-Mail auf die Bestätigung, bevor Sie sie erneut senden.",
+      "contactAgain": "Support kontaktieren"
     },
     "requestStatus": {
       "title": "Anfragestatus",

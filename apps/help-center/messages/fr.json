@@ -223,9 +223,10 @@
       "attachedTitle": "Joint à cette demande",
       "scanClean": "Sain",
       "scanUnscanned": "Non analysé",
-      "unconfirmedTitle": "Nous n'avons pas pu confirmer cette demande",
-      "unconfirmedBody": "Cet identifiant ne correspond à aucune demande enregistrée depuis ce navigateur. Si vous l'avez envoyée, connectez-vous pour voir son statut ; sinon, renvoyez votre demande.",
-      "unconfirmedSignIn": "Connectez-vous pour voir vos demandes"
+      "unconfirmedTitle": "Nous ne pouvons pas confirmer cette demande ici",
+      "unconfirmedBody": "Cette page confirme uniquement une demande envoyée récemment depuis ce navigateur. Si vous venez d'en envoyer une, consultez l'e-mail de confirmation ou envoyez une nouvelle demande.",
+      "unavailableBody": "Nous n'avons pas pu vérifier votre demande pour le moment. Si vous venez d'en envoyer une, consultez l'e-mail de confirmation avant de la renvoyer.",
+      "contactAgain": "Contacter l'assistance"
     },
     "requestStatus": {
       "title": "État de la demande",
