@@ -11,6 +11,7 @@ import {
   languageProfiles,
   learners,
   lookupGoverningProfile,
+  users,
   authorizeLearnerRead,
   CAREGIVER_ASSIGNMENTS_READ,
 } from "@aivo/db";
@@ -2355,18 +2356,63 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       const { parentId } = request.params as any;
 
-      if (
-        authUser.sub !== parentId &&
-        authUser.role !== "PLATFORM_ADMIN" &&
-        authUser.role !== "DISTRICT_ADMIN"
-      ) {
+      const isSelf = authUser.sub === parentId;
+      const isAdmin = authUser.role === "PLATFORM_ADMIN" || authUser.role === "DISTRICT_ADMIN";
+      if (!isSelf && !isAdmin) {
         return reply.code(403).send({ error: "Access denied" });
       }
 
+      // Admin reads of another parent's children follow the same drilldown
+      // policy as verifyLearnerOwnership: an audited x-support-reason is
+      // required, a DISTRICT_ADMIN stays inside their own tenant (the
+      // parent's tenant AND every returned child's), and each child read
+      // lands a durable TUTOR_SUPPORT_ACCESS_READ row.
+      let supportReason: string | undefined;
+      let tenantFence: string | null = null;
+      if (!isSelf) {
+        supportReason = supportReasonFrom(request);
+        if (!supportReason) return reply.code(403).send({ error: "Access denied" });
+        if (authUser.role === "DISTRICT_ADMIN") {
+          if (!authUser.tenantId) return reply.code(403).send({ error: "Access denied" });
+          const [parent] = await db
+            .select({ tenantId: users.tenantId })
+            .from(users)
+            .where(eq(users.id, parentId));
+          if (!parent || parent.tenantId !== authUser.tenantId) {
+            return reply.code(403).send({ error: "Access denied" });
+          }
+          tenantFence = authUser.tenantId;
+        }
+      }
+
       const childLearners = await db
-        .select({ id: learners.id, displayName: learners.name })
+        .select({ id: learners.id, displayName: learners.name, tenantId: learners.tenantId })
         .from(learners)
-        .where(eq(learners.parentId, parentId));
+        .where(
+          tenantFence
+            ? and(eq(learners.parentId, parentId), eq(learners.tenantId, tenantFence))
+            : eq(learners.parentId, parentId),
+        );
+
+      if (!isSelf) {
+        for (const child of childLearners) {
+          if (tenantFence && child.tenantId !== tenantFence) {
+            return reply.code(403).send({ error: "Access denied" });
+          }
+        }
+        for (const child of childLearners) {
+          await emitTutorAudit({
+            db,
+            request,
+            eventType: "TUTOR_SUPPORT_ACCESS_READ",
+            tenantId: child.tenantId ?? null,
+            learnerId: child.id,
+            sessionId: null,
+            resourceType: "learner_scope",
+            details: { route: request.url, supportReason, role: authUser.role, parentId },
+          });
+        }
+      }
 
       const results: any[] = [];
       for (const child of childLearners) {
