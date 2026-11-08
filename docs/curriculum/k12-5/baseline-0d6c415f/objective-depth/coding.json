@@ -1,0 +1,5970 @@
+{
+ "kind": "aivo.k12-5-objective-depth-shard/1",
+ "subject": "coding",
+ "entries": [
+  {
+   "id": "u.coding.aivo.algorithms-programming.prek.copy-action-pattern",
+   "subject": "coding",
+   "grade": "PreK",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.coding.aivo.algorithms-programming.prek.follow-two-step-cards",
+   "subject": "coding",
+   "grade": "PreK",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.coding.aivo.algorithms-programming.prek.order-routine-cards",
+   "subject": "coding",
+   "grade": "PreK",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.coding.aivo.computing-systems.prek.activate-cause-effect-toy",
+   "subject": "coding",
+   "grade": "PreK",
+   "subDomain": "computing-systems",
+   "tutor": "pixel",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.coding.aivo.computing-systems.prek.find-the-go-part",
+   "subject": "coding",
+   "grade": "PreK",
+   "subDomain": "computing-systems",
+   "tutor": "pixel",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.coding.aivo.computing-systems.prek.tap-screen-on-purpose",
+   "subject": "coding",
+   "grade": "PreK",
+   "subDomain": "computing-systems",
+   "tutor": "pixel",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.coding.aivo.data-analysis.prek.match-identical-pairs",
+   "subject": "coding",
+   "grade": "PreK",
+   "subDomain": "data-analysis",
+   "tutor": "pixel",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.coding.aivo.data-analysis.prek.point-to-more",
+   "subject": "coding",
+   "grade": "PreK",
+   "subDomain": "data-analysis",
+   "tutor": "pixel",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.coding.aivo.data-analysis.prek.sort-by-one-feature",
+   "subject": "coding",
+   "grade": "PreK",
+   "subDomain": "data-analysis",
+   "tutor": "pixel",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.coding.aivo.impacts-of-computing.prek.handle-device-gently",
+   "subject": "coding",
+   "grade": "PreK",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.coding.aivo.impacts-of-computing.prek.match-device-to-use",
+   "subject": "coding",
+   "grade": "PreK",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.coding.aivo.impacts-of-computing.prek.take-device-turns",
+   "subject": "coding",
+   "grade": "PreK",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1a-ap-08",
+   "subject": "coding",
+   "grade": "K",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1a-ap-08.follow",
+     "label": "Follow a picture-card recipe",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [],
+     "entryPoint": true
+    },
+    {
+     "id": "csta.1a.ap.8",
+     "label": "Sequence steps to solve a problem",
+     "graph": "csta-coding-k2",
+     "graphStatus": "legacy",
+     "evidenceStatements": 1,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [
+    "pixel.putting-steps-in-order.v1",
+    "pixel.stage-handoff.v1"
+   ],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-1-fall-2026",
+     "coding-2-fall-2026",
+     "coding-k2-fall-2026",
+     "pixel-coding-k2-starter"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "coding-k2-fall-2026",
+      "source": "default:coding-k2-fall-2026",
+      "skillId": "csta.1a.ap.8",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     },
+     {
+      "packId": "coding-1-fall-2026",
+      "source": "default:coding-1-fall-2026",
+      "skillId": "csta.1a.ap.8",
+      "phases": [
+       "instruction"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     },
+     {
+      "packId": "coding-2-fall-2026",
+      "source": "default:coding-2-fall-2026",
+      "skillId": "csta.1a.ap.8",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED"
+      ],
+      "plannerStandard": "bound"
+     },
+     {
+      "packId": "pixel-coding-k2-starter",
+      "source": "starter",
+      "skillId": "csta.1a.ap.8",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.coding.csta.1a-ap-09",
+   "subject": "coding",
+   "grade": "K",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1a-ap-09",
+     "label": "Keep a toy score in a memory box",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-ap-08.follow"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1a-ap-10",
+   "subject": "coding",
+   "grade": "K",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1a.ap.10",
+     "label": "Build simple programs with sequence and loops",
+     "graph": "csta-coding-k2",
+     "graphStatus": "legacy",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a.ap.8"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [
+    "pixel.all-tutors.v1"
+   ],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-1-fall-2026",
+     "coding-2-fall-2026",
+     "pixel-coding-k2-starter"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "coding-1-fall-2026",
+      "source": "default:coding-1-fall-2026",
+      "skillId": "csta.1a.ap.10",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED"
+      ],
+      "plannerStandard": "bound"
+     },
+     {
+      "packId": "coding-2-fall-2026",
+      "source": "default:coding-2-fall-2026",
+      "skillId": "csta.1a.ap.10",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "summative"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     },
+     {
+      "packId": "pixel-coding-k2-starter",
+      "source": "starter",
+      "skillId": "csta.1a.ap.10",
+      "phases": [
+       "guided_practice",
+       "independent_practice",
+       "formative_check"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.coding.csta.1a-ap-11",
+   "subject": "coding",
+   "grade": "K",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.depth.1.ap.11",
+     "label": "Break a task into precise steps",
+     "graph": "coding-k12-depth",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1a-ap-12",
+   "subject": "coding",
+   "grade": "K",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.depth.1.ap.12",
+     "label": "Plan a program before building it",
+     "graph": "coding-k12-depth",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.depth.1.ap.11"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1a-ap-13",
+   "subject": "coding",
+   "grade": "K",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.depth.2.ap.13",
+     "label": "Give credit for ideas I borrow",
+     "graph": "coding-k12-depth",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1a-ap-14",
+   "subject": "coding",
+   "grade": "K",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1a.ap.14",
+     "label": "Debug a simple program",
+     "graph": "csta-coding-k2",
+     "graphStatus": "legacy",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a.ap.10"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-1-fall-2026",
+     "coding-2-fall-2026",
+     "pixel-coding-k2-starter"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "coding-1-fall-2026",
+      "source": "default:coding-1-fall-2026",
+      "skillId": "csta.1a.ap.14",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED"
+      ],
+      "plannerStandard": "bound"
+     },
+     {
+      "packId": "coding-2-fall-2026",
+      "source": "default:coding-2-fall-2026",
+      "skillId": "csta.1a.ap.14",
+      "phases": [
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "summative"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     },
+     {
+      "packId": "pixel-coding-k2-starter",
+      "source": "starter",
+      "skillId": "csta.1a.ap.14",
+      "phases": [
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "summative"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.coding.csta.1a-ap-15",
+   "subject": "coding",
+   "grade": "K",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.depth.2.ap.15",
+     "label": "Describe how I built and improved my program",
+     "graph": "coding-k12-depth",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.depth.1.ap.12"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1a-cs-01",
+   "subject": "coding",
+   "grade": "K",
+   "subDomain": "computing-systems",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1a-cs-01.software",
+     "label": "Choose a tool that fits the task",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-cs-02"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1a-cs-02",
+   "subject": "coding",
+   "grade": "K",
+   "subDomain": "computing-systems",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1a-cs-02",
+     "label": "Match a computer part to its job",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1a-cs-03",
+   "subject": "coding",
+   "grade": "K",
+   "subDomain": "computing-systems",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1a-cs-03",
+     "label": "Show a helper what went wrong",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-cs-01.software",
+      "csta.1a-cs-02"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1a-da-05",
+   "subject": "coding",
+   "grade": "K",
+   "subDomain": "data-analysis",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1a-da-05.file-actions",
+     "label": "Keep a copy and clear a practice file",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [],
+     "entryPoint": true
+    },
+    {
+     "id": "csta.depth.1.da.05",
+     "label": "Save and find information as data",
+     "graph": "coding-k12-depth",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1a-da-06",
+   "subject": "coding",
+   "grade": "K",
+   "subDomain": "data-analysis",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1a-da-06",
+     "label": "Show one collection two ways",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-ap-09"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1a-da-07",
+   "subject": "coding",
+   "grade": "K",
+   "subDomain": "data-analysis",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1a-da-07",
+     "label": "Make a guess from a chart",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-da-06"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1a-ic-16",
+   "subject": "coding",
+   "grade": "K",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1a-ic-16",
+     "label": "Show what changed when a tool arrived",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-cs-01.software"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1a-ic-17",
+   "subject": "coding",
+   "grade": "K",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1a-ic-17",
+     "label": "Share kindly in a class message space",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-cs-01.software"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1a-ic-18",
+   "subject": "coding",
+   "grade": "K",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1a-ic-18.privacy",
+     "label": "Finish a pretend sign-in safely",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-ic-17"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1a-ni-04",
+   "subject": "coding",
+   "grade": "K",
+   "subDomain": "networks-internet",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.depth.2.ni.04",
+     "label": "Use passwords to protect information",
+     "graph": "coding-k12-depth",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.depth.1.da.05"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-k2-fall-2026",
+    "coding-1-fall-2026",
+    "coding-2-fall-2026",
+    "pixel-coding-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1b-ap-08",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-ap-08.revision",
+     "label": "Improve a route without changing its goal",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-ap-08.follow"
+     ],
+     "entryPoint": false
+    },
+    {
+     "id": "csta.depth.3.ap.08",
+     "label": "Compare algorithms for the same task",
+     "graph": "coding-k12-depth",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.depth.1.ap.11"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-3-5-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "coding-3-5-fall-2026",
+      "source": "default:coding-3-5-fall-2026",
+      "skillId": "csta.1b-ap-08.revision",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.coding.csta.1b-ap-09",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.depth.3.ap.09",
+     "label": "Use variables to store and change data",
+     "graph": "coding-k12-depth",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.depth.1.da.05"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1b-ap-10",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-ap-10",
+     "label": "Create programs with loops and events",
+     "graph": "csta-coding-3-12",
+     "graphStatus": "legacy",
+     "evidenceStatements": 2,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-3-5-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "coding-3-5-fall-2026",
+      "source": "default:coding-3-5-fall-2026",
+      "skillId": "csta.1b-ap-10",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.coding.csta.1b-ap-11",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-ap-11",
+     "label": "Decompose a problem into smaller parts",
+     "graph": "csta-coding-3-12",
+     "graphStatus": "legacy",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-ap-10"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-3-5-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "coding-3-5-fall-2026",
+      "source": "default:coding-3-5-fall-2026",
+      "skillId": "csta.1b-ap-11",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.coding.csta.1b-ap-12",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-ap-12",
+     "label": "Borrow a block sequence for a new idea",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-ap-08.revision"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1b-ap-13",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-ap-13",
+     "label": "Let a user change the plan",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-ic-17",
+      "csta.1b-ap-12"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1b-ap-14",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-ap-14",
+     "label": "Attach a useful credit to borrowed work",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-ap-12",
+      "csta.1b-ic-21"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1b-ap-15",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.depth.3.ap.15",
+     "label": "Test and debug a program",
+     "graph": "coding-k12-depth",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.depth.1.ap.12"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [
+    "pixel.fix-the-bug-square.v1"
+   ],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "teaching exists (template only) but no runtime-bound pack at grade 3 carries the skill"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1b-ap-16",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-ap-16",
+     "label": "Try a different team job",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-ap-13"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1b-ap-17",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-ap-17",
+     "label": "Show why a piece of code is there",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-ap-12",
+      "csta.1b-ap-13"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1b-cs-01",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "computing-systems",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-cs-01",
+     "label": "Trace a device from input to output",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-cs-02"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1b-cs-02",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "computing-systems",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-cs-02",
+     "label": "Connect an app to the hardware it uses",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-cs-01.software",
+      "csta.1b-cs-01"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1b-cs-03",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "computing-systems",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-cs-03",
+     "label": "Choose a sensible first check",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-cs-03",
+      "csta.1b-cs-02"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1b-da-06",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "data-analysis",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-da-06",
+     "label": "Organize and present data",
+     "graph": "csta-coding-3-12",
+     "graphStatus": "legacy",
+     "evidenceStatements": 2,
+     "prerequisites": [],
+     "entryPoint": true
+    },
+    {
+     "id": "csta.1b-da-06.claim",
+     "label": "Back a chart message with counts",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-da-06",
+      "csta.1a-da-07"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1b-da-07",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "data-analysis",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-da-07",
+     "label": "Use results to predict a next trial",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-da-06.claim"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1b-ic-18",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-ic-18",
+     "label": "Connect a community practice and a tool",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-ic-16"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1b-ic-19",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-ic-19",
+     "label": "Offer more than one way to use a tool",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-cs-01.software",
+      "csta.1b-ap-13"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1b-ic-20",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-ic-20",
+     "label": "Invite a view the team has not heard",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-ap-13",
+      "csta.1b-ic-19"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1b-ic-21",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-ic-21",
+     "label": "Check permission before adding a picture",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-ic-17"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1b-ni-04",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "networks-internet",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-ni-04",
+     "label": "Send a message in small pieces",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-cs-01"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.1b-ni-05",
+   "subject": "coding",
+   "grade": "3",
+   "subDomain": "networks-internet",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.1b-ni-05",
+     "label": "Protect information in a digital situation",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-ic-18.privacy",
+      "csta.1b-ni-04"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-3-5-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-ap-10",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-ap-10",
+     "label": "Trace a plan through a decision",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-ap-08.revision",
+      "csta.1b-ap-13"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "independent_practice",
+     "formative_check"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-6-8-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "coding-6-8-fall-2026",
+      "source": "default:coding-6-8-fall-2026",
+      "skillId": "csta.2-ap-10",
+      "phases": [
+       "instruction",
+       "independent_practice",
+       "formative_check"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: coding-6-8-fall-2026:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-ap-11",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-ap-11",
+     "label": "Give each value a clear job",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-ap-09",
+      "csta.1b-ap-12"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "formative_check",
+     "reteach"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-6-8-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "coding-6-8-fall-2026",
+      "source": "default:coding-6-8-fall-2026",
+      "skillId": "csta.2-ap-11",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "formative_check",
+       "reteach"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: coding-6-8-fall-2026:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-ap-12",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-ap-12",
+     "label": "Make nested rules work together",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.2-ap-10",
+      "csta.2-ap-11"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-6-8-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "coding-6-8-fall-2026",
+      "source": "default:coding-6-8-fall-2026",
+      "skillId": "csta.2-ap-12",
+      "phases": [
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: coding-6-8-fall-2026:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-ap-13",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-ap-13.decomposition",
+     "label": "Divide a program by responsibility",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-ap-16",
+      "csta.2-ap-10"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-6-8-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "coding-6-8-fall-2026",
+      "source": "default:coding-6-8-fall-2026",
+      "skillId": "csta.2-ap-13.decomposition",
+      "phases": [
+       "instruction",
+       "guided_practice"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: coding-6-8-fall-2026:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-ap-14",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-ap-14",
+     "label": "Pass a different value to the same procedure",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.2-ap-11",
+      "csta.2-ap-13.decomposition"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "independent_practice",
+     "transfer"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-6-8-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "coding-6-8-fall-2026",
+      "source": "default:coding-6-8-fall-2026",
+      "skillId": "csta.2-ap-14",
+      "phases": [
+       "instruction",
+       "independent_practice",
+       "transfer"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: coding-6-8-fall-2026:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-ap-15",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-ap-15",
+     "label": "Turn feedback into a checked change",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-ic-20",
+      "csta.2-ap-13.decomposition"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-ap-16",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-ap-16.reuse",
+     "label": "Connect borrowed parts to an original program",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-ap-14",
+      "csta.2-ap-14"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-ap-17",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-ap-17",
+     "label": "Test and debug programs systematically",
+     "graph": "csta-coding-3-12",
+     "graphStatus": "legacy",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.2-ap-16"
+     ],
+     "entryPoint": false
+    },
+    {
+     "id": "csta.2-ap-17.repair",
+     "label": "Repair a failing case without losing old behavior",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.2-ap-12",
+      "csta.2-ap-15"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "independent_practice",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-6-8-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "coding-6-8-fall-2026",
+      "source": "default:coding-6-8-fall-2026",
+      "skillId": "csta.2-ap-17.repair",
+      "phases": [
+       "independent_practice",
+       "summative"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: coding-6-8-fall-2026:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-ap-18",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-ap-18",
+     "label": "Keep team work visible as plans change",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-ap-16",
+      "csta.2-ap-13.decomposition"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-ap-19",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-ap-19",
+     "label": "Leave a trail for the next person",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-ap-17",
+      "csta.2-ap-17.repair"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "guided_practice",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-6-8-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "coding-6-8-fall-2026",
+      "source": "default:coding-6-8-fall-2026",
+      "skillId": "csta.2-ap-19",
+      "phases": [
+       "guided_practice",
+       "summative"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: coding-6-8-fall-2026:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-cs-01",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "computing-systems",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-cs-01",
+     "label": "Redesign a difficult device interaction",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-cs-02",
+      "csta.1b-ic-19"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-cs-02",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "computing-systems",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-cs-02",
+     "label": "Connect a sensor reading to another component",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-cs-02",
+      "csta.1b-ni-04",
+      "csta.2-ap-11"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-cs-03",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "computing-systems",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-cs-03",
+     "label": "Test a device fault one cause at a time",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-cs-03",
+      "csta.2-cs-02"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-da-07",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "data-analysis",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-da-07",
+     "label": "Encode one message with two rule sets",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1a-ap-09",
+      "csta.1b-ni-04"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-da-08",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "data-analysis",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-da-08",
+     "label": "Make a collected table usable",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-da-06.claim",
+      "csta.2-cs-02"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "guided_practice",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-6-8-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "coding-6-8-fall-2026",
+      "source": "default:coding-6-8-fall-2026",
+      "skillId": "csta.2-da-08",
+      "phases": [
+       "guided_practice",
+       "summative"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: coding-6-8-fall-2026:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-da-09",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "data-analysis",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-da-09",
+     "label": "Adjust a model after checking its output",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.2-ap-12",
+      "csta.2-da-08"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-ic-20",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-ic-20",
+     "label": "Discuss societal impacts of computing",
+     "graph": "csta-coding-3-12",
+     "graphStatus": "legacy",
+     "evidenceStatements": 2,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-ic-21",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-ic-21",
+     "label": "Find an unfair or inaccessible design choice",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-ic-19",
+      "csta.1b-ic-20"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-ic-22",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-ic-22",
+     "label": "Bring many contributions into one project",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-ic-20",
+      "csta.2-da-08"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-ic-23",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-ic-23",
+     "label": "Choose how widely information should travel",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-ni-05",
+      "csta.2-ic-22"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-ni-04",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "networks-internet",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-ni-04",
+     "label": "Agree on rules before sending data",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-ni-04",
+      "csta.2-da-07"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-ni-05",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "networks-internet",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-ni-05",
+     "label": "Match a protection to the access it blocks",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.1b-ni-05",
+      "csta.2-ic-23"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.2-ni-06",
+   "subject": "coding",
+   "grade": "6",
+   "subDomain": "networks-internet",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.2-ni-06",
+     "label": "Compare two classroom encryption models",
+     "graph": "k12w2-coding-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.2-da-07",
+      "csta.2-ni-04"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ap-13",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ap-13",
+     "label": "Try a small working version of an idea",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ap-14",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ap-14",
+     "label": "Let one list replace repeated variables",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-13"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ap-15",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ap-15.control-choice",
+     "label": "Choose a control structure for a reason",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-14"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ap-16",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ap-16",
+     "label": "Make events drive an interactive project",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-13",
+      "csta.3a-ap-15.control-choice"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ap-17",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ap-17",
+     "label": "Decompose into modular software components",
+     "graph": "csta-coding-3-12",
+     "graphStatus": "legacy",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-15"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-9-12-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "coding-9-12-fall-2026",
+      "source": "default:coding-9-12-fall-2026",
+      "skillId": "csta.3a-ap-17",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.coding.csta.3a-ap-18",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ap-18",
+     "label": "Connect procedures and data into a program",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-14",
+      "csta.3a-ap-15.control-choice"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ap-19",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ap-19",
+     "label": "Build around more than one user experience",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-16"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ap-20",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ap-20",
+     "label": "Check a library license against a plan",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-13"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ap-21",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ap-21",
+     "label": "Remove a barrier a user actually meets",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-19"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ap-22",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ap-22",
+     "label": "Coordinate a shared software build",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-18",
+      "csta.3a-ap-19"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ap-23",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ap-23",
+     "label": "Record a design decision another person can follow",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-15.control-choice",
+      "csta.3a-ap-22"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-cs-01",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "computing-systems",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-cs-01",
+     "label": "Look behind an everyday control",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-cs-02",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "computing-systems",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-cs-02",
+     "label": "Follow a request through software layers",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-18",
+      "csta.3a-cs-01"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-cs-03",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "computing-systems",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-cs-03",
+     "label": "Write a troubleshooting path someone can use",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-23",
+      "csta.3a-cs-02"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-da-09",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "data-analysis",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-da-09",
+     "label": "Recover meaning from bits",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-da-10",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "data-analysis",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-da-10",
+     "label": "Choose a data layout and storage place",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-da-09"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-da-11",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "data-analysis",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-da-11",
+     "label": "Let a reader explore a data question",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-14",
+      "csta.3a-da-10"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-da-12",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "data-analysis",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-da-12",
+     "label": "Make a model from an observed relationship",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-18",
+      "csta.3a-da-11"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ic-24",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ic-24",
+     "label": "Weigh a computing change from several positions",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ic-25",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ic-25",
+     "label": "Check who an artifact serves poorly",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-21",
+      "csta.3a-da-11",
+      "csta.3a-ic-24"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ic-26",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ic-26",
+     "label": "Reuse an algorithm in a different field",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-14",
+      "csta.3a-da-12"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ic-27",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ic-27",
+     "label": "Make a collaboration workable across contexts",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-22",
+      "csta.3a-ic-24"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ic-28",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ic-28",
+     "label": "Examine how ownership rules affect an idea",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-20",
+      "csta.3a-ic-24"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ic-29",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ic-29",
+     "label": "Trace data a person did not knowingly enter",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-da-10",
+      "csta.3a-ni-05"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ic-30",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ic-30",
+     "label": "Weigh privacy in a public decision",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ic-24",
+      "csta.3a-ic-29"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ni-04",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "networks-internet",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ni-04.network-design",
+     "label": "Plan a network that can grow and recover",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ni-05",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "networks-internet",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ni-05",
+     "label": "Trace what an attack could do to data",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-da-10",
+      "csta.3a-ni-04.network-design"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ni-06",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "networks-internet",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ni-06",
+     "label": "Choose protections that fit the situation",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ni-05"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ni-07",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "networks-internet",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ni-07",
+     "label": "Compare security with the user experience",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-21",
+      "csta.3a-ni-06"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3a-ni-08",
+   "subject": "coding",
+   "grade": "9",
+   "subDomain": "networks-internet",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3a-ni-08",
+     "label": "Plan the consequences of a security change",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ni-07"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ap-08",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ap-08",
+     "label": "Locate the AI decision inside a system",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-da-12",
+      "csta.3a-ic-25"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ap-09",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ap-09",
+     "label": "Program a game player with a strategy",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-18",
+      "csta.3b-ap-08",
+      "csta.3b-ap-10"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ap-10",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ap-10",
+     "label": "Adapt a familiar algorithm to new data",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-14",
+      "csta.3a-ap-15.control-choice"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ap-11",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ap-11",
+     "label": "Judge an algorithm beyond one successful run",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3b-ap-10"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ap-12",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ap-12",
+     "label": "Compare data structures for a problem",
+     "graph": "csta-coding-3-12",
+     "graphStatus": "legacy",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-15"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-9-12-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "coding-9-12-fall-2026",
+      "source": "default:coding-9-12-fall-2026",
+      "skillId": "csta.3b-ap-12",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.coding.csta.3b-ap-13",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ap-13",
+     "label": "Follow recursive calls back to the answer",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-18",
+      "csta.3b-ap-10"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ap-14",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ap-14",
+     "label": "Build a project from components I wrote",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-18",
+      "csta.3b-ap-13"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ap-15",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ap-15.patterns",
+     "label": "Find a reusable pattern in a large request",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3b-ap-10",
+      "csta.3b-ap-14"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ap-16",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ap-16",
+     "label": "Use a library through its documented interface",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-20",
+      "csta.3b-ap-14"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ap-17",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ap-17",
+     "label": "Carry a project through a software life cycle",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-19",
+      "csta.3a-ap-22",
+      "csta.3b-ap-14"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ap-18",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ap-18",
+     "label": "Find a weakness before a program is exposed",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ni-08",
+      "csta.3b-ap-16"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ap-19",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ap-19",
+     "label": "Make a small app work on two platforms",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-cs-02",
+      "csta.3b-ap-14"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ap-20",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ap-20",
+     "label": "Keep a shared code history understandable",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ap-22",
+      "csta.3b-ap-14"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ap-21",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ap-21",
+     "label": "Tie every test to a requirement",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3b-ap-14",
+      "csta.3b-ap-17"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ap-22",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ap-22",
+     "label": "Add a feature and look for side effects",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3b-ap-20",
+      "csta.3b-ap-21"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ap-23",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ap-23",
+     "label": "Give a code review with usable evidence",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3b-ap-18",
+      "csta.3b-ap-21"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ap-24",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "algorithms-programming",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ap-24",
+     "label": "Match language features to a kind of problem",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3b-ap-10",
+      "csta.3b-ap-19"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-cs-01",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "computing-systems",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-cs-01",
+     "label": "Sort the jobs an operating system does",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-cs-02"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-cs-02",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "computing-systems",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-cs-02",
+     "label": "Connect input bits to a hardware result",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-cs-02",
+      "csta.3a-da-09"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-da-05",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "data-analysis",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-da-05",
+     "label": "Investigate a pattern in a complex data set",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-da-11",
+      "csta.3a-da-12"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-da-06",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "data-analysis",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-da-06",
+     "label": "Plan measurements that can answer the question",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-da-10",
+      "csta.3b-da-05"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-da-07",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "data-analysis",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-da-07",
+     "label": "Challenge a simulation with evidence",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-da-12",
+      "csta.3b-da-06"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ic-25",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ic-25",
+     "label": "Evaluate computing ethics and policy",
+     "graph": "csta-coding-3-12",
+     "graphStatus": "legacy",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.2-ic-20"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ic-26",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ic-26",
+     "label": "Trace who gets access to computing resources",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ic-25",
+      "csta.3b-da-06"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ic-27",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ic-27",
+     "label": "Sketch several futures from a technology history",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-da-12",
+      "csta.3a-ic-24"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ic-28",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "impacts-of-computing",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ic-28",
+     "label": "Build opposing arguments about a software rule",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ic-28",
+      "csta.3a-ic-30"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ni-03",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "networks-internet",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ni-03",
+     "label": "Separate network capacity, traffic, and delay",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-da-11",
+      "csta.3a-ni-04.network-design"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.coding.csta.3b-ni-04",
+   "subject": "coding",
+   "grade": "11",
+   "subDomain": "networks-internet",
+   "tutor": "pixel",
+   "skills": [
+    {
+     "id": "csta.3b-ni-04",
+     "label": "Compare protections by the access they allow",
+     "graph": "k12w2-coding-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 2,
+     "prerequisites": [
+      "csta.3a-ni-06",
+      "csta.3a-ni-07",
+      "csta.3b-ap-18"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "coding-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  }
+ ]
+}

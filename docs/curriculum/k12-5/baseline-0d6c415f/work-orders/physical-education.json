@@ -1,0 +1,5067 @@
+{
+ "kind": "aivo.k12-5-work-orders-shard/1",
+ "subject": "physical-education",
+ "shards": [
+  {
+   "shard": "physical-education/3-5",
+   "subject": "physical-education",
+   "gradeGroup": "3-5",
+   "tutor": "vigor",
+   "owner": "curriculum-physical-education (subject specialist) with vigor renderer owner",
+   "rows": [
+    {
+     "subject": "physical-education",
+     "level": "3",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.3.compare-pulse-numbers",
+     "skillId": "aivo.physical-education.3.compare-pulse-numbers",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses an approved monitor or sample readings gathered the same way before and after movement, orders the values, and finds their difference without rating fitness.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "3",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.3.warmup-what-ready",
+     "skillId": "aivo.physical-education.3.warmup-what-ready",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Completes or models an accessible warm-up, then matches one move to an increasing heartbeat and others to the muscles or joints used next.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "3",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.3.practice-asking-help",
+     "skillId": "aivo.physical-education.3.practice-asking-help",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Identifies at least two trusted adult roles and uses speech, sign, writing, or AAC to make a specific help request in a fictional practice case.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "3",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.3.track-mood-activity",
+     "skillId": "aivo.physical-education.3.track-mood-activity",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Records or reads a week of before-and-after mood and energy ratings, and points out one repeated change or lack of change without claiming a cause.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "3",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.3.dribble-while-traveling",
+     "skillId": "aivo.physical-education.3.dribble-while-traveling",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Moves through a short clear lane with hand, foot, or adapted contacts while the ball stays within playing reach, using a self-selected pace.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "3",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.3.overhand-throw-target",
+     "skillId": "aivo.physical-education.3.overhand-throw-target",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a safe marked position, sends a soft object toward a broad target with a side-on setup and observable follow-through or uses a suitable adapted action.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "3",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.3.paddle-strike-up",
+     "skillId": "aivo.physical-education.3.paddle-strike-up",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "With a lightweight object and adapted paddle if needed, makes three consecutive upward contacts using a playable face angle and self-selected rhythm.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "3",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.3.position-words-course",
+     "skillId": "aivo.physical-education.3.position-words-course",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses four location cues to traverse an adapted course or direct a model along a matching route, identifying the cue at each obstacle.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "3",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.3.transfer-weight-sequence",
+     "skillId": "aivo.physical-education.3.transfer-weight-sequence",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a safe adapted sequence, shifts weight between at least two stable support or lean points with control and shows where each transfer occurs.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "3",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.3.find-serving-size",
+     "skillId": "aivo.physical-education.3.find-serving-size",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a sample label, marks both serving size and servings per container, and distinguishes the measured amount from the number of servings.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "3",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.3.plan-water-timing",
+     "skillId": "aivo.physical-education.3.plan-water-timing",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Places three water-access cues on a sample practice sequence and points out one opportunity to request an extra break.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "3",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.3.encourage-teammate",
+     "skillId": "aivo.physical-education.3.encourage-teammate",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After a practice play, uses speech, gesture, sign, or AAC to give encouragement tied to an observable action such as trying a new position.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "3",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.3.fill-rotating-role",
+     "skillId": "aivo.physical-education.3.fill-rotating-role",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Performs the assigned duty for two roles in a rotating group, then signals or records the handoff for each next participant.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "3",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.3.settle-disputes-signals",
+     "skillId": "aivo.physical-education.3.settle-disputes-signals",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a practice equipment or boundary dispute, uses the group's accessible pause and decision cues and seeks adult help if the agreement cannot be reached safely.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "3",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.3.signal-shoulder-check",
+     "skillId": "aivo.physical-education.3.signal-shoulder-check",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a supervised riding, rolling, or model route, demonstrates or indicates a shoulder check or adapted scan and a suitable turn signal before a safe lane change.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "3",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.3.take-heat-breaks",
+     "skillId": "aivo.physical-education.3.take-heat-breaks",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a hot-weather activity card, identifies the shaded break spot, selects the appropriate break cue, and signals an adult if a fictional player feels faint or weak.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "4",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.4.hold-safe-stretches",
+     "skillId": "aivo.physical-education.4.hold-safe-stretches",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses adapted instructor-approved stretches for more than one muscle group, maintains comfortable breathing, and signals or demonstrates easing out if a stretch hurts.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "4",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.4.label-circuit-stations",
+     "skillId": "aivo.physical-education.4.label-circuit-stations",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Completes or models three adapted stations, then correctly tags each with the main target such as stamina, strength, or flexibility based on what the action does.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "4",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.4.spot-stress-signals",
+     "skillId": "aivo.physical-education.4.spot-stress-signals",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given fictional scenarios or a private self-check, identifies two possible early signals such as tense shoulders or irritability and marks a time to use a support.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "4",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.4.swap-helpful-thought",
+     "skillId": "aivo.physical-education.4.swap-helpful-thought",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a fictional challenging task, replaces a stuck thought with an actionable, believable cue and uses or records it by speech, sign, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "4",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.4.dribble-around-obstacles",
+     "skillId": "aivo.physical-education.4.dribble-around-obstacles",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Completes a marked route with at least two turns using chosen contacts or adaptations and keeps the ball in reach without displacing the markers.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "4",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.4.pass-moving-partner",
+     "skillId": "aivo.physical-education.4.pass-moving-partner",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Passes to an accessible space in front of a slowly moving partner, then receives the returned ball using a stable catching or adapted stop technique.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "4",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.4.strike-long-implement",
+     "skillId": "aivo.physical-education.4.strike-long-implement",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a tee or controlled bounce, checks space and uses an adapted bat or paddle with controlled follow-through to direct a lightweight ball toward a designated zone.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "4",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.4.create-space-cut",
+     "skillId": "aivo.physical-education.4.create-space-cut",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a slow or adapted game, demonstrates a change away from the defender, creates a visible gap, and identifies the opening created.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "4",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.4.deny-space-goalside",
+     "skillId": "aivo.physical-education.4.deny-space-goalside",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given two attacker positions in modified play, relocates to a goalside position while leaving agreed safe distance, then points to the lane being blocked.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "4",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.4.spread-passing-lanes",
+     "skillId": "aivo.physical-education.4.spread-passing-lanes",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a three-player model or modified game, relocates to create a separate pass line and uses a marker or device to show the two resulting lanes.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "4",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.4.plan-recovery-snack",
+     "skillId": "aivo.physical-education.4.plan-recovery-snack",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Selects a culturally and medically suitable snack pair or combination from supplied choices and marks its carbohydrate and protein sources with labels or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "4",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.4.time-food-activity",
+     "skillId": "aivo.physical-education.4.time-food-activity",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches meals and optional snacks to two supplied activity schedules, explains the timing choice using comfort and access, and offers an alternate when practice moves.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "4",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.4.honest-self-calls",
+     "skillId": "aivo.physical-education.4.honest-self-calls",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a self-officiated game or model, identifies an own boundary error and own foul in two scenarios, then uses the agreed call through speech, gesture, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "4",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.4.pass-to-everyone",
+     "skillId": "aivo.physical-education.4.pass-to-everyone",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses an agreed accessible pass, role, or position change to give each willing teammate a turn in a modified game, and identifies the action that widened access.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "4",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.4.practice-safe-landing",
+     "skillId": "aivo.physical-education.4.practice-safe-landing",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a suitable mat or in an accessible model, demonstrates the instructor's pre-taught stop or landing cues and identifies the body areas each cue is meant to protect.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "4",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.4.respond-minor-injury",
+     "skillId": "aivo.physical-education.4.respond-minor-injury",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a simulated minor injury, stops play, tells an adult the location and what happened through an accessible method, and follows only the adult's supplied first-aid direction.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "5",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.5.rate-intensity-talk-test",
+     "skillId": "aivo.physical-education.5.rate-intensity-talk-test",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After three accessible activity examples, rates intensity with an appropriate supplied scale or talk test, sorts the results, and identifies a reason ratings may differ between people.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "5",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.5.self-assess-set-goal",
+     "skillId": "aivo.physical-education.5.self-assess-set-goal",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Completes an age-appropriate or simulated fitness self-check, records a private baseline and measurable own-progress goal, and states one follow-up measure.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "5",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.5.map-support-network",
+     "skillId": "aivo.physical-education.5.map-support-network",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a personal or fictional example, matches at least three needs to appropriate peer and trusted-adult roles and marks a backup adult for one concern.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "5",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.5.self-run-breathing",
+     "skillId": "aivo.physical-education.5.self-run-breathing",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Chooses a comfortable optional routine, follows its sequence without an individual prompt, and uses an accessible cue to check whether to continue or switch.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "5",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.5.adjust-catch-height",
+     "skillId": "aivo.physical-education.5.adjust-catch-height",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sends a return pass and uses controlled body or equipment position to receive each of three adapted passes arriving high, low, and wide.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "5",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.5.combine-skills-game",
+     "skillId": "aivo.physical-education.5.combine-skills-game",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In modified play, retains control through a short dribble, sends a playable pass, then moves to receive a return or next pass.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "5",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.5.underhand-serve-court",
+     "skillId": "aivo.physical-education.5.underhand-serve-court",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From an accessible service position, uses an underhand contact to clear a low line or net and land a lightweight ball in the court area.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "5",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.5.read-play-position",
+     "skillId": "aivo.physical-education.5.read-play-position",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using the setup in two modified play diagrams, selects and demonstrates a starting position and cites one ball or player cue that supports it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "5",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.5.select-force-path",
+     "skillId": "aivo.physical-education.5.select-force-path",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For three distinct target setups, chooses and attempts a suitable force and path, then uses landing position to check one choice.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "5",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.5.switch-offense-defense",
+     "skillId": "aivo.physical-education.5.switch-offense-defense",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On two possession changes in modified play, moves or directs a marker into a role-appropriate position and signals which role changed without a reaction-time score.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "5",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.5.compare-two-labels",
+     "skillId": "aivo.physical-education.5.compare-two-labels",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Marks the three nutrients on two sample labels, checks whether the serving sizes match, and describes a valid comparison using equivalent quantities supplied in the task.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "5",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.5.plan-day-menu",
+     "skillId": "aivo.physical-education.5.plan-day-menu",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Builds a one-day menu with the taught groups represented across meals or snacks and includes an available substitute for one item.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "5",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.5.adapt-game-everybody",
+     "skillId": "aivo.physical-education.5.adapt-game-everybody",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Agrees on one change with the group, trials it in a short modified game, and uses one observed participation cue or accessible check-in to see whether it helped.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "5",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.5.show-activity-etiquette",
+     "skillId": "aivo.physical-education.5.show-activity-etiquette",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After studying a supplied rule card, demonstrates two activity-specific courtesies at the relevant moments in a new supervised activity.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "5",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.5.report-head-bumps",
+     "skillId": "aivo.physical-education.5.report-head-bumps",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a fictional head-impact scenario, identifies a supplied concern such as dizziness, stops the simulated play, and promptly tells a trusted adult through an accessible signal or message.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "5",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.5.warmup-lowers-risk",
+     "skillId": "aivo.physical-education.5.warmup-lowers-risk",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Arranges and performs or models a gradual sequence from easy movement to activity-specific practice, then identifies which step prepares for the main task.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-3-5-fall-2026"
+     ],
+     "templates": []
+    }
+   ]
+  },
+  {
+   "shard": "physical-education/6-8",
+   "subject": "physical-education",
+   "gradeGroup": "6-8",
+   "tutor": "vigor",
+   "owner": "curriculum-physical-education (subject specialist) with vigor renderer owner",
+   "rows": [
+    {
+     "subject": "physical-education",
+     "level": "6",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.6.describe-week-fitt",
+     "skillId": "aivo.physical-education.6.describe-week-fitt",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Labels all four FITT fields correctly for two entries in a fictional or private activity log and compares one field across the week.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: pe-health-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "6",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.6.log-sixty-minutes",
+     "skillId": "aivo.physical-education.6.log-sixty-minutes",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a practice or private seven-day log to total moderate-to-vigorous activity and marks which days reach the supplied reference; no personal quota or speed score is used.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: pe-health-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "6",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.6.build-coping-menu",
+     "skillId": "aivo.physical-education.6.build-coping-menu",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Makes five feasible tool cards, records where two were used or modeled, and notes one fit or preference from the practice or fictional log.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "6",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.6.sort-coping-strategies",
+     "skillId": "aivo.physical-education.6.sort-coping-strategies",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a supplied case, labels one plausible body response and sorts four coping choices by likely effects, giving one reason and allowing context-dependent answers.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "6",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.6.pass-receive-moving",
+     "skillId": "aivo.physical-education.6.pass-receive-moving",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a modified invasion game, sends the ball into a reachable lane ahead of a partner and uses a controlled receiving action while moving or rolling.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "6",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.6.specialized-skill-drill",
+     "skillId": "aivo.physical-education.6.specialized-skill-drill",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Chooses a technique from one accessible activity, such as a wheelchair push stroke or a net-game pass, and checks the same two agreed form cues across repeated attempts at the learner's own pace.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "6",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.6.sustain-cooperative-rally",
+     "skillId": "aivo.physical-education.6.sustain-cooperative-rally",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "With adapted ball, rebound surface, or net as needed, sustains at least four cooperative contacts and identifies the placement that made a return playable.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "6",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.6.deep-short-placement",
+     "skillId": "aivo.physical-education.6.deep-short-placement",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a comparable starting area, directs one playable shot to a deep zone and one to a short zone, and identifies which movement each asks of the opponent.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "6",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.6.move-off-ball",
+     "skillId": "aivo.physical-education.6.move-off-ball",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In modified play, moves from a blocked line to an open lane without the ball and uses or points to the new route for the next pass.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "6",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.6.read-opponent-body",
+     "skillId": "aivo.physical-education.6.read-opponent-body",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In two paused or live adapted scenarios, identifies a body or implement cue, predicts a likely direction, and compares the prediction with the actual play.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "6",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.6.explain-energy-nutrients",
+     "skillId": "aivo.physical-education.6.explain-energy-nutrients",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a taught model to link each macronutrient to a function and gives an example of how at least one food supplies more than one nutrient, through speech, writing, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "6",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.6.plan-morning-fuel",
+     "skillId": "aivo.physical-education.6.plan-morning-fuel",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For two fictional schedules, chooses a realistic morning option and states one possible energy or attention effect of a missed meal without assuming the same response for everyone.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "6",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.6.accept-official-calls",
+     "skillId": "aivo.physical-education.6.accept-official-calls",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In two practice calls, resumes play when directed and uses the agreed accessible signal or phrasing to ask respectfully about one call at an allowed moment.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "6",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.6.practice-without-supervision",
+     "skillId": "aivo.physical-education.6.practice-without-supervision",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In supervised class space without individual prompts, follows the posted setup, practice, and reset steps and self-checks one criterion before changing stations.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "6",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.6.fit-protective-gear",
+     "skillId": "aivo.physical-education.6.fit-protective-gear",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches supplied activities to appropriate gear, uses the manufacturer's or instructor's fit checklist on one example, and flags a fit issue for an adult.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "6",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.6.spot-heat-illness",
+     "skillId": "aivo.physical-education.6.spot-heat-illness",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In an approved fictional case, identifies a supplied warning sign, stops play, selects the indicated cooling action, and promptly alerts an adult or activates the emergency plan as the scenario requires.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: pe-health-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "7",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.7.adjust-fitt-element",
+     "skillId": "aivo.physical-education.7.adjust-fitt-element",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Selects one FITT factor aligned with a private or fictional goal, records or models a two-week trial, and compares one measure before and after without claiming causation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: pe-health-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "7",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.7.design-lead-warmup",
+     "skillId": "aivo.physical-education.7.design-lead-warmup",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Starts an accessible group routine with easy movement that gradually raises effort, then leads a moving range-of-motion activity and rehearses a motion the group will use next. Communicates the transitions with visual cues, AAC, sign, or speech.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: pe-health-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "7",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.7.know-when-seek-help",
+     "skillId": "aivo.physical-education.7.know-when-seek-help",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In two fictional cases, marks persistence or impact on daily life as a reason to seek adult help and selects a clear first message through a preferred communication mode.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "7",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.7.name-help-resources",
+     "skillId": "aivo.physical-education.7.name-help-resources",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches a supplied concern to one school and one community support option, identifies how to reach them, and explains how help-seeking can support a person.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "7",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.7.evade-defender-move",
+     "skillId": "aivo.physical-education.7.evade-defender-move",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In modified play, uses a feint, pivot, or pace change to gain a visible gap, then identifies the moment the defender changed position.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "7",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.7.place-shot-away",
+     "skillId": "aivo.physical-education.7.place-shot-away",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a short modified rally, selects an unguarded target area from the opponent's position and attempts a controlled shot there, using a court marker to check placement.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "7",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.7.skills-under-pressure",
+     "skillId": "aivo.physical-education.7.skills-under-pressure",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a supported small game with one light defender, chooses a playable passing lane and controls the receive-and-return sequence on two plays, without a speed score.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "7",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.7.choose-pass-dribble-shoot",
+     "skillId": "aivo.physical-education.7.choose-pass-dribble-shoot",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses three paused or modified play scenarios to select a move and identifies a different observable defender cue that supports each choice.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "7",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.7.fast-break-transition",
+     "skillId": "aivo.physical-education.7.fast-break-transition",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "During a staged possession change, identifies the defender's recovery position and uses or indicates the open lane while it is available, with practice at a self-selected pace.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "7",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.7.situational-fielding",
+     "skillId": "aivo.physical-education.7.situational-fielding",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For two model batting situations, positions fielders using batter or game-state clues and assigns a backup player for the expected throw.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "7",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.7.test-ad-claims",
+     "skillId": "aivo.physical-education.7.test-ad-claims",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Quotes a supplied food or drink claim, identifies the relevant label line and serving basis, and states whether the label supports the claim or leaves a question unanswered.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "7",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.7.water-versus-sports-drink",
+     "skillId": "aivo.physical-education.7.water-versus-sports-drink",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches water to a typical practice and identifies one condition, such as prolonged vigorous activity or heat, that warrants consulting an adult and approved hydration guidance before changing the plan.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "7",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.7.lead-drill-station",
+     "skillId": "aivo.physical-education.7.lead-drill-station",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Shows the setup in an accessible format, gives one instruction during the drill, and offers a helpful cue tied to a participant's observed attempt.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "7",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.7.strength-improvement-feedback",
+     "skillId": "aivo.physical-education.7.strength-improvement-feedback",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "With permission, uses a supplied form cue to identify one visible strength and offers one specific action in the peer's preferred communication format.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "7",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.7.first-aid-minor",
+     "skillId": "aivo.physical-education.7.first-aid-minor",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In instructor-led simulations for three minor injuries, identifies the case, alerts an adult, and shows the applicable first-aid step from a current approved checklist.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "7",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.7.run-emergency-steps",
+     "skillId": "aivo.physical-education.7.run-emergency-steps",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a simulated emergency, checks the scene, alerts an adult, and provides the location and nature of the emergency to a role-play dispatcher through an accessible method.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "8",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.8.create-fitness-plan",
+     "skillId": "aivo.physical-education.8.create-fitness-plan",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Makes an accessible multi-week plan with a goal, schedule, selected activities, and one backup that accounts for cost, equipment, or transport.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: pe-health-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "8",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.8.monitor-with-rpe",
+     "skillId": "aivo.physical-education.8.monitor-with-rpe",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Records self-rated effort at planned check-ins during a practice or sample session and chooses an appropriate modification when the rating falls outside the target range.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: pe-health-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "8",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.8.connect-friend-help",
+     "skillId": "aivo.physical-education.8.connect-friend-help",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a supervised role-play, acknowledges the friend's concern, names an appropriate adult, and rehearses the next step using speech, sign, text, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "8",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.8.set-media-boundary",
+     "skillId": "aivo.physical-education.8.set-media-boundary",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a fictional or private media log, describes one connection between a comparison and mood and selects a concrete boundary such as muting an account or changing notification settings.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "8",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.8.game-skill-control",
+     "skillId": "aivo.physical-education.8.game-skill-control",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a modified game segment, uses two activity-specific skills in more than one play context and demonstrates the agreed control cue each time.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "8",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.8.read-flight-intercept",
+     "skillId": "aivo.physical-education.8.read-flight-intercept",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a safe adapted play, predicts a catch point from the initial path, moves or directs a model there, and compares it with where the ball actually arrived.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "8",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.8.serve-target-zones",
+     "skillId": "aivo.physical-education.8.serve-target-zones",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses an adapted or standard serve to aim for two named zones and records whether the toss or setup and contact stayed consistent across own-pace attempts.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "8",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.8.diagnose-tactical-problem",
+     "skillId": "aivo.physical-education.8.diagnose-tactical-problem",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Marks a repeated tactical issue on a supplied clip or diagram and proposes a movement, positioning, or selection change with an observable sign that would show improvement.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "8",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.8.transfer-tactics-categories",
+     "skillId": "aivo.physical-education.8.transfer-tactics-categories",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Identifies the common purpose of a tactic in two game categories, adapts it to a new modified activity, and compares where the same principle did and did not help.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "8",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.8.iron-calcium-sources",
+     "skillId": "aivo.physical-education.8.iron-calcium-sources",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sorts culturally varied foods by the calcium or iron they supply, allowing an item in both groups. Uses a supplied reference to connect adolescent bone growth and the body's changing demand for oxygen-carrying blood to each nutrient's role. Distinguishes group guidance from an individual's needs.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "8",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.8.plan-game-day-meals",
+     "skillId": "aivo.physical-education.8.plan-game-day-meals",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a supplied game-day schedule to place meals, optional snacks, and water access, checks transport or storage constraints, and includes a practical backup option.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "8",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.8.conflict-routine-play",
+     "skillId": "aivo.physical-education.8.conflict-routine-play",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a modified conflict scenario, pauses, uses listening or an equivalent accessible check-in, restates the other's view, and proposes a restart the group can accept.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "8",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.8.design-inclusive-game",
+     "skillId": "aivo.physical-education.8.design-inclusive-game",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Creates and tests a rule, role, or equipment change with participant input, identifies what challenge remains, and revises one detail using feedback.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "8",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.8.hands-only-cpr",
+     "skillId": "aivo.physical-education.8.hands-only-cpr",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a trained-instructor scenario with a witnessed adult sudden collapse, identifies unresponsiveness and absent normal breathing from supplied cues, activates simulated emergency help, and uses approved manikin placement and feedback to practice compression technique. The learner may pause and rehearse steps.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "8",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.8.walk-through-aed",
+     "skillId": "aivo.physical-education.8.walk-through-aed",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Locates an AED on a supplied or supervised site map, then uses a trainer's prompts to indicate pad placement and when bystanders must stay clear in an approved scenario.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-6-8-fall-2026"
+     ],
+     "templates": []
+    }
+   ]
+  },
+  {
+   "shard": "physical-education/9-12",
+   "subject": "physical-education",
+   "gradeGroup": "9-12",
+   "tutor": "vigor",
+   "owner": "curriculum-physical-education (subject specialist) with vigor renderer owner",
+   "rows": [
+    {
+     "subject": "physical-education",
+     "level": "9",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.9.apply-training-principles",
+     "skillId": "aivo.physical-education.9.apply-training-principles",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given an unchanged result across several entries, selects one goal-relevant training variable, proposes a small increase with recovery, and predicts what later log result would support keeping it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "9",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.9.carry-out-plan-reflect",
+     "skillId": "aivo.physical-education.9.carry-out-plan-reflect",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Trials an accessible activity plan over agreed sessions or staged checkpoints and documents one action taken at each. Compares the beginning, midpoint and end using energy, mood and activity records, then uses an observed pattern to keep or revise one part of the plan.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "9",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.9.adjust-sleep-habit",
+     "skillId": "aivo.physical-education.9.adjust-sleep-habit",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compares a sample or private baseline log to a supplied current teen sleep reference, picks one feasible schedule or routine change, and compares the two-week follow-up to the baseline without claiming causation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "9",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.9.plan-stress-week",
+     "skillId": "aivo.physical-education.9.plan-stress-week",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a scenario with overlapping school commitments, schedules an accessible movement break and a realistic bedtime on busy days, and identifies one adjustment if the workload grows.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "9",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.9.lifetime-activity-core",
+     "skillId": "aivo.physical-education.9.lifetime-activity-core",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a supervised, self-selected or adapted activity, performs two foundational techniques in an appropriate practice setting, using the activity's starting position and control cues.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "9",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.9.refine-with-feedback",
+     "skillId": "aivo.physical-education.9.refine-with-feedback",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compares an initial and follow-up attempt using two agreed cues from instructor or permitted video feedback, and identifies the part that changed and the part still to work on.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "9",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.9.apply-biomechanics-cue",
+     "skillId": "aivo.physical-education.9.apply-biomechanics-cue",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Selects one movement principle for an activity, uses two otherwise comparable trials to test it, and identifies a visible change in balance, release, or control.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "9",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.9.structure-practice-session",
+     "skillId": "aivo.physical-education.9.structure-practice-session",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Orders an accessible warm-up, one technique drill, and a modified game scenario for a chosen skill and shows how the game segment reveals transfer from the drill.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "9",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.9.build-hydration-plan",
+     "skillId": "aivo.physical-education.9.build-hydration-plan",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given an approved heat-practice scenario, marks opportunities to drink and cool off, and identifies a supplied early concern that means stop and notify the supervising adult.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "9",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.9.review-week-nonjudgment",
+     "skillId": "aivo.physical-education.9.review-week-nonjudgment",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a fictional or private log to describe two recurring hunger or energy patterns by citing specific entries and identifies a possible schedule factor without labeling foods or inferring medical causes.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "9",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.9.compete-with-composure",
+     "skillId": "aivo.physical-education.9.compete-with-composure",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "During a modified competition scenario, demonstrates one self-chosen reset or pause and uses the agreed process for disputing a call without escalating a simulated provocation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "9",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.9.mentor-newer-player",
+     "skillId": "aivo.physical-education.9.mentor-newer-player",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Asks the player how they prefer to receive feedback, offers one accessible cue, and revises either the setup or cue after observing a practice attempt at the player's chosen pace.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "9",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.9.cpr-rate-depth",
+     "skillId": "aivo.physical-education.9.cpr-rate-depth",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a supervised adult sudden-collapse simulation, locates the compression site, uses manikin feedback to adjust toward the instructor's current rate and depth targets, and lets the chest recoil between compressions.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "10",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.10.design-goal-sessions",
+     "skillId": "aivo.physical-education.10.design-goal-sessions",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Creates three accessible session cards with distinct activities, effort choices, and recovery, and explains how each addresses its target rather than copying the same workout.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "10",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.10.interpret-health-referenced",
+     "skillId": "aivo.physical-education.10.interpret-health-referenced",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a supplied age-appropriate reference to interpret a fictional or private result and proposes a feasible next activity, identifying one condition that may have affected the result.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "10",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.10.know-warning-signs",
+     "skillId": "aivo.physical-education.10.know-warning-signs",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches school-provided scenarios about depression, anxiety, and possible suicide risk to appropriate adult-help actions, and marks the immediate escalation path for urgent danger without attempting diagnosis.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "10",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.10.respond-peer-crisis",
+     "skillId": "aivo.physical-education.10.respond-peer-crisis",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a fictional role-play, listens or acknowledges the peer, remains with them if safe, and promptly alerts a trusted adult or activates the school's emergency path without promising secrecy.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "10",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.10.adapt-to-conditions",
+     "skillId": "aivo.physical-education.10.adapt-to-conditions",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Repeats a familiar action in two instructor-approved conditions, adjusts one specific movement cue for the second condition, and shows what happened to placement or control.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "10",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.10.two-activity-competence",
+     "skillId": "aivo.physical-education.10.two-activity-competence",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Demonstrates the agreed control cues and applies the scoring rules in two accessible, self-selected activities; uses a score card or device as needed.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "10",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.10.justify-match-plan",
+     "skillId": "aivo.physical-education.10.justify-match-plan",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a scenario with one known condition, selects an opening tactic and a fallback, and links both to observable evidence about the condition.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "10",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.10.measure-correction-video",
+     "skillId": "aivo.physical-education.10.measure-correction-video",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses permitted footage or a peer checklist to identify one initial form error, records the same observable criterion in two sessions, and explains whether the adjustment carried over.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "10",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.10.judge-diet-evidence",
+     "skillId": "aivo.physical-education.10.judge-diet-evidence",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a mock social-media ad, locates the cited source if present, distinguishes independent evidence from marketing or anecdotes, and identifies one missing comparison or source limitation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "10",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.10.spot-harm-get-help",
+     "skillId": "aivo.physical-education.10.spot-harm-get-help",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using a school-approved fictional case, identifies the change that warrants support and locates two suitable school or health routes. Checks what each route says about privacy and limits to confidentiality without diagnosing anyone.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "10",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.10.self-evaluate-conduct",
+     "skillId": "aivo.physical-education.10.self-evaluate-conduct",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches two observed behaviors to the rubric, cites an example from play, and writes or records one observable action to practice in a similar situation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "10",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.10.apply-return-protocol",
+     "skillId": "aivo.physical-education.10.apply-return-protocol",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses an approved scenario to place provided return stages in order, links each stage to a change in activity, and identifies that progression requires healthcare-provider approval and symptoms trigger a stop and adult/provider contact.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "10",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.10.first-aid-skill-checks",
+     "skillId": "aivo.physical-education.10.first-aid-skill-checks",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "At bleeding, choking, and shock simulation stations, identifies the scenario, alerts help, and demonstrates the applicable action sequence or approved accessible equivalent from the instructor's current checklist.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "11",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.11.plan-training-blocks",
+     "skillId": "aivo.physical-education.11.plan-training-blocks",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Builds a calendar with at least two different effort blocks and a planned recovery period, and marks the log signal that would lead to a change.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "11",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.11.protect-recovery-time",
+     "skillId": "aivo.physical-education.11.protect-recovery-time",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using a fictional or private week, identifies two scheduling conflicts, moves or renegotiates one commitment, and shows how the revised plan protects a recovery period.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "11",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.11.test-media-change",
+     "skillId": "aivo.physical-education.11.test-media-change",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Identifies a qualified finding from a supplied source, changes one variable such as bedtime notifications for a week in a hypothetical or opt-in trial, and compares one outcome while acknowledging other influences.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "11",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.11.advanced-technique-performance",
+     "skillId": "aivo.physical-education.11.advanced-technique-performance",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a supervised or adapted performance situation, chooses a fitting moment for an advanced technique and demonstrates two pre-agreed control cues under the scenario's normal constraints.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "11",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.11.transfer-pattern-new",
+     "skillId": "aivo.physical-education.11.transfer-pattern-new",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Performs or demonstrates a practiced and new related action, identifies one shared movement feature, and explains one adjustment needed for the new equipment or setting.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "11",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.11.adapt-to-constraints",
+     "skillId": "aivo.physical-education.11.adapt-to-constraints",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given a changed equipment or access condition, revises one technique and one tactical choice and explains how both preserve the aim of the activity.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "11",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.11.prioritize-training-focus",
+     "skillId": "aivo.physical-education.11.prioritize-training-focus",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compares error patterns or footage from multiple attempts, selects one recurrent high-impact feature, and chooses a drill with a criterion that could show improvement.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "11",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.11.plan-budget-culture-week",
+     "skillId": "aivo.physical-education.11.plan-budget-culture-week",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a supplied budget, price list, and family or cultural preferences to build a seven-day plan, checks the total, and proposes an acceptable substitution if a key ingredient is unavailable.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "11",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.11.prepare-simple-meal",
+     "skillId": "aivo.physical-education.11.prepare-simple-meal",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Makes an accessible meal or snack in a supervised setting, demonstrates the supplied hand, surface, and ingredient handling checks, and describes how leftovers would be stored if relevant.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "11",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.11.advocate-access-need",
+     "skillId": "aivo.physical-education.11.advocate-access-need",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a scenario, checks the teammate's preference and permission, proposes a workable change, and identifies how to see whether the person can participate with it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "11",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.11.sustain-leadership-role",
+     "skillId": "aivo.physical-education.11.sustain-leadership-role",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a role checklist across several class sessions, records one duty completed each time, and makes one observable adjustment based on feedback.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "11",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.11.catch-overuse-signs",
+     "skillId": "aivo.physical-education.11.catch-overuse-signs",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given a fictional training log with persistent pain or unusual fatigue, identifies the concerning pattern, proposes a pause or safer alternative, and flags when to contact a trusted adult or clinician.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "11",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.11.plan-outdoor-safety",
+     "skillId": "aivo.physical-education.11.plan-outdoor-safety",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a map and supplied forecast, marks a route and exit option, sets a buddy and check-in procedure, and states one weather or communication condition that calls off the outing.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "12",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.12.design-yearlong-wellness",
+     "skillId": "aivo.physical-education.12.design-yearlong-wellness",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Creates a year plan with seasonal or schedule changes, cost and access checks, and one realistic contingency for interruptions.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "12",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.12.build-wellbeing-plan",
+     "skillId": "aivo.physical-education.12.build-wellbeing-plan",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a fictional or voluntary post-graduation schedule, sets workable sleep and connection times, includes an accessible movement choice and marks one support contact with a concrete step for reaching it if the schedule breaks down.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "12",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.12.locate-adult-services",
+     "skillId": "aivo.physical-education.12.locate-adult-services",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compares two current directory entries by eligibility, cost, and access, and identifies the verified local route for an urgent scenario in a school-approved exercise.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "12",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.12.personal-skill-routine",
+     "skillId": "aivo.physical-education.12.personal-skill-routine",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Designs and performs an accessible sequence or round, holds two agreed form criteria across repeated relevant actions, and identifies a transition to refine.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "12",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.12.teach-skill-peer",
+     "skillId": "aivo.physical-education.12.teach-skill-peer",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Demonstrates or models a chosen technique, supplies an accessible cue and three practice steps, and adjusts the progression after checking what the peer can do.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "12",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.12.coach-officiate-game",
+     "skillId": "aivo.physical-education.12.coach-officiate-game",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a modified game, uses the agreed viewing position, communicates one relevant rule or tactical cue, and links a decision to what happened in the play.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "12",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.12.decode-new-activity",
+     "skillId": "aivo.physical-education.12.decode-new-activity",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Maps three features of an unfamiliar activity to familiar balance, force, or space concepts and builds a first practice plan with a clear check for each feature.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "12",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.12.design-adult-eating",
+     "skillId": "aivo.physical-education.12.design-adult-eating",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Builds a sample shopping list and two accessible quick meals within a set budget, then identifies a substitute when time, storage, or ingredients are limited.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "12",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.12.vet-information-sources",
+     "skillId": "aivo.physical-education.12.vet-information-sources",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compares two credible references and one weaker source, identifies expertise, evidence links, and commercial interests where relevant, and explains why the two reliable references are appropriate for different questions.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "12",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.12.join-activity-community",
+     "skillId": "aivo.physical-education.12.join-activity-community",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compares two accessible options on cost, transport, schedule, and supports, then prepares a concrete contact or visit plan with a fallback.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "12",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.12.plan-activity-event",
+     "skillId": "aivo.physical-education.12.plan-activity-event",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Builds an event plan with role assignments, access choices, and a logistics checklist, then carries out or simulates one role and records a change for next time.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "12",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.12.build-adult-safety-habits",
+     "skillId": "aivo.physical-education.12.build-adult-safety-habits",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Creates a schedule or reminder card with an equipment inspection, an appropriate spotter or buddy check, and a replacement criterion drawn from supplied equipment instructions.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "12",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.12.coordinate-bystander-response",
+     "skillId": "aivo.physical-education.12.coordinate-bystander-response",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In an instructor-led scenario, checks scene safety, identifies who calls emergency services and who gets approved equipment or trained help, and gives a concise handoff to a simulated responder.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-9-12-fall-2026"
+     ],
+     "templates": []
+    }
+   ]
+  },
+  {
+   "shard": "physical-education/K-2",
+   "subject": "physical-education",
+   "gradeGroup": "K-2",
+   "tutor": "vigor",
+   "owner": "curriculum-physical-education (subject specialist) with vigor renderer owner",
+   "rows": [
+    {
+     "subject": "physical-education",
+     "level": "K",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.k.feel-fast-heartbeat",
+     "skillId": "aivo.physical-education.k.feel-fast-heartbeat",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After a chosen movement, checks heartbeat with an accessible method or compares a model, then selects the faster-beat picture from two contrasting cues.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "K",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.k.stay-active-song",
+     "skillId": "aivo.physical-education.k.stay-active-song",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Chooses two safe movement or seated movement cards and uses them in a short movement-song activity, with optional pauses and no completion clock.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "K",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.k.belly-breaths-cue",
+     "skillId": "aivo.physical-education.k.belly-breaths-cue",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches the visual cue to three comfortable breathing cycles or traces the sequence on a card, stopping if uncomfortable.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "K",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.k.point-feeling-body",
+     "skillId": "aivo.physical-education.k.point-feeling-body",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After a named feeling in a story or by choice about themself, points to a place on a body outline or selects an uncertainty symbol.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "K",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.k.stop-start-signal",
+     "skillId": "aivo.physical-education.k.stop-start-signal",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches two agreed visual or audible cues to starting and stopping an accessible way of moving without bumping a marker or person.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "K",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.k.toss-beanbag-underhand",
+     "skillId": "aivo.physical-education.k.toss-beanbag-underhand",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From an accessible starting position, sends a beanbag from below waist or lap height toward a broad nearby target and points to where it landed.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "K",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.k.trap-large-ball",
+     "skillId": "aivo.physical-education.k.trap-large-ball",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Receives a large, soft, slowly delivered ball with an adapted catch against the body or tray and shows where it comes to rest.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "K",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.k.high-middle-low",
+     "skillId": "aivo.physical-education.k.high-middle-low",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given three distinct height cards, makes or models a movement at each indicated relative height.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "K",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.k.travel-three-directions",
+     "skillId": "aivo.physical-education.k.travel-three-directions",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Follows each of three arrow cards on a clear course, indicating or checking the space before movement.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "K",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.k.choose-water-play",
+     "skillId": "aivo.physical-education.k.choose-water-play",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After movement or an illustrated play scene, selects water from a set of picture choices or chooses a water station.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "K",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.k.sort-food-groups",
+     "skillId": "aivo.physical-education.k.sort-food-groups",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Places a familiar fruit, vegetable, and grain example beside its category picture, using point, match, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "K",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.k.follow-picture-rules",
+     "skillId": "aivo.physical-education.k.follow-picture-rules",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a short group game, matches two or three rule icons to expected actions and uses them at the relevant play moments.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "K",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.k.return-equipment-spot",
+     "skillId": "aivo.physical-education.k.return-equipment-spot",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches two used items to labeled storage spots and returns them or indicates where a partner should place them.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "K",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.k.wait-for-turn",
+     "skillId": "aivo.physical-education.k.wait-for-turn",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a turn-taking game, stays in an agreed space or uses a turn symbol, and begins when their individual turn is shown.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "K",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.k.buckle-helmet-first",
+     "skillId": "aivo.physical-education.k.buckle-helmet-first",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Before a supervised pretend or actual ride, matches the helmet to the activity, checks fit with an adult, and fastens the buckle or shows the adult where help is needed.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "K",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.k.follow-playground-pictures",
+     "skillId": "aivo.physical-education.k.follow-playground-pictures",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "At a model or supervised playground, matches the slide and turn-taking cards to feet-first, one-at-a-time use and chooses an action that respects another person's space.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "1",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.1.mark-body-signals",
+     "skillId": "aivo.physical-education.1.mark-body-signals",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After an accessible activity, marks one choice each for breathing, warmth, and energy on a three-row icon chart.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "1",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.1.pick-muscle-work",
+     "skillId": "aivo.physical-education.1.pick-muscle-work",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches two actions to push, pull, or climb picture cues and tries one instructor-approved movement or demonstrates it with a model.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "1",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.1.chart-feelings-movement",
+     "skillId": "aivo.physical-education.1.chart-feelings-movement",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Selects a feeling card or AAC symbol before and after an accessible movement and indicates same, different, or unsure.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "1",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.1.use-calm-space",
+     "skillId": "aivo.physical-education.1.use-calm-space",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "With up to one adult cue, selects and uses an available regulation tool and signals ready or need-more-time in a practice routine.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "1",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.1.jump-land-control",
+     "skillId": "aivo.physical-education.1.jump-land-control",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Shows controlled stops after five own-pace attempts using a forward jump with soft knees or an approved adapted push-and-stop; identifies the steady-stop cue by pointing or matching.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "1",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.1.kick-stationary-ball",
+     "skillId": "aivo.physical-education.1.kick-stationary-ball",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Points to the open lane, then strikes a stationary ball forward from a seated or standing setup without sending it into a marked occupied lane.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "1",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.1.underhand-throw-opposition",
+     "skillId": "aivo.physical-education.1.underhand-throw-opposition",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a hand and opposite-side step or lean to send a beanbag toward a short-distance target; points to the foot or side used.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "1",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.1.choose-follow-pathways",
+     "skillId": "aivo.physical-education.1.choose-follow-pathways",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Selects and travels or traces all three path shapes in a shared marked area while keeping their movement inside the marked lane.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "1",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.1.match-tempo-travel",
+     "skillId": "aivo.physical-education.1.match-tempo-travel",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses an audible, visual, or tactile cue to make two distinct movement paces in an adapted way, and matches each to the corresponding beat card without a speed score.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "1",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.1.strong-light-force",
+     "skillId": "aivo.physical-education.1.strong-light-force",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sends the same object with two different forces from one starting spot, then points to or selects the result matching each force cue.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "1",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.1.mark-tasting-chart",
+     "skillId": "aivo.physical-education.1.mark-tasting-chart",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Over a class tasting activity, records at least one own choice with a picture mark or AAC, and uses a pass option without pressure or an eating requirement.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "1",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.1.match-food-jobs",
+     "skillId": "aivo.physical-education.1.match-food-jobs",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches familiar foods to picture cues for energy, growth, and staying well using a taught model, and can show that one food may fit more than one cue.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "1",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.1.change-after-cue",
+     "skillId": "aivo.physical-education.1.change-after-cue",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After one accessible feedback cue, repeats the move with the named change and indicates the cue used by pointing, signing, or selecting it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "1",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.1.rotate-without-reminders",
+     "skillId": "aivo.physical-education.1.rotate-without-reminders",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a visible rotation sequence to change stations and give the next player a turn without an individual adult prompt.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "1",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.1.prep-sun-water",
+     "skillId": "aivo.physical-education.1.prep-sun-water",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given an outdoor-play picture, selects a water bottle and an approved sun-protection option, and points to a shaded break spot.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "1",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.1.stop-look-listen",
+     "skillId": "aivo.physical-education.1.stop-look-listen",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Stops at the practice curb, uses left-right-left or an approved accessible scan with listening or an adult-supported equivalent, and selects a safe wait-or-cross cue in a supervised simulation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "2",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.2.sort-fitness-helpers",
+     "skillId": "aivo.physical-education.2.sort-fitness-helpers",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sorts activity cards into the three taught categories, using picture or device cues to explain one choice that can fit more than one category.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "2",
+     "subDomain": "fitness",
+     "universeEntry": "u.physical-education.aivo.fitness.2.track-active-week",
+     "skillId": "aivo.physical-education.2.track-active-week",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Records observed activity blocks using marks, stickers, or AAC in a week tracker and points to a recorded day without a required total.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "2",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.2.pick-calming-strategy",
+     "skillId": "aivo.physical-education.2.pick-calming-strategy",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After a practice cue, selects and shows one comfortable strategy such as tracing breaths or a gentle stretch; can signal to stop or choose another tool.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "2",
+     "subDomain": "mental-emotional-health",
+     "universeEntry": "u.physical-education.aivo.mental-emotional-health.2.sort-easy-stressful",
+     "skillId": "aivo.physical-education.2.sort-easy-stressful",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sorts a set of everyday pictures using personal choices, then points to or selects one card where their response could depend on what happens.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "2",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.2.catch-hands-only",
+     "skillId": "aivo.physical-education.2.catch-hands-only",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "With an accessible soft toss, catches or captures it away from the torso using hands or adapted equipment and points to the receiving area.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "2",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.2.dribble-in-place",
+     "skillId": "aivo.physical-education.2.dribble-in-place",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "At a marked location, controls five consecutive bounces at a self-selected pace and points to whether the ball stayed near the marker.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "2",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.2.patterned-travel-beat",
+     "skillId": "aivo.physical-education.2.patterned-travel-beat",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a chosen gallop, skip, or push pattern for a short accessible route with a visual, tactile, or audible beat; matches their chosen pattern to a card.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "2",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.2.combine-concept-sequence",
+     "skillId": "aivo.physical-education.2.combine-concept-sequence",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Arranges three different concept cards and performs or models a route that includes the selected direction, level, and pathway.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "2",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.2.mirror-match-partner",
+     "skillId": "aivo.physical-education.2.mirror-match-partner",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a two-move accessible partner sequence, matches the partner's level and changes movement with their cue, then signals when ready to swap roles.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "2",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.2.build-balanced-plate",
+     "skillId": "aivo.physical-education.2.build-balanced-plate",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Constructs a pretend meal with cards from several groups, then indicates the groups by pointing, matching, or AAC without ranking personal food choices.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "2",
+     "subDomain": "nutrition",
+     "universeEntry": "u.physical-education.aivo.nutrition.2.show-hunger-fullness",
+     "skillId": "aivo.physical-education.2.show-hunger-fullness",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Chooses a cue on a supplied hunger/fullness scale in a fictional example or a private self-check and indicates what the cue means.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "2",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.2.friendly-game-ending",
+     "skillId": "aivo.physical-education.2.friendly-game-ending",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After each of two sample outcomes, uses a mutually acceptable wave, gesture, or AAC message to end the game respectfully.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "2",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.2.share-partner-task",
+     "skillId": "aivo.physical-education.2.share-partner-task",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses picture roles or AAC to divide two jobs, shares the needed equipment, and completes the cooperative task with both partners contributing.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "2",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.2.check-report-hazards",
+     "skillId": "aivo.physical-education.2.check-report-hazards",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a staged area, points to one hazard such as broken gear or a wet floor and uses an agreed signal or device message to request adult help before play.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "2",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.2.show-water-rules",
+     "skillId": "aivo.physical-education.2.show-water-rules",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In supplied pool and boating pictures, points to active adult supervision, identifies a feet-first entry option where allowed, and selects a properly fitted life jacket for boating.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    }
+   ]
+  },
+  {
+   "shard": "physical-education/PreK",
+   "subject": "physical-education",
+   "gradeGroup": "PreK",
+   "tutor": "vigor",
+   "owner": "curriculum-physical-education (subject specialist) with vigor renderer owner",
+   "rows": [
+    {
+     "subject": "physical-education",
+     "level": "PreK",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.prek.hold-steady-balance",
+     "skillId": null,
+     "graphStatus": null,
+     "classification": "full_gap",
+     "evidence": [
+      {
+       "index": null,
+       "text": null,
+       "slotsMissing": [
+        "no evidence statements authored"
+       ]
+      }
+     ],
+     "missing": [
+      "catalogue skill with universeRefs"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "PreK",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.prek.roll-ball-target",
+     "skillId": null,
+     "graphStatus": null,
+     "classification": "full_gap",
+     "evidence": [
+      {
+       "index": null,
+       "text": null,
+       "slotsMissing": [
+        "no evidence statements authored"
+       ]
+      }
+     ],
+     "missing": [
+      "catalogue skill with universeRefs"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "PreK",
+     "subDomain": "motor-skills",
+     "universeEntry": "u.physical-education.aivo.motor-skills.prek.travel-open-space",
+     "skillId": null,
+     "graphStatus": null,
+     "classification": "full_gap",
+     "evidence": [
+      {
+       "index": null,
+       "text": null,
+       "slotsMissing": [
+        "no evidence statements authored"
+       ]
+      }
+     ],
+     "missing": [
+      "catalogue skill with universeRefs"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "PreK",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.prek.fast-slow-cues",
+     "skillId": null,
+     "graphStatus": null,
+     "classification": "full_gap",
+     "evidence": [
+      {
+       "index": null,
+       "text": null,
+       "slotsMissing": [
+        "no evidence statements authored"
+       ]
+      }
+     ],
+     "missing": [
+      "catalogue skill with universeRefs"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "PreK",
+     "subDomain": "movement-concepts",
+     "universeEntry": "u.physical-education.aivo.movement-concepts.prek.stay-personal-space",
+     "skillId": null,
+     "graphStatus": null,
+     "classification": "full_gap",
+     "evidence": [
+      {
+       "index": null,
+       "text": null,
+       "slotsMissing": [
+        "no evidence statements authored"
+       ]
+      }
+     ],
+     "missing": [
+      "catalogue skill with universeRefs"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "PreK",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.prek.stop-look-adult",
+     "skillId": null,
+     "graphStatus": null,
+     "classification": "full_gap",
+     "evidence": [
+      {
+       "index": null,
+       "text": null,
+       "slotsMissing": [
+        "no evidence statements authored"
+       ]
+      }
+     ],
+     "missing": [
+      "catalogue skill with universeRefs"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "PreK",
+     "subDomain": "personal-social-responsibility",
+     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.prek.take-turn-equipment",
+     "skillId": null,
+     "graphStatus": null,
+     "classification": "full_gap",
+     "evidence": [
+      {
+       "index": null,
+       "text": null,
+       "slotsMissing": [
+        "no evidence statements authored"
+       ]
+      }
+     ],
+     "missing": [
+      "catalogue skill with universeRefs"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "PreK",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.prek.stay-inside-boundaries",
+     "skillId": null,
+     "graphStatus": null,
+     "classification": "full_gap",
+     "evidence": [
+      {
+       "index": null,
+       "text": null,
+       "slotsMissing": [
+        "no evidence statements authored"
+       ]
+      }
+     ],
+     "missing": [
+      "catalogue skill with universeRefs"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "physical-education",
+     "level": "PreK",
+     "subDomain": "safety",
+     "universeEntry": "u.physical-education.aivo.safety.prek.wait-go-signal",
+     "skillId": null,
+     "graphStatus": null,
+     "classification": "full_gap",
+     "evidence": [
+      {
+       "index": null,
+       "text": null,
+       "slotsMissing": [
+        "no evidence statements authored"
+       ]
+      }
+     ],
+     "missing": [
+      "catalogue skill with universeRefs"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "pe-health-k-fall-2026",
+      "pe-health-k2-fall-2026",
+      "vigor-pe-health-k2-starter"
+     ],
+     "templates": []
+    }
+   ]
+  }
+ ]
+}

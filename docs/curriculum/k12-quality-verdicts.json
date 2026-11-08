@@ -10502,6 +10502,27 @@
     "u.physical-education.aivo.safety.12.coordinate-bystander-response": {
       "pass": true
     },
+    "u.world-languages.aivo.connections-comparisons-communities.prek.notice-two-ways-to-say": {
+      "pass": true
+    },
+    "u.world-languages.aivo.culture.prek.explore-culture-objects": {
+      "pass": true
+    },
+    "u.world-languages.aivo.interpersonal-communication.prek.hand-over-named-object": {
+      "pass": true
+    },
+    "u.world-languages.aivo.interpersonal-communication.prek.respond-target-greeting": {
+      "pass": true
+    },
+    "u.world-languages.aivo.interpretive-listening.prek.orient-to-target-song": {
+      "pass": true
+    },
+    "u.world-languages.aivo.interpretive-listening.prek.point-two-target-words": {
+      "pass": true
+    },
+    "u.world-languages.aivo.presentational-speaking.prek.join-target-song-gesture": {
+      "pass": true
+    },
     "u.world-languages.aivo.connections-comparisons-communities.k.count-colors-crossover": {
       "pass": true
     },

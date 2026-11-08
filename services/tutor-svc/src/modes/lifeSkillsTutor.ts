@@ -44,6 +44,7 @@ export const lifeSkillsTutor: TutorDefinition = defineTutor({
     "life-skills-k-fall-2026",
     "executive-function-k-fall-2026",
     "life-skills-6-plus-fall-2026",
+    "executive-function-6-8-fall-2026",
     "life-skills-3-5-fall-2026",
     "executive-function-3-5-fall-2026",
     "life-skills-9-12-fall-2026",
