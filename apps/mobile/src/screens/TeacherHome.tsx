@@ -18,6 +18,8 @@ import { presentTeacherPrimary } from "@/components/home/presenters";
 import { resolveTaskAction } from "@/components/home/task-actions";
 import { navIntent } from "@mobile/routeParity";
 import { LxCapabilityLinks } from "@mobile/components/learning-experience/CapabilityLinks";
+import { KRubricReviewNative } from "@mobile/components/kindergarten/KRubricReviewNative";
+import { decideKReview, toKRubricReviewItem } from "@/lib/api/k-review";
 
 /** Teacher home / class roster — REAL: listStudentsForTeacher → LearnerDetail.
  *  On the roster (students) view, "Add learner" opens the provisioning screen
@@ -249,7 +251,25 @@ export function TeacherHome() {
         />
       );
     }
-    if (firstDomainReview) {
+    const kReviewRow = firstPendingKSummativeReview(domainReviews.data?.reviews ?? []);
+    const kReview = kReviewRow ? toKRubricReviewItem(kReviewRow) : null;
+    if (kReviewRow && kReview) {
+      // K3: a Kindergarten summative is checked HERE against its rubric —
+      // no web hand-off. A decision refreshes the queue so the next row
+      // (or the class card) takes the slot.
+      primary = (
+        <MobileCard style={s.workspaceCard} testID="teacher-home-k-review">
+          <KRubricReviewNative
+            review={kReview}
+            onDecide={async (scores, decision) => {
+              const r = await decideKReview(kReviewRow.responseId, scores, decision);
+              if (r.ok || r.status === 409) domainReviews.reload();
+              return r;
+            }}
+          />
+        </MobileCard>
+      );
+    } else if (firstDomainReview) {
       const reviewPath = `/teacher/review-queue?${new URLSearchParams({
         learner: firstDomainReview.learnerId,
         reviewId: firstDomainReview.reviewId,
@@ -399,6 +419,13 @@ export function firstPendingDomainReview(
   reviews: readonly api.DomainReviewQueueItem[],
 ): api.DomainReviewQueueItem | undefined {
   return reviews.find((review) => review.status === "pending");
+}
+
+/** The first pending K summative (K3) — the row the teacher home checks natively. */
+export function firstPendingKSummativeReview(
+  reviews: readonly api.DomainReviewQueueItem[],
+): api.DomainReviewQueueItem | undefined {
+  return reviews.find((review) => review.status === "pending" && toKRubricReviewItem(review) !== null);
 }
 
 const s = StyleSheet.create({
