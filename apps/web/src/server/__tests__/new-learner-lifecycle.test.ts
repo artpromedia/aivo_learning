@@ -13,7 +13,7 @@ import * as s from "../db/schema";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
 import { hasActiveConsent, recordConsent } from "../services/compliance/consent";
 import { ensureCbmSeries, recordProbe, getLearnerProgress } from "../services/progress/service";
-import { getSurfaces, resolveMathProblem } from "../services/surfaces/service";
+import { getSurfaces, type CanonicalTaskFetch } from "../services/surfaces/service";
 
 const admin: Actor = { id: "ppl-okafor", role: "district_admin", tenantId: T };
 const teacher: Actor = { id: "ppl-alvarez", role: "teacher", tenantId: T };
@@ -97,28 +97,40 @@ describe("F-08 — a CBM series is created for a new learner (progress surfaces,
   });
 });
 
-describe("F-09 — surfaces are differentiated per learner (not one global problem)", () => {
-  it("resolveMathProblem varies by grade band", () => {
-    expect(resolveMathProblem("Grade 1").answer).toBe("7");   // K-2 whole-number add
-    expect(resolveMathProblem("Grade 3").answer).toBe("1/2"); // 3-5 fractions (original)
-    expect(resolveMathProblem("Grade 7").answer).toBe("2");   // 6-8 integers
-    expect(resolveMathProblem("Grade 10").answer).toBe("3");  // 9-12 linear eq
-    expect(resolveMathProblem("K").answer).toBe("7");
+describe("F-09 / B12 — surfaces are differentiated per learner by the CANONICAL per-subject resolver, never a web-local bank", () => {
+  /** learning-svc resolves the band from the learner's instructional level; the web only renders what it serves. */
+  const canonical = (band: "K-2" | "3-5", problem: string, ticks: string[]): CanonicalTaskFetch => async () => ({
+    kind: "ok",
+    body: {
+      task: { taskId: band === "K-2" ? "math.k2.add-within-10" : "math.35.fraction-line", version: 1, band, title: "t", problem, ticks, line: { min: 0, max: 1, step: "1" }, responseModes: ["tick", "expression"], acceptedForms: ["integer"], hint: "" },
+      taskVersion: 1,
+      attemptId: "11111111-2222-4333-8444-555555555555",
+      instructionalLevel: { subject: "math", band: band === "K-2" ? "2" : "4", source: "enrolled_grade", presentationGrade: band === "K-2" ? "2" : "4", presentationRegister: band === "K-2" ? "early" : "elementary", governance: "governed", measurementState: "not_assessed" },
+    },
   });
 
-  it("getSurfaces returns a different problem for a Grade-2 vs a Grade-4 learner", async () => {
+  it("getSurfaces renders the canonical task per learner (Grade-2 whole numbers, Grade-4 fractions) with no key", async () => {
     await newLearner(db, "nl-g2", "Grade 2");
     await newLearner(db, "nl-g4", "Grade 4");
-    const g2 = await getSurfaces(db, teacher, "nl-g2");
-    const g4 = await getSurfaces(db, teacher, "nl-g4");
-    expect(g2).toBeTruthy();
-    expect(g4).toBeTruthy();
-    expect(g2!.problem).not.toBe(g4!.problem);
-    expect(g2!.answerLabel).not.toBe(g4!.answerLabel);
-    // Grade-2 gets the whole-number problem; Grade-4 keeps the fraction problem.
-    expect(g2!.answerLabel).toBe("7");
-    expect(g4!.answerLabel).toBe("1/2");
+    const r2 = await getSurfaces(db, teacher, "nl-g2", { fetchTask: canonical("K-2", "What is 3 + 4?", ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]) });
+    const r4 = await getSurfaces(db, teacher, "nl-g4", { fetchTask: canonical("3-5", "What is 2/3 − 1/6?", ["0", "1/6", "1/3", "1/2", "2/3", "5/6", "1"]) });
+    if (!r2 || r2.state !== "ready" || !r4 || r4.state !== "ready") throw new Error("expected two ready surfaces");
+    const g2 = r2;
+    const g4 = r4;
+    expect(g2.problem).not.toBe(g4.problem);
+    expect(g2.task.band).toBe("K-2");
+    expect(g4.task.band).toBe("3-5");
+    expect(g4.ticks).toContain("1/2");
+    expect(JSON.stringify(g2)).not.toMatch(/answerLabel|"answer"/);
+    expect(JSON.stringify(g4)).not.toMatch(/answerLabel|"answer"/);
     // Input-parity bar is unchanged (5 methods) for both.
-    expect(g2!.inputMethods.length).toBe(5);
+    expect(g2.inputMethods.length).toBe(5);
+  });
+
+  it("without learning-svc the web fallback is an explicit `unavailable` state — it never resolves a grade task or holds a key", async () => {
+    await newLearner(db, "nl-g2b", "Grade 2");
+    const d = await getSurfaces(db, teacher, "nl-g2b", { fetchTask: async () => ({ kind: "unconfigured" }) });
+    expect(d).toEqual(expect.objectContaining({ state: "unavailable", reason: "learning_svc_unconfigured" }));
+    expect(JSON.stringify(d)).not.toMatch(/3 \+ 4|2\/3|answer|ticks/);
   });
 });

@@ -742,6 +742,13 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/learning/sessions/:param/complete" },
     { method: "POST", pattern: "/api/learning/suggestions/:param/decision" },
     { method: "POST", pattern: "/api/learning/surface-telemetry" },
+    // B12: durable ink/drawing artifact per math attempt (optimistic concurrency).
+    { method: "GET", pattern: "/api/learning/surfaces/artifacts/:param" },
+    { method: "PUT", pattern: "/api/learning/surfaces/artifacts/:param" },
+    // B12: math surface task resolved through the per-subject instructional level, attempt answers, assignment launches.
+    { method: "POST", pattern: "/api/learning/surfaces/math/attempts/:param/answer" },
+    { method: "POST", pattern: "/api/learning/surfaces/math/launch" },
+    { method: "GET", pattern: "/api/learning/surfaces/math/task" },
     { method: "GET", pattern: "/api/learning/surfaces/:param" },
     { method: "POST", pattern: "/api/learning/surfaces/:param" },
     { method: "GET", pattern: "/api/learning/task-support/learners/:param/evidence" },

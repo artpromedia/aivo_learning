@@ -2505,7 +2505,8 @@
         "entry": "数式の入力",
         "hint": "答えが入る場所をタップするか、下に入力してください。どちらでも使えます。",
         "lineLabel": "0から1までの数直線",
-        "problem": "2/3 − 1/6 はいくつ？"
+        "problem": "2/3 − 1/6 はいくつ？",
+        "unavailable": "算数の課題は現在利用できません。学習サービスが復旧するまで採点は行われません。"
       },
       "pad": {
         "keep": "ノートに保存",
@@ -21032,7 +21033,8 @@
         "scratchOpenFailed": "スクラッチパッドを開けませんでした。",
         "scratchSaved": "スクラッチ作業を保存しました。",
         "openScratchPad": "スクラッチパッドを開く",
-        "openingScratchPad": "スクラッチパッドを開いています…"
+        "openingScratchPad": "スクラッチパッドを開いています…",
+        "mathUnavailable": "算数の課題は現在利用できません。学習サービスが復旧するまで採点は行われません。"
       },
       "teacherCalendar": {
         "title": "カレンダー",

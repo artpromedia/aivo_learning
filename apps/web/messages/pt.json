@@ -2505,7 +2505,8 @@
         "entry": "entrada de expressão matemática",
         "hint": "Toque onde a resposta cai ou digite-a abaixo. Ambos funcionam.",
         "lineLabel": "Reta numérica de 0 a 1",
-        "problem": "Quanto é 2/3 − 1/6?"
+        "problem": "Quanto é 2/3 − 1/6?",
+        "unavailable": "A tarefa de matemática está indisponível no momento; nada é avaliado até o serviço de aprendizagem voltar."
       },
       "pad": {
         "keep": "Manter nas minhas anotações",
@@ -21032,7 +21033,8 @@
         "scratchOpenFailed": "Não foi possível abrir o rascunho.",
         "scratchSaved": "Trabalho de rascunho salvo.",
         "openScratchPad": "Abrir rascunho",
-        "openingScratchPad": "Abrindo rascunho…"
+        "openingScratchPad": "Abrindo rascunho…",
+        "mathUnavailable": "A tarefa de matemática está indisponível no momento. Nada é avaliado até o serviço de aprendizagem voltar."
       },
       "teacherCalendar": {
         "title": "Calendário",

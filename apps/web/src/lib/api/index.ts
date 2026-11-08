@@ -24,6 +24,7 @@ import type {
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
   Personalization, LoraTrainResult,
   SpecialNeedsData, SlpDetail, LearnerSurfacesData, SurfaceCaptureResult, WorkSurfaceKind,
+  MathSurfaceTaskPublic, MathSurfaceInstructionalLevel, MathSurfaceAnswerResult, MathSurfaceArtifactWire,
   ScratchPadCreateResult, ScratchPadSessionDetail, ScratchPadAutosaveResult, ScratchPadSubmitResult,
   ScratchPadRecognizeResult, ScratchPadHistory,
   LessonStageSession, BeatAdvanceInput, BeatAdvanceResult, StageSessionUsage, StageBeatUsage, CompletionObservationReceipt,
@@ -6399,17 +6400,71 @@ export const recordSpecialNeeds = (learnerId: ID, payload: SpecialNeedsRecord) =
   call<Partial<SpecialNeedsData>>(`/api/learn/special-needs/${encodeURIComponent(learnerId)}`, { method: "POST", body: JSON.stringify(payload) });
 
 // ---------- Learner work surfaces (LearnerSurfaces.dc.html) — capture + a11y description ----------
-// Canonical → learning-svc; falls back to the web BFF (aivo_web) when unconfigured/unreachable.
+// B12: the math task is resolved by learning-svc through the learner's per-subject
+// instructional level (GET /api/learning/surfaces/math/task) and comes back with an
+// open attempt; the web BFF fallback (aivo_web) no longer resolves a task of its own —
+// it answers an explicit `unavailable` state when learning-svc is unconfigured/unreachable.
+const INPUT_METHODS_FALLBACK = [
+  { icon: "👆", label: "Touch" }, { icon: "⌨️", label: "Keyboard" }, { icon: "🔘", label: "Switch-scan" },
+  { icon: "👁️", label: "Eye-gaze" }, { icon: "🗣️", label: "Voice / AAC" },
+];
+interface MathSurfaceTaskWire {
+  task: MathSurfaceTaskPublic;
+  taskVersion: number;
+  attemptId: string;
+  instructionalLevel: MathSurfaceInstructionalLevel;
+  presentation?: { inputMethods?: Array<{ icon: string; label: string }> };
+}
 export const getLearnerSurfaces = (learnerId: ID) =>
-  viaService<LearnerSurfacesData, LearnerSurfacesData | null>(
-    "learning", `/api/learning/surfaces/${encodeURIComponent(learnerId)}`,
-    (w) => w,
+  viaService<MathSurfaceTaskWire, LearnerSurfacesData | null>(
+    "learning", `/api/learning/surfaces/math/task?learnerId=${encodeURIComponent(learnerId)}&subject=math`,
+    (w) => ({
+      state: "ready",
+      problem: w.task.problem,
+      ticks: w.task.ticks,
+      inputMethods: w.presentation?.inputMethods ?? INPUT_METHODS_FALLBACK,
+      task: w.task,
+      taskVersion: w.taskVersion,
+      attemptId: w.attemptId,
+      instructionalLevel: w.instructionalLevel,
+    }),
     () => call<LearnerSurfacesData | null>(`/api/learn/surfaces/${encodeURIComponent(learnerId)}`));
-export const captureSurface = (learnerId: ID, surface: WorkSurfaceKind, payload: Record<string, unknown>) =>
+/** Ink / geometry / scratchpad capture (never scored). Math answers go through answerMathSurface. */
+export const captureSurface = (learnerId: ID, surface: Exclude<WorkSurfaceKind, "math">, payload: Record<string, unknown>) =>
   viaServiceWrite<SurfaceCaptureResult, SurfaceCaptureResult>(
     "learning", `/api/learning/surfaces/${encodeURIComponent(learnerId)}`, { method: "POST", body: { surface, payload } },
     (w) => w,
     () => call<SurfaceCaptureResult>(`/api/learn/surfaces/${encodeURIComponent(learnerId)}`, { method: "POST", body: JSON.stringify({ surface, payload }) }));
+/**
+ * B12: score a math answer against the attempt the task came with. The server binds it to the
+ * task id/version shown; an `Idempotency-Key` makes a retried send replay the same verdict.
+ * No local fallback: without learning-svc there is no key to score against (SERVICE_UNCONFIGURED /
+ * SERVICE_UNREACHABLE surface as the error envelope).
+ */
+export const answerMathSurface = (
+  attemptId: ID,
+  binding: { taskId: string; taskVersion: number },
+  response: { tickLabel?: string; expr?: string },
+  idempotencyKey: string,
+) =>
+  viaServiceWrite<MathSurfaceAnswerResult, MathSurfaceAnswerResult>(
+    "learning", `/api/learning/surfaces/math/attempts/${encodeURIComponent(attemptId)}/answer`,
+    { method: "POST", body: { ...binding, response }, headers: { "idempotency-key": idempotencyKey }, contractErrors: true },
+    (w) => w,
+    async () => ({ status: "error", error: { code: "SERVICE_UNCONFIGURED", message: "The math surface needs learning-svc to score answers", ref: "AIVO-B12-MATH-UNAVAILABLE" } }));
+/** B12: durable ink/drawing artifact for an attempt — save with the version you read (0 = none yet). */
+export const saveMathSurfaceArtifact = (attemptId: ID, expectedVersion: number, artifact: Record<string, unknown>) =>
+  viaServiceWrite<{ attemptId: string; artifactVersion: number; state: "complete" | "incomplete"; savedAt: string }, { attemptId: string; artifactVersion: number; state: "complete" | "incomplete"; savedAt: string }>(
+    "learning", `/api/learning/surfaces/artifacts/${encodeURIComponent(attemptId)}`,
+    { method: "PUT", body: { expectedVersion, artifact }, contractErrors: true },
+    (w) => w,
+    async () => ({ status: "error", error: { code: "SERVICE_UNCONFIGURED", message: "Ink artifacts need learning-svc", ref: "AIVO-B12-ARTIFACT-UNAVAILABLE" } }));
+export const loadMathSurfaceArtifact = (attemptId: ID) =>
+  viaService<MathSurfaceArtifactWire, MathSurfaceArtifactWire>(
+    "learning", `/api/learning/surfaces/artifacts/${encodeURIComponent(attemptId)}`,
+    (w) => w,
+    async () => ({ status: "error", error: { code: "SERVICE_UNCONFIGURED", message: "Ink artifacts need learning-svc", ref: "AIVO-B12-ARTIFACT-UNAVAILABLE" } }),
+    { contractErrors: true });
 
 // ---------- Scratch pad (durable learner work sessions) ----------
 // Canonical store is learning-svc /api/learning/scratch-pad/*; the BFF

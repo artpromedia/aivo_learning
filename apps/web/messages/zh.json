@@ -2505,7 +2505,8 @@
         "entry": "数学表达式输入",
         "hint": "点击答案所在的位置，或在下方输入。两种方式都可以。",
         "lineLabel": "从 0 到 1 的数轴",
-        "problem": "2/3 − 1/6 等于多少？"
+        "problem": "2/3 − 1/6 等于多少？",
+        "unavailable": "数学任务暂时不可用；在学习服务恢复之前不会评分。"
       },
       "pad": {
         "keep": "保存到我的笔记",
@@ -21032,7 +21033,8 @@
         "scratchOpenFailed": "无法打开草稿板。",
         "scratchSaved": "草稿作业已保存。",
         "openScratchPad": "打开草稿板",
-        "openingScratchPad": "正在打开草稿板…"
+        "openingScratchPad": "正在打开草稿板…",
+        "mathUnavailable": "数学任务暂时不可用。在学习服务恢复之前不会评分。"
       },
       "teacherCalendar": {
         "title": "日历",
