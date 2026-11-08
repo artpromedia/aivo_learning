@@ -40,6 +40,7 @@
  */
 import { sealAuthoredPack } from "../digest.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
+import { PREK_ORIENTATION_TAG } from "./prek-shared.js";
 
 const subitize = "aivo.math.prek.subitize-to-three";
 const oneEach = "aivo.math.prek.give-one-each";
@@ -179,6 +180,7 @@ const draft: Omit<ContentPack, "review"> = {
     play({
       id: "math-prek-orient", title: "Welcome to the toy picnic",
       skillId: subitize, type: "narration", phase: "instruction", difficulty: "intro",
+      tags: [PREK_ORIENTATION_TAG, "context:toy-picnic"],
       assetRefs: ["picnic-set"],
       prompt: "Bear, Rabbit and Duck are having a picnic. We will look at dot cards, give out cups and count snacks. Adult: this first lesson only checks what the child already shows in play. Watch for three things today: does the child show a small amount without counting, give one cup to each animal, and touch things one at a time while counting? Record what you see as independent, prompted, partner-assisted or not observed. Not observed is a fact about today, not about the child.",
     }, [
