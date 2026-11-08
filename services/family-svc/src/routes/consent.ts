@@ -57,13 +57,27 @@ function rowView(r: typeof consentRecords.$inferSelect) {
 export async function registerConsentRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
 
+  // `learnerId` is the child's users.id (what `child_id` references); a
+  // learners.id resolves to the same learner.
+  const findLearner = async (learnerId: string) => {
+    const [learner] = await db
+      .select({ id: learners.id, userId: learners.userId, tenantId: learners.tenantId })
+      .from(learners)
+      .where(or(eq(learners.userId, learnerId), eq(learners.id, learnerId)))
+      .limit(1);
+    return learner;
+  };
+
   app.get("/api/family/consent", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId } = (request.query as { learnerId?: string }) || {};
-    const where = learnerId
-      ? and(eq(consentRecords.parentId, claims.sub), eq(consentRecords.childId, learnerId))
-      : eq(consentRecords.parentId, claims.sub);
+    let where = eq(consentRecords.parentId, claims.sub);
+    if (learnerId) {
+      if (!isUuid(learnerId)) return [];
+      const learner = await findLearner(learnerId);
+      where = and(where, eq(consentRecords.childId, learner?.userId ?? learnerId))!;
+    }
     const rows = await db
       .select()
       .from(consentRecords)
@@ -91,11 +105,7 @@ export async function registerConsentRoutes(app: FastifyInstance) {
       if (!isUuid(body.learnerId)) {
         return reply.code(400).send({ error: "learnerId must be a UUID" });
       }
-      const [learner] = await db
-        .select({ id: learners.id, userId: learners.userId, tenantId: learners.tenantId })
-        .from(learners)
-        .where(or(eq(learners.userId, body.learnerId), eq(learners.id, body.learnerId)))
-        .limit(1);
+      const learner = await findLearner(body.learnerId);
       const sameTenant = !learner || !isUuid(claims.tenantId) || learner.tenantId === claims.tenantId;
       if (
         !learner ||

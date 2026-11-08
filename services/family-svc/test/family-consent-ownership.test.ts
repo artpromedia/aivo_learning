@@ -142,6 +142,16 @@ test("the owning parent can grant and revoke consent for their child", { skip: S
   assert.equal(granted.statusCode, 200);
   assert.equal(granted.json().learnerId, fam.kidUserId);
 
+  for (const learnerId of [fam.learnerId, fam.kidUserId]) {
+    const read = await app.inject({
+      method: "GET",
+      url: `/api/family/consent?learnerId=${learnerId}`,
+      headers: { authorization: `Bearer ${token}` },
+    });
+    assert.equal(read.statusCode, 200);
+    assert.deepEqual(read.json().map((r: any) => r.id), [granted.json().id]);
+  }
+
   const regrant = await post(app, token, { learnerId: fam.kidUserId, consentType: "COPPA_PARENTAL", granted: true });
   assert.equal(regrant.statusCode, 200);
   let rows = await rowsForChild(db, fam.kidUserId);
