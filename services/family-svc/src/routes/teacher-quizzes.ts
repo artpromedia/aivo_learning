@@ -125,6 +125,30 @@ const submissionReviewSchema = {
   response: { 200: reviewObjectResponse, 400: reviewObjectResponse, 401: reviewObjectResponse, 403: reviewObjectResponse, 404: reviewObjectResponse, 409: reviewObjectResponse, 412: reviewObjectResponse, 428: reviewObjectResponse },
 } as const;
 
+const quizIdParams = { type: "object", required: ["id"], properties: { id: { type: "string", format: "uuid" } }, additionalProperties: false } as const;
+const quizQuestionParams = { type: "object", required: ["quizId", "id"], properties: { quizId: { type: "string", format: "uuid" }, id: { type: "string", format: "uuid" } }, additionalProperties: false } as const;
+const quizOnlyParams = { type: "object", required: ["quizId"], properties: { quizId: { type: "string", format: "uuid" } }, additionalProperties: false } as const;
+const builderResponses = { 200: reviewObjectResponse, 201: reviewObjectResponse, 400: reviewObjectResponse, 401: reviewObjectResponse, 403: reviewObjectResponse, 404: reviewObjectResponse, 409: reviewObjectResponse, 412: reviewObjectResponse } as const;
+const questionBodySchema = {
+  type: "object", additionalProperties: true,
+  properties: {
+    type: { type: "string", enum: ["multiple_choice", "true_false", "short_answer"] },
+    prompt: { type: "string", maxLength: 4000 },
+    options: { type: "array", items: { type: "string" }, maxItems: 50 },
+    correctAnswer: { type: "string" },
+    points: { type: "number" },
+    sortOrder: { type: "integer", minimum: 0 },
+  },
+} as const;
+const createQuestionSchema = { tags: ["Family"], operationId: "createTeacherQuizQuestion", summary: "Author a question (B15)", params: quizIdParams, body: questionBodySchema, response: builderResponses } as const;
+const patchQuestionSchema = { tags: ["Family"], operationId: "updateTeacherQuizQuestion", summary: "Edit an authored question; immutable once it has responses (B15)", params: quizQuestionParams, body: questionBodySchema, response: builderResponses } as const;
+const reorderQuestionsSchema = { tags: ["Family"], operationId: "reorderTeacherQuizQuestions", summary: "Reorder questions with a complete unique permutation (B15)", params: quizOnlyParams, body: { type: "object", required: ["order"], additionalProperties: false, properties: { order: { type: "array", items: { type: "string", format: "uuid" }, maxItems: 500 } } }, response: builderResponses } as const;
+const duplicateQuestionSchema = { tags: ["Family"], operationId: "duplicateTeacherQuizQuestion", summary: "Duplicate a question after its source (B15)", params: quizQuestionParams, response: builderResponses } as const;
+const deleteQuestionSchema = { tags: ["Family"], operationId: "deleteTeacherQuizQuestion", summary: "Delete a question that has no recorded responses (B15)", params: quizQuestionParams, response: builderResponses } as const;
+const takeQuizSchema = { tags: ["Family"], operationId: "getQuizForTaking", summary: "Learner-safe quiz view for an assigned learner (B01)", params: quizIdParams, querystring: { type: "object", additionalProperties: true, properties: { learnerId: { type: "string" } } }, response: builderResponses } as const;
+const ownSubmissionSchema = { tags: ["Family"], operationId: "getOwnQuizSubmission", summary: "The acting learner's own submission (B01)", params: { type: "object", required: ["id", "submissionId"], properties: { id: { type: "string", format: "uuid" }, submissionId: { type: "string", format: "uuid" } }, additionalProperties: false }, querystring: { type: "object", additionalProperties: true, properties: { learnerId: { type: "string" } } }, response: builderResponses } as const;
+const submitQuizSchema = { tags: ["Family"], operationId: "submitQuiz", summary: "Submit a quiz for the authenticated learner (B01/B02)", params: quizIdParams, body: { type: "object", additionalProperties: true, properties: { learnerId: { type: "string" }, quizVersion: { type: "string" }, answers: { type: "array", maxItems: 1000, items: { type: "object", additionalProperties: true } } } }, response: builderResponses } as const;
+
 /** Teacher-authored quizzes + learner submission with server-side auto-grading. */
 export async function registerTeacherQuizRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
@@ -374,7 +398,7 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     return true;
   };
 
-  app.post("/api/family/teacher/quizzes/:id/questions", async (request, reply) => {
+  app.post("/api/family/teacher/quizzes/:id/questions", { schema: createQuestionSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     if (!teacherGate(claims, reply)) return;
@@ -401,7 +425,7 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     return reply.code(outcome.status).send(outcome.body);
   });
 
-  app.patch("/api/family/teacher/quizzes/:quizId/questions/:id", async (request, reply) => {
+  app.patch("/api/family/teacher/quizzes/:quizId/questions/:id", { schema: patchQuestionSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     if (!teacherGate(claims, reply)) return;
@@ -432,7 +456,7 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     return reply.code(outcome.status).send(outcome.body);
   });
 
-  app.post("/api/family/teacher/quizzes/:quizId/questions/reorder", async (request, reply) => {
+  app.post("/api/family/teacher/quizzes/:quizId/questions/reorder", { schema: reorderQuestionsSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     if (!teacherGate(claims, reply)) return;
@@ -464,7 +488,7 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     return reply.code(outcome.status).send(outcome.body);
   });
 
-  app.post("/api/family/teacher/quizzes/:quizId/questions/:id/duplicate", async (request, reply) => {
+  app.post("/api/family/teacher/quizzes/:quizId/questions/:id/duplicate", { schema: duplicateQuestionSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     if (!teacherGate(claims, reply)) return;
@@ -504,7 +528,7 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     return reply.code(outcome.status).send(outcome.body);
   });
 
-  app.delete("/api/family/teacher/quizzes/:quizId/questions/:id", async (request, reply) => {
+  app.delete("/api/family/teacher/quizzes/:quizId/questions/:id", { schema: deleteQuestionSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     if (!teacherGate(claims, reply)) return;
@@ -869,7 +893,7 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     };
   }
 
-  app.get("/api/family/quizzes/:id", async (request, reply) => {
+  app.get("/api/family/quizzes/:id", { schema: takeQuizSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { id } = request.params as { id: string };
@@ -886,7 +910,7 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
    * bound to the same actor/assignment rule as taking the quiz; the answer
    * key is never part of the payload.
    */
-  app.get("/api/family/quizzes/:id/submissions/:submissionId", async (request, reply) => {
+  app.get("/api/family/quizzes/:id/submissions/:submissionId", { schema: ownSubmissionSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { id, submissionId } = request.params as { id: string; submissionId: string };
@@ -956,7 +980,7 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     return { ok: true, answers };
   }
 
-  app.post("/api/family/quizzes/:id/submit", async (request, reply) => {
+  app.post("/api/family/quizzes/:id/submit", { schema: submitQuizSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { id } = request.params as { id: string };

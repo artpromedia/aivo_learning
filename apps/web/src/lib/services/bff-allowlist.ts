@@ -314,6 +314,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/family/planning-assistant/availability" },
     { method: "GET", pattern: "/api/family/quizzes/:param" },
     { method: "POST", pattern: "/api/family/quizzes/:param/submit" },
+    // B01: the learner's (or linked adult's) own submission read, bound to the same actor/assignment rule as taking the quiz.
+    { method: "GET", pattern: "/api/family/quizzes/:param/submissions/:param" },
     { method: "GET", pattern: "/api/family/recommendations/:param" },
     { method: "POST", pattern: "/api/family/recommendations/:param/:param/respond" },
     { method: "GET", pattern: "/api/family/task-requests" },
@@ -343,6 +345,10 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/family/teacher/quizzes/:param/impact" },
     { method: "POST", pattern: "/api/family/teacher/quizzes/:param/questions" },
     { method: "DELETE", pattern: "/api/family/teacher/quizzes/:param/questions/:param" },
+    // B15: the complete question builder — edit, reorder, duplicate (author + tenant scoped, If-Match guarded).
+    { method: "PATCH", pattern: "/api/family/teacher/quizzes/:param/questions/:param" },
+    { method: "POST", pattern: "/api/family/teacher/quizzes/:param/questions/reorder" },
+    { method: "POST", pattern: "/api/family/teacher/quizzes/:param/questions/:param/duplicate" },
     { method: "GET", pattern: "/api/family/teacher/quizzes/:param/results" },
     // Dashboard task exact-submission review; upstream reauthorizes author, tenant and learner.
     { method: "GET", pattern: "/api/family/teacher/quizzes/:param/submissions/:param" },
