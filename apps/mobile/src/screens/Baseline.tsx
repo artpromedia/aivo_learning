@@ -256,9 +256,10 @@ export function Baseline({
   // The prompt is never spoken for it; the learner is told why instead.
   const readAloudBlocked = isDecodingConstruct(item);
   const canReadAloud = readAloud !== "off" && !readAloudBlocked && Boolean(item?.prompt);
+  // Held while a break is offered; the prompt is spoken when the learner resumes.
   React.useEffect(() => {
-    if (readAloud === "always" && !isDecodingConstruct(item) && item?.prompt) speak(item.prompt);
-  }, [item, readAloud]);
+    if (readAloud === "always" && !showBreak && !isDecodingConstruct(item) && item?.prompt) speak(item.prompt);
+  }, [item, readAloud, showBreak]);
   const pick = async (choiceId: string) => {
     if (busy || !item || !sessionId) return;
     setBusy(true);

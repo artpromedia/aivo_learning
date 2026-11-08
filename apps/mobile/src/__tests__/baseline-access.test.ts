@@ -8,7 +8,7 @@ const src = readFileSync(join(import.meta.dirname, "../screens/Baseline.tsx"), "
 const en = JSON.parse(readFileSync(join(import.meta.dirname, "../../../web/messages/en.json"), "utf8")).mobile.pages.baseline;
 
 test("read-aloud is wired to the item prompt: auto for 'always', on request otherwise, never for 'off'", () => {
-  assert.match(src, /if \(readAloud === "always" && !isDecodingConstruct\(item\) && item\?\.prompt\) speak\(item\.prompt\)/);
+  assert.match(src, /if \(readAloud === "always" && !showBreak && !isDecodingConstruct\(item\) && item\?\.prompt\) speak\(item\.prompt\)/);
   assert.match(src, /const canReadAloud = readAloud !== "off" && !readAloudBlocked/);
   assert.match(src, /testID="baseline-read-aloud"/);
 });
