@@ -184,7 +184,7 @@
    "excludedApproved": false,
    "excludedProposed": false,
    "complete": false,
-   "depthClassification": "mapping_only",
+   "depthClassification": "loop_bound",
    "layers": {
     "catalogue": {
      "complete": true
@@ -203,27 +203,48 @@
      "reason": "missing items: aivo.social-studies.prek.choose-and-give-up#0:easier, aivo.social-studies.prek.choose-and-give-up#0:on_level, aivo.social-studies.prek.choose-and-give-up#0:harder"
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "social-studies-prek-fall-2026",
+       "skillId": "aivo.social-studies.prek.choose-and-give-up",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": false,
      "reason": "aivo.social-studies.prek.choose-and-give-up: graph k12w5-prek-social-studies is draft (not servable)"
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "social-studies-prek-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -300,7 +321,7 @@
    "excludedApproved": false,
    "excludedProposed": false,
    "complete": false,
-   "depthClassification": "mapping_only",
+   "depthClassification": "loop_bound",
    "layers": {
     "catalogue": {
      "complete": true
@@ -319,27 +340,48 @@
      "reason": "missing items: aivo.social-studies.prek.token-for-item#0:easier, aivo.social-studies.prek.token-for-item#0:on_level, aivo.social-studies.prek.token-for-item#0:harder"
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "social-studies-prek-fall-2026",
+       "skillId": "aivo.social-studies.prek.token-for-item",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": false,
      "reason": "aivo.social-studies.prek.token-for-item: graph k12w5-prek-social-studies is draft (not servable)"
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "social-studies-prek-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -532,7 +574,7 @@
    "excludedApproved": false,
    "excludedProposed": false,
    "complete": false,
-   "depthClassification": "mapping_only",
+   "depthClassification": "loop_bound",
    "layers": {
     "catalogue": {
      "complete": true
@@ -551,27 +593,48 @@
      "reason": "missing items: aivo.social-studies.prek.order-daily-photos#0:easier, aivo.social-studies.prek.order-daily-photos#0:on_level, aivo.social-studies.prek.order-daily-photos#0:harder"
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "social-studies-prek-fall-2026",
+       "skillId": "aivo.social-studies.prek.order-daily-photos",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": false,
      "reason": "aivo.social-studies.prek.order-daily-photos: graph k12w5-prek-social-studies is draft (not servable)"
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "social-studies-prek-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,

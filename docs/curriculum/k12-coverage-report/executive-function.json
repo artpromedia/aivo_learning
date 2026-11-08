@@ -184,7 +184,7 @@
    "excludedApproved": false,
    "excludedProposed": false,
    "complete": false,
-   "depthClassification": "mapping_only",
+   "depthClassification": "loop_bound",
    "layers": {
     "catalogue": {
      "complete": true
@@ -203,27 +203,49 @@
      "reason": "missing items: aivo.executive-function.prek.sort-two-bins#0:easier, aivo.executive-function.prek.sort-two-bins#0:on_level, aivo.executive-function.prek.sort-two-bins#0:harder"
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "executive-function-prek-fall-2026",
+       "skillId": "aivo.executive-function.prek.sort-two-bins",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": false,
      "reason": "aivo.executive-function.prek.sort-two-bins: graph k12w5-prek-executive-function is draft (not servable)"
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "executive-function-prek-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -706,7 +728,7 @@
    "excludedApproved": false,
    "excludedProposed": false,
    "complete": false,
-   "depthClassification": "mapping_only",
+   "depthClassification": "loop_bound",
    "layers": {
     "catalogue": {
      "complete": true
@@ -725,27 +747,49 @@
      "reason": "missing items: aivo.executive-function.prek.find-hidden-object#0:easier, aivo.executive-function.prek.find-hidden-object#0:on_level, aivo.executive-function.prek.find-hidden-object#0:harder"
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "executive-function-prek-fall-2026",
+       "skillId": "aivo.executive-function.prek.find-hidden-object",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": false,
      "reason": "aivo.executive-function.prek.find-hidden-object: graph k12w5-prek-executive-function is draft (not servable)"
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "executive-function-prek-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -764,7 +808,7 @@
    "excludedApproved": false,
    "excludedProposed": false,
    "complete": false,
-   "depthClassification": "mapping_only",
+   "depthClassification": "loop_bound",
    "layers": {
     "catalogue": {
      "complete": true
@@ -783,27 +827,49 @@
      "reason": "missing items: aivo.executive-function.prek.follow-one-step#0:easier, aivo.executive-function.prek.follow-one-step#0:on_level, aivo.executive-function.prek.follow-one-step#0:harder"
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "executive-function-prek-fall-2026",
+       "skillId": "aivo.executive-function.prek.follow-one-step",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": false,
      "reason": "aivo.executive-function.prek.follow-one-step: graph k12w5-prek-executive-function is draft (not servable)"
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "executive-function-prek-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,

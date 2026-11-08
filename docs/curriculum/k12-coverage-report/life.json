@@ -242,7 +242,7 @@
    "excludedApproved": false,
    "excludedProposed": false,
    "complete": false,
-   "depthClassification": "mapping_only",
+   "depthClassification": "loop_bound",
    "layers": {
     "catalogue": {
      "complete": true
@@ -261,27 +261,49 @@
      "reason": "missing items: aivo.life.prek.first-then-board#0:easier, aivo.life.prek.first-then-board#0:on_level, aivo.life.prek.first-then-board#0:harder"
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "life-skills-prek-fall-2026",
+       "skillId": "aivo.life.prek.first-then-board",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": false,
      "reason": "aivo.life.prek.first-then-board: graph k12w5-prek-life is draft (not servable)"
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "life-skills-prek-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -590,7 +612,7 @@
    "excludedApproved": false,
    "excludedProposed": false,
    "complete": false,
-   "depthClassification": "mapping_only",
+   "depthClassification": "loop_bound",
    "layers": {
     "catalogue": {
      "complete": true
@@ -609,27 +631,49 @@
      "reason": "missing items: aivo.life.prek.choose-between-two#0:easier, aivo.life.prek.choose-between-two#0:on_level, aivo.life.prek.choose-between-two#0:harder"
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "life-skills-prek-fall-2026",
+       "skillId": "aivo.life.prek.choose-between-two",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": false,
      "reason": "aivo.life.prek.choose-between-two: graph k12w5-prek-life is draft (not servable)"
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "life-skills-prek-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -648,7 +692,7 @@
    "excludedApproved": false,
    "excludedProposed": false,
    "complete": false,
-   "depthClassification": "mapping_only",
+   "depthClassification": "loop_bound",
    "layers": {
     "catalogue": {
      "complete": true
@@ -667,27 +711,49 @@
      "reason": "missing items: aivo.life.prek.request-preferred-item#0:easier, aivo.life.prek.request-preferred-item#0:on_level, aivo.life.prek.request-preferred-item#0:harder"
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "life-skills-prek-fall-2026",
+       "skillId": "aivo.life.prek.request-preferred-item",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": false,
      "reason": "aivo.life.prek.request-preferred-item: graph k12w5-prek-life is draft (not servable)"
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "life-skills-prek-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,

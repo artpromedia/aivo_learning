@@ -164,7 +164,35 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 7
+      }
      }
     ]
    },
@@ -245,7 +273,37 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "drag_drop",
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 7
+      }
      }
     ]
    },
@@ -517,7 +575,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "drag_drop",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },

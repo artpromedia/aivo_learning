@@ -13,17 +13,17 @@ Item coverage uses the v3 reviewed bank (reviewer owner-attested:2026-11-06), us
 | catalogue | 4452 | declared universe entry with a descriptor |
 | skill | 4428 | catalogue skill references the entry with sub-domain, descriptions, evidence statements |
 | prerequisites | 4428 | every covering skill declares prerequisites or an entry point |
-| instruction | 130 | authored template binds the skill (template) and/or a runtime-bound reviewed pack composes a planner loop (pack_bound); PreK only through PRE_K packs |
+| instruction | 169 | authored template binds the skill (template) and/or a runtime-bound reviewed pack composes a planner loop (pack_bound); PreK only through PRE_K packs |
 | items | 4222 | every evidence statement has easier / on-level / harder items |
-| renderer | 130 | crediting instruction declares a response/access mode |
-| scoring | 129 | crediting instruction carries a key or rubric for its scored work |
+| renderer | 169 | crediting instruction declares a response/access mode |
+| scoring | 168 | crediting instruction carries a key or rubric for its scored work |
 | reviewed | 4222 | graph servable (non-draft), reviewed item bank, review-attested packs |
-| runtime | 129 | runtime-eligible at the exact grade (real grade guard / real resolver, drafts denied) |
+| runtime | 168 | runtime-eligible at the exact grade (real grade guard / real resolver, drafts denied) |
 | quality | 4452 | quality verdict passes (placeholders, clones, keys) |
 
-Instruction binding: template 15 · pack_bound 107 · template_and_pack 8 · none 4322. PreK entries served only through K-group content (not credited): 0.
+Instruction binding: template 15 · pack_bound 146 · template_and_pack 8 · none 4283. PreK entries served only through K-group content (not credited): 0.
 
-Reconciliation with the K12-5 objective-depth ledger (same entries, its own unit — never interchanged): complete 112, loop_bound 3, partial_loop 170, mapping_only 4143, full_gap 0.
+Reconciliation with the K12-5 objective-depth ledger (same entries, its own unit — never interchanged): complete 112, loop_bound 42, partial_loop 170, mapping_only 4104, full_gap 0.
 
 ## Incomplete entries
 
@@ -4424,21 +4424,21 @@ Reconciliation with the K12-5 objective-depth ledger (same entries, its own unit
 
 | subject | complete | of | approved exclusions | catalogue | skill | prerequisites | instruction | items | renderer | scoring | reviewed | runtime | quality | template / pack_bound / both |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| art | 0 | 235 | 0 | 235 | 235 | 235 | 0 | 223 | 0 | 0 | 223 | 0 | 235 | 0 / 0 / 0 |
-| coding | 9 | 132 | 0 | 132 | 132 | 132 | 9 | 120 | 9 | 9 | 120 | 9 | 132 | 1 / 6 / 2 |
-| engineering | 9 | 116 | 0 | 116 | 116 | 116 | 9 | 107 | 9 | 9 | 107 | 9 | 116 | 3 / 5 / 1 |
-| executive-function | 11 | 196 | 0 | 196 | 196 | 196 | 11 | 182 | 11 | 11 | 182 | 11 | 196 | 0 / 11 / 0 |
-| geography | 5 | 252 | 0 | 252 | 252 | 252 | 5 | 234 | 5 | 5 | 234 | 5 | 252 | 0 / 5 / 0 |
-| life | 3 | 316 | 0 | 316 | 292 | 292 | 3 | 279 | 3 | 3 | 279 | 3 | 316 | 0 / 3 / 0 |
+| art | 0 | 235 | 0 | 235 | 235 | 235 | 3 | 223 | 3 | 3 | 223 | 3 | 235 | 0 / 3 / 0 |
+| coding | 9 | 132 | 0 | 132 | 132 | 132 | 12 | 120 | 12 | 12 | 120 | 12 | 132 | 1 / 9 / 2 |
+| engineering | 9 | 116 | 0 | 116 | 116 | 116 | 12 | 107 | 12 | 12 | 107 | 12 | 116 | 3 / 8 / 1 |
+| executive-function | 11 | 196 | 0 | 196 | 196 | 196 | 14 | 182 | 14 | 14 | 182 | 14 | 196 | 0 / 14 / 0 |
+| geography | 5 | 252 | 0 | 252 | 252 | 252 | 8 | 234 | 8 | 8 | 234 | 8 | 252 | 0 / 8 / 0 |
+| life | 3 | 316 | 0 | 316 | 292 | 292 | 6 | 279 | 6 | 6 | 279 | 6 | 316 | 0 / 6 / 0 |
 | math | 27 | 549 | 0 | 549 | 549 | 549 | 30 | 533 | 30 | 30 | 533 | 30 | 549 | 6 / 24 / 0 |
-| music | 7 | 234 | 0 | 234 | 234 | 234 | 7 | 222 | 7 | 7 | 222 | 7 | 234 | 0 / 7 / 0 |
-| physical-education | 5 | 208 | 0 | 208 | 208 | 208 | 5 | 199 | 5 | 5 | 199 | 5 | 208 | 0 / 5 / 0 |
-| reading | 15 | 397 | 0 | 397 | 397 | 397 | 16 | 382 | 16 | 15 | 382 | 15 | 397 | 1 / 14 / 1 |
-| science | 12 | 257 | 0 | 257 | 257 | 257 | 12 | 244 | 12 | 12 | 244 | 12 | 257 | 1 / 8 / 3 |
-| social | 6 | 210 | 0 | 210 | 210 | 210 | 6 | 195 | 6 | 6 | 195 | 6 | 210 | 2 / 3 / 1 |
-| social-studies | 3 | 483 | 0 | 483 | 483 | 483 | 3 | 470 | 3 | 3 | 470 | 3 | 483 | 1 / 2 / 0 |
+| music | 7 | 234 | 0 | 234 | 234 | 234 | 10 | 222 | 10 | 10 | 222 | 10 | 234 | 0 / 10 / 0 |
+| physical-education | 5 | 208 | 0 | 208 | 208 | 208 | 8 | 199 | 8 | 8 | 199 | 8 | 208 | 0 / 8 / 0 |
+| reading | 15 | 397 | 0 | 397 | 397 | 397 | 19 | 382 | 19 | 18 | 382 | 18 | 397 | 1 / 17 / 1 |
+| science | 12 | 257 | 0 | 257 | 257 | 257 | 15 | 244 | 15 | 15 | 244 | 15 | 257 | 1 / 11 / 3 |
+| social | 6 | 210 | 0 | 210 | 210 | 210 | 9 | 195 | 9 | 9 | 195 | 9 | 210 | 2 / 6 / 1 |
+| social-studies | 3 | 483 | 0 | 483 | 483 | 483 | 6 | 470 | 6 | 6 | 470 | 6 | 483 | 1 / 5 / 0 |
 | speech | 0 | 250 | 0 | 250 | 250 | 250 | 0 | 229 | 0 | 0 | 229 | 0 | 250 | 0 / 0 / 0 |
-| world-languages | 3 | 209 | 0 | 209 | 209 | 209 | 3 | 202 | 3 | 3 | 202 | 3 | 209 | 0 / 3 / 0 |
+| world-languages | 3 | 209 | 0 | 209 | 209 | 209 | 6 | 202 | 6 | 6 | 202 | 6 | 209 | 0 / 6 / 0 |
 | writing | 11 | 408 | 0 | 408 | 408 | 408 | 11 | 401 | 11 | 11 | 401 | 11 | 408 | 0 / 11 / 0 |
 
 ## Per subject × exact grade
@@ -4460,7 +4460,7 @@ Every grade is its own row (PreK, K, 1..12; ADULT for life). No tutor roll-up: a
 | math | 9 | 6 | 192 | 192 | 192 | 192 | 6 | 192 | 6 | 6 | 192 | 6 | 192 | 0 / 6 / 0 / 186 |
 | math | 11 | 0 | 12 | 12 | 12 | 12 | 0 | 12 | 0 | 0 | 12 | 0 | 12 | 0 / 0 / 0 / 12 |
 | math | 12 | 0 | 12 | 12 | 12 | 12 | 0 | 12 | 0 | 0 | 12 | 0 | 12 | 0 / 0 / 0 / 12 |
-| reading | PreK | 0 | 15 | 15 | 15 | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 15 | 0 / 0 / 0 / 15 |
+| reading | PreK | 0 | 15 | 15 | 15 | 15 | 3 | 0 | 3 | 3 | 0 | 3 | 15 | 0 / 3 / 0 / 12 |
 | reading | K | 1 | 45 | 45 | 45 | 45 | 1 | 45 | 1 | 1 | 45 | 1 | 45 | 0 / 0 / 1 / 44 |
 | reading | 1 | 2 | 48 | 48 | 48 | 48 | 2 | 48 | 2 | 2 | 48 | 2 | 48 | 0 / 2 / 0 / 46 |
 | reading | 2 | 3 | 40 | 40 | 40 | 40 | 4 | 40 | 4 | 3 | 40 | 3 | 40 | 1 / 3 / 0 / 36 |
@@ -4484,7 +4484,7 @@ Every grade is its own row (PreK, K, 1..12; ADULT for life). No tutor roll-up: a
 | writing | 8 | 0 | 39 | 39 | 39 | 39 | 0 | 39 | 0 | 0 | 39 | 0 | 39 | 0 / 0 / 0 / 39 |
 | writing | 9 | 2 | 37 | 37 | 37 | 37 | 2 | 37 | 2 | 2 | 37 | 2 | 37 | 0 / 2 / 0 / 35 |
 | writing | 11 | 2 | 36 | 36 | 36 | 36 | 2 | 36 | 2 | 2 | 36 | 2 | 36 | 0 / 2 / 0 / 34 |
-| science | PreK | 0 | 13 | 13 | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 13 | 0 / 0 / 0 / 13 |
+| science | PreK | 0 | 13 | 13 | 13 | 13 | 3 | 0 | 3 | 3 | 0 | 3 | 13 | 0 / 3 / 0 / 10 |
 | science | K | 2 | 17 | 17 | 17 | 17 | 2 | 17 | 2 | 2 | 17 | 2 | 17 | 0 / 0 / 2 / 15 |
 | science | 1 | 0 | 13 | 13 | 13 | 13 | 0 | 13 | 0 | 0 | 13 | 0 | 13 | 0 / 0 / 0 / 13 |
 | science | 2 | 1 | 15 | 15 | 15 | 15 | 1 | 15 | 1 | 1 | 15 | 1 | 15 | 1 / 0 / 0 / 14 |
@@ -4495,7 +4495,7 @@ Every grade is its own row (PreK, K, 1..12; ADULT for life). No tutor roll-up: a
 | science | 7 | 0 | 4 | 4 | 4 | 4 | 0 | 4 | 0 | 0 | 4 | 0 | 4 | 0 / 0 / 0 / 4 |
 | science | 8 | 0 | 4 | 4 | 4 | 4 | 0 | 4 | 0 | 0 | 4 | 0 | 4 | 0 / 0 / 0 / 4 |
 | science | 9 | 4 | 71 | 71 | 71 | 71 | 4 | 71 | 4 | 4 | 71 | 4 | 71 | 0 / 4 / 0 / 67 |
-| social-studies | PreK | 0 | 13 | 13 | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 13 | 0 / 0 / 0 / 13 |
+| social-studies | PreK | 0 | 13 | 13 | 13 | 13 | 3 | 0 | 3 | 3 | 0 | 3 | 13 | 0 / 3 / 0 / 10 |
 | social-studies | K | 0 | 80 | 80 | 80 | 80 | 0 | 80 | 0 | 0 | 80 | 0 | 80 | 0 / 0 / 0 / 80 |
 | social-studies | 1 | 0 | 14 | 14 | 14 | 14 | 0 | 14 | 0 | 0 | 14 | 0 | 14 | 0 / 0 / 0 / 14 |
 | social-studies | 2 | 0 | 14 | 14 | 14 | 14 | 0 | 14 | 0 | 0 | 14 | 0 | 14 | 0 / 0 / 0 / 14 |
@@ -4509,7 +4509,7 @@ Every grade is its own row (PreK, K, 1..12; ADULT for life). No tutor roll-up: a
 | social-studies | 10 | 0 | 14 | 14 | 14 | 14 | 0 | 14 | 0 | 0 | 14 | 0 | 14 | 0 / 0 / 0 / 14 |
 | social-studies | 11 | 0 | 14 | 14 | 14 | 14 | 0 | 14 | 0 | 0 | 14 | 0 | 14 | 0 / 0 / 0 / 14 |
 | social-studies | 12 | 0 | 14 | 14 | 14 | 14 | 0 | 14 | 0 | 0 | 14 | 0 | 14 | 0 / 0 / 0 / 14 |
-| social | PreK | 0 | 15 | 15 | 15 | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 15 | 0 / 0 / 0 / 15 |
+| social | PreK | 0 | 15 | 15 | 15 | 15 | 3 | 0 | 3 | 3 | 0 | 3 | 15 | 0 / 3 / 0 / 12 |
 | social | K | 5 | 15 | 15 | 15 | 15 | 5 | 15 | 5 | 5 | 15 | 5 | 15 | 1 / 3 / 1 / 10 |
 | social | 1 | 1 | 15 | 15 | 15 | 15 | 1 | 15 | 1 | 1 | 15 | 1 | 15 | 1 / 0 / 0 / 14 |
 | social | 2 | 0 | 15 | 15 | 15 | 15 | 0 | 15 | 0 | 0 | 15 | 0 | 15 | 0 / 0 / 0 / 15 |
@@ -4523,7 +4523,7 @@ Every grade is its own row (PreK, K, 1..12; ADULT for life). No tutor roll-up: a
 | social | 10 | 0 | 15 | 15 | 15 | 15 | 0 | 15 | 0 | 0 | 15 | 0 | 15 | 0 / 0 / 0 / 15 |
 | social | 11 | 0 | 15 | 15 | 15 | 15 | 0 | 15 | 0 | 0 | 15 | 0 | 15 | 0 / 0 / 0 / 15 |
 | social | 12 | 0 | 15 | 15 | 15 | 15 | 0 | 15 | 0 | 0 | 15 | 0 | 15 | 0 / 0 / 0 / 15 |
-| coding | PreK | 0 | 12 | 12 | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 / 0 / 0 / 12 |
+| coding | PreK | 0 | 12 | 12 | 12 | 12 | 3 | 0 | 3 | 3 | 0 | 3 | 12 | 0 / 3 / 0 / 9 |
 | coding | K | 3 | 18 | 18 | 18 | 18 | 3 | 18 | 3 | 3 | 18 | 3 | 18 | 0 / 1 / 2 / 15 |
 | coding | 3 | 4 | 21 | 21 | 21 | 21 | 4 | 21 | 4 | 4 | 21 | 4 | 21 | 1 / 3 / 0 / 17 |
 | coding | 6 | 0 | 23 | 23 | 23 | 23 | 0 | 23 | 0 | 0 | 23 | 0 | 23 | 0 / 0 / 0 / 23 |
@@ -4543,7 +4543,7 @@ Every grade is its own row (PreK, K, 1..12; ADULT for life). No tutor roll-up: a
 | speech | 10 | 0 | 8 | 8 | 8 | 8 | 0 | 8 | 0 | 0 | 8 | 0 | 8 | 0 / 0 / 0 / 8 |
 | speech | 11 | 0 | 18 | 18 | 18 | 18 | 0 | 18 | 0 | 0 | 18 | 0 | 18 | 0 / 0 / 0 / 18 |
 | speech | 12 | 0 | 8 | 8 | 8 | 8 | 0 | 8 | 0 | 0 | 8 | 0 | 8 | 0 / 0 / 0 / 8 |
-| geography | PreK | 0 | 18 | 18 | 18 | 18 | 0 | 0 | 0 | 0 | 0 | 0 | 18 | 0 / 0 / 0 / 18 |
+| geography | PreK | 0 | 18 | 18 | 18 | 18 | 3 | 0 | 3 | 3 | 0 | 3 | 18 | 0 / 3 / 0 / 15 |
 | geography | K | 0 | 18 | 18 | 18 | 18 | 0 | 18 | 0 | 0 | 18 | 0 | 18 | 0 / 0 / 0 / 18 |
 | geography | 1 | 0 | 18 | 18 | 18 | 18 | 0 | 18 | 0 | 0 | 18 | 0 | 18 | 0 / 0 / 0 / 18 |
 | geography | 2 | 0 | 18 | 18 | 18 | 18 | 0 | 18 | 0 | 0 | 18 | 0 | 18 | 0 / 0 / 0 / 18 |
@@ -4557,7 +4557,7 @@ Every grade is its own row (PreK, K, 1..12; ADULT for life). No tutor roll-up: a
 | geography | 10 | 1 | 18 | 18 | 18 | 18 | 1 | 18 | 1 | 1 | 18 | 1 | 18 | 0 / 1 / 0 / 17 |
 | geography | 11 | 1 | 18 | 18 | 18 | 18 | 1 | 18 | 1 | 1 | 18 | 1 | 18 | 0 / 1 / 0 / 17 |
 | geography | 12 | 1 | 18 | 18 | 18 | 18 | 1 | 18 | 1 | 1 | 18 | 1 | 18 | 0 / 1 / 0 / 17 |
-| music | PreK | 0 | 12 | 12 | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 / 0 / 0 / 12 |
+| music | PreK | 0 | 12 | 12 | 12 | 12 | 3 | 0 | 3 | 3 | 0 | 3 | 12 | 0 / 3 / 0 / 9 |
 | music | K | 0 | 16 | 16 | 16 | 16 | 0 | 16 | 0 | 0 | 16 | 0 | 16 | 0 / 0 / 0 / 16 |
 | music | 1 | 0 | 17 | 17 | 17 | 17 | 0 | 17 | 0 | 0 | 17 | 0 | 17 | 0 / 0 / 0 / 17 |
 | music | 2 | 0 | 18 | 18 | 18 | 18 | 0 | 18 | 0 | 0 | 18 | 0 | 18 | 0 / 0 / 0 / 18 |
@@ -4571,7 +4571,7 @@ Every grade is its own row (PreK, K, 1..12; ADULT for life). No tutor roll-up: a
 | music | 10 | 1 | 14 | 14 | 14 | 14 | 1 | 14 | 1 | 1 | 14 | 1 | 14 | 0 / 1 / 0 / 13 |
 | music | 11 | 1 | 14 | 14 | 14 | 14 | 1 | 14 | 1 | 1 | 14 | 1 | 14 | 0 / 1 / 0 / 13 |
 | music | 12 | 1 | 14 | 14 | 14 | 14 | 1 | 14 | 1 | 1 | 14 | 1 | 14 | 0 / 1 / 0 / 13 |
-| physical-education | PreK | 0 | 9 | 9 | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 9 | 0 / 0 / 0 / 9 |
+| physical-education | PreK | 0 | 9 | 9 | 9 | 9 | 3 | 0 | 3 | 3 | 0 | 3 | 9 | 0 / 3 / 0 / 6 |
 | physical-education | K | 0 | 16 | 16 | 16 | 16 | 0 | 16 | 0 | 0 | 16 | 0 | 16 | 0 / 0 / 0 / 16 |
 | physical-education | 1 | 0 | 16 | 16 | 16 | 16 | 0 | 16 | 0 | 0 | 16 | 0 | 16 | 0 / 0 / 0 / 16 |
 | physical-education | 2 | 0 | 15 | 15 | 15 | 15 | 0 | 15 | 0 | 0 | 15 | 0 | 15 | 0 / 0 / 0 / 15 |
@@ -4585,7 +4585,7 @@ Every grade is its own row (PreK, K, 1..12; ADULT for life). No tutor roll-up: a
 | physical-education | 10 | 1 | 14 | 14 | 14 | 14 | 1 | 14 | 1 | 1 | 14 | 1 | 14 | 0 / 1 / 0 / 13 |
 | physical-education | 11 | 1 | 14 | 14 | 14 | 14 | 1 | 14 | 1 | 1 | 14 | 1 | 14 | 0 / 1 / 0 / 13 |
 | physical-education | 12 | 1 | 14 | 14 | 14 | 14 | 1 | 14 | 1 | 1 | 14 | 1 | 14 | 0 / 1 / 0 / 13 |
-| world-languages | PreK | 0 | 7 | 7 | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 0 / 0 / 0 / 7 |
+| world-languages | PreK | 0 | 7 | 7 | 7 | 7 | 3 | 0 | 3 | 3 | 0 | 3 | 7 | 0 / 3 / 0 / 4 |
 | world-languages | K | 0 | 10 | 10 | 10 | 10 | 0 | 10 | 0 | 0 | 10 | 0 | 10 | 0 / 0 / 0 / 10 |
 | world-languages | 1 | 0 | 16 | 16 | 16 | 16 | 0 | 16 | 0 | 0 | 16 | 0 | 16 | 0 / 0 / 0 / 16 |
 | world-languages | 2 | 0 | 16 | 16 | 16 | 16 | 0 | 16 | 0 | 0 | 16 | 0 | 16 | 0 / 0 / 0 / 16 |
@@ -4599,7 +4599,7 @@ Every grade is its own row (PreK, K, 1..12; ADULT for life). No tutor roll-up: a
 | world-languages | 10 | 0 | 16 | 16 | 16 | 16 | 0 | 16 | 0 | 0 | 16 | 0 | 16 | 0 / 0 / 0 / 16 |
 | world-languages | 11 | 0 | 16 | 16 | 16 | 16 | 0 | 16 | 0 | 0 | 16 | 0 | 16 | 0 / 0 / 0 / 16 |
 | world-languages | 12 | 0 | 16 | 16 | 16 | 16 | 0 | 16 | 0 | 0 | 16 | 0 | 16 | 0 / 0 / 0 / 16 |
-| engineering | PreK | 0 | 9 | 9 | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 9 | 0 / 0 / 0 / 9 |
+| engineering | PreK | 0 | 9 | 9 | 9 | 9 | 3 | 0 | 3 | 3 | 0 | 3 | 9 | 0 / 3 / 0 / 6 |
 | engineering | K | 3 | 6 | 6 | 6 | 6 | 3 | 6 | 3 | 3 | 6 | 3 | 6 | 1 / 1 / 1 / 3 |
 | engineering | 1 | 0 | 6 | 6 | 6 | 6 | 0 | 6 | 0 | 0 | 6 | 0 | 6 | 0 / 0 / 0 / 6 |
 | engineering | 2 | 0 | 6 | 6 | 6 | 6 | 0 | 6 | 0 | 0 | 6 | 0 | 6 | 0 / 0 / 0 / 6 |
@@ -4613,7 +4613,7 @@ Every grade is its own row (PreK, K, 1..12; ADULT for life). No tutor roll-up: a
 | engineering | 10 | 0 | 6 | 6 | 6 | 6 | 0 | 6 | 0 | 0 | 6 | 0 | 6 | 0 / 0 / 0 / 6 |
 | engineering | 11 | 0 | 6 | 6 | 6 | 6 | 0 | 6 | 0 | 0 | 6 | 0 | 6 | 0 / 0 / 0 / 6 |
 | engineering | 12 | 0 | 6 | 6 | 6 | 6 | 0 | 6 | 0 | 0 | 6 | 0 | 6 | 0 / 0 / 0 / 6 |
-| executive-function | PreK | 0 | 14 | 14 | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 14 | 0 / 0 / 0 / 14 |
+| executive-function | PreK | 0 | 14 | 14 | 14 | 14 | 3 | 0 | 3 | 3 | 0 | 3 | 14 | 0 / 3 / 0 / 11 |
 | executive-function | K | 0 | 14 | 14 | 14 | 14 | 0 | 14 | 0 | 0 | 14 | 0 | 14 | 0 / 0 / 0 / 14 |
 | executive-function | 1 | 0 | 14 | 14 | 14 | 14 | 0 | 14 | 0 | 0 | 14 | 0 | 14 | 0 / 0 / 0 / 14 |
 | executive-function | 2 | 0 | 14 | 14 | 14 | 14 | 0 | 14 | 0 | 0 | 14 | 0 | 14 | 0 / 0 / 0 / 14 |
@@ -4627,7 +4627,7 @@ Every grade is its own row (PreK, K, 1..12; ADULT for life). No tutor roll-up: a
 | executive-function | 10 | 1 | 14 | 14 | 14 | 14 | 1 | 14 | 1 | 1 | 14 | 1 | 14 | 0 / 1 / 0 / 13 |
 | executive-function | 11 | 1 | 14 | 14 | 14 | 14 | 1 | 14 | 1 | 1 | 14 | 1 | 14 | 0 / 1 / 0 / 13 |
 | executive-function | 12 | 1 | 14 | 14 | 14 | 14 | 1 | 14 | 1 | 1 | 14 | 1 | 14 | 0 / 1 / 0 / 13 |
-| life | PreK | 0 | 13 | 13 | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 13 | 0 / 0 / 0 / 13 |
+| life | PreK | 0 | 13 | 13 | 13 | 13 | 3 | 0 | 3 | 3 | 0 | 3 | 13 | 0 / 3 / 0 / 10 |
 | life | K | 0 | 19 | 19 | 19 | 19 | 0 | 19 | 0 | 0 | 19 | 0 | 19 | 0 / 0 / 0 / 19 |
 | life | 1 | 0 | 21 | 21 | 21 | 21 | 0 | 21 | 0 | 0 | 21 | 0 | 21 | 0 / 0 / 0 / 21 |
 | life | 2 | 0 | 21 | 21 | 21 | 21 | 0 | 21 | 0 | 0 | 21 | 0 | 21 | 0 / 0 / 0 / 21 |
@@ -4642,7 +4642,7 @@ Every grade is its own row (PreK, K, 1..12; ADULT for life). No tutor roll-up: a
 | life | 11 | 0 | 25 | 25 | 25 | 25 | 0 | 25 | 0 | 0 | 25 | 0 | 25 | 0 / 0 / 0 / 25 |
 | life | 12 | 0 | 25 | 25 | 25 | 25 | 0 | 25 | 0 | 0 | 25 | 0 | 25 | 0 / 0 / 0 / 25 |
 | life | ADULT | 0 | 24 | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 24 | 0 / 0 / 0 / 24 |
-| art | PreK | 0 | 12 | 12 | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 / 0 / 0 / 12 |
+| art | PreK | 0 | 12 | 12 | 12 | 12 | 3 | 0 | 3 | 3 | 0 | 3 | 12 | 0 / 3 / 0 / 9 |
 | art | K | 0 | 14 | 14 | 14 | 14 | 0 | 14 | 0 | 0 | 14 | 0 | 14 | 0 / 0 / 0 / 14 |
 | art | 1 | 0 | 16 | 16 | 16 | 16 | 0 | 16 | 0 | 0 | 16 | 0 | 16 | 0 / 0 / 0 / 16 |
 | art | 2 | 0 | 17 | 17 | 17 | 17 | 0 | 17 | 0 | 0 | 17 | 0 | 17 | 0 / 0 / 0 / 17 |
@@ -4677,8 +4677,8 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 | math | 12 | nova | 1 | math-9-12-fall-2026 |
 | math | PreK | nova | 2 | math-prek-fall-2026*, math-k-fall-2026, math-1-fall-2026, math-2-fall-2026, nova-math-k-starter |
 | math | K | nova | 2 | math-k-fall-2026*, math-prek-fall-2026, math-1-fall-2026, math-2-fall-2026, nova-math-k-starter* |
-| reading | 1 | sage | 2 | ela-1-fall-2026*, ela-k-fall-2026, ela-2-fall-2026, writing-k-fall-2026, sage-ela-k-starter |
-| reading | 2 | sage | 2 | ela-2-fall-2026*, ela-k-fall-2026, ela-1-fall-2026, writing-k-fall-2026, sage-ela-k-starter |
+| reading | 1 | sage | 2 | ela-1-fall-2026*, ela-prek-fall-2026, ela-k-fall-2026, ela-2-fall-2026, writing-k-fall-2026, sage-ela-k-starter |
+| reading | 2 | sage | 2 | ela-2-fall-2026*, ela-prek-fall-2026, ela-k-fall-2026, ela-1-fall-2026, writing-k-fall-2026, sage-ela-k-starter |
 | reading | 3 | sage | 2 | ela-3-5-fall-2026*, writing-3-5-fall-2026* |
 | reading | 4 | sage | 2 | ela-3-5-fall-2026, writing-3-5-fall-2026 |
 | reading | 5 | sage | 2 | ela-3-5-fall-2026, writing-3-5-fall-2026 |
@@ -4689,10 +4689,10 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 | reading | 10 | sage | 0 | ela-9-12-fall-2026, writing-9-12-fall-2026 |
 | reading | 11 | sage | 0 | ela-9-12-fall-2026, writing-9-12-fall-2026 |
 | reading | 12 | sage | 0 | ela-9-12-fall-2026, writing-9-12-fall-2026 |
-| reading | PreK | sage | 2 | ela-k-fall-2026, ela-1-fall-2026, ela-2-fall-2026, writing-k-fall-2026, sage-ela-k-starter |
-| reading | K | sage | 2 | ela-k-fall-2026*, writing-k-fall-2026*, ela-1-fall-2026, ela-2-fall-2026, sage-ela-k-starter* |
-| writing | 1 | sage | 2 | ela-1-fall-2026*, ela-k-fall-2026, ela-2-fall-2026, writing-k-fall-2026, sage-ela-k-starter |
-| writing | 2 | sage | 2 | ela-2-fall-2026*, ela-k-fall-2026, ela-1-fall-2026, writing-k-fall-2026, sage-ela-k-starter |
+| reading | PreK | sage | 2 | ela-prek-fall-2026*, ela-k-fall-2026, ela-1-fall-2026, ela-2-fall-2026, writing-k-fall-2026, sage-ela-k-starter |
+| reading | K | sage | 2 | ela-k-fall-2026*, writing-k-fall-2026*, ela-prek-fall-2026, ela-1-fall-2026, ela-2-fall-2026, sage-ela-k-starter* |
+| writing | 1 | sage | 2 | ela-1-fall-2026*, ela-prek-fall-2026, ela-k-fall-2026, ela-2-fall-2026, writing-k-fall-2026, sage-ela-k-starter |
+| writing | 2 | sage | 2 | ela-2-fall-2026*, ela-prek-fall-2026, ela-k-fall-2026, ela-1-fall-2026, writing-k-fall-2026, sage-ela-k-starter |
 | writing | 3 | sage | 2 | ela-3-5-fall-2026*, writing-3-5-fall-2026* |
 | writing | 4 | sage | 2 | ela-3-5-fall-2026, writing-3-5-fall-2026 |
 | writing | 5 | sage | 2 | ela-3-5-fall-2026, writing-3-5-fall-2026 |
@@ -4703,10 +4703,10 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 | writing | 10 | sage | 0 | ela-9-12-fall-2026, writing-9-12-fall-2026 |
 | writing | 11 | sage | 0 | ela-9-12-fall-2026, writing-9-12-fall-2026 |
 | writing | 12 | sage | 0 | ela-9-12-fall-2026, writing-9-12-fall-2026 |
-| writing | PreK | sage | 2 | ela-k-fall-2026, ela-1-fall-2026, ela-2-fall-2026, writing-k-fall-2026, sage-ela-k-starter |
-| writing | K | sage | 2 | ela-k-fall-2026*, writing-k-fall-2026*, ela-1-fall-2026, ela-2-fall-2026, sage-ela-k-starter* |
-| science | 1 | spark | 3 | science-k-fall-2026, science-k2-fall-2026, spark-science-k2-starter |
-| science | 2 | spark | 3 | science-k-fall-2026, science-k2-fall-2026, spark-science-k2-starter |
+| writing | PreK | sage | 2 | ela-prek-fall-2026*, ela-k-fall-2026, ela-1-fall-2026, ela-2-fall-2026, writing-k-fall-2026, sage-ela-k-starter |
+| writing | K | sage | 2 | ela-k-fall-2026*, writing-k-fall-2026*, ela-prek-fall-2026, ela-1-fall-2026, ela-2-fall-2026, sage-ela-k-starter* |
+| science | 1 | spark | 3 | science-prek-fall-2026, science-k-fall-2026, science-k2-fall-2026, spark-science-k2-starter |
+| science | 2 | spark | 3 | science-prek-fall-2026, science-k-fall-2026, science-k2-fall-2026, spark-science-k2-starter |
 | science | 3 | spark | 1 | science-3-5-fall-2026* |
 | science | 4 | spark | 1 | science-3-5-fall-2026 |
 | science | 5 | spark | 1 | science-3-5-fall-2026 |
@@ -4717,10 +4717,10 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 | science | 10 | spark | 0 | science-9-12-fall-2026 |
 | science | 11 | spark | 0 | science-9-12-fall-2026 |
 | science | 12 | spark | 0 | science-9-12-fall-2026 |
-| science | PreK | spark | 3 | science-k-fall-2026, science-k2-fall-2026, spark-science-k2-starter |
-| science | K | spark | 3 | science-k-fall-2026*, science-k2-fall-2026*, spark-science-k2-starter* |
-| social-studies | 1 | chrono | 2 | social-studies-k-fall-2026, chrono-history-k2-starter |
-| social-studies | 2 | chrono | 2 | social-studies-k-fall-2026, chrono-history-k2-starter |
+| science | PreK | spark | 3 | science-prek-fall-2026*, science-k-fall-2026, science-k2-fall-2026, spark-science-k2-starter |
+| science | K | spark | 3 | science-k-fall-2026*, science-k2-fall-2026*, science-prek-fall-2026, spark-science-k2-starter* |
+| social-studies | 1 | chrono | 2 | social-studies-prek-fall-2026, social-studies-k-fall-2026, chrono-history-k2-starter |
+| social-studies | 2 | chrono | 2 | social-studies-prek-fall-2026, social-studies-k-fall-2026, chrono-history-k2-starter |
 | social-studies | 3 | chrono | 2 | history-3-5-fall-2026* |
 | social-studies | 4 | chrono | 2 | history-3-5-fall-2026 |
 | social-studies | 5 | chrono | 2 | history-3-5-fall-2026 |
@@ -4731,10 +4731,10 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 | social-studies | 10 | chrono | 0 | social-studies-9-12-fall-2026 |
 | social-studies | 11 | chrono | 0 | social-studies-9-12-fall-2026 |
 | social-studies | 12 | chrono | 0 | social-studies-9-12-fall-2026 |
-| social-studies | PreK | chrono | 2 | social-studies-k-fall-2026, chrono-history-k2-starter |
-| social-studies | K | chrono | 2 | social-studies-k-fall-2026*, chrono-history-k2-starter* |
-| social | 1 | harmony | 3 | sel-k-fall-2026, sel-k2-fall-2026, harmony-sel-k2-starter |
-| social | 2 | harmony | 3 | sel-k-fall-2026, sel-k2-fall-2026, harmony-sel-k2-starter |
+| social-studies | PreK | chrono | 2 | social-studies-prek-fall-2026*, social-studies-k-fall-2026, chrono-history-k2-starter |
+| social-studies | K | chrono | 2 | social-studies-k-fall-2026*, social-studies-prek-fall-2026, chrono-history-k2-starter* |
+| social | 1 | harmony | 3 | sel-prek-fall-2026, sel-k-fall-2026, sel-k2-fall-2026, harmony-sel-k2-starter |
+| social | 2 | harmony | 3 | sel-prek-fall-2026, sel-k-fall-2026, sel-k2-fall-2026, harmony-sel-k2-starter |
 | social | 3 | harmony | 1 | sel-3-5-fall-2026* |
 | social | 4 | harmony | 1 | sel-3-5-fall-2026 |
 | social | 5 | harmony | 1 | sel-3-5-fall-2026 |
@@ -4745,10 +4745,10 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 | social | 10 | harmony | 0 | sel-9-12-fall-2026 |
 | social | 11 | harmony | 0 | sel-9-12-fall-2026 |
 | social | 12 | harmony | 0 | sel-9-12-fall-2026 |
-| social | PreK | harmony | 3 | sel-k-fall-2026, sel-k2-fall-2026, harmony-sel-k2-starter |
-| social | K | harmony | 3 | sel-k-fall-2026*, sel-k2-fall-2026*, harmony-sel-k2-starter* |
-| coding | 1 | pixel | 3 | coding-1-fall-2026*, coding-k2-fall-2026, coding-2-fall-2026, pixel-coding-k2-starter |
-| coding | 2 | pixel | 3 | coding-2-fall-2026*, coding-k2-fall-2026, coding-1-fall-2026, pixel-coding-k2-starter |
+| social | PreK | harmony | 3 | sel-prek-fall-2026*, sel-k-fall-2026, sel-k2-fall-2026, harmony-sel-k2-starter |
+| social | K | harmony | 3 | sel-k-fall-2026*, sel-k2-fall-2026*, sel-prek-fall-2026, harmony-sel-k2-starter* |
+| coding | 1 | pixel | 3 | coding-1-fall-2026*, coding-prek-fall-2026, coding-k2-fall-2026, coding-2-fall-2026, pixel-coding-k2-starter |
+| coding | 2 | pixel | 3 | coding-2-fall-2026*, coding-prek-fall-2026, coding-k2-fall-2026, coding-1-fall-2026, pixel-coding-k2-starter |
 | coding | 3 | pixel | 1 | coding-3-5-fall-2026* |
 | coding | 4 | pixel | 1 | coding-3-5-fall-2026 |
 | coding | 5 | pixel | 1 | coding-3-5-fall-2026 |
@@ -4759,8 +4759,8 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 | coding | 10 | pixel | 0 | coding-9-12-fall-2026 |
 | coding | 11 | pixel | 0 | coding-9-12-fall-2026 |
 | coding | 12 | pixel | 0 | coding-9-12-fall-2026 |
-| coding | PreK | pixel | 3 | coding-k2-fall-2026, coding-1-fall-2026, coding-2-fall-2026, pixel-coding-k2-starter |
-| coding | K | pixel | 3 | coding-k2-fall-2026*, coding-1-fall-2026, coding-2-fall-2026, pixel-coding-k2-starter* |
+| coding | PreK | pixel | 3 | coding-prek-fall-2026*, coding-k2-fall-2026, coding-1-fall-2026, coding-2-fall-2026, pixel-coding-k2-starter |
+| coding | K | pixel | 3 | coding-k2-fall-2026*, coding-prek-fall-2026, coding-1-fall-2026, coding-2-fall-2026, pixel-coding-k2-starter* |
 | speech | 1 | echo | 3 | speech-k-fall-2026, speech-early-fall-2026, echo-speech-early-starter |
 | speech | 2 | echo | 3 | speech-k-fall-2026, speech-early-fall-2026, echo-speech-early-starter |
 | speech | 3 | echo | 0 | speech-3-fall-2026* |
@@ -4775,8 +4775,8 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 | speech | 12 | echo | 0 | speech-9-fall-2026 |
 | speech | PreK | echo | 3 | speech-early-fall-2026*, speech-k-fall-2026, echo-speech-early-starter* |
 | speech | K | echo | 3 | speech-k-fall-2026*, speech-early-fall-2026, echo-speech-early-starter |
-| geography | 1 | atlas | 2 | geography-k-fall-2026, geography-k2-fall-2026, atlas-geography-k2-starter |
-| geography | 2 | atlas | 2 | geography-k-fall-2026, geography-k2-fall-2026, atlas-geography-k2-starter |
+| geography | 1 | atlas | 2 | geography-prek-fall-2026, geography-k-fall-2026, geography-k2-fall-2026, atlas-geography-k2-starter |
+| geography | 2 | atlas | 2 | geography-prek-fall-2026, geography-k-fall-2026, geography-k2-fall-2026, atlas-geography-k2-starter |
 | geography | 3 | atlas | 2 | geography-3-5-fall-2026* |
 | geography | 4 | atlas | 2 | geography-3-5-fall-2026 |
 | geography | 5 | atlas | 2 | geography-3-5-fall-2026 |
@@ -4787,10 +4787,10 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 | geography | 10 | atlas | 0 | geography-9-12-fall-2026 |
 | geography | 11 | atlas | 0 | geography-9-12-fall-2026 |
 | geography | 12 | atlas | 0 | geography-9-12-fall-2026 |
-| geography | PreK | atlas | 2 | geography-k-fall-2026, geography-k2-fall-2026, atlas-geography-k2-starter |
-| geography | K | atlas | 2 | geography-k-fall-2026*, geography-k2-fall-2026*, atlas-geography-k2-starter* |
-| music | 1 | cadence | 4 | music-k-fall-2026, music-k2-fall-2026, cadence-music-k2-starter |
-| music | 2 | cadence | 4 | music-k-fall-2026, music-k2-fall-2026, cadence-music-k2-starter |
+| geography | PreK | atlas | 2 | geography-prek-fall-2026*, geography-k-fall-2026, geography-k2-fall-2026, atlas-geography-k2-starter |
+| geography | K | atlas | 2 | geography-k-fall-2026*, geography-k2-fall-2026*, geography-prek-fall-2026, atlas-geography-k2-starter* |
+| music | 1 | cadence | 4 | music-prek-fall-2026, music-k-fall-2026, music-k2-fall-2026, cadence-music-k2-starter |
+| music | 2 | cadence | 4 | music-prek-fall-2026, music-k-fall-2026, music-k2-fall-2026, cadence-music-k2-starter |
 | music | 3 | cadence | 0 | music-3-5-fall-2026* |
 | music | 4 | cadence | 0 | music-3-5-fall-2026 |
 | music | 5 | cadence | 0 | music-3-5-fall-2026 |
@@ -4801,10 +4801,10 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 | music | 10 | cadence | 0 | music-9-12-fall-2026 |
 | music | 11 | cadence | 0 | music-9-12-fall-2026 |
 | music | 12 | cadence | 0 | music-9-12-fall-2026 |
-| music | PreK | cadence | 4 | music-k-fall-2026, music-k2-fall-2026, cadence-music-k2-starter |
-| music | K | cadence | 4 | music-k-fall-2026*, music-k2-fall-2026*, cadence-music-k2-starter* |
-| physical-education | 1 | vigor | 3 | pe-health-k-fall-2026, pe-health-k2-fall-2026, vigor-pe-health-k2-starter |
-| physical-education | 2 | vigor | 3 | pe-health-k-fall-2026, pe-health-k2-fall-2026, vigor-pe-health-k2-starter |
+| music | PreK | cadence | 4 | music-prek-fall-2026*, music-k-fall-2026, music-k2-fall-2026, cadence-music-k2-starter |
+| music | K | cadence | 4 | music-k-fall-2026*, music-k2-fall-2026*, music-prek-fall-2026, cadence-music-k2-starter* |
+| physical-education | 1 | vigor | 3 | pe-health-prek-fall-2026, pe-health-k-fall-2026, pe-health-k2-fall-2026, vigor-pe-health-k2-starter |
+| physical-education | 2 | vigor | 3 | pe-health-prek-fall-2026, pe-health-k-fall-2026, pe-health-k2-fall-2026, vigor-pe-health-k2-starter |
 | physical-education | 3 | vigor | 1 | pe-health-3-5-fall-2026* |
 | physical-education | 4 | vigor | 1 | pe-health-3-5-fall-2026 |
 | physical-education | 5 | vigor | 1 | pe-health-3-5-fall-2026 |
@@ -4815,10 +4815,10 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 | physical-education | 10 | vigor | 0 | pe-health-9-12-fall-2026 |
 | physical-education | 11 | vigor | 0 | pe-health-9-12-fall-2026 |
 | physical-education | 12 | vigor | 0 | pe-health-9-12-fall-2026 |
-| physical-education | PreK | vigor | 3 | pe-health-k-fall-2026, pe-health-k2-fall-2026, vigor-pe-health-k2-starter |
-| physical-education | K | vigor | 3 | pe-health-k-fall-2026*, pe-health-k2-fall-2026*, vigor-pe-health-k2-starter* |
-| world-languages | 1 | lingua | 4 | world-languages-k-fall-2026 |
-| world-languages | 2 | lingua | 4 | world-languages-k-fall-2026 |
+| physical-education | PreK | vigor | 3 | pe-health-prek-fall-2026*, pe-health-k-fall-2026, pe-health-k2-fall-2026, vigor-pe-health-k2-starter |
+| physical-education | K | vigor | 3 | pe-health-k-fall-2026*, pe-health-k2-fall-2026*, pe-health-prek-fall-2026, vigor-pe-health-k2-starter* |
+| world-languages | 1 | lingua | 4 | world-languages-prek-fall-2026, world-languages-k-fall-2026 |
+| world-languages | 2 | lingua | 4 | world-languages-prek-fall-2026, world-languages-k-fall-2026 |
 | world-languages | 3 | lingua | 2 | world-languages-3-5-fall-2026* |
 | world-languages | 4 | lingua | 2 | world-languages-3-5-fall-2026 |
 | world-languages | 5 | lingua | 2 | world-languages-3-5-fall-2026 |
@@ -4829,10 +4829,10 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 | world-languages | 10 | lingua | 0 | world-languages-9-12-fall-2026 |
 | world-languages | 11 | lingua | 0 | world-languages-9-12-fall-2026 |
 | world-languages | 12 | lingua | 0 | world-languages-9-12-fall-2026 |
-| world-languages | PreK | lingua | 4 | world-languages-k-fall-2026 |
-| world-languages | K | lingua | 4 | world-languages-k-fall-2026* |
-| engineering | 1 | forge | 2 | stem-engineering-k-fall-2026 |
-| engineering | 2 | forge | 2 | stem-engineering-k-fall-2026 |
+| world-languages | PreK | lingua | 4 | world-languages-prek-fall-2026*, world-languages-k-fall-2026 |
+| world-languages | K | lingua | 4 | world-languages-k-fall-2026*, world-languages-prek-fall-2026 |
+| engineering | 1 | forge | 2 | stem-engineering-prek-fall-2026, stem-engineering-k-fall-2026 |
+| engineering | 2 | forge | 2 | stem-engineering-prek-fall-2026, stem-engineering-k-fall-2026 |
 | engineering | 3 | forge | 2 | stem-engineering-3-5-fall-2026*, forge-engineering-3-5-starter* |
 | engineering | 4 | forge | 2 | stem-engineering-3-5-fall-2026, forge-engineering-3-5-starter |
 | engineering | 5 | forge | 2 | stem-engineering-3-5-fall-2026, forge-engineering-3-5-starter |
@@ -4843,10 +4843,10 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 | engineering | 10 | forge | 0 | stem-engineering-9-12-fall-2026 |
 | engineering | 11 | forge | 0 | stem-engineering-9-12-fall-2026 |
 | engineering | 12 | forge | 0 | stem-engineering-9-12-fall-2026 |
-| engineering | PreK | forge | 2 | stem-engineering-k-fall-2026 |
-| engineering | K | forge | 2 | stem-engineering-k-fall-2026* |
-| executive-function | 1 | compass | 2 | life-skills-k-fall-2026, executive-function-k-fall-2026 |
-| executive-function | 2 | compass | 2 | life-skills-k-fall-2026, executive-function-k-fall-2026 |
+| engineering | PreK | forge | 2 | stem-engineering-prek-fall-2026*, stem-engineering-k-fall-2026 |
+| engineering | K | forge | 2 | stem-engineering-k-fall-2026*, stem-engineering-prek-fall-2026 |
+| executive-function | 1 | compass | 2 | life-skills-prek-fall-2026, executive-function-prek-fall-2026, life-skills-k-fall-2026, executive-function-k-fall-2026 |
+| executive-function | 2 | compass | 2 | life-skills-prek-fall-2026, executive-function-prek-fall-2026, life-skills-k-fall-2026, executive-function-k-fall-2026 |
 | executive-function | 3 | compass | 2 | life-skills-3-5-fall-2026*, executive-function-3-5-fall-2026* |
 | executive-function | 4 | compass | 2 | life-skills-3-5-fall-2026, executive-function-3-5-fall-2026 |
 | executive-function | 5 | compass | 2 | life-skills-3-5-fall-2026, executive-function-3-5-fall-2026 |
@@ -4857,10 +4857,10 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 | executive-function | 10 | compass | 0 | life-skills-9-12-fall-2026, executive-function-9-12-fall-2026 |
 | executive-function | 11 | compass | 0 | life-skills-9-12-fall-2026, executive-function-9-12-fall-2026 |
 | executive-function | 12 | compass | 0 | life-skills-9-12-fall-2026, executive-function-9-12-fall-2026 |
-| executive-function | PreK | compass | 2 | life-skills-k-fall-2026, executive-function-k-fall-2026 |
-| executive-function | K | compass | 2 | life-skills-k-fall-2026*, executive-function-k-fall-2026* |
-| life | 1 | compass | 2 | life-skills-k-fall-2026, executive-function-k-fall-2026 |
-| life | 2 | compass | 2 | life-skills-k-fall-2026, executive-function-k-fall-2026 |
+| executive-function | PreK | compass | 2 | life-skills-prek-fall-2026*, executive-function-prek-fall-2026*, life-skills-k-fall-2026, executive-function-k-fall-2026 |
+| executive-function | K | compass | 2 | life-skills-k-fall-2026*, executive-function-k-fall-2026*, life-skills-prek-fall-2026, executive-function-prek-fall-2026 |
+| life | 1 | compass | 2 | life-skills-prek-fall-2026, executive-function-prek-fall-2026, life-skills-k-fall-2026, executive-function-k-fall-2026 |
+| life | 2 | compass | 2 | life-skills-prek-fall-2026, executive-function-prek-fall-2026, life-skills-k-fall-2026, executive-function-k-fall-2026 |
 | life | 3 | compass | 2 | life-skills-3-5-fall-2026*, executive-function-3-5-fall-2026* |
 | life | 4 | compass | 2 | life-skills-3-5-fall-2026, executive-function-3-5-fall-2026 |
 | life | 5 | compass | 2 | life-skills-3-5-fall-2026, executive-function-3-5-fall-2026 |
@@ -4871,11 +4871,11 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 | life | 10 | compass | 0 | life-skills-9-12-fall-2026, executive-function-9-12-fall-2026 |
 | life | 11 | compass | 0 | life-skills-9-12-fall-2026, executive-function-9-12-fall-2026 |
 | life | 12 | compass | 0 | life-skills-9-12-fall-2026, executive-function-9-12-fall-2026 |
-| life | PreK | compass | 2 | life-skills-k-fall-2026, executive-function-k-fall-2026 |
-| life | K | compass | 2 | life-skills-k-fall-2026*, executive-function-k-fall-2026* |
+| life | PreK | compass | 2 | life-skills-prek-fall-2026*, executive-function-prek-fall-2026*, life-skills-k-fall-2026, executive-function-k-fall-2026 |
+| life | K | compass | 2 | life-skills-k-fall-2026*, executive-function-k-fall-2026*, life-skills-prek-fall-2026, executive-function-prek-fall-2026 |
 | life | ADULT | compass | 0 | life-skills-9-12-fall-2026, executive-function-9-12-fall-2026 |
-| art | 1 | muse | 4 | creative-arts-k-fall-2026, creative-arts-k2-fall-2026, muse-creative-arts-k2-starter |
-| art | 2 | muse | 4 | creative-arts-k-fall-2026, creative-arts-k2-fall-2026, muse-creative-arts-k2-starter |
+| art | 1 | muse | 4 | creative-arts-prek-fall-2026, creative-arts-k-fall-2026, creative-arts-k2-fall-2026, muse-creative-arts-k2-starter |
+| art | 2 | muse | 4 | creative-arts-prek-fall-2026, creative-arts-k-fall-2026, creative-arts-k2-fall-2026, muse-creative-arts-k2-starter |
 | art | 3 | muse | 0 | creative-arts-3-5-fall-2026* |
 | art | 4 | muse | 0 | creative-arts-3-5-fall-2026 |
 | art | 5 | muse | 0 | creative-arts-3-5-fall-2026 |
@@ -4886,8 +4886,8 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 | art | 10 | muse | 0 | creative-arts-9-12-fall-2026 |
 | art | 11 | muse | 0 | creative-arts-9-12-fall-2026 |
 | art | 12 | muse | 0 | creative-arts-9-12-fall-2026 |
-| art | PreK | muse | 4 | creative-arts-k-fall-2026, creative-arts-k2-fall-2026, muse-creative-arts-k2-starter |
-| art | K | muse | 4 | creative-arts-k-fall-2026*, creative-arts-k2-fall-2026*, muse-creative-arts-k2-starter* |
+| art | PreK | muse | 4 | creative-arts-prek-fall-2026*, creative-arts-k-fall-2026, creative-arts-k2-fall-2026, muse-creative-arts-k2-starter |
+| art | K | muse | 4 | creative-arts-k-fall-2026*, creative-arts-k2-fall-2026*, creative-arts-prek-fall-2026, muse-creative-arts-k2-starter* |
 
 ## Translation coverage (K-T0)
 

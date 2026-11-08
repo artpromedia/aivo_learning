@@ -22393,7 +22393,7 @@
   }
  ],
  "sources": {
-  "gitHead": null,
+  "gitHead": "40a94561b749712af4d764d72fdf4f68b76417f3",
   "catalogue": "3030cfd51885e651bba9fb1158726a9141b1c58ccca027bc6583f56449fc17e4",
   "universe": {
    "packages/skill-graphs/data/k12-universe/art.json": "34efe9d28316208a784ce22585f668aa05d1a496ff159bfeac80e2dc6d35d249",
