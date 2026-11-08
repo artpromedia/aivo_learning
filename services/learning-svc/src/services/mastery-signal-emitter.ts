@@ -346,8 +346,14 @@ export async function deliverLessonCompletedNow(
  */
 export async function deliverLearningOutboxRow(
   row: OutboxDeliveryRow,
-  opts: { connect?: DurableEventConnect } = {},
+  opts: {
+    connect?: DurableEventConnect;
+    /** B11: transport injection for the drain proofs (a failing fetch → the row retries). */
+    fetchImpl?: typeof fetch;
+    sleep?: (ms: number) => Promise<void>;
+  } = {},
 ): Promise<{ ok: true } | { ok: false; error: string; retryable: boolean }> {
+  const transport = { ...(opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}), ...(opts.sleep ? { sleep: opts.sleep } : {}) };
   // Bus-only rows (audience "jetstream:<subject>", e.g. the mandatory
   // lesson.source_served provenance events — ADR 0014 Decision 6, and the
   // P8 whole-learner safety escalation on the web spine's own subject —
@@ -430,9 +436,10 @@ export async function deliverLearningOutboxRow(
         causationId: row.causationId ?? undefined,
         idempotencyKey: `${row.idempotencyKey}:${String(observation.event_id ?? "")}`,
         body: observation,
+        ...transport,
       });
       if (!result.ok) {
-        return { ok: false, error: `${result.error}`, retryable: result.retryable };
+        return { ok: false, error: `${result.error}`, retryable: outboxDeliveryRetryable(result) };
       }
     }
     return { ok: true };
@@ -446,30 +453,37 @@ export async function deliverLearningOutboxRow(
     causationId: row.causationId ?? undefined,
     idempotencyKey: row.idempotencyKey,
     body: row.payload,
+    ...transport,
   });
   if (result.ok) return { ok: true };
   return {
     ok: false,
     error: result.error,
-    // IX04: a gradebook event must survive ANY transient intake failure —
-    // callInternalService only flags 429/502/503/504, so an intake 500 (a
-    // DB blip inside recordLmsActivityEvent) would otherwise dead-letter the
-    // grade permanently on its first attempt. The outbox's bounded backoff
-    // (maxAttempts) still caps the retries; other 4xx stay dead letters.
-    retryable: row.audience === "integration-svc" ? lmsIntakeRetryable(result) : result.retryable,
+    // IX04 → B11: a durable evidence hop must survive ANY transient failure
+    // of its owner — callInternalService only flags 429/502/503/504, so an
+    // owner 500 (a DB blip inside mastery-svc's /observe, engagement-svc's
+    // award, the LMS intake) would otherwise dead-letter the completion's
+    // mastery/XP/grade permanently on its first attempt. The outbox's
+    // bounded backoff (maxAttempts) still caps the retries; other 4xx
+    // (auth, validation) are producer/config faults and stay dead letters.
+    retryable: outboxDeliveryRetryable(result),
   };
 }
 
 /**
- * IX04 — retry class for a failed delivery to integration-svc's LMS intake:
- * network failure (no status), any 5xx, 408 and 429 retry; every other 4xx
- * (400 invalid_event, 401, 422 forbidden_field) is a producer/config fault
- * and dead-letters, visibly.
+ * Retry class for a failed HTTP outbox delivery: network failure (no
+ * status), any 5xx, 408 and 429 retry; every other 4xx (400 invalid body,
+ * 401, 422 forbidden_field) is a producer/config fault and dead-letters,
+ * visibly. Introduced for the LMS intake (IX04); B11 applies it to every
+ * HTTP audience of the completion path.
  */
-export function lmsIntakeRetryable(result: { status: number | null; retryable: boolean }): boolean {
+export function outboxDeliveryRetryable(result: { status: number | null; retryable: boolean }): boolean {
   if (result.status === null) return true;
   return result.status >= 500 || result.status === 408 || result.status === 429 || result.retryable;
 }
+
+/** IX04 name kept for its callers and tests. */
+export const lmsIntakeRetryable = outboxDeliveryRetryable;
 
 /** One graded shell step — the item-level signal BKT is designed to consume. */
 export interface StepObservation {

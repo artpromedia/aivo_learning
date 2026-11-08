@@ -1,0 +1,7609 @@
+{
+ "kind": "aivo.k12-coverage-report-shard/2",
+ "subject": "coding",
+ "entries": [
+  {
+   "id": "u.coding.aivo.algorithms-programming.prek.copy-action-pattern",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.coding.prek.copy-action-pattern"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": false,
+     "reason": "missing items: aivo.coding.prek.copy-action-pattern#0:easier, aivo.coding.prek.copy-action-pattern#0:on_level, aivo.coding.prek.copy-action-pattern#0:harder"
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": false,
+     "reason": "aivo.coding.prek.copy-action-pattern: graph k12w5-prek-coding is draft (not servable)"
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.aivo.algorithms-programming.prek.follow-two-step-cards",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.coding.prek.follow-two-step-cards"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": false,
+     "reason": "missing items: aivo.coding.prek.follow-two-step-cards#0:easier, aivo.coding.prek.follow-two-step-cards#0:on_level, aivo.coding.prek.follow-two-step-cards#0:harder"
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": false,
+     "reason": "aivo.coding.prek.follow-two-step-cards: graph k12w5-prek-coding is draft (not servable)"
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.aivo.algorithms-programming.prek.order-routine-cards",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.coding.prek.order-routine-cards"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": false,
+     "reason": "missing items: aivo.coding.prek.order-routine-cards#0:easier, aivo.coding.prek.order-routine-cards#0:on_level, aivo.coding.prek.order-routine-cards#0:harder"
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": false,
+     "reason": "aivo.coding.prek.order-routine-cards: graph k12w5-prek-coding is draft (not servable)"
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.aivo.computing-systems.prek.activate-cause-effect-toy",
+   "subject": "coding",
+   "subDomain": "computing-systems",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.coding.prek.activate-cause-effect-toy"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": false,
+     "reason": "missing items: aivo.coding.prek.activate-cause-effect-toy#0:easier, aivo.coding.prek.activate-cause-effect-toy#0:on_level, aivo.coding.prek.activate-cause-effect-toy#0:harder"
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": false,
+     "reason": "aivo.coding.prek.activate-cause-effect-toy: graph k12w5-prek-coding is draft (not servable)"
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.aivo.computing-systems.prek.find-the-go-part",
+   "subject": "coding",
+   "subDomain": "computing-systems",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.coding.prek.find-the-go-part"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": false,
+     "reason": "missing items: aivo.coding.prek.find-the-go-part#0:easier, aivo.coding.prek.find-the-go-part#0:on_level, aivo.coding.prek.find-the-go-part#0:harder"
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": false,
+     "reason": "aivo.coding.prek.find-the-go-part: graph k12w5-prek-coding is draft (not servable)"
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.aivo.computing-systems.prek.tap-screen-on-purpose",
+   "subject": "coding",
+   "subDomain": "computing-systems",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.coding.prek.tap-screen-on-purpose"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": false,
+     "reason": "missing items: aivo.coding.prek.tap-screen-on-purpose#0:easier, aivo.coding.prek.tap-screen-on-purpose#0:on_level, aivo.coding.prek.tap-screen-on-purpose#0:harder"
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": false,
+     "reason": "aivo.coding.prek.tap-screen-on-purpose: graph k12w5-prek-coding is draft (not servable)"
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.aivo.data-analysis.prek.match-identical-pairs",
+   "subject": "coding",
+   "subDomain": "data-analysis",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.coding.prek.match-identical-pairs"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": false,
+     "reason": "missing items: aivo.coding.prek.match-identical-pairs#0:easier, aivo.coding.prek.match-identical-pairs#0:on_level, aivo.coding.prek.match-identical-pairs#0:harder"
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": false,
+     "reason": "aivo.coding.prek.match-identical-pairs: graph k12w5-prek-coding is draft (not servable)"
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.aivo.data-analysis.prek.point-to-more",
+   "subject": "coding",
+   "subDomain": "data-analysis",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.coding.prek.point-to-more"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": false,
+     "reason": "missing items: aivo.coding.prek.point-to-more#0:easier, aivo.coding.prek.point-to-more#0:on_level, aivo.coding.prek.point-to-more#0:harder"
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": false,
+     "reason": "aivo.coding.prek.point-to-more: graph k12w5-prek-coding is draft (not servable)"
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.aivo.data-analysis.prek.sort-by-one-feature",
+   "subject": "coding",
+   "subDomain": "data-analysis",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.coding.prek.sort-by-one-feature"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": false,
+     "reason": "missing items: aivo.coding.prek.sort-by-one-feature#0:easier, aivo.coding.prek.sort-by-one-feature#0:on_level, aivo.coding.prek.sort-by-one-feature#0:harder"
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": false,
+     "reason": "aivo.coding.prek.sort-by-one-feature: graph k12w5-prek-coding is draft (not servable)"
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.aivo.impacts-of-computing.prek.handle-device-gently",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.coding.prek.handle-device-gently"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": false,
+     "reason": "missing items: aivo.coding.prek.handle-device-gently#0:easier, aivo.coding.prek.handle-device-gently#0:on_level, aivo.coding.prek.handle-device-gently#0:harder"
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": false,
+     "reason": "aivo.coding.prek.handle-device-gently: graph k12w5-prek-coding is draft (not servable)"
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.aivo.impacts-of-computing.prek.match-device-to-use",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.coding.prek.match-device-to-use"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": false,
+     "reason": "missing items: aivo.coding.prek.match-device-to-use#0:easier, aivo.coding.prek.match-device-to-use#0:on_level, aivo.coding.prek.match-device-to-use#0:harder"
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": false,
+     "reason": "aivo.coding.prek.match-device-to-use: graph k12w5-prek-coding is draft (not servable)"
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.aivo.impacts-of-computing.prek.take-device-turns",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.coding.prek.take-device-turns"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": false,
+     "reason": "missing items: aivo.coding.prek.take-device-turns#0:easier, aivo.coding.prek.take-device-turns#0:on_level, aivo.coding.prek.take-device-turns#0:harder"
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": false,
+     "reason": "aivo.coding.prek.take-device-turns: graph k12w5-prek-coding is draft (not servable)"
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1a-ap-08",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1a-ap-08.follow",
+      "csta.1a.ap.8"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "template_and_pack",
+     "templateIds": [
+      "pixel.putting-steps-in-order.v1",
+      "pixel.stage-handoff.v1"
+     ],
+     "packLoops": [
+      {
+       "packId": "coding-k2-fall-2026",
+       "skillId": "csta.1a.ap.8",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL"
+       ]
+      },
+      {
+       "packId": "coding-2-fall-2026",
+       "skillId": "csta.1a.ap.8",
+       "gradeBand": "2",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED"
+       ]
+      },
+      {
+       "packId": "pixel-coding-k2-starter",
+       "skillId": "csta.1a.ap.8",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:drawing",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal",
+      "template:exit",
+      "template:mcq",
+      "template:order"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true,
+     "templateReview": "registry_sealed_authored_content (no separate reviewer attestation tracked)"
+    },
+    "runtime": {
+     "complete": true,
+     "templatesInGuardRange": [
+      "pixel.putting-steps-in-order.v1",
+      "pixel.stage-handoff.v1"
+     ],
+     "resolverBoundPacks": [
+      "coding-k2-fall-2026",
+      "coding-2-fall-2026 (band-group)",
+      "pixel-coding-k2-starter"
+     ]
+    },
+    "lesson": {
+     "complete": true,
+     "templateIds": [
+      "pixel.putting-steps-in-order.v1",
+      "pixel.stage-handoff.v1"
+     ]
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1a-ap-09",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1a-ap-09"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1a-ap-10",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1a.ap.10"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "template_and_pack",
+     "templateIds": [
+      "pixel.all-tutors.v1"
+     ],
+     "packLoops": [
+      {
+       "packId": "coding-1-fall-2026",
+       "skillId": "csta.1a.ap.10",
+       "gradeBand": "1",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal",
+      "template:exit",
+      "template:guided",
+      "template:mcq",
+      "template:order"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true,
+     "templateReview": "registry_sealed_authored_content (no separate reviewer attestation tracked)"
+    },
+    "runtime": {
+     "complete": true,
+     "templatesInGuardRange": [
+      "pixel.all-tutors.v1"
+     ],
+     "resolverBoundPacks": [
+      "coding-1-fall-2026 (band-group)"
+     ]
+    },
+    "lesson": {
+     "complete": true,
+     "templateIds": [
+      "pixel.all-tutors.v1"
+     ]
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1a-ap-11",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.depth.1.ap.11"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1a-ap-12",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.depth.1.ap.12"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1a-ap-13",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.depth.2.ap.13"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1a-ap-14",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1a.ap.14"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "coding-1-fall-2026",
+       "skillId": "csta.1a.ap.14",
+       "gradeBand": "1",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "coding-1-fall-2026 (band-group)"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1a-ap-15",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.depth.2.ap.15"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1a-cs-01",
+   "subject": "coding",
+   "subDomain": "computing-systems",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1a-cs-01.software"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1a-cs-02",
+   "subject": "coding",
+   "subDomain": "computing-systems",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1a-cs-02"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1a-cs-03",
+   "subject": "coding",
+   "subDomain": "computing-systems",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1a-cs-03"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1a-da-05",
+   "subject": "coding",
+   "subDomain": "data-analysis",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1a-da-05.file-actions",
+      "csta.depth.1.da.05"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1a-da-06",
+   "subject": "coding",
+   "subDomain": "data-analysis",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1a-da-06"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1a-da-07",
+   "subject": "coding",
+   "subDomain": "data-analysis",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1a-da-07"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1a-ic-16",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1a-ic-16"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1a-ic-17",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1a-ic-17"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1a-ic-18",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1a-ic-18.privacy"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1a-ni-04",
+   "subject": "coding",
+   "subDomain": "networks-internet",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.depth.2.ni.04"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-ap-08",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-ap-08.revision",
+      "csta.depth.3.ap.08"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "coding-3-5-fall-2026",
+       "skillId": "csta.1b-ap-08.revision",
+       "gradeBand": "3",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:drawing",
+      "pack:selection"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "coding-3-5-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-ap-09",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.depth.3.ap.09"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-ap-10",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-ap-10"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "coding-3-5-fall-2026",
+       "skillId": "csta.1b-ap-10",
+       "gradeBand": "3",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:drawing",
+      "pack:selection"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "coding-3-5-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-ap-11",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-ap-11"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "coding-3-5-fall-2026",
+       "skillId": "csta.1b-ap-11",
+       "gradeBand": "3",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:drawing",
+      "pack:selection"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "coding-3-5-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-ap-12",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-ap-12"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-ap-13",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-ap-13"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-ap-14",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-ap-14"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-ap-15",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.depth.3.ap.15"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "template",
+     "templateIds": [
+      "pixel.fix-the-bug-square.v1"
+     ],
+     "packLoops": []
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "template:exit",
+      "template:mcq",
+      "template:order"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true,
+     "templateReview": "registry_sealed_authored_content (no separate reviewer attestation tracked)"
+    },
+    "runtime": {
+     "complete": true,
+     "templatesInGuardRange": [
+      "pixel.fix-the-bug-square.v1"
+     ]
+    },
+    "lesson": {
+     "complete": true,
+     "templateIds": [
+      "pixel.fix-the-bug-square.v1"
+     ]
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-ap-16",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-ap-16"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-ap-17",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-ap-17"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-cs-01",
+   "subject": "coding",
+   "subDomain": "computing-systems",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-cs-01"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-cs-02",
+   "subject": "coding",
+   "subDomain": "computing-systems",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-cs-02"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-cs-03",
+   "subject": "coding",
+   "subDomain": "computing-systems",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-cs-03"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-da-06",
+   "subject": "coding",
+   "subDomain": "data-analysis",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-da-06",
+      "csta.1b-da-06.claim"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-da-07",
+   "subject": "coding",
+   "subDomain": "data-analysis",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-da-07"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-ic-18",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-ic-18"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-ic-19",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-ic-19"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-ic-20",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-ic-20"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-ic-21",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-ic-21"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-ni-04",
+   "subject": "coding",
+   "subDomain": "networks-internet",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-ni-04"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.1b-ni-05",
+   "subject": "coding",
+   "subDomain": "networks-internet",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.1b-ni-05"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-ap-10",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-ap-10"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "bound pack lacks a full planner loop: coding-6-8-fall-2026:no_usable_content"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-ap-11",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-ap-11"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "bound pack lacks a full planner loop: coding-6-8-fall-2026:no_usable_content"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-ap-12",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-ap-12"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "bound pack lacks a full planner loop: coding-6-8-fall-2026:no_usable_content"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-ap-13",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-ap-13.decomposition"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "bound pack lacks a full planner loop: coding-6-8-fall-2026:no_usable_content"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-ap-14",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-ap-14"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "bound pack lacks a full planner loop: coding-6-8-fall-2026:no_usable_content"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-ap-15",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-ap-15"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-ap-16",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-ap-16.reuse"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-ap-17",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-ap-17",
+      "csta.2-ap-17.repair"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "bound pack lacks a full planner loop: coding-6-8-fall-2026:no_usable_content"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-ap-18",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-ap-18"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-ap-19",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-ap-19"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "bound pack lacks a full planner loop: coding-6-8-fall-2026:no_usable_content"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-cs-01",
+   "subject": "coding",
+   "subDomain": "computing-systems",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-cs-01"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-cs-02",
+   "subject": "coding",
+   "subDomain": "computing-systems",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-cs-02"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-cs-03",
+   "subject": "coding",
+   "subDomain": "computing-systems",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-cs-03"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-da-07",
+   "subject": "coding",
+   "subDomain": "data-analysis",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-da-07"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-da-08",
+   "subject": "coding",
+   "subDomain": "data-analysis",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-da-08"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "bound pack lacks a full planner loop: coding-6-8-fall-2026:no_usable_content"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-da-09",
+   "subject": "coding",
+   "subDomain": "data-analysis",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-da-09"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-ic-20",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-ic-20"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-ic-21",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-ic-21"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-ic-22",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-ic-22"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-ic-23",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-ic-23"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-ni-04",
+   "subject": "coding",
+   "subDomain": "networks-internet",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-ni-04"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-ni-05",
+   "subject": "coding",
+   "subDomain": "networks-internet",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-ni-05"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.2-ni-06",
+   "subject": "coding",
+   "subDomain": "networks-internet",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.2-ni-06"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ap-13",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ap-13"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ap-14",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ap-14"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ap-15",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ap-15.control-choice"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ap-16",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ap-16"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ap-17",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ap-17"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "coding-9-12-fall-2026",
+       "skillId": "csta.3a-ap-17",
+       "gradeBand": "9",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:drawing",
+      "pack:eye_gaze",
+      "pack:manipulation",
+      "pack:selection"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "coding-9-12-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ap-18",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ap-18"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ap-19",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ap-19"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ap-20",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ap-20"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ap-21",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ap-21"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ap-22",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ap-22"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ap-23",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ap-23"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-cs-01",
+   "subject": "coding",
+   "subDomain": "computing-systems",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-cs-01"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-cs-02",
+   "subject": "coding",
+   "subDomain": "computing-systems",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-cs-02"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-cs-03",
+   "subject": "coding",
+   "subDomain": "computing-systems",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-cs-03"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-da-09",
+   "subject": "coding",
+   "subDomain": "data-analysis",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-da-09"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-da-10",
+   "subject": "coding",
+   "subDomain": "data-analysis",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-da-10"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-da-11",
+   "subject": "coding",
+   "subDomain": "data-analysis",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-da-11"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-da-12",
+   "subject": "coding",
+   "subDomain": "data-analysis",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-da-12"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ic-24",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ic-24"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ic-25",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ic-25"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ic-26",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ic-26"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ic-27",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ic-27"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ic-28",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ic-28"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ic-29",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ic-29"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ic-30",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ic-30"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ni-04",
+   "subject": "coding",
+   "subDomain": "networks-internet",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ni-04.network-design"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ni-05",
+   "subject": "coding",
+   "subDomain": "networks-internet",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ni-05"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ni-06",
+   "subject": "coding",
+   "subDomain": "networks-internet",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ni-06"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ni-07",
+   "subject": "coding",
+   "subDomain": "networks-internet",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ni-07"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3a-ni-08",
+   "subject": "coding",
+   "subDomain": "networks-internet",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3a-ni-08"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ap-08",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ap-08"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ap-09",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ap-09"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ap-10",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ap-10"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ap-11",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ap-11"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ap-12",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ap-12"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "coding-9-12-fall-2026",
+       "skillId": "csta.3b-ap-12",
+       "gradeBand": "9",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:drawing",
+      "pack:eye_gaze",
+      "pack:manipulation",
+      "pack:selection"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "coding-9-12-fall-2026 (band-group)"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ap-13",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ap-13"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ap-14",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ap-14"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ap-15",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ap-15.patterns"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ap-16",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ap-16"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ap-17",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ap-17"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ap-18",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ap-18"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ap-19",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ap-19"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ap-20",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ap-20"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ap-21",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ap-21"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ap-22",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ap-22"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ap-23",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ap-23"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ap-24",
+   "subject": "coding",
+   "subDomain": "algorithms-programming",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ap-24"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-cs-01",
+   "subject": "coding",
+   "subDomain": "computing-systems",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-cs-01"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-cs-02",
+   "subject": "coding",
+   "subDomain": "computing-systems",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-cs-02"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-da-05",
+   "subject": "coding",
+   "subDomain": "data-analysis",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-da-05"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-da-06",
+   "subject": "coding",
+   "subDomain": "data-analysis",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-da-06"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-da-07",
+   "subject": "coding",
+   "subDomain": "data-analysis",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-da-07"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ic-25",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ic-25"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ic-26",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ic-26"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ic-27",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ic-27"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ic-28",
+   "subject": "coding",
+   "subDomain": "impacts-of-computing",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ic-28"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ni-03",
+   "subject": "coding",
+   "subDomain": "networks-internet",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ni-03"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.coding.csta.3b-ni-04",
+   "subject": "coding",
+   "subDomain": "networks-internet",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "csta.3b-ni-04"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  }
+ ]
+}

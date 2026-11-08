@@ -178,3 +178,27 @@ unchanged PRE_K serving gate).
 ## help-center — `/contact/success?id=…` (B13)
 A confirmation renders only when the signed owner cookie matches `id` AND a persisted request
 exists; otherwise the page renders the `unconfirmed` state (no "received" claim).
+
+---
+
+## learning-svc — completion delivery freshness (B11, additive)
+
+`POST /api/learning/lesson-shell/:sessionId/complete` and
+`GET /api/learning/lesson-shell/:sessionId/completion-receipt` both carry `delivery`:
+
+```json
+{ "state": "none|pending|retrying|dead_letter|delivered", "rows": 6, "delivered": 0, "pending": 6, "retrying": 0, "deadLetter": 0,
+  "outbox": [{ "key": "mastery-observations:<session>:<learner>", "eventType": "learning.mastery_observations", "audience": "mastery-svc",
+               "status": "pending|delivering|failed|delivered|dead_letter", "attempts": 0, "maxAttempts": 8,
+               "deliveredAt": null, "nextAttemptAt": "<iso>", "lastErrorClass": "http_500|network|unroutable|misconfigured|other|null" }] }
+```
+
+Rules: a committed outbox row is `pending` until the drain worker's authenticated call succeeded;
+`state` is `delivered` only when every row of the session is; a client never renders a hop as landed
+from `pending`/`retrying`. Evidence gates (shared by the route, the reconciler and the receipt):
+`learning.mastery_signals` only with independent evidence on a graph-keyed session;
+`learning.mastery_observations` only with graded steps (guided steps are `supported`); brain fold and
+scaffold commands only with independent evidence. A reflection-only, unscored or all-guided
+completion therefore completes with `outbox.expected = 0` (or the supported batch alone) and no
+mastery movement. Drain retry class for every HTTP audience: network / any 5xx / 408 / 429 retry
+within `maxAttempts`; other 4xx dead-letter. See [journey-b11.md](./journey-b11.md).

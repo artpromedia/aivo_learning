@@ -686,4 +686,4 @@ Bound packs come from the real `resolvePlanContentPacks` (drafts denied) in serv
 
 ## Sources
 
-git HEAD: `ref: refs/heads/claude/new-session-ftvl6b` · catalogue sha256 `3030cfd51885e651bba9fb1158726a9141b1c58ccca027bc6583f56449fc17e4` · bank reviewed (owner-attested:2026-11-06, 18810 items). Every seed, universe and bank file hash is in objective-depth-ledger.json#sources.
+git HEAD: `3111760530dd46eefcc7346a0f120b7d1f0fb0bd` · catalogue sha256 `3030cfd51885e651bba9fb1158726a9141b1c58ccca027bc6583f56449fc17e4` · bank reviewed (owner-attested:2026-11-06, 18810 items). Every seed, universe and bank file hash is in objective-depth-ledger.json#sources.

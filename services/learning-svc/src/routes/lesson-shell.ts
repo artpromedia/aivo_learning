@@ -253,7 +253,7 @@ import {
   sanitizeDbFailure,
   type CompletionStage,
 } from "../lib/lesson-shell-completion.js";
-import { completionReceipt } from "../services/completion-receipt.js";
+import { completionReceipt, outboxDeliveryFreshness } from "../services/completion-receipt.js";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import {
   applyRequiredSupportFloor,
@@ -6275,9 +6275,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           subjectBefore = fold?.subjectBefore ?? null;
           request.log.info({ event: "brain_fold_proposed", learnerId: row.learnerId, subject: row.subject, sessionId, commandKey: fold?.command.idempotencyKey ?? null }, "brain mastery fold proposed to brain-svc from lesson session");
         }
+        // B11: with NO independent evidence the subject stays where it
+        // started. The former fallback folded toward a 0.5 ratio, so a
+        // reflection-only, all-guided or quarantined completion MOVED the
+        // subject (down from a strong prior, up from a weak one) on no
+        // evidence at all — and emitted that movement as a signal.
         const masteryUpdates: Record<string, number> = {
           // Percent in, percent out — the same scale as the owner's subjectAfter.
-          [familyKey]: subjectAfter ?? foldSubjectMastery(state.masteryStart, independent.length ? correct / independent.length : 0.5),
+          [familyKey]: subjectAfter ?? (independent.length ? foldSubjectMastery(state.masteryStart, correct / independent.length) : state.masteryStart),
         };
 
         // Workstream A7 closed loop (GL-A7-3): join THIS session's applied
@@ -6319,8 +6324,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           after: (skillAfter as number) / 100,
         }));
         at("web_mastery");
-        if (!completionQuarantine) await writeMasteryToWebStore(tx, request.log, { tenantId: row.tenantId, learnerId: row.learnerId, updates: masteryUpdates });
-        request.log.info({ event: "progress_updated", learnerId: row.learnerId, sessionId, skills: Object.keys(masteryUpdates) }, "mastery/progress persisted from lesson session");
+        // B11: the family/teacher progress store moves on INDEPENDENT
+        // evidence only — a reflection-only or all-guided completion is
+        // recorded (summary, milestone, session row) but moves no mastery.
+        if (!completionQuarantine && independent.length > 0) await writeMasteryToWebStore(tx, request.log, { tenantId: row.tenantId, learnerId: row.learnerId, updates: masteryUpdates });
+        request.log.info({ event: "progress_updated", learnerId: row.learnerId, sessionId, skills: Object.keys(masteryUpdates), independentEvidence: independent.length }, "mastery/progress persisted from lesson session");
 
         // Durable evidence hops (ADR 0011): both emitters enqueue
         // transactional-outbox rows in THIS tx — the drain worker delivers
@@ -6330,8 +6338,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         at("mastery_signals");
         // BX01: practice_only sessions emit no level movement signals — the
         // graph-keyed movements above are the signal; nothing here invents
-        // one from a display code.
-        if (!completionQuarantine && !evidenceKeying.practiceOnly) await emitMasterySignals({
+        // one from a display code. B11: nor does a session with no
+        // INDEPENDENT evidence — the subject-movement fallback below is
+        // reached only when at least one independent outcome exists
+        // (completion-reconciler expectedOutboxKeys mirrors this gate).
+        if (!completionQuarantine && !evidenceKeying.practiceOnly && independent.length > 0) await emitMasterySignals({
           db: tx,
           tenantId: row.tenantId,
           learnerId: row.learnerId,
@@ -6356,7 +6367,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           },
         });
         at("mastery_observations");
-        if (!completionQuarantine && !evidenceKeying.practiceOnly) await emitMasteryObservations({
+        // B11: observations need GRADED steps (guided ones ride as
+        // `supported`); with none, the emitter would degrade to one
+        // subject-level proxy observation marked correct — a mastery claim
+        // from a reflection-only completion.
+        if (!completionQuarantine && !evidenceKeying.practiceOnly && graded.length > 0) await emitMasteryObservations({
           db: tx,
           tenantId: row.tenantId,
           learnerId: row.learnerId,
@@ -6762,6 +6777,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // renders this instead of posting its own xpAmount. Absent when the
       // synchronous echo failed; the outbox delivery still lands the award.
       ...(lessonRewards ? { rewards: lessonRewards } : {}),
+      // B11: honest downstream freshness. The claim committed the outbox
+      // rows; whether mastery-svc / recommendation-svc / brain-svc /
+      // engagement-svc have RECEIVED them is the drain worker's business,
+      // so the response says `pending` until it has (and `retrying` /
+      // `dead_letter` when it has not), never "landed". Read after the
+      // claim so a replayed completion reports the current state too.
+      delivery: await outboxDeliveryFreshness(db, sessionId),
     };
   });
 
