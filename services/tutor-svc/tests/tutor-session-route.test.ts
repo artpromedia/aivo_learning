@@ -4,13 +4,15 @@ import Fastify, { type FastifyInstance } from "fastify";
 import type { ContentPack } from "@aivo/content-pack";
 import { registerTutorSessionRoutes } from "../src/routes/tutorSession.js";
 
-function makePack(skillId: string): ContentPack {
+// B05: a request pack must bind to the tutor's own subject (the route now
+// refuses a pack from another subject), so each case names its tutor's.
+function makePack(skillId: string, subject = "math"): ContentPack {
   return {
     id: "test-pack",
     title: "Test Pack",
     version: "1.0.0",
     schemaVersion: 1,
-    subject: "math",
+    subject,
     gradeBand: "K",
     skillGraphRefs: ["ccss-math-k"],
     publisher: { name: "AIVO" },
@@ -134,7 +136,7 @@ describe("tutor-svc generic plan route", () => {
       url: "/api/tutors/harmony/plan",
       payload: {
         learnerId: "l1",
-        contentPack: makePack("casel.k2.self_awareness.feelings"),
+        contentPack: makePack("casel.k2.self_awareness.feelings", "sel"),
       },
     });
     assert.equal(res.statusCode, 403);
@@ -219,7 +221,7 @@ describe("tutor-svc generic plan route", () => {
           learnerId: "l1",
           consentRecordId: "c1",
           gradeBand: "ADULT",
-          contentPack: makePack("c3.5.D2.His.3"),
+          contentPack: makePack("c3.5.D2.His.3", "life_skills"),
         },
       });
       assert.equal(res.statusCode, 409);
@@ -245,7 +247,7 @@ describe("tutor-svc generic plan route", () => {
           learnerId: "l1",
           consentRecordId: "c1",
           gradeBand: "ADULT",
-          contentPack: makePack("c3.5.D2.His.3"),
+          contentPack: makePack("c3.5.D2.His.3", "life_skills"),
         },
       });
       assert.equal(res.statusCode, 200);
@@ -287,7 +289,7 @@ describe("tutor-svc generic plan route", () => {
       payload: {
         learnerId: "l1",
         consentRecordId: "c1",
-        contentPack: makePack("c3.5.D2.His.3"),
+        contentPack: makePack("c3.5.D2.His.3", "social_studies"),
       },
     });
     assert.equal(res.statusCode, 200);

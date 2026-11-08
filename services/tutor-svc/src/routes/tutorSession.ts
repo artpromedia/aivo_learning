@@ -62,6 +62,14 @@ import {
   themedSlugsOf,
 } from "../lib/interestLoader.js";
 import { getStarterContentPack } from "../content-packs/index.js";
+import { resolvePlanContentPacks } from "./learningPlan.js";
+import {
+  canonicalSubjectForTutor,
+  gateClientContentPack,
+  resolveCanonicalTeachingContext,
+  selectPlanningBand,
+  type CanonicalTeachingContext,
+} from "../lib/canonical-context.js";
 import {
   citedDraftActivityIds,
   draftTutorContentDecision,
@@ -147,6 +155,20 @@ interface PlanResponse extends SessionPlan {
    *  review) activity from a supplement layered on the server-held pack —
    *  the pack's review attestation does not cover those activities. */
   draftSupplement?: DraftSupplementProvenance;
+  /** B05: the exact pack the plan was composed from. */
+  contentPackRef: { id: string; version: string; gradeBand: string; subject: string };
+  /** B05: the canonical per-subject level content was selected at, with provenance. */
+  instructionalLevel: {
+    subject: string;
+    band: string | null;
+    source: string;
+    presentationGrade: string | null;
+    planningBand: string | null;
+    planningBandSource: string;
+    governance: string;
+  };
+  /** Body fields a non-service caller supplied that were ignored (audited). */
+  ignoredClientFields?: string[];
 }
 
 export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void {
@@ -260,37 +282,19 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         }
       }
 
-      // The tutor's AUTHORED seeded pack (defaultContentPackRefs →
-      // @aivo/content-pack SEEDED_PACKS) is the default planSession source.
-      // Every seeded pack is guaranteed to clear the production-authoring
-      // floor; the registry throws at module load otherwise
-      // (assertSeedRegistryValid), so there is no runtime "real pack"
-      // allowlist. `getSeededPack` additionally date-gates serving:
-      // future-dated / unpublished packs are never returned. Starter packs
-      // remain only as the last fallback when no referenced pack resolves.
-      let contentPackSource: "request" | "authored" | "starter" = "request";
-      let contentPack = body.contentPack;
-      // Draft (pending human review) supplements layer ONLY on server-held
-      // packs and only when AIVO_DRAFT_TUTOR_CONTENT allows; a
-      // caller-supplied pack is used exactly as sent.
-      let draft: DraftSupplementProvenance | null = null;
-      if (!contentPack || !Array.isArray(contentPack.activities)) {
-        const draftDecision = draftTutorContentDecision();
-        const authored = def.defaultContentPackRefs
-          .map((ref) => getSeededPack(ref))
-          .find((pack) => pack && pack.activities.length > 0);
-        if (authored) {
-          ({ pack: contentPack, draft } = withDraftSupplements(authored, draftDecision));
-          contentPackSource = "authored";
-        } else {
-          const starter = getStarterContentPack(tutorKey);
-          if (!starter) {
-            return reply.code(400).send({ error: "contentPack with activities[] is required" });
-          }
-          ({ pack: contentPack, draft } = withDraftSupplements(starter, draftDecision));
-          contentPackSource = "starter";
-        }
+      // B05: a request-supplied pack is honoured ONLY for a trusted service
+      // caller AND only when it binds to this tutor's subject and declared
+      // bands; a learner/parent pack is ignored (audited below) and a
+      // mis-bound pack is refused. Server-held pack SELECTION happens after
+      // the learner's level is resolved — never "the first default pack".
+      const packGate = gateClientContentPack(body.contentPack, def, service);
+      if ("invalid" in packGate) {
+        return reply.code(400).send({ error: packGate.detail, code: `content_pack_${packGate.invalid}` });
       }
+      let contentPackSource: "request" | "authored" | "starter" = "request";
+      let contentPack: ContentPack | undefined = packGate.pack ?? undefined;
+      let draft: DraftSupplementProvenance | null = null;
+      const packIgnored = "ignored" in packGate && packGate.ignored === "untrusted_caller";
 
       // Phase 5: generic family-consent gate. When the tutor's policy
       // demands consent it is ALWAYS verified server-side with family-svc
@@ -366,8 +370,13 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         service,
       );
       const ignoredFields = [...gated.ignored];
+      if (packIgnored) ignoredFields.push("contentPack");
       let functioningLevel = service ? gated.functioningLevel : null;
       let gradeBand = service ? gated.gradeBand : null;
+      // B05: the canonical per-subject context. For a human caller it is
+      // the ONLY source of level (the body is ignored); for a service caller
+      // it supplies the level whenever the trusted override is absent.
+      let canonical: CanonicalTeachingContext | null = null;
       if (!service) {
         for (const field of ["masteryRecords", "recentOutcomes", "recentlyCovered", "interestProfile"] as const) {
           if (body[field] !== undefined) ignoredFields.push(field);
@@ -380,12 +389,61 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         gradeBand =
           (typeof enrolledGrade === "string" && enrolledGrade) ||
           (typeof brain.context.grade_band === "string" ? brain.context.grade_band : null);
+        if (tenantId) {
+          canonical = await resolveCanonicalTeachingContext(db, {
+            tenantId,
+            learnerId: body.learnerId,
+            subject: canonicalSubjectForTutor(tutorKey, def),
+            brainFetch: async () => brain,
+            fallbackBrainContext: brain.context as Record<string, unknown>,
+            enrolledGrade: typeof enrolledGrade === "string" ? enrolledGrade : null,
+          });
+        }
+      } else if (tenantId && !gated.gradeBand && db) {
+        canonical = await resolveCanonicalTeachingContext(db, {
+          tenantId,
+          learnerId: body.learnerId,
+          subject: canonicalSubjectForTutor(tutorKey, def),
+        });
       }
       if (ignoredFields.length > 0) {
         req.log?.warn?.(
           { learnerId: body.learnerId, tutorKey, ignored: ignoredFields },
           "tutor.plan ignored client-supplied learner-context fields (non-service caller)",
         );
+      }
+
+      // B05: the band CONTENT is selected at — the per-subject instructional
+      // level, independent of the presentation grade. A grade-7 learner
+      // measured at grade 5 in this subject is served the grade-5 pack with
+      // grade-7 presentation; the pack is never "the first default".
+      const planningBand = selectPlanningBand({
+        trustedOverride: service ? gated.gradeBand : null,
+        canonical,
+        resolvedDeliveryLevel: gradeBand,
+      });
+      if (!contentPack) {
+        const draftDecision = draftTutorContentDecision();
+        const candidates = resolvePlanContentPacks(tutorKey, undefined, planningBand.band ?? undefined);
+        const chosen = candidates.find((c) => c.pack.activities.length > 0);
+        if (!chosen) {
+          const starter = getStarterContentPack(tutorKey);
+          if (!starter) {
+            return reply.code(409).send({
+              error: `no reviewed content pack available for ${tutorKey}${planningBand.band ? ` at instructional level ${planningBand.band}` : ""}`,
+              code: "content_unavailable",
+              tutorKey,
+              planningBand: planningBand.band,
+              planningBandSource: planningBand.source,
+            });
+          }
+          ({ pack: contentPack, draft } = withDraftSupplements(starter, draftDecision));
+          contentPackSource = "starter";
+        } else {
+          contentPack = chosen.pack;
+          draft = chosen.draft;
+          contentPackSource = chosen.source === "starter" ? "starter" : "authored";
+        }
       }
 
       // Interest context (design handoff D3). A trusted service caller may
@@ -441,6 +499,17 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
           tutorDefinitionId: def.id,
           aiSvcPersonaKey: def.authoringMeta?.aiSvcPersonaKey,
           contentPackSource,
+          contentPackRef: { id: contentPack.id, version: contentPack.version, gradeBand: String(contentPack.gradeBand), subject: String(contentPack.subject) },
+          instructionalLevel: {
+            subject: canonical?.subject.canonical ?? canonical?.subject.requested ?? canonicalSubjectForTutor(tutorKey, def),
+            band: canonical?.instructionalBand ?? null,
+            source: canonical?.instructionalBandSource ?? (service ? "trusted_service_caller" : "not_assessed"),
+            presentationGrade: ctx.gradeBand ?? canonical?.presentationGrade ?? null,
+            planningBand: planningBand.band,
+            planningBandSource: planningBand.source,
+            governance: canonical?.governance ?? "not_resolved",
+          },
+          ...(ignoredFields.length > 0 ? { ignoredClientFields: ignoredFields } : {}),
           ...(draft && servedDrafts.length > 0 ? { draftSupplement: draft } : {}),
         };
 

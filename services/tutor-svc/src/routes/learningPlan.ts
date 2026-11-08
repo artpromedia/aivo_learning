@@ -30,6 +30,7 @@ import {
 } from "@aivo/db";
 import { getSeededPack, type ContentPack } from "@aivo/content-pack";
 import { gradeBandGroupOf, normalizeExtendedGradeBand } from "@aivo/scoring";
+import { normalizeGradeBand } from "../lib/learnerContext.js";
 import type { TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import {
   type TutorLearningPlanV2,
@@ -491,6 +492,22 @@ export type PlanComposition =
  * outcome loop never see one). Idempotent per session via the latest-plan
  * guard.
  */
+export interface PlanCompositionOptions {
+  /**
+   * B05: the band the open route selected through the canonical context
+   * (selectPlanningBand). When present it is THE band content is resolved
+   * at; the body and the brain's general grade_band are not consulted.
+   */
+  planningBand?: string | null;
+  planningBandSource?: string;
+  /**
+   * Whether `body.gradeBand` may be read at all. Only the open route's
+   * gated body (service callers, validated) or a service caller on POST
+   * /plan sets this; a learner/parent body never selects a band.
+   */
+  trustBodyGradeBand?: boolean;
+}
+
 export async function composeAndPersistPlanForSession(
   db: any,
   request: FastifyRequest,
@@ -502,6 +519,7 @@ export async function composeAndPersistPlanForSession(
     brainContext?: unknown;
   },
   body: Record<string, unknown> = {},
+  options: PlanCompositionOptions = {},
 ): Promise<PlanComposition> {
   const sessionId = session.id;
   const existing = await loadLatestPlanRow(db, sessionId);
@@ -522,9 +540,28 @@ export async function composeAndPersistPlanForSession(
   }
 
   const brainContext = (session.brainContext ?? {}) as Record<string, unknown>;
+  // B05: band precedence — the canonical planning band the open route
+  // resolved → a TRUSTED body gradeBand (service callers only) → the
+  // session's persisted per-subject delivery level (resolved server-side
+  // at open) → the brain's general grade_band as the last, labelled resort.
+  // A raw learner/parent body never reaches this point with a band.
+  const persistedDelivery = normalizeGradeBand(agentState.deliveryLevel ?? null);
   const gradeBand =
-    (typeof body.gradeBand === "string" && body.gradeBand) ||
-    (typeof brainContext.grade_band === "string" ? (brainContext.grade_band as string) : undefined);
+    normalizeGradeBand(options.planningBand ?? null) ??
+    (options.trustBodyGradeBand && typeof body.gradeBand === "string" ? normalizeGradeBand(body.gradeBand) : undefined) ??
+    persistedDelivery ??
+    (typeof brainContext.grade_band === "string" ? normalizeGradeBand(brainContext.grade_band) : undefined) ??
+    undefined;
+  const gradeBandSource: string =
+    options.planningBand && normalizeGradeBand(options.planningBand)
+      ? (options.planningBandSource ?? "canonical_context")
+      : options.trustBodyGradeBand && typeof body.gradeBand === "string" && normalizeGradeBand(body.gradeBand)
+        ? "trusted_service_body"
+        : persistedDelivery
+          ? "session_delivery_level"
+          : gradeBand
+            ? "brain_grade_band"
+            : "unresolved";
   const candidates = await resolvePlanContentPacksWithCms(
     db,
     session.tenantId ?? null,
@@ -651,6 +688,9 @@ export async function composeAndPersistPlanForSession(
           : null,
         objectiveSource,
         lessonRunId: agentState.lessonRunId ?? null,
+        // B05: the band content was selected at, and where it came from.
+        planningBand: gradeBand ?? null,
+        planningBandSource: gradeBandSource,
         skippedPacksWithoutObjectiveLoop: gaps.length,
         pedagogyPackVersion: pedagogyPack.packVersion,
         segments: plan.segments.length,
@@ -680,7 +720,12 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
     if (!authedLearner) return;
 
     try {
-      const result = await composeAndPersistPlanForSession(db, request, session, body);
+      // B05: POST /plan reads a body gradeBand only from a service caller;
+      // every other caller plans at the session's server-resolved level.
+      const callerRole = (request as { auth?: { role?: string } }).auth?.role;
+      const result = await composeAndPersistPlanForSession(db, request, session, body, {
+        trustBodyGradeBand: callerRole === "service",
+      });
       if (result.outcome === "not_plannable") {
         return reply.code(409).send({ error: result.detail });
       }
