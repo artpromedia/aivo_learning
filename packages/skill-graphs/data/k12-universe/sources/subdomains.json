@@ -175,17 +175,17 @@
     },
     "world-languages": {
       "subDomains": [
-        { "id": "interpersonal-communication", "label": "Interpersonal communication", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 1.1"] },
-        { "id": "interpretive-listening", "label": "Interpretive listening", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 1.2"] },
+        { "id": "interpersonal-communication", "label": "Interpersonal communication", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 1.1"] },
+        { "id": "interpretive-listening", "label": "Interpretive listening", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 1.2"] },
         { "id": "interpretive-reading", "label": "Interpretive reading", "grades": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 1.2"] },
-        { "id": "presentational-speaking", "label": "Presentational speaking", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 1.3"] },
+        { "id": "presentational-speaking", "label": "Presentational speaking", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 1.3"] },
         { "id": "presentational-writing", "label": "Presentational writing", "grades": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 1.3"] },
-        { "id": "culture", "label": "Culture", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 2"] },
-        { "id": "connections-comparisons-communities", "label": "Connections, comparisons, communities", "grades": ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 3-5"] },
+        { "id": "culture", "label": "Culture", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 2"] },
+        { "id": "connections-comparisons-communities", "label": "Connections, comparisons, communities", "grades": ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": ["ACTFL 3-5"] },
         { "id": "scripts-writing-systems", "label": "Scripts and writing systems", "grades": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "frameworks": [], "aivoScope": true }
       ],
       "csvRowsExcluded": [],
-      "note": "ACTFL standards are not grade-level; the Aivo proficiency target by grade rides on each entry (novice-low upward). World languages starts at K; PreK exposure lives in the speech subject's progression."
+      "note": "ACTFL standards are not grade-level; the Aivo proficiency target by grade rides on each entry (novice-low upward from K). PreK (K12-5) holds pre-novice EXPOSURE entries in the listening, interaction, play and culture sub-domains only; reading, writing and scripts stay K/1 upward. PreK exposure entries claim no proficiency level and never assume a home language."
     },
     "engineering": {
       "subDomains": [

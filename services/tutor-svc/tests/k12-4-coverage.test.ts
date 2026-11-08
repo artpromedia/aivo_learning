@@ -8,6 +8,7 @@ import {
   normalizeExtendedGradeBand,
   type GradeBandGroup,
 } from "@aivo/scoring";
+import { getSeededPack } from "@aivo/content-pack";
 import { getTutorDefinition, listTutorDefinitions } from "../src/modes/registry.js";
 import { resolvePlanContentPacks } from "../src/routes/learningPlan.js";
 import { registerTutorAvailabilityRoutes } from "../src/routes/tutorAvailability.js";
@@ -15,13 +16,14 @@ import { registerTutorAvailabilityRoutes } from "../src/routes/tutorAvailability
 type GradeCoverage = {
   gradeBand: string;
   packIds: string[];
+  exactPackIds: string[];
   starterPackIds: string[];
 };
 
 type CoverageSlice = {
   tutorKey: string;
   bandGroup: GradeBandGroup;
-  status: "covered" | "starter_only" | "missing";
+  status: "covered" | "covered_except_prek" | "starter_only" | "missing";
   grades: GradeCoverage[];
 };
 
@@ -35,7 +37,7 @@ const SCHOOL_GRADES = ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "
 
 const ledger = JSON.parse(
   readFileSync(new URL("../../../docs/curriculum/k12-4/coverage-ledger.json", import.meta.url), "utf8"),
-) as { schemaVersion: number; slices: CoverageSlice[] };
+) as { schemaVersion: number; summary: Record<string, number>; slices: CoverageSlice[] };
 
 function expectedContent(grade: GradeCoverage | undefined) {
   if (!grade) return { state: "unsupported_band", sources: [] };
@@ -49,7 +51,7 @@ function expectedContent(grade: GradeCoverage | undefined) {
 }
 
 it("K12-4 ledger matches seed-only D02 availability for every declared tutor grade", async (t) => {
-  assert.equal(ledger.schemaVersion, 1);
+  assert.equal(ledger.schemaVersion, 2);
   assert.deepEqual(
     ledger.slices.map(({ tutorKey, bandGroup }) => `${tutorKey}/${bandGroup}`).sort(),
     listTutorDefinitions()
@@ -110,11 +112,21 @@ it("K12-4 ledger matches seed-only D02 availability for every declared tutor gra
       const gradeStates = grades.map((grade) => expectedContent(grade).state);
       let expectedStatus: CoverageSlice["status"] = "missing";
       if (gradeStates.length && gradeStates.every((state) => state === "available")) {
-        expectedStatus = "covered";
+        // K12-5: a K-2 pack resolving for PRE_K is access fallback, not PreK
+        // coverage. The slice is covered only when a PRE_K-labelled pack exists.
+        const prek = grades.find((grade) => grade.gradeBand === "PRE_K");
+        expectedStatus = prek && prek.exactPackIds.length === 0 ? "covered_except_prek" : "covered";
       } else if (gradeStates.includes("starter_floor_only") && !gradeStates.includes("unavailable")) {
         expectedStatus = "starter_only";
       }
       assert.equal(slice.status, expectedStatus);
+      for (const grade of grades) {
+        assert.deepEqual(
+          grade.exactPackIds,
+          grade.packIds.filter((id) => getSeededPack(id)?.gradeBand === grade.gradeBand),
+          `${tutorKey} / ${grade.gradeBand} exactPackIds are the packs labelled for that grade`,
+        );
+      }
 
       for (const grade of grades) {
         const candidates = resolvePlanContentPacks(tutorKey, undefined, grade.gradeBand, {

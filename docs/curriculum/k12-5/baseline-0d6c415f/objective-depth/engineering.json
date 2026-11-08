@@ -1,0 +1,5351 @@
+{
+ "kind": "aivo.k12-5-objective-depth-shard/1",
+ "subject": "engineering",
+ "entries": [
+  {
+   "id": "u.engineering.aivo.defining-problems.prek.point-to-problem",
+   "subject": "engineering",
+   "grade": "PreK",
+   "subDomain": "defining-problems",
+   "tutor": "forge",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.defining-problems.prek.signal-a-need",
+   "subject": "engineering",
+   "grade": "PreK",
+   "subDomain": "defining-problems",
+   "tutor": "forge",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.defining-problems.prek.spot-the-gap",
+   "subject": "engineering",
+   "grade": "PreK",
+   "subDomain": "defining-problems",
+   "tutor": "forge",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.developing-solutions.prek.choose-material-fix",
+   "subject": "engineering",
+   "grade": "PreK",
+   "subDomain": "developing-solutions",
+   "tutor": "forge",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.developing-solutions.prek.imitate-modeled-fix",
+   "subject": "engineering",
+   "grade": "PreK",
+   "subDomain": "developing-solutions",
+   "tutor": "forge",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.developing-solutions.prek.try-another-way",
+   "subject": "engineering",
+   "grade": "PreK",
+   "subDomain": "developing-solutions",
+   "tutor": "forge",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.prek.make-block-bridge",
+   "subject": "engineering",
+   "grade": "PreK",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.prek.rebuild-wider-base",
+   "subject": "engineering",
+   "grade": "PreK",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.prek.stack-five-tower",
+   "subject": "engineering",
+   "grade": "PreK",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": false,
+    "missingSlots": []
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": false,
+   "classification": "full_gap",
+   "missing": [
+    "catalogue skill with universeRefs"
+   ]
+  },
+  {
+   "id": "u.engineering.ngss.k-2-ets1-1",
+   "subject": "engineering",
+   "grade": "K",
+   "subDomain": "defining-problems",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "ngss.engineering.k.ets1",
+     "label": "Ask about a problem",
+     "graph": "ngss-engineering-design-k-2",
+     "graphStatus": "legacy",
+     "evidenceStatements": 1,
+     "prerequisites": [],
+     "entryPoint": true
+    },
+    {
+     "id": "ngss.k-2-ets1-1.observations",
+     "label": "Find what a tool needs to fix",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [
+    "forge.stage-handoff.v1"
+   ],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-k-fall-2026"
+    ],
+    "draftPhases": [
+     "guided_practice",
+     "independent_practice",
+     "transfer",
+     "summative"
+    ],
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-k-fall-2026",
+      "source": "default:stem-engineering-k-fall-2026",
+      "skillId": "ngss.engineering.k.ets1",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.engineering.ngss.k-2-ets1-2",
+   "subject": "engineering",
+   "grade": "K",
+   "subDomain": "developing-solutions",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "ngss.engineering.1.ets1",
+     "label": "Sketch a solution",
+     "graph": "ngss-engineering-design-k-2",
+     "graphStatus": "legacy",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "ngss.engineering.k.ets1"
+     ],
+     "entryPoint": false
+    },
+    {
+     "id": "ngss.k-2-ets1-2.shape-function",
+     "label": "Match the tool's shape to its job",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "ngss.k-2-ets1-1.observations"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [
+    "forge.all-tutors.v1"
+   ],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-k-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-k-fall-2026",
+      "source": "default:stem-engineering-k-fall-2026",
+      "skillId": "ngss.engineering.1.ets1",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "summative"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: stem-engineering-k-fall-2026:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.k.copy-structure-model",
+   "subject": "engineering",
+   "grade": "K",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.k.copy-structure-model",
+     "label": "Build from a picture",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.k.enclose-toy-animal",
+   "subject": "engineering",
+   "grade": "K",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.k.enclose-toy-animal",
+     "label": "Close the fence",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.k.copy-structure-model"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.k.pick-steady-base",
+   "subject": "engineering",
+   "grade": "K",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.k.pick-steady-base",
+     "label": "Pick a base that stays put",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.k.copy-structure-model"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.ngss.k-2-ets1-3",
+   "subject": "engineering",
+   "grade": "K",
+   "subDomain": "testing-optimizing",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "ngss.engineering.2.ets1",
+     "label": "Compare test results",
+     "graph": "ngss-engineering-design-k-2",
+     "graphStatus": "legacy",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "ngss.engineering.1.ets1"
+     ],
+     "entryPoint": false
+    },
+    {
+     "id": "ngss.k-2-ets1-3.test-results",
+     "label": "Read what each model did in a trial",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "ngss.k-2-ets1-2.shape-function"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-k-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-k-fall-2026",
+      "source": "default:stem-engineering-k-fall-2026",
+      "skillId": "ngss.engineering.2.ets1",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.1.lever-lift-books",
+   "subject": "engineering",
+   "grade": "1",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.1.lever-lift-books",
+     "label": "Push down to lift up",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.1.ramp-beats-lifting",
+   "subject": "engineering",
+   "grade": "1",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.1.ramp-beats-lifting",
+     "label": "Take the sloping route",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.1.roll-on-rollers",
+   "subject": "engineering",
+   "grade": "1",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.1.roll-on-rollers",
+     "label": "Move a box on rollers",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.1.fold-standing-paper",
+   "subject": "engineering",
+   "grade": "1",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.1.fold-standing-paper",
+     "label": "Give paper a standing foot",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.k.pick-steady-base"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.1.pass-shake-test",
+   "subject": "engineering",
+   "grade": "1",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.1.pass-shake-test",
+     "label": "Build a tower for a wobble",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.k.pick-steady-base"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.1.triangle-vs-square",
+   "subject": "engineering",
+   "grade": "1",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.1.triangle-vs-square",
+     "label": "Find the frame that holds its shape",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.1.fold-standing-paper"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.2.compare-ramp-steepness",
+   "subject": "engineering",
+   "grade": "2",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.2.compare-ramp-steepness",
+     "label": "Compare two slopes",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.1.ramp-beats-lifting"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.2.find-best-pivot",
+   "subject": "engineering",
+   "grade": "2",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.2.find-best-pivot",
+     "label": "Move the lever's pivot",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.1.lever-lift-books"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.2.raise-with-pulley",
+   "subject": "engineering",
+   "grade": "2",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.2.raise-with-pulley",
+     "label": "Lift a basket by pulling down",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.1.lever-lift-books"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.2.fold-paper-bridge",
+   "subject": "engineering",
+   "grade": "2",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.2.fold-paper-bridge",
+     "label": "Give a paper deck folds",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.1.fold-standing-paper"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.2.test-base-width",
+   "subject": "engineering",
+   "grade": "2",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.2.test-base-width",
+     "label": "Find the harder tower to tip",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.1.pass-shake-test"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.2.tube-column-book",
+   "subject": "engineering",
+   "grade": "2",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.2.tube-column-book",
+     "label": "Stand a book on hollow paper",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.1.fold-standing-paper"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-k-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.3.build-paperclip-switch",
+   "subject": "engineering",
+   "grade": "3",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.3.build-paperclip-switch",
+     "label": "Make a paperclip control",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.3.light-first-bulb"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.3.light-first-bulb",
+   "subject": "engineering",
+   "grade": "3",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.3.light-first-bulb",
+     "label": "Find the two bulb contacts",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.3.sort-conductors",
+   "subject": "engineering",
+   "grade": "3",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.3.sort-conductors",
+     "label": "Find which objects complete a circuit",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.3.build-paperclip-switch"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.ngss.3-5-ets1-1",
+   "subject": "engineering",
+   "grade": "3",
+   "subDomain": "defining-problems",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "ngss.eng.3-5.ets1-1",
+     "label": "Define a design problem with constraints",
+     "graph": "ngss-engineering-design-3-5",
+     "graphStatus": "legacy",
+     "evidenceStatements": 1,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [
+    "forge.build-a-strong-bridge.v1"
+   ],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "forge-engineering-3-5-starter",
+     "stem-engineering-3-5-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-3-5-fall-2026",
+      "source": "default:stem-engineering-3-5-fall-2026",
+      "skillId": "ngss.eng.3-5.ets1-1",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     },
+     {
+      "packId": "forge-engineering-3-5-starter",
+      "source": "starter",
+      "skillId": "ngss.eng.3-5.ets1-1",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "summative"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.engineering.ngss.3-5-ets1-2",
+   "subject": "engineering",
+   "grade": "3",
+   "subDomain": "developing-solutions",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "ngss.eng.3-5.ets1-2",
+     "label": "Generate and compare possible solutions",
+     "graph": "ngss-engineering-design-3-5",
+     "graphStatus": "legacy",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "ngss.eng.3-5.ets1-1"
+     ],
+     "entryPoint": false
+    },
+    {
+     "id": "ngss.eng.depth.4.compare-solutions",
+     "label": "Compare solutions against criteria and constraints",
+     "graph": "stem-engineering-k12-depth",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [],
+     "entryPoint": true
+    },
+    {
+     "id": "ngss.eng.depth.5.communicate-solution",
+     "label": "Defend a chosen solution with evidence",
+     "graph": "stem-engineering-k12-depth",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "ngss.eng.depth.4.compare-solutions"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "transfer"
+    ],
+    "reviewedPacksAnywhere": [
+     "forge-engineering-3-5-starter",
+     "stem-engineering-3-5-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-3-5-fall-2026",
+      "source": "default:stem-engineering-3-5-fall-2026",
+      "skillId": "ngss.eng.3-5.ets1-2",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     },
+     {
+      "packId": "forge-engineering-3-5-starter",
+      "source": "starter",
+      "skillId": "ngss.eng.3-5.ets1-2",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "transfer"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.3.label-six-machines",
+   "subject": "engineering",
+   "grade": "3",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.3.label-six-machines",
+     "label": "Find simple machines inside tools",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.1.roll-on-rollers",
+      "aivo.engineering.2.compare-ramp-steepness",
+      "aivo.engineering.2.find-best-pivot",
+      "aivo.engineering.2.raise-with-pulley"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.3.measure-ramp-force",
+   "subject": "engineering",
+   "grade": "3",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.3.measure-ramp-force",
+     "label": "Measure the pull along a ramp",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.2.compare-ramp-steepness"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.3.record-lever-force",
+   "subject": "engineering",
+   "grade": "3",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.3.record-lever-force",
+     "label": "Map load position to lever effort",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.2.find-best-pivot"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.3.plan-then-build",
+   "subject": "engineering",
+   "grade": "3",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.3.plan-then-build",
+     "label": "Use a plan while stacking",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.1.pass-shake-test",
+      "aivo.engineering.k.copy-structure-model"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.3.reinforce-weak-point",
+   "subject": "engineering",
+   "grade": "3",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.3.reinforce-weak-point",
+     "label": "Strengthen the first part that bends",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.1.triangle-vs-square"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.3.span-stick-bridge",
+   "subject": "engineering",
+   "grade": "3",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.3.span-stick-bridge",
+     "label": "Carry a test weight across a gap",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.2.fold-paper-bridge"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.ngss.3-5-ets1-3",
+   "subject": "engineering",
+   "grade": "3",
+   "subDomain": "testing-optimizing",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "ngss.eng.3-5.ets1-3.iterate",
+     "label": "Improve a design from test results",
+     "graph": "ngss-engineering-design-3-5",
+     "graphStatus": "legacy",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "ngss.eng.3-5.ets1-3.test"
+     ],
+     "entryPoint": false
+    },
+    {
+     "id": "ngss.eng.3-5.ets1-3.test",
+     "label": "Plan and run a fair test",
+     "graph": "ngss-engineering-design-3-5",
+     "graphStatus": "legacy",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "ngss.eng.3-5.ets1-2"
+     ],
+     "entryPoint": false
+    },
+    {
+     "id": "ngss.eng.depth.4.controlled-test",
+     "label": "Plan a fair test with controlled variables",
+     "graph": "stem-engineering-k12-depth",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [],
+     "entryPoint": true
+    },
+    {
+     "id": "ngss.eng.depth.4.failure-points",
+     "label": "Consider where a prototype might fail",
+     "graph": "stem-engineering-k12-depth",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "ngss.eng.depth.4.controlled-test"
+     ],
+     "entryPoint": false
+    },
+    {
+     "id": "ngss.eng.depth.5.evidence-improve",
+     "label": "Use test evidence to improve a prototype",
+     "graph": "stem-engineering-k12-depth",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "ngss.eng.depth.4.controlled-test",
+      "ngss.eng.depth.4.failure-points"
+     ],
+     "entryPoint": false
+    },
+    {
+     "id": "ngss.eng.depth.5.full-cycle",
+     "label": "Carry a design through a full improvement cycle",
+     "graph": "stem-engineering-k12-depth",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "ngss.eng.depth.5.evidence-improve"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [
+    "forge.bridge-test-lab.v1"
+   ],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "forge-engineering-3-5-starter",
+     "stem-engineering-3-5-fall-2026"
+    ],
+    "draftPhases": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "transfer",
+     "summative"
+    ],
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-3-5-fall-2026",
+      "source": "default:stem-engineering-3-5-fall-2026",
+      "skillId": "ngss.eng.3-5.ets1-3.iterate",
+      "phases": [
+       "independent_practice",
+       "summative"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     },
+     {
+      "packId": "forge-engineering-3-5-starter",
+      "source": "starter",
+      "skillId": "ngss.eng.3-5.ets1-3.iterate",
+      "phases": [
+       "independent_practice",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     },
+     {
+      "packId": "stem-engineering-3-5-fall-2026",
+      "source": "default:stem-engineering-3-5-fall-2026",
+      "skillId": "ngss.eng.3-5.ets1-3.test",
+      "phases": [
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     },
+     {
+      "packId": "forge-engineering-3-5-starter",
+      "source": "starter",
+      "skillId": "ngss.eng.3-5.ets1-3.test",
+      "phases": [
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "summative"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content; stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.4.compare-series-parallel",
+   "subject": "engineering",
+   "grade": "4",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.4.compare-series-parallel",
+     "label": "Follow two kinds of lamp paths",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.3.light-first-bulb"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.4.draw-then-build",
+   "subject": "engineering",
+   "grade": "4",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.4.draw-then-build",
+     "label": "Wire from a symbol drawing",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.3.build-paperclip-switch"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.4.find-circuit-fault",
+   "subject": "engineering",
+   "grade": "4",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.4.find-circuit-fault",
+     "label": "Isolate a bad part",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.4.draw-then-build"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.4.build-lever-classes",
+   "subject": "engineering",
+   "grade": "4",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.4.build-lever-classes",
+     "label": "Put a different part in the middle",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.3.record-lever-force"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.4.halve-pull-pulley",
+   "subject": "engineering",
+   "grade": "4",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.4.halve-pull-pulley",
+     "label": "Share a load across two rope sections",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.2.raise-with-pulley"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.4.wrap-ramp-screw",
+   "subject": "engineering",
+   "grade": "4",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.4.wrap-ramp-screw",
+     "label": "Trace the slope in a screw",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.3.label-six-machines"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.4.compare-load-positions",
+   "subject": "engineering",
+   "grade": "4",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.4.compare-load-positions",
+     "label": "Map where a deck bends most",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.3.span-stick-bridge"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.4.measure-bracing-gain",
+   "subject": "engineering",
+   "grade": "4",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.4.measure-bracing-gain",
+     "label": "Measure what a diagonal brace adds",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.1.triangle-vs-square",
+      "aivo.engineering.3.reinforce-weak-point"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.4.tallest-straw-tower",
+   "subject": "engineering",
+   "grade": "4",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.4.tallest-straw-tower",
+     "label": "Trade straw length for standing height",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.2.test-base-width",
+      "aivo.engineering.3.plan-then-build"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.5.test-polarity",
+   "subject": "engineering",
+   "grade": "5",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.5.test-polarity",
+     "label": "Reverse leads and inspect the result",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.4.draw-then-build"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.5.wind-electromagnet",
+   "subject": "engineering",
+   "grade": "5",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.5.wind-electromagnet",
+     "label": "Test how coil turns affect pickup",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.3.sort-conductors"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.5.wire-quiz-board",
+   "subject": "engineering",
+   "grade": "5",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.5.wire-quiz-board",
+     "label": "Use a contact as a signal",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.4.draw-then-build",
+      "aivo.engineering.4.find-circuit-fault"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.5.build-compound-machine",
+   "subject": "engineering",
+   "grade": "5",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.5.build-compound-machine",
+     "label": "Hand off a lift between two machines",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.4.build-lever-classes",
+      "aivo.engineering.4.halve-pull-pulley"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.5.compute-ramp-advantage",
+   "subject": "engineering",
+   "grade": "5",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.5.compute-ramp-advantage",
+     "label": "Predict a ramp's force reduction",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.3.measure-ramp-force"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.5.show-force-distance-trade",
+   "subject": "engineering",
+   "grade": "5",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.5.show-force-distance-trade",
+     "label": "Measure rope used per rise",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.4.halve-pull-pulley"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.5.build-to-budget",
+   "subject": "engineering",
+   "grade": "5",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.5.build-to-budget",
+     "label": "Buy only what the bridge needs",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.3.span-stick-bridge",
+      "aivo.engineering.4.tallest-straw-tower"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.5.graph-beam-sag",
+   "subject": "engineering",
+   "grade": "5",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.5.graph-beam-sag",
+     "label": "Plot a beam's bend as loads rise",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.4.compare-load-positions"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.5.rank-bridge-types",
+   "subject": "engineering",
+   "grade": "5",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.5.rank-bridge-types",
+     "label": "Compare bridge performance per gram",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.4.measure-bracing-gain",
+      "aivo.engineering.5.graph-beam-sag"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-3-5-fall-2026",
+    "forge-engineering-3-5-starter"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.6.predict-bulb-brightness",
+   "subject": "engineering",
+   "grade": "6",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.6.predict-bulb-brightness",
+     "label": "Compare lamp output by circuit layout",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.4.compare-series-parallel"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "independent_practice"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-6-8-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-6-8-fall-2026",
+      "source": "default:stem-engineering-6-8-fall-2026",
+      "skillId": "aivo.engineering.6.predict-bulb-brightness",
+      "phases": [
+       "instruction",
+       "independent_practice"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.6.spot-electrical-hazards",
+   "subject": "engineering",
+   "grade": "6",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.6.spot-electrical-hazards",
+     "label": "Choose the safe response to a circuit hazard",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.4.draw-then-build"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "formative_check"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-6-8-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-6-8-fall-2026",
+      "source": "default:stem-engineering-6-8-fall-2026",
+      "skillId": "aivo.engineering.6.spot-electrical-hazards",
+      "phases": [
+       "instruction",
+       "formative_check"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.6.use-multimeter",
+   "subject": "engineering",
+   "grade": "6",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.6.use-multimeter",
+     "label": "Place a meter in the right part of a circuit",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.4.find-circuit-fault"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-6-8-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-6-8-fall-2026",
+      "source": "default:stem-engineering-6-8-fall-2026",
+      "skillId": "aivo.engineering.6.use-multimeter",
+      "phases": [
+       "instruction",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "summative"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.engineering.ngss.ms-ets1-1",
+   "subject": "engineering",
+   "grade": "6",
+   "subDomain": "defining-problems",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "ngss.ms-ets1-1",
+     "label": "Define the criteria and constraints of a design problem",
+     "graph": "ngss-engineering-design-6-12",
+     "graphStatus": "legacy",
+     "evidenceStatements": 1,
+     "prerequisites": [],
+     "entryPoint": true
+    },
+    {
+     "id": "ngss.ms-ets1-1.impact-limits",
+     "label": "Set design limits from effects on people and places",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.5.build-to-budget"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "transfer"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-6-8-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-6-8-fall-2026",
+      "source": "default:stem-engineering-6-8-fall-2026",
+      "skillId": "ngss.ms-ets1-1.impact-limits",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "transfer"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.engineering.ngss.ms-ets1-4",
+   "subject": "engineering",
+   "grade": "6",
+   "subDomain": "developing-solutions",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "ngss.ms-ets1-4",
+     "label": "Iteratively test a model and modify based on data",
+     "graph": "ngss-engineering-design-6-12",
+     "graphStatus": "legacy",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "ngss.ms-ets1-3"
+     ],
+     "entryPoint": false
+    },
+    {
+     "id": "ngss.ms-ets1-4.data-model",
+     "label": "Build a model that can answer a test question",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.5.graph-beam-sag",
+      "ngss.ms-ets1-2.constraint-screen"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "independent_practice"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-6-8-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-6-8-fall-2026",
+      "source": "default:stem-engineering-6-8-fall-2026",
+      "skillId": "ngss.ms-ets1-4.data-model",
+      "phases": [
+       "independent_practice"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.6.compare-ideal-actual",
+   "subject": "engineering",
+   "grade": "6",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.6.compare-ideal-actual",
+     "label": "Separate ideal and measured leverage",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.5.compute-ramp-advantage",
+      "aivo.engineering.5.show-force-distance-trade"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.6.compute-ramp-efficiency",
+   "subject": "engineering",
+   "grade": "6",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.6.compute-ramp-efficiency",
+     "label": "Find how much pull becomes lift",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.5.compute-ramp-advantage"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.6.predict-gear-train",
+   "subject": "engineering",
+   "grade": "6",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.6.predict-gear-train",
+     "label": "Track direction and rate through gears",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.3.label-six-machines"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.6.build-cantilever",
+   "subject": "engineering",
+   "grade": "6",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.6.build-cantilever",
+     "label": "Hold a tip load past the edge",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.3.span-stick-bridge"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.6.label-tension-compression",
+   "subject": "engineering",
+   "grade": "6",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.6.label-tension-compression",
+     "label": "Find parts that pull or push",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.4.measure-bracing-gain"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.6.predict-tipping-point",
+   "subject": "engineering",
+   "grade": "6",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.6.predict-tipping-point",
+     "label": "Find the balance limit of a tilted tower",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.2.test-base-width"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.ngss.ms-ets1-2",
+   "subject": "engineering",
+   "grade": "6",
+   "subDomain": "testing-optimizing",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "ngss.ms-ets1-2",
+     "label": "Evaluate competing design solutions",
+     "graph": "ngss-engineering-design-6-12",
+     "graphStatus": "legacy",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "ngss.ms-ets1-1"
+     ],
+     "entryPoint": false
+    },
+    {
+     "id": "ngss.ms-ets1-2.constraint-screen",
+     "label": "Screen designs before scoring them",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "ngss.ms-ets1-1.impact-limits"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-6-8-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-6-8-fall-2026",
+      "source": "default:stem-engineering-6-8-fall-2026",
+      "skillId": "ngss.ms-ets1-2.constraint-screen",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "summative"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.engineering.ngss.ms-ets1-3",
+   "subject": "engineering",
+   "grade": "6",
+   "subDomain": "testing-optimizing",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "ngss.ms-ets1-3",
+     "label": "Analyze data from tests to identify best features",
+     "graph": "ngss-engineering-design-6-12",
+     "graphStatus": "legacy",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "ngss.ms-ets1-2"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.7.build-voltage-divider",
+   "subject": "engineering",
+   "grade": "7",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.7.build-voltage-divider",
+     "label": "Predict a resistor junction reading",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.7.verify-ohms-law"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.7.dim-with-resistance",
+   "subject": "engineering",
+   "grade": "7",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.7.dim-with-resistance",
+     "label": "Control current with a slider",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.6.predict-bulb-brightness",
+      "aivo.engineering.7.verify-ohms-law"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "guided_practice",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-6-8-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-6-8-fall-2026",
+      "source": "default:stem-engineering-6-8-fall-2026",
+      "skillId": "aivo.engineering.7.dim-with-resistance",
+      "phases": [
+       "guided_practice",
+       "summative"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.7.verify-ohms-law",
+   "subject": "engineering",
+   "grade": "7",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.7.verify-ohms-law",
+     "label": "Check the voltage-current slope",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.6.use-multimeter"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.7.analyze-bicycle-gears",
+   "subject": "engineering",
+   "grade": "7",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.7.analyze-bicycle-gears",
+     "label": "Predict a bicycle gear turn",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.6.predict-gear-train"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.7.chain-three-machines",
+   "subject": "engineering",
+   "grade": "7",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.7.chain-three-machines",
+     "label": "Trace a three-stage marble path",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.5.build-compound-machine"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.7.measure-torque-arm",
+   "subject": "engineering",
+   "grade": "7",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.7.measure-torque-arm",
+     "label": "Use a longer handle for the same turn",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.3.record-lever-force",
+      "aivo.engineering.6.compare-ideal-actual"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.7.compare-column-sections",
+   "subject": "engineering",
+   "grade": "7",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.7.compare-column-sections",
+     "label": "Check which column shape buckles first",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.2.tube-column-book",
+      "aivo.engineering.6.label-tension-compression"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.7.raise-strength-ratio",
+   "subject": "engineering",
+   "grade": "7",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.7.raise-strength-ratio",
+     "label": "Improve strength without adding much mass",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.5.rank-bridge-types"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.7.survive-shake-table",
+   "subject": "engineering",
+   "grade": "7",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.7.survive-shake-table",
+     "label": "Keep a model steady through shaking",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.6.label-tension-compression",
+      "aivo.engineering.6.predict-tipping-point"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.8.build-sensor-circuit",
+   "subject": "engineering",
+   "grade": "8",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.8.build-sensor-circuit",
+     "label": "Set a sensor trigger",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.7.build-voltage-divider",
+      "aivo.engineering.7.dim-with-resistance"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "guided_practice",
+     "transfer"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-6-8-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-6-8-fall-2026",
+      "source": "default:stem-engineering-6-8-fall-2026",
+      "skillId": "aivo.engineering.8.build-sensor-circuit",
+      "phases": [
+       "guided_practice",
+       "transfer"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.8.compute-equivalent-resistance",
+   "subject": "engineering",
+   "grade": "8",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.8.compute-equivalent-resistance",
+     "label": "Replace two resistors with one value",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.7.build-voltage-divider",
+      "aivo.engineering.7.verify-ohms-law"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.8.size-led-resistor",
+   "subject": "engineering",
+   "grade": "8",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.8.size-led-resistor",
+     "label": "Choose a protective LED resistor",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.7.dim-with-resistance",
+      "aivo.engineering.7.verify-ohms-law"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "guided_practice",
+     "formative_check",
+     "reteach",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-6-8-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-6-8-fall-2026",
+      "source": "default:stem-engineering-6-8-fall-2026",
+      "skillId": "aivo.engineering.8.size-led-resistor",
+      "phases": [
+       "guided_practice",
+       "formative_check",
+       "reteach",
+       "summative"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "partial_loop",
+   "missing": [
+    "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.8.judge-machine-designs",
+   "subject": "engineering",
+   "grade": "8",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.8.judge-machine-designs",
+     "label": "Choose a machine using test evidence",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.6.compute-ramp-efficiency",
+      "aivo.engineering.7.measure-torque-arm"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.8.multiply-stage-advantage",
+   "subject": "engineering",
+   "grade": "8",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.8.multiply-stage-advantage",
+     "label": "Combine the leverage of linked stages",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.6.compare-ideal-actual",
+      "aivo.engineering.7.chain-three-machines"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.8.spec-predict-verify",
+   "subject": "engineering",
+   "grade": "8",
+   "subDomain": "simple-machines",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.8.spec-predict-verify",
+     "label": "Build a lift to a force limit",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.8.judge-machine-designs",
+      "aivo.engineering.8.multiply-stage-advantage"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.8.meet-three-constraints",
+   "subject": "engineering",
+   "grade": "8",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.8.meet-three-constraints",
+     "label": "Revise a tower against three limits",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.5.build-to-budget",
+      "aivo.engineering.7.raise-strength-ratio"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.8.sketch-beam-forces",
+   "subject": "engineering",
+   "grade": "8",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.8.sketch-beam-forces",
+     "label": "Place supports from a force sketch",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.4.compare-load-positions",
+      "aivo.engineering.6.build-cantilever"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.8.trace-load-path",
+   "subject": "engineering",
+   "grade": "8",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.8.trace-load-path",
+     "label": "Follow weight from deck to ground",
+     "graph": "k12w2-engineering-k-8",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.6.label-tension-compression",
+      "aivo.engineering.8.sketch-beam-forces"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-6-8-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.9.breadboard-from-schematic",
+   "subject": "engineering",
+   "grade": "9",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.9.breadboard-from-schematic",
+     "label": "Map a schematic to a breadboard",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.9.check-power-ratings",
+   "subject": "engineering",
+   "grade": "9",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.9.check-power-ratings",
+     "label": "Check whether a part can shed its heat",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.9.breadboard-from-schematic"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.9.graph-capacitor-charge",
+   "subject": "engineering",
+   "grade": "9",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.9.graph-capacitor-charge",
+     "label": "Map a capacitor’s voltage rise",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.9.breadboard-from-schematic"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.ngss.hs-ets1-1",
+   "subject": "engineering",
+   "grade": "9",
+   "subDomain": "defining-problems",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "ngss.hs-ets1-1.stem",
+     "label": "Analyze a global challenge for major problems",
+     "graph": "ngss-engineering-design-6-12",
+     "graphStatus": "legacy",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "ngss.ms-ets1-1"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-9-12-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-9-12-fall-2026",
+      "source": "default:stem-engineering-9-12-fall-2026",
+      "skillId": "ngss.hs-ets1-1.stem",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.engineering.ngss.hs-ets1-2",
+   "subject": "engineering",
+   "grade": "9",
+   "subDomain": "developing-solutions",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "ngss.hs-ets1-2.integrated-design",
+     "label": "Integrate solutions to a complex design problem",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.ngss.hs-ets1-4",
+   "subject": "engineering",
+   "grade": "9",
+   "subDomain": "developing-solutions",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "ngss.hs-ets1-4.stem",
+     "label": "Use a computer simulation to model a complex system",
+     "graph": "ngss-engineering-design-6-12",
+     "graphStatus": "legacy",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "ngss.hs-ets1-3.stem",
+      "ngss.ms-ets1-4"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-9-12-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-9-12-fall-2026",
+      "source": "default:stem-engineering-9-12-fall-2026",
+      "skillId": "ngss.hs-ets1-4.stem",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.engineering.aivo.structures.9.rank-tensile-strength",
+   "subject": "engineering",
+   "grade": "9",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.9.rank-tensile-strength",
+     "label": "Compare the peak tensile stress of strips",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.9.resolve-member-forces",
+   "subject": "engineering",
+   "grade": "9",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.9.resolve-member-forces",
+     "label": "Break an angled force into components",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.9.size-roof-truss",
+   "subject": "engineering",
+   "grade": "9",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.9.size-roof-truss",
+     "label": "Fit a roof truss to a model span",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.9.resolve-member-forces"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.ngss.hs-ets1-3",
+   "subject": "engineering",
+   "grade": "9",
+   "subDomain": "testing-optimizing",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "ngss.hs-ets1-3.stem",
+     "label": "Evaluate a solution to a complex problem",
+     "graph": "ngss-engineering-design-6-12",
+     "graphStatus": "legacy",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "ngss.hs-ets1-2.stem"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-9-12-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-9-12-fall-2026",
+      "source": "default:stem-engineering-9-12-fall-2026",
+      "skillId": "ngss.hs-ets1-3.stem",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.engineering.aivo.circuits.10.apply-kirchhoff-laws",
+   "subject": "engineering",
+   "grade": "10",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.10.apply-kirchhoff-laws",
+     "label": "Balance junction currents and loop voltages",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.10.solve-resistor-networks"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.10.solve-resistor-networks",
+   "subject": "engineering",
+   "grade": "10",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.10.solve-resistor-networks",
+     "label": "Find every branch current",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.9.breadboard-from-schematic",
+      "aivo.engineering.9.check-power-ratings"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.10.transistor-as-switch",
+   "subject": "engineering",
+   "grade": "10",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.10.transistor-as-switch",
+     "label": "Drive a small motor from a control signal",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.9.breadboard-from-schematic",
+      "aivo.engineering.9.check-power-ratings"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.10.apply-safety-factor",
+   "subject": "engineering",
+   "grade": "10",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.10.apply-safety-factor",
+     "label": "Allow a margin above the design load",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.9.rank-tensile-strength",
+      "aivo.engineering.9.size-roof-truss"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.10.compute-column-stress",
+   "subject": "engineering",
+   "grade": "10",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.10.compute-column-stress",
+     "label": "Compare column stress with measured failure",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.9.rank-tensile-strength",
+      "aivo.engineering.9.resolve-member-forces"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.10.method-of-joints",
+   "subject": "engineering",
+   "grade": "10",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.10.method-of-joints",
+     "label": "Solve how a truss shares a load",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.9.resolve-member-forces",
+      "aivo.engineering.9.size-roof-truss"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.11.read-scope-waveform",
+   "subject": "engineering",
+   "grade": "11",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.11.read-scope-waveform",
+     "label": "Take measurements from a scope trace",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.9.graph-capacitor-charge"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.11.simulate-then-build",
+   "subject": "engineering",
+   "grade": "11",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.11.simulate-then-build",
+     "label": "Check a simulated circuit on the bench",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.10.apply-kirchhoff-laws",
+      "aivo.engineering.10.transistor-as-switch"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.11.verify-gate-truth-tables",
+   "subject": "engineering",
+   "grade": "11",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.11.verify-gate-truth-tables",
+     "label": "Test every input case of a logic gate",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.10.transistor-as-switch",
+      "aivo.engineering.9.breadboard-from-schematic"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.11.draw-moment-diagrams",
+   "subject": "engineering",
+   "grade": "11",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.11.draw-moment-diagrams",
+     "label": "Locate bending demand along a beam",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.10.compute-column-stress",
+      "aivo.engineering.10.method-of-joints"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.11.estimate-environment-loads",
+   "subject": "engineering",
+   "grade": "11",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.11.estimate-environment-loads",
+     "label": "Size a model shelter for design loads",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.10.apply-safety-factor",
+      "aivo.engineering.11.draw-moment-diagrams"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.11.simulate-bridge-designs",
+   "subject": "engineering",
+   "grade": "11",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.11.simulate-bridge-designs",
+     "label": "Compare two model bridges under the same load",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.10.method-of-joints",
+      "aivo.engineering.11.draw-moment-diagrams"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.12.capstone-electronic-device",
+   "subject": "engineering",
+   "grade": "12",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.12.capstone-electronic-device",
+     "label": "Build and verify a sensing device",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.12.debug-systematically",
+      "aivo.engineering.12.program-microcontroller-io"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.12.debug-systematically",
+   "subject": "engineering",
+   "grade": "12",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.12.debug-systematically",
+     "label": "Test the most likely circuit fault first",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.11.read-scope-waveform",
+      "aivo.engineering.11.simulate-then-build"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.circuits.12.program-microcontroller-io",
+   "subject": "engineering",
+   "grade": "12",
+   "subDomain": "circuits",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.12.program-microcontroller-io",
+     "label": "Connect a sensor to a programmed output",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.10.transistor-as-switch",
+      "aivo.engineering.11.verify-gate-truth-tables"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.12.capstone-structure-build",
+   "subject": "engineering",
+   "grade": "12",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.12.capstone-structure-build",
+     "label": "Build and test a structure from a brief",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.11.estimate-environment-loads",
+      "aivo.engineering.12.optimize-weight-strength"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.12.defend-design-review",
+   "subject": "engineering",
+   "grade": "12",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.12.defend-design-review",
+     "label": "Revise a structure after critique",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.12.capstone-structure-build"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  },
+  {
+   "id": "u.engineering.aivo.structures.12.optimize-weight-strength",
+   "subject": "engineering",
+   "grade": "12",
+   "subDomain": "structures",
+   "tutor": "forge",
+   "skills": [
+    {
+     "id": "aivo.engineering.12.optimize-weight-strength",
+     "label": "Reduce model mass without losing required capacity",
+     "graph": "k12w2-engineering-9-12",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.engineering.10.apply-safety-factor",
+      "aivo.engineering.11.simulate-bridge-designs"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "stem-engineering-9-12-fall-2026"
+   ],
+   "boundExactGrade": false,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [],
+    "reviewedPacksAnywhere": [],
+    "draftPhases": [],
+    "boundPackLoops": []
+   },
+   "graphServable": true,
+   "classification": "mapping_only",
+   "missing": [
+    "reviewed teaching activities for the covering skill (no pack, no template)"
+   ]
+  }
+ ]
+}

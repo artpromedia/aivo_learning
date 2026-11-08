@@ -5,7 +5,7 @@
   "status": "proposed",
   "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
   "counts": {
-    "entries": 202,
+    "entries": 209,
     "descriptorPending": 0,
     "byGrade": {
       "1": 16,
@@ -20,14 +20,15 @@
       "10": 16,
       "11": 16,
       "12": 16,
+      "PreK": 7,
       "K": 10
     },
     "bySubDomain": {
-      "connections-comparisons-communities": 26,
-      "culture": 26,
-      "interpersonal-communication": 26,
-      "interpretive-listening": 26,
-      "presentational-speaking": 26,
+      "connections-comparisons-communities": 27,
+      "culture": 27,
+      "interpersonal-communication": 28,
+      "interpretive-listening": 28,
+      "presentational-speaking": 27,
       "interpretive-reading": 24,
       "presentational-writing": 24,
       "scripts-writing-systems": 24
@@ -36,6 +37,90 @@
     "cellsMissingReason": 0
   },
   "entries": [
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.prek.notice-two-ways-to-say",
+      "subject": "world-languages",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Notice that a familiar thing has a word in two languages by looking or pointing when both words are said with the object (pre-novice exposure)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.prek.explore-culture-objects",
+      "subject": "world-languages",
+      "subDomain": "culture",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explore everyday objects, music or picture books from the target-language community offered in play, choosing one to spend longer with (pre-novice exposure)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.prek.hand-over-named-object",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Hand over or reach for a familiar toy when its target-language word is said while the toy is shown, during play (pre-novice exposure)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.prek.respond-target-greeting",
+      "subject": "world-languages",
+      "subDomain": "interpersonal-communication",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Respond to a familiar adult's target-language greeting in the arrival routine with a wave, look, sign, AAC button or sound (pre-novice exposure)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.prek.orient-to-target-song",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Turn toward, settle or move along when a familiar target-language song or rhyme starts (pre-novice exposure)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.prek.point-two-target-words",
+      "subject": "world-languages",
+      "subDomain": "interpretive-listening",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to one of two familiar objects when its target-language word is spoken with a gesture cue, after repeated play exposure (pre-novice exposure)",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.prek.join-target-song-gesture",
+      "subject": "world-languages",
+      "subDomain": "presentational-speaking",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Join a target-language action song by copying one gesture or making a sound at the repeated line (pre-novice exposure)",
+      "flags": [],
+      "status": "proposed"
+    },
     {
       "id": "u.world-languages.aivo.connections-comparisons-communities.k.count-colors-crossover",
       "subject": "world-languages",
