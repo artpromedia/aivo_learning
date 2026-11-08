@@ -6820,6 +6820,8 @@
      "guided_practice",
      "independent_practice",
      "formative_check",
+     "reteach",
+     "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
@@ -6836,11 +6838,16 @@
        "guided_practice",
        "independent_practice",
        "formative_check",
+       "reteach",
+       "transfer",
        "summative"
       ],
-      "sevenPhases": false,
-      "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED"
+      ],
+      "plannerStandard": "bound",
       "packGradeBand": "2",
       "exactGrade": true,
       "review": {
@@ -6860,20 +6867,18 @@
        "voice"
       ],
       "scorers": {
-       "choiceKeyed": 1,
+       "choiceKeyed": 2,
        "voiceKeyed": 3,
        "rubric": 1,
        "freeForm": 0,
-       "activities": 5
+       "activities": 7
       }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: ela-2-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-2-4a",
@@ -6980,6 +6985,8 @@
      "guided_practice",
      "independent_practice",
      "formative_check",
+     "reteach",
+     "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
@@ -6996,11 +7003,16 @@
        "guided_practice",
        "independent_practice",
        "formative_check",
+       "reteach",
+       "transfer",
        "summative"
       ],
-      "sevenPhases": false,
-      "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED"
+      ],
+      "plannerStandard": "bound",
       "packGradeBand": "2",
       "exactGrade": true,
       "review": {
@@ -7020,20 +7032,18 @@
        "voice"
       ],
       "scorers": {
-       "choiceKeyed": 1,
+       "choiceKeyed": 2,
        "voiceKeyed": 3,
        "rubric": 1,
        "freeForm": 0,
-       "activities": 5
+       "activities": 7
       }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: ela-2-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-2-4c",

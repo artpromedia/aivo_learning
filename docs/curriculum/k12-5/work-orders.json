@@ -173,11 +173,11 @@
    "gradeGroup": "K-2",
    "tutor": "forge",
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
-   "rows": 17,
+   "rows": 14,
    "file": "work-orders/engineering.json",
    "byClassification": {
     "full_gap": 0,
-    "mapping_only": 15,
+    "mapping_only": 12,
     "partial_loop": 2,
     "loop_bound": 0
    }
@@ -593,12 +593,12 @@
    "gradeGroup": "K-2",
    "tutor": "sage",
    "owner": "curriculum-reading (subject specialist) with sage renderer owner",
-   "rows": 129,
+   "rows": 126,
    "file": "work-orders/reading.json",
    "byClassification": {
     "full_gap": 0,
     "mapping_only": 122,
-    "partial_loop": 7,
+    "partial_loop": 4,
     "loop_bound": 0
    }
   },

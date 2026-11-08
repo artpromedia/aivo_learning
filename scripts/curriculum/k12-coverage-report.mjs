@@ -411,7 +411,12 @@ async function main() {
       // templateBindsSkill takes a ContractSkillRef ({id, title, gradeBand,
       // standardCode}); the earlier {skillId, skillCode} shape crashed the
       // moment any catalogue skill carried universeRefs (K12-2 pilot).
-      const bound = templates.filter((t) =>
+      // Only the entry's own tutor's templates can credit it: the runtime
+      // selector (`getTemplatesForTutor`) never serves another tutor's
+      // template, and the display-code suffix heuristic in
+      // `skillCodeMatchesSkill` would otherwise bind, e.g., Muse's
+      // "Expression" arts lesson to the reading skill `...rf.4.expression`.
+      const bound = templates.filter((t) => t.tutorSlug === tutor).filter((t) =>
         covering.some((skill) => ls.templateBindsSkill(t, {
           id: skill.id,
           title: skill.label ?? "",

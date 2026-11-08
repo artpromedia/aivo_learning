@@ -2042,7 +2042,8 @@
           "packIds": [
             "stem-engineering-prek-fall-2026",
             "stem-engineering-prek-protocols-fall-2026",
-            "stem-engineering-k-fall-2026"
+            "stem-engineering-k-fall-2026",
+            "stem-engineering-k-lessons-fall-2026"
           ],
           "exactPackIds": [
             "stem-engineering-prek-fall-2026",
@@ -2054,11 +2055,13 @@
           "gradeBand": "K",
           "packIds": [
             "stem-engineering-k-fall-2026",
+            "stem-engineering-k-lessons-fall-2026",
             "stem-engineering-prek-fall-2026",
             "stem-engineering-prek-protocols-fall-2026"
           ],
           "exactPackIds": [
-            "stem-engineering-k-fall-2026"
+            "stem-engineering-k-fall-2026",
+            "stem-engineering-k-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
@@ -2067,7 +2070,8 @@
           "packIds": [
             "stem-engineering-prek-fall-2026",
             "stem-engineering-prek-protocols-fall-2026",
-            "stem-engineering-k-fall-2026"
+            "stem-engineering-k-fall-2026",
+            "stem-engineering-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -2077,7 +2081,8 @@
           "packIds": [
             "stem-engineering-prek-fall-2026",
             "stem-engineering-prek-protocols-fall-2026",
-            "stem-engineering-k-fall-2026"
+            "stem-engineering-k-fall-2026",
+            "stem-engineering-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []

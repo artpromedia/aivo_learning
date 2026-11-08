@@ -7,27 +7,27 @@
   "catalogueSkills": 4691,
   "catalogueSkillsWithUniverseRefs": 4441,
   "evidenceStatements": 6479,
-  "reviewedPacks": 125,
-  "seededPacks": 111,
+  "reviewedPacks": 126,
+  "seededPacks": 112,
   "starterPacks": 14,
-  "reviewedActivities": 3973,
-  "distinctSkillsTaughtInSeededPacks": 565,
-  "seededSkillsWithInstruction": 453,
-  "seededSkillsWithSevenPhases": 348,
+  "reviewedActivities": 3999,
+  "distinctSkillsTaughtInSeededPacks": 568,
+  "seededSkillsWithInstruction": 456,
+  "seededSkillsWithSevenPhases": 352,
   "draftSupplements": 22,
   "draftActivities": 106,
   "lessonTemplates": 61
  },
  "totals": {
   "full_gap": 0,
-  "mapping_only": 3940,
-  "partial_loop": 170,
+  "mapping_only": 3937,
+  "partial_loop": 168,
   "loop_bound": 0,
-  "complete": 318,
+  "complete": 323,
   "entries": 4428,
   "skillMapped": 4428,
   "itemsComplete": 4428,
-  "taughtAnywhere": 488,
+  "taughtAnywhere": 491,
   "templateBound": 23,
   "prekExactBound": 206
  },
@@ -48,9 +48,9 @@
   "reading": {
    "full_gap": 0,
    "mapping_only": 353,
-   "partial_loop": 14,
+   "partial_loop": 12,
    "loop_bound": 0,
-   "complete": 30,
+   "complete": 32,
    "entries": 397,
    "skillMapped": 397,
    "itemsComplete": 397,
@@ -190,14 +190,14 @@
   },
   "engineering": {
    "full_gap": 0,
-   "mapping_only": 89,
+   "mapping_only": 86,
    "partial_loop": 12,
    "loop_bound": 0,
-   "complete": 15,
+   "complete": 18,
    "entries": 116,
    "skillMapped": 116,
    "itemsComplete": 116,
-   "taughtAnywhere": 27,
+   "taughtAnywhere": 30,
    "templateBound": 4,
    "prekExactBound": 9
   },
@@ -453,9 +453,9 @@
   "reading|2": {
    "full_gap": 0,
    "mapping_only": 35,
-   "partial_loop": 2,
+   "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 3,
+   "complete": 5,
    "entries": 40,
    "skillMapped": 40,
    "itemsComplete": 40,
@@ -2233,14 +2233,14 @@
   },
   "engineering|K": {
    "full_gap": 0,
-   "mapping_only": 3,
+   "mapping_only": 0,
    "partial_loop": 1,
    "loop_bound": 0,
-   "complete": 2,
+   "complete": 5,
    "entries": 6,
    "skillMapped": 6,
    "itemsComplete": 6,
-   "taughtAnywhere": 3,
+   "taughtAnywhere": 6,
    "templateBound": 2,
    "prekExactBound": 0
   },
@@ -5499,6 +5499,12 @@
      "source": "default:stem-engineering-k-fall-2026",
      "gradeBand": "K",
      "exact": false
+    },
+    {
+     "id": "stem-engineering-k-lessons-fall-2026",
+     "source": "default:stem-engineering-k-lessons-fall-2026",
+     "gradeBand": "K",
+     "exact": false
     }
    ],
    "2": [
@@ -5517,6 +5523,12 @@
     {
      "id": "stem-engineering-k-fall-2026",
      "source": "default:stem-engineering-k-fall-2026",
+     "gradeBand": "K",
+     "exact": false
+    },
+    {
+     "id": "stem-engineering-k-lessons-fall-2026",
+     "source": "default:stem-engineering-k-lessons-fall-2026",
      "gradeBand": "K",
      "exact": false
     }
@@ -5637,12 +5649,24 @@
      "source": "default:stem-engineering-k-fall-2026",
      "gradeBand": "K",
      "exact": false
+    },
+    {
+     "id": "stem-engineering-k-lessons-fall-2026",
+     "source": "default:stem-engineering-k-lessons-fall-2026",
+     "gradeBand": "K",
+     "exact": false
     }
    ],
    "K": [
     {
      "id": "stem-engineering-k-fall-2026",
      "source": "default:stem-engineering-k-fall-2026",
+     "gradeBand": "K",
+     "exact": true
+    },
+    {
+     "id": "stem-engineering-k-lessons-fall-2026",
+     "source": "default:stem-engineering-k-lessons-fall-2026",
      "gradeBand": "K",
      "exact": true
     },
@@ -6549,8 +6573,8 @@
    ],
    "exactGradePack": true,
    "universeEntries": 40,
-   "complete": 3,
-   "loopBound": 3,
+   "complete": 5,
+   "loopBound": 5,
    "mappingOnlyOrGap": 35
   },
   {
@@ -8638,7 +8662,8 @@
    "boundPacks": [
     "default:stem-engineering-prek-fall-2026",
     "default:stem-engineering-prek-protocols-fall-2026",
-    "default:stem-engineering-k-fall-2026 (pack grade K, group fallback)"
+    "default:stem-engineering-k-fall-2026 (pack grade K, group fallback)",
+    "default:stem-engineering-k-lessons-fall-2026 (pack grade K, group fallback)"
    ],
    "exactGradePack": true,
    "universeEntries": 9,
@@ -8652,14 +8677,15 @@
    "gradeBand": "K",
    "boundPacks": [
     "default:stem-engineering-k-fall-2026",
+    "default:stem-engineering-k-lessons-fall-2026",
     "default:stem-engineering-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:stem-engineering-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)"
    ],
    "exactGradePack": true,
    "universeEntries": 6,
-   "complete": 2,
-   "loopBound": 2,
-   "mappingOnlyOrGap": 3
+   "complete": 5,
+   "loopBound": 5,
+   "mappingOnlyOrGap": 0
   },
   {
    "tutor": "forge",
@@ -8668,7 +8694,8 @@
    "boundPacks": [
     "default:stem-engineering-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:stem-engineering-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
-    "default:stem-engineering-k-fall-2026 (pack grade K, group fallback)"
+    "default:stem-engineering-k-fall-2026 (pack grade K, group fallback)",
+    "default:stem-engineering-k-lessons-fall-2026 (pack grade K, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 6,
@@ -8683,7 +8710,8 @@
    "boundPacks": [
     "default:stem-engineering-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:stem-engineering-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
-    "default:stem-engineering-k-fall-2026 (pack grade K, group fallback)"
+    "default:stem-engineering-k-fall-2026 (pack grade K, group fallback)",
+    "default:stem-engineering-k-lessons-fall-2026 (pack grade K, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 6,
@@ -10543,7 +10571,7 @@
    "skillGraphRefs": [
     "ccss-ela-1-8"
    ],
-   "activities": 21,
+   "activities": 23,
    "assets": 6,
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
@@ -10556,10 +10584,10 @@
     "voice"
    ],
    "levelActivityCounts": {
-    "STANDARD": 21,
-    "SUPPORTED": 21,
-    "LOW_VERBAL": 14,
-    "NON_VERBAL": 10,
+    "STANDARD": 23,
+    "SUPPORTED": 23,
+    "LOW_VERBAL": 16,
+    "NON_VERBAL": 12,
     "PRE_SYMBOLIC": 4
    },
    "responseModesByLevel": {
@@ -10591,7 +10619,7 @@
     ]
    },
    "scorers": {
-    "choiceKeyed": 11,
+    "choiceKeyed": 12,
     "voiceKeyed": 3,
     "rubrics": 4,
     "freeForm": 1
@@ -10619,9 +10647,11 @@
       "guided_practice",
       "independent_practice",
       "formative_check",
+      "reteach",
+      "transfer",
       "summative"
      ],
-     "sevenPhases": false,
+     "sevenPhases": true,
      "inCatalogue": true,
      "graphStatus": "legacy"
     },
@@ -10641,7 +10671,7 @@
      "graphStatus": "legacy"
     }
    ],
-   "skillsWithSevenPhases": 2
+   "skillsWithSevenPhases": 3
   },
   {
    "id": "science-k-fall-2026",
@@ -24110,6 +24140,120 @@
    "skillsWithSevenPhases": 6
   },
   {
+   "id": "stem-engineering-k-lessons-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "stem_engineering",
+   "gradeBand": "K",
+   "skillGraphRefs": [
+    "k12w2-engineering-k-8"
+   ],
+   "activities": 24,
+   "assets": 7,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-08T00:00:00Z",
+   "publishedAt": "2026-11-08T00:00:00Z",
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 24,
+    "SUPPORTED": 24,
+    "LOW_VERBAL": 24,
+    "NON_VERBAL": 24,
+    "PRE_SYMBOLIC": 24
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 18,
+    "voiceKeyed": 0,
+    "rubrics": 3,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.engineering.k.copy-structure-model",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.engineering.k.enclose-toy-animal",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.engineering.k.pick-steady-base",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 3
+  },
+  {
    "id": "executive-function-prek-protocols-fall-2026",
    "kind": "seeded",
    "version": "1.0.0",
@@ -26627,7 +26771,7 @@
   }
  ],
  "sources": {
-  "gitHead": "0812fdb9e8386962467f4b359a1c60d96352a0ea",
+  "gitHead": "a4181245989f9588b472ed3482e4724358b66936",
   "catalogue": "43ca9007fd152b42a577d0b73d2f18a42f8fb880a93a5ddf591b4a9a10f6bbe9",
   "universe": {
    "packages/skill-graphs/data/k12-universe/art.json": "34efe9d28316208a784ce22585f668aa05d1a496ff159bfeac80e2dc6d35d249",
@@ -26736,7 +26880,7 @@
    "packages/content-pack/src/seeds/creative-arts-prek-fall-2026.ts": "74a5b618cfa181f9a1ab5a38bf06f46e9620bebf0a2c211da994956af7be912f",
    "packages/content-pack/src/seeds/creative-arts-prek-protocols-fall-2026.ts": "e0c6aaf9f4e8e5b6e1ed67b9a0b3d1f4885b3cdd0816af851091ce013a619adc",
    "packages/content-pack/src/seeds/ela-1-fall-2026.ts": "2c442ab00e7fb231eb2db1946c19c9c721e509fb8e1118224b92ff3da498ccf6",
-   "packages/content-pack/src/seeds/ela-2-fall-2026.ts": "9651391718195ecf565fcaf577cda7dc70c594a704cc4a9c1b8ba00c2b1bc225",
+   "packages/content-pack/src/seeds/ela-2-fall-2026.ts": "3a95d3483090490dee67dec8c5a0a0b2de4480ac0b6559afa6c49adfd572843c",
    "packages/content-pack/src/seeds/ela-3-5-fall-2026.ts": "44ba9fda01c3c1c013917a6b256fb0c7ecdfcaf649e6bd1a33b351daf14779ef",
    "packages/content-pack/src/seeds/ela-6-8-fall-2026.ts": "f819b521edde2d0a96722605cc631ed4eb9494122efa660da17ef1f0100e63d7",
    "packages/content-pack/src/seeds/ela-9-12-fall-2026.ts": "5de4c1848f43231974c36c30141c6206bfad5861ed0bb339852581a5b1cf5902",
@@ -26757,7 +26901,8 @@
    "packages/content-pack/src/seeds/geography-prek-fall-2026.ts": "519b117dcda47945209cf3c54ebdaa11348e4aa4c58b1a9177b98b67826d62df",
    "packages/content-pack/src/seeds/geography-prek-protocols-fall-2026.ts": "bcd91e7f6a4c5535ca71d3eaf3b202e392221850307cfa8a386edc6479c28cf4",
    "packages/content-pack/src/seeds/history-3-5-fall-2026.ts": "b54e9a71dd40e48d7975ccf5de9b989fd6a5bd108ac580b778dd418aec8078bc",
-   "packages/content-pack/src/seeds/index.ts": "de4b94a0e609cfda029802f0e3a42699b44e1d1e21c082def568bce5806d65f9",
+   "packages/content-pack/src/seeds/index.ts": "560b0dd831d38804ce0e6674105570013dd6cb085758ee8f487e563d4fd047b7",
+   "packages/content-pack/src/seeds/k-shared.ts": "e52d1efa4fbb416075660f96fbd073faa31342f823bd31a66c349ef3a8981d82",
    "packages/content-pack/src/seeds/life-skills-3-5-fall-2026.ts": "6b079091747288c3e012f5e2e6561798dec15e35f4b3026093b70af2ec17161e",
    "packages/content-pack/src/seeds/life-skills-6-plus-fall-2026.ts": "cb48384923cf4ba771af57f31c4247563acec2f50607674094beb2954db12960",
    "packages/content-pack/src/seeds/life-skills-9-12-fall-2026.ts": "93cf4adcb715bed4191c7915fcec6fc3097bf7ed0757c6760e47568568320d6f",
@@ -26819,6 +26964,7 @@
    "packages/content-pack/src/seeds/stem-engineering-6-8-fall-2026.ts": "803f750235a14f27828c556017bbcbee1432c01d593a4707d596d15df299c4d5",
    "packages/content-pack/src/seeds/stem-engineering-9-12-fall-2026.ts": "77d46a80e671e0039b21a7376befd6b136e7e3c883045713f50f780026b55602",
    "packages/content-pack/src/seeds/stem-engineering-k-fall-2026.ts": "91ecfd4b2ce9d0dbf3e9b8cfc3734fad0610a5d7fc695539297d36bfe1563623",
+   "packages/content-pack/src/seeds/stem-engineering-k-lessons-fall-2026.ts": "bc241776a6e8022bfad3915d531fff5b5e65b69af1d00528c0dc3822f9bddd3d",
    "packages/content-pack/src/seeds/stem-engineering-prek-fall-2026.ts": "5a00cdf1e0ec0c3ab08ffa6c2d323ddc838a3b18f452024e833727ce6f371f2b",
    "packages/content-pack/src/seeds/stem-engineering-prek-protocols-fall-2026.ts": "562b33c5b799b0c3550208801fe428b64c9ea63ff25f519faed661cf64e1d8d1",
    "packages/content-pack/src/seeds/world-languages-3-5-fall-2026.ts": "42f774a2f92c597880be146dfbba6d94e72878a5fa82f662fcb57191de7cd448",

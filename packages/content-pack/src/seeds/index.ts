@@ -120,6 +120,8 @@ import { musicPreKProtocolsFall2026 } from "./music-prek-protocols-fall-2026.js"
 import { peHealthPreKProtocolsFall2026 } from "./pe-health-prek-protocols-fall-2026.js";
 import { worldLanguagesPreKProtocolsFall2026 } from "./world-languages-prek-protocols-fall-2026.js";
 import { stemEngineeringPreKProtocolsFall2026 } from "./stem-engineering-prek-protocols-fall-2026.js";
+// K12-6: generated kindergarten skill-lesson packs (scripts/curriculum/k12-6-k-lesson-packs.mjs).
+import { stemEngineeringKLessonsFall2026 } from "./stem-engineering-k-lessons-fall-2026.js";
 import { executiveFunctionPreKProtocolsFall2026 } from "./executive-function-prek-protocols-fall-2026.js";
 import { lifeSkillsPreKProtocolsFall2026 } from "./life-skills-prek-protocols-fall-2026.js";
 import { creativeArtsPreKProtocolsFall2026 } from "./creative-arts-prek-protocols-fall-2026.js";
@@ -242,6 +244,7 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [peHealthPreKProtocolsFall2026.id]: peHealthPreKProtocolsFall2026,
   [worldLanguagesPreKProtocolsFall2026.id]: worldLanguagesPreKProtocolsFall2026,
   [stemEngineeringPreKProtocolsFall2026.id]: stemEngineeringPreKProtocolsFall2026,
+  [stemEngineeringKLessonsFall2026.id]: stemEngineeringKLessonsFall2026,
   [executiveFunctionPreKProtocolsFall2026.id]: executiveFunctionPreKProtocolsFall2026,
   [lifeSkillsPreKProtocolsFall2026.id]: lifeSkillsPreKProtocolsFall2026,
   [creativeArtsPreKProtocolsFall2026.id]: creativeArtsPreKProtocolsFall2026,

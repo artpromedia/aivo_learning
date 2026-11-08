@@ -32,6 +32,8 @@ export const stemEngineeringTutor: TutorDefinition = defineTutor({
     // K12-5 PreK repair graph(s), owner-approved 2026-11-08.
     "k12w5-prek-engineering",
     "ngss-engineering-design-k-2",
+    // K12-6: the reviewed K-8 graph the kindergarten skill lessons teach.
+    "k12w2-engineering-k-8",
     "prek-stem-engineering-foundations",
     "ngss-engineering-design-3-5",
     "ngss-engineering-design-6-12",
@@ -42,6 +44,8 @@ export const stemEngineeringTutor: TutorDefinition = defineTutor({
     // the in-group fallback and are never relabelled as PreK.
     "stem-engineering-prek-fall-2026", "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
+    // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
+    "stem-engineering-k-lessons-fall-2026",
     "stem-engineering-3-5-fall-2026",
     "stem-engineering-6-8-fall-2026",
     "stem-engineering-9-12-fall-2026",

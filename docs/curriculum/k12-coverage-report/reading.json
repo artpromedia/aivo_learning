@@ -6455,8 +6455,8 @@
    "grade": "2",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "partial_loop",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -6474,26 +6474,42 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "bound pack lacks a full planner loop: ela-2-fall-2026:no_usable_content"
+     "packLoops": [
+      {
+       "packId": "ela-2-fall-2026",
+       "skillId": "ccss.ela.2.rf.4",
+       "gradeBand": "2",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
      "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-2-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -6567,8 +6583,8 @@
    "grade": "2",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "partial_loop",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -6588,35 +6604,45 @@
     },
     "instruction": {
      "complete": true,
-     "binding": "template",
-     "templateIds": [
-      "muse.all-tutors.v1"
-     ],
-     "packLoops": []
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "ela-2-fall-2026",
+       "skillId": "ccss.ela.2.rf.4",
+       "gradeBand": "2",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED"
+       ]
+      }
+     ]
     },
     "renderer": {
      "complete": true,
      "modes": [
-      "template:exit"
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
      ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "muse.all-tutors.v1: no graded step (3 self-report check-in(s) only)"
+     "complete": true
     },
     "reviewed": {
-     "complete": true,
-     "templateReview": "registry_sealed_authored_content (no separate reviewer attestation tracked)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "crediting template outside the grade guard's range and no resolver-bound pack at this grade"
+     "complete": true,
+     "resolverBoundPacks": [
+      "ela-2-fall-2026"
+     ]
     },
     "lesson": {
-     "complete": true,
-     "templateIds": [
-      "muse.all-tutors.v1"
-     ]
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
     },
     "quality": {
      "complete": true

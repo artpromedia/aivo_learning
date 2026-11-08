@@ -4,7 +4,7 @@
   "itemCoverageSource": "v3 reviewed bank (reviewer owner-attested:2026-11-06), using exact skill IDs, evidence indices, and difficulty slots; PRE_K skills from the reviewed PreK observation bank (reviewer owner-approved:2026-11-08, 618 protocols). Bank coverage does not qualify items for serving: import, calibration and runtime delivery are separate decisions.",
   "totals": {
     "entries": 4452,
-    "complete": 332,
+    "complete": 337,
     "approvedExclusions": 0,
     "proposedExclusions": 0,
     "descriptorPending": 0,
@@ -12,26 +12,26 @@
       "catalogue": 4452,
       "skill": 4428,
       "prerequisites": 4428,
-      "instruction": 333,
+      "instruction": 337,
       "items": 4428,
-      "renderer": 333,
-      "scoring": 332,
+      "renderer": 337,
+      "scoring": 337,
       "reviewed": 4428,
-      "runtime": 332,
+      "runtime": 337,
       "quality": 4452
     },
     "instruction": {
-      "template": 15,
-      "pack_bound": 310,
+      "template": 14,
+      "pack_bound": 315,
       "template_and_pack": 8,
-      "none": 4119,
+      "none": 4115,
       "prekFallbackOnly": 0
     },
     "objectiveDepth": {
-      "complete": 318,
+      "complete": 323,
       "loop_bound": 0,
-      "partial_loop": 170,
-      "mapping_only": 3940,
+      "partial_loop": 168,
+      "mapping_only": 3937,
       "full_gap": 0
     }
   },
@@ -83,26 +83,26 @@
       }
     },
     "engineering": {
-      "complete": 18,
+      "complete": 21,
       "total": 116,
       "excluded": 0,
       "layers": {
         "catalogue": 116,
         "skill": 116,
         "prerequisites": 116,
-        "instruction": 18,
+        "instruction": 21,
         "items": 116,
-        "renderer": 18,
-        "scoring": 18,
+        "renderer": 21,
+        "scoring": 21,
         "reviewed": 116,
-        "runtime": 18,
+        "runtime": 21,
         "quality": 116
       },
       "instruction": {
         "template": 3,
-        "pack_bound": 14,
+        "pack_bound": 17,
         "template_and_pack": 1,
-        "none": 98
+        "none": 95
       }
     },
     "executive-function": {
@@ -244,26 +244,26 @@
       }
     },
     "reading": {
-      "complete": 30,
+      "complete": 32,
       "total": 397,
       "excluded": 0,
       "layers": {
         "catalogue": 397,
         "skill": 397,
         "prerequisites": 397,
-        "instruction": 31,
+        "instruction": 32,
         "items": 397,
-        "renderer": 31,
-        "scoring": 30,
+        "renderer": 32,
+        "scoring": 32,
         "reviewed": 397,
-        "runtime": 30,
+        "runtime": 32,
         "quality": 397
       },
       "instruction": {
-        "template": 1,
-        "pack_bound": 29,
+        "template": 0,
+        "pack_bound": 31,
         "template_and_pack": 1,
-        "none": 366
+        "none": 365
       }
     },
     "science": {
@@ -1143,26 +1143,26 @@
       }
     },
     "engineering|K": {
-      "complete": 3,
+      "complete": 6,
       "total": 6,
       "excluded": 0,
       "layers": {
         "catalogue": 6,
         "skill": 6,
         "prerequisites": 6,
-        "instruction": 3,
+        "instruction": 6,
         "items": 6,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 6,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 6
       },
       "instruction": {
         "template": 1,
-        "pack_bound": 1,
+        "pack_bound": 4,
         "template_and_pack": 1,
-        "none": 3
+        "none": 0
       }
     },
     "engineering|PreK": {
@@ -3167,26 +3167,26 @@
       }
     },
     "reading|2": {
-      "complete": 3,
+      "complete": 5,
       "total": 40,
       "excluded": 0,
       "layers": {
         "catalogue": 40,
         "skill": 40,
         "prerequisites": 40,
-        "instruction": 4,
+        "instruction": 5,
         "items": 40,
-        "renderer": 4,
-        "scoring": 3,
+        "renderer": 5,
+        "scoring": 5,
         "reviewed": 40,
-        "runtime": 3,
+        "runtime": 5,
         "quality": 40
       },
       "instruction": {
-        "template": 1,
-        "pack_bound": 3,
+        "template": 0,
+        "pack_bound": 5,
         "template_and_pack": 0,
-        "none": 36
+        "none": 35
       }
     },
     "reading|3": {
@@ -5607,26 +5607,26 @@
       }
     },
     "engineering|structures": {
-      "complete": 3,
+      "complete": 6,
       "total": 42,
       "excluded": 0,
       "layers": {
         "catalogue": 42,
         "skill": 42,
         "prerequisites": 42,
-        "instruction": 3,
+        "instruction": 6,
         "items": 42,
-        "renderer": 3,
-        "scoring": 3,
+        "renderer": 6,
+        "scoring": 6,
         "reviewed": 42,
-        "runtime": 3,
+        "runtime": 6,
         "quality": 42
       },
       "instruction": {
         "template": 0,
-        "pack_bound": 3,
+        "pack_bound": 6,
         "template_and_pack": 0,
-        "none": 39
+        "none": 36
       }
     },
     "engineering|testing-optimizing": {
@@ -6941,26 +6941,26 @@
       }
     },
     "reading|fluency": {
-      "complete": 0,
+      "complete": 2,
       "total": 21,
       "excluded": 0,
       "layers": {
         "catalogue": 21,
         "skill": 21,
         "prerequisites": 21,
-        "instruction": 1,
+        "instruction": 2,
         "items": 21,
-        "renderer": 1,
-        "scoring": 0,
+        "renderer": 2,
+        "scoring": 2,
         "reviewed": 21,
-        "runtime": 0,
+        "runtime": 2,
         "quality": 21
       },
       "instruction": {
-        "template": 1,
-        "pack_bound": 0,
+        "template": 0,
+        "pack_bound": 2,
         "template_and_pack": 0,
-        "none": 20
+        "none": 19
       }
     },
     "reading|informational-text": {
@@ -8688,9 +8688,7 @@
     "u.reading.ccss.l-1-5c",
     "u.reading.ccss.l-1-5d",
     "u.reading.ccss.l-1-6",
-    "u.reading.ccss.rf-2-4",
     "u.reading.ccss.rf-2-4a",
-    "u.reading.ccss.rf-2-4b",
     "u.reading.ccss.rf-2-4c",
     "u.reading.ccss.ri-2-1",
     "u.reading.ccss.ri-2-10",
@@ -11420,9 +11418,6 @@
     "u.world-languages.aivo.presentational-writing.12.polish-extended-piece",
     "u.world-languages.aivo.scripts-writing-systems.12.compare-script-systems",
     "u.world-languages.aivo.scripts-writing-systems.12.publication-ready-text",
-    "u.engineering.aivo.structures.k.copy-structure-model",
-    "u.engineering.aivo.structures.k.enclose-toy-animal",
-    "u.engineering.aivo.structures.k.pick-steady-base",
     "u.engineering.aivo.simple-machines.1.lever-lift-books",
     "u.engineering.aivo.simple-machines.1.ramp-beats-lifting",
     "u.engineering.aivo.simple-machines.1.roll-on-rollers",
@@ -15821,6 +15816,11 @@
             "id": "stem-engineering-k-fall-2026",
             "gradeBand": "K",
             "exact": false
+          },
+          {
+            "id": "stem-engineering-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
           }
         ]
       },
@@ -15844,6 +15844,11 @@
           },
           {
             "id": "stem-engineering-k-fall-2026",
+            "gradeBand": "K",
+            "exact": false
+          },
+          {
+            "id": "stem-engineering-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": false
           }
@@ -16015,6 +16020,11 @@
             "id": "stem-engineering-k-fall-2026",
             "gradeBand": "K",
             "exact": false
+          },
+          {
+            "id": "stem-engineering-k-lessons-fall-2026",
+            "gradeBand": "K",
+            "exact": false
           }
         ],
         "note": "grade guard has no PreK notion; template pool evaluated at K and NOT credited for PreK (parseGrade treats PreK as null in production)"
@@ -16029,6 +16039,11 @@
         "resolverPacks": [
           {
             "id": "stem-engineering-k-fall-2026",
+            "gradeBand": "K",
+            "exact": true
+          },
+          {
+            "id": "stem-engineering-k-lessons-fall-2026",
             "gradeBand": "K",
             "exact": true
           },

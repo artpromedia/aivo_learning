@@ -10940,45 +10940,6 @@
      "subject": "reading",
      "level": "2",
      "subDomain": "fluency",
-     "universeEntry": "u.reading.ccss.rf-2-4",
-     "skillId": "ccss.ela.2.rf.4",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Reads an on-level grade-2 text aloud or with a speech device with few errors and natural phrasing, at the learner's own pace",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Answers comprehension questions about the passage just read, showing the smooth reading carried meaning",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: ela-2-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "ela-2-fall-2026"
-     ],
-     "boundPackIds": [
-      "ela-2-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-k-fall-2026",
-      "ela-1-fall-2026",
-      "writing-k-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "reading",
-     "level": "2",
-     "subDomain": "fluency",
      "universeEntry": "u.reading.ccss.rf-2-4a",
      "skillId": "ccss.ela.2.rf.4a",
      "graphStatus": "reviewed",
@@ -11011,88 +10972,6 @@
       "sage-ela-k-starter"
      ],
      "templates": []
-    },
-    {
-     "subject": "reading",
-     "level": "2",
-     "subDomain": "fluency",
-     "universeEntry": "u.reading.ccss.rf-2-4b",
-     "skillId": "ccss.ela.2.rf.4",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Reads an on-level grade-2 text aloud or with a speech device with few errors and natural phrasing, at the learner's own pace",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Answers comprehension questions about the passage just read, showing the smooth reading carried meaning",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: ela-2-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "ela-2-fall-2026"
-     ],
-     "boundPackIds": [
-      "ela-2-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-k-fall-2026",
-      "ela-1-fall-2026",
-      "writing-k-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": [
-      "muse.all-tutors.v1"
-     ]
-    },
-    {
-     "subject": "reading",
-     "level": "2",
-     "subDomain": "fluency",
-     "universeEntry": "u.reading.ccss.rf-2-4b",
-     "skillId": "ccss.ela.2.rf.4.expression",
-     "graphStatus": "reviewed",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Across successive readings of one grade-2 text, drops errors and settles into phrasing that fits the sentences, at the learner's own pace with no timer",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Delivers a practiced passage aloud or with a speech device with expression that matches its meaning, such as a question sounding like a question",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: ela-2-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "ela-2-fall-2026"
-     ],
-     "boundPackIds": [
-      "ela-2-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-k-fall-2026",
-      "ela-1-fall-2026",
-      "writing-k-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": [
-      "muse.all-tutors.v1"
-     ]
     },
     {
      "subject": "reading",

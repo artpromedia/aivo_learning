@@ -1471,6 +1471,8 @@ jobs:
 
       - name: K12-5 protocol-derived PreK packs fresh
         run: pnpm k12:prek-packs:check
+      - name: K12-6 generated kindergarten skill-lesson packs fresh
+        run: pnpm k12:k-lessons:check
 
       - name: Lesson coverage register in sync
         run: node scripts/release/lesson-coverage-report.mjs --check
