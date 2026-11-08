@@ -1,9 +1,18 @@
 /**
- * PreK observation evidence routes (audit item B07).
+ * PreK observation evidence routes (audit item B07) and the kindergarten
+ * facilitator observation routes (K6) — the same ladder, kept apart by
+ * grade band.
  *
- *   POST /api/assessment/prek/observations            adult-assisted recording
- *   GET  /api/assessment/prek/observations?learnerId  per-subject / per-skill summary
+ *   POST /api/assessment/prek/observations            adult-assisted recording (PRE_K)
+ *   GET  /api/assessment/prek/observations?learnerId  per-subject / per-skill summary (PRE_K)
+ *   POST /api/assessment/k/observations               facilitator recording (K; default source
+ *                                                     facilitator_observation; never the alignment)
+ *   GET  /api/assessment/k/observations?learnerId     the same summary over the K rows
  *   POST /api/assessment/internal/prek-observations   learning-svc first-lesson probe intake
+ *
+ * Each surface validates `skillId` against ITS band's catalogue: a K skill
+ * on the PreK route (and a PreK skill on the K route) is `observations_invalid`
+ * with `unknown_skill`.
  *
  * Authorization (recording and reading):
  *   - PARENT: the learner's owner or a guardian seat (`canAccessLearner`);
@@ -32,7 +41,13 @@
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { eq } from "drizzle-orm";
-import { learners, PREK_OBSERVATION_SOURCES, type PrekObservationSource } from "@aivo/db";
+import {
+  learners,
+  PREK_OBSERVATION_SOURCES,
+  type ObservationGradeBand,
+  type PrekObservationSource,
+} from "@aivo/db";
+import type { AssessmentAuditEventType } from "../lib/audit.js";
 import { verifyJWT } from "@aivo/security";
 import { canAccessLearner } from "../lib/learner-access.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
@@ -42,6 +57,7 @@ import {
   PREK_SUBJECT_STATUSES,
   PrekIdempotencyConflictError,
   derivePrekStatuses,
+  factOfRow,
   loadPrekObservations,
   prekNextSteps,
   recordPrekObservations,
@@ -52,6 +68,8 @@ import {
 } from "../services/prek-observation-evidence.js";
 
 export const PREK_OBSERVATIONS_PATH = "/api/assessment/prek/observations";
+/** K6: kindergarten facilitator observations (same body, same authorization, K catalogue). */
+export const K_OBSERVATIONS_PATH = "/api/assessment/k/observations";
 export const PREK_OBSERVATIONS_INTERNAL_PATH = "/api/assessment/internal/prek-observations";
 
 /** Batch bound: one recording session's worth of observations. */
@@ -66,8 +84,44 @@ interface AuthClaims {
   role: string;
 }
 
-/** The adult-facing sources; `first_lesson_probe` is reserved for the internal intake. */
+/** The adult-facing PreK sources; `first_lesson_probe` is reserved for the internal intake. */
 const ADULT_SOURCES: readonly PrekObservationSource[] = ["adult_observation", "play_discovery"];
+/** K6: the adult-facing K sources; the stage's PRE_SYMBOLIC step records `facilitator_observation`. */
+const K_ADULT_SOURCES: readonly PrekObservationSource[] = ["facilitator_observation", "adult_observation", "play_discovery"];
+
+/** One recording + summary surface: the PreK pair, or the K pair (K6). */
+interface ObservationSurface {
+  path: string;
+  gradeBand: ObservationGradeBand;
+  tag: string;
+  label: string;
+  sources: readonly PrekObservationSource[];
+  defaultSource: PrekObservationSource;
+  batchKeyPrefix: string;
+  auditEventType: AssessmentAuditEventType;
+}
+
+const PREK_SURFACE: ObservationSurface = {
+  path: PREK_OBSERVATIONS_PATH,
+  gradeBand: "PRE_K",
+  tag: "PreK Observation",
+  label: "PreK",
+  sources: ADULT_SOURCES,
+  defaultSource: "adult_observation",
+  batchKeyPrefix: "prek-obs",
+  auditEventType: "PREK_OBSERVATIONS_RECORDED",
+};
+
+const K_SURFACE: ObservationSurface = {
+  path: K_OBSERVATIONS_PATH,
+  gradeBand: "K",
+  tag: "K Observation",
+  label: "kindergarten",
+  sources: K_ADULT_SOURCES,
+  defaultSource: "facilitator_observation",
+  batchKeyPrefix: "k-obs",
+  auditEventType: "K_OBSERVATIONS_RECORDED",
+};
 
 function serviceTokenPresented(req: FastifyRequest): boolean {
   const internalToken = process.env.INTERNAL_SERVICE_TOKEN;
@@ -162,16 +216,29 @@ const statusMapSchema = {
   additionalProperties: { type: "string", enum: [...PREK_SUBJECT_STATUSES] },
 } as const;
 
-export async function registerPrekObservationRoutes(app: FastifyInstance): Promise<void> {
-  const db = (app as any).db;
+/** Register the POST + GET pair of one surface (PreK, or K under K6). */
+function registerObservationSurface(app: FastifyInstance, db: any, surface: ObservationSurface): void {
+  const recordedBodySchema = {
+    type: "object",
+    properties: {
+      learnerId: { type: "string" },
+      gradeBand: { type: "string" },
+      source: { type: "string" },
+      recorded: { type: "integer" },
+      deduped: { type: "boolean" },
+      dedupedCount: { type: "integer" },
+      statuses: statusMapSchema,
+      alignmentUpdated: { type: "boolean" },
+    },
+  } as const;
 
-  // ── POST /api/assessment/prek/observations ─────────────────────────────
+  // ── POST <surface.path> ────────────────────────────────────────────────
   app.post(
-    PREK_OBSERVATIONS_PATH,
+    surface.path,
     {
       schema: {
-        tags: ["PreK Observation"],
-        summary: "Record adult-assisted PreK observation evidence on the four-state ladder",
+        tags: [surface.tag],
+        summary: `Record adult-assisted ${surface.label} observation evidence on the four-state ladder`,
         security: [{ bearerAuth: [] }],
         headers: {
           type: "object",
@@ -182,7 +249,7 @@ export async function registerPrekObservationRoutes(app: FastifyInstance): Promi
           required: ["learnerId", "observations"],
           properties: {
             learnerId: { type: "string", format: "uuid" },
-            source: { type: "string", enum: [...ADULT_SOURCES] },
+            source: { type: "string", enum: [...surface.sources] },
             sessionRef: { type: "string", maxLength: 128 },
             observations: {
               type: "array",
@@ -194,30 +261,8 @@ export async function registerPrekObservationRoutes(app: FastifyInstance): Promi
           additionalProperties: false,
         },
         response: {
-          201: {
-            type: "object",
-            properties: {
-              learnerId: { type: "string" },
-              source: { type: "string" },
-              recorded: { type: "integer" },
-              deduped: { type: "boolean" },
-              dedupedCount: { type: "integer" },
-              statuses: statusMapSchema,
-              alignmentUpdated: { type: "boolean" },
-            },
-          },
-          200: {
-            type: "object",
-            properties: {
-              learnerId: { type: "string" },
-              source: { type: "string" },
-              recorded: { type: "integer" },
-              deduped: { type: "boolean" },
-              dedupedCount: { type: "integer" },
-              statuses: statusMapSchema,
-              alignmentUpdated: { type: "boolean" },
-            },
-          },
+          201: recordedBodySchema,
+          200: recordedBodySchema,
           400: errorBodySchema,
           401: errorBodySchema,
           403: errorBodySchema,
@@ -238,7 +283,7 @@ export async function registerPrekObservationRoutes(app: FastifyInstance): Promi
       };
       const rawKey = (req.headers as Record<string, unknown>)["idempotency-key"];
       let batchKey: string;
-      if (rawKey === undefined) batchKey = `prek-obs:${randomUUID()}`;
+      if (rawKey === undefined) batchKey = `${surface.batchKeyPrefix}:${randomUUID()}`;
       else if (typeof rawKey === "string" && IDEMPOTENCY_KEY_RE.test(rawKey)) batchKey = rawKey;
       else return reply.code(400).send({ error: "idempotency_key_invalid" });
 
@@ -247,12 +292,13 @@ export async function registerPrekObservationRoutes(app: FastifyInstance): Promi
       const decision = await resolveObserver(db, claims, learner);
       if (!decision.ok) return reply.code(decision.status).send({ error: decision.error });
 
-      const source: PrekObservationSource = body.source ?? "adult_observation";
+      const source: PrekObservationSource = body.source ?? surface.defaultSource;
       const now = new Date();
       const validated = validatePrekObservations(body.observations, {
         batchKey,
         now,
         defaultSessionRef: body.sessionRef ?? null,
+        gradeBand: surface.gradeBand,
       });
       if (!validated.ok) return reply.code(400).send({ error: "observations_invalid", details: validated.errors });
 
@@ -263,6 +309,7 @@ export async function registerPrekObservationRoutes(app: FastifyInstance): Promi
           learnerId: learner.id,
           observer: decision.observer,
           source,
+          gradeBand: surface.gradeBand,
           observations: validated.resolved,
           now,
         });
@@ -277,11 +324,12 @@ export async function registerPrekObservationRoutes(app: FastifyInstance): Promi
         await emitAssessmentAudit({
           db,
           request: req as any,
-          eventType: "PREK_OBSERVATIONS_RECORDED",
+          eventType: surface.auditEventType,
           tenantId: learner.tenantId,
           learnerId: learner.id,
           resourceType: "prek_observation_evidence",
           details: {
+            gradeBand: surface.gradeBand,
             source,
             observerRole: decision.observer.role,
             recorded: result.recorded,
@@ -294,6 +342,7 @@ export async function registerPrekObservationRoutes(app: FastifyInstance): Promi
       const replay = result.recorded === 0;
       return reply.code(replay ? 200 : 201).send({
         learnerId: learner.id,
+        gradeBand: surface.gradeBand,
         source,
         recorded: result.recorded,
         deduped: replay,
@@ -304,13 +353,13 @@ export async function registerPrekObservationRoutes(app: FastifyInstance): Promi
     },
   );
 
-  // ── GET /api/assessment/prek/observations?learnerId= ───────────────────
+  // ── GET <surface.path>?learnerId= ──────────────────────────────────────
   app.get(
-    PREK_OBSERVATIONS_PATH,
+    surface.path,
     {
       schema: {
-        tags: ["PreK Observation"],
-        summary: "Per-subject and per-skill PreK observation summary with the derived status and next protocols",
+        tags: [surface.tag],
+        summary: `Per-subject and per-skill ${surface.label} observation summary with the derived status and next protocols`,
         security: [{ bearerAuth: [] }],
         querystring: {
           type: "object",
@@ -323,6 +372,7 @@ export async function registerPrekObservationRoutes(app: FastifyInstance): Promi
             type: "object",
             properties: {
               learnerId: { type: "string" },
+              gradeBand: { type: "string" },
               evidenceCount: { type: "integer" },
               statuses: statusMapSchema,
               subjects: { type: "array", items: { type: "object", additionalProperties: true } },
@@ -348,22 +398,15 @@ export async function registerPrekObservationRoutes(app: FastifyInstance): Promi
       const decision = await resolveObserver(db, claims, learner);
       if (!decision.ok) return reply.code(decision.status).send({ error: decision.error });
 
-      const rows = await loadPrekObservations(db, learner.id);
-      const summary = summarizePrekObservations(rows);
-      const derivations = derivePrekStatuses(
-        rows.map((r) => ({
-          skillId: r.skillId,
-          subject: r.subject,
-          level: r.level as any,
-          observedAt: r.observedAt,
-          sessionRef: r.sessionRef,
-          source: r.source,
-        })),
-      );
+      // Rows of THIS band only: the K summary never mixes with the PreK one.
+      const rows = await loadPrekObservations(db, learner.id, surface.gradeBand);
+      const summary = summarizePrekObservations(rows, surface.gradeBand);
+      const derivations = derivePrekStatuses(rows.map(factOfRow), null, surface.gradeBand);
       const next = prekNextSteps(derivations);
       const anyDerivation = Object.values(derivations)[0];
       return reply.code(200).send({
         learnerId: learner.id,
+        gradeBand: surface.gradeBand,
         evidenceCount: summary.evidenceCount,
         statuses: summary.statuses,
         subjects: summary.subjects,
@@ -374,6 +417,14 @@ export async function registerPrekObservationRoutes(app: FastifyInstance): Promi
       });
     },
   );
+}
+
+export async function registerPrekObservationRoutes(app: FastifyInstance): Promise<void> {
+  const db = (app as any).db;
+
+  // PreK (B07) and kindergarten (K6) recording + summary surfaces.
+  registerObservationSurface(app, db, PREK_SURFACE);
+  registerObservationSurface(app, db, K_SURFACE);
 
   // ── POST /api/assessment/internal/prek-observations (service token only) ─
   app.post(
