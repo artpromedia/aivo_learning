@@ -31,6 +31,7 @@ import {
   pauseAdaptiveBaseline,
   isBaselineItemUnavailable,
   provenanceChip,
+  BASELINE_MODE_NOT_AVAILABLE,
   type BaselineExitTicket,
   type RenderItem,
   type RespondBaselineResult,
@@ -217,6 +218,35 @@ export default function AdaptiveBaselineRunner({
   const [assentInfo, setAssentInfo] = React.useState(false);
   const [responseMode, setResponseMode] = React.useState<string | null>(null);
   const [readAloud, setReadAloud] = React.useState<"always" | "onRequest" | "off">("onRequest");
+  // B14: the device microphone grant, attested on start when speech is the
+  // chosen mode (the server admits speech only with it); a denial is shown
+  // and speech stays unselected — never typing dressed as speech.
+  const [micPermission, setMicPermission] = React.useState<"granted" | "denied" | "undetermined" | null>(null);
+  const [accessNotice, setAccessNotice] = React.useState<string | null>(null);
+  const chooseResponseMode = React.useCallback(async (id: string) => {
+    setAccessNotice(null);
+    if (id !== "speech") {
+      setResponseMode(id);
+      return;
+    }
+    let granted: "granted" | "denied" | "undetermined" = "undetermined";
+    try {
+      if (typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((track) => track.stop());
+        granted = "granted";
+      }
+    } catch {
+      granted = "denied";
+    }
+    setMicPermission(granted);
+    if (granted === "granted") {
+      setResponseMode("speech");
+    } else {
+      setResponseMode((current) => (current === "speech" ? null : current));
+      setAccessNotice(t("accessStates.permissionDenied"));
+    }
+  }, [t]);
   // Confirm-before-commit: a choice is SELECTED first, then committed with
   // "That's my answer ✓" — no accidental submits, no correctness reveal.
   const [pendingChoice, setPendingChoice] = React.useState<string | null>(null);
@@ -268,6 +298,7 @@ export default function AdaptiveBaselineRunner({
       accessPreferences: {
         ...(responseMode ? { responseMode: responseMode as "touch" | "keyboard" | "speech" | "partner" } : {}),
         readAloud,
+        ...(responseMode === "speech" && micPermission ? { microphonePermission: micPermission } : {}),
       },
     });
     if (r.status === "success" && r.data) {
@@ -297,6 +328,15 @@ export default function AdaptiveBaselineRunner({
       if (isBaselineItemUnavailable(r.status === "error" ? r.error : undefined)) {
         resumePaused.current = start;
         setPhase("paused");
+        return;
+      }
+      // B14: the chosen way to answer is not available by server truth (an
+      // adult must confirm it, the speech service is down, the microphone
+      // was not granted). No session opened; back to the access check with
+      // the typed reason — never a run labelled with a mode it did not have.
+      if (code === BASELINE_MODE_NOT_AVAILABLE) {
+        setAccessNotice(t("accessStates.modeNotAvailable"));
+        setPhase("access");
         return;
       }
       const failure = classifyBaselineStartError(code);
@@ -399,7 +439,8 @@ export default function AdaptiveBaselineRunner({
     if (data.discovery) setDiscovery(data.discovery);
     setItem(data.item);
     shownAt.current = Date.now();
-    if (readAloud === "always" && data.item.prompt) speak(data.item.prompt);
+    // B14: an item the server marked construct_restricted is never read aloud.
+    if (readAloud === "always" && data.item.prompt && !data.item.readAloudSuppressed) speak(data.item.prompt);
     // Offer a calm break at a SECTION boundary (four-area Discovery) OR every
     // BREAK_EVERY scored answers (the existing cadence) — whichever comes first.
     const atSectionBoundary = data.offerBreak === true;
@@ -664,7 +705,7 @@ export default function AdaptiveBaselineRunner({
                 key={m.id}
                 type="button"
                 aria-pressed={responseMode === m.id}
-                onClick={() => setResponseMode(m.id)}
+                onClick={() => void chooseResponseMode(m.id)}
                 className={cn(
                   "flex min-h-[76px] items-center gap-4 rounded-lg border p-4 text-left text-xl font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
                   responseMode === m.id
@@ -676,6 +717,9 @@ export default function AdaptiveBaselineRunner({
               </button>
             ))}
           </div>
+          {accessNotice ? (
+            <p role="alert" className="mt-4 text-base font-semibold text-danger" data-testid="baseline-access-notice">{accessNotice}</p>
+          ) : null}
           <p className="mt-7 font-heading text-xl font-semibold text-ink">{t("readAloudTitle")}</p>
           <div className="mt-3 flex flex-wrap justify-center gap-3">
             {([
@@ -966,7 +1010,7 @@ export default function AdaptiveBaselineRunner({
           <img src="/assets/cloud-coach.png" alt="" className="w-[30px]" aria-hidden /> Discovery
         </span>
         <div className="flex items-center gap-2.5">
-          {readAloud !== "off" && item?.prompt && (
+          {readAloud !== "off" && item?.prompt && !item.readAloudSuppressed && (
             <button
               type="button"
               onClick={() => speak(item.prompt)}
@@ -1030,6 +1074,11 @@ export default function AdaptiveBaselineRunner({
             <div className="font-heading text-[clamp(23px,3.4vw,38px)] font-semibold leading-snug text-ink">
               {item?.prompt}
             </div>
+            {item?.readAloudSuppressed === "construct_restricted" && readAloud !== "off" ? (
+              // B14: the server marked this item's construct as refusing
+              // read-aloud — say so instead of silently reading or silently not.
+              <p className="mt-3 text-base text-muted" data-testid="baseline-read-aloud-suppressed">{t("accessStates.readAloudSuppressed")}</p>
+            ) : null}
             <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               {item?.choices.map((c) => {
                 const selected = pendingChoice === c.id;

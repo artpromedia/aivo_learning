@@ -72,6 +72,15 @@ export interface RenderItem {
    * legacy serving.
    */
   section?: DiscoveryAreaKey;
+  /**
+   * B14: present when the run reads items aloud but THIS item's construct
+   * refuses it (a decoding item read aloud no longer measures decoding).
+   * The client must not read the prompt aloud and should say so; the
+   * server recorded the suppression on the frozen provenance row.
+   */
+  readAloudSuppressed?: "construct_restricted";
+  /** B14: the construct (bank area key) that refused read-aloud. */
+  readAloudConstruct?: string;
 }
 
 /**
@@ -183,9 +192,24 @@ export interface BaselineExitTicket {
  * never the ability estimate (ADR 0009 Rule A).
  */
 export interface AccessPreferences {
-  responseMode?: "touch" | "keyboard" | "speech" | "partner";
+  responseMode?: "touch" | "keyboard" | "speech" | "partner" | "aac";
   readAloud?: "always" | "onRequest" | "off";
+  /**
+   * B14: the device's microphone permission as the client observed it when
+   * `responseMode` is speech. The server admits speech only when its own
+   * state is `requires_permission` AND this says "granted"; it records the
+   * attestation as provenance.
+   */
+  microphonePermission?: "granted" | "denied" | "undetermined";
 }
+
+/**
+ * 409 (B14): the requested primary response mode's server state is not
+ * available — `details.state` (pending_review | unavailable |
+ * requires_permission) and `details.reason` say why; `details.retryable`
+ * says whether asking again can change it. No session was opened.
+ */
+export const BASELINE_MODE_NOT_AVAILABLE = "mode_not_available";
 
 /** The 409 gate code assessment-svc returns when required baseline evidence is missing (ADR 0014). */
 export const BASELINE_PREREQUISITES_INCOMPLETE = "baseline_prerequisites_incomplete";
@@ -315,7 +339,7 @@ export const startAdaptiveBaseline = async (
   if (res.status === "error" && res.error) {
     const d = res.error.details;
     const served = d?.code ?? d?.error;
-    if (served === BASELINE_BANK_INSUFFICIENT || served === ADULT_BASELINE_UNSUPPORTED) {
+    if (served === BASELINE_BANK_INSUFFICIENT || served === ADULT_BASELINE_UNSUPPORTED || served === BASELINE_MODE_NOT_AVAILABLE) {
       return { status: "error", error: { ...res.error, code: served } };
     }
   }

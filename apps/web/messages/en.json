@@ -26280,6 +26280,32 @@
         "saving": "Saving…",
         "notNow": "Not now — back to home",
         "error": "Your permission didn't save. Nothing was collected — please try again."
+      },
+      "modeAac": "With my AAC",
+      "accessStates": {
+        "loading": "Checking which ways to answer work here…",
+        "unavailableTitle": "We couldn't check the ways to answer",
+        "unavailableBody": "You can still start with tapping or typing. Try the check again to see the other ways.",
+        "retryCheck": "Check again",
+        "available": "Ready",
+        "required": "Your grown-ups set this up for you",
+        "requiresPermission": "Needs the microphone",
+        "requiresPermissionBody": "To answer by talking, this device has to let AIVO use the microphone.",
+        "grantPermission": "Allow the microphone",
+        "permissionDenied": "The microphone is turned off for AIVO on this device. Pick another way to answer, or turn it on in Settings.",
+        "permissionGranted": "Microphone ready",
+        "pendingReview": "A grown-up needs to confirm this",
+        "pendingReviewBody": "Answering this way is set up with a grown-up first, so it isn't picked here yet.",
+        "awaitingReview": "A grown-up is already checking this for you.",
+        "unavailable": "Not available right now",
+        "unavailableRetry": "This way isn't working right now. You can try again in a moment.",
+        "unavailableFixed": "This way isn't set up here yet.",
+        "speechConsent": "A grown-up needs to say yes to using your voice first.",
+        "saveFailed": "We couldn't save how you want to answer. You can still start.",
+        "staleVersion": "How you answer was changed on another device. We loaded the newest choice — check it and pick again.",
+        "modeNotAvailable": "That way to answer isn't ready yet, so we didn't start. Pick another way.",
+        "readAloudSuppressed": "This one can't be read out loud — it's about reading the letters yourself.",
+        "constructNote": "Some reading activities can't be read out loud, so you can see how the letters sound on your own."
       }
     },
     "roleRunner": {
@@ -30665,10 +30691,16 @@
         "sent": "Shared",
         "acknowledged": "Seen",
         "routed_for_review": "A grown-up will look at this",
-        "revoked": "No longer shared"
+        "revoked": "No longer shared",
+        "pending_review": "Waiting for a grown-up to see it"
       },
       "revoke": "Revoke",
-      "backToWork": "Go back to My work"
+      "backToWork": "Go back to My work",
+      "cardStale": "Your support card changed on another device. We loaded the newest version — check it and save again.",
+      "cardSavedVersion": "Your support card is saved (version {version}).",
+      "goalStale": "This goal changed on another device. We loaded the newest version — try again.",
+      "serviceUnavailable": "My voice isn’t reachable right now. Your words are still here — try again in a moment.",
+      "notAllowed": "You can’t change this from here."
     },
     "entryPoints": {
       "helpChildLearn": "Help my child learn",

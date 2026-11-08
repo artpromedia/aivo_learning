@@ -17,14 +17,38 @@ jest.mock("@/lib/api", () => ({
   getConsentStatus: jest.fn(),
   grantConsent: jest.fn(),
 }));
+// B14: the access check renders SERVER-typed mode states. These cases are
+// about consent ordering and what start carries, so every mode is reported
+// available (partner adult-confirmed) and the preference write succeeds.
+jest.mock("@/lib/api/baseline-access-modes", () => {
+  const actual = jest.requireActual("@/lib/api/baseline-access-modes");
+  return { ...actual, getBaselineAccessModes: jest.fn(), saveBaselineAccessPreferences: jest.fn() };
+});
 
 import { Baseline } from "@mobile/screens/Baseline";
 import * as baselineApi from "@/lib/api/baseline-new";
 import * as api from "@/lib/api";
+import * as accessApi from "@/lib/api/baseline-access-modes";
 
 const startMock = baselineApi.startAdaptiveBaseline as unknown as jest.Mock;
 const consentStatusMock = api.getConsentStatus as unknown as jest.Mock;
 const grantMock = api.grantConsent as unknown as jest.Mock;
+const modesMock = accessApi.getBaselineAccessModes as unknown as jest.Mock;
+const saveModesMock = accessApi.saveBaselineAccessPreferences as unknown as jest.Mock;
+const available = (mode: string, extra: Record<string, unknown> = {}) => ({ mode, state: "available", reason: null, source: "device_default", retryable: false, required: false, ...extra });
+const ALL_AVAILABLE = {
+  status: "success",
+  data: {
+    contract: "baseline-access-states/1",
+    learnerId: "l-ada",
+    modes: [available("touch"), available("keyboard"), available("speech"), available("partner", { required: true, source: "primary_parent" }), available("aac", { required: true, source: "primary_parent" }), available("readAloud")],
+    constructRestrictions: { source: "policy", restrictions: [] },
+    preferences: null,
+    preferencesVersion: 0,
+    speech: null,
+    evaluatedAt: "2026-11-08T00:00:00.000Z",
+  },
+};
 
 const ITEM = {
   servedActivityId: "served-1",
@@ -41,6 +65,8 @@ beforeEach(() => {
   jest.clearAllMocks();
   startMock.mockResolvedValue(RUN);
   grantMock.mockResolvedValue({ status: "success", data: { granted: true } });
+  modesMock.mockResolvedValue(ALL_AVAILABLE);
+  saveModesMock.mockResolvedValue({ status: "success", data: { contract: "baseline-access-states/1", learnerId: "l-ada", preferences: null, preferencesVersion: 1, previousVersion: 0 } });
 });
 
 describe("mobile baseline consent ordering", () => {
@@ -124,7 +150,8 @@ describe("mobile baseline access check (FD-1, web parity)", () => {
     consentStatusMock.mockResolvedValue(status(true));
     render(<Baseline learnerId="l-ada" name="Ada" onComplete={jest.fn()} />);
     await waitFor(() => expect(consentStatusMock).toHaveBeenCalled());
-    fireEvent.press(screen.getByTestId("baseline-access-partner"));
+    // The chips render once the server has typed each mode's state.
+    fireEvent.press(await screen.findByTestId("baseline-access-partner"));
     fireEvent.press(screen.getByTestId("baseline-read-aloud-always"));
     await waitFor(() => {
       fireEvent.press(screen.getByTestId("baseline-start"));

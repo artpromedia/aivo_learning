@@ -84,6 +84,9 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/admin-svc/tenants/:param" },
   ],
   assessment: [
+    // B14: baseline access-mode states + access preferences (optimistic concurrency).
+    { method: "GET", pattern: "/api/assessment/baseline/access-modes" },
+    { method: "PUT", pattern: "/api/assessment/baseline/access-preferences" },
     { method: "POST", pattern: "/api/assessments/accessibility-preferences" },
     { method: "GET", pattern: "/api/assessments/accessibility-preferences/:param" },
     { method: "GET", pattern: "/api/assessments/baseline-policy-exceptions" },
