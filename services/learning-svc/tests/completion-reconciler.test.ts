@@ -27,6 +27,16 @@ import {
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
+// This suite asserts the OFF-flag shape of a back-filled completion (no
+// mastery-observations row). Pin the flag for the suite so a shell that
+// exports AIVO_MASTERY_MODEL_ENABLED=1 for other suites cannot change what
+// `expectedOutboxKeys` (which honours the flag) is expected to produce.
+const PRIOR_MASTERY_FLAG = process.env.AIVO_MASTERY_MODEL_ENABLED;
+delete process.env.AIVO_MASTERY_MODEL_ENABLED;
+process.on("exit", () => {
+  if (PRIOR_MASTERY_FLAG !== undefined) process.env.AIVO_MASTERY_MODEL_ENABLED = PRIOR_MASTERY_FLAG;
+});
+
 let db: any;
 let closeDb: any;
 let reconcileCompletedSessionsOnce: any;
