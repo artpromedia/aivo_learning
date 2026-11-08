@@ -107,6 +107,11 @@ function InkSurface({ onDone }: { onDone: (strokes: number) => void }) {
   const inkStrokes = strokes.filter((s) => s.tool !== "erase").length;
   const style = (tk: string) => (tk === "hi" ? { stroke: "#FCD34D", width: 14, opacity: 0.5 } : tk === "erase" ? { stroke: "#F7F8FB", width: 18, opacity: 1 } : { stroke: "var(--brand-600)", width: 5, opacity: 1 });
 
+  function cancelGesture() {
+    rulerStart.current = null;
+    drawing.current = null;
+    setRulerLive(null);
+  }
   function xy(e: React.PointerEvent<SVGSVGElement>): [number, number] {
     const r = e.currentTarget.getBoundingClientRect();
     return [((e.clientX - r.left) / r.width) * 600, ((e.clientY - r.top) / r.height) * 300];
@@ -131,7 +136,9 @@ function InkSurface({ onDone }: { onDone: (strokes: number) => void }) {
           className="h-[300px] w-full touch-none [background:repeating-linear-gradient(transparent,transparent_39px,#EEF1F6_39px,#EEF1F6_40px)]"
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
-            if (tool === "ruler") { rulerStart.current = xy(e); return; }
+            if (tool === "ruler") { drawing.current = null; rulerStart.current = xy(e); return; }
+            rulerStart.current = null;
+            setRulerLive(null);
             drawing.current = `M ${pt(e)}`;
           }}
           onPointerMove={(e) => {
@@ -148,7 +155,9 @@ function InkSurface({ onDone }: { onDone: (strokes: number) => void }) {
             }
             if (drawing.current && drawing.current.includes("L")) setStrokes((s) => [...s, { d: drawing.current!, tool }]);
             drawing.current = null;
-          }}>
+          }}
+          onPointerCancel={cancelGesture}
+          onLostPointerCapture={() => { if (rulerStart.current || drawing.current) cancelGesture(); }}>
           {strokes.map((s, i) => { const st = style(s.tool); return <path key={i} d={s.d} fill="none" stroke={st.stroke} strokeWidth={st.width} strokeOpacity={st.opacity} strokeLinecap="round" strokeLinejoin="round" />; })}
           {rulerLive ? (
             <g data-testid="ink-ruler-live">
