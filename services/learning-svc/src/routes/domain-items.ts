@@ -26,7 +26,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { appendAudit, auditEvents, domainItems, domainItemResponses, domainItemStats, domainResponseReviews, learners, learnerTeachers, learnerTherapists } from "@aivo/db";
 import { extractAuth } from "../lib/tenant.js";
-import { decideDomainReview, domainItemForClient, loadDomainItem, wholeLearnerItemIssues, type DomainItemRow } from "../services/domain-item-bank.js";
+import { decideDomainReview, domainItemForClient, loadDomainItem, resolveReviewSkillBinding, wholeLearnerItemIssues, type DomainItemRow } from "../services/domain-item-bank.js";
 import { DOMAIN_SCORERS } from "../services/domain-scorers.js";
 import {
   domainItemCursors,
@@ -475,16 +475,41 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
       stepId: domainItemResponses.stepId,
       itemId: domainItemResponses.itemId,
       itemVersion: domainItemResponses.itemVersion,
-    }).from(domainItemResponses).where(eq(domainItemResponses.id, responseId)).limit(1);
+      rubricVersion: domainResponseReviews.rubricVersion,
+      reviewStatus: domainResponseReviews.status,
+    })
+      .from(domainItemResponses)
+      .innerJoin(domainResponseReviews, eq(domainResponseReviews.responseId, domainItemResponses.id))
+      .where(eq(domainItemResponses.id, responseId))
+      .limit(1);
     if (!resp) return reply.code(404).send({ error: "response_not_found" });
+    // Reviewer authorization first (tenant + active relationship), then the
+    // B03 binding: tenant/learner/session/step/item-version/rubric must all
+    // agree with the ORIGINAL lesson before any decision is written, and the
+    // observation's skill is the canonical graph skill, never the step id.
     const access = await reviewerCanAccess(request, reply, db, resp.learnerId);
     if (!access) return;
+    if (access.tenantId !== resp.tenantId) return reply.code(409).send({ error: "response_tenant_mismatch" });
+    if (resp.reviewStatus !== "pending") return reply.code(409).send({ error: "review_already_decided" });
+    const bound = await resolveReviewSkillBinding(db, {
+      tenantId: resp.tenantId,
+      learnerId: resp.learnerId,
+      sessionId: resp.sessionId,
+      stepId: resp.stepId,
+      itemId: resp.itemId ?? null,
+      itemVersion: resp.itemVersion,
+      reviewRubricVersion: resp.rubricVersion ?? null,
+    });
+    if (!bound.ok) return reply.code(bound.status).send({ error: bound.error, ...(bound.detail ? { detail: bound.detail } : {}) });
     const decided = await decideDomainReview(db, {
       responseId,
       reviewerId: access.auth.sub,
       decision: body.decision,
       score: body.score,
-      skillId: resp.stepId,
+      skillId: bound.binding.skillId,
+      skillBinding: bound.binding.binding,
+      feedsMastery: bound.binding.feedsMastery,
+      subject: bound.binding.subject,
       learnerId: resp.learnerId,
       tenantId: resp.tenantId,
       sessionId: resp.sessionId,
@@ -493,7 +518,27 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
       itemVersion: resp.itemVersion,
     });
     if (!decided.ok) return reply.code(decided.status).send({ error: decided.error });
-    await emitItemBankAudit(request, body.decision === "confirmed" ? "DOMAIN_REVIEW_CONFIRMED" : "DOMAIN_REVIEW_REJECTED", responseId, { decision: body.decision }, db);
-    return { ok: true, confirmedResult: decided.confirmedResult };
+    await emitItemBankAudit(request, body.decision === "confirmed" ? "DOMAIN_REVIEW_CONFIRMED" : "DOMAIN_REVIEW_REJECTED", responseId, {
+      decision: body.decision,
+      reviewId: decided.reviewId,
+      skillId: bound.binding.skillId,
+      skillBinding: bound.binding.binding,
+      sessionId: resp.sessionId,
+      stepId: resp.stepId,
+      itemId: resp.itemId ?? null,
+      itemVersion: resp.itemVersion,
+      masteryEnqueued: decided.masteryEnqueued,
+    }, db);
+    return {
+      ok: true,
+      confirmedResult: decided.confirmedResult,
+      reviewId: decided.reviewId,
+      skillId: bound.binding.skillId,
+      skillBinding: bound.binding.binding,
+      // Honest evidence state: a confirmed practice_only review is recorded
+      // but moves no mastery; with the mastery model flag off nothing is
+      // enqueued either, and the client must not claim it was.
+      masteryEnqueued: decided.masteryEnqueued,
+    };
   });
 }

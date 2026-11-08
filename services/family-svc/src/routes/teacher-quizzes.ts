@@ -340,10 +340,13 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
   app.get("/api/family/teacher/quizzes/:id/results", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
+    if (!isTeacher(claims)) return reply.code(403).send({ error: "Teacher access required" });
+    if (!isUuid(claims.tenantId)) return reply.code(403).send({ error: "tenant-scoped teacher required" });
     const { id } = request.params as { id: string };
-    const [quiz] = await db.select({ id: teacherQuizzes.id }).from(teacherQuizzes).where(and(eq(teacherQuizzes.id, id), eq(teacherQuizzes.teacherUserId, claims.sub))).limit(1);
+    // B01: author AND tenant scoped — a quiz id from another tenant 404s.
+    const [quiz] = await db.select({ id: teacherQuizzes.id }).from(teacherQuizzes).where(and(eq(teacherQuizzes.id, id), eq(teacherQuizzes.tenantId, claims.tenantId), eq(teacherQuizzes.teacherUserId, claims.sub))).limit(1);
     if (!quiz) return reply.code(404).send({ error: "Quiz not found" });
-    const subs = await db.select().from(quizSubmissions).where(eq(quizSubmissions.quizId, id)).orderBy(desc(quizSubmissions.submittedAt));
+    const subs = await db.select().from(quizSubmissions).where(and(eq(quizSubmissions.quizId, id), eq(quizSubmissions.tenantId, claims.tenantId))).orderBy(desc(quizSubmissions.submittedAt));
     const learnerIds = Array.from(new Set(subs.map((s) => s.learnerId)));
     const nameById = new Map<string, string>();
     if (learnerIds.length) for (const l of await db.select({ id: learners.id, name: learners.name }).from(learners).where(inArray(learners.id, learnerIds))) nameById.set(l.id, (l.name ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim());
@@ -548,92 +551,320 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
   });
 
   // ── Learner-facing: take a published quiz (no answer key) + submit ─
+  //
+  // B01 — who may READ or SUBMIT quiz `quizId` for learner `learnerId`:
+  //   - the quiz must be `published` AND live in the caller's tenant (a quiz
+  //     id from another tenant 404s, never 403s — existence stays hidden);
+  //   - the acting learner is bound to the AUTHENTICATED identity: a LEARNER
+  //     token always acts as the learner row it resolves to, and a supplied
+  //     `learnerId` that names anyone else is refused (403
+  //     `learner_identity_mismatch`), never honoured;
+  //   - an adult (teacher / parent / caregiver) must NAME the learner and hold
+  //     a live relationship to them (ACCEPTED teacher link honouring the
+  //     canonical grant tombstones, or parent ownership);
+  //   - the quiz must be ASSIGNED to the learner: its author holds an ACCEPTED
+  //     learner_teachers link to the learner or runs a classroom the learner
+  //     is actively enrolled in — the exact scope the learner list route
+  //     discovers by. A tenant-scoped user alone is never authorization for a
+  //     published quiz.
+  // The same resolver guards GET (take), POST (submit) and the learner's own
+  // submission read, so the three can never disagree.
+
+  const LEARNER_SUBMIT_ROLES = new Set(["LEARNER", "PARENT", "CAREGIVER", "TEACHER", "SCHOOL_ADMIN", "DISTRICT_ADMIN"]);
+
+  type QuizActor = { learnerId: string; quiz: typeof teacherQuizzes.$inferSelect };
+  type QuizActorDenied = { status: 400 | 403 | 404; body: Record<string, unknown> };
+
+  async function quizAssignedToLearner(dbx: any, quiz: { teacherUserId: string; tenantId: string }, learnerId: string): Promise<boolean> {
+    const [link] = await dbx
+      .select({ id: learnerTeachers.id })
+      .from(learnerTeachers)
+      .where(and(
+        eq(learnerTeachers.tenantId, quiz.tenantId),
+        eq(learnerTeachers.learnerId, learnerId),
+        eq(learnerTeachers.teacherUserId, quiz.teacherUserId),
+        eq(learnerTeachers.status, "ACCEPTED"),
+      ))
+      .limit(1);
+    if (link) return true;
+    const [room] = await dbx
+      .select({ id: classroomEnrollments.id })
+      .from(classroomEnrollments)
+      .innerJoin(classrooms, eq(classroomEnrollments.classroomId, classrooms.id))
+      .where(and(
+        eq(classroomEnrollments.learnerId, learnerId),
+        isNull(classroomEnrollments.removedAt),
+        eq(classrooms.teacherId, quiz.teacherUserId),
+        eq(classrooms.tenantId, quiz.tenantId),
+      ))
+      .limit(1);
+    return Boolean(room);
+  }
+
+  /**
+   * Resolve (quiz, acting learner) for a learner-facing call, or the exact
+   * denial. `suppliedLearnerId` is the body/query learnerId (optional).
+   */
+  async function resolveQuizActor(
+    dbx: any,
+    claims: { sub: string; tenantId: string; role: string; learnerId?: string },
+    quizId: string,
+    suppliedLearnerId: unknown,
+  ): Promise<{ ok: true; actor: QuizActor } | { ok: false; denied: QuizActorDenied }> {
+    if (!isUuid(claims.tenantId)) return { ok: false, denied: { status: 403, body: { error: "tenant_scoped_user_required" } } };
+    if (!LEARNER_SUBMIT_ROLES.has(claims.role)) return { ok: false, denied: { status: 403, body: { error: "learner_or_linked_adult_required" } } };
+    if (!isUuid(quizId)) return { ok: false, denied: { status: 404, body: { error: "Quiz not available" } } };
+    if (suppliedLearnerId !== undefined && suppliedLearnerId !== null && !isUuid(suppliedLearnerId)) {
+      return { ok: false, denied: { status: 400, body: { error: "learnerId_invalid" } } };
+    }
+    const [quiz] = await dbx
+      .select()
+      .from(teacherQuizzes)
+      .where(and(eq(teacherQuizzes.id, quizId), eq(teacherQuizzes.tenantId, claims.tenantId)))
+      .limit(1);
+    if (!quiz || quiz.status !== "published") return { ok: false, denied: { status: 404, body: { error: "Quiz not available" } } };
+
+    let learnerId: string | null;
+    if (claims.role === "LEARNER") {
+      learnerId = await resolveLearnerRowId(dbx, claims);
+      if (!learnerId) return { ok: false, denied: { status: 403, body: { error: "learner_identity_unresolved" } } };
+      if (typeof suppliedLearnerId === "string" && suppliedLearnerId !== learnerId) {
+        // A learner client may echo its own users.id (pin-login sub); that
+        // still names the same child. Anyone else is a spoof attempt.
+        const [self] = await dbx.select({ userId: learners.userId }).from(learners).where(eq(learners.id, learnerId)).limit(1);
+        if (self?.userId !== suppliedLearnerId) {
+          return { ok: false, denied: { status: 403, body: { error: "learner_identity_mismatch" } } };
+        }
+      }
+    } else {
+      if (typeof suppliedLearnerId !== "string") return { ok: false, denied: { status: 400, body: { error: "learnerId required" } } };
+      learnerId = suppliedLearnerId;
+      const allowed =
+        (await verifyTeacherAccess(dbx, claims.tenantId, claims.sub, learnerId)) ||
+        (await verifyParentOwnership(dbx, claims.tenantId, claims.sub, learnerId));
+      if (!allowed) return { ok: false, denied: { status: 403, body: { error: "Learner access denied", code: "no_relationship" } } };
+    }
+    // The learner must exist in the caller's tenant (RLS-scoped read).
+    const [learnerRow] = await dbx
+      .select({ id: learners.id })
+      .from(learners)
+      .where(and(eq(learners.id, learnerId), eq(learners.tenantId, claims.tenantId)))
+      .limit(1);
+    if (!learnerRow) return { ok: false, denied: { status: 404, body: { error: "Quiz not available" } } };
+    if (!(await quizAssignedToLearner(dbx, quiz, learnerId))) {
+      return { ok: false, denied: { status: 403, body: { error: "quiz_not_assigned", code: "quiz_not_assigned" } } };
+    }
+    return { ok: true, actor: { learnerId, quiz } };
+  }
+
+  /**
+   * Opaque version of the quiz AS SERVED: question ids, types, points and
+   * option sets. GET returns it; a submit that echoes a stale one is refused
+   * (409 `quiz_version_changed`) instead of being graded against questions
+   * the learner never saw. Never carries answer-key material.
+   */
+  function quizTakingVersion(quiz: { id: string; updatedAt: Date | string }, questions: Array<{ id: string; type: string; points: number; options: unknown; sortOrder: number }>): string {
+    const ordered = [...questions].sort((a, b) => a.id.localeCompare(b.id)).map((q) => ({ id: q.id, type: q.type, points: q.points, options: q.options ?? [], sortOrder: q.sortOrder }));
+    return `quiz-take-v1:${createHash("sha256").update(JSON.stringify({ quizId: quiz.id, updatedAt: versionOf(quiz.updatedAt), questions: ordered })).digest("hex").slice(0, 32)}`;
+  }
+
+  function takingProjection(quiz: typeof teacherQuizzes.$inferSelect, questions: Array<typeof quizQuestions.$inferSelect>) {
+    return {
+      quiz: { id: quiz.id, title: quiz.title, subject: quiz.subject, description: quiz.description },
+      // Strip the answer key for the taker — only presentation fields leave.
+      questions: questions.map((q) => ({ id: q.id, type: q.type, prompt: q.prompt, options: q.options, points: q.points })),
+      quizVersion: quizTakingVersion(quiz, questions as any),
+    };
+  }
+
   app.get("/api/family/quizzes/:id", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { id } = request.params as { id: string };
-    const [quiz] = await db.select().from(teacherQuizzes).where(eq(teacherQuizzes.id, id)).limit(1);
-    if (!quiz || quiz.status !== "published") return reply.code(404).send({ error: "Quiz not available" });
-    const questions = await db.select().from(quizQuestions).where(eq(quizQuestions.quizId, id)).orderBy(quizQuestions.sortOrder);
-    // Strip the answer key for the taker.
+    const q = (request.query ?? {}) as { learnerId?: string };
+    const resolved = await resolveQuizActor(db, claims, id, q.learnerId);
+    if (!resolved.ok) return reply.code(resolved.denied.status).send(resolved.denied.body);
+    const questions = await db.select().from(quizQuestions).where(and(eq(quizQuestions.quizId, id), eq(quizQuestions.tenantId, claims.tenantId))).orderBy(quizQuestions.sortOrder, quizQuestions.id);
+    reply.header("cache-control", "private, no-store");
+    return takingProjection(resolved.actor.quiz, questions);
+  });
+
+  /**
+   * The learner's (or linked adult's) own submission read — results stay
+   * bound to the same actor/assignment rule as taking the quiz; the answer
+   * key is never part of the payload.
+   */
+  app.get("/api/family/quizzes/:id/submissions/:submissionId", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { id, submissionId } = request.params as { id: string; submissionId: string };
+    const q = (request.query ?? {}) as { learnerId?: string };
+    const resolved = await resolveQuizActor(db, claims, id, q.learnerId);
+    if (!resolved.ok) return reply.code(resolved.denied.status).send(resolved.denied.body);
+    if (!isUuid(submissionId)) return reply.code(404).send({ error: "Submission not found" });
+    const [submission] = await db.select().from(quizSubmissions).where(and(
+      eq(quizSubmissions.id, submissionId), eq(quizSubmissions.quizId, id), eq(quizSubmissions.tenantId, claims.tenantId), eq(quizSubmissions.learnerId, resolved.actor.learnerId),
+    )).limit(1);
+    if (!submission) return reply.code(404).send({ error: "Submission not found" });
+    const responses = await db.select({ questionId: quizResponses.questionId, response: quizResponses.response, isCorrect: quizResponses.isCorrect, pointsEarned: quizResponses.pointsEarned })
+      .from(quizResponses).where(and(eq(quizResponses.submissionId, submissionId), eq(quizResponses.tenantId, claims.tenantId))).orderBy(quizResponses.id);
+    reply.header("cache-control", "private, no-store");
     return {
-      quiz: { id: quiz.id, title: quiz.title, subject: quiz.subject, description: quiz.description },
-      questions: questions.map((q) => ({ id: q.id, type: q.type, prompt: q.prompt, options: q.options, points: q.points })),
+      submission: { id: submission.id, quizId: submission.quizId, learnerId: submission.learnerId, status: submission.status, score: submission.score, maxScore: submission.maxScore, pctCorrect: submission.pctCorrect, submittedAt: submission.submittedAt, gradedAt: submission.gradedAt },
+      results: responses,
     };
   });
+
+  const MAX_ANSWERS = 1000;
+  const MAX_RESPONSE_LENGTH = 4000;
+  const TRUE_FALSE = new Set(["true", "false"]);
+
+  /**
+   * B02 — validate the whole submission BEFORE any write. Returns the exact
+   * 400 body, or the typed answer list keyed by question id. Rules:
+   *   - `answers` is an array of `{ questionId: uuid, response: string|null }`;
+   *   - every questionId belongs to THIS quiz (no answers outside the quiz);
+   *   - no question is answered twice (a repeated correct answer used to be
+   *     inserted and counted twice);
+   *   - true_false responses are "true" | "false" | empty; multiple_choice
+   *     responses are one of the authored options | empty; short_answer is
+   *     free text within the length bound. An empty response is a legitimate
+   *     "left blank" (graded 0), never an error.
+   */
+  function validateSubmissionAnswers(
+    raw: unknown,
+    questions: Array<{ id: string; type: string; options: unknown }>,
+  ): { ok: true; answers: Map<string, string | null> } | { ok: false; body: Record<string, unknown> } {
+    if (!Array.isArray(raw)) return { ok: false, body: { error: "answers_invalid", detail: "answers must be an array" } };
+    if (raw.length > MAX_ANSWERS) return { ok: false, body: { error: "answers_invalid", detail: `at most ${MAX_ANSWERS} answers` } };
+    const qById = new Map(questions.map((q) => [q.id, q]));
+    const answers = new Map<string, string | null>();
+    for (const entry of raw) {
+      if (!entry || typeof entry !== "object" || Array.isArray(entry)) return { ok: false, body: { error: "answer_malformed" } };
+      const { questionId, response } = entry as { questionId?: unknown; response?: unknown };
+      if (!isUuid(questionId)) return { ok: false, body: { error: "answer_malformed", detail: "questionId must be a uuid" } };
+      const q = qById.get(questionId);
+      if (!q) return { ok: false, body: { error: "unknown_question", questionId } };
+      if (answers.has(questionId)) return { ok: false, body: { error: "duplicate_question", questionId } };
+      if (response !== null && response !== undefined && typeof response !== "string") {
+        return { ok: false, body: { error: "answer_type_invalid", questionId, detail: "response must be a string or null" } };
+      }
+      const text = typeof response === "string" ? response : null;
+      if (text !== null && text.length > MAX_RESPONSE_LENGTH) return { ok: false, body: { error: "answer_too_long", questionId } };
+      const norm = normalize(text);
+      if (norm) {
+        if (q.type === "true_false" && !TRUE_FALSE.has(norm)) return { ok: false, body: { error: "answer_not_an_option", questionId } };
+        if (q.type === "multiple_choice") {
+          const options = Array.isArray(q.options) ? (q.options as unknown[]).map((o) => normalize(String(o))) : [];
+          if (options.length > 0 && !options.includes(norm)) return { ok: false, body: { error: "answer_not_an_option", questionId } };
+        }
+      }
+      answers.set(questionId, text);
+    }
+    return { ok: true, answers };
+  }
 
   app.post("/api/family/quizzes/:id/submit", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    if (!isUuid(claims.tenantId)) return reply.code(400).send({ error: "tenant-scoped user required" });
     const { id } = request.params as { id: string };
-    const [quiz] = await db.select().from(teacherQuizzes).where(eq(teacherQuizzes.id, id)).limit(1);
-    if (!quiz || quiz.status !== "published") return reply.code(404).send({ error: "Quiz not available" });
-    const body = (request.body || {}) as { learnerId?: string; answers?: { questionId: string; response: string | null }[] };
-    // A LEARNER always submits for themselves; staff/parents must name a
-    // learnerId. We authorize that pairing below — the client-supplied
-    // learnerId is never trusted on its own. The learner's own submission is
-    // keyed by the learners-ROW id (sub may be the users.id — pin-login).
-    const learnerId =
-      body.learnerId && isUuid(body.learnerId)
-        ? body.learnerId
-        : claims.role === "LEARNER"
-          ? await resolveLearnerRowId(db, claims)
-          : null;
-    if (!learnerId) return reply.code(400).send({ error: "learnerId required" });
+    const body = (request.body || {}) as { learnerId?: unknown; answers?: unknown; quizVersion?: unknown };
+    const resolved = await resolveQuizActor(db, claims, id, body.learnerId);
+    if (!resolved.ok) return reply.code(resolved.denied.status).send(resolved.denied.body);
+    const { learnerId, quiz } = resolved.actor;
 
-    // FERPA: a teacher/caregiver/parent may only record a submission for a
-    // learner they are actually linked to (an ACCEPTED learner_teachers row
-    // or parent ownership). Without this, any tenant user could write a
-    // graded submission — and a mis-attributed audit row — for any learner.
-    if (claims.role !== "LEARNER" && claims.role !== "PLATFORM_ADMIN") {
-      const allowed =
-        (await verifyTeacherAccess(db, claims.tenantId, claims.sub, learnerId)) ||
-        (await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId));
-      if (!allowed) {
-        // The ONE structured denial body (C01 fix round 3, F7): no learner
-        // field, a stable code the web transport can carry.
-        return sendLearnerReadDenied(reply, { allow: false, reason: "no_relationship" });
+    // Idempotency: optional for legacy callers, enforced when present. The
+    // key is scoped to (tenant, quiz, learner) so one learner's retry can
+    // never replay another learner's receipt.
+    const rawKey = request.headers["idempotency-key"];
+    if (rawKey !== undefined && (typeof rawKey !== "string" || !/^[A-Za-z0-9._:-]{1,200}$/.test(rawKey))) {
+      return reply.code(400).send({ error: "idempotency_key_invalid" });
+    }
+    const submissionKey = typeof rawKey === "string" ? rawKey : null;
+    if (body.quizVersion !== undefined && typeof body.quizVersion !== "string") return reply.code(400).send({ error: "quizVersion_invalid" });
+
+    const outcome = await db.transaction(async (tx: any): Promise<{ status: 200 | 201 | 400 | 409; body: Record<string, unknown> }> => {
+      // Lock the quiz row: a concurrent question edit/publish change cannot
+      // slide under a submission that is being graded.
+      const [lockedQuiz] = await tx.select().from(teacherQuizzes).where(and(eq(teacherQuizzes.id, id), eq(teacherQuizzes.tenantId, claims.tenantId))).limit(1).for("share");
+      if (!lockedQuiz || lockedQuiz.status !== "published") return { status: 409, body: { error: "quiz_not_published" } };
+      const questions = await tx.select().from(quizQuestions).where(and(eq(quizQuestions.quizId, id), eq(quizQuestions.tenantId, claims.tenantId))).orderBy(quizQuestions.sortOrder, quizQuestions.id);
+      if (questions.length === 0) return { status: 409, body: { error: "quiz_has_no_questions" } };
+      const servedVersion = quizTakingVersion(lockedQuiz, questions as any);
+      if (typeof body.quizVersion === "string" && body.quizVersion !== servedVersion) {
+        return { status: 409, body: { error: "quiz_version_changed", serverVersion: servedVersion } };
       }
-    }
+      const validated = validateSubmissionAnswers(body.answers ?? [], questions as any);
+      if (!validated.ok) return { status: 400, body: validated.body };
 
-    const questions = await db.select().from(quizQuestions).where(eq(quizQuestions.quizId, id));
-    const qById = new Map(questions.map((q) => [q.id, q]));
-    const answers = body.answers ?? [];
+      const orderedAnswers = [...validated.answers.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([questionId, response]) => ({ questionId, response }));
+      const requestHash = createHash("sha256").update(JSON.stringify({ quizVersion: servedVersion, learnerId, answers: orderedAnswers })).digest("hex");
+      const route = `quiz-submit:${id}:${learnerId}`;
+      if (submissionKey) {
+        const [existing] = await tx.select().from(idempotencyKeys).where(and(
+          eq(idempotencyKeys.tenantId, claims.tenantId), eq(idempotencyKeys.route, route), eq(idempotencyKeys.idempotencyKey, submissionKey),
+        )).limit(1);
+        if (existing) {
+          const saved = existing.responseBody as { requestHash?: string; result?: Record<string, unknown> };
+          if (saved.requestHash !== requestHash || !saved.result) return { status: 409, body: { error: "idempotency_key_conflict" } };
+          return { status: 200, body: { ...saved.result, deduped: true } };
+        }
+      }
 
-    let score = 0;
-    const maxScore = questions.reduce((a, q) => a + (q.points ?? 0), 0);
-    const graded: { questionId: string; isCorrect: boolean; pointsEarned: number }[] = [];
-    const now = new Date();
+      // Grade every authored question exactly once; unanswered = 0.
+      const maxScore = questions.reduce((a: number, q: any) => a + (Number.isFinite(q.points) && q.points > 0 ? q.points : 0), 0);
+      let score = 0;
+      const now = new Date();
+      const gradedRows: Array<{ questionId: string; response: string | null; isCorrect: boolean; pointsEarned: number }> = [];
+      for (const q of questions as any[]) {
+        const response = validated.answers.get(q.id) ?? null;
+        const points = Number.isFinite(q.points) && q.points > 0 ? q.points : 0;
+        const { isCorrect, pointsEarned } = response === null ? { isCorrect: false, pointsEarned: 0 } : gradeQuestion({ type: q.type, correctAnswer: q.correctAnswer, points }, response);
+        if (pointsEarned < 0 || pointsEarned > points) throw new Error("grader produced points outside the question bound");
+        score += pointsEarned;
+        gradedRows.push({ questionId: q.id, response, isCorrect, pointsEarned });
+      }
+      if (score < 0 || score > maxScore) throw new Error("submission score outside [0, maxScore]");
+      const pctCorrect = maxScore > 0 ? Math.min(100, Math.max(0, Math.round((score / maxScore) * 100))) : 0;
 
-    const [submission] = await db
-      .insert(quizSubmissions)
-      .values({ tenantId: claims.tenantId, quizId: id, learnerId, status: "graded", score: 0, maxScore, pctCorrect: 0, submittedAt: now, gradedAt: now } as any)
-      .returning();
-
-    for (const a of answers) {
-      const q = qById.get(a.questionId);
-      if (!q) continue;
-      const { isCorrect, pointsEarned } = gradeQuestion({ type: q.type, correctAnswer: q.correctAnswer, points: q.points ?? 0 }, a.response);
-      score += pointsEarned;
-      graded.push({ questionId: q.id, isCorrect, pointsEarned });
-      await db.insert(quizResponses).values({ tenantId: claims.tenantId, submissionId: submission.id, questionId: q.id, response: a.response ?? null, isCorrect, pointsEarned } as any);
-    }
-
-    const pctCorrect = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
-    await db.update(quizSubmissions).set({ score, pctCorrect } as any).where(eq(quizSubmissions.id, submission.id));
-
-    await emitFamilyAudit({
-      db,
-      request,
-      eventType: "QUIZ_SUBMITTED",
-      tenantId: claims.tenantId,
-      learnerId,
-      resourceId: submission.id,
-      details: { quizId: id, score, maxScore, pctCorrect },
-      actor: { userId: claims.sub, role: claims.role },
+      const [submission] = await tx
+        .insert(quizSubmissions)
+        .values({ tenantId: claims.tenantId, quizId: id, learnerId, status: "graded", score, maxScore, pctCorrect, submittedAt: now, gradedAt: now, submissionKey } as any)
+        .returning();
+      if (gradedRows.length) {
+        await tx.insert(quizResponses).values(gradedRows.map((g) => ({
+          tenantId: claims.tenantId, submissionId: submission.id, questionId: g.questionId, response: g.response, isCorrect: g.isCorrect, pointsEarned: g.pointsEarned,
+        })) as any);
+      }
+      // Audit in the SAME transaction: a failed audit rolls the submission
+      // back rather than leaving a graded row with no trail.
+      await appendAudit(tx, "audit_events", auditEvents, {
+        tenantId: claims.tenantId, userId: claims.sub, onBehalfOfId: null,
+        eventType: "QUIZ_SUBMITTED", resourceType: "family", resourceId: submission.id,
+        details: { learnerId, callerRole: claims.role, quizId: id, quizVersion: servedVersion, score, maxScore, pctCorrect, answered: orderedAnswers.filter((a) => a.response !== null && normalize(a.response)).length, questionCount: questions.length, ...(submissionKey ? { idempotent: true } : {}) },
+        ipAddress: (request.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() || request.ip || null,
+        userAgent: request.headers["user-agent"] ?? null,
+      });
+      const result = {
+        submissionId: submission.id, score, maxScore, pctCorrect, quizVersion: servedVersion,
+        results: gradedRows.map((g) => ({ questionId: g.questionId, isCorrect: g.isCorrect, pointsEarned: g.pointsEarned })),
+        deduped: false,
+      };
+      if (submissionKey) {
+        await tx.insert(idempotencyKeys).values({ tenantId: claims.tenantId, route, idempotencyKey: submissionKey, responseBody: { requestHash, result }, responseStatus: 201, expiresAt: new Date(now.getTime() + 24 * 60 * 60 * 1000) });
+      }
+      return { status: 201, body: result };
+    }).catch((err: any) => {
+      // A concurrent duplicate submit with the same key loses the unique
+      // race on quiz_submissions.submission_key; the winner's receipt is the
+      // answer — re-read it instead of surfacing a 500.
+      const text = `${err?.message ?? ""}\n${err?.cause?.message ?? ""}\n${err?.cause?.constraint_name ?? ""}`;
+      if (submissionKey && /uq_quiz_submissions_submission_key|idempotency_keys_tenant_route_key_uq/.test(text)) {
+        return { status: 409 as const, body: { error: "submission_in_progress", retry: true } };
+      }
+      throw err;
     });
-
-    return reply.code(201).send({ submissionId: submission.id, score, maxScore, pctCorrect, results: graded });
+    reply.header("cache-control", "private, no-store");
+    return reply.code(outcome.status).send(outcome.body);
   });
 }

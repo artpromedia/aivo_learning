@@ -476,6 +476,13 @@ export interface StepObservation {
   source?: string;
   /** Extra evidence metadata merged into the observation payload. */
   meta?: Record<string, unknown>;
+  /**
+   * B04: explicit evidence identity for this observation. Default is the
+   * per-(session, step) id a lesson completion uses; an adult review passes
+   * its review-scoped id so a later re-review (where policy permits) is
+   * distinct evidence and never silently collapses onto the lesson's row.
+   */
+  eventId?: string;
 }
 
 /**
@@ -504,8 +511,17 @@ export async function emitMasteryObservations(input: {
   /** Canonical subject key for the step observations. */
   subject?: string;
   correlationId?: string;
-}): Promise<void> {
-  if (!masteryModelEnabled()) return;
+  /**
+   * B04: scopes the outbox row's idempotency key below the session. The
+   * lesson completion emits ONE batch per session (no scope); an adult
+   * review emits one batch per REVIEW, so two reviewed responses in the
+   * same session both reach mastery and a replay of one review deduplicates
+   * on its own key instead of being swallowed by the other's
+   * (`onConflictDoNothing` on idempotency_key).
+   */
+  idempotencyScope?: string;
+}): Promise<{ enqueued: boolean; id?: string }> {
+  if (!masteryModelEnabled()) return { enqueued: false };
   const stamp = input.sessionId ?? "nosession";
 
   const observations: Array<Record<string, unknown>> =
@@ -522,7 +538,7 @@ export async function emitMasteryObservations(input: {
           supported: s.supported === true,
           ...(s.itemId ? { item_id: s.itemId, item_version: s.itemVersion, scorer_version: s.scorerVersion } : {}),
           ...(s.meta ?? {}),
-          event_id: `${stamp}:step:${s.stepId}`,
+          event_id: s.eventId ?? `${stamp}:step:${s.stepId}`,
         }))
       : input.movements.map((m) => ({
           learner_id: input.learnerId,
@@ -534,8 +550,9 @@ export async function emitMasteryObservations(input: {
           supported: false,
           event_id: `${stamp}:${m.skillId}`,
         }));
-  if (observations.length === 0) return;
-  await enqueueAdaptiveEvent(input.db, {
+  if (observations.length === 0) return { enqueued: false };
+  const scope = input.idempotencyScope ? `:${input.idempotencyScope}` : "";
+  return enqueueAdaptiveEvent(input.db, {
     tenantId: input.tenantId,
     learnerId: input.learnerId,
     eventType: "learning.mastery_observations",
@@ -546,7 +563,7 @@ export async function emitMasteryObservations(input: {
     audience: "mastery-svc",
     targetPath: "/api/mastery/observe",
     correlationId: input.correlationId,
-    idempotencyKey: `mastery-observations:${stamp}:${input.learnerId}`,
+    idempotencyKey: `mastery-observations:${stamp}:${input.learnerId}${scope}`,
   });
 }
 

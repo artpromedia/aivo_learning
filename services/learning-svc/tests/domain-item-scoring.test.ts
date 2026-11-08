@@ -225,7 +225,9 @@ test("adult_review: response recorded + pending review; confirm feeds mastery vi
   assert.equal((missingScore as { status: number }).status, 400);
 
   const confirm = await decideDomainReview(db, decideInput("confirmed", { score: { correct: true } }));
-  assert.deepEqual(confirm, { ok: true, confirmedResult: true });
+  assert.equal(confirm.ok, true);
+  assert.equal((confirm as { confirmedResult: boolean | null }).confirmedResult, true);
+  assert.equal(typeof (confirm as { reviewId: string }).reviewId, "string");
   const [resp] = await db.select().from(domainItemResponses).where(eq(domainItemResponses.id, r.responseId));
   assert.equal(resp.result, "correct");
 
