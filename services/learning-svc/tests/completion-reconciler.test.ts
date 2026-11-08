@@ -97,7 +97,11 @@ async function seedLearner() {
 async function plantCompletedShellSession(fam: { tenantId: string; learnerId: string }) {
   const { lessonSessions } = await import("@aivo/db");
   const startedAt = new Date(Date.now() - 20 * 60 * 1000);
-  const completedAt = new Date(Date.now() - 10 * 60 * 1000);
+  // Planted 72h back and scanned with a 96h window: sibling suites that run
+  // the reconciler with its 48h default (in their own process, with their
+  // own flag state) never see this session, so the "exactly once" counts
+  // below are this suite's alone.
+  const completedAt = new Date(Date.now() - 72 * 60 * 60 * 1000);
   const adaptation = deriveAdaptationProfile({
     learnerTenantId: fam.tenantId,
     tutorSlug: "nova",
@@ -190,10 +194,10 @@ test("reconciler back-fills a planted completion gap exactly once, and a second 
   assert.equal(beforeCounts.byKey.size, 0, "planted gap: no outbox rows");
   assert.equal(beforeCounts.summaries, 0, "planted gap: no summary");
 
-  const backlog = await completionBacklog(db, { windowHours: 1, limit: 500 });
+  const backlog = await completionBacklog(db, { windowHours: 96, limit: 500 });
   assert.ok(backlog.sessionsWithGaps >= 1, "backlog sees the planted gap");
 
-  const stats = await reconcileCompletedSessionsOnce(db, log, { windowHours: 1, limit: 500 });
+  const stats = await reconcileCompletedSessionsOnce(db, log, { windowHours: 96, limit: 500 });
   assert.ok(stats.sessionsWithGaps >= 1, JSON.stringify(stats));
   assert.equal(stats.failed, 0, JSON.stringify(stats));
 
@@ -218,13 +222,13 @@ test("reconciler back-fills a planted completion gap exactly once, and a second 
   assert.equal((foldRow.payload as any).payload.correct, 1);
 
   // Idempotent by construction: run again, nothing changes.
-  const second = await reconcileCompletedSessionsOnce(db, log, { windowHours: 1, limit: 500 });
+  const second = await reconcileCompletedSessionsOnce(db, log, { windowHours: 96, limit: 500 });
   assert.equal(second.failed, 0);
   const finalCounts = await countRows(session.id, fam.learnerId);
   assert.deepEqual([...finalCounts.byKey.values()], [...afterCounts.byKey.values()], "no duplicate outbox rows");
   assert.equal(finalCounts.summaries, 1, "still exactly one summary");
 
-  const backlogAfter = await completionBacklog(db, { windowHours: 1, limit: 500 });
+  const backlogAfter = await completionBacklog(db, { windowHours: 96, limit: 500 });
   assert.ok(
     backlogAfter.sessionsWithGaps <= backlog.sessionsWithGaps - 1 || backlogAfter.sessionsWithGaps === 0,
     `gap cleared from the backlog (before=${backlog.sessionsWithGaps}, after=${backlogAfter.sessionsWithGaps})`,
@@ -236,14 +240,14 @@ test("a healthy COMPLETED session is left untouched", { skip: SKIP }, async () =
   const session = await plantCompletedShellSession(fam);
 
   // First pass heals it…
-  await reconcileCompletedSessionsOnce(db, log, { windowHours: 1, limit: 500 });
+  await reconcileCompletedSessionsOnce(db, log, { windowHours: 96, limit: 500 });
   const healed = await countRows(session.id, fam.learnerId);
   assert.equal(healed.summaries, 1);
   const healedTotal = [...healed.byKey.values()].reduce((a, b) => a + b, 0);
   assert.ok(healedTotal >= 3);
 
   // …then it is no longer a gap: nothing further is written for it.
-  const stats = await reconcileCompletedSessionsOnce(db, log, { windowHours: 1, limit: 500 });
+  const stats = await reconcileCompletedSessionsOnce(db, log, { windowHours: 96, limit: 500 });
   assert.equal(stats.failed, 0);
   const again = await countRows(session.id, fam.learnerId);
   assert.equal([...again.byKey.values()].reduce((a, b) => a + b, 0), healedTotal);
