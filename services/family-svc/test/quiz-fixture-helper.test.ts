@@ -188,7 +188,10 @@ test("quiz fixture: full converge from nothing, idempotent re-run, unsubmit inve
       method: "POST",
       url: `/api/family/quizzes/${f.quizId}/submit`,
       headers: await learnerAuth(),
-      payload: { answers: takeQs.map((q) => ({ questionId: q.id, response: "true" })) },
+      // B02: the submit route validates each answer against its question type
+      // (a multiple_choice response must be one of the authored options), so
+      // answer per type instead of "true" for everything.
+      payload: { answers: takeQs.map((q) => ({ questionId: q.id, response: q.type === "multiple_choice" ? String(q.options?.[0] ?? "") : q.type === "true_false" ? "true" : "fixture" })) },
     });
     assert.equal(sub.statusCode, 201, sub.body);
     const listSubmitted = await app.inject({ method: "GET", url: "/api/family/learner/quizzes", headers: await learnerAuth() });
