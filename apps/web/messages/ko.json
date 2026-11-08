@@ -4585,7 +4585,8 @@
         "teacherWillCheck": "잘했어. 선생님이 봐 주실 거야."
       },
       "voice": {
-        "tapInstead": "이 기기에서는 아직 말로 한 대답을 들을 수 없어. 대답을 눌러 줘."
+        "tapInstead": "이 기기에서는 아직 말로 한 대답을 들을 수 없어. 대답을 눌러 줘.",
+        "noTap": "이건 말로 대답해야 하는데 이 기기는 아직 들을 수 없어. 지금은 건너뛰자."
       },
       "complete": {
         "title": "다 했어!",
@@ -4648,7 +4649,8 @@
         "not_measured": "아직 측정 안 됨",
         "emerging": "싹트는 중",
         "observed_independent": "혼자 하는 모습 확인"
-      }
+      },
+      "skip": "지금은 건너뛰기"
     }
   },
   "parent": {

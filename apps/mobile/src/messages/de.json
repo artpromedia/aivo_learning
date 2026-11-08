@@ -1207,7 +1207,8 @@
         "teacherWillCheck": "Gut gemacht. Deine Lehrkraft schaut sich das an."
       },
       "voice": {
-        "tapInstead": "Gesprochene Antworten können auf diesem Gerät noch nicht gehört werden. Tippe deine Antwort an."
+        "tapInstead": "Gesprochene Antworten können auf diesem Gerät noch nicht gehört werden. Tippe deine Antwort an.",
+        "noTap": "Hier braucht es eine gesprochene Antwort, und dieses Gerät kann noch nicht zuhören. Wir überspringen sie erst einmal."
       },
       "complete": {
         "title": "Du bist fertig!",
@@ -1270,7 +1271,8 @@
         "not_measured": "Noch nicht erfasst",
         "emerging": "Beginnend",
         "observed_independent": "Allein beobachtet"
-      }
+      },
+      "skip": "Erst einmal überspringen"
     }
   },
   "domain": {

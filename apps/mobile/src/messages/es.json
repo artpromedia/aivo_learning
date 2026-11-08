@@ -1207,7 +1207,8 @@
         "teacherWillCheck": "Buen trabajo. Tu maestra lo revisará."
       },
       "voice": {
-        "tapInstead": "Todavía no se pueden oír respuestas habladas en este dispositivo. Toca tu respuesta."
+        "tapInstead": "Todavía no se pueden oír respuestas habladas en este dispositivo. Toca tu respuesta.",
+        "noTap": "Esta necesita una respuesta hablada y este dispositivo aún no puede oír. Saltémosla por ahora."
       },
       "complete": {
         "title": "¡Terminaste!",
@@ -1270,7 +1271,8 @@
         "not_measured": "Aún sin medir",
         "emerging": "Emergente",
         "observed_independent": "Visto haciéndolo solo"
-      }
+      },
+      "skip": "Saltar por ahora"
     }
   },
   "domain": {

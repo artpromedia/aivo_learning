@@ -35,6 +35,8 @@ export interface KLessonStepProps {
   voiceState?: KVoiceState | null;
   onSubmit: (body: ReturnType<typeof submissionFor>) => Promise<KResult<KStepResult>>;
   onContinue: (nextStepId: string | null) => void;
+  /** Moves past a step this device cannot answer (a voice-only item without speech capture); the server records it unanswered. */
+  onSkip: (stepId: string) => void;
   onTaskChanged?: () => void;
   onSpeak?: (text: string) => void;
   onHelp?: () => void;
@@ -47,7 +49,7 @@ export interface KLessonStepProps {
 const BIG = "min-h-[72px] min-w-[72px] rounded-[22px] border-[3px] px-4 text-2xl font-extrabold focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2";
 
 export function KLessonStep(props: KLessonStepProps) {
-  const { step, tutorName, onSubmit, onContinue, onTaskChanged, onSpeak, onHelp, voiceCapture, inkSurface } = props;
+  const { step, tutorName, onSubmit, onContinue, onSkip, onTaskChanged, onSpeak, onHelp, voiceCapture, inkSurface } = props;
   const t = useTranslations("learner.kindergarten");
   const [work, setWork] = React.useState<KWorkState>(EMPTY_WORK);
   const [heldItem, setHeldItem] = React.useState<string | null>(null);
@@ -64,6 +66,8 @@ export function KLessonStep(props: KLessonStepProps) {
 
   const voicePath = step.interaction === "voice" ? voicePathFor(props.voiceState) : null;
   const useVoiceCapture = voicePath !== null && voicePath !== "tap" && Boolean(voiceCapture);
+  // A free-response voice item has nothing to tap; without capture it can only be skipped.
+  const voiceOnly = step.interaction === "voice" && !useVoiceCapture && step.choices.length === 0;
   const select = (choiceId: string) => setWork((w) => ({ ...w, selectedChoiceId: choiceId }));
 
   async function submit() {
@@ -151,7 +155,9 @@ export function KLessonStep(props: KLessonStepProps) {
       ) : null}
 
       {step.interaction === "voice" && !useVoiceCapture ? (
-        <p className="rounded-xl bg-violet-100 p-3" role="note" data-testid="k-voice-tap-instead">{t("voice.tapInstead")}</p>
+        <p className="rounded-xl bg-violet-100 p-3" role="note" data-testid={voiceOnly ? "k-voice-only" : "k-voice-tap-instead"}>
+          {voiceOnly ? t("voice.noTap") : t("voice.tapInstead")}
+        </p>
       ) : null}
       {useVoiceCapture ? voiceCapture?.(select) : null}
 
@@ -252,6 +258,10 @@ export function KLessonStep(props: KLessonStepProps) {
             {t("next")}
           </button>
         </>
+      ) : voiceOnly ? (
+        <button type="button" data-testid="k-skip" className="h-[72px] rounded-[22px] bg-[#FBF1DE] text-2xl font-extrabold" onClick={() => onSkip(step.stepId)}>
+          {t("skip")}
+        </button>
       ) : step.interaction === "narration" ? (
         <button type="button" className="h-[72px] rounded-[22px] bg-violet-600 text-2xl font-extrabold text-white" onClick={() => onContinue(null)}>
           {t("ready")}

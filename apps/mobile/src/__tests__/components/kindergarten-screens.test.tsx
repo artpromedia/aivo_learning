@@ -24,7 +24,7 @@ describe("K native screens", () => {
     const onSubmit = jest.fn(async () => ({ ok: true as const, data: { result: "incorrect" as const, nextStepId: "reteach-1" } }));
     const onContinue = jest.fn();
     const ui = render(
-      <KLessonStepNative step={step({ countTargets: [{ id: "a1", label: "apple" }] })} tutorName="Nova" onSubmit={onSubmit} onContinue={onContinue} />,
+      <KLessonStepNative onSkip={() => {}} step={step({ countTargets: [{ id: "a1", label: "apple" }] })} tutorName="Nova" onSubmit={onSubmit} onContinue={onContinue} />,
     );
     expect(ui.getByTestId("k-submit").props.accessibilityState.disabled).toBe(true);
     fireEvent.press(ui.getByTestId("k-count-a1"));
@@ -40,7 +40,7 @@ describe("K native screens", () => {
     const onSubmit = jest.fn()
       .mockResolvedValueOnce({ ok: false, status: 409, error: "SURFACE_TASK_CHANGED" })
       .mockResolvedValueOnce({ ok: true, data: { result: "correct", nextStepId: null } });
-    const ui = render(<KLessonStepNative step={step({ phase: "summative" })} tutorName="Nova" onSubmit={onSubmit} onContinue={() => {}} onHelp={() => {}} />);
+    const ui = render(<KLessonStepNative onSkip={() => {}} step={step({ phase: "summative" })} tutorName="Nova" onSubmit={onSubmit} onContinue={() => {}} onHelp={() => {}} />);
     expect(ui.queryByTestId("k-help")).toBeNull();
     fireEvent.press(ui.getByTestId("k-choice-c2"));
     await act(async () => { fireEvent.press(ui.getByTestId("k-submit")); });
@@ -50,18 +50,28 @@ describe("K native screens", () => {
   });
 
   it("taps instead of pretending to hear, and fails closed on draw without an ink surface", () => {
-    const voice = render(<KLessonStepNative step={step({ interaction: "voice", readAloudSuppressed: true })} tutorName="Sage" voiceState="requires_permission" onSubmit={jest.fn()} onContinue={() => {}} onSpeak={jest.fn()} />);
+    const voice = render(<KLessonStepNative onSkip={() => {}} step={step({ interaction: "voice", readAloudSuppressed: true })} tutorName="Sage" voiceState="requires_permission" onSubmit={jest.fn()} onContinue={() => {}} onSpeak={jest.fn()} />);
     expect(voice.getByTestId("k-voice-tap-instead")).toBeTruthy();
     expect(voice.getByTestId("k-read-aloud-held")).toBeTruthy();
     expect(voice.queryByText("hearAgain")).toBeNull();
-    const draw = render(<KLessonStepNative step={step({ interaction: "draw" })} tutorName="Muse" onSubmit={jest.fn()} onContinue={() => {}} />);
+    const draw = render(<KLessonStepNative onSkip={() => {}} step={step({ interaction: "draw" })} tutorName="Muse" onSubmit={jest.fn()} onContinue={() => {}} />);
     expect(draw.getByTestId("k-draw-unavailable")).toBeTruthy();
     expect(draw.getByTestId("k-submit").props.accessibilityState.disabled).toBe(true);
+  });
+
+  it("offers a skip for a free-response voice item without capture", () => {
+    const onSkip = jest.fn();
+    const ui = render(<KLessonStepNative onSkip={onSkip} step={step({ interaction: "voice", choices: [] })} tutorName="Nova" voiceState="unavailable" onSubmit={jest.fn()} onContinue={() => {}} />);
+    expect(ui.getByTestId("k-voice-only")).toBeTruthy();
+    expect(ui.queryByTestId("k-submit")).toBeNull();
+    fireEvent.press(ui.getByTestId("k-skip"));
+    expect(onSkip).toHaveBeenCalledWith("s1");
   });
 
   it("shows the authored picture, falling back to its alt text", () => {
     const ui = render(
       <KLessonStepNative
+        onSkip={() => {}}
         step={step({ assets: [{ id: "a", alt: "Five red apples in a row.", svg: "<svg xmlns='http://www.w3.org/2000/svg'><circle r='5'/></svg>" }, { id: "b", alt: "Two blue dots." }] })}
         tutorName="Nova" onSubmit={jest.fn()} onContinue={() => {}}
       />,

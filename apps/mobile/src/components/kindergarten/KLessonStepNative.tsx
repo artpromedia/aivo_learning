@@ -31,6 +31,8 @@ export interface KLessonStepNativeProps {
   voiceState?: KVoiceState | null;
   onSubmit: (body: ReturnType<typeof submissionFor>) => Promise<KResult<KStepResult>>;
   onContinue: (nextStepId: string | null) => void;
+  /** Moves past a step this device cannot answer (a voice-only item without speech capture); the server records it unanswered. */
+  onSkip: (stepId: string) => void;
   onTaskChanged?: () => void;
   onSpeak?: (text: string) => void;
   onHelp?: () => void;
@@ -39,7 +41,7 @@ export interface KLessonStepNativeProps {
 }
 
 export function KLessonStepNative(props: KLessonStepNativeProps) {
-  const { step, tutorName, onSubmit, onContinue, onTaskChanged, onSpeak, onHelp, voiceCapture, inkSurface } = props;
+  const { step, tutorName, onSubmit, onContinue, onSkip, onTaskChanged, onSpeak, onHelp, voiceCapture, inkSurface } = props;
   const t = useTranslations("learner.kindergarten");
   const [work, setWork] = React.useState<KWorkState>(EMPTY_WORK);
   const [heldItem, setHeldItem] = React.useState<string | null>(null);
@@ -56,6 +58,8 @@ export function KLessonStepNative(props: KLessonStepNativeProps) {
 
   const voicePath = step.interaction === "voice" ? voicePathFor(props.voiceState) : null;
   const useVoiceCapture = voicePath !== null && voicePath !== "tap" && Boolean(voiceCapture);
+  // A free-response voice item has nothing to tap; without capture it can only be skipped.
+  const voiceOnly = step.interaction === "voice" && !useVoiceCapture && step.choices.length === 0;
   const select = (choiceId: string) => setWork((w) => ({ ...w, selectedChoiceId: choiceId }));
   const ready = canSubmit(step, work) && !busy;
 
@@ -145,8 +149,8 @@ export function KLessonStepNative(props: KLessonStepNativeProps) {
       ) : null}
 
       {step.interaction === "voice" && !useVoiceCapture ? (
-        <View style={s.info} testID="k-voice-tap-instead">
-          <Text style={s.noteText}>{t("voice.tapInstead")}</Text>
+        <View style={s.info} testID={voiceOnly ? "k-voice-only" : "k-voice-tap-instead"}>
+          <Text style={s.noteText}>{voiceOnly ? t("voice.noTap") : t("voice.tapInstead")}</Text>
         </View>
       ) : null}
       {useVoiceCapture ? voiceCapture?.(select) : null}
@@ -245,6 +249,10 @@ export function KLessonStepNative(props: KLessonStepNativeProps) {
             <Text style={s.ctaText}>{t("next")}</Text>
           </Pressable>
         </>
+      ) : voiceOnly ? (
+        <Pressable accessibilityRole="button" style={[s.cta, s.ctaSecondary]} testID="k-skip" onPress={() => onSkip(step.stepId)}>
+          <Text style={s.ctaTextDark}>{t("skip")}</Text>
+        </Pressable>
       ) : step.interaction === "narration" ? (
         <Pressable accessibilityRole="button" style={s.cta} testID="k-ready" onPress={() => onContinue(null)}>
           <Text style={s.ctaText}>{t("ready")}</Text>

@@ -1207,7 +1207,8 @@
         "teacherWillCheck": "Nice work. Your teacher will look at this."
       },
       "voice": {
-        "tapInstead": "Talking answers can't be heard yet on this device. Tap your answer instead."
+        "tapInstead": "Talking answers can't be heard yet on this device. Tap your answer instead.",
+        "noTap": "This one needs a talking answer, and this device can't hear yet. Let's skip it for now."
       },
       "complete": {
         "title": "You finished!",
@@ -1270,7 +1271,8 @@
         "not_measured": "Not measured yet",
         "emerging": "Emerging",
         "observed_independent": "Seen on their own"
-      }
+      },
+      "skip": "Skip for now"
     }
   },
   "domain": {

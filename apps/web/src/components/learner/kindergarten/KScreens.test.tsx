@@ -28,7 +28,7 @@ describe("KLessonStep", () => {
   it("gates Check, sends only identity + the learner's work, and shows server feedback", async () => {
     const onSubmit = vi.fn(async () => ({ ok: true as const, data: { result: "incorrect" as const, nextStepId: "reteach-1" } }));
     const onContinue = vi.fn();
-    r = await renderWithIntl(<KLessonStep step={step()} tutorName="Nova" onSubmit={onSubmit} onContinue={onContinue} />);
+    r = await renderWithIntl(<KLessonStep onSkip={() => {}} step={step()} tutorName="Nova" onSubmit={onSubmit} onContinue={onContinue} />);
     expect(q("k-submit")!.disabled).toBe(true);
     await click("k-choice-c1");
     await click("k-submit");
@@ -43,7 +43,7 @@ describe("KLessonStep", () => {
 
   it("never reveals correctness on a summative", async () => {
     const onSubmit = vi.fn(async () => ({ ok: true as const, data: { result: "correct" as const, nextStepId: null } }));
-    r = await renderWithIntl(<KLessonStep step={step({ phase: "summative" })} tutorName="Nova" onSubmit={onSubmit} onContinue={() => {}} onHelp={() => {}} />);
+    r = await renderWithIntl(<KLessonStep onSkip={() => {}} step={step({ phase: "summative" })} tutorName="Nova" onSubmit={onSubmit} onContinue={() => {}} onHelp={() => {}} />);
     expect(r.container.textContent).not.toContain("Help me");
     await click("k-choice-c2");
     await click("k-submit");
@@ -57,7 +57,7 @@ describe("KLessonStep", () => {
       .fn()
       .mockResolvedValueOnce({ ok: false, status: 409, error: "SURFACE_TASK_CHANGED" })
       .mockResolvedValueOnce({ ok: false, status: 503, error: "unavailable" });
-    r = await renderWithIntl(<KLessonStep step={step()} tutorName="Nova" onSubmit={onSubmit} onContinue={() => {}} onTaskChanged={onTaskChanged} />);
+    r = await renderWithIntl(<KLessonStep onSkip={() => {}} step={step()} tutorName="Nova" onSubmit={onSubmit} onContinue={() => {}} onTaskChanged={onTaskChanged} />);
     await click("k-choice-c2");
     await click("k-submit");
     expect(q("k-notice-taskChanged")).not.toBeNull();
@@ -69,7 +69,7 @@ describe("KLessonStep", () => {
 
   it("answers voice items by tapping until speech capture exists, and never reads a decoding item aloud", async () => {
     r = await renderWithIntl(
-      <KLessonStep step={step({ interaction: "voice", readAloudSuppressed: true })} tutorName="Sage" voiceState="available" onSubmit={vi.fn()} onContinue={() => {}} onSpeak={vi.fn()} />,
+      <KLessonStep onSkip={() => {}} step={step({ interaction: "voice", readAloudSuppressed: true })} tutorName="Sage" voiceState="available" onSubmit={vi.fn()} onContinue={() => {}} onSpeak={vi.fn()} />,
     );
     expect(q("k-voice-tap-instead")).not.toBeNull();
     expect(q("k-read-aloud-held")).not.toBeNull();
@@ -80,6 +80,7 @@ describe("KLessonStep", () => {
     const onSubmit = vi.fn(async () => ({ ok: true as const, data: { result: "correct" as const, nextStepId: null } }));
     r = await renderWithIntl(
       <KLessonStep
+        onSkip={() => {}}
         step={step({ countTargets: [{ id: "a1", label: "apple 1" }, { id: "a2", label: "apple 2" }] })}
         tutorName="Nova" onSubmit={onSubmit} onContinue={() => {}}
       />,
@@ -93,7 +94,7 @@ describe("KLessonStep", () => {
     r.unmount();
 
     r = await renderWithIntl(
-      <KLessonStep step={step({ interaction: "drag_drop", phase: "independent_practice", choices: [{ id: "sq", label: "□" }], bins: [{ id: "squares", label: "squares" }] })} tutorName="Nova" onSubmit={onSubmit} onContinue={() => {}} />,
+      <KLessonStep onSkip={() => {}} step={step({ interaction: "drag_drop", phase: "independent_practice", choices: [{ id: "sq", label: "□" }], bins: [{ id: "squares", label: "squares" }] })} tutorName="Nova" onSubmit={onSubmit} onContinue={() => {}} />,
     );
     expect(q("k-submit")!.disabled).toBe(true);
     expect(q("k-submit")!.textContent).toBe("Done");
@@ -102,9 +103,23 @@ describe("KLessonStep", () => {
     expect(q("k-submit")!.disabled).toBe(false);
     r.unmount();
 
-    r = await renderWithIntl(<KLessonStep step={step({ interaction: "draw", phase: "independent_practice" })} tutorName="Nova" onSubmit={onSubmit} onContinue={() => {}} />);
+    r = await renderWithIntl(<KLessonStep onSkip={() => {}} step={step({ interaction: "draw", phase: "independent_practice" })} tutorName="Nova" onSubmit={onSubmit} onContinue={() => {}} />);
     expect(q("k-draw-unavailable")).not.toBeNull();
     expect(q("k-submit")!.disabled).toBe(true);
+  });
+});
+
+describe("KLessonStep voice-only items", () => {
+  it("offers a skip, not an unanswerable tap, for a free-response voice item without capture", async () => {
+    const onSkip = vi.fn();
+    r = await renderWithIntl(
+      <KLessonStep onSkip={onSkip} step={step({ interaction: "voice", choices: [] })} tutorName="Nova" voiceState="unavailable" onSubmit={vi.fn()} onContinue={() => {}} />,
+    );
+    expect(q("k-voice-only")).not.toBeNull();
+    expect(q("k-voice-tap-instead")).toBeNull();
+    expect(q("k-submit")).toBeNull();
+    await click("k-skip");
+    expect(onSkip).toHaveBeenCalledWith("s1");
   });
 });
 
@@ -113,6 +128,7 @@ describe("KLessonStep visual content", () => {
     const svg = "<svg xmlns='http://www.w3.org/2000/svg'><circle r='5'/></svg>";
     r = await renderWithIntl(
       <KLessonStep
+        onSkip={() => {}}
         step={step({ assets: [{ id: "img-five-apples", alt: "Five red apples in a row.", svg }, { id: "img-x", alt: "Two blue dots." }] })}
         tutorName="Nova" onSubmit={vi.fn()} onContinue={() => {}}
       />,
@@ -190,7 +206,7 @@ describe("K completion, facilitator, parent and teacher screens", () => {
       const messages = await messagesFor(locale);
       const one = await renderWithIntl(
         <>
-          <KLessonStep step={step({ interaction: "voice", countTargets: [{ id: "a", label: "a" }] })} tutorName="Nova" onSubmit={vi.fn()} onContinue={() => {}} onSpeak={() => {}} onHelp={() => {}} />
+          <KLessonStep onSkip={() => {}} step={step({ interaction: "voice", countTargets: [{ id: "a", label: "a" }] })} tutorName="Nova" onSubmit={vi.fn()} onContinue={() => {}} onSpeak={() => {}} onHelp={() => {}} />
           <KLessonComplete outcomes={[]} delivery="retrying" nextLessonTitle="Next" onHome={() => {}} onAgain={() => {}} />
           <KFacilitatorObservation learnerName="Maya" setup="x" onSave={vi.fn()} />
           <KParentProgress learnerName="Maya" subjects={{ ok: true, data: [{ subject: "math", title: "Math", skills: [{ skillId: "s", title: "Count", status: "secure", independentCount: 1, supportedCount: 0, teacherChecked: true }] }] }}

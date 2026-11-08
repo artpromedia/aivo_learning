@@ -4585,7 +4585,8 @@
         "teacherWillCheck": "Bom trabalho. Sua professora vai olhar isto."
       },
       "voice": {
-        "tapInstead": "Respostas faladas ainda não podem ser ouvidas neste aparelho. Toque na sua resposta."
+        "tapInstead": "Respostas faladas ainda não podem ser ouvidas neste aparelho. Toque na sua resposta.",
+        "noTap": "Esta precisa de uma resposta falada, e este aparelho ainda não consegue ouvir. Vamos pular por enquanto."
       },
       "complete": {
         "title": "Você terminou!",
@@ -4648,7 +4649,8 @@
         "not_measured": "Ainda não medido",
         "emerging": "Emergente",
         "observed_independent": "Visto fazendo sozinho"
-      }
+      },
+      "skip": "Pular por enquanto"
     }
   },
   "parent": {

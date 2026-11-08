@@ -93,7 +93,7 @@ in any route, so route/journey inventories are unchanged. To integrate once the 
    `KFacilitatorObservation` instead of `KLessonStep`.
 3. **Access.** Pass `voiceState` from `GET /api/assessment/baseline/access-modes` (`modes[speech].state`) and set
    `readAloudSuppressed` from the served item's `readAloudSuppressed`. Leave `voiceCapture` unset until C3 ships;
-   voice items then fall back to tapping. Pass `inkSurface` from the existing ink surface (F02) for `draw` items.
+   voice items with choices then fall back to tapping, and free-response voice items (no choices) show a skip that calls `onSkip(stepId)`. The server should record those as unanswered, not incorrect. Pass `inkSurface` from the existing ink surface (F02) for `draw` items.
    Without it, Done stays disabled and the item shows `drawUnavailable`.
 4. **Completion.** Render `KLessonComplete` with the step outcomes (`supported` = hint, partner or co-learning
    used) and the completion receipt `delivery.state`; poll or re-read it until `delivered`.

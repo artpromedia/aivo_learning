@@ -4585,7 +4585,8 @@
         "teacherWillCheck": "做得好。老师会来看看。"
       },
       "voice": {
-        "tapInstead": "这台设备暂时还听不到说出来的答案。请点一下你的答案。"
+        "tapInstead": "这台设备暂时还听不到说出来的答案。请点一下你的答案。",
+        "noTap": "这一题需要说出答案,但这台设备还听不到。我们先跳过。"
       },
       "complete": {
         "title": "你完成了!",
@@ -4648,7 +4649,8 @@
         "not_measured": "尚未测量",
         "emerging": "萌芽",
         "observed_independent": "看到能独立完成"
-      }
+      },
+      "skip": "先跳过"
     }
   },
   "parent": {

@@ -4585,7 +4585,8 @@
         "teacherWillCheck": "Beau travail. Ta maîtresse va regarder."
       },
       "voice": {
-        "tapInstead": "Les réponses parlées ne sont pas encore entendues sur cet appareil. Touche ta réponse."
+        "tapInstead": "Les réponses parlées ne sont pas encore entendues sur cet appareil. Touche ta réponse.",
+        "noTap": "Celle-ci demande une réponse parlée, et cet appareil ne peut pas encore entendre. Passons-la pour l'instant."
       },
       "complete": {
         "title": "Tu as fini !",
@@ -4648,7 +4649,8 @@
         "not_measured": "Pas encore mesuré",
         "emerging": "Émergent",
         "observed_independent": "Vu en autonomie"
-      }
+      },
+      "skip": "Passer pour l'instant"
     }
   },
   "parent": {
