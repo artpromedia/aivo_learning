@@ -50,7 +50,7 @@
  *   pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-5-objective-depth.mjs [--check] [--snapshot <dir>]
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readBankV3 } from "./item-bank-v3.mjs";
@@ -111,11 +111,60 @@ function hashTree(dir, filter) {
   return out;
 }
 
-async function main() {
-  const check = process.argv.includes("--check");
-  const snapIdx = process.argv.indexOf("--snapshot");
-  const snapshotDir = snapIdx >= 0 ? resolve(process.argv[snapIdx + 1]) : null;
+/**
+ * The commit this run read, resolved the way git does: `.git` is a directory
+ * in a primary checkout and a `gitdir:` pointer file in a worktree, and HEAD
+ * is either a detached sha or a `ref:` pointer whose ref file (or
+ * packed-refs entry) holds the sha. Null when nothing resolves. Provenance
+ * only — the `--check` comparison masks it (see `maskGitHead`), so the same
+ * sources produce a fresh ledger from any branch or worktree.
+ */
+export function resolveGitHead(repoRoot = REPO_ROOT) {
+  try {
+    let gitDir = join(repoRoot, ".git");
+    const stat = statSync(gitDir);
+    if (stat.isFile()) {
+      const pointer = readFileSync(gitDir, "utf8").trim().match(/^gitdir:\s*(.+)$/);
+      if (!pointer) return null;
+      gitDir = resolve(repoRoot, pointer[1]);
+    }
+    const head = readFileSync(join(gitDir, "HEAD"), "utf8").trim();
+    const ref = head.match(/^ref:\s*(.+)$/);
+    if (!ref) return head || null;
+    // A worktree's refs live in the common dir.
+    const commonDir = (() => {
+      try { return resolve(gitDir, readFileSync(join(gitDir, "commondir"), "utf8").trim()); } catch { return gitDir; }
+    })();
+    for (const dir of [gitDir, commonDir]) {
+      try { return readFileSync(join(dir, ref[1]), "utf8").trim(); } catch { /* try packed refs */ }
+    }
+    try {
+      const packed = readFileSync(join(commonDir, "packed-refs"), "utf8");
+      const line = packed.split("\n").find((l) => l.endsWith(` ${ref[1]}`));
+      if (line) return line.split(" ")[0];
+    } catch { /* unresolved */ }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
+/** Mask the provenance-only git head so `--check` compares sources, not branches. */
+export function maskGitHead(text) {
+  return text
+    .replace(/"gitHead": (null|"[^"]*")/g, '"gitHead": "<masked>"')
+    .replace(/git HEAD: `[^`]*`/g, "git HEAD: `<masked>`");
+}
+
+/**
+ * Build the whole objective-depth ledger in memory (every join the file
+ * header lists, nothing read from a committed report). Shared with
+ * k12-coverage-report.mjs, whose instructional-content layer credits the
+ * SAME runtime-bound planner loops this ledger classifies — one join, two
+ * reports, no re-implementation. Requires a TS-capable loader (tutor-svc's
+ * tsx) because the real resolver and planner are TypeScript sources.
+ */
+export async function buildObjectiveDepthLedger() {
   const sg = await importDist("packages/skill-graphs/dist/index.js");
   const cp = await importDist("packages/content-pack/dist/index.js");
   const ls = await importDist("packages/lesson-shell/dist/index.js");
@@ -165,6 +214,32 @@ async function main() {
 
   // phases per (packId, normalized skill) across reviewed packs
   const packSkillPhases = new Map(); // packId -> Map<skillId, Set<phase>>
+  // per (packId, normalized skill): the renderer/access modes and the
+  // scorer kinds the skill's own activities carry — the coverage report's
+  // renderer and scoring layers read these per bound loop, never a
+  // pack-wide total that another skill's activities could satisfy.
+  const packSkillFacets = new Map(); // packId -> Map<skillId, facets>
+  function skillFacetsOf(pack) {
+    const m = new Map();
+    const packModes = new Map(LEVELS.map((l) => [l, pack.levelAdaptations?.[l]?.responseModes ?? []]));
+    for (const a of pack.activities) {
+      const id = norm(a.skillId);
+      const f = m.get(id) ?? { activityTypes: new Set(), responseModes: new Set(), levels: new Set(), choiceKeyed: 0, voiceKeyed: 0, rubric: 0, freeForm: 0, activities: 0 };
+      f.activities += 1;
+      f.activityTypes.add(a.type);
+      for (const l of a.adaptations?.functioningLevels ?? []) {
+        f.levels.add(l);
+        for (const mode of packModes.get(l) ?? []) f.responseModes.add(mode);
+      }
+      for (const v of Object.values(a.adaptations?.variants ?? {})) if (v?.responseMode) f.responseModes.add(v.responseMode);
+      if (Array.isArray(a.choices) && a.choices.some((c) => c.correct)) f.choiceKeyed += 1;
+      if (a.type === "voice" && a.expectedAnswer) f.voiceKeyed += 1;
+      if (a.rubric) f.rubric += 1;
+      if (a.freeForm) f.freeForm += 1;
+      m.set(id, f);
+    }
+    return m;
+  }
   const anywherePhases = new Map(); // skillId -> Set<phase> (reviewed only)
   const anywherePacks = new Map(); // skillId -> Set<packId>
   for (const { pack } of reviewedPacks) {
@@ -179,6 +254,7 @@ async function main() {
       anywherePacks.get(id).add(pack.id);
     }
     packSkillPhases.set(pack.id, m);
+    packSkillFacets.set(pack.id, skillFacetsOf(pack));
   }
   const draftSkillPhases = new Map(); // skillId -> Set<phase> from drafts only
   for (const sup of draftSupplements) {
@@ -307,9 +383,22 @@ async function main() {
         const original = originalIdByNorm.get(skill.id) ?? skill.id;
         const levels = LEVELS.filter((level) => planLoop(tutor, bp.id, original, level).ok);
         const standard = planLoop(tutor, bp.id, original, "STANDARD");
+        const facets = packSkillFacets.get(bp.id)?.get(skill.id);
+        const pack = packById.get(bp.id);
         row.teaching.boundPackLoops.push({
           packId: bp.id, source: bp.source, skillId: skill.id, phases: PHASES.filter((p) => phases.has(p)),
           sevenPhases: PHASES.every((p) => phases.has(p)), plannerLoopLevels: levels, plannerStandard: standard.reason,
+          // Exact-grade binding (the pack is labelled for THIS grade) vs the
+          // band-group fallback the resolver serves; PreK credit needs exact.
+          packGradeBand: bp.gradeBand, exactGrade: bp.exact,
+          // The pack's review attestation (sealed reviewer + timestamp), or null.
+          review: pack?.review?.reviewerId ? { reviewerId: pack.review.reviewerId, reviewedAt: pack.review.reviewedAt ?? null } : null,
+          // Renderer/access modes and scorer kinds of THIS skill's activities.
+          responseModes: [...(facets?.responseModes ?? [])].sort(),
+          activityTypes: [...(facets?.activityTypes ?? [])].sort(),
+          scorers: facets
+            ? { choiceKeyed: facets.choiceKeyed, voiceKeyed: facets.voiceKeyed, rubric: facets.rubric, freeForm: facets.freeForm, activities: facets.activities }
+            : null,
         });
       }
     }
@@ -434,7 +523,7 @@ async function main() {
   }
 
   const sources = {
-    gitHead: (() => { try { return readFileSync(join(REPO_ROOT, ".git/HEAD"), "utf8").trim(); } catch { return null; } })(),
+    gitHead: resolveGitHead(),
     catalogue: sha256(readFileSync(CATALOGUE)),
     universe: hashTree(UNIVERSE_DIR, (p) => p.endsWith(".json")),
     bank: hashTree(join(REPO_ROOT, "packages/item-bank/data/assessment-bank-v3"), (p) => p.endsWith(".json")),
@@ -464,6 +553,18 @@ async function main() {
     runtime, tutorLedger, packInventory, workOrders: Object.values(workOrders).sort((a, b) => a.shard.localeCompare(b.shard)),
     entries: ledger, adultEntries: adultLedger, sources,
   };
+  return report;
+}
+
+async function main() {
+  const check = process.argv.includes("--check");
+  const snapIdx = process.argv.indexOf("--snapshot");
+  const snapshotDir = snapIdx >= 0 ? resolve(process.argv[snapIdx + 1]) : null;
+
+  const report = await buildObjectiveDepthLedger();
+  const { totals, denominators } = report;
+  const ledger = { length: denominators.universeEntriesPreK12 };
+  const adultLedger = { length: denominators.universeEntriesAdult };
 
   const files = layoutReport(report);
   const outDir = snapshotDir ?? OUT_DIR;
@@ -471,7 +572,7 @@ async function main() {
     const stale = [];
     for (const [rel, body] of Object.entries(files)) {
       const path = join(outDir, rel);
-      if (!existsSync(path) || readFileSync(path, "utf8") !== body) stale.push(rel);
+      if (!existsSync(path) || maskGitHead(readFileSync(path, "utf8")) !== maskGitHead(body)) stale.push(rel);
     }
     if (stale.length) { console.error(`✗ stale: ${stale.join(", ")} — regenerate with k12-5-objective-depth.mjs`); process.exit(1); }
     console.log(`✓ k12-5 objective-depth ledger fresh (${totals.complete}/${ledger.length} complete, ${totals.loop_bound} loop-bound, ${totals.partial_loop} partial, ${totals.mapping_only} mapping-only, ${totals.full_gap} gaps)`);

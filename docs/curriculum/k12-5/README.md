@@ -48,11 +48,14 @@ runtime pack resolver (`resolvePlanContentPacks`, drafts denied) → the **real*
 | `mapping_only` | skill (usually with items) exists; nothing reviewed teaches it |
 | `full_gap` | no catalogue skill references the entry |
 
-The universe/layer report (`docs/curriculum/k12-coverage-report.md`) still reports **23 of 4,452**
-complete because its lesson layer counts lesson-shell templates only. This ledger reports **112**
-because it also credits reviewed packs that the runtime actually serves and the planner actually
-binds. Both numbers are kept; neither is quoted as the other. Making the universe report read pack
-bindings is a shared-contract change listed as a blocker below.
+The universe/layer report (`docs/curriculum/k12-coverage-report.md`) reported **23 of 4,452**
+complete while its lesson layer counted lesson-shell templates only. Since B08
+(`docs/backend-prek12-adaptive-2026-11-08/coverage-layers-b08.md`) its `instruction` layer imports
+this ledger's join and credits a runtime-bound pack with a planner loop as the DISTINCT value
+`pack_bound` (templates stay `template`); with renderer, scoring, reviewed and runtime layers added it
+reports **126** complete. This ledger still reports **112** under its own definition (pack loop +
+items + servable graph; templates never credited). Both numbers are kept, each entry carries both
+classifications, and neither is quoted as the other.
 
 ## 3. Before → after (PreK-12 denominator, reviewed sources only)
 
@@ -150,7 +153,7 @@ central: alias/duplicate-prompt scans (`k12-quality-check.mjs`), cross-subject l
 | B4 | Executive function 6-8: 4 of 42 reviewed skills taught; 38 remain `mapping_only` | rows in shard `executive-function/6-8`; extend `executive-function-6-8-fall-2026` or add a sibling pack per sub-domain | Compass curriculum |
 | B5 | 4,143 PreK-12 entries `mapping_only`, 170 `partial_loop` (bound pack present but no full planner loop for the skill, e.g. `math-k`, `writing-6-8`, `math-6-8`, `science-6-8`, `social-studies-6-8`, `creative-arts-6-8`) | per-shard authoring against work-orders; partial loops are the cheapest wins (add the missing phase for the same skill, never another skill's activity) | subject shards |
 | B6 | World-languages PreK: 7 exposure skills, no pack, only Spanish authored at novice-low | WL specialist review of the exposure scope and a program decision on supported target languages before any PreK Lingua pack | curriculum-languages |
-| B7 | Universe/layer report's lesson layer reads lesson-shell templates only (23 complete) | shared contract: let `k12-coverage-report.mjs` credit a reviewed pack the runtime binds with a planner loop (reuse this ledger's join) | renderer/runtime (Devin) + curriculum tooling |
+| B7 | ~~Universe/layer report's lesson layer reads lesson-shell templates only (23 complete)~~ **resolved (B08)**: `k12-coverage-report.mjs` imports `buildObjectiveDepthLedger` and credits a runtime-bound planner loop as `instruction.binding = pack_bound`, distinct from `template`; per subject × exact grade, PreK only through PRE_K packs | — | curriculum tooling |
 | B8 | 22 draft supplements (106 activities) pending human review | promote or delete per `draft-supplements.ts` promotion path | curriculum review |
 | B9 | Configurable, versioned transition rules, return-to-target bridges, delayed retrieval scheduling from real evidence | not changed in this program; current behaviour documented in `docs/adaptive-learning/` | backend adaptive workstream |
 | B10 | Real learner journeys across all domains and grade groups, browser/native evidence | **not executed here** (no running services, database or devices in this session; `lesson-coverage-report` shows `journeysExecuted: 0`). Required before any serving claim | QA + runtime owners |
