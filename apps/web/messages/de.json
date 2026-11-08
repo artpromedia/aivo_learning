@@ -20832,7 +20832,9 @@
             "active": "Jetzt",
             "upcoming": "Als Nächstes"
           }
-        }
+        },
+        "readAloudConstruct": "Diese Frage prüft, ob du die Buchstaben selbst liest, deshalb wird sie nicht vorgelesen. Ein Helfer darf zeigen, wo du schauen sollst, aber die Laute nicht sagen.",
+        "speechCaptureUnavailable": "Laut gesagte Antworten werden in diesem Check noch nicht aufgenommen. Tippe deine Wahl an oder lass einen Helfer die Antwort antippen, die du wählst – das zählt genauso."
       },
       "accessScope": {
         "title": "Ihr Zugriff",

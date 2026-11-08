@@ -20832,7 +20832,9 @@
             "active": "Ahora",
             "upcoming": "A continuación"
           }
-        }
+        },
+        "readAloudConstruct": "Esta pregunta revisa que leas las letras tú mismo, así que no se lee en voz alta. Un ayudante puede señalar dónde mirar, pero no decir los sonidos.",
+        "speechCaptureUnavailable": "Decir las respuestas en voz alta todavía no se graba en esta prueba. Toca tu opción o pide a un ayudante que toque la que elijas; cuenta igual."
       },
       "accessScope": {
         "title": "Tu acceso",

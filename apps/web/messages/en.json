@@ -21955,7 +21955,9 @@
             "active": "Now",
             "upcoming": "Next up"
           }
-        }
+        },
+        "readAloudConstruct": "This question checks reading the letters yourself, so it isn't read out loud. A helper can point to where to look, but not say the sounds.",
+        "speechCaptureUnavailable": "Saying answers out loud isn't recorded in this check yet. Tap your choice, or have a helper tap the one you pick — it counts the same."
       },
       "accessScope": {
         "title": "Your access",

@@ -20832,7 +20832,9 @@
             "active": "进行中",
             "upcoming": "接下来"
           }
-        }
+        },
+        "readAloudConstruct": "这道题考查你自己认读字母，所以不会朗读出来。帮助者可以指出看哪里，但不能说出发音。",
+        "speechCaptureUnavailable": "这项检查暂时不会录下说出来的答案。请点选你的答案，或请帮助者点你选的那个——效果一样。"
       },
       "accessScope": {
         "title": "您的访问权限",

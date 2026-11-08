@@ -20832,7 +20832,9 @@
             "active": "Maintenant",
             "upcoming": "À suivre"
           }
-        }
+        },
+        "readAloudConstruct": "Cette question vérifie que tu lis les lettres toi-même, elle n'est donc pas lue à voix haute. Un adulte peut montrer où regarder, mais pas dire les sons.",
+        "speechCaptureUnavailable": "Les réponses dites à voix haute ne sont pas encore enregistrées dans ce test. Touche ton choix ou demande à un adulte de toucher celui que tu choisis : cela compte pareil."
       },
       "accessScope": {
         "title": "Votre accès",

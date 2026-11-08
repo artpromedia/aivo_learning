@@ -27,6 +27,7 @@ import { isBaselinePrereqIncomplete } from "@mobile/lib/assessmentSubmission";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { BaselineResult } from "@mobile/components/BaselineResult";
 import { Icon } from "@mobile/icons";
+import { speak } from "@mobile/speak";
 
 type Phase =
   | "intro" | "loading" | "item" | "finalizing" | "result" | "done" | "error" | "finalizeError" | "waiting"
@@ -250,6 +251,14 @@ export function Baseline({
     }
   }, [learnerId, finish, responseMode, readAloud]);
 
+  // Construct guard: a letter-sounds (decoding) item measures reading the
+  // print itself, so read-aloud would silently turn it into a listening test.
+  // The prompt is never spoken for it; the learner is told why instead.
+  const readAloudBlocked = isDecodingConstruct(item);
+  const canReadAloud = readAloud !== "off" && !readAloudBlocked && Boolean(item?.prompt);
+  React.useEffect(() => {
+    if (readAloud === "always" && !isDecodingConstruct(item) && item?.prompt) speak(item.prompt);
+  }, [item, readAloud]);
   const pick = async (choiceId: string) => {
     if (busy || !item || !sessionId) return;
     setBusy(true);
@@ -570,6 +579,15 @@ export function Baseline({
         </View>
         <MobileCard style={s.card}>
           <Text style={s.prompt}>{item?.prompt}</Text>
+          {canReadAloud ? (
+            <MobileButton label={tae("readToMe")} variant="outline" onPress={() => item?.prompt && speak(item.prompt)} testID="baseline-read-aloud" />
+          ) : null}
+          {readAloud !== "off" && readAloudBlocked ? (
+            <Text style={s.sub} testID="baseline-read-aloud-construct" accessibilityLiveRegion="polite">{t("readAloudConstruct")}</Text>
+          ) : null}
+          {responseMode === "speech" ? (
+            <Text style={s.sub} testID="baseline-speech-unavailable" accessibilityLiveRegion="polite">{t("speechCaptureUnavailable")}</Text>
+          ) : null}
           <View style={s.choices}>
             {(item?.choices ?? []).map((c) => (
               <Pressable
@@ -670,3 +688,9 @@ const s = StyleSheet.create({
   progressPillTextDone: { color: C.successInk },
   refText: { marginTop: SPACE.md, fontFamily: FONT.bodyMd, fontSize: 12, color: C.ink2 },
 });
+
+const DECODING_AREAS: ReadonlySet<string> = new Set(["letter_sounds"]);
+/** Items whose construct is decoding print: read-aloud must not be applied. */
+export function isDecodingConstruct(item: Pick<RenderItem, "area"> | null | undefined): boolean {
+  return Boolean(item?.area && DECODING_AREAS.has(item.area));
+}
