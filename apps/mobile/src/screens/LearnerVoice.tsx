@@ -60,7 +60,8 @@ export function LearnerVoice() {
       if (g.ok) setGoals(g.data.goals);
       if (c.ok) setCard(c.data);
       if (a.ok) setAudiences(a.data.audiences);
-      const failed = [g, c, a].find((r) => !r.ok);
+      // No card yet is the empty state, not a load failure.
+      const failed = [g, !c.ok && (c.status === 404 || c.error === "support_card_not_found") ? g : c, a].find((r) => !r.ok);
       setLoad(!failed || failed.ok ? "ready" : failed.kind === "unavailable" ? "unavailable" : failed.kind === "forbidden" ? "denied" : "failed");
     }, () => { if (live) setLoad("failed"); });
     return () => { live = false; };
