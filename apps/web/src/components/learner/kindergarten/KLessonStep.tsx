@@ -46,7 +46,7 @@ export interface KLessonStepProps {
   inkSurface?: (onStrokesChange: (strokes: number) => void) => React.ReactNode;
 }
 
-const BIG = "min-h-[72px] min-w-[72px] rounded-[22px] border-[3px] px-4 text-2xl font-extrabold focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2";
+const BIG = "min-h-[72px] min-w-[72px] rounded-3xl border-[3px] px-4 text-2xl font-extrabold focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2";
 
 export function KLessonStep(props: KLessonStepProps) {
   const { step, tutorName, onSubmit, onContinue, onSkip, onTaskChanged, onSpeak, onHelp, voiceCapture, inkSurface } = props;
@@ -104,7 +104,7 @@ export function KLessonStep(props: KLessonStepProps) {
         <span aria-hidden className="grid h-14 w-14 flex-none place-items-center rounded-full bg-blue-500 text-xl font-extrabold text-white">
           {tutorName.slice(0, 1)}
         </span>
-        <div className="flex-1 rounded-[22px] bg-[#FFFCF4] p-4 text-xl leading-snug" data-testid="k-prompt">
+        <div className="flex-1 rounded-3xl bg-[#FFFCF4] p-4 text-xl leading-snug" data-testid="k-prompt">
           <p>{step.prompt}</p>
           {step.readAloudSuppressed ? (
             <p className="mt-2 rounded-xl bg-amber-100 p-2 text-base" data-testid="k-read-aloud-held">{t("readAloudHeld")}</p>
@@ -117,7 +117,7 @@ export function KLessonStep(props: KLessonStepProps) {
       </div>
 
       {step.assets.length ? (
-        <div className="flex flex-wrap justify-center gap-3 rounded-[32px] bg-[#FFFCF4] p-4" data-testid="k-assets">
+        <div className="flex flex-wrap justify-center gap-3 rounded-3xl bg-[#FFFCF4] p-4" data-testid="k-assets">
           {step.assets.map((a) =>
             a.svg ? (
               // eslint-disable-next-line @next/next/no-img-element -- sealed inline SVG rendered as an image, never as markup
@@ -130,7 +130,7 @@ export function KLessonStep(props: KLessonStepProps) {
       ) : null}
 
       {step.countTargets?.length ? (
-        <div className="rounded-[32px] bg-[#FFFCF4] p-4 text-center">
+        <div className="rounded-3xl bg-[#FFFCF4] p-4 text-center">
           <div className="flex flex-wrap justify-center gap-3">
             {step.countTargets.map((o) => {
               const touched = work.touches.some((x) => x.targetId === o.id);
@@ -194,7 +194,7 @@ export function KLessonStep(props: KLessonStepProps) {
                 type="button"
                 data-testid={`k-bin-${bin.id}`}
                 disabled={!heldItem || Boolean(outcome)}
-                className="min-h-[96px] flex-1 rounded-[22px] border-[3px] border-dashed border-[#F8C4A0] bg-[#FFFCF4] text-lg font-bold"
+                className="min-h-[96px] flex-1 rounded-3xl border-[3px] border-dashed border-[#F8C4A0] bg-[#FFFCF4] text-lg font-bold"
                 onClick={() => {
                   if (!heldItem) return;
                   setWork((w) => ({ ...w, placements: { ...w.placements, [heldItem]: bin.id } }));
@@ -254,16 +254,16 @@ export function KLessonStep(props: KLessonStepProps) {
           >
             {t(`feedback.${outcome.feedback}`)}
           </p>
-          <button type="button" className="h-[72px] rounded-[22px] bg-violet-600 text-2xl font-extrabold text-white" onClick={() => onContinue(outcome.nextStepId)}>
+          <button type="button" className="h-[72px] rounded-3xl bg-violet-600 text-2xl font-extrabold text-white" onClick={() => onContinue(outcome.nextStepId)}>
             {t("next")}
           </button>
         </>
       ) : voiceOnly ? (
-        <button type="button" data-testid="k-skip" className="h-[72px] rounded-[22px] bg-[#FBF1DE] text-2xl font-extrabold" onClick={() => onSkip(step.stepId)}>
+        <button type="button" data-testid="k-skip" className="h-[72px] rounded-3xl bg-[#FBF1DE] text-2xl font-extrabold" onClick={() => onSkip(step.stepId)}>
           {t("skip")}
         </button>
       ) : step.interaction === "narration" ? (
-        <button type="button" className="h-[72px] rounded-[22px] bg-violet-600 text-2xl font-extrabold text-white" onClick={() => onContinue(null)}>
+        <button type="button" className="h-[72px] rounded-3xl bg-violet-600 text-2xl font-extrabold text-white" onClick={() => onContinue(null)}>
           {t("ready")}
         </button>
       ) : (
@@ -271,7 +271,7 @@ export function KLessonStep(props: KLessonStepProps) {
           type="button"
           data-testid="k-submit"
           disabled={!canSubmit(step, work) || busy}
-          className="h-[72px] rounded-[22px] bg-violet-600 text-2xl font-extrabold text-white disabled:bg-[#D9D2E6] disabled:text-[#7d748c]"
+          className="h-[72px] rounded-3xl bg-violet-600 text-2xl font-extrabold text-white disabled:bg-[#D9D2E6] disabled:text-[#7d748c]"
           onClick={() => void submit()}
         >
           {notice === "submitFailed" ? t("retry") : submitLabel}

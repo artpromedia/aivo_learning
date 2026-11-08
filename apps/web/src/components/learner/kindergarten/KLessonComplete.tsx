@@ -24,15 +24,15 @@ export function KLessonComplete({ outcomes, delivery, nextLessonTitle, onHome, o
         {t(`complete.${save}`)}
       </p>
       {nextLessonTitle ? (
-        <div className="w-full rounded-[22px] bg-[#FFFCF4] p-3 text-left">
+        <div className="w-full rounded-3xl bg-[#FFFCF4] p-3 text-left">
           <b className="block">{t("complete.next")}</b>
           <span className="text-sm text-[#5C5067]">{nextLessonTitle}</span>
         </div>
       ) : null}
-      <button type="button" className="h-[72px] w-full rounded-[22px] bg-violet-600 text-2xl font-extrabold text-white" onClick={onHome}>
+      <button type="button" className="h-[72px] w-full rounded-3xl bg-violet-600 text-2xl font-extrabold text-white" onClick={onHome}>
         {t("complete.home")}
       </button>
-      <button type="button" className="h-[72px] w-full rounded-[22px] bg-[#FBF1DE] text-2xl font-extrabold" onClick={onAgain}>
+      <button type="button" className="h-[72px] w-full rounded-3xl bg-[#FBF1DE] text-2xl font-extrabold" onClick={onAgain}>
         {t("complete.again")}
       </button>
     </section>

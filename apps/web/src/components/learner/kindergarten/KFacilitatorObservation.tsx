@@ -67,7 +67,7 @@ export function KFacilitatorObservation({ learnerName, setup, onSave }: KFacilit
           type="button"
           data-testid="k-facilitator-save"
           disabled={!level || state === "saving"}
-          className="h-[64px] rounded-[22px] bg-violet-600 text-xl font-extrabold text-white disabled:bg-[#D9D2E6]"
+          className="h-[64px] rounded-3xl bg-violet-600 text-xl font-extrabold text-white disabled:bg-[#D9D2E6]"
           onClick={() => void save()}
         >
           {state === "failed" ? t("retry") : t("facilitator.save")}
