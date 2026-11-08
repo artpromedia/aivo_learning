@@ -26,12 +26,26 @@ describe("describeSurface (a11y, pure)", () => {
 });
 
 describe("getSurfaces", () => {
-  it("returns the math problem, ticks, answer + 5 input methods", async () => {
+  it("returns the public task payload (identity, problem, ticks, 5 input methods) without the answer key", async () => {
     const d = await getSurfaces(db, teacher, "liam");
     expect(d!.problem).toMatch(/2\/3/);
     expect(d!.ticks).toContain("1/2");
-    expect(d!.answerLabel).toBe("1/2");
+    expect(d!.taskId).toBe("math-nl-g35-fraction-subtract");
+    expect(d!.taskVersion).toBe(1);
+    expect(d).not.toHaveProperty("answerLabel");
+    expect(d).not.toHaveProperty("answer");
+    expect(JSON.stringify(d)).not.toMatch(/"answer/i);
     expect(d!.inputMethods.length).toBe(5);
+  });
+
+  it("client payload cannot change the key: extra answer fields are ignored and a stale task identity is refused", async () => {
+    const d = await getSurfaces(db, teacher, "liam");
+    const forged = await captureSurface(db, teacher, "liam", { surface: "math", payload: { tickLabel: "1/3", answer: "1/3", answerLabel: "1/3", taskId: d!.taskId } as never });
+    expect(forged!.correct).toBe(0);
+    await expect(captureSurface(db, teacher, "liam", { surface: "math", payload: { tickLabel: "7", taskId: "math-nl-k2-add-within-10" } })).rejects.toThrow("surface_task_changed");
+    await expect(captureSurface(db, teacher, "liam", { surface: "math", payload: { tickLabel: "1/2", taskId: d!.taskId, taskVersion: 99 } })).rejects.toThrow("surface_task_changed");
+    const matched = await captureSurface(db, teacher, "liam", { surface: "math", payload: { tickLabel: "1/2", taskId: d!.taskId, taskVersion: d!.taskVersion } });
+    expect(matched!.correct).toBe(1);
   });
 });
 

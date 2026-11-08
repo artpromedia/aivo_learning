@@ -67,7 +67,7 @@ export function LearnerSurfaces({ learnerId }: { learnerId: string }) {
 
       {tab === "ink" && <InkSurface onDone={(strokes) => capture("ink", { strokes })} />}
       {tab === "geometry" && <GeometrySurface onMeasure={(m) => setLive(m)} onDone={(work) => capture("geometry", work)} />}
-      {tab === "math" && <MathSurface ticks={data.ticks} onSelect={(tickLabel) => capture("math", { tickLabel })} onCheck={(expr) => capture("math", { expr })} />}
+      {tab === "math" && <MathSurface problem={data.problem} ticks={data.ticks} onSelect={(tickLabel) => capture("math", { tickLabel, taskId: data.taskId, taskVersion: data.taskVersion })} onCheck={(expr) => capture("math", { expr, taskId: data.taskId, taskVersion: data.taskVersion })} />}
       {tab === "scratchpad" && <ScratchPadPractice learnerId={learnerId} />}
 
       {live && <p className="mt-3 rounded-lg bg-card px-4 py-2.5 text-sm font-semibold text-ink shadow-none" aria-hidden>{live}</p>}
@@ -357,13 +357,13 @@ function GeometrySurface({ onMeasure, onDone }: { onMeasure: (m: string) => void
   );
 }
 
-function MathSurface({ ticks, onSelect, onCheck }: { ticks: string[]; onSelect: (label: string) => void; onCheck: (expr: string) => void }) {
+function MathSurface({ problem, ticks, onSelect, onCheck }: { problem: string; ticks: string[]; onSelect: (label: string) => void; onCheck: (expr: string) => void }) {
   const t = useTranslations("learner.surfaces");
   const [sel, setSel] = React.useState<number | null>(null);
   const [expr, setExpr] = React.useState("");
   return (
     <div className="rounded-lg bg-card p-7 shadow-none">
-      <div className="font-heading text-xl font-bold text-ink">{t("math.problem")}</div>
+      <div className="font-heading text-xl font-bold text-ink" data-testid="surface-math-problem">{problem}</div>
       <p className="mb-6 mt-0.5 text-sm text-muted">{t("math.hint")}</p>
       <div className="relative mx-2.5 mb-2 mt-8 h-1.5 rounded-input bg-primary/15">
         <div className="absolute -top-4 left-0 right-0 flex justify-between" role="group" aria-label={t("math.lineLabel")}>

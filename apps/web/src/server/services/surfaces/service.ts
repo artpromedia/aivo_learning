@@ -23,6 +23,7 @@ const norm = (v: string) => v.replace(/\s+/g, "").toLowerCase();
 
 export interface SurfacePayload {
   strokes?: number; vertices?: number; area?: number; tickLabel?: string; expr?: string; chars?: number;
+  taskId?: string; taskVersion?: number;
 }
 
 /**
@@ -32,7 +33,12 @@ export interface SurfacePayload {
  * Grade-4 learner see appropriately different work. Each entry carries the number-line ticks + the
  * scored answer so grading stays server-side and correct per problem.
  */
-export interface MathProblem { problem: string; ticks: string[]; answer: string }
+export interface MathProblem { taskId: string; version: number; problem: string; ticks: string[]; answer: string }
+
+/** Task identity mismatch: the learner answered a task the server no longer serves them. */
+export class SurfaceTaskChangedError extends Error {
+  constructor(readonly current: { taskId: string; taskVersion: number }) { super("surface_task_changed"); }
+}
 
 /** Parse a "Grade N" / "K" / bare number string into an ordinal grade (K = 0). */
 function gradeOrdinal(grade: string): number {
@@ -44,14 +50,14 @@ function gradeOrdinal(grade: string): number {
 /** Grade-band → number-line problem bank. Bands mirror the K-2 / 3-5 / 6-8 / 9-12 progression. */
 const PROBLEM_BANK: { maxGrade: number; problem: MathProblem }[] = [
   // K–2: whole-number addition within 10 on a 0–10 number line.
-  { maxGrade: 2, problem: { problem: "What is 3 + 4?", ticks: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], answer: "7" } },
+  { maxGrade: 2, problem: { taskId: "math-nl-k2-add-within-10", version: 1, problem: "What is 3 + 4?", ticks: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], answer: "7" } },
   // 3–5: fraction subtraction on a 0–1 number line (the original problem — keeps Grade-3 behavior).
-  { maxGrade: 5, problem: { problem: "What is 2/3 − 1/6?", ticks: ["0", "1/6", "1/3", "1/2", "2/3", "5/6", "1"], answer: "1/2" } },
+  { maxGrade: 5, problem: { taskId: "math-nl-g35-fraction-subtract", version: 1, problem: "What is 2/3 − 1/6?", ticks: ["0", "1/6", "1/3", "1/2", "2/3", "5/6", "1"], answer: "1/2" } },
   // 6–8: integer arithmetic on a signed number line.
-  { maxGrade: 8, problem: { problem: "What is −3 + 5?", ticks: ["-5", "-4", "-3", "-2", "-1", "0", "1", "2", "3", "4", "5"], answer: "2" } },
+  { maxGrade: 8, problem: { taskId: "math-nl-g68-integer-add", version: 1, problem: "What is −3 + 5?", ticks: ["-5", "-4", "-3", "-2", "-1", "0", "1", "2", "3", "4", "5"], answer: "2" } },
 ];
 // 9–12 fallback: solving a one-step linear equation, placed on an integer line.
-const HS_PROBLEM: MathProblem = { problem: "Solve for x: 2x = 6", ticks: ["0", "1", "2", "3", "4", "5", "6"], answer: "3" };
+const HS_PROBLEM: MathProblem = { taskId: "math-nl-g912-one-step-linear", version: 1, problem: "Solve for x: 2x = 6", ticks: ["0", "1", "2", "3", "4", "5", "6"], answer: "3" };
 
 /** Resolve the learner's number-line problem from their grade (self-contained, deterministic). */
 export function resolveMathProblem(grade: string): MathProblem {
@@ -90,7 +96,8 @@ export async function getSurfaces(db: Db, actor: Actor, learnerId: string): Prom
   if (!(await canParticipate(db, actor, learnerId))) return null;
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "view_surfaces", resource: "learn/surfaces", subjectId: learnerId });
   const mp = resolveMathProblem(await learnerGrade(db, actor.tenantId, learnerId));
-  return { problem: mp.problem, ticks: mp.ticks, answerLabel: mp.answer, inputMethods: INPUT_METHODS };
+  // Public projection only: the answer key stays server-side and is never sent to the learner.
+  return { taskId: mp.taskId, taskVersion: mp.version, problem: mp.problem, ticks: mp.ticks, interaction: "number_line_or_expression", inputMethods: INPUT_METHODS };
 }
 
 export async function captureSurface(
@@ -100,12 +107,21 @@ export async function captureSurface(
   const description = describeSurface(input.surface, input.payload);
   // Grade the number-line/expression answer against the learner's OWN resolved problem, so a Grade-2
   // learner isn't graded against a Grade-3 fraction key.
-  const answer = input.surface === "math" ? resolveMathProblem(await learnerGrade(db, actor.tenantId, learnerId)).answer : "";
-  const correct = input.surface === "math" ? gradeMath(input.payload, answer) : -1;
+  // The key always comes from the server-resolved task; a client-declared task identity only has
+  // to MATCH it, so no payload field can change which answer is correct.
+  let correct = -1;
+  if (input.surface === "math") {
+    const task = resolveMathProblem(await learnerGrade(db, actor.tenantId, learnerId));
+    if ((input.payload.taskId !== undefined && input.payload.taskId !== task.taskId)
+      || (input.payload.taskVersion !== undefined && input.payload.taskVersion !== task.version)) {
+      throw new SurfaceTaskChangedError({ taskId: task.taskId, taskVersion: task.version });
+    }
+    correct = gradeMath(input.payload, task.answer);
+  }
   await db.insert(s.surfaceSubmissions).values({ tenantId: actor.tenantId, learnerId, surface: input.surface, payload: input.payload, description, correct });
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "surface_submission", resource: `learn/surfaces/${input.surface}`, subjectId: learnerId, details: { surface: input.surface, correct } });
   await publish(db, { type: EVENTS.SURFACE_SUBMITTED, tenantId: actor.tenantId, subjectId: learnerId, source: "surfaces", payload: { learnerId, surface: input.surface, correct } });
-  return { surface: input.surface, description, correct };
+  return { surface: input.surface, description, correct, ...(input.payload.taskId ? { taskId: input.payload.taskId } : {}) };
 }
 
 export async function recentSubmissions(db: Db, actor: Actor, learnerId: string) {

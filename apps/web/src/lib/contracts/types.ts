@@ -606,8 +606,9 @@ export interface SpecialNeedsData { dyslexia: DyslexiaSession; slp: SlpSession; 
 // ============================================================================
 export type WorkSurfaceKind = "ink" | "geometry" | "math" | "scratchpad";
 export interface InputMethod { icon: string; label: string }
-export interface LearnerSurfacesData { problem: string; ticks: string[]; answerLabel: string; inputMethods: InputMethod[] }
-export interface SurfaceCaptureResult { surface: WorkSurfaceKind; description: string; correct: number } // -1 n/a · 0 no · 1 yes
+/** Public math-surface task: identity + render payload. The answer key never leaves the server. */
+export interface LearnerSurfacesData { taskId: string; taskVersion: number; problem: string; ticks: string[]; interaction: "number_line_or_expression"; inputMethods: InputMethod[] }
+export interface SurfaceCaptureResult { surface: WorkSurfaceKind; description: string; correct: number; taskId?: string } // -1 n/a · 0 no · 1 yes
 
 // ============================================================================
 // Scratch pad — durable learner work sessions (vector strokes + objects,
