@@ -9,8 +9,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "loop_bound",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -25,8 +25,7 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.coding.prek.copy-action-pattern#0:easier, aivo.coding.prek.copy-action-pattern#0:on_level, aivo.coding.prek.copy-action-pattern#0:harder"
+     "complete": true
     },
     "instruction": {
      "complete": true,
@@ -62,8 +61,7 @@
      "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.coding.prek.copy-action-pattern: graph k12w5-prek-coding is draft (not servable)"
+     "complete": true
     },
     "runtime": {
      "complete": true,
@@ -87,8 +85,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "loop_bound",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -103,8 +101,7 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.coding.prek.follow-two-step-cards#0:easier, aivo.coding.prek.follow-two-step-cards#0:on_level, aivo.coding.prek.follow-two-step-cards#0:harder"
+     "complete": true
     },
     "instruction": {
      "complete": true,
@@ -112,7 +109,7 @@
      "templateIds": [],
      "packLoops": [
       {
-       "packId": "coding-prek-fall-2026",
+       "packId": "coding-prek-protocols-fall-2026",
        "skillId": "aivo.coding.prek.follow-two-step-cards",
        "gradeBand": "PRE_K",
        "levels": [
@@ -140,13 +137,12 @@
      "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.coding.prek.follow-two-step-cards: graph k12w5-prek-coding is draft (not servable)"
+     "complete": true
     },
     "runtime": {
      "complete": true,
      "resolverBoundPacks": [
-      "coding-prek-fall-2026"
+      "coding-prek-protocols-fall-2026"
      ]
     },
     "lesson": {
@@ -165,8 +161,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -181,31 +177,49 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.coding.prek.order-routine-cards#0:easier, aivo.coding.prek.order-routine-cards#0:on_level, aivo.coding.prek.order-routine-cards#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "coding-prek-protocols-fall-2026",
+       "skillId": "aivo.coding.prek.order-routine-cards",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.coding.prek.order-routine-cards: graph k12w5-prek-coding is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "coding-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -223,8 +237,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "loop_bound",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -239,8 +253,7 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.coding.prek.activate-cause-effect-toy#0:easier, aivo.coding.prek.activate-cause-effect-toy#0:on_level, aivo.coding.prek.activate-cause-effect-toy#0:harder"
+     "complete": true
     },
     "instruction": {
      "complete": true,
@@ -276,8 +289,7 @@
      "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.coding.prek.activate-cause-effect-toy: graph k12w5-prek-coding is draft (not servable)"
+     "complete": true
     },
     "runtime": {
      "complete": true,
@@ -301,8 +313,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -317,31 +329,49 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.coding.prek.find-the-go-part#0:easier, aivo.coding.prek.find-the-go-part#0:on_level, aivo.coding.prek.find-the-go-part#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "coding-prek-protocols-fall-2026",
+       "skillId": "aivo.coding.prek.find-the-go-part",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.coding.prek.find-the-go-part: graph k12w5-prek-coding is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "coding-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -359,8 +389,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -375,31 +405,49 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.coding.prek.tap-screen-on-purpose#0:easier, aivo.coding.prek.tap-screen-on-purpose#0:on_level, aivo.coding.prek.tap-screen-on-purpose#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "coding-prek-protocols-fall-2026",
+       "skillId": "aivo.coding.prek.tap-screen-on-purpose",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.coding.prek.tap-screen-on-purpose: graph k12w5-prek-coding is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "coding-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -417,8 +465,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -433,31 +481,49 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.coding.prek.match-identical-pairs#0:easier, aivo.coding.prek.match-identical-pairs#0:on_level, aivo.coding.prek.match-identical-pairs#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "coding-prek-protocols-fall-2026",
+       "skillId": "aivo.coding.prek.match-identical-pairs",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.coding.prek.match-identical-pairs: graph k12w5-prek-coding is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "coding-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -475,8 +541,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -491,31 +557,49 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.coding.prek.point-to-more#0:easier, aivo.coding.prek.point-to-more#0:on_level, aivo.coding.prek.point-to-more#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "coding-prek-protocols-fall-2026",
+       "skillId": "aivo.coding.prek.point-to-more",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.coding.prek.point-to-more: graph k12w5-prek-coding is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "coding-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -533,8 +617,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -549,31 +633,49 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.coding.prek.sort-by-one-feature#0:easier, aivo.coding.prek.sort-by-one-feature#0:on_level, aivo.coding.prek.sort-by-one-feature#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "coding-prek-fall-2026",
+       "skillId": "aivo.coding.prek.sort-by-one-feature",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.coding.prek.sort-by-one-feature: graph k12w5-prek-coding is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "coding-prek-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -591,8 +693,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -607,31 +709,49 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.coding.prek.handle-device-gently#0:easier, aivo.coding.prek.handle-device-gently#0:on_level, aivo.coding.prek.handle-device-gently#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "coding-prek-protocols-fall-2026",
+       "skillId": "aivo.coding.prek.handle-device-gently",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.coding.prek.handle-device-gently: graph k12w5-prek-coding is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "coding-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -649,8 +769,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -665,31 +785,49 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.coding.prek.match-device-to-use#0:easier, aivo.coding.prek.match-device-to-use#0:on_level, aivo.coding.prek.match-device-to-use#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "coding-prek-protocols-fall-2026",
+       "skillId": "aivo.coding.prek.match-device-to-use",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.coding.prek.match-device-to-use: graph k12w5-prek-coding is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "coding-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -707,8 +845,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -723,31 +861,49 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.coding.prek.take-device-turns#0:easier, aivo.coding.prek.take-device-turns#0:on_level, aivo.coding.prek.take-device-turns#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "coding-prek-protocols-fall-2026",
+       "skillId": "aivo.coding.prek.take-device-turns",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.coding.prek.take-device-turns: graph k12w5-prek-coding is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "coding-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,

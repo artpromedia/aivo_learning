@@ -9,8 +9,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -25,31 +25,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.physical-education.prek.hold-steady-balance#0:easier, aivo.physical-education.prek.hold-steady-balance#0:on_level, aivo.physical-education.prek.hold-steady-balance#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "pe-health-prek-protocols-fall-2026",
+       "skillId": "aivo.physical-education.prek.hold-steady-balance",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.physical-education.prek.hold-steady-balance: graph k12w5-prek-physical-education is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "pe-health-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -67,8 +87,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "loop_bound",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -83,8 +103,7 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.physical-education.prek.roll-ball-target#0:easier, aivo.physical-education.prek.roll-ball-target#0:on_level, aivo.physical-education.prek.roll-ball-target#0:harder"
+     "complete": true
     },
     "instruction": {
      "complete": true,
@@ -122,8 +141,7 @@
      "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.physical-education.prek.roll-ball-target: graph k12w5-prek-physical-education is draft (not servable)"
+     "complete": true
     },
     "runtime": {
      "complete": true,
@@ -147,8 +165,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "loop_bound",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -163,8 +181,7 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.physical-education.prek.travel-open-space#0:easier, aivo.physical-education.prek.travel-open-space#0:on_level, aivo.physical-education.prek.travel-open-space#0:harder"
+     "complete": true
     },
     "instruction": {
      "complete": true,
@@ -202,8 +219,7 @@
      "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.physical-education.prek.travel-open-space: graph k12w5-prek-physical-education is draft (not servable)"
+     "complete": true
     },
     "runtime": {
      "complete": true,
@@ -227,8 +243,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "loop_bound",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -243,8 +259,7 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.physical-education.prek.fast-slow-cues#0:easier, aivo.physical-education.prek.fast-slow-cues#0:on_level, aivo.physical-education.prek.fast-slow-cues#0:harder"
+     "complete": true
     },
     "instruction": {
      "complete": true,
@@ -252,7 +267,7 @@
      "templateIds": [],
      "packLoops": [
       {
-       "packId": "pe-health-prek-fall-2026",
+       "packId": "pe-health-prek-protocols-fall-2026",
        "skillId": "aivo.physical-education.prek.fast-slow-cues",
        "gradeBand": "PRE_K",
        "levels": [
@@ -282,13 +297,12 @@
      "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.physical-education.prek.fast-slow-cues: graph k12w5-prek-physical-education is draft (not servable)"
+     "complete": true
     },
     "runtime": {
      "complete": true,
      "resolverBoundPacks": [
-      "pe-health-prek-fall-2026"
+      "pe-health-prek-protocols-fall-2026"
      ]
     },
     "lesson": {
@@ -307,8 +321,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -323,31 +337,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.physical-education.prek.stay-personal-space#0:easier, aivo.physical-education.prek.stay-personal-space#0:on_level, aivo.physical-education.prek.stay-personal-space#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "pe-health-prek-protocols-fall-2026",
+       "skillId": "aivo.physical-education.prek.stay-personal-space",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.physical-education.prek.stay-personal-space: graph k12w5-prek-physical-education is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "pe-health-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -365,8 +399,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -381,31 +415,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.physical-education.prek.stop-look-adult#0:easier, aivo.physical-education.prek.stop-look-adult#0:on_level, aivo.physical-education.prek.stop-look-adult#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "pe-health-prek-fall-2026",
+       "skillId": "aivo.physical-education.prek.stop-look-adult",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.physical-education.prek.stop-look-adult: graph k12w5-prek-physical-education is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "pe-health-prek-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -423,8 +477,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -439,31 +493,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.physical-education.prek.take-turn-equipment#0:easier, aivo.physical-education.prek.take-turn-equipment#0:on_level, aivo.physical-education.prek.take-turn-equipment#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "pe-health-prek-protocols-fall-2026",
+       "skillId": "aivo.physical-education.prek.take-turn-equipment",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.physical-education.prek.take-turn-equipment: graph k12w5-prek-physical-education is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "pe-health-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -481,8 +555,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -497,31 +571,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.physical-education.prek.stay-inside-boundaries#0:easier, aivo.physical-education.prek.stay-inside-boundaries#0:on_level, aivo.physical-education.prek.stay-inside-boundaries#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "pe-health-prek-protocols-fall-2026",
+       "skillId": "aivo.physical-education.prek.stay-inside-boundaries",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.physical-education.prek.stay-inside-boundaries: graph k12w5-prek-physical-education is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "pe-health-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -539,8 +633,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -555,31 +649,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.physical-education.prek.wait-go-signal#0:easier, aivo.physical-education.prek.wait-go-signal#0:on_level, aivo.physical-education.prek.wait-go-signal#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "pe-health-prek-protocols-fall-2026",
+       "skillId": "aivo.physical-education.prek.wait-go-signal",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.physical-education.prek.wait-go-signal: graph k12w5-prek-physical-education is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "pe-health-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,

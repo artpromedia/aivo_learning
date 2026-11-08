@@ -9,8 +9,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -25,31 +25,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.engineering.prek.point-to-problem#0:easier, aivo.engineering.prek.point-to-problem#0:on_level, aivo.engineering.prek.point-to-problem#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "stem-engineering-prek-protocols-fall-2026",
+       "skillId": "aivo.engineering.prek.point-to-problem",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.engineering.prek.point-to-problem: graph k12w5-prek-engineering is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -67,8 +87,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -83,31 +103,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.engineering.prek.signal-a-need#0:easier, aivo.engineering.prek.signal-a-need#0:on_level, aivo.engineering.prek.signal-a-need#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "stem-engineering-prek-protocols-fall-2026",
+       "skillId": "aivo.engineering.prek.signal-a-need",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.engineering.prek.signal-a-need: graph k12w5-prek-engineering is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -125,8 +165,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "loop_bound",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -141,8 +181,7 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.engineering.prek.spot-the-gap#0:easier, aivo.engineering.prek.spot-the-gap#0:on_level, aivo.engineering.prek.spot-the-gap#0:harder"
+     "complete": true
     },
     "instruction": {
      "complete": true,
@@ -180,8 +219,7 @@
      "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.engineering.prek.spot-the-gap: graph k12w5-prek-engineering is draft (not servable)"
+     "complete": true
     },
     "runtime": {
      "complete": true,
@@ -205,8 +243,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "loop_bound",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -221,8 +259,7 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.engineering.prek.choose-material-fix#0:easier, aivo.engineering.prek.choose-material-fix#0:on_level, aivo.engineering.prek.choose-material-fix#0:harder"
+     "complete": true
     },
     "instruction": {
      "complete": true,
@@ -260,8 +297,7 @@
      "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.engineering.prek.choose-material-fix: graph k12w5-prek-engineering is draft (not servable)"
+     "complete": true
     },
     "runtime": {
      "complete": true,
@@ -285,8 +321,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -301,31 +337,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.engineering.prek.imitate-modeled-fix#0:easier, aivo.engineering.prek.imitate-modeled-fix#0:on_level, aivo.engineering.prek.imitate-modeled-fix#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "stem-engineering-prek-protocols-fall-2026",
+       "skillId": "aivo.engineering.prek.imitate-modeled-fix",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.engineering.prek.imitate-modeled-fix: graph k12w5-prek-engineering is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -343,8 +399,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -359,31 +415,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.engineering.prek.try-another-way#0:easier, aivo.engineering.prek.try-another-way#0:on_level, aivo.engineering.prek.try-another-way#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "stem-engineering-prek-protocols-fall-2026",
+       "skillId": "aivo.engineering.prek.try-another-way",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.engineering.prek.try-another-way: graph k12w5-prek-engineering is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -401,8 +477,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -417,31 +493,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.engineering.prek.make-block-bridge#0:easier, aivo.engineering.prek.make-block-bridge#0:on_level, aivo.engineering.prek.make-block-bridge#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "stem-engineering-prek-protocols-fall-2026",
+       "skillId": "aivo.engineering.prek.make-block-bridge",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.engineering.prek.make-block-bridge: graph k12w5-prek-engineering is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -459,8 +555,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -475,31 +571,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.engineering.prek.rebuild-wider-base#0:easier, aivo.engineering.prek.rebuild-wider-base#0:on_level, aivo.engineering.prek.rebuild-wider-base#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "stem-engineering-prek-protocols-fall-2026",
+       "skillId": "aivo.engineering.prek.rebuild-wider-base",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.engineering.prek.rebuild-wider-base: graph k12w5-prek-engineering is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -517,8 +633,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "loop_bound",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -533,8 +649,7 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.engineering.prek.stack-five-tower#0:easier, aivo.engineering.prek.stack-five-tower#0:on_level, aivo.engineering.prek.stack-five-tower#0:harder"
+     "complete": true
     },
     "instruction": {
      "complete": true,
@@ -572,8 +687,7 @@
      "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.engineering.prek.stack-five-tower: graph k12w5-prek-engineering is draft (not servable)"
+     "complete": true
     },
     "runtime": {
      "complete": true,

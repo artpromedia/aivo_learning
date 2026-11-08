@@ -9,8 +9,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -25,31 +25,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.science.prek.explore-earth-materials#0:easier, aivo.science.prek.explore-earth-materials#0:on_level, aivo.science.prek.explore-earth-materials#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "science-prek-protocols-fall-2026",
+       "skillId": "aivo.science.prek.explore-earth-materials",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.science.prek.explore-earth-materials: graph k12w5-prek-science is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "science-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -67,8 +87,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -83,31 +103,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.science.prek.find-sun-and-moon#0:easier, aivo.science.prek.find-sun-and-moon#0:on_level, aivo.science.prek.find-sun-and-moon#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "science-prek-protocols-fall-2026",
+       "skillId": "aivo.science.prek.find-sun-and-moon",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.science.prek.find-sun-and-moon: graph k12w5-prek-science is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "science-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -125,8 +165,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -141,31 +181,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.science.prek.match-weather-card#0:easier, aivo.science.prek.match-weather-card#0:on_level, aivo.science.prek.match-weather-card#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "science-prek-protocols-fall-2026",
+       "skillId": "aivo.science.prek.match-weather-card",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.science.prek.match-weather-card: graph k12w5-prek-science is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "science-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -183,8 +243,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -199,31 +259,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.science.prek.match-animal-families#0:easier, aivo.science.prek.match-animal-families#0:on_level, aivo.science.prek.match-animal-families#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "science-prek-protocols-fall-2026",
+       "skillId": "aivo.science.prek.match-animal-families",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.science.prek.match-animal-families: graph k12w5-prek-science is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "science-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -241,8 +321,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -257,31 +337,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.science.prek.sort-living-not-living#0:easier, aivo.science.prek.sort-living-not-living#0:on_level, aivo.science.prek.sort-living-not-living#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "science-prek-fall-2026",
+       "skillId": "aivo.science.prek.sort-living-not-living",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.science.prek.sort-living-not-living: graph k12w5-prek-science is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "science-prek-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -299,8 +399,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -315,31 +415,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.science.prek.tend-a-plant#0:easier, aivo.science.prek.tend-a-plant#0:on_level, aivo.science.prek.tend-a-plant#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "science-prek-protocols-fall-2026",
+       "skillId": "aivo.science.prek.tend-a-plant",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.science.prek.tend-a-plant: graph k12w5-prek-science is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "science-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -357,8 +477,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -373,31 +493,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.science.prek.explore-light-and-dark#0:easier, aivo.science.prek.explore-light-and-dark#0:on_level, aivo.science.prek.explore-light-and-dark#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "science-prek-protocols-fall-2026",
+       "skillId": "aivo.science.prek.explore-light-and-dark",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.science.prek.explore-light-and-dark: graph k12w5-prek-science is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "science-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -415,8 +555,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "loop_bound",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -431,8 +571,7 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.science.prek.push-pull-and-watch#0:easier, aivo.science.prek.push-pull-and-watch#0:on_level, aivo.science.prek.push-pull-and-watch#0:harder"
+     "complete": true
     },
     "instruction": {
      "complete": true,
@@ -470,8 +609,7 @@
      "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.science.prek.push-pull-and-watch: graph k12w5-prek-science is draft (not servable)"
+     "complete": true
     },
     "runtime": {
      "complete": true,
@@ -495,8 +633,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "loop_bound",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -511,8 +649,7 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.science.prek.sort-by-feel#0:easier, aivo.science.prek.sort-by-feel#0:on_level, aivo.science.prek.sort-by-feel#0:harder"
+     "complete": true
     },
     "instruction": {
      "complete": true,
@@ -520,7 +657,7 @@
      "templateIds": [],
      "packLoops": [
       {
-       "packId": "science-prek-fall-2026",
+       "packId": "science-prek-protocols-fall-2026",
        "skillId": "aivo.science.prek.sort-by-feel",
        "gradeBand": "PRE_K",
        "levels": [
@@ -550,13 +687,12 @@
      "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.science.prek.sort-by-feel: graph k12w5-prek-science is draft (not servable)"
+     "complete": true
     },
     "runtime": {
      "complete": true,
      "resolverBoundPacks": [
-      "science-prek-fall-2026"
+      "science-prek-protocols-fall-2026"
      ]
     },
     "lesson": {
@@ -575,8 +711,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -591,31 +727,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.science.prek.compare-side-by-side#0:easier, aivo.science.prek.compare-side-by-side#0:on_level, aivo.science.prek.compare-side-by-side#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "science-prek-protocols-fall-2026",
+       "skillId": "aivo.science.prek.compare-side-by-side",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.science.prek.compare-side-by-side: graph k12w5-prek-science is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "science-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -633,8 +789,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "loop_bound",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -649,8 +805,7 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.science.prek.explore-with-senses#0:easier, aivo.science.prek.explore-with-senses#0:on_level, aivo.science.prek.explore-with-senses#0:harder"
+     "complete": true
     },
     "instruction": {
      "complete": true,
@@ -688,8 +843,7 @@
      "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.science.prek.explore-with-senses: graph k12w5-prek-science is draft (not servable)"
+     "complete": true
     },
     "runtime": {
      "complete": true,
@@ -713,8 +867,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -729,31 +883,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.science.prek.pick-what-to-explore#0:easier, aivo.science.prek.pick-what-to-explore#0:on_level, aivo.science.prek.pick-what-to-explore#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "science-prek-protocols-fall-2026",
+       "skillId": "aivo.science.prek.pick-what-to-explore",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.science.prek.pick-what-to-explore: graph k12w5-prek-science is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "science-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -771,8 +945,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -787,31 +961,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.science.prek.show-what-happened#0:easier, aivo.science.prek.show-what-happened#0:on_level, aivo.science.prek.show-what-happened#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "science-prek-protocols-fall-2026",
+       "skillId": "aivo.science.prek.show-what-happened",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.science.prek.show-what-happened: graph k12w5-prek-science is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "science-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,

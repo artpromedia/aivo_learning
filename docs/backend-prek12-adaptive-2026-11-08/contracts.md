@@ -154,7 +154,8 @@ level resolution by band tier. Additive response fields: `contentPackRef{id,vers
 `instructionalLevel{subject,band,source,presentationGrade,planningBand,planningBandSource,governance}`.
 New non-success: `409 content_unavailable{planningBand, planningBandSource}`.
 B09: when no planning band is resolvable, a default pack whose band the tutor does not mark
-`authored` (every tutor's PRE_K pack is `scaffold`) is skipped unless `AIVO_ALLOW_SCAFFOLD_CONTENT=true`;
+`authored` is skipped unless `AIVO_ALLOW_SCAFFOLD_CONTENT=true` (band-generic; since the owner-approved
+PreK merge every tutor's PRE_K band is `authored`, so PRE_K packs are no longer affected);
 `409 content_unavailable` is returned when nothing authored remains. With a band, the `planSession`
 coverage gate applies as before.
 
@@ -164,7 +165,7 @@ delivery level plans. The plan audit carries `planningBand` and `planningBandSou
 B09: a scaffold-band pack that is only a band-group or unknown-band candidate is skipped (counted in
 `skippedPacksWithoutObjectiveLoop`); when the candidate is the learner's own band, `409 band_not_authored`
 stands — a PRE_K learner is never planned from the K pack as PreK and never from a scaffold pack in
-production.
+production (PRE_K itself is now `authored`, so PRE_K learners plan from their reviewed PRE_K packs).
 
 ### GET `/api/tutors/:tutorKey`
 Returns the `TutorDefinition`. B09 (blocker B6): when the tutor's `subjects` include `world_languages`
@@ -175,8 +176,9 @@ worldLanguages: {
   offered: ["es"],                       // the only language the program offers
   candidates: ["fr", "zh", ...],         // listed so the gap is explicit; not_authored everywhere
   proficiencyClaims: [{ code: "es", band: "6-8", claim: "actfl_novice_low", packIds: [...] }],
-  prek: { status: "exposure_language_agnostic", packIds: ["world-languages-prek-fall-2026"],
-          proficiencyClaim: "pre_novice_exposure", graphStatus: "draft", note },
+  prek: { status: "exposure_language_agnostic",
+          packIds: ["world-languages-prek-fall-2026", "world-languages-prek-protocols-fall-2026"],
+          proficiencyClaim: "pre_novice_exposure", graphStatus: "reviewed", note },
   languages: [{ code, name, nativeName, programDecision: "offered"|"pending",
                 bands: { PRE_K|"K-2"|"3-5"|"6-8"|"9-12": { status, packIds, proficiencyClaim, graphStatus } } }]
 }

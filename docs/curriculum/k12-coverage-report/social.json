@@ -9,8 +9,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -25,31 +25,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.social.prek.back-and-forth-turns#0:easier, aivo.social.prek.back-and-forth-turns#0:on_level, aivo.social.prek.back-and-forth-turns#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "sel-prek-protocols-fall-2026",
+       "skillId": "aivo.social.prek.back-and-forth-turns",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.social.prek.back-and-forth-turns: graph k12w5-prek-social is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "sel-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -67,8 +87,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "loop_bound",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -83,8 +103,7 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.social.prek.exchange-toy-play#0:easier, aivo.social.prek.exchange-toy-play#0:on_level, aivo.social.prek.exchange-toy-play#0:harder"
+     "complete": true
     },
     "instruction": {
      "complete": true,
@@ -92,7 +111,7 @@
      "templateIds": [],
      "packLoops": [
       {
-       "packId": "sel-prek-fall-2026",
+       "packId": "sel-prek-protocols-fall-2026",
        "skillId": "aivo.social.prek.exchange-toy-play",
        "gradeBand": "PRE_K",
        "levels": [
@@ -122,13 +141,12 @@
      "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.social.prek.exchange-toy-play: graph k12w5-prek-social is draft (not servable)"
+     "complete": true
     },
     "runtime": {
      "complete": true,
      "resolverBoundPacks": [
-      "sel-prek-fall-2026"
+      "sel-prek-protocols-fall-2026"
      ]
     },
     "lesson": {
@@ -147,8 +165,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "loop_bound",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -163,8 +181,7 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.social.prek.respond-to-greeting#0:easier, aivo.social.prek.respond-to-greeting#0:on_level, aivo.social.prek.respond-to-greeting#0:harder"
+     "complete": true
     },
     "instruction": {
      "complete": true,
@@ -202,8 +219,7 @@
      "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.social.prek.respond-to-greeting: graph k12w5-prek-social is draft (not servable)"
+     "complete": true
     },
     "runtime": {
      "complete": true,
@@ -227,8 +243,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -243,31 +259,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.social.prek.choose-between-two#0:easier, aivo.social.prek.choose-between-two#0:on_level, aivo.social.prek.choose-between-two#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "sel-prek-protocols-fall-2026",
+       "skillId": "aivo.social.prek.choose-between-two",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.social.prek.choose-between-two: graph k12w5-prek-social is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "sel-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -285,8 +321,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -301,31 +337,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.social.prek.cleanup-when-cued#0:easier, aivo.social.prek.cleanup-when-cued#0:on_level, aivo.social.prek.cleanup-when-cued#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "sel-prek-protocols-fall-2026",
+       "skillId": "aivo.social.prek.cleanup-when-cued",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.social.prek.cleanup-when-cued: graph k12w5-prek-social is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "sel-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -343,8 +399,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -359,31 +415,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.social.prek.follow-safety-cue#0:easier, aivo.social.prek.follow-safety-cue#0:on_level, aivo.social.prek.follow-safety-cue#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "sel-prek-protocols-fall-2026",
+       "skillId": "aivo.social.prek.follow-safety-cue",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.social.prek.follow-safety-cue: graph k12w5-prek-social is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "sel-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -401,8 +477,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -417,31 +493,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.social.prek.favorite-activity-photo#0:easier, aivo.social.prek.favorite-activity-photo#0:on_level, aivo.social.prek.favorite-activity-photo#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "sel-prek-protocols-fall-2026",
+       "skillId": "aivo.social.prek.favorite-activity-photo",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.social.prek.favorite-activity-photo: graph k12w5-prek-social is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "sel-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -459,8 +555,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -475,31 +571,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.social.prek.feeling-symbol-checkin#0:easier, aivo.social.prek.feeling-symbol-checkin#0:on_level, aivo.social.prek.feeling-symbol-checkin#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "sel-prek-protocols-fall-2026",
+       "skillId": "aivo.social.prek.feeling-symbol-checkin",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.social.prek.feeling-symbol-checkin: graph k12w5-prek-social is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "sel-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -517,8 +633,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "loop_bound",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -533,8 +649,7 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.social.prek.match-feeling-faces#0:easier, aivo.social.prek.match-feeling-faces#0:on_level, aivo.social.prek.match-feeling-faces#0:harder"
+     "complete": true
     },
     "instruction": {
      "complete": true,
@@ -572,8 +687,7 @@
      "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.social.prek.match-feeling-faces: graph k12w5-prek-social is draft (not servable)"
+     "complete": true
     },
     "runtime": {
      "complete": true,
@@ -597,8 +711,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -613,31 +727,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.social.prek.copy-slow-breathing#0:easier, aivo.social.prek.copy-slow-breathing#0:on_level, aivo.social.prek.copy-slow-breathing#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "sel-prek-fall-2026",
+       "skillId": "aivo.social.prek.copy-slow-breathing",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.social.prek.copy-slow-breathing: graph k12w5-prek-social is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "sel-prek-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -655,8 +789,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -671,31 +805,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.social.prek.use-calm-space#0:easier, aivo.social.prek.use-calm-space#0:on_level, aivo.social.prek.use-calm-space#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "sel-prek-protocols-fall-2026",
+       "skillId": "aivo.social.prek.use-calm-space",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.social.prek.use-calm-space: graph k12w5-prek-social is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "sel-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -713,8 +867,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -729,31 +883,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.social.prek.wait-with-sand-timer#0:easier, aivo.social.prek.wait-with-sand-timer#0:on_level, aivo.social.prek.wait-with-sand-timer#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "sel-prek-protocols-fall-2026",
+       "skillId": "aivo.social.prek.wait-with-sand-timer",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.social.prek.wait-with-sand-timer: graph k12w5-prek-social is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "sel-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -771,8 +945,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -787,31 +961,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.social.prek.caring-pretend-play#0:easier, aivo.social.prek.caring-pretend-play#0:on_level, aivo.social.prek.caring-pretend-play#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "sel-prek-protocols-fall-2026",
+       "skillId": "aivo.social.prek.caring-pretend-play",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.social.prek.caring-pretend-play: graph k12w5-prek-social is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "sel-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -829,8 +1023,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -845,31 +1039,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.social.prek.point-to-feeling-child#0:easier, aivo.social.prek.point-to-feeling-child#0:on_level, aivo.social.prek.point-to-feeling-child#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "sel-prek-protocols-fall-2026",
+       "skillId": "aivo.social.prek.point-to-feeling-child",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.social.prek.point-to-feeling-child: graph k12w5-prek-social is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "sel-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,
@@ -887,8 +1101,8 @@
    "grade": "PreK",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "complete",
    "layers": {
     "catalogue": {
      "complete": true
@@ -903,31 +1117,51 @@
      "complete": true
     },
     "items": {
-     "complete": false,
-     "reason": "missing items: aivo.social.prek.return-dropped-toy#0:easier, aivo.social.prek.return-dropped-toy#0:on_level, aivo.social.prek.return-dropped-toy#0:harder"
+     "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
+     "complete": true,
+     "binding": "pack_bound",
      "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "packLoops": [
+      {
+       "packId": "sel-prek-protocols-fall-2026",
+       "skillId": "aivo.social.prek.return-dropped-toy",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true
     },
     "reviewed": {
-     "complete": false,
-     "reason": "aivo.social.prek.return-dropped-toy: graph k12w5-prek-social is draft (not servable)"
+     "complete": true
     },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "resolverBoundPacks": [
+      "sel-prek-protocols-fall-2026"
+     ]
     },
     "lesson": {
      "complete": false,

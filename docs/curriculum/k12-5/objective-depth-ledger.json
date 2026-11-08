@@ -26627,7 +26627,7 @@
   }
  ],
  "sources": {
-  "gitHead": "ref: refs/heads/claude/new-session-ftvl6b",
+  "gitHead": "0812fdb9e8386962467f4b359a1c60d96352a0ea",
   "catalogue": "43ca9007fd152b42a577d0b73d2f18a42f8fb880a93a5ddf591b4a9a10f6bbe9",
   "universe": {
    "packages/skill-graphs/data/k12-universe/art.json": "34efe9d28316208a784ce22585f668aa05d1a496ff159bfeac80e2dc6d35d249",
@@ -26772,7 +26772,7 @@
    "packages/content-pack/src/seeds/math-6-8-fall-2026.ts": "43c060660512fe565f33c49715cd0149605cec5ba9f2f38fbbc3ed1264cacba9",
    "packages/content-pack/src/seeds/math-9-12-fall-2026.ts": "2e2d7c61304288aca4a50144789b3735803514dc396c7dad29d1ca211c583814",
    "packages/content-pack/src/seeds/math-k-fall-2026.ts": "8ec03097bf67b0fd01863c4665518df23d4ac25156a9b54ea69a3709697bc166",
-   "packages/content-pack/src/seeds/math-prek-fall-2026.ts": "53b80d22a4c444758985795087aa2eebdb16c003669a0f372ca0778f28517619",
+   "packages/content-pack/src/seeds/math-prek-fall-2026.ts": "2baa5e843ea68aff4be7989c27f70eb2e814188d4dfb50620cc961d10105fc4c",
    "packages/content-pack/src/seeds/math-prek-protocols-fall-2026.ts": "dc3616530e1d7a0338faacdfeef2bd57a1534d17f1ececd60b567a265a0d7be5",
    "packages/content-pack/src/seeds/music-3-5-fall-2026.ts": "f4c4ad4b3f0cf4b244ed235e1fa63b6f415021bdb4c1520193fa30858a85d7bf",
    "packages/content-pack/src/seeds/music-6-8-fall-2026.ts": "f03b4249dcbd8f209eb110151f4c4cb2e57a7f17dfcd21b403e0dd3ed34e0d98",
@@ -26788,7 +26788,7 @@
    "packages/content-pack/src/seeds/pe-health-k2-fall-2026.ts": "9f994ec98301be64b2d54bbc275e9a514e0c94b5239fee87325f061664fe7106",
    "packages/content-pack/src/seeds/pe-health-prek-fall-2026.ts": "9bdc2b21e5e932c4db99bd18c546b2ef5d2780264d3ce51ea4d93ba833e73fe4",
    "packages/content-pack/src/seeds/pe-health-prek-protocols-fall-2026.ts": "0e3e7a2644300f69f4da2ee3d93c3c9f3c3199e8d3196fef55e553996f296434",
-   "packages/content-pack/src/seeds/prek-shared.ts": "45696bce7fb70f006f6f14ae25b4b4bfc50b93fa8bfb1c03669ff0a0e0515ed9",
+   "packages/content-pack/src/seeds/prek-shared.ts": "569a3b55e2fabee7340f1b8bf3151b5eaee352174233d5ae03239ff044d6708f",
    "packages/content-pack/src/seeds/science-3-5-fall-2026.ts": "ff0d98630eaf38cd8287c67b83f33d1600b37897d3bd7d7dbd06d0b1426723ca",
    "packages/content-pack/src/seeds/science-6-8-fall-2026.ts": "adee0f59e43ded80c504ac2689aa0777af132a1940b03c2441538ba5d33bae33",
    "packages/content-pack/src/seeds/science-9-12-fall-2026.ts": "488b782eca4e1e07435941c139e80147b3ca94fe9568861d6e93790224fe2fce",

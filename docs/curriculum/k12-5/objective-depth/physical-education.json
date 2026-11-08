@@ -71,7 +71,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -148,7 +177,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -223,7 +281,35 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },
@@ -300,7 +386,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -377,7 +492,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -454,7 +598,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -531,7 +704,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -608,7 +810,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -685,7 +916,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -3141,7 +3401,33 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "3",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 7
+      }
      }
     ]
    },
@@ -4894,7 +5180,36 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 1,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 1,
+       "activities": 5
+      }
      }
     ]
    },
@@ -4955,7 +5270,32 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 3
+      }
      }
     ]
    },
@@ -5551,7 +5891,34 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 2
+      }
      }
     ]
    },
@@ -5613,7 +5980,31 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "manipulation",
+       "pointing",
+       "selection",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 3
+      }
      }
     ]
    },
@@ -5674,7 +6065,35 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "drag_drop",
+       "tap",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 1,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 1,
+       "activities": 3
+      }
      }
     ]
    },
@@ -6314,7 +6733,33 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "verbal"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice"
+      ],
+      "scorers": {
+       "choiceKeyed": 1,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 2
+      }
      }
     ]
    },
@@ -6382,7 +6827,35 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration"
+      ],
+      "scorers": {
+       "choiceKeyed": 3,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 6
+      }
      }
     ]
    },
@@ -7476,7 +7949,32 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },
@@ -8000,7 +8498,32 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },
@@ -8196,7 +8719,32 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },
@@ -8802,7 +9350,32 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },

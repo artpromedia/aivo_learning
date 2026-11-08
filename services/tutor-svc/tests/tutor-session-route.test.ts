@@ -147,10 +147,10 @@ describe("tutor-svc generic plan route", () => {
     assert.deepEqual(body.worldLanguages.proficiencyClaims, [
       { code: "es", band: "6-8", claim: "actfl_novice_low", packIds: ["world-languages-novice-low-fall-2026"] },
     ]);
-    // PreK is language-agnostic exposure on a draft graph and claims no level.
+    // PreK is language-agnostic exposure on the reviewed PreK graph and claims no level.
     assert.equal(body.worldLanguages.prek.proficiencyClaim, "pre_novice_exposure");
-    assert.equal(body.worldLanguages.prek.graphStatus, "draft");
-    assert.deepEqual(body.worldLanguages.prek.packIds, ["world-languages-prek-fall-2026"]);
+    assert.equal(body.worldLanguages.prek.graphStatus, "reviewed");
+    assert.deepEqual(body.worldLanguages.prek.packIds, ["world-languages-prek-fall-2026", "world-languages-prek-protocols-fall-2026"]);
     // The inventory is Lingua's alone.
     const sage = await app.inject({ method: "GET", url: "/api/tutors/sage" });
     assert.equal((sage.json() as { worldLanguages?: unknown }).worldLanguages, undefined);

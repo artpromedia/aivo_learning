@@ -6,20 +6,20 @@ Cell = coverage/binding. Coverage: A = authored, s = scaffold (never served in p
 
 | Tutor (subjects) | PRE_K | K | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| nova (math) | s/E | A/E | A/E | A/E | A/E | A/E | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
-| sage (ela, writing) | s/E | A/E | A/E | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
-| spark (science) | s/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
-| chrono (social_studies) | s/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
-| pixel (coding) | s/E | A/E | A/E | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
-| echo (speech) | s/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
-| harmony (sel) | s/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
-| atlas (geography) | s/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
-| cadence (music) | s/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
-| vigor (pe_health) | s/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
-| lingua (world_languages) | s/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
-| forge (stem_engineering) | s/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
-| compass (life_skills, executive_function) | s/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
-| muse (creative_arts) | s/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
+| nova (math) | A/E | A/E | A/E | A/E | A/E | A/E | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
+| sage (ela, writing) | A/E | A/E | A/E | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
+| spark (science) | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
+| chrono (social_studies) | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
+| pixel (coding) | A/E | A/E | A/E | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
+| echo (speech) | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
+| harmony (sel) | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
+| atlas (geography) | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
+| cadence (music) | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
+| vigor (pe_health) | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
+| lingua (world_languages) | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
+| forge (stem_engineering) | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
+| compass (life_skills, executive_function) | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
+| muse (creative_arts) | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
 
 ## Exact-grade packs vs band-group packs
 

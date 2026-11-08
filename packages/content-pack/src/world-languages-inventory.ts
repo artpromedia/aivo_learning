@@ -21,7 +21,7 @@
  *     "a program decision on supported target languages") has a place to
  *     land. `programDecision` is `pending` for every language but Spanish;
  *   - the PreK row is language-agnostic EXPOSURE (`world-languages-prek-
- *     fall-2026`): it teaches no language-specific word and claims no
+ *     fall-2026` and its protocol pack): it teaches no language-specific word and claims no
  *     proficiency, so it is recorded as `exposure_language_agnostic`, never
  *     as `authored` for any language;
  *   - proficiency claims are per band and only ever "novice-low" (ACTFL)
@@ -79,15 +79,16 @@ const NOT_AUTHORED: WorldLanguageBandStatus = Object.freeze({
 
 /**
  * PreK is exposure for whichever language the program offers in the
- * setting; the pack is language-agnostic and the same row applies to every
- * language. The graph is draft, so the band is served to no one in
- * production (`coverageMatrix.PRE_K` stays `scaffold`).
+ * setting; the packs are language-agnostic and the same row applies to
+ * every language. The `k12w5-prek-world-languages` graph was promoted to
+ * reviewed with the owner's PreK approval (2026-11-08), so the band is
+ * `authored` for Lingua — still claiming no proficiency level.
  */
 export const PREK_EXPOSURE: WorldLanguageBandStatus = Object.freeze({
   status: "exposure_language_agnostic",
-  packIds: Object.freeze(["world-languages-prek-fall-2026"]) as readonly string[],
+  packIds: Object.freeze(["world-languages-prek-fall-2026", "world-languages-prek-protocols-fall-2026"]) as readonly string[],
   proficiencyClaim: "pre_novice_exposure",
-  graphStatus: "draft",
+  graphStatus: "reviewed",
 });
 
 function notAuthoredEverywhere(): Record<WorldLanguageBandGroup, WorldLanguageBandStatus> {

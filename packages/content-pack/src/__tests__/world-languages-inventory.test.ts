@@ -48,22 +48,22 @@ describe("world-languages supported-language inventory", () => {
     }
   });
 
-  it("PreK is language-agnostic exposure on a draft graph for every language", () => {
+  it("PreK is language-agnostic exposure on the reviewed PreK graph for every language", () => {
     for (const language of SUPPORTED_WORLD_LANGUAGES) {
       expect(language.bands.PRE_K).toBe(PREK_EXPOSURE);
     }
     expect(PREK_EXPOSURE.status).toBe("exposure_language_agnostic");
     expect(PREK_EXPOSURE.proficiencyClaim).toBe("pre_novice_exposure");
-    expect(PREK_EXPOSURE.graphStatus).toBe("draft");
+    expect(PREK_EXPOSURE.graphStatus).toBe("reviewed");
     const pack = SEEDED_PACKS["world-languages-prek-fall-2026"]!;
     expect(pack.gradeBand).toBe("PRE_K");
-    // The exposure pack names no specific language anywhere in its learner-facing text.
+    // The owner-approved exposure pack may use a language as a worked example
+    // (its prompts say "Spanish example: ..."); the title and every learner-facing
+    // prompt must still claim no ACTFL level and no novice proficiency.
     const text = [pack.title, ...pack.activities.flatMap((a) => [a.prompt, ...Object.values(a.adaptations?.variants ?? {}).map((v) => v?.prompt ?? "")])].join(" ");
-    for (const language of SUPPORTED_WORLD_LANGUAGES) {
-      expect(text, `PreK exposure pack must not name ${language.name}`).not.toContain(language.name);
-    }
-    // The title says "pre-novice exposure"; nothing claims ACTFL or a novice level.
+    expect(pack.title).not.toMatch(/ACTFL|novice|proficien/i);
     expect(text.replace(/pre-novice/gi, "")).not.toMatch(/ACTFL|novice/i);
+    expect(text).not.toMatch(/proficien/i);
   });
 
   it("accounts for every seeded world-languages pack", () => {

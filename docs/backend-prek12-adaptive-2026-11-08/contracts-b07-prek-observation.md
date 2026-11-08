@@ -18,7 +18,7 @@ with a stable snake_case `error`; `Idempotency-Key` is `^[A-Za-z0-9._:-]{1,200}$
 | Term | Values | Meaning |
 |---|---|---|
 | ladder level | `independent` · `prompted` · `partner_assisted` · `not_observed` | The shared four-state observation ladder. Only `independent` is a demonstrated skill. `prompted` (one permitted cue) and `partner_assisted` (hand-under-hand / partner carries part of the action) are instructional facts. `not_observed` is a STATE — no opportunity, no engagement, declined — never a score and never read as inability. |
-| protocol / skill | `aivo.<subject>.prek.<slug>` | One skill of a `k12w5-prek-<subject>` graph (16 draft graphs, 206 skills). Every evidence statement names the independent criterion and the permitted cue. Skill ids are validated against `@aivo/skill-graphs`; nothing else is accepted. |
+| protocol / skill | `aivo.<subject>.prek.<slug>` | One skill of a `k12w5-prek-<subject>` graph (16 graphs, 206 skills; `reviewed` 1.0.0 since the owner-approved merge `0812fdb9`). Every evidence statement names the independent criterion and the permitted cue. Skill ids are validated against `@aivo/skill-graphs`; nothing else is accepted. |
 | subject | PreK universe token: `math`, `reading`, `writing`, `science`, `social-studies`, `social`, `coding`, `speech`, `geography`, `music`, `physical-education`, `world-languages`, `engineering`, `executive-function`, `life`, `art` | The graph id suffix. (`social` = SEL; `life` = life skills.) |
 | source | `adult_observation` · `play_discovery` · `first_lesson_probe` | Adult-REPORTED evidence (the first two) is kept distinct from the learner's OWN graded performance in a lesson (`first_lesson_probe`). Consumers never relabel adult-reported evidence as independent performance. |
 | observer | role `PARENT` / `TEACHER` / `THERAPIST` / `PLATFORM_ADMIN` + user id, or `system_probe` (no user id) | Who recorded it. |
@@ -198,13 +198,18 @@ the `prek_observation_*` keys. With no evidence every status is `not_measured`.
 
 ---
 
-## 6. PRE_K serving gate (documented, not changed)
+## 6. PRE_K serving gate (state at B07 time, and after the owner-approved merge)
 
-The PRE_K Nova pack `math-prek-fall-2026` is served through tutor-svc's existing per-band resolver
+At B07 time the PRE_K Nova pack `math-prek-fall-2026` was served through tutor-svc's per-band resolver
 (PRE_K first, then the K-2 fallback; K learners never receive it as K content —
-`tests/k12-5-prek-binding.test.ts`). `coverageMatrix.PRE_K` stays `scaffold` for every tutor because
-every `k12w5-prek-*` graph is `status: "draft"` (early-childhood specialist review pending, K12-5
-blocker B1), so production planning of PRE_K content remains env-gated (`band_not_authored` unless
-scaffold is allowed). Recording and reading observation evidence does not depend on that gate, and
-this contract does not relabel it: flipping PRE_K to authored requires the specialist review being
-recorded on the graphs, then `status: "reviewed"`.
+`tests/k12-5-prek-binding.test.ts`) while `coverageMatrix.PRE_K` stayed `scaffold` for every tutor,
+because every `k12w5-prek-*` graph was `status: "draft"`, so production planning of PRE_K content was
+env-gated (`band_not_authored` unless scaffold was allowed). Recording and reading observation evidence
+never depended on that gate and this contract did not relabel it.
+
+The gate was closed upstream, not here: the owner-approved PreK program (`claude/new-session-ftvl6b`
+`7a0775b7`, merged as `0812fdb9`) records the owner's approval as an attestation, promotes all 16 graphs
+to `status: "reviewed"` 1.0.0 and flips PRE_K to `authored` for all 14 tutors after `curriculum:coverage`
+proved each cell. Production therefore plans PRE_K packs, and both probe producers (learning-svc shell
+completion and tutor-svc agent outcomes) now run on real PreK sessions. The skill validation in this
+contract is unchanged: `aivo.<subject>.prek.<slug>` must be a skill of a `k12w5-prek-*` graph.
