@@ -9,9 +9,6 @@ import {
   iepGoals,
   learnerProfiles,
   learnerInterestSignals,
-  learnerCaregivers,
-  learnerTeachers,
-  learnerTherapists,
   therapistAssessments,
   therapyGoals,
   caregiverObservations,
@@ -19,6 +16,8 @@ import {
 import { callInternalService, verifyJWT } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { aiSvcHeaders } from "../lib/ai-svc-auth.js";
+import { canAccessLearner } from "../lib/learner-access.js";
+import { AuthorizationUnavailableError } from "../lib/profile-read-authorization.js";
 import { eq, desc, and, sql } from "drizzle-orm";
 import {
   scoreInterests,
@@ -123,59 +122,16 @@ async function recordBaselineProblemSession(input: {
   }
 }
 
-async function verifyConnectedAccess(
-  db: any,
-  userId: string,
-  learnerDbId: string,
-  role: "CAREGIVER" | "TEACHER" | "THERAPIST",
-): Promise<boolean> {
-  try {
-    if (role === "CAREGIVER") {
-      const [row] = await db
-        .select()
-        .from(learnerCaregivers)
-        .where(
-          and(
-            eq(learnerCaregivers.learnerId, learnerDbId),
-            eq(learnerCaregivers.caregiverUserId, userId),
-            eq(learnerCaregivers.status, "ACCEPTED"),
-          ),
-        )
-        .limit(1);
-      return !!row;
-    }
-    if (role === "TEACHER") {
-      const [row] = await db
-        .select()
-        .from(learnerTeachers)
-        .where(
-          and(
-            eq(learnerTeachers.learnerId, learnerDbId),
-            eq(learnerTeachers.teacherUserId, userId),
-            eq(learnerTeachers.status, "ACCEPTED"),
-          ),
-        )
-        .limit(1);
-      return !!row;
-    }
-    if (role === "THERAPIST") {
-      const [row] = await db
-        .select()
-        .from(learnerTherapists)
-        .where(
-          and(
-            eq(learnerTherapists.learnerId, learnerDbId),
-            eq(learnerTherapists.therapistUserId, userId),
-            eq(learnerTherapists.status, "ACCEPTED"),
-          ),
-        )
-        .limit(1);
-      return !!row;
-    }
-  } catch {
-    return false;
-  }
-  return false;
+/**
+ * Learner access for every route in this module: the internal SERVICE
+ * principal (x-service-token) is trusted; everyone else goes through the
+ * canonical `canAccessLearner` policy (owner / guardian seat / learner self,
+ * and same-tenant staff with a live relationship or school scope). A policy
+ * lookup that cannot decide throws AuthorizationUnavailableError (503).
+ */
+async function canReachLearner(db: any, user: any, learner: any): Promise<boolean> {
+  if (String(user?.role ?? "").toUpperCase() === "SERVICE") return true;
+  return canAccessLearner(db, user, learner);
 }
 
 /**
@@ -768,10 +724,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
         });
       }
 
-      if (user.role === "LEARNER" && user.sub !== learner.userId) {
-        return reply.status(403).send({ error: "Access denied" });
-      }
-      if (user.role === "PARENT" && learner.parentId !== user.sub) {
+      if (!(await canReachLearner(db, user, learner))) {
         return reply.status(403).send({ error: "Access denied" });
       }
 
@@ -884,29 +837,12 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
         "[discovery/chapter] received",
       );
 
-      if (user.role === "LEARNER" && user.sub !== learner.userId) {
+      if (!(await canReachLearner(db, user, learner))) {
         app.log.warn(
-          { learnerId, userSub: user.sub, learnerUserId: learner.userId },
-          "[discovery/chapter] LEARNER access denied",
+          { learnerId, userSub: user.sub, role: user.role },
+          "[discovery/chapter] access denied",
         );
         return reply.status(403).send({ error: "Access denied" });
-      }
-      if (user.role === "PARENT" && learner.parentId !== user.sub) {
-        app.log.warn(
-          { learnerId, userSub: user.sub, learnerParentId: learner.parentId },
-          "[discovery/chapter] PARENT access denied",
-        );
-        return reply.status(403).send({ error: "Access denied" });
-      }
-      if (user.role === "CAREGIVER" || user.role === "TEACHER" || user.role === "THERAPIST") {
-        const ok = await verifyConnectedAccess(db, user.sub, learner.id, user.role);
-        if (!ok) {
-          app.log.warn(
-            { learnerId, userSub: user.sub, role: user.role },
-            "[discovery/chapter] connected access denied",
-          );
-          return reply.status(403).send({ error: "Access denied" });
-        }
       }
 
       const [parentAssessment] = await db
@@ -1133,17 +1069,10 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
           return reply.status(404).send({ error: "Learner not found" });
         }
 
-        if (user.role === "LEARNER" && user.sub !== learner.userId) {
+        if (!(await canReachLearner(db, user, learner))) {
           app.log.warn(
-            { learnerId, userSub: user.sub, learnerUserId: learner.userId },
-            "[discovery/complete] LEARNER access denied",
-          );
-          return reply.status(403).send({ error: "Access denied" });
-        }
-        if (user.role === "PARENT" && learner.parentId !== user.sub) {
-          app.log.warn(
-            { learnerId, userSub: user.sub, learnerParentId: learner.parentId },
-            "[discovery/complete] PARENT access denied",
+            { learnerId, userSub: user.sub, role: user.role },
+            "[discovery/complete] access denied",
           );
           return reply.status(403).send({ error: "Access denied" });
         }
@@ -1460,6 +1389,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
           learningProfile,
         });
       } catch (err: any) {
+        if (err instanceof AuthorizationUnavailableError) throw err;
         app.log.error(
           { err: err?.message, stack: err?.stack, learnerId },
           "[discovery/complete] FAILED",
@@ -1499,10 +1429,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       }
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
 
-      if (user.role === "LEARNER" && user.sub !== learner.userId) {
-        return reply.status(403).send({ error: "Access denied" });
-      }
-      if (user.role === "PARENT" && learner.parentId !== user.sub) {
+      if (!(await canReachLearner(db, user, learner))) {
         return reply.status(403).send({ error: "Access denied" });
       }
 
@@ -1728,6 +1655,17 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
           string,
           unknown
         >;
+        // The hint pulls the learner's IEP / therapy / caregiver context into
+        // the prompt, so the caller must be allowed to reach that learner.
+        if (typeof learnerIdHint === "string" && learnerIdHint.length > 0) {
+          let [hinted] = await db.select().from(learners).where(eq(learners.id, learnerIdHint)).limit(1);
+          if (!hinted) {
+            [hinted] = await db.select().from(learners).where(eq(learners.userId, learnerIdHint)).limit(1);
+          }
+          if (hinted && !(await canReachLearner(db, (req as any).user, hinted))) {
+            return reply.status(403).send({ error: "Access denied" });
+          }
+        }
         const forwardBody = await enrichBaselineForwardBody(db, learnerIdHint, incoming, app.log);
 
         const aiRes = await fetch(`${AI_SVC_URL}/api/ai/generate-baseline`, {
@@ -1741,6 +1679,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
         reply.header("content-type", contentType);
         return reply.send(text);
       } catch (e: any) {
+        if (e instanceof AuthorizationUnavailableError) throw e;
         app.log.error({ err: e?.message }, "[baseline-llm-proxy] ai-svc unreachable");
         return reply.status(502).send({
           error: "ai_unreachable",
