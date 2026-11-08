@@ -551,3 +551,14 @@ test("the shared adult sign-in retypes once when the CTA is idle without an erro
   }
   assert.doesNotMatch(commands, /pressKey:\s*Enter/, "recovery must submit through the CTA, not the keyboard");
 });
+
+test("therapist-journey proves the file-note button sits below the fixed shell header before tapping it", () => {
+  const flow = readFlow("therapist-journey.yaml");
+  const scroll = flow.indexOf(`- scrollUntilVisible:\n    element:\n      id: "therapist-file-note"`);
+  const guard = flow.indexOf(`- repeat:\n    while:\n      notVisible:\n        id: "therapist-file-note"\n        below:\n          id: "shell-body-.*"`);
+  const assertBelow = flow.indexOf(`- assertVisible:\n    id: "therapist-file-note"\n    below:\n      id: "shell-body-.*"`);
+  const tap = flow.indexOf(`- tapOn:\n    id: "therapist-file-note"`);
+  assert.ok(scroll >= 0 && guard > scroll, "the header guard must follow the reveal scroll");
+  assert.ok(assertBelow > guard, "the below-header assertion must follow the guard");
+  assert.ok(tap > assertBelow, "the tap must only happen once the button is below the header");
+});

@@ -149,3 +149,18 @@ test("resultState preserves emptiness, permission, retryable errors, and network
   );
   expect(reload).toHaveBeenCalledTimes(1);
 });
+
+// iOS run 42423454839 (cross-tenant-denial): an `accessible` wrapper merged the
+// card into one VoiceOver element ("Could not load The request failed. Please
+// retry. Retry"), hiding the Retry button and the reason text as separate items.
+test("error result panel keeps its reason and Retry button as separate accessibility elements", () => {
+  const reload = jest.fn();
+  render(<ParentResultPanel kind="error" onRetry={reload} testID="result-panel" />);
+
+  const panel = screen.getByTestId("result-panel");
+  expect(panel.props.accessible).not.toBe(true);
+  expect(panel.props.accessibilityRole).toBe("alert");
+  expect(screen.getByText("The request failed. Please retry.")).toBeTruthy();
+  fireEvent.press(screen.getByRole("button", { name: "Retry" }));
+  expect(reload).toHaveBeenCalledTimes(1);
+});

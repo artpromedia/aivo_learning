@@ -322,8 +322,8 @@ export function ParentResultPanel({
   return (
     <>
       {connection ? <MobileConnectionBanner {...connection} /> : null}
+      {/* Never `accessible`: grouping merges the card into one iOS element and hides the Retry button. */}
       <View
-        accessible={isAlert}
         accessibilityRole={isAlert ? "alert" : undefined}
         accessibilityLiveRegion="polite"
         testID={testID}

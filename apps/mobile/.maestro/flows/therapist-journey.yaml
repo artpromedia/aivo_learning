@@ -106,6 +106,25 @@ tags:
     direction: DOWN
     timeout: 15000
     centerElement: true
+# iOS run 42423454839: the centered scroll left the button at y=103pt, beneath
+# the fixed shell header (iOS reports unclipped frames), so the tap hit the
+# header and no note was filed. Slow-drag it below the shell-body top first.
+- repeat:
+    while:
+      notVisible:
+        id: "therapist-file-note"
+        below:
+          id: "shell-body-.*"
+    times: 4
+    commands:
+      - swipe:
+          start: "50%, 40%"
+          end: "50%, 70%"
+          duration: 1500
+- assertVisible:
+    id: "therapist-file-note"
+    below:
+      id: "shell-body-.*"
 # File the note by its contract testID. The button label is localized and
 # flips to "File amendment" once a note exists (the old `tapOn: "Save note"`
 # neither rendered label — "File note" / "File amendment").
