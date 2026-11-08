@@ -59,6 +59,17 @@ describe("K native screens", () => {
     expect(draw.getByTestId("k-submit").props.accessibilityState.disabled).toBe(true);
   });
 
+  it("shows the authored picture, falling back to its alt text", () => {
+    const ui = render(
+      <KLessonStepNative
+        step={step({ assets: [{ id: "a", alt: "Five red apples in a row.", svg: "<svg xmlns='http://www.w3.org/2000/svg'><circle r='5'/></svg>" }, { id: "b", alt: "Two blue dots." }] })}
+        tutorName="Nova" onSubmit={jest.fn()} onContinue={() => {}}
+      />,
+    );
+    expect(ui.getByLabelText("Five red apples in a row.")).toBeTruthy();
+    expect(ui.getByText("Two blue dots.")).toBeTruthy();
+  });
+
   it("shows saving until delivered and fails the facilitator screen closed without K6", () => {
     const done = render(<KLessonCompleteNative outcomes={[]} delivery="retrying" onHome={() => {}} onAgain={() => {}} />);
     expect(done.getByTestId("k-save-retrying")).toBeTruthy();

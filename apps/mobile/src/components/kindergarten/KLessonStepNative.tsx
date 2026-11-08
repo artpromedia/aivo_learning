@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Pressable, Text, View } from "react-native";
+import { SvgXml } from "react-native-svg";
 import { useTranslations } from "@mobile/i18n";
 import {
   EMPTY_WORK,
@@ -105,6 +106,18 @@ export function KLessonStepNative(props: KLessonStepNativeProps) {
           ) : null}
         </View>
       </View>
+
+      {step.assets.length ? (
+        <View style={[s.say, s.row, { flex: 0 }]} testID="k-assets">
+          {step.assets.map((a) =>
+            a.svg ? (
+              <SvgXml key={a.id} xml={a.svg} width="100%" height={120} accessibilityLabel={a.alt} accessible />
+            ) : (
+              <Text key={a.id} style={s.sayText}>{a.alt}</Text>
+            ),
+          )}
+        </View>
+      ) : null}
 
       {step.countTargets?.length ? (
         <View style={{ gap: 6 }}>

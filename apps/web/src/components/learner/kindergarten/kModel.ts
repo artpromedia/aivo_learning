@@ -29,6 +29,8 @@ export interface KChoice {
 export interface KAsset {
   id: string;
   alt: string;
+  /** Sealed inline SVG from the pack (checksum-verified by the publish floor). */
+  svg?: string;
 }
 
 /** A served K step (contract K2). Never carries a `correct` flag. */

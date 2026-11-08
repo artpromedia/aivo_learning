@@ -108,6 +108,22 @@ describe("KLessonStep", () => {
   });
 });
 
+describe("KLessonStep visual content", () => {
+  it("shows the authored picture the question is about, with alt text as the fallback", async () => {
+    const svg = "<svg xmlns='http://www.w3.org/2000/svg'><circle r='5'/></svg>";
+    r = await renderWithIntl(
+      <KLessonStep
+        step={step({ assets: [{ id: "img-five-apples", alt: "Five red apples in a row.", svg }, { id: "img-x", alt: "Two blue dots." }] })}
+        tutorName="Nova" onSubmit={vi.fn()} onContinue={() => {}}
+      />,
+    );
+    const img = r.container.querySelector('[data-testid="k-assets"] img') as HTMLImageElement;
+    expect(img.alt).toBe("Five red apples in a row.");
+    expect(img.src.startsWith("data:image/svg+xml")).toBe(true);
+    expect(r.container.querySelector('[data-testid="k-assets"]')!.textContent).toContain("Two blue dots.");
+  });
+});
+
 describe("K completion, facilitator, parent and teacher screens", () => {
   it("says saved only after delivery, and counts only unaided work", async () => {
     const outcomes = [

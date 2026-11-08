@@ -112,6 +112,19 @@ export function KLessonStep(props: KLessonStepProps) {
         </div>
       </div>
 
+      {step.assets.length ? (
+        <div className="flex flex-wrap justify-center gap-3 rounded-[32px] bg-[#FFFCF4] p-4" data-testid="k-assets">
+          {step.assets.map((a) =>
+            a.svg ? (
+              // eslint-disable-next-line @next/next/no-img-element -- sealed inline SVG rendered as an image, never as markup
+              <img key={a.id} src={`data:image/svg+xml;utf8,${encodeURIComponent(a.svg)}`} alt={a.alt} className="max-h-40 max-w-full" />
+            ) : (
+              <p key={a.id} className="text-lg">{a.alt}</p>
+            ),
+          )}
+        </div>
+      ) : null}
+
       {step.countTargets?.length ? (
         <div className="rounded-[32px] bg-[#FFFCF4] p-4 text-center">
           <div className="flex flex-wrap justify-center gap-3">
