@@ -31,6 +31,7 @@ import {
 import { getSeededPack, type ContentPack } from "@aivo/content-pack";
 import { gradeBandGroupOf, normalizeExtendedGradeBand } from "@aivo/scoring";
 import { normalizeGradeBand } from "../lib/learnerContext.js";
+import { collectPlanPrekProbeObservations, enqueuePlanPrekProbeObservations, planPrekProbes } from "../lib/prek-probe-observations.js";
 import type { TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import {
   type TutorLearningPlanV2,
@@ -1212,6 +1213,26 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
                 eq(tutorLearningPlans.planVersion, plan.planVersion),
               ),
             );
+          // B07: a plan composed from a PRE_K pack is a first-lesson probe —
+          // every verified scorer observation on an observation-rubric
+          // activity becomes ONE ladder observation for assessment-svc, in
+          // this transaction (outbox), keyed per session+skill. Never mastery.
+          let prekProbe: { enqueued: number; skillIds: string[]; observations: number } | null = null;
+          if (pinnedPack) {
+            const probes = planPrekProbes(plan, pinnedPack);
+            if (probes.length > 0) {
+              const prekObservations = collectPlanPrekProbeObservations(probes, observations, new Date());
+              if (prekObservations.length > 0) {
+                prekProbe = await enqueuePlanPrekProbeObservations(tx, {
+                  tenantId: session.tenantId,
+                  learnerId: session.learnerId,
+                  sessionId,
+                  pack: pinnedPack,
+                  observations: prekObservations,
+                });
+              }
+            }
+          }
           await emitTutorAudit({
             db: tx,
             request,
@@ -1229,9 +1250,10 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
               receiptBackedObservations: parsed.refs.length,
               unverifiedObservations: unverifiedObservations.length,
               adultObservations: adultRaw.length,
+              ...(prekProbe ? { prekProbeObservations: prekProbe.observations, prekProbeSkills: prekProbe.skillIds, prekProbeRowsEnqueued: prekProbe.enqueued } : {}),
             },
           });
-          return { outcomeRecordId, nextReviewAt, enriched, finalDoc };
+          return { outcomeRecordId, nextReviewAt, enriched, finalDoc, prekProbe };
         });
         return {
           created: !result.enriched,
@@ -1241,6 +1263,9 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
           masterySummary: summarizeMastery(result.finalDoc, plan),
           unverifiedObservations,
           nextReviewAt: result.nextReviewAt?.toISOString() ?? null,
+          // B07: honest PreK evidence state — observations enqueued for
+          // assessment-svc, never a mastery or placement claim.
+          ...(result.prekProbe ? { prekProbeObservations: { skills: result.prekProbe.skillIds, observations: result.prekProbe.observations, enqueued: result.prekProbe.enqueued } } : {}),
         };
       } catch (err) {
         if (err instanceof ReceiptAlreadyConsumed) {

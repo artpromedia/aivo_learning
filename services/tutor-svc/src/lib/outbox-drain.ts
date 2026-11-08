@@ -43,6 +43,9 @@ export const TUTOR_OUTBOX_JOB = "tutor-outbox-drain";
 export const TUTOR_OUTBOX_PERIOD_MS = 60_000;
 export const TUTOR_OUTBOX_CLAIM_LEASE_MS = 5 * 60_000;
 const DEV_INTEGRATION_SVC_URL = "http://localhost:3068";
+const DEV_ASSESSMENT_SVC_URL = "http://localhost:3012";
+/** B07: PreK first-lesson probe observations (src/lib/prek-probe-observations.ts). */
+export const ASSESSMENT_AUDIENCE = "assessment-svc" as const;
 
 type Env = Record<string, string | undefined>;
 
@@ -51,6 +54,13 @@ export function integrationSvcBaseUrl(env: Env = process.env): string | null {
   const configured = env.INTEGRATION_SVC_URL?.trim();
   if (configured) return configured.replace(/\/+$/, "");
   return env.NODE_ENV === "production" ? null : DEV_INTEGRATION_SVC_URL;
+}
+
+/** assessment-svc base URL, read per delivery; null = production fail-closed. */
+export function assessmentSvcBaseUrl(env: Env = process.env): string | null {
+  const configured = env.ASSESSMENT_SVC_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  return env.NODE_ENV === "production" ? null : DEV_ASSESSMENT_SVC_URL;
 }
 
 /**
@@ -72,12 +82,12 @@ export async function deliverTutorOutboxRow(
   row: OutboxDeliveryRow,
   options: DeliverOptions = {},
 ): Promise<OutboxDeliveryResult> {
-  if (row.audience !== LMS_EVENTS_AUDIENCE) {
+  if (row.audience !== LMS_EVENTS_AUDIENCE && row.audience !== ASSESSMENT_AUDIENCE) {
     return { ok: false, error: `unroutable_audience:${row.audience}`, retryable: false };
   }
-  const baseUrl = integrationSvcBaseUrl();
+  const baseUrl = row.audience === ASSESSMENT_AUDIENCE ? assessmentSvcBaseUrl() : integrationSvcBaseUrl();
   if (!baseUrl) {
-    return { ok: false, error: `unroutable_audience:${LMS_EVENTS_AUDIENCE}`, retryable: false };
+    return { ok: false, error: `unroutable_audience:${row.audience}`, retryable: false };
   }
   if (!row.targetPath) {
     return { ok: false, error: "missing_target_path", retryable: false };
@@ -88,7 +98,7 @@ export async function deliverTutorOutboxRow(
   }
   const result = await callInternalService({
     serviceName: TUTOR_OUTBOX_SOURCE,
-    audience: LMS_EVENTS_AUDIENCE,
+    audience: row.audience,
     url: `${baseUrl}${row.targetPath}`,
     tenantId: row.tenantId,
     correlationId: row.correlationId ?? undefined,
