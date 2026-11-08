@@ -1243,9 +1243,9 @@ verify_integrity() {
   ORPHANS="$(psql_r -d "$RECOVERY_DB" <<<"SELECT count(*) FROM learners l LEFT JOIN tenants t ON t.id = l.tenant_id WHERE t.id IS NULL;")" || fail "referential-integrity query failed (SQL error)"
   [ "$ORPHANS" = "0" ] || fail "referential integrity broken: $ORPHANS learners without a tenant"
 
-  # 5) Audit hash-chain contiguity per tenant. No `|| echo 0` — a SQL error
-  #    propagates and fails the drill.
-  GAPS="$(psql_r -d "$RECOVERY_DB" <<<"SELECT count(*) FROM (SELECT seq - lag(seq) OVER (PARTITION BY tenant_id ORDER BY seq) d FROM audit_events) x WHERE d > 1;")" || fail "audit-chain query failed (SQL error)"
+  # 5) audit_events.seq is a table-wide bigserial, not a per-tenant counter.
+  #    Interleaved tenants must not create artificial gaps. SQL errors fail closed.
+  GAPS="$(psql_r -d "$RECOVERY_DB" <<<"SELECT count(*) FROM (SELECT seq - lag(seq) OVER (ORDER BY seq) d FROM audit_events) x WHERE d > 1;")" || fail "audit-chain query failed (SQL error)"
   [ "$GAPS" = "0" ] || fail "audit chain has $GAPS sequence gaps after restore"
   VERIFY_DONE_EPOCH="$(now_ms)"
 }

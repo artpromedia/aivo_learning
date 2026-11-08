@@ -147,7 +147,7 @@ class Lab {
     return this.sh(`exec psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p ${this.port} -U postgres -tA -d ${db} -c ${shq(sql)}`);
   }
 
-  setup() {
+  setup({ auditGap = false } = {}) {
     mkdirSync(this.sock, { mode: 0o755 });
     mkdirSync(this.wal, { mode: 0o755 });
     if (runUser) {
@@ -189,7 +189,7 @@ INSERT INTO drizzle.__drizzle_migrations(hash, created_at) VALUES ('0000_init', 
 CREATE TABLE tenants(id uuid PRIMARY KEY, name text NOT NULL);
 CREATE TABLE learners(id uuid PRIMARY KEY, tenant_id uuid NOT NULL REFERENCES tenants(id));
 CREATE TABLE iep_profiles(id serial PRIMARY KEY, learner_id uuid NOT NULL REFERENCES learners(id));
-CREATE TABLE audit_events(id serial PRIMARY KEY, tenant_id uuid NOT NULL, seq int NOT NULL);
+CREATE TABLE audit_events(id serial PRIMARY KEY, tenant_id uuid NOT NULL, seq bigserial NOT NULL);
 -- Legitimately EMPTY spine table (e.g. a young deployment with no IEP
 -- profiles yet) — exercised by the backup-time-baseline drill cases.
 CREATE TABLE empty_spine(id serial PRIMARY KEY, tenant_id uuid NOT NULL);
@@ -197,7 +197,8 @@ SQL
 P -d aivo -c "INSERT INTO tenants VALUES ('${t1}','Tenant One'), ('${a}','Sentinel A')" >/dev/null
 P -d aivo -c "INSERT INTO learners VALUES ('${l1}','${t1}'), ('${l2}','${t1}')" >/dev/null
 P -d aivo -c "INSERT INTO iep_profiles(learner_id) VALUES ('${l1}')" >/dev/null
-P -d aivo -c "INSERT INTO audit_events(tenant_id, seq) SELECT '${t1}', g FROM generate_series(1,5) g" >/dev/null
+P -d aivo -c "INSERT INTO audit_events(tenant_id) SELECT CASE WHEN g % 2 = 1 THEN '${t1}'::uuid ELSE '${a}'::uuid END FROM generate_series(1,5) g" >/dev/null
+${auditGap ? 'P -d aivo -c "DELETE FROM audit_events WHERE seq = 3" >/dev/null' : ""}
 pg_basebackup -h 127.0.0.1 -p ${this.port} -U postgres -D ${shq(this.backup)} -Fp -X none -c fast --no-sync >/dev/null
 pg_basebackup -h 127.0.0.1 -p ${this.port} -U postgres -D ${shq(this.backupWaldir)} -Fp -X none -c fast --no-sync --waldir=${shq(this.backupWaldirWal)} >/dev/null
 [ -L ${shq(join(this.backupWaldir, "pg_wal"))} ] || { echo "pg_basebackup --waldir did not make pg_wal a symlink"; exit 1; }
@@ -403,7 +404,7 @@ test("ACTUAL isolated disposable Postgres restore: latest + PITR pass; wrong tar
       ]
     );
     assert.equal(rec.checks.orphanLearners, 0);
-    assert.equal(rec.checks.auditChainGaps, 0);
+    assert.equal(rec.checks.auditChainGaps, 0, "table-wide sequence stays contiguous across interleaved tenants");
     assert.equal(rec.image.digest, IMAGE_DIGEST);
     assert.equal(rec.credentials.sourceConnectionCredentialsPresent, false);
     assert.ok(existsSync(join(lab.receipts, "latest.hmac")), "signed");
@@ -602,6 +603,22 @@ test("ACTUAL isolated disposable Postgres restore: latest + PITR pass; wrong tar
     // ── the source cluster is untouched by every drill ──────────────────────
     assert.ok(existsSync(join(lab.src, "PG_VERSION")));
     assert.ok(!existsSync(join(lab.src, "recovery.signal")), "no recovery artefact was ever written into the source");
+  } finally {
+    lab.teardown();
+  }
+});
+
+test("ACTUAL isolated Postgres restore refuses a missing global audit sequence across interleaved tenants", { skip: !REQUIRED && skipReason ? skipReason : false, timeout: 240_000 }, () => {
+  if (skipReason) assert.fail(`AIVO_REQUIRE_RESTORE_DRILL_TESTS=1 but the actual restore drill cannot run here: ${skipReason}`);
+  const lab = new Lab();
+  try {
+    lab.setup({ auditGap: true });
+    const r = lab.drill();
+    assert.equal(r.status, 1, `a missing global audit sequence must fail:\n${r.stderr}`);
+    assert.match(r.stderr, /audit chain has 1 sequence gaps after restore/);
+    assert.equal(r.receipt.outcome, "failed");
+    assert.equal(r.receipt.checks.auditChainGaps, 1);
+    lab.assertClean("audit-sequence-gap");
   } finally {
     lab.teardown();
   }

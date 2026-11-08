@@ -162,6 +162,11 @@ create a placeholder in `public` or relax the receipt check to manufacture a
 passing result. Image/script fixes require a new built and staging-certified
 candidate: never replace the backup image behind an older certified manifest.
 
+The audit sequence check follows the table-wide `audit_events.seq` bigserial,
+not a per-tenant counter. Interleaved tenant events are not missing events.
+If the drill reports sequence gaps, compare the same global sequence check on
+the source database; never renumber or delete audit history to make it pass.
+
 `verify-restore-drill` reads `configmap/backup-restore-receipt` in
 `aivo-system`, which only the `backup-restore-verify` CronJob (daily 04:00 UTC,
 installed by the `backup-dr` component of a production deploy) publishes.
