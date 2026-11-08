@@ -57,6 +57,11 @@ jobs:
 
       - run: pnpm install --frozen-lockfile --filter @aivo/help-center...
       - run: pnpm --filter @aivo/help-center exec playwright install --with-deps chromium
+      # The production server refuses to mint the signed request-owner cookie
+      # without a real secret, so the contact success page would (correctly)
+      # refuse to confirm. A throwaway per-run value, never a stored secret.
+      - name: Mint per-run cookie secret
+        run: echo "COOKIE_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - run: pnpm --filter @aivo/help-center build
 
       - name: Start server
@@ -106,6 +111,11 @@ jobs:
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile --filter @aivo/help-center...
       - run: pnpm --filter @aivo/help-center exec playwright install --with-deps chromium
+      # The production server refuses to mint the signed request-owner cookie
+      # without a real secret, so the contact success page would (correctly)
+      # refuse to confirm. A throwaway per-run value, never a stored secret.
+      - name: Mint per-run cookie secret
+        run: echo "COOKIE_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - run: pnpm --filter @aivo/help-center build
       - run: |
           pnpm --filter @aivo/help-center start &
