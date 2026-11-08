@@ -118,6 +118,10 @@ export type AssessmentAuditEventType =
   | "BASELINE_READINESS_EVALUATED"
   | "BASELINE_START_BLOCKED"
   | "BASELINE_FINALIZE_BLOCKED"
+  // B14: every write (and every refusal) of the learner's baseline access
+  // preferences — response mode / read-aloud, with the version compared and
+  // the mode state that admitted or refused the choice.
+  | "BASELINE_ACCESS_PREFERENCES_UPDATED"
   // District/school policy templates (ADR 0014, migration 0189): every
   // template lifecycle action is traceable, and PLATFORM_ADMIN reads of
   // tenant-scoped aggregates are audited too.

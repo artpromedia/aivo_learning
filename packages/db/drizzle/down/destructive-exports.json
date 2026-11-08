@@ -1,5 +1,19 @@
 {
   "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails \u2014 so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
+  "0393_baseline_access_preferences_version": [
+    {
+      "table": "learner_accessibility_prefs",
+      "columns": [
+        "learner_id",
+        "version",
+        "baseline_response_mode",
+        "baseline_read_aloud",
+        "baseline_access_updated_by",
+        "baseline_access_updated_at"
+      ],
+      "where": "baseline_response_mode IS NOT NULL OR baseline_read_aloud IS NOT NULL OR version > 1"
+    }
+  ],
   "0384_whole_learner_policy": [
     {
       "table": "learner_whole_learner_exclusions"
