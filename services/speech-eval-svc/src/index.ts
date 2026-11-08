@@ -11,7 +11,7 @@ import { bootEnvContract } from "./boot-env.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerEvaluateRoute } from "./routes/evaluate.js";
 import { registerCapabilitiesRoute } from "./routes/capabilities.js";
-import { registerAttemptsRoute } from "./routes/attempts.js";
+import { registerAttemptsRoute, registerInternalAttemptLookupRoute } from "./routes/attempts.js";
 import { createDb } from "@aivo/db";
 import { getAsrProvider } from "./services/asr-provider.js";
 import { assertProductionReady } from "./services/mode.js";
@@ -65,6 +65,8 @@ export async function buildApp() {
   registerEvaluateRoute(app);
   registerCapabilitiesRoute(app, db);
   registerAttemptsRoute(app, db);
+  // B10: learning-svc verifies a speak-step receipt here before scoring.
+  registerInternalAttemptLookupRoute(app, db);
 
   return app;
 }
