@@ -75,7 +75,8 @@ export function LearnerVoice() {
     if (!r.ok) { setMessage(r.kind === "conflict" ? t("voice.cardSaveConflict") : t("voice.cardSaveFailed")); return; }
     const fresh = await getSupportCard(learnerId);
     if (fresh.ok) { setCard(fresh.data); setMessage(t("voice.cardSaved")); }
-    else setMessage(t("voice.cardSavedRefreshFailed"));
+    // Reload rather than keep the stale version, which would make the next save conflict.
+    else { setMessage(t("voice.cardSavedRefreshFailed")); setLoadTick((n) => n + 1); }
   };
   const createGoal = async (choiceId = goalChoice) => { const result = await createLearnerGoal({ learnerId, text: goalText || undefined, mode: "choice", choiceId: choiceId || undefined, objectiveId: intent?.query.objectiveId, projectId: intent?.query.projectId }); if (result.ok) setGoals((old) => [...old, result.data]); else setMessage(t("voice.goalSaveFailed")); };
   const toggleGoal = async (goalId: string, version: number, state: "paused" | "active" | "done") => { const result = await updateLearnerGoal(goalId, { baseVersion: version, state }); if (result.ok) setGoals((old) => old.map((goal) => goal.goalId === goalId ? result.data : goal)); else setMessage(result.kind === "conflict" ? t("voice.goalConflict") : t("voice.goalUpdateFailed")); };

@@ -22,6 +22,7 @@ test("a saved card is replaced by the persisted copy so the next write uses the 
   assert.match(save, /const fresh = await getSupportCard\(learnerId\);/);
   assert.match(save, /if \(fresh\.ok\) \{ setCard\(fresh\.data\);/);
   assert.match(save, /voice\.cardSavedRefreshFailed/);
+  assert.match(save, /cardSavedRefreshFailed"\)\); setLoadTick/);
 });
 
 test("goal update and revoke failures are surfaced, not ignored", () => {
