@@ -75,6 +75,7 @@ export * from "./holiday-learning.js";
 export * from "./planning-assistant.js";
 export * from "./speech_buddy.js";
 export * from "./learner-work.js";
+export * from "./math-surface.js";
 export * from "./scratch-pad.js";
 export * from "./messaging.js";
 export * from "./user-roles.js";
