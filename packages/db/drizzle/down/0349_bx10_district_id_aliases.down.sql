@@ -7,6 +7,27 @@
 -- 'unverified_prefix_guess'; a district changed since by the app is left as
 -- the app set it) — and then both tables are dropped. The seeded alias rows
 -- are regenerable data (packages/db/scripts/build-district-id-aliases.mjs).
+-- Restore a legacy UUID layout only while doing so is lossless. The original
+-- UUID column and FK were retained; newer canonical affiliations must not be
+-- discarded merely to make a rollback pass.
+DO $legacy_district$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'learners'
+      AND column_name = 'legacy_school_district_id'
+  ) THEN
+    IF EXISTS (
+      SELECT 1 FROM learners l
+        LEFT JOIN school_districts d ON d.id = l.legacy_school_district_id
+      WHERE l.district_id IS DISTINCT FROM d.nces_id
+    ) THEN
+      RAISE EXCEPTION '0349 rollback: canonical district affiliations changed after upgrade; refusing to discard them';
+    END IF;
+  END IF;
+END
+$legacy_district$;
+--> statement-breakpoint
 UPDATE "school_calendars" c
    SET "scope_id" = log."previous_value",
        "updated_at" = now()
@@ -48,3 +69,16 @@ DROP TABLE IF EXISTS "district_id_backfill_log";
 DROP INDEX IF EXISTS "idx_district_id_aliases_canonical";
 --> statement-breakpoint
 DROP TABLE IF EXISTS "district_id_aliases";
+--> statement-breakpoint
+DO $legacy_district$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'learners'
+      AND column_name = 'legacy_school_district_id'
+  ) THEN
+    EXECUTE format('ALTER TABLE %I DROP COLUMN district_id', 'learners');
+    EXECUTE format('ALTER TABLE %I RENAME COLUMN legacy_school_district_id TO district_id', 'learners');
+  END IF;
+END
+$legacy_district$;

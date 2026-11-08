@@ -93,6 +93,13 @@
    expand-and-contract for breaking changes so the currently-running pods stay
    compatible. **Order:** `identity-svc` first, then services that depend on it,
    then web. Migrations complete (or are confirmed no-op) before pods roll.
+   Migration `0349_bx10_district_id_aliases` also handles the legacy UUID
+   `learners.district_id` layout: it preserves that column and its foreign key
+   as `legacy_school_district_id`, then fills the canonical varchar column from
+   `school_districts.nces_id`. Missing or malformed NCES mappings refuse the
+   transaction; never cast a UUID into a guessed district identifier.
+   Rollback restores the UUID layout only if canonical affiliations have not
+   subsequently changed, otherwise it refuses rather than discarding new data.
    **P01 gate:** `migrate` (and `backfill-journal*`) in production runs only
    after `verify-migration-evidence` passed the `production-migration` verdict
    for the EXACT commit being applied (the dispatched ref's `github.sha`: its

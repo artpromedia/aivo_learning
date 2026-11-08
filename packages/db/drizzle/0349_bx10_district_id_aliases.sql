@@ -57,6 +57,34 @@
 --      SELECT table_name, alias_kind, outcome, count(*)
 --        FROM district_id_backfill_log GROUP BY 1, 2, 3;
 
+-- Older installations used a UUID FK to school_districts here. Keep that
+-- reference intact, and populate the canonical column only from stored NCES
+-- evidence. Refuse an unmapped affiliation instead of dropping or guessing it.
+DO $legacy_district$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'learners'
+      AND column_name = 'district_id' AND data_type = 'uuid'
+  ) THEN
+    IF to_regclass('public.school_districts') IS NULL THEN
+      RAISE EXCEPTION '0349: UUID district IDs require the legacy school_districts directory';
+    END IF;
+    IF EXISTS (
+      SELECT 1 FROM learners l LEFT JOIN school_districts d ON d.id = l.district_id
+      WHERE l.district_id IS NOT NULL AND (d.nces_id IS NULL OR d.nces_id !~ '^[0-9]{7}$')
+    ) THEN
+      RAISE EXCEPTION '0349: legacy district affiliation has no valid NCES ID; resolve its directory mapping before migrating';
+    END IF;
+    -- Conditional legacy DDL is not positive schema evidence on clean installs.
+    EXECUTE format('ALTER TABLE %I RENAME COLUMN district_id TO legacy_school_district_id', 'learners');
+    EXECUTE format('ALTER TABLE %I ADD COLUMN district_id varchar(100)', 'learners');
+    UPDATE learners l SET district_id = d.nces_id
+      FROM school_districts d WHERE d.id = l.legacy_school_district_id;
+  END IF;
+END
+$legacy_district$;
+
 CREATE TABLE IF NOT EXISTS "district_id_aliases" (
   "alias" varchar(100) PRIMARY KEY,
   "canonical_nces_id" varchar(16) NOT NULL,
