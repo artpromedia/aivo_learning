@@ -5,7 +5,8 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildBaselineAlignmentPatch } from "../src/services/curriculum-alignment.js";
+import { buildBaselineAlignmentPatch, buildPrekObservationalAlignmentPatch } from "../src/services/curriculum-alignment.js";
+import { learnerIsPrek } from "../src/services/prek-observation-evidence.js";
 
 test("derives grade_band from the learner's gradeLevel when alignment has none", () => {
   const r = buildBaselineAlignmentPatch({
@@ -260,4 +261,63 @@ test("a write that names no estimator never inherits the previous writer's label
   assert.equal(r.patch.alignment.delivery_level_estimator, null);
   assert.equal(r.patch.alignment.delivery_levels_source, "baseline_theta");
   assert.equal(r.patch.alignment.delivery_levels_estimator, null);
+});
+
+// ── K1: PreK → grade transition on a school-grade finalize ─────────────────
+
+test("K1: a finalize over the PreK interim moves measured_band_extended to the grade band and records prek_transition", () => {
+  const interim = buildPrekObservationalAlignmentPatch({
+    currentAlignment: { grade_band: "K", framework: "CCSS" },
+    now: new Date("2026-09-01T12:00:00.000Z"),
+    prekObservation: { statuses: { math: "observed_independent", reading: "emerging" }, evidenceCount: 5 },
+  }).alignment;
+  assert.equal(interim.measured_band_extended, "PRE_K");
+  assert.equal(learnerIsPrek({ gradeLevel: "K", curriculumAlignment: interim }), true, "the interim reads as PreK");
+
+  const now = new Date("2026-11-08T12:00:00.000Z");
+  const r = buildBaselineAlignmentPatch({
+    currentAlignment: interim,
+    gradeLevel: "K",
+    theta: 0.1,
+    subjectThetas: { math: 0.2 },
+    now,
+  });
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  const a = r.patch.alignment as Record<string, any>;
+  assert.equal(r.patch.gradeBand, "K");
+  assert.equal(a.measured_band_extended, "K", "the measured band follows the resolved grade band");
+  assert.deepEqual(a.prek_transition, {
+    at: now.toISOString(),
+    from: "prek_observational_interim",
+    prek_observation_statuses: { math: "observed_independent", reading: "emerging" },
+  });
+  // The PreK observation keys stay as history; the placement is the measured one.
+  assert.deepEqual(a.prek_observation_status, { math: "observed_independent", reading: "emerging" });
+  assert.equal(a.prek_observation_evidence_count, 5);
+  assert.equal(a.delivery_level_source, "baseline_theta");
+  assert.equal(a.delivery_levels_source, "baseline_theta");
+  assert.equal(a.framework, "CCSS");
+  // From here on the learner is not PreK: later PreK observations leave the alignment alone.
+  assert.equal(learnerIsPrek({ gradeLevel: "K", curriculumAlignment: a }), false);
+  assert.equal(learnerIsPrek({ gradeLevel: "PreK", curriculumAlignment: a }), true, "an enrolled PreK grade still reads PreK");
+});
+
+test("K1: a finalize with no PreK interim writes neither measured_band_extended nor prek_transition", () => {
+  const r = buildBaselineAlignmentPatch({ currentAlignment: { grade_band: "3" }, gradeLevel: "3", theta: 0.0 });
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.equal("measured_band_extended" in r.patch.alignment, false);
+  assert.equal("prek_transition" in r.patch.alignment, false);
+  // A learner already transitioned keeps the earlier record (no second transition).
+  const again = buildBaselineAlignmentPatch({
+    currentAlignment: { grade_band: "1", measured_band_extended: "K", prek_transition: { at: "2026-11-08T12:00:00.000Z", from: "prek_observational_interim", prek_observation_statuses: {} } },
+    gradeLevel: "1",
+    theta: 0.0,
+    now: new Date("2027-01-01T00:00:00.000Z"),
+  });
+  assert.equal(again.ok, true);
+  if (!again.ok) return;
+  assert.equal(again.patch.alignment.measured_band_extended, "K", "an earlier transition's record is history, not rewritten");
+  assert.equal((again.patch.alignment.prek_transition as any).at, "2026-11-08T12:00:00.000Z");
 });
